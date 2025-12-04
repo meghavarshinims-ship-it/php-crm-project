@@ -47,6 +47,7 @@ import { Route as IdentifierAuthenticatedSitesIndexRouteImport } from './routes/
 import { Route as IdentifierAuthenticatedSettingsIndexRouteImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedSequenceIndexRouteImport } from './routes/$identifier/_authenticated/sequence/index'
 import { Route as IdentifierAuthenticatedSalesMonthReportIndexRouteImport } from './routes/$identifier/_authenticated/sales-month-report/index'
+import { Route as IdentifierAuthenticatedRouteIndexRouteImport } from './routes/$identifier/_authenticated/route/index'
 import { Route as IdentifierAuthenticatedResellerIndexRouteImport } from './routes/$identifier/_authenticated/reseller/index'
 import { Route as IdentifierAuthenticatedQmiIndexRouteImport } from './routes/$identifier/_authenticated/qmi/index'
 import { Route as IdentifierAuthenticatedProductsIndexRouteImport } from './routes/$identifier/_authenticated/products/index'
@@ -314,6 +315,12 @@ const IdentifierAuthenticatedSalesMonthReportIndexRoute =
   IdentifierAuthenticatedSalesMonthReportIndexRouteImport.update({
     id: '/sales-month-report/',
     path: '/sales-month-report/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedRouteIndexRoute =
+  IdentifierAuthenticatedRouteIndexRouteImport.update({
+    id: '/route/',
+    path: '/route/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedResellerIndexRoute =
@@ -788,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/products': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -889,6 +897,7 @@ export interface FileRoutesByTo {
   '/$identifier/products': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/route': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -996,6 +1005,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/products/': typeof IdentifierAuthenticatedProductsIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/_authenticated/reseller/': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/_authenticated/route/': typeof IdentifierAuthenticatedRouteIndexRoute
   '/$identifier/_authenticated/sales-month-report/': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
@@ -1101,6 +1111,7 @@ export interface FileRouteTypes {
     | '/$identifier/products'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
+    | '/$identifier/route'
     | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
     | '/$identifier/settings/'
@@ -1202,6 +1213,7 @@ export interface FileRouteTypes {
     | '/$identifier/products'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
+    | '/$identifier/route'
     | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
     | '/$identifier/settings'
@@ -1308,6 +1320,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/products/'
     | '/$identifier/_authenticated/qmi/'
     | '/$identifier/_authenticated/reseller/'
+    | '/$identifier/_authenticated/route/'
     | '/$identifier/_authenticated/sales-month-report/'
     | '/$identifier/_authenticated/sequence/'
     | '/$identifier/_authenticated/settings/'
@@ -1615,6 +1628,13 @@ declare module '@tanstack/react-router' {
       path: '/sales-month-report'
       fullPath: '/$identifier/sales-month-report'
       preLoaderRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/route/': {
+      id: '/$identifier/_authenticated/route/'
+      path: '/route'
+      fullPath: '/$identifier/route'
+      preLoaderRoute: typeof IdentifierAuthenticatedRouteIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/reseller/': {
@@ -2156,6 +2176,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedProductsIndexRoute: typeof IdentifierAuthenticatedProductsIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
   IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
+  IdentifierAuthenticatedRouteIndexRoute: typeof IdentifierAuthenticatedRouteIndexRoute
   IdentifierAuthenticatedSalesMonthReportIndexRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
@@ -2265,6 +2286,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
     IdentifierAuthenticatedResellerIndexRoute:
       IdentifierAuthenticatedResellerIndexRoute,
+    IdentifierAuthenticatedRouteIndexRoute:
+      IdentifierAuthenticatedRouteIndexRoute,
     IdentifierAuthenticatedSalesMonthReportIndexRoute:
       IdentifierAuthenticatedSalesMonthReportIndexRoute,
     IdentifierAuthenticatedSequenceIndexRoute:
