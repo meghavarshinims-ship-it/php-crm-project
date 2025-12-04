@@ -10,7 +10,7 @@ export const useListFiles = (params?: ListFilesParams, storage?: STORAGE_PROVIDE
       return listFiles(storage, params)
     },
     enabled: !!storage, // only run if storage is defined
-    staleTime: 1000 * 60,
+    staleTime: 0,
     retry: 1,
   })
 }
@@ -23,7 +23,7 @@ export const useListFolders = (params?: ListFilesParams, storage?: STORAGE_PROVI
       return listFolders(storage, params)
     },
     enabled: !(params?.trashView ?? false),
-    staleTime: 1000 * 60,
+    staleTime: 0,
     retry: 1,
   })
 }

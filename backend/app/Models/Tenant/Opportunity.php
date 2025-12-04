@@ -208,10 +208,9 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     {
         $this->update($request->getOpportunityPayload());
 
-        if ($request->hasFile('attachments') && is_array($request->attachments)) {
-            foreach ($request->attachments as $key => $attachment) {
-                $this->addMedia($attachment)
-                    ->toMediaCollection('attachments');
+        if ($request->hasFile('attachments')) {
+            foreach ($request->attachments as $attachment) {
+                $this->addMedia($attachment)->toMediaCollection('attachments');
             }
 
             $count = count($request->attachments);
@@ -219,6 +218,25 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
             auditRelationChange($this, 'updated', 'attachments', null, $message, false);
         }
+
+        
+        $this->load('media');
+
+        
+        if ($request->filled('attachments_to_delete') && is_array($request->attachments_to_delete)) {
+
+            foreach ($request->attachments_to_delete as $mediaId) {
+
+                $media = $this->getMedia('attachments')->where('id', $mediaId)->first();
+
+                if ($media) {
+                    $media->delete();
+                }
+            }
+        }
+
+        $this->load('media');
+       
 
         if ($request->tags) {
             $old = $this->tags()->pluck('tag_id')->toArray();

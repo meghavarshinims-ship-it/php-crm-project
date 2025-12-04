@@ -76,6 +76,18 @@ class TasksController extends Controller
                         $taskResource
                     );
                 }
+                $appointmentData = $appointmentResult['data'] ?? null;
+                if ($appointmentData) {
+                    // adjust according to returned structure; assume appointment id available:
+                    $appointmentId = $appointmentData['id'] ?? $appointmentData->id ?? null;
+                    if ($appointmentId) {
+                        $task->appointment_id = $appointmentId;
+                        
+                        $task->save();
+                        // refresh resource to include updated fields
+                        $taskResource = new TaskResource($task->fresh());
+                    }
+                }
                 return apiResponse(
                     200,
                     "Task and appointment created successfully",
@@ -121,6 +133,19 @@ class TasksController extends Controller
                 $taskResource
             );
         }
+
+        $appointmentData = $appointmentResult['data'] ?? null;
+                if ($appointmentData) {
+                    // adjust according to returned structure; assume appointment id available:
+                    $appointmentId = $appointmentData['id'] ?? $appointmentData->id ?? null;
+                    if ($appointmentId) {
+                        $task->appointment_id = $appointmentId;
+                        
+                        $task->save();
+                        // refresh resource to include updated fields
+                        $taskResource = new TaskResource($task->fresh());
+                    }
+                }
 
         return apiResponse(200, "Task and appointment updated successfully", [
             'task'        => $taskResource,

@@ -289,18 +289,19 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
-    setter: React.Dispatch<React.SetStateAction<T>>
+    setter: React.Dispatch<React.SetStateAction<T>>,
+    identifier?: string // Add an optional identifier
   ): Promise<void> => {
     try {
       const res = await fn()
-      if (fn.name === "getTags") {
+      if (identifier === "getTags") { // Use the identifier instead of fn.name
         const formattedData = processTags(res as any)
         setter(formattedData as any)
       } else {
         setter(res)
       }
     } catch (error) {
-      console.error(`Failed to fetch ${fn.name}:`, error)
+      console.error(`Failed to fetch ${identifier || 'data'}:`, error)
     }
   }
 
@@ -317,7 +318,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     Promise.all([
       safeFetch(getPipelines, setPipelines),
       safeFetch(getStatuses, setStatuses),
-      safeFetch(getTags, setTags),
+      safeFetch(getTags, setTags, "getTags"),
       // safeFetch(getContact, setContact),
       // safeFetch(getSources, setSources),
       safeFetch(getIndustryTypes, setIndustryTypes),
@@ -635,17 +636,17 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
                 <div className='space-y-2'>
                   <SourceSearch
-                      label={
-                        <Label className='mb-2'>
-                          Source
-                        </Label>
-                      }
-                      value={formData.opportunity_source}
-                      onValueChange={(value) => {
-                        setValue('opportunity_source', value)
-                      }}
-                      errorMessage={!formData.opportunity_source ? errors?.opportunity_source : ''}
-                    />
+                    label={
+                      <Label className='mb-2'>
+                        Source
+                      </Label>
+                    }
+                    value={formData.opportunity_source}
+                    onValueChange={(value) => {
+                      setValue('opportunity_source', value)
+                    }}
+                    errorMessage={!formData.opportunity_source ? errors?.opportunity_source : ''}
+                  />
                 </div>
 
                 <div className='space-y-2'>

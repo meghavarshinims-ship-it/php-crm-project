@@ -1,4 +1,4 @@
-import { HTMLAttributes, useState, useEffect } from 'react'
+import { HTMLAttributes, useState, useEffect, useMemo } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,8 +17,8 @@ import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
 import { Loader2 } from 'lucide-react'
-import { api, handleApiError } from '@/lib/api'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { api, Category, handleApiError, useCategories } from '@/lib/api'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
 
@@ -39,6 +39,7 @@ const formSchema = z
       .string()
       .min(1, { message: 'Please enter phone number' }),
     industry: z.string().min(1),
+    category_id: z.number().optional(), 
     address: z
       .string()
       .min(1, { message: 'Please enter address' })
@@ -133,6 +134,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       identifier: '',
       password: '',
       password_confirmation: '',
+      category_id: undefined
     },
   })
 
@@ -353,7 +355,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         identifier: data.identifier,
         password: data.password,
         password_confirmation: data.password_confirmation,
-        country_code: phoneCountryCode
+        country_code: phoneCountryCode,
+        category_id: data.category_id
       })
       if (response.data.success) {
         setSubmitStatus({
@@ -567,24 +570,87 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   </FormItem>
                 )}
               />
+              <FormField
+                  control={form.control}
+                  name="category_id"
+                  render={({ field }) => {
+                    const { data: categories = [], isLoading, isError } = useCategories();
+
+                    const groupedCategories: Record<string, Category[]> = useMemo(() => {
+                      return categories.reduce((acc, cat) => {
+                        if (!acc[cat.group]) acc[cat.group] = [];
+                        acc[cat.group].push(cat);
+                        return acc;
+                      }, {} as Record<string, Category[]>);
+                    }, [categories]);
+
+                    return (
+                      <FormItem className="block">
+                        <FormLabel className="mb-2">Category</FormLabel>
+                        <FormControl>
+                          <Select
+                            value={field.value !== undefined ? String(field.value) : ""}
+                            onValueChange={(val: string) => field.onChange(Number(val))}
+                            disabled={isLoading || isError}
+                          >
+                            <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors">
+                              <SelectValue
+                                placeholder={
+                                  isLoading
+                                    ? "Loading categories..."
+                                    : isError
+                                    ? "Error loading categories"
+                                    : "Select category"
+                                }
+                              />
+                            </SelectTrigger>
+
+                            <SelectContent className="w-full max-h-80 overflow-y-auto">
+                              {isError && <SelectItem value="error" disabled>Error loading categories</SelectItem>}
+
+                              {!isLoading &&
+                                Object.entries(groupedCategories).map(([groupName, items]) => (
+                                  <SelectGroup key={groupName}>
+                                    <SelectLabel>{groupName}</SelectLabel>
+                                    {items.map((cat) => (
+                                      <SelectItem key={cat.id} value={cat.id.toString()}>
+                                        {cat.name} {/* Display name */}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                ))}
+
+                              {!isLoading && categories.length === 0 && (
+                                <SelectItem value="na" disabled>No categories available</SelectItem>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+               <FormField
+                  control={form.control}
+                  name='address'
+                  render={({ field }) => (
+                    <FormItem className='mb-4 2xl:mb-5 block'>
+                      <div>
+                        <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
+                        <FormControl>
+                          <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                        </FormControl>
+                      </div>
+                        <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </div>
           </div>
 
-          <FormField
-            control={form.control}
-            name='address'
-            render={({ field }) => (
-              <FormItem className='mb-4 2xl:mb-5 block'>
-                <div>
-                  <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
-                  </FormControl>
-                </div>
-                  <FormMessage />
-              </FormItem>
-            )}
-          />
+         
 
           <div className="bg-card mb-3 2xl:mb-4">
             <div className="grid grid-cols-1 lg:grid-cols-2  gap-4 2xl:gap-5">
@@ -643,7 +709,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 Creating Your Account...
               </>
             ) : (
-              'Create Company Account'
+              'Create Account'
             )}
           </Button>
         </div>

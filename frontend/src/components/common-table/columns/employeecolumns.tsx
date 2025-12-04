@@ -137,11 +137,11 @@ export const getEmployeeColumns = ({
                 const permission = usePermissionStore((state) => state.permissions);
 
                 // Check user permissions
-                //const canEdit = permission.includes('employees.edit') && emp.id !== 1;
-                //const canDelete = permission.includes('employees.delete') && emp.id !== 1;
+                const canEdit = permission.includes('employees.edit') && emp.id !== 1;
+                const canDelete = permission.includes('employees.delete') && emp.id !== 1;
                 
-                const canEdit = permission.includes('employees.edit') ;
-                const canDelete = permission.includes('employees.delete') ;
+                // const canEdit = permission.includes('employees.edit') ;
+                // const canDelete = permission.includes('employees.delete') ;
                 const hasAnyAction = canEdit || canDelete;
 
                 const onEdit = () => {
@@ -157,8 +157,8 @@ export const getEmployeeColumns = ({
                         onStatusChangeSuccess?.(emp.id, newStatus);
                         toast.success(
                             newStatus === "Inactive"
-                                ? "Employee inactivate successfully!"
-                                : "Employee activated successfully!",
+                                ? "Employee inactivated successfully"
+                                : "Employee activated successfully",
                             { duration: 3000 }
                         );
                     } catch (error) {

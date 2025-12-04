@@ -220,13 +220,16 @@ class EmailSequenceService
         $sequenceData = EmailSequence::with(['schedules.steps'])->find($Sequencesid);
         $totalStepsCount = 0;
         $activeStepsCount = 0;
+        $sendercount = 0;
         foreach ($sequenceData->schedules as $scheduleItem) {
             $totalStepsCount += $scheduleItem->steps->count();
             $activeStepsCount += $scheduleItem->steps->where('email_sent', false)->count();
+            $sendercount += $scheduleItem->steps->where('email_sent', true)->count();
         }
         $sequenceData->update([
             'total_enrolled'   => $totalStepsCount,
             'active_enrolled'  => $activeStepsCount,
+            'emails_delivered'=> $sendercount,
         ]);
     }
     public function CronsendEmail($companydata)

@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
@@ -283,6 +284,11 @@ Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '
 Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
 Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
+
+// Categories
+//----------------------------------
+Route::apiResource('categories', CategoryController::class);
+
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         
@@ -683,9 +689,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
 
-        // Tasks
-        //----------------------------------
-        Route::apiResource("tasks", TasksController::class);
+        
+        Route::apiResource("tasks", TasksController::class)->except(['update']);
+        Route::post("tasks/{task}", [TasksController::class, "update"]);
+        
 
         // Add Task Attachments
         //----------------------------------
@@ -1003,6 +1010,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::delete('/filesentry-hard-delete/{path}', [FilesEntryController::class, 'deleteHard']); 
         Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 

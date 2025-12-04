@@ -361,7 +361,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
 
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg p-4 bg-white shadow-none border-none'
+      className='min-h-1/2 max-w-full rounded-lg p-4 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
@@ -369,7 +369,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
     >
       <CardContent className='p-0'>
         <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
-        <div className='sticky top-10 max-h-80 space-y-6 overflow-y-auto'>
+        <div className='sticky top-10 max-h-[calc(100vh-435px)] space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>
               <p className='mb-4 text-sm text-[#455DE4]'>{date}</p>
