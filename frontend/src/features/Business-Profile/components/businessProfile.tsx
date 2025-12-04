@@ -731,7 +731,7 @@ export const BusinessProfile = () => {
           </CardTitle>
         </div>
 
-        <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4'>
+        <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4 mt-4'>
           <div className='col-span-1 flex items-start justify-start'>
             {/* Crop Dialog */}
             <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
@@ -808,18 +808,18 @@ export const BusinessProfile = () => {
 
             {/* Logo Display and Upload Section */}
             <div className='flex flex-col items-center gap-4'>
-              <div className='h-full w-[230px] rounded-md border'>
+              <div className='w-full h-[100px] rounded-md'>
                 {selectedImage?.preview ? (
                   <img
                     src={selectedImage.preview}
                     alt='Business Logo'
-                    className='max-h-full w-[230px] rounded-md'
+                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
                   />
                 ) : business?.company?.logo && !logoError ? (
                   <img
                     src={business.company.logo}
                     alt='Business Logo'
-                    className='max-h-full w-[230px] rounded-md'
+                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
                     onError={() => {
                       setLogoError(true);
                     }}
@@ -828,7 +828,7 @@ export const BusinessProfile = () => {
                   <img
                     src={fallbackLogo}
                     alt='Fallback Logo'
-                    className='max-h-full w-[230px] rounded-md'
+                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
                   />
                 ) : (
                   <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
@@ -881,7 +881,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
+          <div className='col-span-3 grid grid-cols-1 gap-4 gap-y-12 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
               <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500'>*</span></Label>
               <Input
