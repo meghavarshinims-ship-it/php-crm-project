@@ -187,7 +187,7 @@ export function SearchableSelect({
                         }}
                         className='cursor-pointer justify-center items-center'
                       >
-                        <Plus className='h-4 w-4 text-primary' />
+                        <Plus className='h-12 w-12 text-primary' />
                         <span className='text-primary font-medium text-xs'>
                           <p className='text-sm'>{searchQuery}</p>
                           <p className='text-xs'>({addNewLabel})</p>

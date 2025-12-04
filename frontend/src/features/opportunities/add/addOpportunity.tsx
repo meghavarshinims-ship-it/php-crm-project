@@ -147,6 +147,14 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
     }
 
+    if (field === 'email') {
+      if (!value.trim()) {
+        error = 'Primary email is required.'
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error = 'Enter a valid email.'
+      }
+    }
+
     if (field === 'opportunity_name') {
       if (!value.trim()) error = 'Opportunity name is required.'
     }
@@ -212,6 +220,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     // Validate owner_id
     if (!formData.owner_id.trim()) {
       newErrors.owner_id = 'Owner is required.'
+      isValid = false
+    }
+
+    // Validate email
+    if (!formData.email.trim()) {
+      newErrors.email = 'Primary email is required.'
+      isValid = false
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Enter a valid email.'
       isValid = false
     }
 
@@ -397,8 +414,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 </div>
 
                 <div className='space-y-2'>
-                  {/* <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label> */}
-                  <Label>Primary Email</Label>
+                  <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                  {/* <Label>Primary Email</Label> */}
                   <Input
                     placeholder='Enter Primary Email'
                     value={formData.email}
@@ -406,12 +423,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     onChange={(e) => handleChange('email', e.target.value)}
                     className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                   />
-                  {/* {errors.email && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                  {!formData.email && errors.email && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.email}
                     </p>
-                  )} */}
+                  )}
                 </div>
                 <div className='space-y-2'>
                   <Label>Primary Phone No</Label>
@@ -426,7 +443,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     dropdownClass='overflow-auto top-8'
                     containerClass='flex-1'
                     buttonStyle={{ border: 'none', background: 'transparent' }}
-                    // disabled={true}
+                  // disabled={true}
                   />
                   {errors.phone_no && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
