@@ -487,6 +487,7 @@ useEffect(() => {
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
+                                  <div className="max-h-64 overflow-y-auto">
                                   {options.map((opt) => {
                                     let displayLabel = opt.label;
                                     if (name === "billing_type" && opt.value === "employee") {
@@ -499,6 +500,7 @@ useEffect(() => {
                                       </SelectItem>
                                     );
                                   })}
+                                  </div>
                                 </SelectContent>
                               </Select>
                             </FormControl>
@@ -534,11 +536,13 @@ useEffect(() => {
                                 <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
+                                <div className="max-h-64 overflow-y-auto">
                                 {billingDateOptions.map((day) => (
                                   <SelectItem key={day} value={String(day)}>
                                     {day}
                                   </SelectItem>
                                 ))}
+                                </div>
                               </SelectContent>
                             </Select>
                           </FormControl>
