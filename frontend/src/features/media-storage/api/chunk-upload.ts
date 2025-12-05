@@ -54,7 +54,7 @@ export const uploadMultipleFilesInChunks = async ({
 
         (parentIds ?? []).forEach(id => fd.append("parent_ids[]", id.toString()));
 
-        await axios.post(API_MAPPING.ADD_FILE[provider] as string, fd, {
+        await axios.post(API_MAPPING.ADD_FILE_CHUNK[provider] as string, fd, {
           headers: { "Content-Type": "multipart/form-data" },
           onUploadProgress: (e) => {
             const chunkProgress = e.loaded / e.total!;
