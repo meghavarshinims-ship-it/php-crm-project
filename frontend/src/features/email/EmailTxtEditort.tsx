@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Loader2 } from "lucide-react"
 import { aiSummary } from "@/api/aiAssistance"
 import { ReplyEmail } from "./ReplyEmail"
+import { useTranslation } from "react-i18next"
+
 
 // ðŸ"¥ Import from common component
 import {
@@ -42,12 +44,15 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   onStar
 }) => {
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
+            const { t } = useTranslation();
+
   const [showSummary, setShowSummary] = useState(false)
   const [showDraft, setShowDraft] = useState(false)
   const [AIDraftText, setAIDraftText] = useState("")
   const [copied, setCopied] = useState(false)
   const [showReply, setShowReply] = useState(false)
   const [loadingSummary, setLoadingSummary] = useState(false)
+  
 
 
   const formatReply = (reply: any): any => {
@@ -203,7 +208,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                 fill={showSummary ? "#3b82f6" : "currentColor"}
               />
             </svg>
-            AI Assistant
+           {t("inbox.ai_assistance")}
           </Button>
         </div>
 

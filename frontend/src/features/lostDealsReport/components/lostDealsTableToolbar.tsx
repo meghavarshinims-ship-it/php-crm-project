@@ -12,6 +12,9 @@ import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
 import { toast } from "sonner";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
+
+
 
 interface LostDealsTableToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -43,6 +46,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
+         const { t } = useTranslation();
+    
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [exporting, setExporting] = useState(false);
@@ -70,7 +75,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Search **/
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -95,7 +100,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error("Failed to fetch data.");
+            toast.error(t("report.fetch_data_fail"));
         } finally {
             setLoading(false);
         }
@@ -114,7 +119,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Export **/
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -147,11 +152,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Downloaded!");
+            toast.success(t("report.downloaded"));
 
         } catch (error) {
             console.error(error);
-            toast.error("Export failed.");
+            toast.error(t("report.export_failed"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -201,7 +206,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from
                                 ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(dateRange.to!, "dd MMM yyyy")}`
-                                : "Select date range"}
+                                : t("common.select_date_range")}
                         </Button>
                     </PopoverTrigger>
 
@@ -218,7 +223,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
 
-                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
+                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
                 <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
 
                 {/* SEARCH */}
@@ -228,13 +233,13 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     disabled={loading || exporting}
                 >
                     <Search className="w-4 h-4 mr-1" />
-                    {loading ? "Searching..." : "Search"}
+                    {loading ? t("common.searching") : t("common.search")}
                 </Button>
 
                 {hasActiveFilters && filtersApplied && (
                     <Button variant="outline" className="h-[36px]" onClick={handleClearFilters}>
                         <XCircle className="w-4 h-4 mr-1" />
-                        Clear
+                          {t("common.clear")}
                     </Button>
                 )}
             </div>
@@ -248,7 +253,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     disabled={loading || exporting}
                 >
                     <FileDown className="w-4 h-4 mr-2" />
-                    {exporting ? "Exporting..." : "Export"}
+                    {exporting ? t("common.exporting") : t("common.label_export")}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
@@ -258,7 +263,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                             className="px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
                             onClick={handleExport}
                         >
-                            Excel
+                            {t("common.label_excel")}
                         </div>
                     </div>
                 )}

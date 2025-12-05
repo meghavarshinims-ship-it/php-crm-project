@@ -7,6 +7,8 @@ import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next"
+
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -15,6 +17,7 @@ interface ComposeEmailProps {
 const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [bodyText, setBodyText] = useState("");
+          const { t } = useTranslation();
 
   const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
   const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
@@ -135,12 +138,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        New Message
+       {t("inbox.new_inbox_message")}
       </div>
       <div className="px-4 py-2">
         <div className="flex items-center gap-2">
           {/* Label */}
-          <span className="font-medium whitespace-nowrap">To:</span>
+          <span className="font-medium whitespace-nowrap">{t("inbox.to")}</span>
 
           {/* Dropdown */}
           <div className="flex-1">
@@ -148,7 +151,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               options={dropdownOptions}
               value={selectedTo}
               onChange={(val) => setSelectedTo(val as EmailOption | null)}
-              placeholder="To"
+            placeholder={t("inbox.placeholder_to")}
               multiple={true}
               debounceMs={300}
               onSearch={(query) => fetchContactEmails({ search: query })}
@@ -162,7 +165,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
               disabled={isSending}
             >
-              Cc
+            {t("inbox.cc")}
             </button>
 
             <button
@@ -170,7 +173,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
               disabled={isSending}
             >
-              Bcc
+              {t("inbox.bcc")}
             </button>
           </div>
           <hr className="mt-3 border-gray-300" />
@@ -188,14 +191,14 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
           {/* CC Row */}
           <div className="flex items-center gap-3">
-            <span className="font-medium">Cc:</span>
+            <span className="font-medium"> {t("inbox.cc")}:</span>
 
             <div className="flex-1">
               <SearchableDropdown
                 options={dropdownOptions}
                 value={selectedCc}
                 onChange={(val) => setSelectedCc(val as EmailOption[])}
-                placeholder="Cc"
+                placeholder= {t("inbox.placeholder_cc")}
                 multiple={true}
                 onSearch={(query) => fetchContactEmails({ search: query })}
               />
@@ -215,12 +218,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
         <div className="px-4 py-2">
           <div className=" flex items-center gap-3">
-            <span className="font-medium">Bcc:</span>
+            <span className="font-medium"> {t("inbox.bcc")}:</span>
             <SearchableDropdown
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder={t("inbox.placeholder_bcc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -234,7 +237,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       <div className="px-4 py-3">
         <input
           type="text"
-          placeholder="Subject"
+          placeholder={t("inbox.placeholder_subject")}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           className="w-full outline-none text-sm text-gray-900 placeholder-gray-400"
@@ -265,7 +268,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
                 className="text-red-500 hover:text-red-700"
                 disabled={isSending}
               >
-                Remove
+               {t("inbox.remove_button")}
               </button>
             </div>
           ))}
@@ -281,7 +284,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
             className="text-sm border"
             disabled={isSending}
           >
-            Discard
+            {t("inbox.discard_button")}
           </Button>
 
           <AiAssistanceButton
@@ -298,10 +301,10 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
             {isSending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Sending...
+               {t("inbox.sending")}
               </>
             ) : (
-              "Send"
+              t("inbox.sending")
             )}
           </button>
         </div>

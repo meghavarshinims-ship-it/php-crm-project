@@ -39,6 +39,8 @@ import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
 import { useEmailFolders } from "../../hooks/useEmailTemplates"
 import EmailTemplateCard from "./EmailTemplateCard"
 import { DefaultEmailTemplate, getDefaultEmailTemplates } from "@/api/defaultEmailTemplatesApi"
+import { useTranslation } from "react-i18next";
+
 import { toast } from "@/lib/toast-utils"
 
 interface AddTemplatesDialogProps {
@@ -152,6 +154,8 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   //const [errors, setErrors] = useState<{ [key: string]: string }>({})
   //const [errors, setErrors] = useState<{ folder?: string }>({});
   const [errors, setErrors] = useState<Errors>({});
+  const { t } = useTranslation();
+
   //const createTemplate = useCreateEmailTemplate()
   const createTemplate = useCreateEmailTemplate(folderId); // ✅ Pass folderId here
   const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
@@ -306,20 +310,20 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                      text-white data-[placeholder]:text-white
                      [&>svg]:stroke-white"
         >
-          <SelectValue placeholder="Select Template Option" />
+          <SelectValue placeholder={t("email_template.placeholder_template")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem
             value="new"
             className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black"
           >
-            New Template
+           {t("email_template.new_template")}
           </SelectItem>
           <SelectItem
             value="choose"
             className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black"
           >
-            Choose a Template
+              {t("email_template.choose_a_template")}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -330,7 +334,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
           <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
             <div className="px-2 md:px-6 pt-6 pb-2">
               <DialogHeader className="mb-2 md:mb-4 text-left">
-                <DialogTitle>New Email Template</DialogTitle>
+                <DialogTitle>  {t("email_template.new_email_template")}</DialogTitle>
               </DialogHeader>
             </div>
             <Separator className="bg-gray-300 h-[1px]" />
@@ -339,11 +343,11 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 {/* Template Name */}
                 <div className="pb-3">
                   <Label htmlFor="templateName" className="pb-2">
-                    Template Name<span className="text-red-500 -ml-2">*</span>
+                   {t("email_template.template_name")}<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <Input
                     id="templateName"
-                    placeholder="Enter template name"
+                    placeholder= {t("email_template.placeholder_template_name")}
                     value={templateName}
                     onChange={(e) =>
                       handleFieldChange("templateName", e.target.value)
@@ -357,7 +361,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
 
                 <div className="pb-3">
                   <Label htmlFor="folder" className="pb-2">
-                    Folder<span className="text-red-500 -ml-2">*</span>
+                  {t("email_template.folder")}<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <Select
                     value={folder}
@@ -372,7 +376,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                       <SelectGroup>
                         {foldersLoading ? (
                           <SelectItem value="loading" disabled>
-                            Loading folders...
+                              {t("email_template.loading_folders")}
                           </SelectItem>
                         ) : foldersData?.data?.length ? (
                           foldersData.data.map((f: any) => (
@@ -382,7 +386,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                           ))
                         ) : (
                           <SelectItem value="empty" disabled>
-                            No folders found
+                           {t("email_template.no_folders_found")}
                           </SelectItem>
                         )}
                       </SelectGroup>
@@ -399,13 +403,13 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
                   <Label htmlFor="subject" className="pb-2">
-                    Subject<span className="text-red-500 -ml-2">*</span>
+                      {t("email_template.subject")}<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <div className="flex gap-2">
                     <Input
                       id="subject"
                       ref={subjectRef} // ✅ Added ref
-                      placeholder="Enter email subject"
+                      placeholder={t("email_template.placeholder_email")}
                       value={subject}
                       onChange={(e) =>
                         handleFieldChange("subject", e.target.value)
@@ -492,7 +496,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               {/* Editor */}
               <div>
                 <Label htmlFor="editor" className="pb-2">
-                  Main Content<span className="text-red-500 -ml-2">*</span>
+                {t("email_template.main_content")}<span className="text-red-500 -ml-2">*</span>
                 </Label>
                 {/* <FroalaEditorWrapper
                           value={htmlCode}
@@ -503,7 +507,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 <RichTextEditor
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
-                  placeholder="Enter Description"
+                  placeholder= {t("email_template.placeholder_email_desc")}
                   error={!!errors.htmlCode}
                 />
 
@@ -524,10 +528,10 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                         Save & Preview
                         </Button> */}
                 <Button variant="outline" onClick={() => setOpenNew(false)}>
-                  Cancel
+                {t("email_template.button_cancel")}
                 </Button>
                 <Button variant="default" onClick={handleSave}>
-                  Save
+                  {t("email_template.button_save")}
                 </Button>
               </DialogFooter>
             </div>
@@ -542,7 +546,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
             {/* Header */}
             <div className="px-6 pt-6 pb-5 flex-shrink-0">
               <DialogHeader className="mb-0 text-left">
-                <DialogTitle>Choose a Template</DialogTitle>
+                <DialogTitle> {t("email_template.choose_a_template")}</DialogTitle>
               </DialogHeader>
             </div>
 
@@ -552,9 +556,9 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
             <div className="flex-1 overflow-y-auto min-h-0">
               <div className="flex-1 overflow-y-auto px-6 py-5 min-h-0">
                 {loading ? (
-                  <div className="text-center py-10 text-gray-500">Loading templates...</div>
+                  <div className="text-center py-10 text-gray-500"> {t("email_template.loading_templates")}</div>
                 ) : templates.length === 0 ? (
-                  <div className="text-center py-10 text-gray-400">No templates available</div>
+                  <div className="text-center py-10 text-gray-400">{t("email_template.loading_templates_available")}</div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {templates.map((template) => (
@@ -583,7 +587,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
             <div className="bg-background flex-shrink-0 w-full px-6 py-3 border-t border-gray-200">
               <DialogFooter className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => setOpenTemplate(false)}>
-                  Cancel
+                  {t("email_template.button_cancel")}
                 </Button>
                 {/* <Button variant="default" onClick={handleSave}>
                   Save
@@ -619,7 +623,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               </div>
               <DialogFooter className="mt-4">
                 <Button variant="outline" onClick={() => setOpenPreview(false)}>
-                  Close
+                  {t("email_template.close")}
                 </Button>
               </DialogFooter>
             </div>
