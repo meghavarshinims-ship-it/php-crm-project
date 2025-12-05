@@ -8,11 +8,13 @@ import { Main } from "@/components/layout/main"
 // import { columns } from './components/employees-columns'
 import { EmployeesDialogs } from './components/employees-dialogs'
 import EmployeeLIst from "../employees/EmployeeList"
+import { useTranslation } from "react-i18next"
 export default function Employees() {
+  const { t } = useTranslation();
   // const userList = userListSchema.parse(users)
   return (
     <EmployeesProvider>
-      <PageHeader>Employee</PageHeader>
+      <PageHeader>{t("employee.title")}</PageHeader>
       <Main className="bg-white pl-3">
         <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
           <div>

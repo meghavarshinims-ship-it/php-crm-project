@@ -9,12 +9,14 @@ import MonthView from './components/month-view'
 import Sidebar from './components/sidebar'
 import WeekView from './components/week-view'
 import AddScheduleModal from "./components/AddScheduleModal"
+import { useTranslation } from "react-i18next"
 import {
   CalendarProvider,
   useCalendarContext,
 } from './context/calendar-context'
 
 export default function Root() {
+  
   return (
     <CalendarProvider>
       <CalendarHome />
@@ -25,13 +27,13 @@ export default function Root() {
 function CalendarHome() {
   const { currentDate, setCurrentDate, calendarType, setCalendarType } =
     useCalendarContext()
-
+  const { t } = useTranslation() 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openModal, setOpenModal] = useState(false)
 
   return (
     <>
-      <PageHeader>Calendar</PageHeader>
+      <PageHeader>{t('calendar.title')}</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
         <div className='flex w-full flex-1 flex-col'>
           <Header

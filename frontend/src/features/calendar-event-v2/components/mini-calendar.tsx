@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface MiniCalendarProps {
   currentDate: Date
@@ -16,6 +17,7 @@ export default function MiniCalendar({
   setCurrentDate,
   onDateChange
 }: MiniCalendarProps) {
+  const { t } = useTranslation()
 
   const [miniDate, setMiniDate] = useState(new Date(currentDate))
 
@@ -89,7 +91,7 @@ export default function MiniCalendar({
       </div>
 
       <div className='mb-2 grid grid-cols-7 gap-1'>
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+        {[t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')].map((day) => (
           <div key={day} className='text-muted-foreground h-6 text-center text-xs font-semibold'>
             {day}
           </div>
