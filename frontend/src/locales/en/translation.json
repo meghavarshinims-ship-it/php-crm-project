@@ -322,7 +322,7 @@
       "invalid_email": "Please enter a valid {{label}}.",
       "email_duplicate": "Primary and secondary email must be different.",
 
-      "invalid_phone": "Please enter a valid {{label}}.",
+      "invalid_phone": "{{label}} must be {{expectedLength}} digits long.",
 
       "password_no_space": "Spaces are not allowed in the password.",
       "password_min": "Password must be at least 8 characters long.",

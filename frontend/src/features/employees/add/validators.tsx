@@ -1,6 +1,7 @@
-import { T } from "node_modules/@faker-js/faker/dist/airline-CLphikKp";
+// import { T } from "node_modules/@faker-js/faker/dist/airline-CLphikKp";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { countryPhoneRules } from "./phoneRules";
 
 // -------------------------------------------
 // COMMON VALIDATORS
@@ -81,14 +82,16 @@ const validatePhone = (
   label: string,
   value?: string,
   countryCode?: string,
+  iso2?: string,
   t?: any
 ): string | null => {
   if (!value) return null;
 
-  const digits = stripCountryCode(value.trim(), countryCode ?? "");
+  const digitsWithoutCountry = stripCountryCode(value.trim(), countryCode ?? "");
+  const expectedLength = countryPhoneRules[iso2?.toUpperCase() || ""];
 
-  if (digits.length > 0 && (digits.length < 7 || digits.length > 15)) {
-    return t("employee.validation.invalid_phone", { label });
+  if (digitsWithoutCountry.length > 0 && digitsWithoutCountry.length !== expectedLength) {
+    return t("employee.validation.invalid_phone", { label, expectedLength });
   }
 
   return null;
@@ -117,10 +120,16 @@ export const useEmployeeFormValidator = (
   setFormData: any,
   employeeId: any,
   phoneCountryCodeMobile: string,
-  phoneCountryCodeWork: string
+  phoneCountryCodeWork: string,
+  phoneIsoMobile:string,
+  phoneIsoWork:string
 ) => {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const clearError = (field: string) => {
+    setErrors((prev: any) => ({ ...prev, [field]: "" }));
+  };
 
   // Translated Required Messages
   const fieldRequiredMessages: Record<string, string> = {
@@ -210,6 +219,7 @@ export const useEmployeeFormValidator = (
       t("common.primary_number"),
       formData.mobile_no,
       phoneCountryCodeMobile,
+      phoneIsoMobile,
       t
     );
     if (mobErr) {
@@ -221,6 +231,7 @@ export const useEmployeeFormValidator = (
       t("common.secondary_phone_number"),
       formData.work_phone_no,
       phoneCountryCodeWork,
+      phoneIsoWork,
       t
     );
     if (wpErr) {
@@ -266,13 +277,14 @@ export const useEmployeeFormValidator = (
         error = validateEmail(t("common.secondary_email"), value, t);
         break;
       case "mobile_no":
-        error = validatePhone(t("common.primary_number"), value, phoneCountryCodeMobile, t);
+        error = validatePhone(t("common.primary_number"), value, phoneCountryCodeMobile, phoneIsoMobile, t);
         break;
       case "work_phone_no":
         error = validatePhone(
           t('common.secondary_phone_number'),
           value,
-          phoneCountryCodeWork,
+          phoneCountryCodeMobile,
+          phoneIsoMobile,
           t
         );
         break;
@@ -306,5 +318,5 @@ export const useEmployeeFormValidator = (
     });
   };
 
-  return { errors, validateForm, handleChange };
+  return { errors, validateForm, handleChange, clearError };
 };
