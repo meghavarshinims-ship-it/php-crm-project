@@ -61,7 +61,7 @@ const InvoiceListView: React.FC = () => {
 
 
   // ✅ Columns definition (no delete now)
-  const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
+  const invoiceColumns = useMemo(() => getInvoiceColumns({t}), [t])
 
   return (
     <>
@@ -75,7 +75,7 @@ const InvoiceListView: React.FC = () => {
             <InvoiceTableSkeleton />
           ) : invoiceInfo?.data.length === 0 ? (
             <Card className="shadow-none border-none">
-              <p className="py-6 text-center text-gray-500">No invoices found</p>
+              <p className="py-6 text-center text-gray-500">{t('invoice.no_invoice_found')}</p>
             </Card>
           ) : (
             <CommonTable

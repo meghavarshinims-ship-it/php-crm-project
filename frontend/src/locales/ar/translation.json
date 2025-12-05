@@ -76,7 +76,11 @@
 
     "to": "إلى",
     "yes_delete": "نعم، احذف",
-    "time": "الوقت"
+    "time": "الوقت",
+
+  "supported_file_types_png_jpg": "أنواع الملفات المدعومة: PNG، JPG",
+  "exporting": "جارٍ التصدير...",
+  "sending": "جارٍ الإرسال..."
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -420,9 +424,33 @@
     "disconect_failure": "فشل في قطع الاتصال"
   },
 
-  "invoice": {
-    "title": "الفاتورة"
-  },
+ "invoice": {
+    "title": "الفاتورة",
+    "no_invoice_found": "لم يتم العثور على أي فاتورة",
+    "invoice_id": "رقم الفاتورة",
+    "company_name": "الشركة",
+    "billing_frequency": "تكرار الفوترة",
+    "total_cost": "التكلفة الإجمالية",
+    "paid": "مدفوع",
+    "due": "مستحق",
+    "status": "الحالة",
+    "pending": "قيد الانتظار",
+    "partially_paid": "مدفوع جزئيًا",
+    "over_due": "متأخر",
+    "payment_date": "تاريخ الدفع",
+    "due_date": "تاريخ الاستحقاق",
+    "invoice_exported": "تم تصدير الفاتورة إلى PDF بنجاح",
+    "invoice_export_failed": "فشل في تصدير PDF. يرجى المحاولة مرة أخرى.",
+    "remainder_to_invoice": "تم إرسال تذكير للفاتورة",
+    "remainder_to_invoice_failed": "فشل إرسال التذكير. يرجى المحاولة مرة أخرى.",
+    "send_reminder": "إرسال تذكير",
+    "send_reminder1": "إرسال تذكير؟",
+    "add_payment": "إضافة دفعة",
+    "export_as_pdf": "تصدير كملف PDF؟",
+    "about_export_invoice": "أنت على وشك تصدير الفاتورة رقم",
+    "as_a_pdf": "كملف PDF.",
+    "send_payment_reminder": "أنت على وشك إرسال تذكير بالدفع إلى"
+},
 "bussiness_profile": {
     "placeholder_company_name": "الاسم القانوني للشركة",
     "placeholder_company_email": "أدخل بريد الشركة",
