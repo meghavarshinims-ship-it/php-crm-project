@@ -960,6 +960,7 @@ Route::apiResource('categories', CategoryController::class);
          Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
+        Route::post('/drive-chunk-upload', [GoogleDriveController::class, 'chunkUpload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
         Route::get('/drive-view/{path}', [GoogleDriveController::class, 'viewFile']);
         Route::get('/drive-download/{path}', [GoogleDriveController::class, 'downloadFile']);

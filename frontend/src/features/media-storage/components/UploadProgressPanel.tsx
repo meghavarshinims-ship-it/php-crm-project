@@ -57,37 +57,37 @@ export function UploadProgressPanel({
             <AccordionTrigger className="w-full px-4 py-2 text-sm flex justify-between items-center hover:no-underline">
               Show Details
             </AccordionTrigger>
-<AccordionContent className="overflow-visible">
-  <CardContent className="pt-2">
-    <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
-      {entries.map(([fileName, pct]) => {
-        const safePct = Number(pct) || 0;
+          <AccordionContent className="overflow-visible">
+            <CardContent className="pt-2">
+              <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
+                {entries.map(([fileName, pct]) => {
+                  const safePct = Number(pct) || 0;
 
-        return (
-          <div key={fileName} className="mb-3">
-            <div className="flex justify-between mb-1">
-              <span className="text-sm font-medium text-gray-700 truncate max-w-[150px]">
-                {fileName}
-              </span>
-              <span className="text-sm font-medium text-gray-700">
-                {safePct}%
-              </span>
-            </div>
+                  return (
+                    <div key={fileName} className="mb-3">
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700 truncate max-w-[150px]">
+                          {fileName}
+                        </span>
+                        <span className="text-sm font-medium text-gray-700">
+                          {safePct}%
+                        </span>
+                      </div>
 
-            <div className="w-full bg-gray-200 rounded h-2">
-              <div
-                className={`h-2 rounded transition-all duration-300 ${
-                  safePct >= 100 ? "bg-green-600" : "bg-blue-600"
-                }`}
-                style={{ width: `${safePct}%` }}
-              ></div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </CardContent>
-</AccordionContent>
+                      <div className="w-full bg-gray-200 rounded h-2">
+                        <div
+                          className={`h-2 rounded transition-all duration-300 ${
+                            safePct >= 100 ? "bg-green-600" : "bg-blue-600"
+                          }`}
+                          style={{ width: `${safePct}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </AccordionContent>
 
 
 
