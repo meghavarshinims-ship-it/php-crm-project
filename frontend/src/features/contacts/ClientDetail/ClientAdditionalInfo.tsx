@@ -29,18 +29,13 @@ import {
     EmailCard,
     createDownloadHandler
 } from '@/components/EmailThreadComponent'
-import CreationModel from "./common/CreationModel";
+import CreationModel, { getFileIcons } from "./common/CreationModel";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
 import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
-import pdfIcon from "@/assets/PDF.svg"
-import jpgIcon from "@/assets/JPEG.svg"
-import pngIcon from "@/assets/PNG.svg"
-import csvIcon from "@/assets/CSV.svg"
-import zipIcon from "@/assets/ZIP.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
@@ -91,6 +86,7 @@ import {
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { DocumentViewer } from "@/components/DocumentViewer"
 
 type CallRecord = {
     id: number;
@@ -1484,9 +1480,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
         <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
             onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
         >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
+                    <div className="flex flex-col sm:flex-row items-start justify-between gap-4 w-full">
                         <div className="flex flex-col gap-2">
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
@@ -1568,7 +1564,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                         {description}
                     </p>
                     {!expanded && (description.length > 50 || attachments.length > 0) && (
-                        <span className="text-blue-600 text-xs mt-1 block">Read more</span>
+                        <span className="text-blue-600 text-xs mt-3 block">Read more</span>
                     )}
                 </div>
             )}
@@ -1646,20 +1642,6 @@ function transformFiles(rawData: any[]) {
     }, {} as Record<string, any[]>);
 }
 
-const getFileIcons = (file: string) => {
-    if (file.endsWith('.pdf')) {
-        return pdfIcon
-    } else if (file.endsWith('.png')) {
-        return pngIcon
-    } else if (file.endsWith('.jpg')) {
-        return jpgIcon
-    } else if (file.endsWith('.csv')) {
-        return csvIcon
-    } else if (file.endsWith('.zip')) {
-        return zipIcon
-    }
-}
-
 export function DocumentCard({ file, onDelete }: DocumentCardProps) {
     const [open, setOpen] = useState(false)
 
@@ -1703,37 +1685,7 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                     </div>
                 </div>
             </div>
-
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-4xl h-auto">
-                    <DialogHeader>
-                        <DialogTitle>Preview: {file.name}</DialogTitle>
-                    </DialogHeader>
-                    <div className="w-full min-h-[500px] flex items-center justify-center">
-                        {file.url ? (
-                            file.name.endsWith(".pdf") ? (
-                                <iframe
-                                    src={file.url}
-                                    title="Document Preview"
-                                    className="w-full h-full rounded-md border"
-                                />
-                            ) : file.name.match(/\.(jpg|jpeg|png|gif)$/i) ? (
-                                <img
-                                    src={file.url}
-                                    alt={file.name}
-                                    className="max-h-full max-w-full rounded-md object-contain"
-                                />
-                            ) : (
-                                <div className="text-sm text-gray-500">
-                                    Preview not available for this file type.
-                                </div>
-                            )
-                        ) : (
-                            <div className="text-sm text-gray-500">No preview available</div>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <DocumentViewer isOpen={open} onClose={() => setOpen(!open)} file={file} module={'contacts'} />
         </>
     )
 }

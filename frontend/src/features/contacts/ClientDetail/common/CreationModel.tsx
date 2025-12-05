@@ -7,9 +7,13 @@ import { useEffect, useRef, useState } from "react";
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import pdfIcon from "@/assets/PDF.svg"
-import jpgIcon from "@/assets/JPEG.svg"
+import jpegIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import docIcon from "@/assets/DOC.svg"
+import docxIcon from "@/assets/DOCX.svg"
+import svgIcon from "@/assets/SVG.svg"
+import jpgIcon from "@/assets/JPG.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -643,12 +647,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
+        const timeString = `${selectedHour}:${selectedMinute}`
+
+        if (timeString === "00:00") {
+            return
+        }
+
         if (isInitialMount.current) {
             isInitialMount.current = false
             return
         }
-
-        const timeString = `${selectedHour}:${selectedMinute}`
         onChange?.(timeString)
     }, [selectedHour, selectedMinute])
 
@@ -809,6 +817,11 @@ export function TimePicker({
     )
 }
 
+export const extractTime = (datetime?: string) => {
+    if (!datetime) return "";
+    return datetime.slice(0, 5); // takes "HH:mm"
+};
+
 const TaskModel = ({
     contact_id,
     taskData,
@@ -933,8 +946,8 @@ const TaskModel = ({
                 due_date: formattedDate,
                 // appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
                 // appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
-                start_time: taskReq.slot.start_time,
-                end_time: taskReq.slot.end_time,
+                start_time: extractTime(taskReq.slot.start_time),
+                end_time: extractTime(taskReq.slot.end_time),
                 timezone: taskReq.timezone,
             };
 
@@ -1171,7 +1184,7 @@ const TaskModel = ({
                         }))
                     }
                     disabled={!taskReq.slot.start_time}
-                    // startTimeForValidation={taskReq.slot.start_time}
+                // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
@@ -1300,12 +1313,21 @@ export const getFileIcons = (file: string) => {
         return pdfIcon
     } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
+    } else if (file.endsWith('.csv') || file.includes("text/plain")) {
         return csvIcon
+    } else if (file.endsWith('.doc') || file.includes("application/msword")) {
+        return docIcon
+    } else if (file.endsWith('.docx') || file.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+        return docxIcon
+    } else if(file.endsWith('.svg') || file.includes("image/svg+xml")) {
+        return svgIcon
+    } else if(file.endsWith('.jpeg') || file.includes("image/jpeg")) {
+        return jpegIcon
     }
 }
+
 const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, onCloseDocument: () => void }) => {
     const fileRef = useRef<HTMLInputElement | null>(null)
     const [files, setFiles] = useState<File[]>([])

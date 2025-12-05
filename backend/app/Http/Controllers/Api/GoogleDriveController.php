@@ -566,6 +566,168 @@ public function listFiles(Request $request)
         'paths' => $uploadedLocal
     ]);
 }
+ public function chunkUpload(Request $request)
+{
+    $request->validate([
+        "chunk"        => "required|file",
+        "file_name"    => "required|string",
+        "chunk_index"  => "required|integer",
+        "total_chunks" => "required|integer",
+        "total_size"   => "required|integer",
+        "parent_id"    => "nullable|string",
+    ]);
+
+    $status = $this->resolver->status();
+
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json([
+            'error' => 'Chunk upload only supports Google Drive'
+        ], 400);
+    }
+
+    [$client, $drive] = $this->googleClientFromTenant();
+  //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
+
+    $fileName    = $request->file_name;
+    $chunk       = $request->file("chunk");
+    $chunkIndex  = intval($request->chunk_index);
+    $totalChunks = intval($request->total_chunks);
+    $totalSize   = intval($request->total_size);
+    $parentId    = $request->parent_id ?: "root";
+
+    $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId);
+
+    // --- Step 1: Start session ---
+    if ($chunkIndex === 0) {
+        $existsQuery = sprintf(
+            "name = '%s' and '%s' in parents and trashed = false",
+            addslashes($fileName),
+            $parentId
+        );
+
+        $existing = $drive->files->listFiles([
+            'q' => $existsQuery,
+            'fields' => 'files(id, name)',
+            'pageSize' => 1
+        ]);
+
+        $uploadName = count($existing->getFiles()) > 0
+            ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
+            : $fileName;
+
+        $fileMetadata = [
+            'name' => $uploadName,
+            'parents' => [$parentId]
+        ];
+
+        $http = new \GuzzleHttp\Client();
+        $accessToken = $client->getAccessToken()['access_token'];
+
+        $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json; charset=UTF-8',
+                'X-Upload-Content-Type' => $chunk->getMimeType(),
+                'X-Upload-Content-Length' => $totalSize,
+            ],
+            'json' => $fileMetadata,
+        ]);
+
+        $sessionUrl = $response->getHeader('Location')[0] ?? null;
+
+        if (!$sessionUrl) {
+            return response()->json(['error' => 'No session URL returned'], 500);
+        }
+
+        cache()->put($sessionKey, [
+            "session_url" => $sessionUrl,
+            "bytes_uploaded" => 0,
+            "upload_name" => $uploadName
+        ], 3600);
+
+     /*   return response()->json([
+            'message' => 'Resumable upload started',
+            'session_url' => $sessionUrl,
+            'upload_name' => $uploadName
+        ]);*/
+    }
+
+    // --- Step 2: Upload chunk ---
+    $session = cache()->get($sessionKey);
+    if (!$session) {
+        return response()->json(['error' => 'Session expired'], 400);
+    }
+
+    $sessionUrl = $session['session_url'];
+    $start = $session['bytes_uploaded'];
+    $chunkSize = $chunk->getSize();
+    $end = $start + $chunkSize - 1;
+
+    $http = new \GuzzleHttp\Client();
+    $response = $http->request('PUT', $sessionUrl, [
+        'body' => file_get_contents($chunk->getRealPath()),
+        'headers' => [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Length' => $chunkSize,
+            'Content-Range' => "bytes $start-$end/$totalSize",
+            'Expect' => ''
+        ],
+    ]);
+
+    $status = $response->getStatusCode();
+
+    if ($status === 308) { // intermediate chunk
+        $rangeHeader = $response->getHeader('Range');
+        if (!empty($rangeHeader)) {
+            preg_match('/bytes=0-(\d+)/', $rangeHeader[0], $matches);
+            $lastByte = intval($matches[1] ?? $end);
+        } else {
+            $lastByte = $end;
+        }
+
+        cache()->put($sessionKey, [
+            'session_url' => $sessionUrl,
+            'bytes_uploaded' => $lastByte + 1,
+            'upload_name' => $session['upload_name']
+        ], 3600);
+
+        return response()->json([
+            'message' => "Chunk $chunkIndex uploaded",
+            'status' => $status,
+            'progress' => round((($lastByte + 1) / $totalSize) * 100)
+        ]);
+    }
+
+    if ($status === 200 || $status === 201) { // final chunk
+        $data = json_decode((string)$response->getBody(), true);
+
+        // Make public
+        try {
+            $permission = new \Google\Service\Drive\Permission([
+                'type' => 'anyone',
+                'role' => 'reader',
+            ]);
+            $drive->permissions->create($data['id'], $permission);
+        } catch (\Exception $e) {}
+
+        cache()->forget($sessionKey);
+
+        $fileInfo = $drive->files->get($data['id'], [
+            'fields' => 'id,name,mimeType,webViewLink,webContentLink,thumbnailLink'
+        ]);
+
+        return response()->json([
+            'message' => 'File upload complete',
+            'file' => $fileInfo
+        ]);
+    }
+
+    return response()->json([
+        'error' => 'Unexpected status code',
+        'status' => $status
+    ], 500);
+}
+
 
     public function delete($id)
     {

@@ -23,7 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 import { fallBackColorClasses } from '@/components/common-table/columns/opportunitiesColumns'
 import WhatsAppIcon from '@/assets/WhatsAppIcon.png'
 import MessageIcon from '@/assets/messageicon.png'
-import { deleteMailLog, updateEmailLog } from '@/api/contact'
+import { updateEmailLog } from '@/api/contact'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import EmptyNoText from "@/assets/Contact/6notext.svg"
 import EmptyNoEmail from "@/assets/Contact/1email.png"
@@ -31,6 +31,7 @@ import { useNotifications } from '@/hooks/use-notifications'
 import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
 import { useTranslation } from "react-i18next"
 
+import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
 
 
 
@@ -131,13 +132,13 @@ function ChatMessages({ activeChat, smsData }: any) {
   )
 }
 
-const handleDeleteEmail = async (id: number | string) => {
-  try {
-    await deleteMailLog(Number(id))
-  } catch (error) {
-    console.error(error)
-  }
-}
+// const handleDeleteEmail = async (id: number | string) => {
+//   try {
+//     await deleteMailLog(Number(id))
+//   } catch (error) {
+//     console.error(error)
+//   }
+// }
 
 const Email: FC = () => {
         const { t } = useTranslation();
@@ -158,6 +159,9 @@ const Email: FC = () => {
   // const [imgError, setImgError] = useState(false)
   const [isLoadingEmails, setIsLoadingEmails] = useState(false)
   const [isLoadingChats, setIsLoadingChats] = useState(false)
+  const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
+  const [deleteEmailId, setDeleteEmailId] = useState<number | null>(null);
+
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -197,12 +201,7 @@ const Email: FC = () => {
       const fetchEmails = async () => {
         setIsLoadingEmails(true)
         try {
-          const [inboxData, sentData] = await Promise.all([
-            getInboxEmail(),
-            sentEmail(),
-          ])
-          setInboxEmails(inboxData)
-          setSentEmails(sentData)
+          refreshEmails()
         } catch (err) {
           console.error('Error fetching emails:', err)
         } finally {
@@ -213,6 +212,24 @@ const Email: FC = () => {
       fetchEmails()
     }
   }, [activeTab])
+
+
+  const refreshEmails = async () => {
+    setIsLoadingEmails(true)
+    try {
+      const [inboxData, sentData] = await Promise.all([
+        getInboxEmail(),
+        sentEmail(),
+      ])
+      setInboxEmails(inboxData)
+      setSentEmails(sentData)
+    } catch (err) {
+      console.error('Error fetching emails:', err)
+    } finally {
+      setIsLoadingEmails(false)
+    }
+  }
+
 
   useEffect(() => {
     if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
@@ -470,9 +487,10 @@ const Email: FC = () => {
                           selectedEmail={selectedEmail}
                           onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
                           onDelete={(id) => {
-                            handleDeleteEmail(id);
-                            setSelectedEmail(null);
+                            setDeleteEmailId(Number(id)); 
+                            setOpenConfirmDelete(true); 
                           }}
+
                           onStar={async (id: any, isStarred) => {
                             setIsLoadingEmails(true)
                             await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0 })
@@ -480,6 +498,18 @@ const Email: FC = () => {
                             setIsLoadingEmails(false)
                           }}
                         />
+                        {deleteEmailId !== null && (
+                          <ConfirmDeleteMailLog
+                            open={openConfirmDelete}
+                            setOpen={setOpenConfirmDelete}
+                            deleteMailId={deleteEmailId}
+                            refreshData={async () => {
+                              await refreshEmails();   
+                              setSelectedEmail(null);
+                              setDeleteEmailId(null);
+                            }}
+                          />
+                        )}
                       </div>
                     ) : (
                       <div className='h-full text-base text-gray-400'>

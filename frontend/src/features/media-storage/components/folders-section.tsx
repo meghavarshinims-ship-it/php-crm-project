@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import { ChevronDown} from 'lucide-react'
 import { Folder } from '../types'
 import { FolderCard } from './folder-card'
@@ -12,7 +12,15 @@ export const FoldersSection = ({
   onFolderSelect?: (folder: Folder) => void
   isTrashEnabled?: boolean
 }) => {
-  const [open, setOpen] = useState(true)
+    const [open, setOpen] = useState<boolean>(() => {
+    const saved = localStorage.getItem("folders-section-open")
+    return saved ? JSON.parse(saved) : true
+  })
+
+  // Save to localStorage whenever changed
+  useEffect(() => {
+    localStorage.setItem("folders-section-open", JSON.stringify(open))
+  }, [open])
 
   return (
     <section className="mb-6">
