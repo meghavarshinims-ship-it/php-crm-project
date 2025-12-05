@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { NoFilesIcon } from '@/components/icons/custom-icons'
+//import { NoFilesIcon } from '@/components/icons/custom-icons'
 import { FilesSection, FoldersSection, MediaStorageHeader } from './components'
 import { ConnectionView } from './components/connection-view'
 import { MediaStorageControls } from './components/controls'
@@ -20,6 +20,7 @@ import {
   SelectContent,
   SelectItem
 } from "@/components/ui/select"
+import { UploadProgressPanel } from './components/UploadProgressPanel'
 
 interface MediaStorageCommonHeaderProps {
   storageDrive?: STORAGE_PROVIDERS | string;
@@ -41,41 +42,9 @@ export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> =
   );
 };
 
-export default function MediaStorage() {
-
-  const {
-    search,
-    onSearch,
-    sortBy,
-    handleSort,
-    viewMode,
-    handleChangeViewMode,
-    driveStatus: { data: storage, isLoading, ...storageStatus },
-    files,
-    folders,
-    isLoading: loadingCreation ,
-    isfolderLoading,
-    updatingStorageProvider,
-    isTrashEnabled,
-    handleChangeDrive,
-    handleCreateFolder,
-    handleUploadFiles,
-     params, setParams,
-     allowedExtensions
-  } = useMediaStorage()
-  const [createFolderOpen, setCreateFolderOpen] = useState(false)
-  const [previewFile, setPreviewFile] = useState<FileItem | null>()
-
-
-  const handlePageChange = (page: number) => {
-    setParams(prev => ({ ...prev, page }))
-  }
-
-  
-
-  if (isLoading || files.isLoading) {
-    return (
-      <div>
+export const StorageLoadingSkeleton: React.FC = () => {
+  return (
+  <div>
         {/* Search & Sort */}
         <div className='flex items-center justify-between space-x-4'>
           <Skeleton className='h-10 w-1/2 rounded' />
@@ -121,8 +90,52 @@ export default function MediaStorage() {
           ))}
         </div>
       </div>
-    )
+  )
+}
+
+function formatFileSize(size: number): string {
+  if (!size) return "Unknown";
+
+  if (size < 1024) return size + " B";           // bytes
+  else if (size < 1024 * 1024) return (size / 1024).toFixed(2) + " KB"; // kilobytes
+  else if (size < 1024 * 1024 * 1024) return (size / (1024 * 1024)).toFixed(2) + " MB"; // megabytes
+  else return (size / (1024 * 1024 * 1024)).toFixed(2) + " GB"; // gigabytes
+}
+export default function MediaStorage() {
+
+  const {
+    search,
+    onSearch,
+    sortBy,
+    handleSort,
+    viewMode,
+    handleChangeViewMode,
+    driveStatus: { data: storage, isLoading, ...storageStatus },
+    files,
+    folders,
+    isLoading: loadingCreation ,
+    isfolderLoading,
+    updatingStorageProvider,
+    isTrashEnabled,
+    handleChangeDrive,
+    handleCreateFolder,
+    handleUploadFiles,
+     params, setParams,
+     allowedExtensions,
+     progress,
+     setUploadProgress
+  } = useMediaStorage()
+  const [createFolderOpen, setCreateFolderOpen] = useState(false)
+  const [previewFile, setPreviewFile] = useState<FileItem | null>()
+
+
+  const handlePageChange = (page: number) => {
+    setParams(prev => ({ ...prev, page }))
   }
+
+  
+
+ 
 
   if (storageStatus.isError) {
     return (
@@ -149,14 +162,14 @@ export default function MediaStorage() {
     </>)
   }
 
-  if (!Array.isArray(files.data?.data)) {
+  /*if (!Array.isArray(files.data?.data)) {
     return (
       <div className='flex-col items-center justify-center'>
         <NoFilesIcon width={300} />
         <p className='text-center text-gray-500'>No files found.</p>
       </div>
     )
-  }
+  }*/
 
   if (files.isError) {
     return (
@@ -180,7 +193,7 @@ export default function MediaStorage() {
       name: file.name,
       type: getFileType((file.mimetype as string) || ''),
       format: file.mimetype || 'unknown',
-      size: file.size ? `${(file.size / 1024).toFixed(2)} KB` : 'Unknown',
+      size: formatFileSize(file.size ?? 0),
       thumbnail: file.thumbnailLink || '',
       updatedOn: new Date(file.timestamp).toLocaleDateString(),
       url: file.webViewLink || '',
@@ -209,11 +222,18 @@ export default function MediaStorage() {
           isLoading={loadingCreation}
           isfolderLoading={isfolderLoading}
           allowedExtensions={allowedExtensions}
+          breadcrumbs={ folders.data?.breadcrumbs ?? []}
         />
 
+        <UploadProgressPanel progress={progress} onClose={() => setUploadProgress({})} />
+
+
+       {(isLoading || files.isLoading) ? (
+        <StorageLoadingSkeleton />
+         ) : (
+        <>
         <Breadcrumbs data={ folders.data?.breadcrumbs}  />
 
-       
         {!isTrashEnabled && folderInfo.length > 0 && (
           <FoldersSection
             folders={folderInfo ?? []}
@@ -281,6 +301,7 @@ export default function MediaStorage() {
           onClose={() => setPreviewFile(null)}
           file={previewFile as FileItem}
         />
+        </>) }
       </div>
     </div>
   )

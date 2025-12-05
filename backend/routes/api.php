@@ -1013,6 +1013,8 @@ Route::apiResource('categories', CategoryController::class);
         Route::delete('/filesentry-hard-delete/{path}', [FilesEntryController::class, 'deleteHard']); 
         Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
+        Route::post('/filesentry-chunk-upload', [FilesEntryController::class, 'chunkUpload']);
+
 
         //edifice integration
         Route::prefix('edifice')->group(function () {
