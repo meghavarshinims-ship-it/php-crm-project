@@ -179,7 +179,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                     setOpenImportExport(true)
                                 }}
                                 className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                                aria-label="Import employees"
+                                aria-label={t("employee.import_employees")}
                             >   
                                 <Download className="w-4 h-4" />
                             </button>
