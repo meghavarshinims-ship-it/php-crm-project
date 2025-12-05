@@ -19,6 +19,9 @@ type ViewMode = 'grid' | 'list'
 interface MediaStorageContextValue {
   driveStatus: ReturnType<typeof useDriveStatus>
   files: ReturnType<typeof useListFiles>
+  fetchNextPage: () => void
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
   folders: ReturnType<typeof useListFolders>
 
   search: string
@@ -69,7 +72,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     sort_by: 'name',
     sort_direction: 'asc',
     page: 1,
-    per_page: 25,
+    per_page: 30,
     trashView: isTrashView,
   })
 
@@ -233,13 +236,7 @@ const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = 
 
 
   const handleDownloadFile = async (id: string, fileName: string) => {
-    try {
-      toast.success(`Downloading "${fileName}"...`,{duration:3000})
       await download({ id, name: fileName })
-      toast.success(`Download completed!`, {duration:3000})
-    } catch {
-      toast.error(`Download failed`, {duration:3000})
-    }
   }
 
   const handleTrashView = (checked: boolean) => {
@@ -261,9 +258,13 @@ const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = 
     .replace(/-/g, '_') as STORAGE_PROVIDERS
 
 const folderParams = { ...params, page: 1, per_page: 0 }
+  const filesQuery = useListFiles(params, parsedStorage)
   const value: MediaStorageContextValue = {
     driveStatus,
-    files: useListFiles(params,parsedStorage),
+    files: filesQuery,
+    fetchNextPage: filesQuery.fetchNextPage,
+    hasNextPage: filesQuery.hasNextPage,
+    isFetchingNextPage: filesQuery.isFetchingNextPage,
     folders: useListFolders(folderParams,parsedStorage),
     search,
     sortBy,

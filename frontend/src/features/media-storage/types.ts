@@ -107,6 +107,7 @@ export interface DriveResponse {
   total_folders: number
   nextPageToken: string | null
   page: number
+  current_page: number
   per_page: number
   meta:PaginationMeta
 }

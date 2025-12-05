@@ -36,21 +36,12 @@ export function FilePreviewModal({
   const { mutateAsync: downloadFile } = useDownloadFile()
   //const { storage } = useStorageParam()
 
-
   const handleDownload = () => {
-    toast.success(`Downloading ${file.name}...`, { duration: 1000 })
+   
     downloadFile({
       id: file.id,
       name: file.name,
     })
-      .then(() => {
-        toast.success(`File ${file.name} downloaded.`, { duration: 2000 })
-      })
-      .catch((_) => {
-        toast.error(`Error while downloading a file ${file.name}`, {
-          duration: 2000,
-        })
-      })
       .finally(() => {
         onClose()
       })
