@@ -169,9 +169,10 @@ class ReportController extends Controller
         $results = Opportunity::query()
             ->with('owner:id,first_name,last_name')
             ->join('opportunity_stages', 'opportunity_stages.id', '=', 'opportunities.opportunity_stage_id')
+            ->join('lead_sources', 'lead_sources.id', '=', 'opportunities.source_id')
             ->select(
                 'opportunity_name as Opportunity',
-                'opportunity_source as Source',
+                'lead_sources.name as Source',
                 'opportunity_value as Value',
                 'opportunity_stages.name as Stage',
                 'lost_at as Lost_Date',
