@@ -7,9 +7,13 @@ import { useEffect, useRef, useState } from "react";
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import pdfIcon from "@/assets/PDF.svg"
-import jpgIcon from "@/assets/JPEG.svg"
+import jpegIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import docIcon from "@/assets/DOC.svg"
+import docxIcon from "@/assets/DOCX.svg"
+import svgIcon from "@/assets/SVG.svg"
+import jpgIcon from "@/assets/JPG.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -1309,12 +1313,21 @@ export const getFileIcons = (file: string) => {
         return pdfIcon
     } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
+    } else if (file.endsWith('.csv') || file.includes("text/plain")) {
         return csvIcon
+    } else if (file.endsWith('.doc') || file.includes("application/msword")) {
+        return docIcon
+    } else if (file.endsWith('.docx') || file.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+        return docxIcon
+    } else if(file.endsWith('.svg') || file.includes("image/svg+xml")) {
+        return svgIcon
+    } else if(file.endsWith('.jpeg') || file.includes("image/jpeg")) {
+        return jpegIcon
     }
 }
+
 const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, onCloseDocument: () => void }) => {
     const fileRef = useRef<HTMLInputElement | null>(null)
     const [files, setFiles] = useState<File[]>([])
