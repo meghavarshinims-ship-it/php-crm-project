@@ -76,9 +76,11 @@
 
     "to": "to",
     "yes_delete": "Yes, delete" ,
-    "time": "Time"
+    "time": "Time",
 
-
+    "supported_file_types_png_jpg": "Supported file types: PNG, JPG",
+    "exporting": "Exporting...",
+    "sending": "Sending..."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -481,7 +483,32 @@
 
   },
   "invoice": {
-    "title": "Invoice"
+    "title": "Invoice",
+    "no_invoice_found": "No invoice found",
+    "invoice_id" : "Invoice ID",
+    "company_name" : "Company",
+    "billing_frequency" : "Billing Frequency",
+    "total_cost": "Total Cost",
+    "paid" : "Paid",
+    "due" :  "Due",
+    "status" : "Status",
+    "pending" : "Pending",
+    "partially_paid" : "Partially Paid",
+    "over_due" : "Over Due",
+    "payment_date" : "Payment Date",
+    "due_date" : "Due Date",
+    "invoice_exported" : "Invoice exported as PDF successfully",
+    "invoice_export_failed" : "Failed to export PDF. Please try again.",
+    "remainder_to_invoice":"Reminder sent to invoice",
+    "remainder_to_invoice_failed":"Failed to send reminder. Please try again.",
+    "send_reminder":"Send Reminder",
+    "send_reminder1":"Send Reminder?",
+    "add_payment":"Add Payment",
+    "export_as_pdf":"Export as PDF?",
+    "about_export_invoice":"You are about to export the invoice for",
+    "as_a_pdf":"as a PDF.",
+    "send_payment_reminder":"You are about to send a payment reminder to"
+
   },
   
   "bussiness_profile": {
