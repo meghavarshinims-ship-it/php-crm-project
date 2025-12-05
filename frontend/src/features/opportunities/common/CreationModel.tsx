@@ -344,7 +344,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 // formData.append("end_time", extractTime(taskReq.slot.end_time));
             }
             if (taskReq.slot.end_time.length > 0) {
-                formData.append('end_time', taskReq.slot.end_time);
+                formData.append('end_time', extractTime(taskReq.slot.end_time));
             }
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
 
