@@ -13,6 +13,7 @@ import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Trash2 } from 'lucide-react'
 import { useParams,useNavigate } from '@tanstack/react-router'
+import { BreadcrumbItem } from '../types'
 
 export const MediaStorageControls = ({
   sortBy,
@@ -23,11 +24,12 @@ export const MediaStorageControls = ({
   isfolderLoading,
     searchQuery,
   onSearch,
-  allowedExtensions
+  allowedExtensions,
+  breadcrumbs
 }: {
   sortBy: string
   onSort: (value: string) => void
-  onAddFile?: (files: FileList) => void
+  onAddFile?: (files: FileList, parentIds: string[]) => void
   onAddFolder?: () => void
   onTrashClick?: () => void
   isLoading?: boolean,
@@ -36,6 +38,7 @@ export const MediaStorageControls = ({
   onSearch: (query: string) => void
    isTrashEnabled?: boolean
    allowedExtensions:string[]
+   breadcrumbs:BreadcrumbItem[]
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const { isTrashEnabled, storageProvider,handleDisconnectDrive,disconnecting } = useMediaStorage()
@@ -45,6 +48,7 @@ export const MediaStorageControls = ({
     from: "/$identifier/_authenticated/media-storage/$storage/$folderId/",
   })
 
+  const parentIds = breadcrumbs?.map(item => item.name);
 
    return (
     <div className='flex flex-col lg:flex-row items-start lg:item-center lg:justify-between mb-3 gap-3 lg:gap-0'>
@@ -83,8 +87,8 @@ export const MediaStorageControls = ({
                 multiple
                 onChange={(e) => {
                   if (e.target.files) {
-                    onAddFile?.(e.target.files)
-                  //  e.target.value = "" // IMPORTANT: allow selecting same file again
+                    onAddFile?.(e.target.files,parentIds ?? [])
+                    e.target.value = "" // IMPORTANT: allow selecting same file again
                   }
                 }}
                   accept={allowedExtensions.join(",")}  

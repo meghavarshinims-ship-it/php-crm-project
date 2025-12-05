@@ -567,6 +567,143 @@ public function listFiles(Request $request)
     ]);
 }
 
+public function chunkUpload(Request $request)
+{
+    $request->validate([
+        "chunk"        => "required|file",
+        "file_name"    => "required|string",
+        "chunk_index"  => "required|integer",
+        "total_chunks" => "required|integer",
+        "parent_id"    => "nullable|string",
+        "parent_ids"   => "array",
+    ]);
+
+    [$client, $drive] = $this->googleClientFromTenant();
+
+    $fileName = $request->file_name;
+    $chunk = $request->file("chunk");
+    $chunkIndex = intval($request->chunk_index);
+    $totalChunks = intval($request->total_chunks);
+    $parentId = $request->parent_id ?: "root";
+    $chunkSize = $chunk->getSize();
+
+    /** Unique session key per file */
+    $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId);
+
+    /**
+     * --------------------------------------------
+     * 1️⃣ First chunk → Create resumable session
+     * --------------------------------------------
+     */
+    if ($chunkIndex === 0) {
+
+        // Create metadata
+        $driveFile = new \Google\Service\Drive\DriveFile([
+            'name' => $fileName,
+            'parents' => [$parentId]
+        ]);
+
+        // Start resumable upload
+        $response = $drive->files->create(
+            $driveFile,
+            [
+                'uploadType' => 'resumable',
+                'fields'     => 'id',
+            ]
+        );
+
+        $sessionUrl = $response->getHeader('Location')[0];
+
+        // Store session URL for next chunks
+        cache()->put($sessionKey, $sessionUrl, 3600);
+
+        return response()->json([
+            'session_url' => $sessionUrl,
+            'message' => 'Resumable session started'
+        ]);
+    }
+
+    /**
+     * --------------------------------------------
+     * 2️⃣ Upload chunk → PUT request
+     * --------------------------------------------
+     */
+    $sessionUrl = cache()->get($sessionKey);
+
+    if (!$sessionUrl) {
+        return response()->json([
+            'error' => 'Upload session not found. Restart upload.'
+        ], 400);
+    }
+
+    $start = $chunkIndex * $chunkSize;
+    $end = $start + $chunkSize - 1;
+
+    // Total size = chunkSize * totalChunks (frontend already knows)
+    $totalSize = $request->input("total_size", $chunkSize * $totalChunks);
+
+    $http = new \GuzzleHttp\Client();
+
+    $put = $http->put($sessionUrl, [
+        "body" => file_get_contents($chunk->getRealPath()),
+        "headers" => [
+            "Content-Length" => $chunkSize,
+            "Content-Range"  => "bytes $start-$end/$totalSize",
+        ]
+    ]);
+
+    $status = $put->getStatusCode();
+
+    /**
+     * --------------------------------------------
+     * 3️⃣ Last chunk → file complete
+     * --------------------------------------------
+     */
+    if ($status == 200 || $status == 201) {
+
+        $data = json_decode($put->getBody()->getContents(), true);
+
+        // Make Public
+        try {
+            $permission = new \Google\Service\Drive\Permission([
+                'type' => 'anyone',
+                'role' => 'reader',
+            ]);
+            $drive->permissions->create($data['id'], $permission);
+        } catch (\Exception $e) {
+            \Log::warning('Failed to make file public', [
+                'file_id' => $data['id'],
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        // Remove session
+        cache()->forget($sessionKey);
+
+        /** Return final file data */
+        $fileInfo = $drive->files->get($data['id'], [
+            'fields' => 'id, name, mimeType, size, webViewLink, webContentLink, thumbnailLink'
+        ]);
+
+        return response()->json([
+            'complete' => true,
+            'file' => [
+                'id' => $fileInfo->id,
+                'name' => $fileInfo->name,
+                'url' => $fileInfo->webContentLink,
+                'thumbnail' => $fileInfo->thumbnailLink,
+                'view_link' => $fileInfo->webViewLink,
+            ]
+        ]);
+    }
+
+    return response()->json([
+        'message' => "Chunk $chunkIndex uploaded",
+        'status'  => $status
+    ]);
+}
+
+
     public function delete($id)
     {
         $status = $this->resolver->status();
