@@ -33,6 +33,7 @@ export const uploadMultipleFilesInChunks = async ({
 
     try {
       const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+      const totalSize = file.size;
 
       // Upload chunks sequentially for this file
       for (let index = 0; index < totalChunks; index++) {
@@ -45,6 +46,7 @@ export const uploadMultipleFilesInChunks = async ({
         fd.append("file_name", file.name);
         fd.append("chunk_index", index.toString());
         fd.append("total_chunks", totalChunks.toString());
+         fd.append("total_size", totalSize.toString()); 
 
         const normalizedParentId =
           !parentId || parentId === "root" || parentId === "home"
