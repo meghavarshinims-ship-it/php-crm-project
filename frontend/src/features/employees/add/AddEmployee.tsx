@@ -618,7 +618,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   formData.personal_email ||
                   t('employee.email_address')}
               </p>
-              <p className="text-xs text-gray-500 mt-4 w-full">Supported file types: PNG, JPG</p>
+              <p className="text-xs text-gray-500 mt-4 w-full">{t('common.supported_file_types_png_jpg')}</p>
             </div>
             <input
               ref={fileInputRef}
@@ -737,7 +737,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   userCountry ? (
                     <span className="text-black">{userCountry}</span>
                   ) : (
-                    t('employee.select_country')
+                    t('common.select_country')
                   )
                 }
                 />
