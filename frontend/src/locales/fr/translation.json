@@ -767,6 +767,12 @@
     "storage_desc": "Choisissez un fournisseur de stockage pour commencer la gestion des fichiers",
     "connect_google_drive": "Connecter Google Drive",
     "filesentry": "FilesEntry",
-    "google_drive": "Google Drive"
+    "google_drive": "Google Drive",
+      "create_folder": "Créer un Dossier",
+  "folder_name": "Nom du Dossier",
+  "button_create": "Créer",
+  "placeholder_folder_name": "Entrez le nom du dossier"
+  
+    
   }
 }

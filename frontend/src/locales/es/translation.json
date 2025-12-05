@@ -745,6 +745,10 @@
     "storage_desc": "Elige un proveedor de almacenamiento para comenzar con la gestión de archivos",
     "connect_google_drive": "Conectar Google Drive",
     "filesentry": "FilesEntry",
-    "google_drive": "Google Drive"
+    "google_drive": "Google Drive",
+    "create_folder": "Crear Carpeta",
+  "folder_name": "Nombre de la Carpeta",
+  "button_create": "Crear",
+  "placeholder_folder_name": "Ingrese el nombre de la carpeta"
   }
 }

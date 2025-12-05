@@ -770,6 +770,10 @@
     "storage_desc": "Escolha um provedor de armazenamento para começar com o gerenciamento de arquivos",
     "connect_google_drive": "Conectar Google Drive",
     "filesentry": "FilesEntry",
-    "google_drive": "Google Drive"
+    "google_drive": "Google Drive",
+    "create_folder": "Criar Pasta",
+  "folder_name": "Nome da Pasta",
+  "button_create": "Criar",
+  "placeholder_folder_name": "Digite o nome da pasta"
   }
 }

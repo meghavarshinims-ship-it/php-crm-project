@@ -740,6 +740,10 @@
     "storage_desc": "फ़ाइल प्रबंधन शुरू करने के लिए एक स्टोरेज प्रदाता चुनें",
     "connect_google_drive": "Google Drive कनेक्ट करें",
     "filesentry": "FilesEntry",
-    "google_drive": "Google Drive"
+    "google_drive": "Google Drive",
+      "create_folder": "फ़ोल्डर बनाएँ",
+  "folder_name": "फ़ोल्डर का नाम",
+  "button_create": "बनाएँ",
+  "placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें"
   }
 }

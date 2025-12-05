@@ -745,6 +745,10 @@
     "storage_desc": "اختر مزود تخزين للبدء في إدارة الملفات",
     "connect_google_drive": "اتصل بـ Google Drive",
     "filesentry": "FilesEntry",
-    "google_drive": "Google Drive"
+    "google_drive": "Google Drive",
+     "create_folder": "إنشاء مجلد",
+  "folder_name": "اسم المجلد",
+  "button_create": "إنشاء",
+  "placeholder_folder_name": "أدخل اسم المجلد"
   }
 }
