@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEmployeeFormValidator } from './validators'
+import { useTranslation } from "react-i18next"
 
 function AddEmployeeSkeleton() {
   return (
@@ -48,6 +49,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const countrySearchRef = useRef<HTMLInputElement | null>(null)
   const stateSearchRef = useRef<HTMLInputElement | null>(null)
   const citySearchRef = useRef<HTMLInputElement | null>(null)
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   // Form data
@@ -133,9 +135,13 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [, setloadingPhone] = useState(true)
   const [, setSelectedPhoneId] = useState<string>('')
 
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in");
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in");
+  const [lastCountry, setLastCountry] = useState<string | null>(null);
+
   // Validator hook (returns errors, validateForm, handleChange)
-  const { errors, validateForm, handleChange } =
-    useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork)
+  const { errors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
 
   // Filtered lists for rendering
   const filteredCountries = countries.filter((c) =>
@@ -210,7 +216,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })));
         }
       } catch (err) {
-        toast.error("Failed to load state/city data", { duration: 3000 });
+        toast.error(t('common.failed_to_load_countries'), { duration: 3000 });
       }
     };
     loadCascade();
@@ -233,7 +239,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           setFormData((prev: any) => ({ ...prev, country: selectedCountryId, state: '', city: '' }))
         }
       } catch (err) {
-        toast.error('Failed to load states.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_states'), { duration: 3000 })
       }
     })()
   }, [selectedCountryId])
@@ -253,7 +259,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           setFormData((prev: any) => ({ ...prev, state: selectedStateId, city: '' }))
         }
       } catch {
-        toast.error('Failed to load cities.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
       }
     })()
   }, [selectedStateId])
@@ -290,7 +296,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     const file = e.target.files?.[0]
     if (!file) return
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      toast.error('Please upload a valid JPEG or PNG image', { duration: 3000 })
+      toast.error(t('common:invalid_image'), { duration: 3000 })
       return
     }
     setRemoveProfile(false)
@@ -424,7 +430,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           await updateEmployeeProfile(profilePayload)
         }
 
-        toast.success('Employee updated successfully', { duration: 3000 })
+        toast.success(t('employee.suceessfully_updated'), { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       } else {
         // Create flow
@@ -440,13 +446,13 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         if (profileFile) payload.append('profile_picture', profileFile)
 
         await createEmployee(payload)
-        toast.success('Employee created successfully', { duration: 3000 })
+        toast.success(t('employee.successfully_created'), { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       }
     } catch (err: any) {
       const error = err as AxiosError<any>
       const responseMessage =
-        error?.response?.data?.message || 'Something went wrong while submitting the form.'
+        error?.response?.data?.message || t('employee.something_went_wrong')
       const fieldErrors = error?.response?.data?.errors
       if (fieldErrors && typeof fieldErrors === 'object') {
         const messages = Object.values(fieldErrors).flat().filter((m): m is string => typeof m === 'string')
@@ -460,15 +466,15 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     }
   }
 
-  const submitButtonLabel = loading ? (employeeId ? 'Updating...' : 'Submitting...') : (employeeId ? 'Update' : 'Submit')
+  const submitButtonLabel = loading ? (employeeId ? t('common.updating') : t('common.submitting')) : (employeeId ? t('common.update') : t('common.submit'))
 
   const personalDetailsFields = [
-    { label: 'First Name', field: 'first_name', required: true },
-    { label: 'Last Name', field: 'last_name', required: false },
-    { label: 'Primary Email', field: 'work_email', required: true },
-    { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: true },
-    { label: 'Secondary Number', field: 'work_phone_no', required: false },
+    { label: t('employee.first_name'), field: 'first_name', required: true },
+    { label: t('employee.last_name'), field: 'last_name', required: false },
+    { label: t('employee.primary_email'), field: 'work_email', required: true },
+    { label: t('employee.secondary_email'), field: 'personal_email', required: false },
+    { label: t('employee.primary_number'), field: 'mobile_no', required: true },
+    { label: t('employee.secondary_number'), field: 'work_phone_no', required: false },
   ]
 
   if (loadingStatic) return <AddEmployeeSkeleton />
@@ -480,15 +486,15 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
       <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Login Details
+          {t('employee.login_details')}
         </h2>
         <div className='grid gap-6 md:grid-cols-2'>
           <div className='space-y-2'>
             <Label>
-              User Name<span className='text-destructive -ml-1.5'>*</span>
+              {t('employee.username')}<span className='text-destructive -ml-1.5'>*</span>
             </Label>
             <Input
-              placeholder='Enter User Name'
+              placeholder={t('employee.enter_username')}
               value={formData.username}
               onChange={(e) => handleChange('username', e.target.value)}
               aria-invalid={!!errors.username}
@@ -510,7 +516,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           <div className='space-y-2'>
             <div className='flex items-center gap-1'>
               <Label>
-                Password
+                {t('employee.password')}
                 {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
               </Label>
             </div>
@@ -518,7 +524,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <div className='relative'>
               <Input
                 type={showPassword ? 'text' : 'password'}
-                placeholder='Enter Password'
+                placeholder={t('employee.enter_password')}
                 value={formData.password}
                 onChange={(e) => {
                   const val = e.target.value
@@ -567,7 +573,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
       <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Personal Details
+          {t('employee.personal_details')}
         </h2>
         <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
@@ -605,14 +611,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               <p className='text-sm font-medium truncate'>
                 {formData.first_name || formData.last_name
                   ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
-                  : 'Full Name'}
+                  : t('employee.first_name')}
               </p>
               <p className='text-muted-foreground text-xs'>
                 {formData.work_email ||
                   formData.personal_email ||
-                  'Email Address'}
+                  t('employee.email_address')}
               </p>
-              <p className="text-xs text-gray-500 mt-4 w-full">Supported file types: PNG, JPG</p>
+              <p className="text-xs text-gray-500 mt-4 w-full">{t('common.supported_file_types_png_jpg')}</p>
             </div>
             <input
               ref={fileInputRef}
@@ -634,10 +640,46 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
                   value={formData[field] || ''}
                   onChange={(phone: string, data: any) => {
-                    handleChange(field, phone)
-                    if (data && typeof data === 'object' && 'dialCode' in data) {
-                      if (field === 'mobile_no') setPhoneCountryCodeMobile(data.dialCode)
-                      else setPhoneCountryCodeWork(data.dialCode)
+                    const newCountry = data?.countryCode;
+
+                    const isCountryChanged =
+                      newCountry && lastCountry && newCountry !== lastCountry;
+
+                    // -----------------------------------
+                    // 1️⃣ If country changed → clear error
+                    // -----------------------------------
+                    if (isCountryChanged) {
+                      clearError(field);   // remove red error
+                    }
+
+                    // Update last country
+                    if (newCountry) {
+                      setLastCountry(newCountry);
+                    }
+
+                    // -----------------------------------
+                    // 2️⃣ Update dialCode / ISO first
+                    // -----------------------------------
+                    if (data && typeof data === "object") {
+                      if ("dialCode" in data) {
+                        if (field === "mobile_no") setPhoneCountryCodeMobile(data.dialCode);
+                        else setPhoneCountryCodeWork(data.dialCode);
+                      }
+
+                      if ("countryCode" in data) {
+                        if (field === "mobile_no") setPhoneIsoMobile(data.countryCode);
+                        else setPhoneIsoWork(data.countryCode);
+                      }
+                    }
+
+                    // -----------------------------------
+                    // 3️⃣ Only validate when phone number actually changes
+                    // -----------------------------------
+                    if (!isCountryChanged) {
+                      handleChange(field, phone); // Validate ONLY on typing
+                    } else {
+                      // If only country changed, update value without validating
+                      setFormData((prev: any) => ({ ...prev, [field]: phone }));
                     }
                   }}
                   inputProps={{
@@ -653,7 +695,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 />
               ) : (
                 <Input
-                  placeholder={`Enter ${label}`}
+                  placeholder={`${t('common.enter')} ${label}`}
                   value={formData[field as keyof typeof formData] || ''}
                   onChange={(e) => handleChange(field, e.target.value)}
                   disabled={field === 'employee_id' && type === 'edit'}
@@ -678,7 +720,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           ))}
           <div className='space-y-2'>
             <Label>
-              Country<span className='text-destructive'></span>
+              {t('employee.country')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.country}
@@ -691,14 +733,21 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               onValueChange={(val) => handleCountrySelect(val)}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder={userCountry || 'Select Country'} />
+                <SelectValue placeholder={
+                  userCountry ? (
+                    <span className="text-black">{userCountry}</span>
+                  ) : (
+                    t('common.select_country')
+                  )
+                }
+                />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     ref={countrySearchRef}
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={countrySearchTerm}
                     onChange={(e) => { e.stopPropagation(); setCountrySearchTerm(e.target.value) }}
                     onMouseDown={(e) => e.stopPropagation()}
@@ -715,7 +764,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     ))
                   ) : (
                     <div className="text-muted-foreground px-4 py-2 text-sm">
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -733,7 +782,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
           <div className='space-y-2'>
             <Label>
-              State<span className='text-destructive'></span>
+              {t('employee.state')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.state}
@@ -746,14 +795,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               onValueChange={(val) => handleStateSelect(val)}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select State' />
+                <SelectValue placeholder={t('employee.select_state')} />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     ref={stateSearchRef}
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={stateSearchTerm}
                     onChange={(e) => { e.stopPropagation(); setStateSearchTerm(e.target.value) }}
                     onMouseDown={(e) => e.stopPropagation()}
@@ -762,7 +811,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {states.length === 0 ? (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>No data found</div>
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>{t('common.no_data_found')}</div>
                   ) : filteredStates.length > 0 ? (
                       filteredStates.map((s) => (
                         <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
@@ -771,7 +820,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       ))
                     ) : (
                       <div className='text-muted-foreground px-4 py-2 text-sm'>
-                        No data found
+                        {t('common.no_data_found')}
                       </div>
                     )}
                 </div>
@@ -789,7 +838,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
           <div className='space-y-2'>
             <Label>
-              City<span className='text-destructive'></span>
+              {t('employee.city')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.city}
@@ -802,14 +851,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               onValueChange={(val) => handleCitySelect(val)}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select City' />
+                <SelectValue placeholder={t('employee.select_city')} />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     ref={citySearchRef}
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={citySearchTerm}
                     onChange={(e) => { e.stopPropagation(); setCitySearchTerm(e.target.value) }}
                     onMouseDown={(e) => e.stopPropagation()}
@@ -827,7 +876,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -845,10 +894,10 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
           <div className='space-y-2'>
             <Label>
-              Address<span className='text-destructive'></span>
+              {t('employee.address')}<span className='text-destructive'></span>
             </Label>
             <Textarea
-              placeholder='Enter Address'
+              placeholder={t('employee.enter_address')}
               value={formData.address}
               onChange={(e) => handleChange('address', e.target.value)}
               className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
@@ -869,7 +918,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             </div>
           </div>
           <div className='space-y-2'>
-            <Label>Timezone</Label>
+            <Label>{t('employee.timezone')}</Label>
             <Select
               value={formData.timezone_id}
               open={timezoneSelectOpen}
@@ -890,7 +939,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   userTimezone ? (
                     <span className="text-black">{userTimezone}</span>
                   ) : (
-                    'Select Timezone'
+                    t('employee.select_timezone')
                   )
                 } />
               </SelectTrigger>
@@ -898,7 +947,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={timezoneSearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -925,7 +974,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -945,7 +994,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           </div>
           {companyData?.crm_type === "homeBuilder" &&
             <div className='space-y-2'>
-              <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>Sales Agent</Label>
+              <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
               <Checkbox
                 id="salesAgentCheckbox"
                 className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
@@ -961,15 +1010,15 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
       <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Work Details
+          {t('employee.work_details')}
         </h2>
         <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='space-y-2'>
             <Label>
-              Job Title<span className='text-destructive'></span>
+              {t('employee.job_title')}<span className='text-destructive'></span>
             </Label>
             <Input
-              placeholder='Enter Job Title'
+              placeholder={t('employee.enter_job_title')}
               value={formData.job_title}
               onChange={(e) => handleChange('job_title', e.target.value)}
               aria-invalid={!!errors.job_title}
@@ -988,14 +1037,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             </div>
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role<span className='text-destructive -ml-1.5'>*</span></Label>
+            <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
             // required
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Choose Employee Role' />
+                <SelectValue placeholder={t('employee.select_role')} />
               </SelectTrigger>
               <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
                 {selectedRoleId.map((role) => (
@@ -1020,7 +1069,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
           <div className='space-y-2'>
             <Label>
-              Allocated Phone<span className='text-destructive'></span>
+              {t('employee.allocated_phone')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.phone_no}
@@ -1043,7 +1092,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   userPhoneNo ? (
                     <span className="text-black">{userPhoneNo}</span>
                   ) : (
-                    'Select Phone'
+                    t('employee.select_phone')
                   )
                 }
                 />
@@ -1052,7 +1101,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.search')}
                     value={phoneSearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1078,7 +1127,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   ))
                 ) : (
                   <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
+                    {t('common.no_data_found')}
                   </div>
                 )}
               </SelectContent>
@@ -1103,7 +1152,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           onClick={resetForm}
           disabled={loading}
         >
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           type='submit'

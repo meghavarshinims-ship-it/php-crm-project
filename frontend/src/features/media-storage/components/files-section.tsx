@@ -69,7 +69,7 @@ export const FilesSection = ({
 
    
       {
-      files.length > 0 && (
+       
       viewMode === 'list' ? (
         <FilesTable files={files} isTrashEnabled={isTrashEnabled}   onCopyLink={handleCopyLink} />
       ) : (
@@ -80,12 +80,12 @@ export const FilesSection = ({
             onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
           ))}
         </div>
-      ))}
+      )}
 
       {/* EMPTY STATE */}
       {files.length === 0 && (
         <div className="flex w-full flex-col items-center justify-center mt-6">
-          <NoFilesIcon size={200} />
+          <NoFilesIcon size={130} />
           <p className="text-center text-gray-500">No files found.</p>
         </div>
       )}

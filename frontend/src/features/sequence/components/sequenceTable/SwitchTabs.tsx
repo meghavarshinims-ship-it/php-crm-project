@@ -23,7 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
+import { getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -33,6 +33,7 @@ import { format } from "date-fns";
 import React from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
+
 // import SequenceTableList from "../../sequenceTableList";
 
 interface SequenceFormData {
@@ -72,7 +73,7 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
-    
+
 
 }
 
@@ -94,7 +95,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
         value instanceof Date ? new Date(1970, 0, 1, value.getHours(), value.getMinutes()) : new Date(1970, 0, 1, 0, 0)
     );
     const [open, setOpen] = React.useState(false);
-    
+
 
     // Sync with prop changes
     React.useEffect(() => {
@@ -115,7 +116,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
-    
+
 
     return (
         <div className="flex flex-col gap-1">
@@ -208,7 +209,7 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
 
 
 const AddTrigar = ({ setTriggerModalOpen }: any) => {
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
@@ -285,22 +286,22 @@ const SequenceTitleComponent = ({
     setSequenceTitle,
     setTitleError,
 }: any) => {
-const { t } = useTranslation();  
+    const { t } = useTranslation();
     return (
-        <div className="bg-white z-10 w-full mx-auto mt-3 mb-6 relative">
+        <div className="z-10 w-full mx-auto mt-3 mb-6 relative">
             {/* Label (optional) */}
-            {/* <Label
+            <Label
                 className="block text-sm font-medium mb-1"
                 htmlFor="seqTitle"
             >
                 Sequence Title<span className="text-red-500">*</span>
-            </Label> */}
+            </Label>
 
             <Input
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -447,7 +448,7 @@ const WorkflowSettings = ({
             }));
         }
     }, [sequenceData]);
-        const { t } = useTranslation();
+    const { t } = useTranslation();
     // ✅ Function to apply changes
     const handleApply
         = async () => {
@@ -843,7 +844,7 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 export default function SwitchTabs() {
-        const { t } = useTranslation();   // ← inside component (ok)
+    const { t } = useTranslation();   // ← inside component (ok)
 
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -863,6 +864,8 @@ export default function SwitchTabs() {
     const [isSaving, setIsSaving] = useState(false);
     const [sequenceData, setSequenceData] = useState<any>(null);
     const [sequenceId, setSequenceId] = useState<any>(null);
+    const [isPushingLive, setIsPushingLive] = useState(false);
+
     const navigate = useNavigate();
     const { identifier } = useParams({
         from: "/$identifier/_authenticated/sequence/switchTabs",
@@ -931,7 +934,7 @@ export default function SwitchTabs() {
 
     const handlePushLive = async () => {
         try {
-            setIsSaving(true);
+            setIsPushingLive(true);
 
             let idToUse = sequenceId;
 
@@ -953,7 +956,7 @@ export default function SwitchTabs() {
             console.error(t("sequence.workflow_push_live_fail"), error);
             toast.error(t("sequence.workflow_push_fail"), { duration: 1000 });
         } finally {
-            setIsSaving(false);
+            setIsPushingLive(false);
         }
     };
     const handleSaveWorkflow = async (publish_at: any, record_status: any): Promise<number | null> => {
@@ -1057,7 +1060,7 @@ export default function SwitchTabs() {
                 execution_time: seq.execution_time || null,
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
-                templates:seq?.template
+                templates: seq?.template
             }));
 
             // ✅ Enrich sequences with templates
@@ -1548,24 +1551,13 @@ export default function SwitchTabs() {
                             )}
                         </div>
                     </div>
-
-                    <div
-                        className="
-    fixed bottom-4 left-0 right-0      
-    flex justify-center sm:justify-end 
-    gap-2 flex-wrap                    
-    px-3 sm:px-6 
-   
-    z-50
-    
-  "
-                    >
+                    <div className="fixed bottom-4 left-0 right-0 flex justify-center sm:justify-end gap-2 flex-wrap px-3 sm:px-6 z-50">
                         <Button
                             className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-md"
                             variant="outline"
                             onClick={handleCancel}
                         >
-                           {t("sequence.button_cancel")}
+                            {t("sequence.button_cancel")}
                         </Button>
 
                         <Button
@@ -1573,16 +1565,16 @@ export default function SwitchTabs() {
                             disabled={isSaving}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
-                            {isSaving ? 'Saving...' : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
+                            {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
                         </Button>
 
                         {!sequenceData?.publish_at && (
                             <Button
                                 className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md"
-                                disabled={isSaving}
+                                disabled={isPushingLive}
                                 onClick={handlePushLive}
                             >
-                                {isSaving ?  t("sequence.processing") : t("sequence.push_live")}
+                                {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
                             </Button>
                         )}
                     </div>

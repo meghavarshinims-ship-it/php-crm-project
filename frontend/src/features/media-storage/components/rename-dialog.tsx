@@ -51,7 +51,7 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
 
     await onRename(finalName)
     onOpenChange(false)
-    setFileName('')
+  //  setFileName('')
   }
 
   const handleCancel = () => {

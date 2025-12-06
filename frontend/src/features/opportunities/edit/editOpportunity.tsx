@@ -1745,6 +1745,7 @@ import {
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { DocumentViewer } from '@/components/DocumentViewer'
 
 type Email = {
   id: string
@@ -2131,6 +2132,8 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
   const [isSimulating, setIsSimulating] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [viewFile, setViewFile] = useState<any>(null)
   // const [removedFileData, setRemovedFileData] = useState<any>([]);
 
   const simulateProgress = () => {
@@ -2354,7 +2357,10 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
                       alt=''
                       className='h-8 w-8'
                     />
-                    <div>
+                    <div onClick={()=> {
+                      setOpen(true);
+                      setViewFile(file);
+                      }} className='cursor-pointer'>
                       <p
                         className={`text-sm font-medium ${file.invalid ? 'text-red-600' : ''
                           }`}
@@ -2387,6 +2393,7 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
           </div>
         )}
       </div>
+      <DocumentViewer isOpen={open} onClose={(e) => { e.stopPropagation(); setOpen(!open)}} file={viewFile} module={'opportunity'} />
     </div>
   )
 }
