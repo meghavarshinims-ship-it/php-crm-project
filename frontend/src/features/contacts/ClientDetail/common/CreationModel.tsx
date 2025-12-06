@@ -114,7 +114,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
 }
 
 
-const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileData: any }) => {
+const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: number, profileData: any, onCloseEmail: any }) => {
     const [loading, setLoading] = useState(false)
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
@@ -235,6 +235,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             toast.success("Email sent successfully", { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
+            onCloseEmail?.();
             if (textRef.current) {
                 textRef.current.textContent = "";
             }
@@ -1321,9 +1322,9 @@ export const getFileIcons = (file: string) => {
         return docIcon
     } else if (file.endsWith('.docx') || file.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
         return docxIcon
-    } else if(file.endsWith('.svg') || file.includes("image/svg+xml")) {
+    } else if (file.endsWith('.svg') || file.includes("image/svg+xml")) {
         return svgIcon
-    } else if(file.endsWith('.jpeg') || file.includes("image/jpeg")) {
+    } else if (file.endsWith('.jpeg') || file.includes("image/jpeg")) {
         return jpegIcon
     }
 }
@@ -1662,17 +1663,21 @@ const CreationModel = ({ mode,
     setShowCreationModel,
     selectedNoteId,
     onClose,
-    onCloseDocument
+    onCloseDocument,
+    onCloseEmail
 }: any) => {
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     const normalizedContactId = Number(id);
     const handleClose = () => {
         onClose?.(); // triggers parent handler
     };
+    const handleCloseEmail = () => {
+        onCloseEmail?.()
+    }
 
     return (
         <Card className="border-none shadow-none pt-0">
-            {mode === "email" && <EmailModel contact_id={normalizedContactId} profileData={profileData} />}
+            {mode === "email" && <EmailModel contact_id={normalizedContactId} profileData={profileData} onCloseEmail={handleCloseEmail} />}
             {mode === "notes" && <NotesModel contact_id={normalizedContactId} noteId={selectedNoteId} onClose={handleClose} />}
             {mode === "task" && (
                 <TaskModel
