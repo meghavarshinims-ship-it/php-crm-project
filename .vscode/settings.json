@@ -1,0 +1,22 @@
+{
+  "files.watcherExclude": {
+    "**/routeTree.gen.ts": true,
+    "**/.tanstack/**": true
+  },
+  "files.exclude": {
+    "**/.tanstack": true
+  },
+  "files.autoSave": "off",
+  "[typescript]": {
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "never"
+    }
+  },
+  "typescript.tsserver.watchOptions": {
+    "excludeDirectories": [
+      "**/.tanstack"
+    ]
+  }
+}
+

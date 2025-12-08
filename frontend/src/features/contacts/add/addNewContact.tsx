@@ -99,9 +99,9 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   }, [onCountryCodeChange])
 
   return (
-    <div className='relative mb-4 w-full gap-2'>
+    <div className='relative w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-1 text-sm font-semibold text-black'>{label}</label>
+        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
@@ -755,7 +755,7 @@ function AddContact(): React.ReactElement {
                     <AvatarImage src={profileImage} alt='Profile left' />
                   </Avatar>
                   <div className='relative'>
-                    <p className='text-xs font-semibold'>Profile Picture</p>
+                    <p className='mb-2 text-xs font-semibold'>Profile Picture</p>
                     {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
                       Image size should be 512×512px
                     </p> */}
@@ -952,7 +952,7 @@ function AddContact(): React.ReactElement {
                   render={({ field }) => (
                     <SourceSearch
                       value={field.value || ""}
-                      label={<Label className="mb-2">Source</Label>}
+                      label={<Label className='font-semibold'>Source</Label>}
                       onValueChange={async (value) => {
                         // update the main field
                         field.onChange(value);
@@ -984,7 +984,7 @@ function AddContact(): React.ReactElement {
                     <div className="space-y-2">
                       <TeamMemberSearch
                         label={
-                          <Label>
+                          <Label className='font-semibold'>
                             Owner (Assign To)
                           </Label>
                         }

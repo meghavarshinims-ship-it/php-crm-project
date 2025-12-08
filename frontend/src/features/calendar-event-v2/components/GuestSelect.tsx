@@ -3,11 +3,13 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
 import { getContactsForAppointment } from "@/api/contact"; // MAKE SURE THIS API RETURNS CONTACT LIST
+import { useTranslation } from "react-i18next";
+
 
 export default function GuestSelect({ contacts, setContacts, error }: any) {
     const [allContacts, setAllContacts] = useState<any[]>([]);
     const [query, setQuery] = useState("");
-
+    const { t } = useTranslation();
     useEffect(() => {
         getContactsForAppointment().then((res: any) => {
             const result = res?.data?.data ?? res?.data ?? res;
@@ -48,7 +50,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
             <div className="w-full">
 
                 <Input
-                    placeholder="Add guests"
+                    placeholder={t("calendar.add_guest")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                 />
@@ -71,13 +73,13 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                                     className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
                                     onClick={handleAddExternal}
                                 >
-                                    Invite "{query}"
+                                    {t("calendar.invite")} "{query}"
                                 </li>
                             )}
 
                             {!filtered.length && !isValidEmail(query) && (
                                 <li className="px-3 py-2 text-muted-foreground cursor-default">
-                                    No results
+                                    {t("common.no_results")}
                                 </li>
                             )}
                         </ul>

@@ -1,4 +1,38 @@
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios'
+
+interface Employee {
+  employee_id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  work_email: string;
+  personal_email: string;
+  mobile_no: string;
+  work_phone_no: string;
+  country_id: number | null;
+  state_id: number | null;
+  city_id: number | null;
+  address: string;
+  timezone_id: string;
+  role_id: number | null;
+  date_of_birth: string | null;
+  job_title: string;
+  employee_role: string;
+  salary_type: string;
+  current_pay: string;
+  salary_effective_date: string | null;
+  emergency_first_name: string;
+  emergency_last_name: string;
+  emergency_email: string;
+  emergency_mobile_no: string;
+  emergency_relationship: string;
+  profile_picture: string;
+  language_id: string;
+  signature_description: string;
+  is_sales_agent: number;
+  phone_no: string;
+}
 
 export const getEmployees = async () => {
   const { data } = await axios.get(`/employees`);
@@ -107,4 +141,13 @@ export const getEmployeesMetaData = async (
     meta: data.meta,
     links: data.links,
   };
+};
+
+// React Query hook
+export const useEmployee = (id: number) => {
+  return useQuery<Employee>({
+    queryKey: ["employees", id],
+    queryFn: () => getEmployeeById(id),
+    enabled: !!id,
+  });
 };
