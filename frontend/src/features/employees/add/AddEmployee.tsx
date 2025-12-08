@@ -135,9 +135,13 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [, setloadingPhone] = useState(true)
   const [, setSelectedPhoneId] = useState<string>('')
 
+  const [phoneIsoMobile, setPhoneIsoMobile] = useState("in");
+  const [phoneIsoWork, setPhoneIsoWork] = useState("in");
+  const [lastCountry, setLastCountry] = useState<string | null>(null);
+
   // Validator hook (returns errors, validateForm, handleChange)
-  const { errors, validateForm, handleChange } =
-    useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork)
+  const { errors, validateForm, handleChange, clearError } =
+    useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
 
   // Filtered lists for rendering
   const filteredCountries = countries.filter((c) =>
@@ -636,10 +640,46 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
                   value={formData[field] || ''}
                   onChange={(phone: string, data: any) => {
-                    handleChange(field, phone)
-                    if (data && typeof data === 'object' && 'dialCode' in data) {
-                      if (field === 'mobile_no') setPhoneCountryCodeMobile(data.dialCode)
-                      else setPhoneCountryCodeWork(data.dialCode)
+                    const newCountry = data?.countryCode;
+
+                    const isCountryChanged =
+                      newCountry && lastCountry && newCountry !== lastCountry;
+
+                    // -----------------------------------
+                    // 1️⃣ If country changed → clear error
+                    // -----------------------------------
+                    if (isCountryChanged) {
+                      clearError(field);   // remove red error
+                    }
+
+                    // Update last country
+                    if (newCountry) {
+                      setLastCountry(newCountry);
+                    }
+
+                    // -----------------------------------
+                    // 2️⃣ Update dialCode / ISO first
+                    // -----------------------------------
+                    if (data && typeof data === "object") {
+                      if ("dialCode" in data) {
+                        if (field === "mobile_no") setPhoneCountryCodeMobile(data.dialCode);
+                        else setPhoneCountryCodeWork(data.dialCode);
+                      }
+
+                      if ("countryCode" in data) {
+                        if (field === "mobile_no") setPhoneIsoMobile(data.countryCode);
+                        else setPhoneIsoWork(data.countryCode);
+                      }
+                    }
+
+                    // -----------------------------------
+                    // 3️⃣ Only validate when phone number actually changes
+                    // -----------------------------------
+                    if (!isCountryChanged) {
+                      handleChange(field, phone); // Validate ONLY on typing
+                    } else {
+                      // If only country changed, update value without validating
+                      setFormData((prev: any) => ({ ...prev, [field]: phone }));
                     }
                   }}
                   inputProps={{
