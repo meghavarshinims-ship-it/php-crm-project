@@ -17,7 +17,7 @@ import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-a
 
 // Import TanStack Query hooks
 import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
-
+import { useTranslation } from "react-i18next"
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
@@ -138,6 +138,7 @@ function AppointmentsSkeleton() {
 }
 
 function RecentActivitiesSkeleton() {
+  const { t } = useTranslation();
   return (
     <Card
       className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-white shadow-none border-none'
@@ -147,7 +148,8 @@ function RecentActivitiesSkeleton() {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent Activities</h2>
+
+        <h2 className='mb-4 text-lg font-medium'>{t("contact.details.activities.heading")}</h2>
         <div className='sticky top-10 space-y-6'>
           {[...Array(3)].map((_, i) => (
             <div key={i}>
