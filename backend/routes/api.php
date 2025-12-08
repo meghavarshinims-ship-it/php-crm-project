@@ -966,6 +966,7 @@ Route::apiResource('categories', CategoryController::class);
          Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
+        Route::post('/drive-chunk-upload', [GoogleDriveController::class, 'chunkUpload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
         Route::get('/drive-view/{path}', [GoogleDriveController::class, 'viewFile']);
         Route::get('/drive-download/{path}', [GoogleDriveController::class, 'downloadFile']);
@@ -1019,6 +1020,8 @@ Route::apiResource('categories', CategoryController::class);
         Route::delete('/filesentry-hard-delete/{path}', [FilesEntryController::class, 'deleteHard']); 
         Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
+        Route::post('/filesentry-chunk-upload', [FilesEntryController::class, 'chunkUpload']);
+
 
         //edifice integration
         Route::prefix('edifice')->group(function () {

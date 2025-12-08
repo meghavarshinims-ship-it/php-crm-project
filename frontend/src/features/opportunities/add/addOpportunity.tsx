@@ -147,6 +147,14 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
     }
 
+    if (field === 'email') {
+      if (!value.trim()) {
+        error = 'Primary email is required.'
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error = 'Enter a valid email.'
+      }
+    }
+
     if (field === 'opportunity_name') {
       if (!value.trim()) error = 'Opportunity name is required.'
     }
@@ -212,6 +220,15 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     // Validate owner_id
     if (!formData.owner_id.trim()) {
       newErrors.owner_id = 'Owner is required.'
+      isValid = false
+    }
+
+    // Validate email
+    if (!formData.email.trim()) {
+      newErrors.email = 'Primary email is required.'
+      isValid = false
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Enter a valid email.'
       isValid = false
     }
 
@@ -342,6 +359,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', '1')
     })()
   }, [stageId, pipeline])
 
@@ -386,6 +404,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       }
                     }}
                     errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                    allowAdd={true}
                   />
                   {/* {errors.contact_id && (
                   <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
@@ -397,15 +416,16 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
                 <div className='space-y-2'>
                   <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                  {/* <Label>Primary Email</Label> */}
                   <Input
                     placeholder='Enter Primary Email'
                     value={formData.email}
-                    readOnly={true}
+                    // readOnly={true}
                     onChange={(e) => handleChange('email', e.target.value)}
                     className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                   />
-                  {errors.email && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                  {!formData.email && errors.email && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.email}
                     </p>
@@ -419,12 +439,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     enableSearch
                     value={formData.phone_no}
                     onChange={(val) => handlePhoneChange(val)}
-                    inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                    inputClass='flex items-center border-2 border-gray-400 ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                     buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                     dropdownClass='overflow-auto top-8'
                     containerClass='flex-1'
                     buttonStyle={{ border: 'none', background: 'transparent' }}
-                    disabled={true}
+                  // disabled={true}
                   />
                   {errors.phone_no && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>

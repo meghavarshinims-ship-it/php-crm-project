@@ -109,7 +109,7 @@ export function CustomPhoneInput({
               onCountryCodeChange(data.dialCode || '')
             }
           }}
-          inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+          inputClass='flex items-center rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
           buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
           dropdownClass='overflow-auto top-8'
           containerClass='flex-1'
@@ -140,48 +140,6 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  // const [formData, setFormData] = useState({
-  //   contact_name: '',
-  //   email: '',
-  //   phone_no: '',
-  //   opportunity_name: '',
-  //   pipline_id: '',
-  //   contact_id: '',
-  //   opportunity_stage_id: '',
-  //   opportunity_status_id: '',
-  //   opportunity_value: '',
-  //   owner_id: '',
-  //   follower_id: '',
-  //   followers: [] as number[],
-  //   business_name: '',
-  //   opportunity_source: '',
-  //   tags: [] as number[],
-  //   industry_type_id: '',
-  //   source_id: '',
-  // })
-
-  // const resetForm = () => {
-  //   setFormData({
-  //     contact_name: '',
-  //     email: '',
-  //     phone_no: '',
-  //     opportunity_name: '',
-  //     pipline_id: '',
-  //     contact_id: '',
-  //     opportunity_stage_id: '',
-  //     opportunity_status_id: '',
-  //     opportunity_value: '',
-  //     owner_id: '',
-  //     follower_id: '',
-  //     followers: [],
-  //     business_name: '',
-  //     opportunity_source: '',
-  //     tags: [] as number[],
-  //     industry_type_id: '',
-  //     source_id: '',
-  //   })
-  //   setErrors({})
-  // }
 
   const form = useForm({
     defaultValues: {
@@ -463,7 +421,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
-    ; (async function () {
+    (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
@@ -471,6 +429,7 @@ export function AddOpportunityDialog({
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
 
@@ -558,6 +517,7 @@ export function AddOpportunityDialog({
                         }
                       }}
                       errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                      allowAdd={true}
                     />
 
                     {/* <div className='relative'>
@@ -649,10 +609,11 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2'>
                     <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                    {/* <Label>Primary Email</Label> */}
                     <Input
                       placeholder='Enter Primary Email'
                       value={formData.email}
-                      readOnly={true}
+                      // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
                       className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                     />
@@ -671,12 +632,12 @@ export function AddOpportunityDialog({
                       enableSearch
                       value={formData.phone_no}
                       onChange={(val) => handlePhoneChange(val)}
-                      inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass='flex items-center border-2 border-gray-400 ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       containerClass='flex-1'
                       buttonStyle={{ border: 'none', background: 'transparent' }}
-                      disabled={true}
+                      // disabled={true}
                     />
                     {errors.phone_no && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>

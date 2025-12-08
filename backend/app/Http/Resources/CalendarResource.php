@@ -26,11 +26,16 @@ class CalendarResource extends JsonResource
         if (!empty($this->timezone_id)) {
             $timezone = Timezone::find($this->timezone_id);
         } else {
-            // Step 2: Fallback to company timezone
+            // Step 2: Company timezone
             $timezoneId = getUserOrCompanyTimezoneDetails();
             if ($timezoneId) {
                 $timezone = Timezone::find($timezoneId);
             }
+        }
+        
+        // FIX: Ensure $timezone is always a single model
+        if ($timezone instanceof \Illuminate\Database\Eloquent\Collection) {
+            $timezone = $timezone->first();
         }
 
         return [

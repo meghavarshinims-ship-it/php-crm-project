@@ -28,7 +28,7 @@
     <table>
         <thead>
             <tr>
-                <th>Employee ID</th>
+                <!-- <th>Employee ID</th> -->
                 <th>Name</th>
                 <th>Email</th>
                 <th>Job Title</th>
@@ -39,7 +39,7 @@
         <tbody>
             @foreach($employees as $employee)
                 <tr>
-                    <td>{{ $employee['employee_id'] }}</td>
+                    <!-- <td>{{ $employee['employee_id'] }}</td> -->
                     <td>{{ $employee['name'] }}</td>
                     <td>{{ $employee['email'] }}</td>
                     <td>{{ $employee['job_title'] }}</td>

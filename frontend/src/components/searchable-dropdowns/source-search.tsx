@@ -153,7 +153,7 @@ export const SourceSearch = ({
 
   return (
     <div>
-      <div className='flex items-center justify-between w-full mb-1'>
+      <div className='flex items-center justify-between w-full mb-2'>
         {label ? (
           label
         ) : (

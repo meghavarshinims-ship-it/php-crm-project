@@ -49,6 +49,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
+// import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -141,6 +142,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
+    // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
     const { t } = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
@@ -561,10 +563,16 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             </div>
         );
     }
-    
+
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+            {/* <div className='flex items-center justify-between w-full'>
+                <AddOpportunityDialog
+                    open={addOpportunityOpen}
+                    onOpenChange={setAddOpportunityOpen}
+                />
+            </div> */}
 
             {/* Contact Header */}
             <ContactHeader
@@ -833,19 +841,19 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                         {/* General Information Section */}
                         <CollapsibleSection
-                            title="General Information"
+                            title={t("contact.details.general_infor")}
                             isCollapsed={true}
                             sectionId="generalInfo"
                             activeSection={activeSection}
                             onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
-                            <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
+                            <DatePickerInput control={form.control} name="first_contact_date" label={t("contact.details.first_contact_date")} placeholder={t("contact.details.placeholder_first_contact_date")} />
+                            <DatePickerInput control={form.control} name="second_contact_date" label={t("contact.details.second_contact_date")} placeholder={t("contact.details.placeholder_second_contact_date")} />
 
                             <SelectField
                                 name='country'
-                                label='Country'
-                                placeholder={country ? <span className="text-black">{country}</span> : 'Select Country'}
+                                label={t("contact.details.country")}
+                                placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
                                 options={countryOptions}
                                 form={form as any}
                                 onValueChange={(val) => {
@@ -858,8 +866,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             <SelectField
                                 name='state'
-                                label='State'
-                                placeholder='Select State'
+                                label={t("contact.details.state")}
+                                placeholder={t("contact.details.state_title")}
                                 options={stateOptions}
                                 form={form as any}
                                 onValueChange={(val) => {
@@ -872,18 +880,18 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             <SelectField
                                 name='city'
-                                label='City'
-                                placeholder='Select City'
+                                label={t("contact.details.city")}
+                                placeholder={t("contact.details.city_title")}
                                 options={cityOptions}
                                 form={form as any}
                                 loading={isCitiesLoading}
                             />
 
-                            <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
+                            <FormInput control={form.control} name="zip_code" label={t("contact.details.zip")} placeholder={t("contact.details.zip_title")} />
 
                             {/* DND Checkboxes */}
                             <CheckboxRow
-                                label="DND All Channels"
+                                label={t("contact.details.dnd_all")}
                                 checked={allSelected}
                                 indeterminate={someSelected}
                                 onChange={toggleAll}
@@ -896,7 +904,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_call"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Calls & Voicemails"
+                                        label={t("contact.details.call_voice")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -908,7 +916,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_mail"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Email"
+                                        label={t("contact.details.email")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -920,7 +928,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_sms"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Text Messages"
+                                        label={t("contact.details.text_msg")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -932,7 +940,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_whatsapp"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="WhatsApp"
+                                        label={t("contact.details.whatsapp")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -943,31 +951,31 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         {/* Additional Information Section */}
                         {permission === "homeBuilder" && (
                             <CollapsibleSection
-                                title="Additional Information"
+                                title={t("contact.details.additional_info")}
                                 isCollapsed={true}
                                 sectionId="additionalInfo"
                                 activeSection={activeSection}
                                 onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                             >
-                                <FormInput control={form.control} name="currentlyRenting" label="Are You Currently Renting?" placeholder="Yes / No" />
-                                <FormInput control={form.control} name="howManyChildren" label="How Many Children?" placeholder="Enter number of children" />
+                                <FormInput control={form.control} name="currentlyRenting" label={t("contact.details.are_you_renting")} placeholder={t("contact.details.yes_no")} />
+                                <FormInput control={form.control} name="howManyChildren" label={t("contact.details.how_many_child")} placeholder={t("contact.details.enter_no_children")} />
                             </CollapsibleSection>
                         )}
 
                         {/* Realtor Details Section */}
                         {permission === "homeBuilder" && (
                             <CollapsibleSection
-                                title="Realtor Details"
+                                title={t("contact.details.realtor_detail")}
                                 isCollapsed={true}
                                 sectionId="realtorDetails"
                                 activeSection={activeSection}
                                 onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                             >
-                                <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
-                                <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
-                                <PhoneInputField control={form.control} name="realtorPhoneNo" label="Primary No" placeholder="Enter Phone No" />
-                                <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
-                                <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
+                                <FormInput control={form.control} name="realtorName" label={t("contact.details.realtor_name")} placeholder={t("contact.details.enter_realtor_name")} />
+                                <FormInput control={form.control} name="realtorEmail" label={t("contact.details.realtor_email")} placeholder={t("contact.details.realtor_email_placeholder")} />
+                                <PhoneInputField control={form.control} name="realtorPhoneNo" label={t("contact.details.r_primary_no")} placeholder={t("contact.details.r_primary_no_placeholder")} />
+                                <FormInput control={form.control} name="brokerage" label={t("contact.details.realtor_brockerage")} placeholder={t("contact.details.realtor_brockerage_placeholder")} />
+                                <FormTextarea control={form.control} name="comment" label={t("contact.details.realtor_comment")} placeholder={t("contact.details.realtor_comment_placeholder")} />
                             </CollapsibleSection>
                         )}
                     </div>
@@ -982,7 +990,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             {updateContactMutation.isPending ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`
+                                ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_contact_details")}`
                             )}
                         </Button>
                     </div>

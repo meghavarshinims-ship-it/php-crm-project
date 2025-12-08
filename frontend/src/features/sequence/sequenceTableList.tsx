@@ -59,7 +59,7 @@ export const getSortIcon = (sort: any) => {
 export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-        const { t } = useTranslation(); 
+  const { t } = useTranslation();
 
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
@@ -70,6 +70,11 @@ export default function SequenceTableList() {
   const perPage = 10;
 
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [toggleConfirm, setToggleConfirm] = useState<{
+    id: number | null;
+    checked: boolean;
+  } | null>(null);
+
 
   const { identifier } = useParams({
     from: "/$identifier/_authenticated/sequence/",
@@ -118,7 +123,7 @@ export default function SequenceTableList() {
           created_at: new Date(item.created_at).toLocaleString(),
           totalEnrolled: item.total_enrolled ?? 0,
           activeEnrolled: item.active_enrolled ?? 0,
-          delivered: item.delivered ?? 0,
+          delivered: item.emails_delivered ?? 0,
           Opened: item.emails_opened ?? 0,
           Clicked: item.emails_clicked ?? 0,
           Replied: item.emails_replied ?? 0,
@@ -212,23 +217,23 @@ export default function SequenceTableList() {
     },
 
     { accessorKey: "totalEnrolled", header: t("sequence.label_total_enrolled") },
-    { accessorKey: "activeEnrolled", header: t("sequence.label_active_enrolled")},
+    { accessorKey: "activeEnrolled", header: t("sequence.label_active_enrolled") },
     { accessorKey: "delivered", header: t("sequence.label_delivered") },
     { accessorKey: "Opened", header: t("sequence.label_opened") },
-    { accessorKey: "Clicked", header:t("sequence.label_clicked") },
+    { accessorKey: "Clicked", header: t("sequence.label_clicked") },
     { accessorKey: "Replied", header: t("sequence.label_replied") },
-    { accessorKey: "bounced", header:t("sequence.label_bounced") },
+    { accessorKey: "bounced", header: t("sequence.label_bounced") },
     { accessorKey: "Owner", header: t("sequence.label_owner") },
 
     {
       accessorKey: "created_at",
-      header:t("sequence.label_created_on"),
+      header: t("sequence.label_created_on"),
       enableSorting: true,
     },
 
     {
       accessorKey: "record_status",
-      header:t("sequence.label_status"),
+      header: t("sequence.label_status"),
       cell: ({ row }) => (
         <span
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
@@ -243,13 +248,15 @@ export default function SequenceTableList() {
       accessorKey: "toggle",
       header: t("sequence.label_enabled/disabled"),
       cell: ({ row }) => (
-        <Switch className="mx-auto !block"
+        <Switch
+          className="mx-auto !block"
           data-no-nav
           checked={!!row.original.record_status}
           onCheckedChange={(checked) =>
-            handleToggleStatus(row.original.id, checked)
+            setToggleConfirm({ id: row.original.id, checked })
           }
         />
+
       ),
     },
 
@@ -300,6 +307,7 @@ export default function SequenceTableList() {
   });
 
   return (
+    <>
     <div className="w-full overflow-x-auto">
       <table className="min-w-full border border-gray-200 text-sm">
         <thead className="bg-[#F3F4F8]">
@@ -330,40 +338,34 @@ export default function SequenceTableList() {
 
         <tbody>
           {loading && <SpinnerRow colSpan={columns.length} />}
-          { !loading &&
-          table.getRowModel().rows.map((row) => (
-            <tr
-              key={row.id}
-              className="border-b hover:bg-[#E7EBF5] cursor-pointer"
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest("th")) return;
-                if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
-                if ((e.target as HTMLElement).closest("[data-title-text]")) return;
+          {!loading &&
+            table.getRowModel().rows.map((row) => (
+              <tr
+                key={row.id}
+                className="border-b hover:bg-[#E7EBF5] cursor-pointer"
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("th")) return;
+                  if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
+                  if ((e.target as HTMLElement).closest("[data-title-text]")) return;
 
-                navigate({
-                  to: SwitchTabsRoute.to,
-                  params: { identifier },
-                  search: { id: row.original.id },
-                });
-              }}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-5 truncate">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
+                  navigate({
+                    to: SwitchTabsRoute.to,
+                    params: { identifier },
+                    search: { id: row.original.id },
+                  });
+                }}
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <td key={cell.id} className="py-2 px-5 truncate">
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
         </tbody>
       </table>
 
-      <Pagination
-        page={page}
-        total={total}
-        pageSize={perPage}
-        lastSize={lastPage}
-        onPageChange={setPage}
-      />
+      
 
       <AlertDialog
         open={!!deleteTarget}
@@ -386,6 +388,53 @@ export default function SequenceTableList() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog
+        open={!!toggleConfirm}
+        onOpenChange={(v) => !v && setToggleConfirm(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {toggleConfirm?.checked
+                ? t("sequence.confirm_enable")
+                : t("sequence.confirm_disable")}
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              {toggleConfirm?.checked
+                ? t("sequence.confirm_enable_desc")
+                : t("sequence.confirm_disable_desc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-blue-600"
+              onClick={() => {
+                if (toggleConfirm?.id != null) {
+                  handleToggleStatus(toggleConfirm.id, toggleConfirm.checked);
+                }
+                setToggleConfirm(null);
+              }}
+            >
+              {t("sequence.confirm")}
+            </AlertDialogAction>
+
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </div>
+    <Pagination
+        page={page}
+        total={total}
+        pageSize={perPage}
+        lastSize={lastPage}
+        onPageChange={setPage}
+      />
+      </>
+    
   );
 }

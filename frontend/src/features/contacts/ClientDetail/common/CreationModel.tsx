@@ -7,9 +7,13 @@ import { useEffect, useRef, useState } from "react";
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
 import pdfIcon from "@/assets/PDF.svg"
-import jpgIcon from "@/assets/JPEG.svg"
+import jpegIcon from "@/assets/JPEG.svg"
 import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
+import docIcon from "@/assets/DOC.svg"
+import docxIcon from "@/assets/DOCX.svg"
+import svgIcon from "@/assets/SVG.svg"
+import jpgIcon from "@/assets/JPG.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -33,7 +37,7 @@ import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { contactKeys } from "@/hooks/queries/useContactQueries";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
-
+import { useTranslation } from "react-i18next"
 function resetObj(prev: any) {
     return {
         contact_id: 0,
@@ -71,7 +75,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
             selectEmail(emails[0])
         }
     }, [])
-
+    const { t } = useTranslation();
     return (
         <div className="relative w-full">
             {/* Button to toggle dropdown */}
@@ -89,7 +93,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
             {/* Dropdown overlay */}
             {open && (
                 <Command className="absolute top-full left-0 z-50 h-auto mt-1 w-full max-h-[400px] overflow-y-auto border rounded-md bg-white shadow-lg">
-                    <CommandGroup heading="Available Emails" className="overflow-auto">
+                    <CommandGroup heading={t("contact.details.email_box.heading")} className="overflow-auto">
                         {emails.map((email: string) => (
                             <CommandItem
                                 key={email}
@@ -251,10 +255,10 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         }
     }, [profileData.emails])
 
-
+    const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
-            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
+            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">{t("contact.details.email_box.new_message")}</p>
             <div className="flex items-center gap-3 border-b-2 py-2">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
@@ -265,7 +269,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
-            <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            <Input placeholder={t("contact.details.email_box.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div
                     ref={textRef}
@@ -276,7 +280,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                     //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Body Text"
+                    data-placeholder={t("contact.details.email_box.body_text")}
                 // onPaste={(e) => {
                 //     e.preventDefault();
                 //     const text = e.clipboardData.getData("text/plain"); // get only plain text
@@ -309,16 +313,17 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3 relative">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("contact.details.email_box.smart_assist")} />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Sending...
+                            {t("contact.details.email_box.sending")}
                         </>
                     ) : (
-                        'Send'
-                    )}
+                        t("contact.details.email_box.send")
+                    )
+                    }
                 </Button>
             </div>
         </div>
@@ -455,10 +460,10 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             getNoteById(noteId).finally(() => setFetching(false));
         }
     }, [noteId]);
-
+    const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg">{t("contact.details.client_notes_tab.notes_title")}</p>
             {fetching ? (
                 <div className="border border-[#CBD5E1] rounded-md p-2 animate-pulse">
                     <div className="h-[300px] bg-gray-200 rounded-md mb-3"></div>
@@ -476,7 +481,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                         onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
-                        data-placeholder="Enter your note here..."
+                        data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
                     />
                     <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
@@ -501,7 +506,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 </div>
             )}
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label={t("contact.details.email_box.smart_assist")} />
 
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
@@ -514,7 +519,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                             {noteId ? "Updating..." : "Adding..."}
                         </>
                     ) : (
-                        noteId ? "Update Note" : "Add Note"
+                        noteId ? t("contact.details.client_notes_tab.update_notes_title") : t("contact.details.client_notes_tab.add_notes_title")
                     )}
                 </Button>
             </div>
@@ -643,12 +648,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
+        const timeString = `${selectedHour}:${selectedMinute}`
+
+        if (timeString === "00:00") {
+            return
+        }
+
         if (isInitialMount.current) {
             isInitialMount.current = false
             return
         }
-
-        const timeString = `${selectedHour}:${selectedMinute}`
         onChange?.(timeString)
     }, [selectedHour, selectedMinute])
 
@@ -809,6 +818,11 @@ export function TimePicker({
     )
 }
 
+export const extractTime = (datetime?: string) => {
+    if (!datetime) return "";
+    return datetime.slice(0, 5); // takes "HH:mm"
+};
+
 const TaskModel = ({
     contact_id,
     taskData,
@@ -933,8 +947,8 @@ const TaskModel = ({
                 due_date: formattedDate,
                 // appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
                 // appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
-                start_time: taskReq.slot.start_time,
-                end_time: taskReq.slot.end_time,
+                start_time: extractTime(taskReq.slot.start_time),
+                end_time: extractTime(taskReq.slot.end_time),
                 timezone: taskReq.timezone,
             };
 
@@ -1171,7 +1185,7 @@ const TaskModel = ({
                         }))
                     }
                     disabled={!taskReq.slot.start_time}
-                    // startTimeForValidation={taskReq.slot.start_time}
+                // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
@@ -1300,12 +1314,21 @@ export const getFileIcons = (file: string) => {
         return pdfIcon
     } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
+    } else if (file.endsWith('.csv') || file.includes("text/plain")) {
         return csvIcon
+    } else if (file.endsWith('.doc') || file.includes("application/msword")) {
+        return docIcon
+    } else if (file.endsWith('.docx') || file.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+        return docxIcon
+    } else if(file.endsWith('.svg') || file.includes("image/svg+xml")) {
+        return svgIcon
+    } else if(file.endsWith('.jpeg') || file.includes("image/jpeg")) {
+        return jpegIcon
     }
 }
+
 const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, onCloseDocument: () => void }) => {
     const fileRef = useRef<HTMLInputElement | null>(null)
     const [files, setFiles] = useState<File[]>([])

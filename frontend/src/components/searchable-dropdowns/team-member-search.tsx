@@ -50,6 +50,7 @@ export const TeamMemberSearch = ({
     useListTeamMembers({
       page: 1,
       limit: 20,
+      is_active: 1,
       q: debouncedSearchValue,
     })
 
@@ -258,7 +259,7 @@ export const TeamMemberMultiSelect = ({
   }, [value])
 
   return (
-    <div className="flex flex-col gap-2 text-sm font-medium">
+    <div className="flex flex-col gap-2 text-sm font-semibold">
       {!hideLabel &&
         (label ? (
           label
