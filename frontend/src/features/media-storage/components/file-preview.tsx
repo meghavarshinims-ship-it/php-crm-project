@@ -218,10 +218,10 @@ export function FilePreviewModal({
               <Calendar className='h-4 w-4' />
               <span>{formattedDate}</span>
             </div>
-            <div className='flex items-center gap-2'>
+            {/*<div className='flex items-center gap-2'>
               <Maximize2 className='h-4 w-4' />
               <span>{file.dimensions || 'N/A'}</span>
-            </div>
+            </div>*/}
             <div className='flex items-center gap-2'>
               <FileText className='h-4 w-4' />
               <span>{file.size}</span>
