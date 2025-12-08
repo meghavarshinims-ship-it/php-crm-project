@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { CheckCircle } from 'lucide-react';
 import FileUploadStep from './FileUploadStep';
 import { FieldMappingStep, ApiResponse } from './FieldMappingStep';
-// import ImportProgressStep from './ProgressStep';
+import ImportProgressStep from './ProgressStep';
 
 // ============================================
 // STEP INDICATOR COMPONENT
@@ -18,7 +18,7 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
     { id: 'upload', label: 'Start', step: 1 },
     { id: 'upload-complete', label: 'Upload', step: 2 },
     { id: 'mapping', label: 'Map', step: 3 },
-    { id: 'progress', label: 'Verify', step: 4 },
+    { id: 'progress', label: 'Done', step: 4 },
   ];
 
   // Map step IDs to indices
@@ -124,14 +124,15 @@ const ContactUploadWizard: React.FC = () => {
             />
           )}
 
-          {/* {currentStep === 'progress' && (
+          {currentStep === 'progress' && (
             <ImportProgressStep
-              progress={importProgress}
-              onComplete={() => {
-                // Handle completion
+              progress={{
+                stage: 'complete',
+                percentage: 100,
+                message: 'Contacts import has been initiated.',
               }}
             />
-          )} */}
+          )}
         </div>
       </div>
     </div>

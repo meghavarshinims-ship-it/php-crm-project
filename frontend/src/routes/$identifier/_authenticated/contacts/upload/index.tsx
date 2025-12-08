@@ -4,6 +4,6 @@ import { createFileRoute } from '@tanstack/react-router'
 
 const Protected = withAuth(ContactUploadWizard,'contacts.view');
 
-export const Route = createFileRoute('/$identifier/_authenticated/upload/')({
+export const Route = createFileRoute('/$identifier/_authenticated/contacts/upload/')({
   component: Protected,
 })

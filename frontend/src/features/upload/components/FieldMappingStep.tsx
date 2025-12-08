@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { uploadFieldMapping } from '../api/workingAPI';
+import { useSaveFieldMapping } from '../hooks/useContactUpload';
 
 // ============================================
 // TYPES
@@ -52,7 +52,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
   onBack,
 }) => {
   const [fields, setFields] = useState<UploadField[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const saveMapping = useSaveFieldMapping();
 
   // Transform API response to fields array
   useEffect(() => {
@@ -96,8 +96,6 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
   // Handle continue
   const handleContinue = async () => {
-    setIsSubmitting(true);
-
     // Prepare the mapping data to send to API
     const mappingData = fields.reduce((acc, field) => {
       if (field.mappedTo) {
@@ -105,18 +103,16 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       }
       return acc;
     }, {} as Record<string, string>);
-    const reqData = {
-      mapping: mappingData
-    }
 
     console.log('Mappings to save:', mappingData);
-    try {
-      const response = await uploadFieldMapping(initiatedResponse.upload_id, reqData);
-      console.log("save" + response)
-    } catch (error) {
-      console.error('Error saving mappings:', error);
-    }
-    onContinue();
+    saveMapping.mutate(
+      { uploadId: initiatedResponse.upload_id, mapping: { mapping: mappingData } },
+      {
+        onSuccess: () => {
+          onContinue();
+        },
+      }
+    );
   };
 
   const pendingCount = fields.filter((f) => f.status === 'pending').length;
@@ -279,17 +275,17 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       <div className="flex justify-between pt-4 border-t">
         <button
           onClick={onBack}
-          disabled={isSubmitting}
+          disabled={saveMapping.isPending}
           className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Back
         </button>
         <button
           onClick={handleContinue}
-          disabled={pendingCount > 0 || isSubmitting}
+          disabled={pendingCount > 0 || saveMapping.isPending}
           className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center transition-colors"
         >
-          {isSubmitting ? (
+          {saveMapping.isPending ? (
             <>
               <span className="animate-spin mr-2">⏳</span>
               Processing...

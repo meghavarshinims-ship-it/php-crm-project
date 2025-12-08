@@ -19,7 +19,7 @@ interface FileUploadStepProps {
 // ============================================
 const IMPORT_MODES = [
     {
-        value: 'create-update',
+        value: 'create-or-update',
         label: 'Create and update contacts',
         description: 'New contacts will be created and existing contacts will be updated based on email or phone number.',
     },
@@ -88,7 +88,7 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [dragActive, setDragActive] = useState(false);
     const [fileError, setFileError] = useState<string | null>(null);
-    const [importMode, setImportMode] = useState('create-update');
+    const [importMode, setImportMode] = useState('create');
 
     const { mutation, progress, initiatedResponse, isUploading } = useUploadFileMutation();
 

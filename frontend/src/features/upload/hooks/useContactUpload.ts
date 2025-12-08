@@ -1,8 +1,21 @@
 // src/features/contacts/hooks/useContactUpload.ts
 
-import { api, ImportRequest } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import {
+    uploadFile,
+    uploadFieldMapping,
+    startImport,
+    getImportProgress,
+    getImportResults,
+    cancelImport,
+    getFieldOptions,
+    validateMappings,
+    getBulkActions,
+    downloadTemplate,
+    retryImport,
+} from '../api/workingAPI';
+import { ImportRequest } from '../types/upload.types';
 
 /**
  * Hook for uploading CSV files
@@ -12,11 +25,8 @@ export const useFileUpload = () => {
 
     const mutation = useMutation({
         mutationFn: (file: File) =>
-            api.contacts.uploadFile(file, (progressEvent: any) => {
-                if (progressEvent.total) {
-                    const progress = (progressEvent.loaded / progressEvent.total) * 100;
-                    setUploadProgress(Math.round(progress));
-                }
+            uploadFile(file, (progress: number) => {
+                setUploadProgress(progress);
             }),
         onSuccess: () => {
             setUploadProgress(0);
@@ -31,7 +41,7 @@ export const useFileUpload = () => {
         uploadFileAsync: mutation.mutateAsync,
         isUploading: mutation.isPending,
         uploadError: mutation.error,
-        uploadData: mutation.data?.data,
+        uploadData: mutation.data,
         uploadProgress,
         reset: mutation.reset,
     };
@@ -44,7 +54,7 @@ export const useImportContacts = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (request: ImportRequest) => api.contacts.startImport(request),
+        mutationFn: (request: ImportRequest) => startImport(request),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['contacts'] });
             queryClient.invalidateQueries({ queryKey: ['bulk-actions'] });
@@ -59,14 +69,14 @@ export const useImportProgress = (jobId: string | null, enabled: boolean = false
     return useQuery({
         queryKey: ['import-progress', jobId],
         queryFn: async () => {
-            const response = await api.contacts.getImportProgress(jobId!);
-            return response.data;
+            const response = await getImportProgress(jobId!);
+            return response;
         },
         enabled: enabled && !!jobId,
         refetchInterval: (query) => {
             const data = query.state.data;
             // Stop polling when complete or error
-            if (data?.data?.stage === 'complete' || data?.data?.stage === 'error') {
+            if (data?.stage === 'complete' || data?.stage === 'error') {
                 return false;
             }
             return 2000; // Poll every 2 seconds
@@ -82,8 +92,8 @@ export const useImportResults = (jobId: string | null) => {
     return useQuery({
         queryKey: ['import-results', jobId],
         queryFn: async () => {
-            const response = await api.contacts.getImportResults(jobId!);
-            return response.data;
+            const response = await getImportResults(jobId!);
+            return response;
         },
         enabled: !!jobId,
     });
@@ -96,7 +106,7 @@ export const useCancelImport = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (jobId: string) => api.contacts.cancelImport(jobId),
+        mutationFn: (jobId: string) => cancelImport(jobId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['import-progress'] });
         },
@@ -110,8 +120,8 @@ export const useFieldOptions = () => {
     return useQuery({
         queryKey: ['field-options'],
         queryFn: async () => {
-            const response = await api.contacts.getFieldOptions();
-            return response.data;
+            const response = await getFieldOptions();
+            return response;
         },
         staleTime: 1000 * 60 * 60, // 1 hour
     });
@@ -123,7 +133,7 @@ export const useFieldOptions = () => {
 export const useValidateMappings = () => {
     return useMutation({
         mutationFn: ({ fileId, mappings }: { fileId: string; mappings: Record<string, string> }) =>
-            api.contacts.validateMappings(fileId, mappings),
+            validateMappings(fileId, mappings),
     });
 };
 
@@ -141,8 +151,8 @@ export const useBulkActions = (params?: {
     return useQuery({
         queryKey: ['bulk-actions', params],
         queryFn: async () => {
-            const response = await api.contacts.getBulkActions(params);
-            return response.data;
+            const response = await getBulkActions(params);
+            return response;
         },
     });
 };
@@ -153,7 +163,7 @@ export const useBulkActions = (params?: {
 export const useDownloadTemplate = () => {
     return useMutation({
         mutationFn: async () => {
-            const response = await api.contacts.downloadTemplate();
+            const response = await downloadTemplate();
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -167,16 +177,26 @@ export const useDownloadTemplate = () => {
 };
 
 /**
+ * Hook for saving field mappings
+ */
+export const useSaveFieldMapping = () => {
+  return useMutation({
+    mutationFn: ({ uploadId, mapping }: { uploadId: number; mapping: any }) =>
+      uploadFieldMapping(uploadId, mapping),
+  });
+};
+
+/**
  * Hook for retrying failed imports
  */
 export const useRetryImport = () => {
-    const queryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-    return useMutation({
-        mutationFn: (jobId: string) => api.contacts.retryImport(jobId),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['bulk-actions'] });
-            queryClient.invalidateQueries({ queryKey: ['import-progress'] });
-        },
-    });
+  return useMutation({
+      mutationFn: (jobId: string) => retryImport(jobId),
+      onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: ['bulk-actions'] });
+          queryClient.invalidateQueries({ queryKey: ['import-progress'] });
+      },
+  });
 };

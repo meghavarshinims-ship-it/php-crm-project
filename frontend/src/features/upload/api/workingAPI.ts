@@ -58,3 +58,48 @@ export const uploadFieldMapping = async (upload_id: number, mapping: any) => {
     const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, mapping);
     return res.data;
 };
+
+export const startImport = async (request: any) => {
+    const res = await axios.post('/contacts/import', request);
+    return res.data;
+};
+
+export const getImportProgress = async (jobId: string) => {
+    const res = await axios.get(`/contacts/import-progress/${jobId}`);
+    return res.data;
+};
+
+export const getImportResults = async (jobId: string) => {
+    const res = await axios.get(`/contacts/import-results/${jobId}`);
+    return res.data;
+};
+
+export const cancelImport = async (jobId: string) => {
+    const res = await axios.post(`/contacts/cancel-import/${jobId}`);
+    return res.data;
+};
+
+export const getFieldOptions = async () => {
+    const res = await axios.get('/contacts/field-options');
+    return res.data;
+};
+
+export const validateMappings = async (fileId: string, mappings: Record<string, string>) => {
+    const res = await axios.post('/contacts/validate-mappings', { fileId, mappings });
+    return res.data;
+};
+
+export const getBulkActions = async (params?: any) => {
+    const res = await axios.get('/contacts/bulk-actions', { params });
+    return res.data;
+};
+
+export const downloadTemplate = async () => {
+    const res = await axios.get('/contacts/download-template', { responseType: 'blob' });
+    return res;
+};
+
+export const retryImport = async (jobId: string) => {
+    const res = await axios.post(`/contacts/retry-import/${jobId}`);
+    return res.data;
+};

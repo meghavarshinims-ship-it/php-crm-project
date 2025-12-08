@@ -120,28 +120,57 @@ export interface ImportProgress {
   };
 }
 
-export interface BulkAction {
-  id: string;
+export interface BulkActionItem {
+  id: number;
   action_label: string;
-  operation: string;
-  status: string;
-  user: string;
+  operation: 'Import' | 'Export' | 'Delete';
+  status: 'Complete' | 'Processing' | 'Failed' | 'Queued';
+  user: {
+    id: number;
+    name: string;
+    initials: string;
+  };
   created_at: string;
-  completed_at: string;
+  completed_at: string | null;
   statistics?: {
     total: number;
-    processed: number;
-    failed: number;
+    success: number;
+    error: number;
   };
 }
 
 export interface BulkActionsResponse {
   success: boolean;
-  data: BulkAction[];
-  meta?: {
+  data: BulkActionItem[];
+  meta: {
     current_page: number;
-    total: number;
+    last_page: number;
     per_page: number;
+    total: number;
+  };
+  links: {
+    first: string;
+    last: string;
+    prev: string | null;
+    next: string | null;
+  };
+}
+
+export interface BulkActionStats {
+  id: string;
+  identifier: string;
+  status: 'Success' | 'Error';
+}
+
+export interface BulkActionStatsResponse {
+  success: boolean;
+  data: {
+    all: number;
+    success: number;
+    error: number;
+    successPercentage: number;
+    errorPercentage: number;
+    items: BulkActionStats[];
   };
 }
 
@@ -323,18 +352,20 @@ export const api = {
       page?: number;
       per_page?: number;
       status?: string;
-      action?: string;
+      operation?: string;
+      user_id?: number;
       date_from?: string;
       date_to?: string;
     }): Promise<AxiosResponse<BulkActionsResponse>> =>
-      axios.get('/contacts/bulk-actions', { params }),
+      axios.get('/contacts-upload-files', { params }),
 
-    // Get specific bulk action details
-    getBulkActionDetails: (actionId: string): Promise<AxiosResponse<{
-      success: boolean;
-      data: BulkAction;
-    }>> =>
-      axios.get(`/contacts/bulk-actions/${actionId}`),
+    getBulkActionStats: (actionId: number): Promise<AxiosResponse<BulkActionStatsResponse>> =>
+      axios.get(`/contacts-upload-files/${actionId}/statistics`),
+
+    downloadBulkActionReport: (actionId: number): Promise<AxiosResponse<Blob>> =>
+      axios.get(`/contacts-upload-files/${actionId}/download`, {
+        responseType: 'blob',
+      }),
 
     // Retry failed import
     retryImport: (jobId: string): Promise<AxiosResponse<ImportResponse>> =>
