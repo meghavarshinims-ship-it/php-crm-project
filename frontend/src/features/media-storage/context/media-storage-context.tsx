@@ -7,10 +7,11 @@ import { useDownloadFile } from '../hooks/useDownload'
 import { useDriveStatus } from '../hooks/useDriveStatus'
 import { useListFiles, useListFolders } from '../hooks/useListFiles'
 import { useSetStorageProvider } from '../hooks/useSetStorageProvider'
-import { useUploadFile } from '../hooks/useUploadFile'
+//import { useUploadFile } from '../hooks/useUploadFile'
 import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
 import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
 import { ListFilesParams } from '../api/list-files'
+import { useChunkUploadMutation } from '../hooks/useChunkUploadMutation'
 
 
 type ViewMode = 'grid' | 'list'
@@ -41,9 +42,11 @@ interface MediaStorageContextValue {
   handleTrashView: (checked: boolean) => void
   handleDisconnectDrive: () => Promise<void>
 
-    params: ListFilesParams
+  params: ListFilesParams
   setParams: React.Dispatch<React.SetStateAction<ListFilesParams>>
   allowedExtensions: string[]
+progress: Record<string, number>;
+setUploadProgress: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
@@ -92,6 +95,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     return (localStorage.getItem("viewMode") as ViewMode) || "grid";
   });
 
+  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+
 
 
   const allowedExtensions = [
@@ -102,7 +107,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   // Audio
   ".mp3", ".wav", ".aac", ".m4a",
   // Documents
-  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",
+  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",".csv",
   // Compressed
   ".zip", ".rar"
 ];
@@ -111,10 +116,11 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const debouncedSearchValue = useDebounce(search, 500)
   const driveStatus = useDriveStatus()
   const { mutateAsync: createFolder, isPending: isfolderLoading } = useCreateFolder()
-  const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
+  //const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
   const { mutateAsync: download, isPending: loadingDownload } = useDownloadFile()
   const { mutateAsync: setStorageProvider, isPending: updatingStorageProvider } = useSetStorageProvider()
   const { mutateAsync: disconnectProvider, isPending: disconnecting } = useDisconnectProvider(handleChangeDrive)
+  const chunkUpload = useChunkUploadMutation(setUploadProgress);
 
 
   useEffect(() => {
@@ -156,34 +162,63 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
-  const handleUploadFiles = async (files: FileList) => {
-  const validFiles: File[] = []
-  const invalidFiles: string[] = []
+  const handleUploadFiles = async (files: FileList, parentIds: string[] = []) => {
+  const fileArray = Array.from(files);
+  if (fileArray.length > 20) {
+    toast.error("You can upload a maximum of 20 files at once.", {
+      duration: 4000,
+    });
+    return;
+  }
 
-  for (const file of files) {
-    const ext = "." + file.name.split(".").pop()?.toLowerCase()
+  const validFiles: File[] = [];
+  const invalidFiles: string[] = [];
+
+  for (const file of fileArray) {
+    const ext = "." + file.name.split(".").pop()?.toLowerCase();
 
     if (allowedExtensions.includes(ext)) {
-      validFiles.push(file)
+      validFiles.push(file);
     } else {
-      invalidFiles.push(file.name)
+      invalidFiles.push(file.name);
     }
   }
 
   if (invalidFiles.length > 0) {
     toast.error(`Unsupported files: ${invalidFiles.join(", ")}`, {
       duration: 4000,
-    })
+    });
   }
 
   if (validFiles.length > 0) {
-    const dt = new DataTransfer()
-    validFiles.forEach((f) => dt.items.add(f))
-   await handleUploadFilesAfterValid(dt.files)
+    const dt = new DataTransfer();
+    validFiles.forEach((f) => dt.items.add(f));
+    await handleUploadFilesAfterValid(dt.files, parentIds);
   }
-}
+};
 
-  const handleUploadFilesAfterValid = async (filesList: FileList) => {
+const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = []) => {
+  if (!filesList || filesList.length === 0) return;
+
+  const files = Array.from(filesList);
+
+  // Initialize progress for all files
+  setUploadProgress(prev => {
+    const updated = { ...prev };
+    files.forEach(file => updated[file.name] = 0);
+    return updated;
+  });
+
+  chunkUpload.mutate({
+    files,
+    parentId: lastFolder,
+    parentIds
+  });
+};
+
+
+
+ /* const handleUploadFilesAfterValid = async (filesList: FileList) => {
     try {
       const fd = new FormData()
       for (const file of filesList) fd.append('file[]', file)
@@ -193,7 +228,9 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       toast.error('Error uploading files', {duration:3000})
     }
-  }
+  }*/ 
+
+
 
   const handleDownloadFile = async (id: string, fileName: string) => {
     try {
@@ -234,7 +271,7 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
-    isLoading: uploadingFile,
+   // isLoading: uploadingFile,
     isdownloadLoading:loadingDownload,
     isfolderLoading,
     disconnecting,
@@ -249,7 +286,9 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     handleDownloadFile,
     handleTrashView,
     handleDisconnectDrive,
-    allowedExtensions
+    allowedExtensions,
+    progress:uploadProgress,
+    setUploadProgress
   }
 
   return <MediaStorageContext.Provider value={value}>{children}</MediaStorageContext.Provider>
