@@ -471,10 +471,11 @@ export default function AddSequence({
     if (!formData.wait_for_duration) newErrors.wait_for_duration = t("sequence.step_type_valid");
     if (!formData.step_type) newErrors.step_type = t("sequence.wait_duration_valid");
     // if (!formData.template) newErrors.template = "template is required";
-    if (!formData.template && !formData.templates.trim()) {
-
+    if (!formData.template && (!formData.templates || formData.templates.trim() === "")) {
       newErrors.templates = t("sequence.template_name") + " is required";
     }
+
+
     return newErrors;
   };
   const extractData = <T,>(res: any): T => {
@@ -831,15 +832,23 @@ export default function AddSequence({
                       type="text"
                       placeholder={t("sequence.placeholder_template_name")}
                       value={formData.templates || ""}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const value = e.target.value;
+
                         setFormData((prev) => ({
                           ...prev,
-                          templates: e.target.value,
-                        }))
-                      }
+                          templates: value,
+                        }));
+
+                        // Only clear error if user is typing AND field has value
+                        if (errors.templates && value.trim() !== "") {
+                          setErrors((prev) => ({ ...prev, templates: "" }));
+                        }
+                      }}
                       className="w-full bg-white"
                     />
 
+                    {/* ✅ Validation message added here */}
                     {errors.templates && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.templates}
@@ -847,6 +856,7 @@ export default function AddSequence({
                     )}
                   </div>
                 )}
+
 
 
 
@@ -957,8 +967,8 @@ export default function AddSequence({
                   >
                     {saving
                       ? editData
-                        ?  "Updating..."
-                        :  "Saving..."
+                        ? "Updating..."
+                        : "Saving..."
                       : editData
                         ? t("sequence.update_action")
                         : t("sequence.save_action")

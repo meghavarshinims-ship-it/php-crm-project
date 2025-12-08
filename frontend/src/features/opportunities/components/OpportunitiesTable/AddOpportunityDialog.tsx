@@ -140,48 +140,6 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  // const [formData, setFormData] = useState({
-  //   contact_name: '',
-  //   email: '',
-  //   phone_no: '',
-  //   opportunity_name: '',
-  //   pipline_id: '',
-  //   contact_id: '',
-  //   opportunity_stage_id: '',
-  //   opportunity_status_id: '',
-  //   opportunity_value: '',
-  //   owner_id: '',
-  //   follower_id: '',
-  //   followers: [] as number[],
-  //   business_name: '',
-  //   opportunity_source: '',
-  //   tags: [] as number[],
-  //   industry_type_id: '',
-  //   source_id: '',
-  // })
-
-  // const resetForm = () => {
-  //   setFormData({
-  //     contact_name: '',
-  //     email: '',
-  //     phone_no: '',
-  //     opportunity_name: '',
-  //     pipline_id: '',
-  //     contact_id: '',
-  //     opportunity_stage_id: '',
-  //     opportunity_status_id: '',
-  //     opportunity_value: '',
-  //     owner_id: '',
-  //     follower_id: '',
-  //     followers: [],
-  //     business_name: '',
-  //     opportunity_source: '',
-  //     tags: [] as number[],
-  //     industry_type_id: '',
-  //     source_id: '',
-  //   })
-  //   setErrors({})
-  // }
 
   const form = useForm({
     defaultValues: {
@@ -230,6 +188,7 @@ export function AddOpportunityDialog({
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
   // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
   //   (state) => state.isAnyThingChangedInOpportunities
   // )
@@ -243,6 +202,7 @@ export function AddOpportunityDialog({
   )
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
+
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -463,7 +423,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
-    ; (async function () {
+    (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
@@ -471,6 +431,7 @@ export function AddOpportunityDialog({
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
 
@@ -673,7 +634,7 @@ export function AddOpportunityDialog({
                       enableSearch
                       value={formData.phone_no}
                       onChange={(val) => handlePhoneChange(val)}
-                      inputClass='flex items-center border-2 border-gray-400 ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass='bg-white border-2 border-gray-400 flex focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-within:ring-1 form-control items-center overflow-hidden ring-gray-400 rounded-md'
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       containerClass='flex-1'
@@ -890,7 +851,7 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className='space-y-2'  style={{ marginTop: "5px" }}>
                     <Label>Business Name</Label>
                     <Input
                       placeholder='Enter Business Name'
@@ -901,10 +862,10 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className='space-y-2'style={{ marginTop: "0px" }} >
                     <SourceSearch
                       label={
-                        <Label className='mb-2'>
+                        <Label className='mb-0'>
                           Source
                         </Label>
                       }
@@ -916,7 +877,7 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className="space-y-2 z-10 tag-multi-select-dropdown">
                     <TagMultiSelectField
                       form={form}
                       tags={tags as any}
@@ -925,34 +886,33 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
-                    <Label>Industry Type</Label>
-                    <Select
-                      onValueChange={(val) =>
-                        handleChange('industry_type_id', val)
-                      }
-                    >
-                      <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Select Industry Type' />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {industryTypes.length > 0 ? (
-                          industryTypes.map((industry) => (
-                            <SelectItem
-                              key={industry.id}
-                              value={industry.id.toString()}
-                            >
-                              {industry.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <div className='text-muted-foreground px-4 py-2 text-sm'>
-                            No industry type found
-                          </div>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                 <div className='space-y-2'>
+  <Label>Industry Type</Label>
+
+  <Select
+    open={openSelect === "industry"}
+    onOpenChange={(isOpen) => setOpenSelect(isOpen ? "industry" : null)}
+    onValueChange={(val) => handleChange("industry_type_id", val)}
+  >
+    <SelectTrigger className='w-full'>
+      <SelectValue placeholder='Select Industry Type' />
+    </SelectTrigger>
+
+    <SelectContent>
+      {industryTypes.length > 0 ? (
+        industryTypes.map((industry) => (
+          <SelectItem key={industry.id} value={industry.id.toString()}>
+            {industry.name}
+          </SelectItem>
+        ))
+      ) : (
+        <div className='text-muted-foreground px-4 py-2 text-sm'>
+          No industry type found
+        </div>
+      )}
+    </SelectContent>
+  </Select>
+</div>
 
                 </div>
               </section>

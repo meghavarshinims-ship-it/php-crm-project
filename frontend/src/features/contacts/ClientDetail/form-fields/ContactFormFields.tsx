@@ -14,6 +14,7 @@ import { ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
+import { Label } from '@radix-ui/react-label';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -47,7 +48,15 @@ export const FormInput: React.FC<FormInputProps> = ({
         }}
         render={({ field, fieldState: { error } }) => (
             <FormItem className="relative">
-                <FormLabel>{label}{label === "First Name" && <span className="text-destructive">*</span>}</FormLabel>
+                <Label className="text-sm font-medium mb-1 block">
+                    <span className="inline-flex items-center gap-[2px]">
+                        {label}
+                        {label === "First Name" && (
+                            <span className="text-red-500">*</span>
+                        )}
+                    </span>
+                </Label>
+
                 <FormControl>
                     <Input
                         type={type}

@@ -270,9 +270,9 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
               <TableHead className='font-medium text-gray-900'>
                 File Size
               </TableHead>
-              <TableHead className='font-medium text-gray-900'>
+             {/* <TableHead className='font-medium text-gray-900'>
                 Dimensions
-              </TableHead>
+              </TableHead>*/}
               <TableHead className='w-16 font-medium text-gray-900'>
                 Action
               </TableHead>
@@ -465,7 +465,7 @@ export function FileRow({
       </TableCell>
       <TableCell className='text-gray-600'>{file.updatedOn}</TableCell>
       <TableCell className='text-gray-600'>{file.size}</TableCell>
-      <TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>
+      {/*<TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>*/}
       <TableCell>
         <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
           <PopoverTrigger asChild>

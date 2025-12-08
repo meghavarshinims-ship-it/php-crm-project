@@ -72,7 +72,7 @@ export function DatePickerDOB({
 
   return (
     <div className="w-full space-y-1">
-      {label && <label className="text-sm font-medium">{label}</label>}
+      {label && <label className="block mb-2 text-sm font-semibold"><span>{label}</span></label>}
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>

@@ -17,7 +17,8 @@ import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-a
 
 // Import TanStack Query hooks
 import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
-
+import { useTranslation } from "react-i18next"
+import { T } from 'node_modules/@faker-js/faker/dist/airline-CLphikKp';
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
@@ -138,6 +139,7 @@ function AppointmentsSkeleton() {
 }
 
 function RecentActivitiesSkeleton() {
+  const { t } = useTranslation();
   return (
     <Card
       className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-white shadow-none border-none'
@@ -147,7 +149,8 @@ function RecentActivitiesSkeleton() {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent Activities</h2>
+
+        <h2 className='mb-4 text-lg font-medium'>{t("contact.details.activities.heading")}</h2>
         <div className='sticky top-10 space-y-6'>
           {[...Array(3)].map((_, i) => (
             <div key={i}>
@@ -229,7 +232,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 
   // ✅ Use TanStack Query hook - no useEffect needed!
   const { data: appointmentData = [], isLoading } = useAppointments(contactId);
-
+  const { t } = useTranslation();
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
@@ -265,7 +268,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
         >
           {appointmentData.length === 0 ? (
             <div className='py-6 text-center text-sm text-gray-500'>
-              No appointments available
+              {t("calendar.no_appointment_found")}
             </div>
           ) : (
             appointmentData.map((item: any) => {
@@ -352,7 +355,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 function RecentActivities({ contactId }: { contactId: number }) {
   // ✅ Use TanStack Query hook - no useEffect needed!
   const { data: activities = [], isLoading } = useRecentActivities(contactId);
-
+  const { t } = useTranslation();
   const groupedActivities = groupByDate(activities);
 
   if (isLoading) {
@@ -368,7 +371,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent Activities</h2>
+        <h2 className='mb-4 text-lg font-medium'>{t("contact.details.activities.heading")}</h2>
         <div className='sticky top-10 max-h-[calc(100vh-435px)] space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>

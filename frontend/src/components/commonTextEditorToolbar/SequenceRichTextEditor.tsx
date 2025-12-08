@@ -3,7 +3,7 @@ import {
   AlignCenterIcon,
   AlignLeftIcon,
   AlignRightIcon,
-  Trash2,
+  
 } from 'lucide-react'
 import AttachIcon from '@/assets/attachmentSymbol.svg'
 import BoldIcon from '@/assets/boldSymbol.svg'
@@ -188,18 +188,18 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
     onContentChange?.()
   }
 
-  const removeFormatting = () => {
-    if (disabled || !targetRef?.current) return
+  // const removeFormatting = () => {
+  //   if (disabled || !targetRef?.current) return
 
-    targetRef.current.focus()
-    targetRef.current.textContent = ''
-    setFile([])
-    document.execCommand('removeFormat')
-    document.execCommand('unlink')
+  //   targetRef.current.focus()
+  //   targetRef.current.textContent = ''
+  //   setFile([])
+  //   document.execCommand('removeFormat')
+  //   document.execCommand('unlink')
 
-    onContentChange?.()
-    updateActiveFormats()
-  }
+  //   onContentChange?.()
+  //   updateActiveFormats()
+  // }
 
   const handleFileAttachment = () => {
     const input = document.createElement('input')
@@ -465,7 +465,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 <p>Text Color</p>
               </TooltipContent>
             </Tooltip>
-            <PopoverContent className='w-48'>
+            <PopoverContent className='w-48 z-[1000]'>
               <div className='grid grid-cols-6 gap-2 p-2'>
                 {colors.map((c) => (
                   <button
@@ -643,24 +643,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
           </Popover>
         </div>
 
-        <div>
-          {/* Remove Format */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant='ghost'
-                size='icon'
-                disabled={disabled}
-                onClick={removeFormatting}
-              >
-                <Trash2 className='h-4 w-4 cursor-pointer hover:text-red-500' />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Clear All Content</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
+       
 
         {/* Enhanced Link Dialog */}
         <Dialog
