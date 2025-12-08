@@ -359,6 +359,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', '1')
     })()
   }, [stageId, pipeline])
 
