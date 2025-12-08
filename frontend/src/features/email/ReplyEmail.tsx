@@ -5,7 +5,7 @@ import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichText
 import AiAssistanceButton from '@/components/commonAiAssistance/AiAssistanceButton';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+
 
 // Types
 interface EmailOption {

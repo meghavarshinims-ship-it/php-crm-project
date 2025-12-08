@@ -6,7 +6,7 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
 
 interface ComposeEmailProps {
   onClose?: () => void;
