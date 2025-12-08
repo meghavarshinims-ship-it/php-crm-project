@@ -140,48 +140,6 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  // const [formData, setFormData] = useState({
-  //   contact_name: '',
-  //   email: '',
-  //   phone_no: '',
-  //   opportunity_name: '',
-  //   pipline_id: '',
-  //   contact_id: '',
-  //   opportunity_stage_id: '',
-  //   opportunity_status_id: '',
-  //   opportunity_value: '',
-  //   owner_id: '',
-  //   follower_id: '',
-  //   followers: [] as number[],
-  //   business_name: '',
-  //   opportunity_source: '',
-  //   tags: [] as number[],
-  //   industry_type_id: '',
-  //   source_id: '',
-  // })
-
-  // const resetForm = () => {
-  //   setFormData({
-  //     contact_name: '',
-  //     email: '',
-  //     phone_no: '',
-  //     opportunity_name: '',
-  //     pipline_id: '',
-  //     contact_id: '',
-  //     opportunity_stage_id: '',
-  //     opportunity_status_id: '',
-  //     opportunity_value: '',
-  //     owner_id: '',
-  //     follower_id: '',
-  //     followers: [],
-  //     business_name: '',
-  //     opportunity_source: '',
-  //     tags: [] as number[],
-  //     industry_type_id: '',
-  //     source_id: '',
-  //   })
-  //   setErrors({})
-  // }
 
   const form = useForm({
     defaultValues: {
@@ -463,7 +421,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
-    ; (async function () {
+    (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
@@ -471,6 +429,7 @@ export function AddOpportunityDialog({
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
 
