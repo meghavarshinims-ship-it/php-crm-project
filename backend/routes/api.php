@@ -107,6 +107,7 @@ use App\Http\Controllers\Api\DefaultEmailTemplateController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
+use App\Http\Controllers\Api\StripeConnectController;
 
 
 
@@ -230,6 +231,7 @@ Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvo
 Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
 
 Route::post('/invoices/{invoiceId}/stripe-checkout', [BillingController::class, 'createStripeCheckout']);
+Route::post('/invoices/{invoiceId}/stripe-checkout-connect', [BillingController::class, 'createStripeCheckoutWithConnect']);
 // Get invoice details for display
 Route::get('/invoice-details', [BillingController::class, 'fetchInvoiceDetails']);
 
@@ -1136,6 +1138,13 @@ Route::apiResource('categories', CategoryController::class);
         Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
         Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 
+        // Stripe Connect routes
+        Route::prefix('stripe')->group(function () {
+            Route::get('/connect', [StripeConnectController::class, 'connect']);
+            Route::get('/connect/status', [StripeConnectController::class, 'status']);
+            Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+        });
+
     });
 });
 
@@ -1166,6 +1175,12 @@ Route::prefix('webhooks/twilio')->group(function () {
 Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
+
+// Stripe Connect OAuth callback (no auth required)
+Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
+// Stripe webhook (no auth required, signature verification in controller)
+Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
 // Facebook Integration Routes
 Route::prefix('facebook')->group(function () {
