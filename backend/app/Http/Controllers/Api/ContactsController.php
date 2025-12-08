@@ -35,44 +35,60 @@ class ContactsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
         $roleSlug = $user?->role?->slug;
-        // $total = 100000;
-        // $contacts = Contact::applyFilters($request->all())
-        //     ->when($roleSlug == "general_user", function ($query) use ($user) {
-        //         //$query->where("agent_id", $user->id);
-
-        //     })
-        //     ->where('record_status', 1)
-        //     ->cursorPaginate($limit);
-
-        // $contacts = ContactResource::collection($contacts);
-
-        // return apiResponse(200, "Contacts retrived successfully", $contacts);
-        
         $data = Contact::applyFilters($request->all())
         ->when($roleSlug == "general_user", function ($query) use ($user) {
             //$query->where("agent_id", $user->id);
         })
         ->where('record_status', 1)
         ->cursorPaginate($limit);
+        $take = 4; // limit of how many previous pages we want
+        $pages = [];
+        $currentCursor = $request->cursor;
+        $lastId = Contact::where('record_status', 1)
+        ->orderBy('id', 'desc')
+        ->value('id');
+        while ($currentCursor && count($pages) < $take) {
+            // Add cursor for this previous page
+            if(optional($data->previousCursor())->encode()!=$currentCursor){
+                $decoded = json_decode(base64_decode($currentCursor), true);
+                $pages[((int)($lastId/$limit))-(int)($decoded['id']/$limit)] = $currentCursor;
+            }
+           
+            // Load previous page using the cursor
+            $prevPage = Contact::applyFilters($request->all())
+                ->when($roleSlug == "general_user", function ($query) use ($user) {
+                    //$query->where("agent_id", $user->id);
+                })
+                ->where('record_status', 1)
+                ->cursorPaginate(
+                    perPage: $limit,
+                    columns: ['*'],
+                    cursorName: 'cursor',
+                    cursor: $currentCursor
+                );
+            // Move further back (page 3 → 2 → 1)
+            
+            $currentCursor = $prevPage->previousCursor()?->encode();
+        }
+
+        // Reverse the order → 1, 2 (ascending)
+        //$pages = array_reverse($pages);
 
         return response()->json([
             'code'    => 200,
             'message' => "Contacts retrived successfully",
-    
             'data' => ContactResource::collection($data->items()),
-    
             'meta' => [
                 'per_page' => $data->perPage(),
                 'next_cursor' => optional($data->nextCursor())->encode(),
                 'prev_cursor' => optional($data->previousCursor())->encode(),
+                'paging' => $pages  
             ],
-    
             'links' => $this->buildCursorLinks($data, $request),
         ]);
+
     }
     private function buildCursorLinks($data, $request)
     {
