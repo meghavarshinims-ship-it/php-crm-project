@@ -36,6 +36,22 @@ export function TagMultiSelectField({
         setLocalTags(tags)
     }, [tags])
 
+    useEffect(() => {
+  const handleClickOutside = (e: any) => {
+    // Close dropdown if clicking outside multi select
+    if (!e.target.closest(".tag-multi-select-dropdown")) {
+      setOpenDropdown(null);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
+
     const handleAddTag = async () => {
         if (!newTag.trim()) {
             setError("Tag name is required")
