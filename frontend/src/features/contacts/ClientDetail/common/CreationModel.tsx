@@ -551,11 +551,11 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
     const [dueOpen, setDueOpen] = useState(false)
     const [rawDate, setRawDate] = useState(today)
-
+    const { t } = useTranslation()
     return (
         <div className="flex items-center gap-4 w-1/2">
             <div className="w-full">
-                <p className="mb-2 font-medium text-sm rounded-lg">Date<span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("contact.details.task_tab.date")}<span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
@@ -564,7 +564,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                         >
                             <div className="flex items-center gap-2">
                                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                {taskReq.start_date ? taskReq.start_date : "Start Date"}
+                                {taskReq.start_date ? taskReq.start_date : t("contact.details.task_tab.start_date")}
                             </div>
                             <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
                         </Button>
@@ -1117,11 +1117,11 @@ const TaskModel = ({
             </div>
         );
     }
-
+    const { t } = useTranslation();
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
             <div>
-                <p className="font-semibold text-sm rounded-lg mb-1">Assigned To <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.assigned_to")} <span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
                     onValueChange={(value) => {
@@ -1130,9 +1130,9 @@ const TaskModel = ({
                             assigned_to: value
                         }))
                     }}
-                    placeholder='Select Employee...'
-                    searchPlaceholder='Search employee...'
-                    emptyMessage='No employees found.'
+                    placeholder={t("contact.details.task_tab.select_employee")}
+                    searchPlaceholder={t("contact.details.task_tab.search_employee")}
+                    emptyMessage={t("contact.details.task_tab.no_employees_found")}
                     className={cn('w-full')}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
@@ -1151,7 +1151,7 @@ const TaskModel = ({
             <div className="flex items-center w-full gap-2">
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
-                    label="Start Time"
+                    label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
@@ -1173,7 +1173,7 @@ const TaskModel = ({
                 />
 
                 <TimePicker
-                    label="End Time"
+                    label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
                     onChange={(time) =>
                         setTaskReq(prev => ({
@@ -1234,15 +1234,15 @@ const TaskModel = ({
                 </div>
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg mb-1">Title <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.title")} <span className="text-red-500">*</span></p>
                 <Input
-                    placeholder="Enter Title..."
+                    placeholder={t("contact.details.task_tab.enter_title")}
                     value={taskReq.title}
                     onChange={(e) => setTaskReq((prev) => ({ ...prev, title: e.target.value }))}
                 />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg mb-1">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg mb-1">{t("contact.details.task_tab.description")} <span className="text-red-500">*</span></p>
                 <div className="border border-[#CBD5E1] rounded-md p-2">
                     <div
                         ref={textRef}
@@ -1252,7 +1252,7 @@ const TaskModel = ({
                         contentEditable
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
-                        data-placeholder="Enter Description"
+                        data-placeholder={t("contact.details.task_tab.enter_description")}
                     />
 
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -1288,7 +1288,7 @@ const TaskModel = ({
                     setBodyText={setBodyText}
                     className=""
                     textRef={textRef}
-                    label="Smart Assist"
+                    label={t("contact.details.email_box.smart_assist")}
                 />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
@@ -1298,10 +1298,10 @@ const TaskModel = ({
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {editMode ? "Updating..." : "Adding..."}
+                            {editMode ? t("contact.details.task_tab.updating") : t("contact.details.task_tab.adding")}
                         </>
                     ) : (
-                        editMode ? "Update Task" : "Add Task"
+                        editMode ? t("contact.details.task_tab.update_task_button") : t("contact.details.task_tab.add_task_button")
                     )}
                 </Button>
             </div>
@@ -1322,9 +1322,9 @@ export const getFileIcons = (file: string) => {
         return docIcon
     } else if (file.endsWith('.docx') || file.includes("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
         return docxIcon
-    } else if(file.endsWith('.svg') || file.includes("image/svg+xml")) {
+    } else if (file.endsWith('.svg') || file.includes("image/svg+xml")) {
         return svgIcon
-    } else if(file.endsWith('.jpeg') || file.includes("image/jpeg")) {
+    } else if (file.endsWith('.jpeg') || file.includes("image/jpeg")) {
         return jpegIcon
     }
 }
@@ -1526,13 +1526,13 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
             setLoading(false)
         }
     }
-
+    const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
             {/* Upload Box */}
             {showUploadSection && (
                 <div className="rounded-md p-2">
-                    <p className="font-semibold text-sm pb-2">Media Upload</p>
+                    <p className="font-semibold text-sm pb-2"> {t("contact.details.docs_tab.media_upload")}</p>
                     <label
                         htmlFor="fileInput"
                         onDragOver={(e) => {
@@ -1547,11 +1547,11 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                         <div className="p-2 bg-white rounded-lg mb-2">
                             <img src={uploadIcon} alt="upload" className="w-16 h-16" />
                         </div>
-                        <p className="text-black font-semibold">Drag your file(s) to start uploading</p>
-                        <p className="text-muted-foreground font-semibold text-xs">(You can upload up to 10 files with a size limit of 250 MB)</p>
+                        <p className="text-black font-semibold">{t("contact.details.docs_tab.drag_your_file")}</p>
+                        <p className="text-muted-foreground font-semibold text-xs">({t("contact.details.docs_tab.max_files")})</p>
                         <div className="flex items-center gap-2">
                             <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
-                            <p className="text-gray-500 text-sm">OR</p>
+                            <p className="text-gray-500 text-sm">{t("contact.details.docs_tab.or")}</p>
                             <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
                         </div>
 
@@ -1561,10 +1561,10 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                             className="border border-gray-300"
                             onClick={() => fileRef.current?.click()}
                         >
-                            Browse files
+                            {t("contact.details.docs_tab.browse_files")}
                         </Button>
                         <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                            Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
+                            {t("contact.details.docs_tab.only_support")}
                         </p>
                         <input
                             id="fileInput"
@@ -1583,7 +1583,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                             {isSimulating ? (
                                 <div className="p-3 border rounded-lg bg-white shadow-sm">
                                     <p className="text-sm text-gray-600 mb-1">
-                                        Uploading... {progress}% • {timeRemaining}
+                                        {t("contact.details.docs_tab.uploading")}... {progress}% • {timeRemaining}
                                     </p>
                                     <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
                                         <div
@@ -1643,10 +1643,10 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Uploading...
+                            {t("contact.details.docs_tab.uploading")}...
                         </>
                     ) : (
-                        "Add Document(s)"
+                        t("contact.details.docs_tab.add_document")
                     )}
                 </Button>
             </div>

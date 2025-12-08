@@ -255,17 +255,17 @@
       "placeholder_second_contact_date": "Select Second Contact Date",
       "country": "Country",
       "country_title": "Select Country",
-      "state":"State",
-      "state_title":"Select State",
+      "state": "State",
+      "state_title": "Select State",
       "city": "City",
-      "city_title":"Select City",
+      "city_title": "Select City",
       "zip": "Zip Code",
-      "zip_title":"Enter Zip Code",
-      "dnd_all":"DND All Channels",
-      "call_voice":"Calls & Voicemails",
-      "email":"Email",
-      "text_msg":"Text Messages",
-      "whatsapp":"WhatsApp",
+      "zip_title": "Enter Zip Code",
+      "dnd_all": "DND All Channels",
+      "call_voice": "Calls & Voicemails",
+      "email": "Email",
+      "text_msg": "Text Messages",
+      "whatsapp": "WhatsApp",
       "additional_info": "Additional Information",
       "are_you_renting": "Are You Currently Renting?",
       "yes_no": "Yes / No",
@@ -285,7 +285,7 @@
       "realtor_buyer_details": "Buyer Details",
       "realtor_contact_details": "Contact Details",
       "realtor_update_but": "Update",
-      "tabs":{
+      "tabs": {
         "call": "Call",
         "text": "Text",
         "email": "Email",
@@ -293,34 +293,34 @@
         "task": "Task",
         "docs": "Document"
       },
-      "calls":{
-        "search":"Search",
-        "no_call_found":"No calls found.",
-        "message":"Log or schedule a call to track your interactions.",
+      "calls": {
+        "search": "Search",
+        "no_call_found": "No calls found.",
+        "message": "Log or schedule a call to track your interactions.",
         "dial_button": "Dial Now",
         "connect_twilio": "Connect Twillio",
         "no_number": "No Number"
       },
-      "sms":{
-          "title":"Text",
-          "from":"From",
-          "to":"To",
-          "empty_message": "Start a new chat to stay connected.",
-          "phone_no_miss":"Please add a phone number to send messages."
+      "sms": {
+        "title": "Text",
+        "from": "From",
+        "to": "To",
+        "empty_message": "Start a new chat to stay connected.",
+        "phone_no_miss": "Please add a phone number to send messages."
       },
-      "whatsapp_messanger":{
-          "title":"WhatsApp",
-          "template_miss_msg":"Please make sure to use the template before starting a chat.",
-          "use_template": "Use Template",
-          "connect_whatsapp": "Connect WhatsApp"
+      "whatsapp_messanger": {
+        "title": "WhatsApp",
+        "template_miss_msg": "Please make sure to use the template before starting a chat.",
+        "use_template": "Use Template",
+        "connect_whatsapp": "Connect WhatsApp"
       },
-      "email_tab":{
-        "no_inbox":"Inbox is clear",
-        "no_inbox_description":"No new mail right now check back later.",
-        "compose_button":"Compose"
+      "email_tab": {
+        "no_inbox": "Inbox is clear",
+        "no_inbox_description": "No new mail right now check back later.",
+        "compose_button": "Compose"
       },
-      "email_box":{
-        "heading":"Available Emails",
+      "email_box": {
+        "heading": "Available Emails",
         "new_message": "New Message",
         "subject": "Subject",
         "body_text": "Body Text",
@@ -336,13 +336,55 @@
         "make_shorter": "Make Shorter",
         "ai_assist_text": "Guide Assistance on how to edit…"
       },
-      "client_notes_tab":{
-        "no_notes_title":"No notes yet",
-        "no_notes_description":"Add a note to capture your thoughts or updates.",
-        "add_notes_title":"Add Note",
+      "client_notes_tab": {
+        "no_notes_title": "No notes yet",
+        "no_notes_description": "Add a note to capture your thoughts or updates.",
+        "add_notes_title": "Add Note",
         "enter_notes_placeholder": "Enter your note here...",
-        "notes_title":"Note",
-        "update_notes_title":"Update Note"
+        "notes_title": "Note",
+        "update_notes_title": "Update Note"
+      },
+      "task_tab": {
+        "no_task_title": "You're all caught up. No tasks waiting for action.",
+        "no_task_description": "Stay on top add your next task to keep the flow going.",
+        "add_task_button": "Add Task",
+        "update_task_button": "Update Task",
+        "adding": "Adding...",
+        "updating": "Updating...",
+        "assigned_to": "Assigned To",
+        "select_employee": "Select Employee",
+        "search_employee": "Search Employee",
+        "date": "Date",
+        "start_date": "Start Date",
+        "start_time": "Start Time",
+        "end_time": "End Time",
+        "status": "Status",
+        "priority": "Priority",
+        "select_priority": "Select Priority",
+        "title": "Title",
+        "enter_title": "Enter Title",
+        "description": "Enter Description",
+        "enter_description": "Enter Description"
+      },
+      "docs_tab": {
+        "no_file_title": "No files found",
+        "no_file_description": "Upload a file to get started",
+        "upload": "Upload",
+        "add_file_title": "Add File",
+        "enter_file_placeholder": "Enter your file here...",
+        "file_title": "File",
+        "update_file_title": "Update File",
+        "media_upload": "Media Upload",
+        "drag_your_file": "Drag your file(s) to start uploading",
+        "max_files": "You can upload up to 10 files with a size limit of 250 MB",
+        "or": "OR",
+        "browse_files": "Browse files",
+        "only_support": "Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files",
+        "uploading": "Uploading",
+        "add_document": "Add Document(s)"
+      },
+      "activities": {
+        "heading": "Recent Activities"
       }
     }
   },
