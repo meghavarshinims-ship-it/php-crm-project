@@ -39,20 +39,54 @@ class ContactsController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $roleSlug = $user?->role?->slug;
+        // $total = 100000;
+        // $contacts = Contact::applyFilters($request->all())
+        //     ->when($roleSlug == "general_user", function ($query) use ($user) {
+        //         //$query->where("agent_id", $user->id);
 
-        $contacts = Contact::applyFilters($request->all())
-            ->when($roleSlug == "general_user", function ($query) use ($user) {
-                //$query->where("agent_id", $user->id);
+        //     })
+        //     ->where('record_status', 1)
+        //     ->cursorPaginate($limit);
 
-            })
-            ->where('record_status', 1)
-            ->paginateData($limit);
+        // $contacts = ContactResource::collection($contacts);
 
-        $contacts = ContactResource::collection($contacts);
+        // return apiResponse(200, "Contacts retrived successfully", $contacts);
+        
+        $data = Contact::applyFilters($request->all())
+        ->when($roleSlug == "general_user", function ($query) use ($user) {
+            //$query->where("agent_id", $user->id);
+        })
+        ->where('record_status', 1)
+        ->cursorPaginate($limit);
 
-        return apiResponse(200, "Contacts retrived successfully", $contacts);
+        return response()->json([
+            'code'    => 200,
+            'message' => "Contacts retrived successfully",
+    
+            'data' => ContactResource::collection($data->items()),
+    
+            'meta' => [
+                'per_page' => $data->perPage(),
+                'next_cursor' => optional($data->nextCursor())->encode(),
+                'prev_cursor' => optional($data->previousCursor())->encode(),
+            ],
+    
+            'links' => $this->buildCursorLinks($data, $request),
+        ]);
     }
-
+    private function buildCursorLinks($data, $request)
+    {
+        return [
+            'first' => null,
+            'last'  => null,
+            'prev'  => $data->previousCursor()
+                ? $request->url() . '?' . http_build_query(['cursor' => $data->previousCursor()->encode()])
+                : null,
+            'next'  => $data->nextCursor()
+                ? $request->url() . '?' . http_build_query(['cursor' => $data->nextCursor()->encode()])
+                : null,
+        ];
+    }
     /**
      * Store a newly created resource in storage.
      */
