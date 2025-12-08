@@ -73,7 +73,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
                   {item.title}
                 </span>
               </div>
-              <p className="text-2xl font-semibold text-gray-900">
+              <p className="text-2xl font-semibold text-gray-900 break-words">
                 {item.value}
               </p>
               <p className="text-xs text-gray-500 mt-2 font-semibold">
