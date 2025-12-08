@@ -10,14 +10,28 @@ class ContactMapping
         'dob'        => 'Date Of Birth',
         'email'      => 'Email',
         'phone_no'   => 'Primary Number',
-        'home_phone_no' => 'Secondary Phone Number',
-        'tags'       => 'Tags',
-        'source'     => 'Source',
-        'followers'  => 'Followers',
+      
         'country'    => 'Country',
         'state'      => 'State',
         'city'       => 'City',
         'zip_code'   => 'Zip Code',
         'address'    => 'Address',
+
+        
+        'tags'       => 'Tags',
+        'source'     => 'Source',
+        'followers'  => 'Followers',
+       
+        'phone_no' => 'Secondary Phone Number',
+        'business_email' =>'Secondary Email',
+        'job_title' => 'Job Title',
+        'industry' => 'Industry',
+        'business_name' => 'Business Name',
+        'facebook_url' => 'Facebook URL',
+        'instagram_url' => 'Instagram URL',
+        'linkedin_url' => 'Linkedin URL',
+        'home_budget' => 'Project Budject'
+
+
     ];
 }
