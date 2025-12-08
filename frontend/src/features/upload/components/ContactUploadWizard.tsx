@@ -101,7 +101,7 @@ const ContactUploadWizard: React.FC = () => {
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Imports</h1>
-          <p className="text-gray-600">Import contacts and opportunities</p>
+          <p className="text-gray-600">Import contacts</p>
 
           {/* Progress Steps */}
           <StepIndicator currentStep={currentStep} />

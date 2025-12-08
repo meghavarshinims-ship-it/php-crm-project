@@ -1,18 +1,6 @@
 import { FileUploadResponse } from "@/lib/api";
 import axios from "axios";
 
-// export const uploadFile = async (file: File) => {
-//     const formData = new FormData();
-//     formData.append('file', file);
-//     formData.append('type', 'contacts');
-//     const response = await axios.post('/contacts-upload-file', formData, {
-//         headers: {
-//             'Content-Type': 'multipart/form-data',
-//         },
-//     });
-//     return response.data;
-// };
-
 // Your existing upload function with correct return type
 export const uploadFile = async (
     file: any,
@@ -64,4 +52,9 @@ export const uploadFile = async (
         progress: 100,
         data: data,
     };
+};
+
+export const uploadFieldMapping = async (upload_id: number, mapping: any) => {
+    const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, mapping);
+    return res.data;
 };

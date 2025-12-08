@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { uploadFieldMapping } from '../api/workingAPI';
 
 // ============================================
 // TYPES
@@ -94,9 +95,9 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
   };
 
   // Handle continue
-  const handleContinue = () => {
+  const handleContinue = async () => {
     setIsSubmitting(true);
-    
+
     // Prepare the mapping data to send to API
     const mappingData = fields.reduce((acc, field) => {
       if (field.mappedTo) {
@@ -104,11 +105,17 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       }
       return acc;
     }, {} as Record<string, string>);
+    const reqData = {
+      mapping: mappingData
+    }
 
     console.log('Mappings to save:', mappingData);
-    
-    // Add your API call here to save mappings
-    // For now, just proceed to next step
+    try {
+      const response = await uploadFieldMapping(initiatedResponse.upload_id, reqData);
+      console.log("save" + response)
+    } catch (error) {
+      console.error('Error saving mappings:', error);
+    }
     onContinue();
   };
 
@@ -117,9 +124,9 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
   // Get field mapping options from static_mapping
   const fieldMappingOptions = initiatedResponse?.static_mapping
     ? Object.entries(initiatedResponse.static_mapping).map(([key, label]) => ({
-        value: key,
-        label: label,
-      }))
+      value: key,
+      label: label,
+    }))
     : [];
 
   return (
@@ -198,11 +205,10 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          field.status === 'mapped'
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${field.status === 'mapped'
                             ? 'bg-green-100 text-green-800'
                             : 'bg-gray-100 text-gray-800'
-                        }`}
+                          }`}
                       >
                         {field.status === 'mapped' && <CheckCircle className="w-3 h-3 mr-1" />}
                         {field.status}
@@ -220,13 +226,13 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                         <SelectContent>
                           {fieldMappingOptions.map((option) => {
                             const isDisabled = mappedValues.has(option.value);
-                            
+
                             return (
                               <SelectItem
                                 key={option.value}
                                 value={option.value}
-                                disabled={isDisabled}
-                                className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+                              // disabled={isDisabled}
+                              // className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
                               >
                                 <div className="flex items-center justify-between w-full">
                                   <span>{option.label}</span>
