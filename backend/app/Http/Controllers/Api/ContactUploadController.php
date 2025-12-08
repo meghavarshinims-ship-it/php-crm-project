@@ -6,10 +6,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant\ContactUpload;
+use App\Models\Tenant\ContactUploadLog;
 
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Illuminate\Support\Facades\Storage;
+use App\Constants\ContactMapping;
+use App\Jobs\ProcessContactUpload;
 
 
 class ContactUploadController extends Controller
@@ -86,24 +89,9 @@ class ContactUploadController extends Controller
     {
         $upload = ContactUpload::findOrFail($upload_id);
 
-        // Static DB mapping
-        $staticMapping = [
-             'first_name' => 'First Name',
-             'last_name'  => 'Last Name',
-             'gender'     => 'Gender',
-             'dob'  => 'Date Of Birth',
-             'email'      => 'Email',
-             'phone_no'   => 'Primary Number',
-             'home_phone_no' => 'Secondary Phone Number',
-             'tags' => 'Tags',
-             'source' => 'Source',
-             'followers' => 'Followers',
-             'country' => 'Country',
-             'state' => 'State',
-             'city' => 'City',
-             'zip_code' => 'Zip Code',
-             'address' => 'Address',
-        ];
+    
+         $staticMapping = ContactMapping::STATIC_FIELDS;
+
 
         $filePath = storage_path('app/' . $upload->file_path);
         $fileMapping = [];
@@ -170,11 +158,12 @@ class ContactUploadController extends Controller
 
         $upload = ContactUpload::findOrFail($upload_id);
         $upload->mapping = $request->mapping;
-         $upload->status = 'processing';
+        $upload->status = 'Queued';
+        $upload->processing_status = 'queued';
         $upload->save();
 
         return response()->json([
-            'message' => 'Mapping saved successfully',
+            'message' => 'Mapping saved successfully. Upload will be processed within 5 minutes.',
             'upload_id' => $upload->id,
             'file_name' => $upload->file_name,
             'mapping' => $upload->mapping
@@ -196,5 +185,73 @@ public function getUserUploads(Request $request)
                 ]);
 
    return apiResponse(200, "Uploads retrived successfully", $uploads);
+}
+
+/**
+ * Get upload logs with totals and pagination
+ */
+public function getUploadLogs(Request $request, $upload_id)
+{
+    $upload = ContactUpload::findOrFail($upload_id);
+
+    // Check authorization
+    if ($upload->user_id !== auth()->id()) {
+        return apiResponse(403, "Unauthorized access", null);
+    }
+
+    // Get totals
+    $totals = [
+        'total_rows' => $upload->total_rows ?? 0,
+        'success_count' => $upload->success_count ?? 0,
+        'warning_count' => $upload->warning_count ?? 0,
+        'error_count' => $upload->error_count ?? 0,
+        'processing_status' => $upload->processing_status,
+    ];
+
+    // Get logs with cursor pagination
+    $perPage = $request->query('per_page', 50);
+    $cursor = $request->query('cursor');
+
+    $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
+        ->orderBy('row_number', 'asc');
+
+    // Apply cursor if provided
+    if ($cursor) {
+        $logsQuery->where('id', '>', $cursor);
+    }
+
+    $logs = $logsQuery->limit($perPage)->get();
+
+    // Transform logs to include contact details
+    $transformedLogs = $logs->map(function ($log) {
+        $data = $log->data ?? [];
+        return [
+            'id' => $log->id,
+            'row_number' => $log->row_number,
+            'status' => $log->status,
+            'first_name' => $data['first_name'] ?? '',
+            'last_name' => $data['last_name'] ?? '',
+            'email' => $data['email'] ?? '',
+            'message' => $log->message,
+            'created_at' => $log->created_at,
+        ];
+    });
+
+    // Get next cursor
+    $nextCursor = $logs->isNotEmpty() ? $logs->last()->id : null;
+
+    return apiResponse(200, "Upload logs retrieved successfully", [
+        'upload' => [
+            'id' => $upload->id,
+            'file_name' => $upload->file_name,
+            'type' => $upload->type,
+        ],
+        'totals' => $totals,
+        'logs' => $transformedLogs,
+        'pagination' => [
+            'next_cursor' => $nextCursor,
+            'has_more' => $logs->count() === $perPage,
+        ],
+    ]);
 }
 }

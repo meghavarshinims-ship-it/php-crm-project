@@ -19,7 +19,24 @@ class ContactUpload extends Model
         'file_path',
         'status',
         'file_size',
-        'type'
+        'type',
+        'mapping',
+        'total_rows',
+        'processed_rows',
+        'success_count',
+        'error_count',
+        'warning_count',
+        'processing_status',
+        'error_message'
     ];
+
+    protected $casts = [
+        'mapping' => 'array',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'user_id');
+    }
 
 }
