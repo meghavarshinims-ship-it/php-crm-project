@@ -19,8 +19,6 @@ class WorkspaceIntegrationController extends Controller
             'email'    => $request->email,
             'provider' => $request->provider,
         ]);
-
-
         $integration->client_id     = $request->client_id;
         $integration->client_secret = $request->client_secret;
         $integration->redirect_uri  = $request->redirect_uri;
@@ -28,9 +26,9 @@ class WorkspaceIntegrationController extends Controller
 
 
 
-        $integration->access_token     = $request->access_token ?? '';
-        $integration->refresh_token    = $request->refresh_token ?? '';
-        $integration->token_expires_at = now()->addSeconds($request->expires_in) ?? '';
+        $integration->access_token     = $request->access_token ?? null;
+        $integration->refresh_token    = $request->refresh_token ?? null;
+        $integration->token_expires_at = now()->addSeconds($request->expires_in) ?? null;
 
 
 
@@ -50,45 +48,44 @@ class WorkspaceIntegrationController extends Controller
             'data'    => $integration
         ]);
     }
-
-
-    public function updateIntegration(Request $request, $provider)
+    public function updateIntegration(Request $request, $id)
     {
         $request->validate([
-            'client_id'     => 'required',
-            'client_secret' => 'required',
-            'redirect_uri'  => 'required|url',
-            'tenant_id'     => 'nullable'
+            'client_id'     => 'required|string|max:255',
+            'client_secret' => 'required|string|max:255',
+            'redirect_uri'  => 'required|url|max:255',
+            'tenant_id'     => 'nullable|string|max:255',
+            'token_expires_at' => 'nullable|integer|min:1',
         ]);
 
-        $integration = EmailIntegration::where('email', Auth::user()->email)
-            ->where('provider', $provider)
+        $integration = EmailIntegration::where('id', $id)
             ->firstOrFail();
-
-        // Update all fields
         $integration->client_id     = $request->client_id;
         $integration->client_secret = $request->client_secret;
         $integration->redirect_uri  = $request->redirect_uri;
-        $integration->tenant_id     = $provider === "google" ? null : $request->tenant_id;
+        if ($integration->provider === 'google') {
+            $integration->tenant_id = null;
+        } else {
+            $integration->tenant_id = $request->tenant_id;
+        }
+        if ($request->has('token_expires_at')) {
+            $integration->token_expires_at = now()->addSeconds($request->token_expires_at);
+        }
 
-        // CRED fields
         $integration->updated_by = Auth::id();
         $integration->updated_ip = $request->ip();
 
         $integration->save();
 
-        return response()->json(['message' => 'Integration updated', 'data' => $integration]);
+        return response()->json([
+            'message' => 'Integration updated successfully',
+            'data'    => $integration
+        ]);
     }
 
-
-
-    /**
-     * DELETE INTEGRATION (Soft delete + CRED)
-     */
-    public function deleteIntegration($provider, Request $request)
+    public function deleteIntegration(Request $request, $id)
     {
-        $integration = EmailIntegration::where('email', Auth::user()->email)
-            ->where('provider', $provider)
+        $integration = EmailIntegration::where('id', $id)
             ->firstOrFail();
 
         // Soft delete fields
@@ -100,20 +97,41 @@ class WorkspaceIntegrationController extends Controller
 
         $integration->save();
 
-        return response()->json(['message' => ucfirst($provider) . ' integration deleted']);
+        return response()->json([
+            'message' => 'Integration deleted successfully'
+        ]);
     }
-
-
-
-    /**
-     * GET Integration
-     */
-    public function getIntegration($provider)
+    public function getIntegrations(Request $request)
     {
-        $integration = EmailIntegration::where('email', Auth::user()->email)
-            ->where('provider', $provider)
+        $limit = $request->get('limit', 10); // default 10 per page
+
+        $integrations = EmailIntegration::where('record_status', 1) // active only
+            ->orderBy('id', 'desc')
+            ->paginate($limit);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Integration list fetched successfully',
+            'data'    => $integrations
+        ]);
+    }
+    public function getIntegration($id)
+    {
+        $integration = EmailIntegration::where('id', $id)
+            ->where('record_status', 1) // active only
             ->first();
 
-        return response()->json($integration);
+        if (!$integration) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No integration found for the specified provider',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Integration fetched successfully',
+            'data'    => $integration
+        ]);
     }
 }

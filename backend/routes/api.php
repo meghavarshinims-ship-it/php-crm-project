@@ -353,9 +353,10 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('workspace/integration')->group(function () {
             Route::post('/save', [WorkspaceIntegrationController::class, 'saveIntegration']);
-            Route::get('/{provider}', [WorkspaceIntegrationController::class, 'getIntegration']);
-            Route::post('/update/{provider}', [WorkspaceIntegrationController::class, 'updateIntegration']);
-            Route::delete('/{provider}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
+            Route::get('/{id}', [WorkspaceIntegrationController::class, 'getIntegration']);
+            Route::get('/all', [WorkspaceIntegrationController::class, 'getIntegrations']);
+            Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
+            Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
         });
         Route::post("share-pipeline", [PiplineController::class, "share"]);
 
