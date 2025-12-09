@@ -18,7 +18,6 @@ import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-a
 // Import TanStack Query hooks
 import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
-import { T } from 'node_modules/@faker-js/faker/dist/airline-CLphikKp';
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================

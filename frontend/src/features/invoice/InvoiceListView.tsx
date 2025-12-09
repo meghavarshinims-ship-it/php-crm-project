@@ -7,7 +7,6 @@ import { getInvoiceColumns } from './components/InvoiceColumns'
 import InvoiceTableToolbar from './components/InvoiceTableToolbar'
 import InvoiceSummary from './components/InvoiceSummaryCharts'
 import { useInvoice } from './hooks/useInvoice'
-import { useTranslation } from 'react-i18next'
 
 // ✅ Skeleton while loading
 const InvoiceTableSkeleton: React.FC = () => (
@@ -40,7 +39,6 @@ const InvoiceTableSkeleton: React.FC = () => (
 
 const InvoiceListView: React.FC = () => {
 
-  const { t } = useTranslation();
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [activeTab, setActiveTab] = useState("all")
