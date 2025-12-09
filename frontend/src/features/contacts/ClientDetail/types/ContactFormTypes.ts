@@ -76,6 +76,8 @@ export interface ContactFormValues {
     source_id: string;
     followers: number[];
     owner_id: number | null;
+    dob: string | null;
+
 }
 
 export interface SelectOption {
