@@ -163,7 +163,7 @@
     "remove_tags": "Remover etiquetas",
     "import": "Importar contatos",
     "export": "Exportar contatos",
-    "bulk actions": "Ações em massa",
+    "bulk_actions": "Ações em massa",
     "filters": "Filtros",
     "advanced_filters": "Filtro avançado",
     "first_name": "Primeiro nome",

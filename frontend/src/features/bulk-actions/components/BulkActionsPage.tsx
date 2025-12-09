@@ -201,9 +201,9 @@ const BulkActionsPage: React.FC = () => {
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'uploaded'
                         ? 'bg-green-100 text-green-800'
-                        : row.original.status === 'Processing'
+                        : row.original.status === 'processing'
                             ? 'bg-blue-100 text-blue-800'
-                            : row.original.status === 'Failed'
+                            : row.original.status === 'failed'
                                 ? 'bg-red-100 text-red-800'
                                 : 'bg-gray-100 text-gray-800'
                         }`}
@@ -215,7 +215,7 @@ const BulkActionsPage: React.FC = () => {
         {
             accessorKey: 'user',
             header: 'User',
-            cell: ({ row }) => {
+            cell: () => {
                 // const user = row.original.user;
                 const user = {
                     id: 1,
@@ -361,14 +361,6 @@ const BulkActionsPage: React.FC = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* Header */}
-                <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-900">Bulk Actions</h1>
-                    <p className="text-gray-600 mt-1">
-                        View detailed statistics and progress information for your bulk action request
-                    </p>
-                </div>
-
                 {/* Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
                     <div className="flex flex-wrap gap-4">

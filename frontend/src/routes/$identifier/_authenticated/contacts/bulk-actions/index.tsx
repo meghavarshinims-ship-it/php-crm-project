@@ -1,4 +1,4 @@
-import BulkActionsPage from '@/features/bulk-actions/components/BulkActionsPage'
+import Index from '@/features/bulk-actions'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(
@@ -8,5 +8,5 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  return <BulkActionsPage />
+  return <Index />  
 }
