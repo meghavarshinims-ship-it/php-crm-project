@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 import React, { useState } from "react";
 import plusIcon from "@/assets/whatsappNumber/PlusIcon.svg";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     searchedValue: string;
@@ -18,6 +19,7 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
     onAddClick,
     loading = false,
 }) => {
+    const { t } = useTranslation();
     const [searchInput, setSearchInput] = useState(searchedValue);
 
     return (
@@ -26,7 +28,7 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <input
                     type="text"
-                    placeholder="Search number or company"
+                    placeholder={t('whatsapp.search_number_or_company')}
                     value={searchInput}
                     onChange={(e) => {
                         const value = e.target.value;
@@ -44,11 +46,11 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
             <Button
                 onClick={onAddClick}
                 className="text-sm px-5 py-2 font-semibold rounded-lg bg-[#444CE7] text-white hover:bg-[#373fc7] flex items-center gap-2"
-                aria-label="Add number"
+                aria-label={t('whatsapp.add_number')}
                 disabled={loading}
             >
                 <img src={plusIcon} alt="plusIcon" />
-                <span>{loading ? "Loading..." : "Add number"}</span>
+                <span>{loading ? t('whatsapp.loading') : t('whatsapp.add_number')}</span>
             </Button>
 
         </div>

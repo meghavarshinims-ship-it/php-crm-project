@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { useTranslation } from "react-i18next";
 
 function AddPhoneNumberSkeleton() {
     return (
@@ -41,6 +42,7 @@ function AddPhoneNumberSkeleton() {
 }
 
 const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) => {
+    const { t } = useTranslation();
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
@@ -95,7 +97,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
         // }
 
         if (!phoneNumber || phoneNumber.length < 10) {
-            setError("Please enter a valid phone number.");
+            setError(t('whatsapp.please_enter_valid_phone'));
             return;
         }
         // if (!displayName) {
@@ -109,7 +111,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
             const payload = { display_phone_number: digitsOnlyPhoneNumber };
             await addWhatsappPhoneNumber(payload);
             if (onSuccess) onSuccess();
-            toast.success("Phone number added successfully!", { duration: 3000 });
+            toast.success(t('whatsapp.phone_added_successfully'), { duration: 3000 });
             setLoading(false);
             // console.log("Phone number added:", result);
             setOpen(false);
@@ -128,7 +130,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                 if (messages.length > 0) {
                     messages.forEach((msg) => toast.error(msg, { duration: 3000 }));
                 } else {
-                    toast.error(responseMessage, { duration: 3000 });
+                    toast.error(responseMessage || t('whatsapp.failed_to_add_phone'), { duration: 3000 });
                 }
             } else {
                 toast.error(responseMessage, { duration: 3000 });
@@ -161,24 +163,24 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                                     <img src={LockIcon} alt="LockIcon" className="w-5 h-5" />
                                 </div>
                             </DialogTitle>
-                            <h2 className="text-lg font-semibold">Configure Phone Number</h2>
+                            <h2 className="text-lg font-semibold">{t('whatsapp.configure_phone_number')}</h2>
                             <p className="text-sm text-gray-600 mb-1">
-                                You can choose a number from the system or use a pre-existing WhatsApp number.&nbsp;
-                                <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/migrate-existing-whatsapp-numbe…" target="_blank" className="text-[#309dda] ">Learn more about using pre-existing number.</a>
+                                {t('whatsapp.phone_number_description')}&nbsp;
+                                <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/migrate-existing-whatsapp-numbe…" target="_blank" className="text-[#309dda] ">{t('whatsapp.learn_more_existing_number')}</a>
                             </p>
                         </DialogHeader>
 
                         <div className="rounded-md border border-[#fae0b3] bg-[#fef7ed] px-4 py-3 flex items-start justify-center gap-3">
                             <img src={WarningIcon} alt="Warning" className="w-5 h-5" />
                             <span className="text-[#b54708] text-sm font-semibold">
-                                Once you connect your WhatsApp here, you will no longer be able to use it on the WhatsApp mobile app
+                                {t('whatsapp.phone_warning')}
                             </span>
                         </div>
 
                         <div className="">
                             <p className="text-gray-600 text-sm ">
-                                Your display name should match your business name and adhere to WhatsApp Business display name guidelines.
-                                <a href="https://www.facebook.com/business/help/757569725593362" target="_blank" className="text-[#309dda]  ml-1">Learn more about display name guidelines</a>
+                                {t('whatsapp.display_name_guidelines')}
+                                <a href="https://www.facebook.com/business/help/757569725593362" target="_blank" className="text-[#309dda]  ml-1">{t('whatsapp.learn_more_display_name')}</a>
                             </p>
                         </div>
 
@@ -195,7 +197,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                         </label>
 
                         <label className=" text-gray-700 text-sm font-semibold">
-                            Add your own phone number
+                            {t('whatsapp.add_your_own_phone_number')}
                         </label>
                         <div className="flex items-center gap-2 relative">
                             <PhoneInput
@@ -219,14 +221,14 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                         <DialogFooter className="mt-6 flex gap-2">
                             <DialogClose asChild>
                                 <Button variant="outline" onClick={() => setOpen(false)}>
-                                    Cancel
+                                    {t('whatsapp.cancel')}
                                 </Button>
                             </DialogClose>
                             <Button
                                 className="bg-[#2970FF] text-white px-6 py-2 rounded-lg font-semibold"
                                 onClick={handleVerify}
                             >
-                                Proceed to verify
+                                {t('whatsapp.proceed_to_verify')}
                             </Button>
                         </DialogFooter>
                     </>)}

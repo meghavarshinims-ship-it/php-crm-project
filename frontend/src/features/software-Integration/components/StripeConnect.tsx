@@ -3,8 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import StripeIcon from '@/assets/stripe.svg';
 import { Link2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const StripeConnect: React.FC = () => {
+    const { t } = useTranslation();
     const connected = false; // 🔹 static for now — set true if you want "Connected" UI
 
     return (
@@ -19,11 +21,11 @@ const StripeConnect: React.FC = () => {
                         </div>
 
                         <div>
-                            <h2 className="text-xl font-semibold">Stripe</h2>
+                            <h2 className="text-xl font-semibold">{t('software_integration.stripe.name')}</h2>
                         </div>
 
                         <p className="text-gray-600 text-sm leading-relaxed font-funnel text-left">
-                            Connect your Stripe account to enable seamless online payment processing and automatic transaction syncing inside Arches CRM.
+                            {t('software_integration.stripe.description')}
                         </p>
 
                         <hr />
@@ -33,7 +35,7 @@ const StripeConnect: React.FC = () => {
                             className="w-fit py-2 rounded-md bg-background hover:bg-indigo-600 text-black hover:text-white"
                         >
                             <Link2 className="w-5 h-5 mr-2" />
-                            Connect
+                            {t('software_integration.connect')}
                         </Button>
 
                     </CardContent>
@@ -48,7 +50,7 @@ const StripeConnect: React.FC = () => {
                         </div>
 
                         <div>
-                            <h2 className="text-xl font-semibold">Stripe</h2>
+                            <h2 className="text-xl font-semibold">{t('software_integration.stripe.name')}</h2>
                         </div>
 
                         <hr />
@@ -58,7 +60,7 @@ const StripeConnect: React.FC = () => {
                             className="w-fit py-2 rounded-md bg-gray-600 hover:bg-gray-700 text-white"
                         >
                             <Link2 className="w-5 h-5 mr-2" />
-                            Disconnect
+                            {t('software_integration.disconnect')}
                         </Button>
                     </CardContent>
                 </Card>

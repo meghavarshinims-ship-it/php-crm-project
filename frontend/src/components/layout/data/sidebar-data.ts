@@ -207,7 +207,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
-            title: 'Route Planner',
+            title: t("menu.route_planner"),
             url: `/${identifier}/route`,
             icon: RoutePlannerIcon,
           },
