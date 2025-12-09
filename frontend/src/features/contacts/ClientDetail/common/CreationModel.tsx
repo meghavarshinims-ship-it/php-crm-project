@@ -547,57 +547,126 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
         return null
     }
 }
-
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
-    const today = new Date()
-    const [dueOpen, setDueOpen] = useState(false)
-    const [rawDate, setRawDate] = useState(today)
-    const { t } = useTranslation()
-    return (
-        <div className="flex items-center gap-4 w-1/2">
-            <div className="w-full">
-                <p className="mb-2 font-medium text-sm rounded-lg">{t("contact.details.task_tab.date")}<span className="text-red-500">*</span></p>
-                <Popover open={dueOpen} onOpenChange={setDueOpen}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black border border-gray-300 ring-gray-400 bg-white"
-                        >
-                            <div className="flex items-center gap-2">
-                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                {taskReq.start_date ? taskReq.start_date : t("contact.details.task_tab.start_date")}
-                            </div>
-                            <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            captionLayout="label"
-                            selected={taskReq.start_date ? new Date(taskReq.start_date) : rawDate}
-                            onSelect={(date) => {
-                                const safeDate = date ?? rawDate   // <- if date is undefined, reuse selected date
-                                const formatted = format(safeDate, "MM/dd/yyyy")
+  const today = new Date()
+  const [open, setOpen] = useState(false)
 
-                                setTaskReq((prev: any) => ({
-                                    ...prev,
-                                    start_date: formatted,
-                                    due_date: formatted
-                                }))
-                                setRawDate(safeDate)
-                                setDueOpen(false)
-                            }}
-                            disabled={(date) =>
-                                date.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)
-                            }
-                        />
-                    </PopoverContent>
-                </Popover>
+  const initialDate = taskReq.start_date ? new Date(taskReq.start_date) : undefined
+
+  const [date, setDate] = useState<Date | undefined>(initialDate)
+  const [currentMonth, setCurrentMonth] = useState<Date>(
+    initialDate ? new Date(initialDate) : new Date(today.getFullYear(), today.getMonth(), 1)
+  )
+
+  const { t } = useTranslation()
+
+  const formattedDate = date
+    ? format(date, "MM/dd/yyyy")
+    : t("contact.details.task_tab.start_date")
+
+  const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ]
+
+  // Handle selecting date
+  const handleSelect = (selected: Date | undefined) => {
+    setDate(selected)
+
+    if (selected) {
+      const formatted = format(selected, "MM/dd/yyyy")
+
+      setTaskReq((prev: any) => ({
+        ...prev,
+        start_date: formatted,
+        due_date: formatted,
+      }))
+
+      setCurrentMonth(selected)
+    }
+
+    setOpen(false)
+  }
+
+  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newYear = parseInt(e.target.value)
+    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+    setCurrentMonth(newDate)
+  }
+
+  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newMonth = parseInt(e.target.value)
+    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+    setCurrentMonth(newDate)
+  }
+
+  const handleMonthChangeFromCalendar = (newDate: Date) => {
+    setCurrentMonth(newDate)
+  }
+
+  return (
+    <div className="flex items-center gap-4 w-1/2">
+      <div className="w-full">
+        <p className="mb-2 font-medium text-sm">
+          {t("contact.details.task_tab.date")}
+          <span className="text-red-500">*</span>
+        </p>
+
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <div className="relative w-full">
+              <Input
+                value={formattedDate}
+                readOnly
+                onClick={() => setOpen(true)}
+                className="w-full cursor-pointer pr-10 text-xs text-gray-600"
+              />
+              <CalendarIcon
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
+                onClick={() => setOpen(true)}
+              />
             </div>
-        </div>
-    )
-}
+          </PopoverTrigger>
 
+          <PopoverContent className="w-auto p-2" align="start">
+            {/* YEAR & MONTH DROPDOWN */}
+            <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]">
+              <select
+                value={currentMonth.getFullYear()}
+                onChange={handleYearChange}
+                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+              >
+                {years.map(year => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+
+              <select
+                value={currentMonth.getMonth()}
+                onChange={handleMonthChange}
+                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index}>{month}</option>
+                ))}
+              </select>
+            </div>
+
+            <Calendar
+              mode="single"
+              selected={date}
+              onSelect={handleSelect}
+            //   disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
+              month={currentMonth}
+              onMonthChange={handleMonthChangeFromCalendar}
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
+    </div>
+  )
+}
 type TimePickerProps = {
     label?: string
     value?: string // Format: "HH:MM" (24-hour)
