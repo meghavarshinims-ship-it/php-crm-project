@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BarChart3, CalendarIcon, MoreVertical } from 'lucide-react';
 import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { format } from 'date-fns';
@@ -148,6 +148,26 @@ const BulkActionsPage: React.FC = () => {
 
     const prefetchBulkActions = usePrefetchBulkActions();
 
+    // Update filters when date range changes
+    // Note: DataTableNewPagination automatically resets page to 1 when filters change
+    useEffect(() => {
+        if (dateRange?.from && dateRange?.to) {
+            const dateFrom = format(dateRange.from, 'yyyy-MM-dd');
+            const dateTo = format(dateRange.to, 'yyyy-MM-dd');
+            setFilters((prev) => ({
+                ...prev,
+                date_from: dateFrom,
+                date_to: dateTo,
+            }));
+        } else {
+            setFilters((prev) => ({
+                ...prev,
+                date_from: undefined,
+                date_to: undefined,
+            }));
+        }
+    }, [dateRange]);
+
     // Function to fetch bulk actions data for pagination
     const fetchBulkActionsData = async (pageNum: number, pageFilters?: BulkActionFilters) => {
         const response = await api.contacts.getBulkActions({
@@ -159,6 +179,8 @@ const BulkActionsPage: React.FC = () => {
     };
 
     // Function to fetch meta data for pagination
+    // Note: This makes a separate API call, but it's necessary for pagination to work correctly
+    // The DataTableNewPagination component requires metadata separately from data
     const fetchBulkActionsMeta = async (pageFilters?: BulkActionFilters) => {
         const response = await api.contacts.getBulkActions({
             page: 1, // We need meta for current filters, page doesn't matter for meta
@@ -364,32 +386,43 @@ const BulkActionsPage: React.FC = () => {
                 {/* Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
                     <div className="flex flex-wrap gap-4">
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button variant="outline" className="w-[240px] justify-start bg-white">
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {dateRange?.from
-                                        ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                            dateRange.to!,
-                                            "dd MMM yyyy"
-                                        )}`
-                                        : "Select date range"}
+                        <div className="flex items-center gap-2">
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" className="w-[240px] justify-start bg-white">
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {dateRange?.from
+                                            ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                                dateRange.to!,
+                                                "dd MMM yyyy"
+                                            )}`
+                                            : "Select date range"}
+                                    </Button>
+                                </PopoverTrigger>
+
+                                <PopoverContent className="w-auto p-2" align="start">
+                                    <Calendar
+                                        mode="range"
+                                        numberOfMonths={2}
+                                        selected={dateRange}
+                                        onSelect={(value) => setDateRange(value || undefined)}
+                                        month={visibleMonth}
+                                        onMonthChange={setVisibleMonth}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                            {dateRange?.from && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setDateRange(undefined)}
+                                    className="text-gray-500 hover:text-gray-700"
+                                >
+                                    Clear
                                 </Button>
-                            </PopoverTrigger>
-
-                            <PopoverContent className="w-auto p-2" align="start">
-                                <Calendar
-                                    mode="range"
-                                    numberOfMonths={2}
-                                    selected={dateRange}
-                                    onSelect={(value) => setDateRange(value || undefined)}
-                                    month={visibleMonth}
-                                    onMonthChange={setVisibleMonth}
-                                    initialFocus
-
-                                />
-                            </PopoverContent>
-                        </Popover>
+                            )}
+                        </div>
                         <div className="flex-1 min-w-[200px]">
                             <Select
                                 value={filters.status || 'all'}
