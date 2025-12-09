@@ -409,6 +409,22 @@ public function showCheckout(Request $request)
         }
     }
 
+    /** ✅ Process Stripe checkout with Connect account for existing invoice */
+    public function createStripeCheckoutWithConnect($invoiceId)
+    {
+        try {
+            $result = $this->billingService->processStripeCheckoutWithConnect($invoiceId);
+            return ApiResponse::send(fn() => $result);
+        } catch (\Exception $e) {
+            return ApiResponse::send(
+                fn() => ['error' => $e->getMessage()],
+                $e->getMessage(),
+                500,
+                false
+            );
+        }
+    }
+
 /** ✅ Handle Stripe success - Store payment and update invoice */
 public function handlePaymentSuccess(Request $request)
 {
