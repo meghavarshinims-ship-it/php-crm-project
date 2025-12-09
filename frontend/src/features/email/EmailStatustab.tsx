@@ -40,21 +40,21 @@ export default function EmailStatustab({
         className="w-full"
         onValueChange={() => setSelectedEmail(null)} // clear selected email when switching tabs
       >
-        <TabsList className="border-b border-gray-200 bg-[#F9F9FF] grid grid-cols-3 w-full">
+          <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-3 w-full">
           <TabsTrigger
             value="all"
-            className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+            className="w-full text-center px-4 py-4 font-medium !shadow-none text-gray-700 bg-white border-0 rounded-none
               data-[state=active]:text-blue-600 
               data-[state=active]:border-b-[3px] 
               data-[state=active]:border-blue-600 
-              data-[state=active]:bg-[#F9F9FF]"
+              data-[state=active]:bg-[#fff]"
           >
             <Mail className="w-4 h-4" />All
           </TabsTrigger>
 
           <TabsTrigger
             value="unread"
-            className="w-full text-center px-4 py-2 font-medium text-gray-700 bg-white border-0 rounded-none
+            className="w-full text-center px-4 py-4 font-medium text-gray-700 bg-white border-0 rounded-none
               data-[state=active]:text-blue-600 
               data-[state=active]:border-b-[3px] 
               data-[state=active]:border-blue-600 
@@ -84,7 +84,7 @@ export default function EmailStatustab({
         <TabsContent value="all">
           <div
             className="overflow-y-auto"
-            style={{ maxHeight: "calc(100vh - 280px)" }}
+            style={{ maxHeight: "calc(100vh - 281px)" }}
           >
             {emails.length > 0 && emails.map((email) => (
               <EmailCard
@@ -110,7 +110,7 @@ export default function EmailStatustab({
         <TabsContent value="unread">
           <div
             className="overflow-y-auto"
-            style={{ maxHeight: "calc(100vh - 280px)" }}
+            style={{ maxHeight: "calc(100vh - 281px)" }}
           >
             {unreadEmails.length > 0 ? (
               unreadEmails.map((email) => (
