@@ -57,8 +57,8 @@ export const useUploadFileMutation = (): UseUploadFileMutationReturn => {
     const [initiatedResponse, setInitiatedResponse] = useState<FileUploadResponse | null>(null);
 
     const mutation = useMutation<FileUploadResponse, Error, UploadMutationVariables>({
-        mutationFn: async ({ file, onProgress }) => {
-            const response = await uploadFile(file, (currentProgress) => {
+        mutationFn: async ({ file, importMode, onProgress }) => {
+            const response = await uploadFile(file, importMode, (currentProgress) => {
                 setProgress(currentProgress);
                 onProgress?.(currentProgress);
             });

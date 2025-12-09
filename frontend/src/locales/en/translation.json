@@ -166,6 +166,7 @@
     "remove_tags": "Remove Tags",
     "import": "Import Contacts",
     "export": "Export Contacts",
+    "bulk actions": "Bulk Actions",
     "filters": "Filters",
     "advanced_filters": "Advanced Filter",
     "first_name": "First Name",

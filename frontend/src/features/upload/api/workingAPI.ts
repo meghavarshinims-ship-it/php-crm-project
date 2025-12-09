@@ -4,6 +4,7 @@ import axios from "axios";
 // Your existing upload function with correct return type
 export const uploadFile = async (
     file: any,
+    importMode?: string,
     onProgress?: (progress: number) => void
 ): Promise<FileUploadResponse> => {
     const CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -21,7 +22,7 @@ export const uploadFile = async (
         formData.append("file_name", file.name);
         formData.append("chunk_index", chunkIndex.toString());
         formData.append("total_chunks", totalChunks.toString());
-        formData.append("type", "contacts");
+        formData.append("type", importMode || "create");
 
         try {
             const res = await axios.post<FileUploadResponse>("/contacts-upload-file", formData, {

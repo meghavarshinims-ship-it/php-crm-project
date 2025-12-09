@@ -1,5 +1,3 @@
-// src/features/upload/components/BulkActionsPage.tsx
-
 import React, { useState } from 'react';
 import { BarChart3, MoreVertical } from 'lucide-react';
 import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
@@ -24,6 +22,105 @@ import { Button } from '@/components/ui/button';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
 import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const BulkActionsTableSkeleton: React.FC = () => (
+    <div className="bg-white rounded-lg shadow-sm">
+        {/* Table Header Skeleton */}
+        <div className="border-b border-gray-200">
+            <div className="flex items-center justify-between p-4">
+                <Skeleton className="h-8 w-40" />
+                <div className="flex gap-2">
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="h-8 w-24" />
+                </div>
+            </div>
+        </div>
+
+        {/* Table Content Skeleton */}
+        <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+                {/* Table Header */}
+                <thead className="bg-gray-50">
+                    <tr>
+                        {[...Array(8)].map((_, i) => (
+                            <th key={i} className="px-4 py-3 text-left">
+                                <Skeleton className="h-4 w-20" />
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+
+                {/* Table Body Skeleton */}
+                <tbody className="bg-white divide-y divide-gray-200">
+                    {[...Array(5)].map((_, rowIndex) => (
+                        <tr key={rowIndex} className="hover:bg-gray-50">
+                            {/* Action Label */}
+                            <td className="px-4 py-3">
+                                <Skeleton className="h-4 w-32" />
+                            </td>
+
+                            {/* Operation */}
+                            <td className="px-4 py-3">
+                                <Skeleton className="h-4 w-16" />
+                            </td>
+
+                            {/* Status */}
+                            <td className="px-4 py-3">
+                                <Skeleton className="h-6 w-20 rounded-full" />
+                            </td>
+
+                            {/* User */}
+                            <td className="px-4 py-3">
+                                <div className="flex items-center gap-2">
+                                    <Skeleton className="h-8 w-8 rounded-full" />
+                                    <Skeleton className="h-4 w-24" />
+                                </div>
+                            </td>
+
+                            {/* Created */}
+                            <td className="px-4 py-3">
+                                <div className="space-y-1">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-3 w-16" />
+                                </div>
+                            </td>
+
+                            {/* Completed */}
+                            <td className="px-4 py-3">
+                                <div className="space-y-1">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-3 w-16" />
+                                </div>
+                            </td>
+
+                            {/* Statistics */}
+                            <td className="px-4 py-3">
+                                <Skeleton className="h-5 w-5" />
+                            </td>
+
+                            {/* Actions */}
+                            <td className="px-4 py-3">
+                                <Skeleton className="h-8 w-8" />
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+
+        {/* Pagination Skeleton */}
+        <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+            <Skeleton className="h-4 w-32" />
+            <div className="flex gap-2">
+                <Skeleton className="h-8 w-8" />
+                <Skeleton className="h-8 w-8" />
+                <Skeleton className="h-8 w-8" />
+                <Skeleton className="h-8 w-8" />
+            </div>
+        </div>
+    </div>
+);
 
 const BulkActionsPage: React.FC = () => {
     const [page, setPage] = useState(1);
@@ -102,7 +199,7 @@ const BulkActionsPage: React.FC = () => {
             header: 'Status',
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'Complete'
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'uploaded'
                         ? 'bg-green-100 text-green-800'
                         : row.original.status === 'Processing'
                             ? 'bg-blue-100 text-blue-800'
@@ -225,6 +322,41 @@ const BulkActionsPage: React.FC = () => {
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     })
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-gray-50">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    {/* Header */}
+                    <div className="mb-6">
+                        <Skeleton className="h-8 w-48 mb-2" />
+                        <Skeleton className="h-4 w-96" />
+                    </div>
+
+                    {/* Filters */}
+                    <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+                        <div className="flex flex-wrap gap-4">
+                            <div className="flex-1 min-w-[200px]">
+                                <Skeleton className="h-4 w-24 mb-2" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                            <div className="flex-1 min-w-[200px]">
+                                <Skeleton className="h-4 w-24 mb-2" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                            <div className="flex-1 min-w-[200px]">
+                                <Skeleton className="h-4 w-24 mb-2" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Table Skeleton */}
+                    <BulkActionsTableSkeleton />
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className="min-h-screen bg-gray-50">

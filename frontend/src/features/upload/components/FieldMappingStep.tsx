@@ -18,7 +18,6 @@ interface UploadField {
   columnHeader: string;
   previewData: string[];
   status: 'pending' | 'mapped';
-  object: string;
   mappedTo: string;
   key: string;
 }
@@ -61,7 +60,6 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         columnHeader: item.label,
         previewData: item.preview,
         status: 'pending' as const,
-        object: initiatedResponse.type,
         mappedTo: '',
         key: item.key,
       }));
@@ -176,9 +174,9 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                {/* <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Object
-                </th>
+                </th> */}
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Fields
                 </th>
@@ -210,7 +208,6 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                         {field.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900 capitalize">{field.object}</td>
                     <td className="px-4 py-3">
                       <Select
                         value={field.mappedTo || ''}

@@ -1,7 +1,7 @@
 // src/features/upload/components/BulkActionStatsDialog.tsx
 
 import React, { useState } from 'react';
-import { X, Download, Loader2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -79,14 +79,9 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
                 <DialogHeader className="flex flex-row items-center justify-between pb-4">
                     <DialogTitle className="text-xl font-bold">
-                        Bulk Delete Stats
+                        Bulk Import Stats
                     </DialogTitle>
-                    <button
-                        onClick={onClose}
-                        className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100"
-                    >
-                        <X className="h-5 w-5" />
-                    </button>
+                    
                 </DialogHeader>
 
                 {isLoading ? (

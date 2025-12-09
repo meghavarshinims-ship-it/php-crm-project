@@ -96,8 +96,9 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         if (mode === 'export') {
             handleExport('csv')
         } else {
-            setOpenImportExport(true)
+            // setOpenImportExport(true)
             setMode(mode)
+            navigate({ to: `/${identifier}/contacts/upload` })
         }
     }
     const clearAllFiltersObj = {
@@ -352,6 +353,21 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>{ t("contact.export") }</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {/* Bulk Actions */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("export")}>
+
+                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{ t("contact.bulkActions") }</p>
                                 </TooltipContent>
                             </Tooltip>
                         </div>
