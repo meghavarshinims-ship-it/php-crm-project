@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -9,6 +9,7 @@ export interface MetaShape {
         per_page: number;
         next_cursor: string | null;
         prev_cursor: string | null;
+        paging?: Record<string, string>;
     };
     links: {
         next: string | null;
@@ -56,37 +57,98 @@ export function DataTableNewPagination<TRow = any>({
     const perPage = meta?.meta?.per_page ?? 10;
     const nextCursor = meta?.meta?.next_cursor ?? null;
     const prevCursor = meta?.meta?.prev_cursor ?? null;
+    const paging = meta?.meta?.paging ?? {};
+
+    // ✅ Convert paging object to sorted array of pages
+    const pages = useMemo(() => {
+        const pageEntries = Object.entries(paging).map(([pageNum, cursor]) => ({
+            pageNum: parseInt(pageNum),
+            cursor: cursor
+        }));
+        return pageEntries.sort((a, b) => a.pageNum - b.pageNum);
+    }, [paging]);
+
+    // ✅ Determine current page based on offset (more reliable than cursor matching)
+    const currentPage = useMemo(() => {
+        return Math.floor(offset / perPage);
+    }, [offset, perPage]);
+
+    const handlePageClick = (pageNum: number, pageCursor: string) => {
+        setCursor(pageCursor);
+        setOffset(pageNum * perPage);
+    };
 
     return (
         <div className="flex items-center justify-between px-4 py-3 text-sm">
-            {/* Left */}
-            <div className="flex items-center gap-2">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={!prevCursor || metaQuery.isFetching}
-                    onClick={() => {
-                        setCursor(prevCursor);
-                        setOffset(prev => Math.max(prev - perPage, 0));
-                    }}
-                >
-                    <ChevronLeft /> Go Back
-                </Button>
+            {/* Left - Previous Button */}
+            <div className="flex items-center text-sm">
+                <div className="flex items-center gap-2">
+                    <Button
+                        className="!ps-0 text-[12px]"
+                        variant="ghost"
+                        size="sm"
+                        disabled={!prevCursor || metaQuery.isFetching}
+                        onClick={() => {
+                            setCursor(prevCursor);
+                            setOffset(prev => {
+                                const newOffset = prev - perPage;
+                                return newOffset < 0 ? 0 : newOffset;
+                            });
+                        }}
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                        Previous
+                    </Button>
+                </div>
 
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={!nextCursor || metaQuery.isFetching}
-                    onClick={() => {
-                        setCursor(nextCursor);
-                        setOffset(prev => prev + perPage);
-                    }}
-                >
-                    Next <ChevronRight />
-                </Button>
+                {/* Center - Page Numbers */}
+                <div className="flex items-center gap-1">
+                    {/* First page (page 0) */}
+                    <Button
+                        variant={currentPage === 0 ? "default" : "ghost"}
+                        size="sm"
+                        disabled={metaQuery.isFetching}
+                        onClick={() => {
+                            setCursor(null);
+                            setOffset(0);
+                        }}
+                        className="min-w-[36px] text-[12px]"
+                    >
+                        1
+                    </Button>
+
+                    {/* Other pages from paging object */}
+                    {pages.map(({ pageNum, cursor: pageCursor }) => (
+                        <Button
+                            key={pageNum}
+                            variant={currentPage === pageNum ? "default" : "ghost"}
+                            size="sm"
+                            disabled={metaQuery.isFetching}
+                            onClick={() => handlePageClick(pageNum, pageCursor)}
+                            className="min-w-[36px]"
+                        >
+                            {pageNum + 1}
+                        </Button>
+                    ))}
+                </div>
+
+                {/* Right - Next Button & Info */}
+                <div className="flex items-center gap-4">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={!nextCursor || metaQuery.isFetching}
+                        onClick={() => {
+                            setCursor(nextCursor);
+                            setOffset(prev => prev + perPage);
+                        }}
+                    >
+                        Next
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
+
+                </div>
             </div>
-
-            {/* Right */}
             <div className="text-[#64748B] font-semibold">
                 {metaQuery.isLoading
                     ? "Loading..."
