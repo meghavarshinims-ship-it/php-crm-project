@@ -2,18 +2,19 @@ import { format, isValid } from 'date-fns'
 import {
   Calendar,
   Download,
-  File as FileIcon,
   FileText,
   Link,
-  Maximize2,
   X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
-import useStorageParam from '../hooks/useStorageParam'
-import { FileItem, STORAGE_PROVIDERS } from '../types'
+//import useStorageParam from '../hooks/useStorageParam'
+import { fileIcons } from '../types'
+import { Video, File, FileAudio, Play, FileImage} from 'lucide-react'
+import { useState } from 'react'
+import { FileItem } from '../types'
 
 interface FilePreviewModalProps {
   isOpen: boolean
@@ -27,26 +28,19 @@ export function FilePreviewModal({
   file,
 }: FilePreviewModalProps) {
   if (!file) return null
+  
+
+  const [isError, setError] = useState(false)
 
   const { mutateAsync: downloadFile } = useDownloadFile()
-  const { storage } = useStorageParam()
+  //const { storage } = useStorageParam()
 
   const handleDownload = () => {
-    toast.success(`Downloading ${file.name}...`, { duration: 1000 })
-    // TODO: hook up your download logic
+   
     downloadFile({
       id: file.id,
       name: file.name,
     })
-      .then(() => {
-        toast.success(`File ${file.name} downloaded.`, { duration: 2000 })
-      })
-      .catch((err) => {
-        console.error(`Error while downloading`, err)
-        toast.error(`Error while downloading a file ${file.name}`, {
-          duration: 2000,
-        })
-      })
       .finally(() => {
         onClose()
       })
@@ -56,14 +50,15 @@ export function FilePreviewModal({
     try {
       await navigator.clipboard.writeText(file.url as string)
       toast.success('Link copied to clipboard', { duration: 2000 })
-    } catch (err) {
-      console.error('Failed to copy link:', err)
+    } catch (_) {
       toast.error('Failed to copy link', { duration: 2000 })
     }
   }
 
-  // Decide what to render for preview
-  const renderPreview = () => {
+
+  
+
+ /* const renderPreview = () => {
     if (!file) return null
 
     const type =
@@ -126,10 +121,33 @@ export function FilePreviewModal({
         <p className='mt-2 text-sm text-gray-600'>{file.name}</p>
       </div>
     )
-  }
+  }*/
 
-  console.log('file.timestamp', new Date(file.timestamp as string))
-  // const parsedDate = parse(file.updatedOn as string, 'dd/MM/yyyy', new Date())
+    
+      const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
+      const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
+    
+      const ext = file.format?.toLowerCase() || ''
+    
+      // Default → icon or placeholder
+      let imageSrc =
+        fileIcons[ext] ||
+        'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
+    
+      let isValidImage = false
+      if (file.fromType === 'FENTRY') {
+        if (previewFentryTypes.includes(ext) && file.url) {
+          imageSrc = file.url
+          isValidImage = true
+        }
+      } else if (file.fromType === 'GDRIVE') {
+        if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+          imageSrc = file.thumbnail
+          isValidImage = true
+        }
+      }
+
+
   const formattedDate = isValid(new Date(file.timestamp as string))
     ? format(new Date(file.timestamp as string), 'MMMM dd, yyyy, hh:mm a')
     : 'N/A'
@@ -151,11 +169,46 @@ export function FilePreviewModal({
         </DialogHeader>
 
         {/* Preview */}
-        <div className='px-6 pb-4'>
-          <div className='relative overflow-hidden rounded-lg bg-gray-50'>
-            {renderPreview()}
-          </div>
+       <div className='px-6 pb-4'>
+  <div className='relative overflow-hidden rounded-lg bg-gray-50'>
+
+    {isError ? (
+      <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
+    ) : (
+
+      isValidImage ? (
+ 
+        <img
+          src={imageSrc}
+          alt={file.name}
+          onError={() => setError(true)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+       
+        <div className="h-40 w-40 p-2 flex items-center justify-center mx-auto">
+          <img
+            src={imageSrc}
+            alt={file.name}
+            onError={() => setError(true)}
+            className="max-h-full max-w-full object-contain"
+          />
         </div>
+      )
+
+    )}
+
+    {/* Play icon for videos */}
+    {!isError && file.type === 'Video' && (
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="rounded-full bg-[#F0F1FE] p-2">
+          <Play className="h-6 w-6 text-white" />
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
 
         {/* File Info */}
         <div className='px-6 pb-4'>
@@ -164,10 +217,10 @@ export function FilePreviewModal({
               <Calendar className='h-4 w-4' />
               <span>{formattedDate}</span>
             </div>
-            <div className='flex items-center gap-2'>
+            {/*<div className='flex items-center gap-2'>
               <Maximize2 className='h-4 w-4' />
               <span>{file.dimensions || 'N/A'}</span>
-            </div>
+            </div>*/}
             <div className='flex items-center gap-2'>
               <FileText className='h-4 w-4' />
               <span>{file.size}</span>
@@ -196,4 +249,52 @@ export function FilePreviewModal({
       </DialogContent>
     </Dialog>
   )
+}
+
+
+const ErrorFallback = ({
+  type,
+}: {
+  type: 'Image' | 'Video' | 'Document' | 'Audio'
+}) => {
+  switch (type) {
+    case 'Image':
+      return (
+        <div className=" inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <FileImage className="h-40 w-40 text-[var(--crm-btn-color)] stroke-[1]" />
+          </div>
+        </div>
+      )
+
+    case 'Video':
+      return (
+        <div className=" inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <Video className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+          </div>
+        </div>
+      )
+
+    case 'Document':
+      return (
+        <div className=" inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <File className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+          </div>
+        </div>
+      )
+
+    case 'Audio':
+      return (
+        <div className=" inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <FileAudio className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+          </div>
+        </div>
+      )
+
+    default:
+      return null
+  }
 }

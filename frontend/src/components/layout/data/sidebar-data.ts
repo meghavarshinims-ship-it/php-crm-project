@@ -38,6 +38,7 @@ import {
   LostDealsReportsidebarIcon,
   DollorIcon,
   ProductHubIcon,
+  RoutePlannerIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
@@ -206,6 +207,11 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
+            title: 'Route Planner',
+            url: `/${identifier}/route`,
+            icon: RoutePlannerIcon,
+          },
+          {
             title: t("menu.products"),
             url: `/${identifier}/products`,
             icon: ProductHubIcon,
@@ -214,7 +220,7 @@ export function getSidebarData(identifier: any): SidebarData {
             title: t("menu.sites"),
             url: `/${identifier}/Sites`,
             icon: SitesNewsidebarIcon,
-            permission: 'settings.sites.view',
+            permission: 'sites.view',
           },
           // {
           //   title: 'Automation',
@@ -237,6 +243,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
+              {
+                title:"Campaign",
+                url: `/${identifier}/Campaign`,
+                icon: Emailsidebaricon,
+              },
+              
             ],
           },
           // {

@@ -48,6 +48,7 @@ import { RenameDialog } from './rename-dialog'
 type Props = {
   files: FileItem[]
   isTrashEnabled?: boolean
+  onCopyLink: (file: string) => void;
 }
 
 const FileIcon = ({
@@ -157,7 +158,7 @@ const FileIcon = ({
   }
 }
 
-export function FilesTable({ files, isTrashEnabled }: Props) {
+export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
   const { handleDownloadFile } = useMediaStorage()
 
 
@@ -208,8 +209,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
       await rename({ id: selectedFile.id, name: newName })
       setIsRenameOpen(false)
       toast.success('File renamed successfully!', { duration: 3000 })
-    } catch (error) {
-      console.log('Rename error:', error)
+    } catch (_) {
       toast.error('Failed to rename file. Please try again.', {
         duration: 3000,
       })
@@ -223,8 +223,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
     try {
       await restore(file.id)
       toast.success('File restored successfully!.', {duration:3000})
-    } catch (error) {
-      console.log(error)
+    } catch (_) {
       toast.error('Failed to restore folder. Please try again.', {
         duration: 3000,
       })
@@ -240,8 +239,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
       toast.success(`File ${selectedFile?.name} deleted permanently!`, {
         duration: 3000,
       })
-    } catch (error) {
-      console.error(`Error while deleting folder`, error)
+    } catch (_) {
       toast.error('Failed to delete folder permanently. Please try again.', {
         duration: 3000,
       })
@@ -272,9 +270,9 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
               <TableHead className='font-medium text-gray-900'>
                 File Size
               </TableHead>
-              <TableHead className='font-medium text-gray-900'>
+             {/* <TableHead className='font-medium text-gray-900'>
                 Dimensions
-              </TableHead>
+              </TableHead>*/}
               <TableHead className='w-16 font-medium text-gray-900'>
                 Action
               </TableHead>
@@ -286,6 +284,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                 key={file.id}
                 file={file}
                 index={index}
+                onCopyLink={onCopyLink}
                 selectedFiles={selectedFiles}
                 handleSelectFile={handleSelectFile}
                 handleFilePreview={handleFilePreview}
@@ -406,16 +405,17 @@ interface FileRowProps {
   isTrashView?: boolean
   handleRestore?: (file: FileItem) => Promise<void>
   handleDelete?: () => void
-
+      onCopyLink: (file: string) => void;
   isLoadingRestore?: boolean
 }
 
 export function FileRow({
   file,
   index,
+  onCopyLink,
  // selectedFiles,
  // handleSelectFile,
- // handleFilePreview,
+  handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
   handleDownloadFile,
@@ -427,16 +427,7 @@ export function FileRow({
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(file.url as string)
-      toast.success('Link copied to clipboard', { duration: 2000 })
-    } catch (err) {
-      console.error('Failed to copy link:', err)
-      toast.error('Failed to copy link', { duration: 2000 })
-    }
-  }
+  const [isLoading, setLoading] = useState(false)
 
 
   return (
@@ -460,17 +451,21 @@ export function FileRow({
             fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
             url={file.url}
           />
-          <button
-           // onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900'
-          >
+            <button
+                onClick={() => {
+                  if (file.format?.toLowerCase() !== 'unknown') {
+                  handleFilePreview(file)
+                  }
+                }}
+              className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+            >
             {file.name}
           </button>
         </div>
       </TableCell>
       <TableCell className='text-gray-600'>{file.updatedOn}</TableCell>
       <TableCell className='text-gray-600'>{file.size}</TableCell>
-      <TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>
+      {/*<TableCell className='text-gray-600'>{file.dimensions || '-'}</TableCell>*/}
       <TableCell>
         <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
           <PopoverTrigger asChild>
@@ -520,7 +515,7 @@ export function FileRow({
                   Rename
                 </button>
                 <button
-                  onClick={handleCopyLink}
+                  onClick={() => onCopyLink(file.url ?? '')}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                 >
                   <Copy className='h-4 w-4' />
@@ -537,22 +532,28 @@ export function FileRow({
                   Download
                 </button>
                 <button
+                  disabled={isLoading}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                   onClick={async () => {
                     try {
+                      setLoading(true)
                       await deleteFile(file.id)
                       toast.success('File moved to trash', { duration: 3000 })
-                    } catch (err) {
-                      console.error(err)
+                    } catch (_) {
                       toast.error('Failed to move file to trash', {
                         duration: 3000,
                       })
                     } finally {
                       setActionsOpen(false)
+                       setLoading(false)
                     }
                   }}
                 >
-                  <Trash2 className='h-4 w-4' />
+                  {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>

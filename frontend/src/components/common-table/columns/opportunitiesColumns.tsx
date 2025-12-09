@@ -490,7 +490,7 @@ export const getPipelineColumns = ({
 
                         {permission.includes('opportunities.edit') &&(pipeline?.shares?.length==0) && 
                         <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
-                            setSelectedPipeline(pipeline)
+                            setSelectedPipeline(pipeline.id)
                             navigate({to: `/${identifier}/opportunities/edit/pipeline`});
                         }} />
                     }    

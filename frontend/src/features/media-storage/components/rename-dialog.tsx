@@ -18,6 +18,17 @@ interface RenameDialogProps {
   currentFileName: string
   onRename: (newName: string) => Promise<void>
   isLoading?: boolean
+    isFolder?: boolean
+}
+
+function splitNameAndExt(filename: string) {
+  const lastDot = filename.lastIndexOf('.')
+  if (lastDot === -1) return { name: filename, ext: '' }
+
+  return {
+    name: filename.substring(0, lastDot),
+    ext: filename.substring(lastDot)
+  }
 }
 
 export function RenameDialog({
@@ -26,21 +37,29 @@ export function RenameDialog({
   currentFileName,
   onRename,
   isLoading = false,
+  isFolder=false
 }: RenameDialogProps) {
-  const [fileName, setFileName] = useState(currentFileName)
 
-  const handleSave = async () => {
-    if (fileName.trim()) {
-      await onRename(fileName.trim())
-      onOpenChange(false)
-      setFileName('')
-    }
+
+  const { name, ext } = splitNameAndExt(currentFileName)
+const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+
+   const handleSave = async () => {
+    if (!fileName.trim()) return
+
+    const finalName = isFolder ? fileName.trim() : fileName.trim() + ext
+
+    await onRename(finalName)
+    onOpenChange(false)
+  //  setFileName('')
   }
 
   const handleCancel = () => {
-    setFileName(currentFileName)
+    setFileName(isFolder ? currentFileName : name)
     onOpenChange(false)
   }
+
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,7 +113,8 @@ export function RenameDialog({
             <Button
               onClick={handleSave}
               className='bg-primary flex items-center gap-2'
-              disabled={isLoading}
+             disabled={isLoading || !fileName.trim()}
+
             >
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />

@@ -72,9 +72,9 @@ export default function BillingAccount() {
                 <Button
                   key={tab.key}
                   variant={activeTab === tab.key ? 'default' : 'outline'}
-                  className={`h-[38px] rounded-md px-4 text-sm font-medium ${
+                  className={`h-[36px] rounded-md px-4 text-sm font-medium ${
                     activeTab === tab.key
-                      ? 'bg-blue-600 text-white hover:bg-blue-700'
+                      ? 'bg-[var(--crm-btn-color)] text-white hover:bg-blue-700'
                       : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                   }`}
                   onClick={() => handleTabChange(tab.key)}
@@ -107,7 +107,7 @@ export default function BillingAccount() {
             />
           </CardContent>
         ) : (
-          <Card className='bg-white p-6 text-center text-gray-500'>
+          <Card className='bg-white p-6 text-center text-gray-500 m-6'>
             No Invoice records found.
           </Card>
         )}

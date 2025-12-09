@@ -1,0 +1,100 @@
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
+
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function UploadProgressPanel({
+  progress,
+  onClose,
+}: {
+  progress: object;
+  onClose: () => void;
+}) {
+  const entries = Object.entries(progress);
+  if (entries.length === 0) return null;
+
+  const totalFiles = entries.length;
+  const completedFiles = entries.filter(([, pct]) => (Number(pct) || 0) >= 100).length;
+
+  // Show last 5 files at the bottom
+  //const recentEntries = entries.slice(-5);
+
+  // Check if all files are completed
+  const allCompleted = completedFiles === totalFiles;
+
+  return (
+    <div className="fixed bottom-4 right-4 w-80 z-50">
+      <Card className="shadow-2xl border rounded-xl">
+
+        {/* Header with conditional close button */}
+        <div className="flex justify-between items-center px-4 py-2 border-b">
+          <span className="text-sm font-medium">Uploading Files...</span>
+          <span className="text-xs text-gray-500">
+            {completedFiles}/{totalFiles} done
+          </span>
+
+          {/* Show close button only when all files are uploaded */}
+          {allCompleted && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              onClick={() => onClose()}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+
+        <Accordion type="single" collapsible defaultValue="upload-panel">
+          <AccordionItem value="upload-panel" className="border-b-0">
+            <AccordionTrigger className="w-full px-4 py-2 text-sm flex justify-between items-center hover:no-underline">
+              Show Details
+            </AccordionTrigger>
+          <AccordionContent className="overflow-visible">
+            <CardContent className="pt-2">
+              <div className="space-y-4 max-h-64 overflow-y-auto pr-2">
+                {entries.map(([fileName, pct]) => {
+                  const safePct = Number(pct) || 0;
+
+                  return (
+                    <div key={fileName} className="mb-3">
+                      <div className="flex justify-between mb-1">
+                        <span className="text-sm font-medium text-gray-700 truncate max-w-[150px]">
+                          {fileName}
+                        </span>
+                        <span className="text-sm font-medium text-gray-700">
+                          {safePct}%
+                        </span>
+                      </div>
+
+                      <div className="w-full bg-gray-200 rounded h-2">
+                        <div
+                          className={`h-2 rounded transition-all duration-300 ${
+                            safePct >= 100 ? "bg-green-600" : "bg-blue-600"
+                          }`}
+                          style={{ width: `${safePct}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </AccordionContent>
+
+
+
+          </AccordionItem>
+        </Accordion>
+
+      </Card>
+    </div>
+  );
+}

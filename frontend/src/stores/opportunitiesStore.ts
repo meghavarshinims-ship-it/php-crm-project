@@ -6,6 +6,7 @@ interface OpportunitiesState {
   pipelineData: any[]
   selectedPipeline: any
   isAnyThingChangedInOpportunities: boolean
+  fetchingUpdatedTask: boolean
   searchedValue: any
   reorderedOpportunitiesTableHeaders: any
   viewValue: string
@@ -20,6 +21,7 @@ interface OpportunitiesState {
   setOpportunities: (opportunities: any[]) => void
   setPipelineData: (pipelineData: any[]) => void
   setIsAnyThingChangedInOpportunities: (value: boolean) => void
+  setFetchingUpdatedTask: (value: boolean) => void
   activeFilters: { [key: string]: string[] }  // ⭐ ADD THIS
   setActiveFilters: (filters: { [key: string]: string[] }) => void
 }
@@ -36,6 +38,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>()(
       viewValue: 'grid',
       tabsValue: 'opportunities',
       editOpportunityActiveTab: 'opportunity details',
+      fetchingUpdatedTask: false,
+      setFetchingUpdatedTask: (value: boolean) => set({ fetchingUpdatedTask: value }),
       setEditOpportunityActiveTab: (value: string) => set({ editOpportunityActiveTab: value }),
       setTabsValue: (value: string) => set({ tabsValue: value }),
       setViewValue: (value: string) => set({ viewValue: value }),

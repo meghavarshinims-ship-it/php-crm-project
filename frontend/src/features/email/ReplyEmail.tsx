@@ -5,7 +5,7 @@ import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichText
 import AiAssistanceButton from '@/components/commonAiAssistance/AiAssistanceButton';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+
 
 // Types
 interface EmailOption {
@@ -319,7 +319,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              placeholder=""
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -329,7 +329,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder=""
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -376,14 +376,14 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
       <div className="border-t px-4 py-2 mt-auto">
         <div className="flex justify-end items-center space-x-4">
-          <Button
+          {/* <Button
           variant={'ghost'}
             onClick={handleDiscard}
             className="text-sm border"
             disabled={isSending}
           >
             Discard
-          </Button>
+          </Button> */}
           <AiAssistanceButton
             textRef={textRef}
             setBodyText={setBodyText}

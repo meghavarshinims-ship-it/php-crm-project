@@ -39,7 +39,6 @@ const InvoiceTableSkeleton: React.FC = () => (
 
 const InvoiceListView: React.FC = () => {
 
-
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [activeTab, setActiveTab] = useState("all")

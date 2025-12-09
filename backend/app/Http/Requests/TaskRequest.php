@@ -68,6 +68,9 @@ class TaskRequest extends FormRequest
                 "date_format:Y-m-d H:i",
                 "after_or_equal:appointment_start_time"
             ],
+            'start_time' => ['nullable','date_format:H:i'],
+            'end_time' => ['nullable','date_format:H:i'],
+            'appointment_id' => ['nullable','integer'],
             "attachments.*" => [
                 "nullable",
                 'file',
@@ -78,15 +81,11 @@ class TaskRequest extends FormRequest
 
     public function getTaskPayload()
     {
-        $user = $this->user();
-        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+        $agent_id = $this->validated()['assigned_to'] ?? $this->user()->id;
 
         return collect($this->validated())
-            ->except([
-                "attachments"
-            ])
             ->merge([
-                "agent_id" => $checkEmployee ? $user->id : null,
+                "agent_id" => $agent_id ?? null,
             ])
             ->toArray();
     }

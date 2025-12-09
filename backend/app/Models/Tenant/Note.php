@@ -109,6 +109,9 @@ class Note extends Model implements AuditableContract, HasMedia
 
     public function updateFromRequest(NoteRequest $request)
     {
+        // -----------------------------------------------------
+        // AUDIT: Contact changed
+        // -----------------------------------------------------
         if ($request->contact_id && $this->contact_id && $this->contact_id !== $request->contact_id) {
             $contact = Contact::find($request->contact_id);
             $contact->disableAuditing();
@@ -118,6 +121,9 @@ class Note extends Model implements AuditableContract, HasMedia
             auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
         }
 
+        // -----------------------------------------------------
+        // AUDIT: Note text changed
+        // -----------------------------------------------------
         if ($request->note !== $this->note) {
             if ($request->contact_id) {
                 $contact = Contact::find($request->contact_id);
@@ -131,6 +137,45 @@ class Note extends Model implements AuditableContract, HasMedia
             }
         }
 
-        return $this->update($request->getNotePayload());
+        // -----------------------------------------------------
+        // UPDATE base attributes
+        // -----------------------------------------------------
+        $this->update($request->getNotePayload());
+
+        // -----------------------------------------------------
+        // ADD NEW ATTACHMENTS
+        // -----------------------------------------------------
+        if ($request->hasFile('attachments')) {
+            foreach ($request->attachments as $attachment) {
+                $this->addMedia($attachment)->toMediaCollection('attachments');
+            }
+        }
+
+        // -----------------------------------------------------
+        // IMPORTANT:
+        // Refresh media after uploading files so deletion works
+        // -----------------------------------------------------
+        $this->load('media');
+
+        // -----------------------------------------------------
+        // DELETE SELECTED ATTACHMENTS
+        // -----------------------------------------------------
+        if ($request->filled('attachments_to_delete') && is_array($request->attachments_to_delete)) {
+
+            foreach ($request->attachments_to_delete as $mediaId) {
+
+                $media = $this->getMedia('attachments')->where('id', $mediaId)->first();
+
+                if ($media) {
+                    $media->delete();
+                }
+            }
+        }
+
+        // Reload media again to return updated result to API
+        $this->load('media');
+
+        return $this;
     }
+
 }

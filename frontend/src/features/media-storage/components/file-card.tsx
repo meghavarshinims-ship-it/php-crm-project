@@ -1,97 +1,174 @@
 import { useState } from 'react'
-import {  Video, File, FileAudio, Play, FileImage, MoreVertical, PencilLine, Trash2, RotateCcw, Copy, Download } from "lucide-react"
+import { Video, File, FileAudio, Play, FileImage, MoreVertical, PencilLine, Trash2, RotateCcw, Copy, Download } from 'lucide-react'
 import { FileItem, fileIcons } from '../types'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useMediaStorage } from '../context/media-storage-context'
+import { useDeleteFile } from '../hooks/useDeleteFile'
+import { useRestoreFile } from '../hooks/useRestoreFile'
+import { toast } from '@/lib/toast-utils'
+import { LoaderCircle } from 'lucide-react'
+import { useDeletePermanent } from '../hooks/useDeletePermanent'
+import { useRenameFile } from '../hooks/useRenameFile'
+import { RenameDialog } from './rename-dialog'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 
 export const FileCard = ({
   file,
   onSelect,
-  isTrashEnabled
+  isTrashEnabled,
+  onCopyLink
 }: {
   file: FileItem
   onSelect?: (file: FileItem) => void
   isTrashEnabled?: boolean
+  onCopyLink?: (file: string) => void
 }) => {
+  const [actionsOpen, setActionsOpen] = useState(false)
   const [isError, setError] = useState(false)
+    const [isLoading, setLoading] = useState(false)
+    const [isRenameOpen, setIsRenameOpen] = useState(false)
 
-const previewFentryTypes = ["jpg", "jpeg", "png", "gif"];
-const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"];
+  const { handleDownloadFile } = useMediaStorage()
+  const { mutateAsync: deleteFile } = useDeleteFile('file')
+    const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
-const ext = file.format?.toLowerCase();
+    const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
+    const { mutateAsync: deletePermanent, isPending: loadingDelete } =
+      useDeletePermanent()
+    const { mutateAsync: rename } = useRenameFile()
 
-// Default → icon or placeholder
-let imageSrc =
-  fileIcons[ext] ||
-  "https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image";
+  const previewFentryTypes = ['jpg', 'jpeg', 'png', 'gif']
+  const previewGdriveTypes = ['jpg', 'jpeg', 'png', 'gif', 'csv', 'doc']
 
-let isValidImage =false;
-if (file.fromType === "FENTRY") {
-  if (previewFentryTypes.includes(ext) && file.url) {
-    imageSrc = file.url;
-    isValidImage = true
+  const ext = file.format?.toLowerCase() || ''
+
+  // Default → icon or placeholder
+  let imageSrc =
+    fileIcons[ext] ||
+    'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
+
+  let isValidImage = false
+  if (file.fromType === 'FENTRY') {
+    if (previewFentryTypes.includes(ext) && file.url) {
+      imageSrc = file.url
+      isValidImage = true
+    }
+  } else if (file.fromType === 'GDRIVE') {
+    if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+      imageSrc = file.thumbnail
+      isValidImage = true
+    }
   }
-}
 
-
-else if (file.fromType === "GDRIVE") {
-  if (previewGdriveTypes.includes(ext) && file.thumbnail) {
-    imageSrc = file.thumbnail; 
-     isValidImage = true
+    const handleRename = async (newName: string) => {
+    try {
+      setLoading(true)
+      await rename({ id: file.id, name: newName })
+      setIsRenameOpen(false)
+      toast.success('File renamed successfully!', { duration: 3000 })
+    } catch (_) {
+      toast.error('Failed to rename file. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      setLoading(false)
+    }
   }
-}
 
+  const handleDelete = async () => {
+      setLoading(true)
+    try {
+      await deleteFile(file.id)
+      toast.success('File moved to trash', { duration: 3000 })
+    } catch (_) {
+      toast.error('Failed to move file to trash', { duration: 3000 })
+    } finally {
+      setActionsOpen(false)
+      setLoading(false)
+    }
+  }
+
+  const handleRestore = async () => {
+    try {
+      await restore(file.id)
+      toast.success('File restored successfully!', { duration: 3000 })
+    } catch (_) {
+      toast.error('Failed to restore file. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+      setActionsOpen(false)
+    }
+  }
+
+  
+  const handleDeletePermanent = async () => {
+    try {
+      await deletePermanent(file.id)
+      toast.success(`File ${file?.name} deleted permanently!`, {
+        duration: 3000,
+      })
+    } catch (_) {
+      toast.error('Failed to delete folder permanently. Please try again.', {
+        duration: 3000,
+      })
+    } finally {
+       setActionsOpen(false)
+    }
+  }
 
 
   return (
     <div
-      className='cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative'
-      onClick={() => onSelect?.(file)}
+      className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
+      onClick={() => {
+      if (ext !== 'unknown') {
+        onSelect?.(file)
+      }
+    }}
     >
       <div>
-          <div className='relative aspect-video flex items-center justify-center'>
+        <div className="relative aspect-video flex items-center justify-center">
           {isError ? (
-            <span><ErrorFallback type={file.type} /></span>
+            <ErrorFallback type={file.type} />
           ) : (
-            
-          <img
-            src={imageSrc}
-            alt={file.name}
-            onError={() => setError(true)}
-            className={`${isValidImage ? "h-full w-full object-cover" : "h-20 w-20 object-cover"}`}
-          />
-
+            <img
+              src={imageSrc}
+              alt={file.name}
+              onError={() => setError(true)}
+              className={`${
+                isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
+              }`}
+            />
           )}
           {!isError && file.type === 'Video' && (
-            <div className='absolute inset-0 flex items-center justify-center'>
-              <div className='rounded-full bg-[#F0F1FE] p-2'>
-                <Play className='h-6 w-6 text-white' />
+            <div className="absolute inset-0 flex items-center justify-center hidden">
+              <div className="rounded-full bg-[#F0F1FE] p-2">
+                <Play className="h-6 w-6 text-white" />
               </div>
             </div>
           )}
         </div>
-        <div className='p-3 bg-gray-50'>
-          <div className='flex flex-col xl:flex-row items-start justify-between w-full'>
-            <div className='min-w-0 flex-1 w-full'>
-              <p className='truncate text-[14px] lg:text-[15px] xl:text-[16px]'>{file.name}</p>
-              <p className='text-xs xl:text-sm text-gray-500'>
+        <div className="p-3 bg-gray-50">
+          <div className="flex flex-col xl:flex-row items-start justify-between w-full">
+            <div className="min-w-0 flex-1 w-full">
+              <p className="truncate text-[14px] lg:text-[15px] xl:text-[16px]">
+                {file.name}
+              </p>
+              <p className="text-xs xl:text-sm text-gray-500">
                 {file.format} • {file.size}
               </p>
             </div>
-            <span className='ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block'>
+            <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
               {file.type}
             </span>
           </div>
         </div>
       </div>
-      
 
       {/* Dot Menu */}
       <div className="absolute top-2 right-2 bg-white rounded-md">
-        <Popover>
+        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
           <PopoverTrigger asChild>
             <button
               className="rounded p-1 hover:bg-gray-100"
@@ -101,52 +178,112 @@ else if (file.fromType === "GDRIVE") {
             </button>
           </PopoverTrigger>
 
-          <PopoverContent className="w-40 p-1" align="end" onClick={(e) => e.stopPropagation()} >
+          <PopoverContent
+            className="w-40 p-1"
+            align="end"
+            onClick={(e) => e.stopPropagation()}
+          >
             {!isTrashEnabled ? (
               <>
-                <button
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                >
+                <button 
+                  onClick={() => {
+            
+                    setIsRenameOpen(true)
+                  }}
+                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50">
                   <PencilLine className="h-4 w-4" /> Rename
                 </button>
                 <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={() => {
+                    onCopyLink?.(file.url ?? '')
+                    setActionsOpen(false)
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
-                  <Copy className='h-4 w-4' />
+                  <Copy className="h-4 w-4" />
                   Copy URL
                 </button>
                 <button
-                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={async () => {
+                    setActionsOpen(false)
+                    await handleDownloadFile(file.id, file.name)
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
-                  <Download className='h-4 w-4' />
+                  <Download className="h-4 w-4" />
                   Download
                 </button>
                 <button
+                  onClick={handleDelete}
                   className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                >
-                    <Trash2 className="h-4 w-4" />
+                      disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>
             ) : (
               <>
-                <button
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
+               <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                  onClick={async () => {
+                    await handleRestore?.().finally(() =>
+                      setActionsOpen(false)
+                    )
+                  }}
+                  disabled={loadingRestore}
                 >
-                    <RotateCcw className="h-4 w-4" />
+                  {loadingRestore ? (
+                    <LoaderCircle className='h-4 w-4 animate-spin' />
+                  ) : (
+                    <RotateCcw className='h-4 w-4 rotate-18' />
+                  )}
                   Restore
                 </button>
 
                 <button
-                  className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-gray-50"
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
+                  onClick={() => {
+                  setConfirmDeleteDialog(true)
+                }}
+                  disabled={loadingDelete}
                 >
-                  <Trash2 className="h-4 w-4" /> Delete
+                  {loadingDelete ? (
+                    <LoaderCircle className='h-4 w-4 animate-spin' />
+                  ) : (
+                    <RotateCcw className='h-4 w-4 rotate-18' />
+                  )}
+                  <Trash2 className='h-4 w-4' />
+                  Delete
                 </button>
               </>
             )}
           </PopoverContent>
         </Popover>
       </div>
+
+
+        <RenameDialog
+          open={isRenameOpen}
+          onOpenChange={setIsRenameOpen}
+          currentFileName={file.name}
+          onRename={handleRename}
+          isLoading={isLoading}
+        />
+      {isTrashEnabled && (
+              <DeleteConfirmDialog
+                open={confirmDeleteDialog}
+                onOpenChange={setConfirmDeleteDialog}
+                itemName={file?.name}
+                onConfirm={handleDeletePermanent}
+                isLoading={loadingDelete}
+              />
+      )}
+
     </div>
   )
 }
@@ -159,36 +296,36 @@ const ErrorFallback = ({
   switch (type) {
     case 'Image':
       return (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <div className='rounded-full p-2'>
-            <FileImage className='h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]' />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <FileImage className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
 
     case 'Video':
       return (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <div className='rounded-full  p-2'>
-            <Video className='h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]' />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <Video className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
 
     case 'Document':
       return (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <div className='rounded-full  p-2'>
-            <File className='h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]' />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <File className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
 
     case 'Audio':
       return (
-        <div className='absolute inset-0 flex items-center justify-center'>
-          <div className='rounded-full  p-2'>
-            <FileAudio className='h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]' />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="rounded-full p-2">
+            <FileAudio className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -196,15 +333,4 @@ const ErrorFallback = ({
     default:
       return null
   }
-  // if (type === 'Image') {
-  //   return <Image className='h-full w-full object-cover' color='grey' />
-  // }
-  // return (
-  //   <div className='absolute inset-0 flex items-center justify-center'>
-  //     <div className='rounded-full bg-black/50 p-2'>
-  //       <Video className='h-10 w-10 text-white' />
-  //     </div>
-  //   </div>
-  // )
-
 }

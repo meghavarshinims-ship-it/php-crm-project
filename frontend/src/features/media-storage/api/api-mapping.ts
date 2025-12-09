@@ -3,6 +3,7 @@ import { STORAGE_PROVIDERS } from '../types'
 export type API_NAMES =
   | 'LIST_FILES'
   | 'ADD_FILE'
+  | 'ADD_FILE_CHUNK'
   | 'ADD_FOLDER'
   | 'RENAME_FOLDER'
   | 'TRASH_LIST'
@@ -26,6 +27,11 @@ export const API_MAPPING: Record<
   ADD_FILE: {
     [STORAGE_PROVIDERS.GOOGLE_DRIVE]: '/drive-upload',
     [STORAGE_PROVIDERS.FILESENTRY]: '/filesentry-upload',
+    [STORAGE_PROVIDERS.NONE]: '',
+  },
+   ADD_FILE_CHUNK: {
+    [STORAGE_PROVIDERS.GOOGLE_DRIVE]: '/drive-chunk-upload',
+    [STORAGE_PROVIDERS.FILESENTRY]: '/filesentry-chunk-upload',
     [STORAGE_PROVIDERS.NONE]: '',
   },
   ADD_FOLDER: {
@@ -58,7 +64,7 @@ export const API_MAPPING: Record<
   HARD_DELETE_FILE: {
     [STORAGE_PROVIDERS.GOOGLE_DRIVE]: (id: string) =>
       `/drive-hard-delete/${id}`,
-    [STORAGE_PROVIDERS.FILESENTRY]: (id: string) => `/filesentry-delete/${id}`,
+    [STORAGE_PROVIDERS.FILESENTRY]: (id: string) => `/filesentry-hard-delete/${id}`,
     [STORAGE_PROVIDERS.NONE]: '',
   },
   RESTORE_FILE: {

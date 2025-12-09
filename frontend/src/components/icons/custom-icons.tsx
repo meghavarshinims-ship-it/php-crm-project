@@ -54,6 +54,7 @@ import SitesNewsidebarIconSvg from '@/assets/SitessidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
 import Dollor from '@/assets/dollor-currency.svg'
+import RouteIconSvg from '@/assets/route.png'
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={addEmployeeSvg} {...props} />
@@ -243,4 +244,8 @@ export const QMIIcon: React.ElementType = (props: any) => (
 
 export const DollorIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={Dollor} {...props} />
+)
+
+export const RoutePlannerIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={RouteIconSvg} size={30} {...props} />
 )

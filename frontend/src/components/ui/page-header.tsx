@@ -14,6 +14,7 @@ type PageHeaderProps = {
   showBackButton?: boolean
   backTo?: string
   hideSidebar?: boolean
+  onclick?: () => void
 }
 
 export function PageHeader({
@@ -21,6 +22,7 @@ export function PageHeader({
   showBackButton,
   backTo,
   hideSidebar,
+  onclick
 }: PageHeaderProps) {
   const navigate = useNavigate()
   const { company } = useAuth()
@@ -28,6 +30,7 @@ export function PageHeader({
   const handleBack = () => {
     if (backTo) {
       navigate({ to: backTo })
+      onclick?.()
     }else {
       // ✅ Otherwise, just go back in history
       if (window.history.length > 1) {

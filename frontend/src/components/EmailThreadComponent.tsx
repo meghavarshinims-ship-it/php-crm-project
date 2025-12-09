@@ -448,7 +448,9 @@ const EmailMessage: React.FC<{
                         </div>
 
                         {/* Email Content */}
-                        <div className="ml-13 mb-4">
+                        <div className="ml-13 mb-4" onClick={(e) => {
+                                                e.stopPropagation()
+                                            }}>
                             <div
                                 className="text-sm text-gray-800 leading-relaxed prose prose-sm max-w-none"
                                 dangerouslySetInnerHTML={{ __html: email.content }}
@@ -800,11 +802,11 @@ export const EmailCard: React.FC<EmailThreadConfig & {
                   </button>
                 </h2>
 
-                <div className="flex items-center gap-2 mt-1">
+                {/* <div className="flex items-center gap-2 mt-1">
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
                     Inbox
                   </span>
-                </div>
+                </div> */}
               </div>
 
               {/* 🧠 AI Lead Health Pill */}

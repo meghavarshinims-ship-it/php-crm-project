@@ -40,6 +40,7 @@ export interface Billing {
   invoice_notes?: string
   created_at?: string
   updated_at?: string
+  total: number;
 }
 
 export interface BillingListResponse {

@@ -11,7 +11,7 @@ import { toast } from '@/lib/toast-utils';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { getUserLocation } from '@/api/Employee';
 import { getSourcesById } from '@/api/Opportunity';
-
+import { useTranslation } from "react-i18next";
 // Import TanStack Query Hooks
 import {
     useContactDetail,
@@ -49,11 +49,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
+// import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
                 <div className="relative w-12 h-12">
                     <Skeleton className="w-12 h-12 rounded-full" />
@@ -141,6 +142,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
+    // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
+    const { t } = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
@@ -556,14 +559,20 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     if (!contact) {
         return (
             <div className="rounded-xl border p-4 shadow-sm h-[calc(100vh-50px)] flex items-center justify-center">
-                <p className="text-muted-foreground">Contact not found</p>
+                <p className="text-muted-foreground">{t("contact.details.contact_not_found")}</p>
             </div>
         );
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
-            <p className='px-4 py-4 font-semibold text-lg'>Contact Information</p>
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
+            <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+            {/* <div className='flex items-center justify-between w-full'>
+                <AddOpportunityDialog
+                    open={addOpportunityOpen}
+                    onOpenChange={setAddOpportunityOpen}
+                />
+            </div> */}
 
             {/* Contact Header */}
             <ContactHeader
@@ -587,33 +596,33 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             />
 
             {/* Form Content - Continue in Part 4 */}
-            <div className="w-full flex-1 overflow-y-auto px-4 mt-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                 <Form {...form}>
                     <div className="space-y-4">
                         {/* Contact Overview Section */}
                         <CollapsibleSection
-                            title={permission === "homeBuilder" ? "Buyer Overview" : "Contact Overview"}
+                            title={permission === "homeBuilder" ? t("contact.details.buyer_overview") : t("contact.details.contact_overview")}
                             sectionId="contactOverview"
                             activeSection={activeSection}
                             isCollapsed={true}
                             onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <FormInput control={form.control} name="first_name" label="First Name" placeholder="Enter First Name" />
-                            <FormInput control={form.control} name="last_name" label="Last Name" placeholder="Enter Last Name" />
+                            <FormInput control={form.control} name="first_name" label={t("contact.details.first_name")} placeholder={t("contact.details.placeholder_first_name")} />
+                            <FormInput control={form.control} name="last_name" label={t("contact.details.last_name")} placeholder={t("contact.details.placeholder_last_name")} />
 
                             <FormMultiSelect
                                 control={form.control}
                                 name="tags"
-                                label="Tags"
-                                placeholder="Select Tags"
+                                label={t("contact.details.tags")}
+                                placeholder={t("contact.details.placeholder_tag")}
                                 options={tagOptions}
                             />
 
                             <PhoneInputField
                                 control={form.control}
                                 name="phone_no"
-                                label="Primary No"
-                                placeholder="Enter Mobile No"
+                                label={t("contact.details.primary_no")}
+                                placeholder={t("contact.details.placeholder_primary_no")}
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
@@ -621,8 +630,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 <PhoneInputField
                                     control={form.control}
                                     name="home_phone_no"
-                                    label="Secondary No"
-                                    placeholder="Enter Mobile No"
+                                    label={t("contact.details.secondary_no")}
+                                    placeholder={t("contact.details.placeholder_secondary_no")}
                                     onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                                 />
                             )}
@@ -631,8 +640,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 <FormInput
                                     control={form.control}
                                     name="email"
-                                    label="Primary Email"
-                                    placeholder="Enter Primary Email"
+                                    label={t("contact.details.primary_email")}
+                                    placeholder={t("contact.details.placeholder_primary_email")}
                                     onChangeFn={() => setVerifiedPersonalEmail(false)}
                                     externalError={verifyingPersonalEmailError}
                                 />
@@ -657,7 +666,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                                 }
                                             }}
                                         >
-                                            Verify
+                                            {t("contact.details.verify")}
                                         </span>
                                     )
                                 )}
@@ -679,17 +688,17 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <TeamMemberSearch
                                 label={
                                     <Label>
-                                        Owner
+                                        {t("contact.details.owner")}
                                     </Label>
                                 }
                                 value={form.watch("owner_id")}
                                 onValueChange={(val) => form.setValue('owner_id', val)}
-                                placeholder='Select Owner'
+                                placeholder={t("contact.details.select_owner")}
                             />
                             <TeamMemberMultiSelect
                                 label={
                                     <Label>
-                                        Follower
+                                        {t("contact.details.follower")}
                                     </Label>
                                 }
                                 value={form.watch("followers") ?? []}
@@ -721,7 +730,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                         shouldTouch: false
                                     });
                                 }}
-                                placeholder='Select Followers'
+                                placeholder={t("contact.details.followers")}
                                 className="bg-white"
                             />
 
@@ -732,8 +741,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 <FormInput
                                     control={form.control}
                                     name="business_email"
-                                    label="Secondary Email"
-                                    placeholder="Enter Secondary Email"
+                                    label={t("contact.details.secondary_email")}
+                                    placeholder={t("contact.details.placeholder_sec_email")}
                                     onChangeFn={() => setVerifiedWorkEmail(false)}
                                     externalError={verifyingWorkEmailError}
                                 />
@@ -755,20 +764,20 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                                 setVerifyingEmail(false);
                                             }}
                                         >
-                                            Verify
+                                            {t("contact.details.verify")}
                                         </span>
                                     )
                                 )}
                             </div>
 
-                            <FormInput control={form.control} name="home_budget" label="Project Budget" placeholder="Enter Project Budget" />
+                            <FormInput control={form.control} name="home_budget" label={t("contact.details.project_budget")} placeholder={t("contact.details.placeholder_project_budget")} />
 
                             {permission === "homeBuilder" && (
                                 <FormSelect
                                     control={form.control}
                                     name="preferredArea"
-                                    label="Preferred Area"
-                                    placeholder="Select Preferred Area"
+                                    label={t("contact.details.preferred_area")}
+                                    placeholder={t("contact.details.select_preferred_area")}
                                     options={areaOptions}
                                 />
                             )}
@@ -777,45 +786,44 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 <FormSelect
                                     control={form.control}
                                     name="homeType"
-                                    label="Home Type"
-                                    placeholder="Select Home Type"
+                                    label={t("contact.details.home_type")}
+                                    placeholder={t("contact.details.select_home_type")}
                                     options={homeTypeOptions}
                                 />
                             )}
-
                             <FormSelect
                                 control={form.control}
                                 name="social_reference"
-                                label="How did you hear about us"
-                                placeholder="Select"
+                                label={t("contact.details.how_did_you_hear")}
+                                placeholder={t("contact.details.place_holder_how_did_you_hear")}
                                 options={hearAboutOptions}
                             />
 
                             {permission === "homeBuilder" && (
-                                <FormInput control={form.control} name="intendToBuy" label="Intend to Buy" placeholder="Enter Intend to Buy" />
+                                <FormInput control={form.control} name="intendToBuy" label={t("contact.details.intend_buy")} placeholder={t("contact.details.placeholder_intend_to_buy")} />
                             )}
 
                             {permission === "homeBuilder" && (
                                 <FormMultiSelect
                                     control={form.control}
                                     name="homeRequirement"
-                                    label="Home Requirement"
-                                    placeholder="Select Home Requirement"
+                                    label={t("contact.details.home_requirement")}
+                                    placeholder={t("contact.details.placeholder_home_requirement")}
                                     options={homeRequirementOptions}
                                 />
                             )}
 
                             {permission && permission === "homeBuilder" && (
-                                <FormInput control={form.control} name="employerName" label="Company Name" placeholder="Enter Company Name" />
+                                <FormInput control={form.control} name="employerName" label={t("contact.details.company_name")} placeholder={t("contact.details.placeholder_company_name")} />
                             )}
 
-                            <FormInput control={form.control} name="job_title" label="Job Title" placeholder="Enter Job Title" />
-                            <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
-                            <FormInput control={form.control} name="business_name" label="Business Name" placeholder="Enter Business Name" />
-                            <FormInput control={form.control} name="industry" label="Industry" placeholder="Enter Industry" />
-                            <FormInput control={form.control} name="linkedin_url" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
-                            <FormInput control={form.control} name="facebook_url" label="Facebook URL" placeholder="Enter Facebook URL" />
-                            <FormInput control={form.control} name="instagram_url" label="Instagram URL" placeholder="Enter Instagram URL" />
+                            <FormInput control={form.control} name="job_title" label={t("contact.details.job_title")} placeholder={t("contact.details.placeholder_job_title")} />
+                            <FormSelect control={form.control} name="gender" label={t("contact.details.gender")} placeholder={t("contact.details.placeholder_gender")} options={genderOptions} />
+                            <FormInput control={form.control} name="business_name" label={t("contact.details.business_name")} placeholder={t("contact.details.placeholder_business_name")} />
+                            <FormInput control={form.control} name="industry" label={t("contact.details.industry")} placeholder={t("contact.details.placeholder_industry")} />
+                            <FormInput control={form.control} name="linkedin_url" label={t("contact.details.linkedin_url")} placeholder={t("contact.details.placeholder_linkedin_url")} />
+                            <FormInput control={form.control} name="facebook_url" label={t("contact.details.facebook_url")} placeholder={t("contact.details.placeholder_facebook_url")} />
+                            <FormInput control={form.control} name="instagram_url" label={t("contact.details.instagram_url")} placeholder={t("contact.details.placeholder_instagram_url")} />
 
                             {permission === "homeBuilder" && (
                                 <>
@@ -833,19 +841,19 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                         {/* General Information Section */}
                         <CollapsibleSection
-                            title="General Information"
+                            title={t("contact.details.general_infor")}
                             isCollapsed={true}
                             sectionId="generalInfo"
                             activeSection={activeSection}
                             onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
-                            <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
+                            <DatePickerInput control={form.control} name="first_contact_date" label={t("contact.details.first_contact_date")} placeholder={t("contact.details.placeholder_first_contact_date")} />
+                            <DatePickerInput control={form.control} name="second_contact_date" label={t("contact.details.second_contact_date")} placeholder={t("contact.details.placeholder_second_contact_date")} />
 
                             <SelectField
                                 name='country'
-                                label='Country'
-                                placeholder={country ? <span className="text-black">{country}</span> : 'Select Country'}
+                                label={t("contact.details.country")}
+                                placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
                                 options={countryOptions}
                                 form={form as any}
                                 onValueChange={(val) => {
@@ -858,8 +866,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             <SelectField
                                 name='state'
-                                label='State'
-                                placeholder='Select State'
+                                label={t("contact.details.state")}
+                                placeholder={t("contact.details.state_title")}
                                 options={stateOptions}
                                 form={form as any}
                                 onValueChange={(val) => {
@@ -872,18 +880,18 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             <SelectField
                                 name='city'
-                                label='City'
-                                placeholder='Select City'
+                                label={t("contact.details.city")}
+                                placeholder={t("contact.details.city_title")}
                                 options={cityOptions}
                                 form={form as any}
                                 loading={isCitiesLoading}
                             />
 
-                            <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
+                            <FormInput control={form.control} name="zip_code" label={t("contact.details.zip")} placeholder={t("contact.details.zip_title")} />
 
                             {/* DND Checkboxes */}
                             <CheckboxRow
-                                label="DND All Channels"
+                                label={t("contact.details.dnd_all")}
                                 checked={allSelected}
                                 indeterminate={someSelected}
                                 onChange={toggleAll}
@@ -896,7 +904,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_call"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Calls & Voicemails"
+                                        label={t("contact.details.call_voice")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -908,7 +916,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_mail"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Email"
+                                        label={t("contact.details.email")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -920,7 +928,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_sms"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="Text Messages"
+                                        label={t("contact.details.text_msg")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -932,7 +940,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 name="dnd_whatsapp"
                                 render={({ field }) => (
                                     <CheckboxRow
-                                        label="WhatsApp"
+                                        label={t("contact.details.whatsapp")}
                                         checked={field.value === 1}
                                         onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
                                     />
@@ -943,31 +951,31 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         {/* Additional Information Section */}
                         {permission === "homeBuilder" && (
                             <CollapsibleSection
-                                title="Additional Information"
+                                title={t("contact.details.additional_info")}
                                 isCollapsed={true}
                                 sectionId="additionalInfo"
                                 activeSection={activeSection}
                                 onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                             >
-                                <FormInput control={form.control} name="currentlyRenting" label="Are You Currently Renting?" placeholder="Yes / No" />
-                                <FormInput control={form.control} name="howManyChildren" label="How Many Children?" placeholder="Enter number of children" />
+                                <FormInput control={form.control} name="currentlyRenting" label={t("contact.details.are_you_renting")} placeholder={t("contact.details.yes_no")} />
+                                <FormInput control={form.control} name="howManyChildren" label={t("contact.details.how_many_child")} placeholder={t("contact.details.enter_no_children")} />
                             </CollapsibleSection>
                         )}
 
                         {/* Realtor Details Section */}
                         {permission === "homeBuilder" && (
                             <CollapsibleSection
-                                title="Realtor Details"
+                                title={t("contact.details.realtor_detail")}
                                 isCollapsed={true}
                                 sectionId="realtorDetails"
                                 activeSection={activeSection}
                                 onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                             >
-                                <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
-                                <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
-                                <PhoneInputField control={form.control} name="realtorPhoneNo" label="Primary No" placeholder="Enter Phone No" />
-                                <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
-                                <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
+                                <FormInput control={form.control} name="realtorName" label={t("contact.details.realtor_name")} placeholder={t("contact.details.enter_realtor_name")} />
+                                <FormInput control={form.control} name="realtorEmail" label={t("contact.details.realtor_email")} placeholder={t("contact.details.realtor_email_placeholder")} />
+                                <PhoneInputField control={form.control} name="realtorPhoneNo" label={t("contact.details.r_primary_no")} placeholder={t("contact.details.r_primary_no_placeholder")} />
+                                <FormInput control={form.control} name="brokerage" label={t("contact.details.realtor_brockerage")} placeholder={t("contact.details.realtor_brockerage_placeholder")} />
+                                <FormTextarea control={form.control} name="comment" label={t("contact.details.realtor_comment")} placeholder={t("contact.details.realtor_comment_placeholder")} />
                             </CollapsibleSection>
                         )}
                     </div>
@@ -982,7 +990,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             {updateContactMutation.isPending ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`
+                                ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_contact_details")}`
                             )}
                         </Button>
                     </div>

@@ -155,6 +155,33 @@ class OutlookController extends Controller
         $url = $reseller_url . "/$tenantIdentifier/integrations";
         return redirect($url);
     }
+    public function splitOutlookReply($htmlBody)
+    {
+        $patterns = [
+            '/<div class="OutlookMessageHeader">/i',
+            '/<div class="gmail_attr">/i',
+            '/-----Original Message-----/i',
+            '/<blockquote/i',
+            '/From:/i',
+        ];
+    
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $htmlBody, $matches, PREG_OFFSET_CAPTURE)) {
+                $pos = $matches[0][1];
+    
+                return [
+                    'reply'       => trim(substr($htmlBody, 0, $pos)),
+                    'quoted_part' => trim(substr($htmlBody, $pos)),
+                ];
+            }
+        }
+    
+        // No pattern detected → entire body is reply, nothing quoted
+        return [
+            'reply'       => trim($htmlBody),
+            'quoted_part' => '',
+        ];
+    }
 
     public function webhook(Request $request)
     {
@@ -251,6 +278,19 @@ class OutlookController extends Controller
             }
 
             logger("hi from outlook webhook", [$mailUserId]);
+            
+            $rawBody = $message['body']['content'] ?? '';
+            $parts = $this->splitOutlookReply($rawBody);
+            
+            $currentReply  = $parts['reply'];
+            $quotedEmail   = $parts['quoted_part'];
+            $separator = ""; // your differentiator
+
+            $combinedBody = $currentReply;
+            
+            if (!empty($quotedEmail)) {
+                $combinedBody .= $separator . $quotedEmail;
+            }
             $emailLog = EmailLog::updateOrCreate(
                 [
                     'message_id' => $message['internetMessageId'] ?? null,
@@ -263,7 +303,7 @@ class OutlookController extends Controller
                     'to_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null,
                     'from_email'  => $message['from']['emailAddress']['address'] ?? null,
                     'subject'     => $message['subject'] ?? null,
-                    'body'        => $message['body']['content'] ?? null,
+                    'body'        => $combinedBody,
                     'thread_id'   => $message['conversationId'] ?? null,
                     'in_reply_to'  => $message['inReplyTo'] ?? $inReplyToId ?? null,
                     'provider'    => 'outlook',

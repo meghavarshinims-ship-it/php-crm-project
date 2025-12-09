@@ -220,13 +220,16 @@ class EmailSequenceService
         $sequenceData = EmailSequence::with(['schedules.steps'])->find($Sequencesid);
         $totalStepsCount = 0;
         $activeStepsCount = 0;
+        $sendercount = 0;
         foreach ($sequenceData->schedules as $scheduleItem) {
             $totalStepsCount += $scheduleItem->steps->count();
             $activeStepsCount += $scheduleItem->steps->where('email_sent', false)->count();
+            $sendercount += $scheduleItem->steps->where('email_sent', true)->count();
         }
         $sequenceData->update([
             'total_enrolled'   => $totalStepsCount,
             'active_enrolled'  => $activeStepsCount,
+            'emails_delivered'=> $sendercount,
         ]);
     }
     public function CronsendEmail($companydata)
@@ -419,11 +422,14 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
-            case 'Contact DND Mail':
-                //case 'Remove Contact Tag':    
-                $contact = Contact::with('tags')->find($module_id);
+            case 'Contact DND Mail':  
+                $contact = Contact::with(['tags','owner'])->find($module_id);
                 if ($contact) {
-                    $contact->toemail_sequence = $contact->email;
+                    if($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag'){
+                        $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
+                    }else{
+                        $contact->toemail_sequence = $contact->email;
+                    }
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
                 }
@@ -725,7 +731,8 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail', 'Birthday Reminder'],
+            // 'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail', 'Birthday Reminder'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Update'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],

@@ -43,6 +43,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 type Pipeline = {
   id: number
@@ -108,7 +109,7 @@ export function CustomPhoneInput({
               onCountryCodeChange(data.dialCode || '')
             }
           }}
-          inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+          inputClass='flex items-center rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
           buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
           dropdownClass='overflow-auto top-8'
           containerClass='flex-1'
@@ -139,48 +140,6 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  // const [formData, setFormData] = useState({
-  //   contact_name: '',
-  //   email: '',
-  //   phone_no: '',
-  //   opportunity_name: '',
-  //   pipline_id: '',
-  //   contact_id: '',
-  //   opportunity_stage_id: '',
-  //   opportunity_status_id: '',
-  //   opportunity_value: '',
-  //   owner_id: '',
-  //   follower_id: '',
-  //   followers: [] as number[],
-  //   business_name: '',
-  //   opportunity_source: '',
-  //   tags: [] as number[],
-  //   industry_type_id: '',
-  //   source_id: '',
-  // })
-
-  // const resetForm = () => {
-  //   setFormData({
-  //     contact_name: '',
-  //     email: '',
-  //     phone_no: '',
-  //     opportunity_name: '',
-  //     pipline_id: '',
-  //     contact_id: '',
-  //     opportunity_stage_id: '',
-  //     opportunity_status_id: '',
-  //     opportunity_value: '',
-  //     owner_id: '',
-  //     follower_id: '',
-  //     followers: [],
-  //     business_name: '',
-  //     opportunity_source: '',
-  //     tags: [] as number[],
-  //     industry_type_id: '',
-  //     source_id: '',
-  //   })
-  //   setErrors({})
-  // }
 
   const form = useForm({
     defaultValues: {
@@ -229,6 +188,7 @@ export function AddOpportunityDialog({
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
   // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
   //   (state) => state.isAnyThingChangedInOpportunities
   // )
@@ -242,6 +202,7 @@ export function AddOpportunityDialog({
   )
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
+
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -404,18 +365,19 @@ export function AddOpportunityDialog({
 
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
-    setter: React.Dispatch<React.SetStateAction<T>>
+    setter: React.Dispatch<React.SetStateAction<T>>,
+    identifier?: string // Add an optional identifier
   ): Promise<void> => {
     try {
       const res = await fn()
-      if (fn.name === "getTags") {
+      if (identifier === "getTags") { // Use the identifier instead of fn.name
         const formattedData = processTags(res as any)
-        setTags(formattedData as any)
+        setter(formattedData as any)
       } else {
         setter(res)
       }
     } catch (error) {
-      console.error(`Failed to fetch ${fn.name}:`, error)
+      console.error(`Failed to fetch ${identifier || 'data'}:`, error)
     }
   }
 
@@ -438,7 +400,7 @@ export function AddOpportunityDialog({
       await Promise.allSettled([
         safeFetch(getPipelines, setPipelines),
         safeFetch(getStatuses, setStatuses),
-        safeFetch(getTags, setTags),
+        safeFetch(getTags, setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),
@@ -461,7 +423,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
-    ; (async function () {
+    (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
@@ -469,6 +431,7 @@ export function AddOpportunityDialog({
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
 
@@ -487,15 +450,24 @@ export function AddOpportunityDialog({
           {type === 'column' ? (
             <CirclePlus className='h-5 w-5 cursor-pointer hover:scale-110' />
           ) : (
-            <Button
-              variant='default'
-              size='icon'
-              onClick={() => onOpenChange(true)}
-              className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
-            >
-              <CirclePlus className='h-4 w-4' />
-              {type === 'grid' ? 'Add' : ''}
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='default'
+                    size='icon'
+                    onClick={() => onOpenChange(true)}
+                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
+                  >
+                    <CirclePlus className='h-4 w-4' />
+                    {type === 'grid' ? 'Add' : ''}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Add Opportunity</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           )}
         </DialogTrigger>
       )}
@@ -547,6 +519,7 @@ export function AddOpportunityDialog({
                         }
                       }}
                       errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                      allowAdd={true}
                     />
 
                     {/* <div className='relative'>
@@ -638,10 +611,11 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2'>
                     <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                    {/* <Label>Primary Email</Label> */}
                     <Input
                       placeholder='Enter Primary Email'
                       value={formData.email}
-                      readOnly={true}
+                      // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
                       className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                     />
@@ -660,12 +634,12 @@ export function AddOpportunityDialog({
                       enableSearch
                       value={formData.phone_no}
                       onChange={(val) => handlePhoneChange(val)}
-                      inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass='bg-white border-2 border-gray-400 flex focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-within:ring-1 form-control items-center overflow-hidden ring-gray-400 rounded-md'
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       containerClass='flex-1'
                       buttonStyle={{ border: 'none', background: 'transparent' }}
-                      disabled={true}
+                      // disabled={true}
                     />
                     {errors.phone_no && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -867,7 +841,7 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2'>
                     <TeamMemberMultiSelect
-                      label="Follower"
+                      label="Followers"
                       value={formData.followers ?? []}
                       onValueChange={(val) => {
                         handleChange('followers', val)
@@ -877,7 +851,7 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className='space-y-2'  style={{ marginTop: "5px" }}>
                     <Label>Business Name</Label>
                     <Input
                       placeholder='Enter Business Name'
@@ -888,10 +862,10 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className='space-y-2'style={{ marginTop: "0px" }} >
                     <SourceSearch
                       label={
-                        <Label className='mb-2'>
+                        <Label className='mb-0'>
                           Source
                         </Label>
                       }
@@ -903,7 +877,7 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className="space-y-2 z-10 tag-multi-select-dropdown">
                     <TagMultiSelectField
                       form={form}
                       tags={tags as any}
@@ -912,34 +886,33 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
-                    <Label>Industry Type</Label>
-                    <Select
-                      onValueChange={(val) =>
-                        handleChange('industry_type_id', val)
-                      }
-                    >
-                      <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Select Industry Type' />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {industryTypes.length > 0 ? (
-                          industryTypes.map((industry) => (
-                            <SelectItem
-                              key={industry.id}
-                              value={industry.id.toString()}
-                            >
-                              {industry.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <div className='text-muted-foreground px-4 py-2 text-sm'>
-                            No industry type found
-                          </div>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                 <div className='space-y-2'>
+  <Label>Industry Type</Label>
+
+  <Select
+    open={openSelect === "industry"}
+    onOpenChange={(isOpen) => setOpenSelect(isOpen ? "industry" : null)}
+    onValueChange={(val) => handleChange("industry_type_id", val)}
+  >
+    <SelectTrigger className='w-full'>
+      <SelectValue placeholder='Select Industry Type' />
+    </SelectTrigger>
+
+    <SelectContent>
+      {industryTypes.length > 0 ? (
+        industryTypes.map((industry) => (
+          <SelectItem key={industry.id} value={industry.id.toString()}>
+            {industry.name}
+          </SelectItem>
+        ))
+      ) : (
+        <div className='text-muted-foreground px-4 py-2 text-sm'>
+          No industry type found
+        </div>
+      )}
+    </SelectContent>
+  </Select>
+</div>
 
                 </div>
               </section>

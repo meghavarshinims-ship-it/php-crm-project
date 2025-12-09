@@ -10,6 +10,7 @@ import {
   SelectItem,
 } from "@/components/ui/select"
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface HeaderProps {
   view: 'day' | 'week' | 'month'
@@ -29,6 +30,7 @@ export default function Header({
   onAddSchedule,
 }: HeaderProps) {
 
+  const { t } = useTranslation()
   const [_miniDate, setMiniDate] = useState(new Date(currentDate))
 
   useEffect(() => {
@@ -132,7 +134,7 @@ export default function Header({
             onClick={handleToday}
             className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm h-[36px]'
           >
-            Today
+            {t('common.today')}
           </Button>
           <div className="flex items-center">
             <Select
@@ -143,9 +145,9 @@ export default function Header({
                 <SelectValue placeholder="Select View" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem className='cursor-pointer' value="day">Day</SelectItem>
-                <SelectItem className='cursor-pointer' value="week">Week</SelectItem>
-                <SelectItem className='cursor-pointer' value="month">Month</SelectItem>
+                <SelectItem className='cursor-pointer' value="day">{t('common.day')}</SelectItem>
+                <SelectItem className='cursor-pointer' value="week">{t('common.week')}</SelectItem>
+                <SelectItem className='cursor-pointer' value="month">{t('common.month')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -158,7 +160,7 @@ export default function Header({
               <Plus /> 
             </span>
             <span className='hidden sm:inline'>
-              Add Schedule
+             {t('calendar.add_schedule')}
             </span>
             <span className='sm:hidden'>+</span>
           </Button>

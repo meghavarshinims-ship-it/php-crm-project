@@ -8,8 +8,6 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { createFileRoute } from '@tanstack/react-router'
-
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
@@ -93,7 +91,6 @@ import { Route as IdentifierAuthenticatedContactsClientDetailRouteImport } from 
 import { Route as IdentifierAuthenticatedContactsAddContactRouteImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierWidgetBookingCalendarNameIndexRouteImport } from './routes/$identifier/widget/booking/$calendarName/index'
 import { Route as IdentifierAuthenticatedResellerIdIndexRouteImport } from './routes/$identifier/_authenticated/reseller/$id/index'
-import { Route as IdentifierAuthenticatedProductsAddIndexRouteImport } from './routes/$identifier/_authenticated/products/add/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexRouteImport } from './routes/$identifier/_authenticated/home-designs/add/index'
 import { Route as IdentifierAuthenticatedCompanyIdIndexRouteImport } from './routes/$identifier/_authenticated/company/$id/index'
 import { Route as IdentifierAuthenticatedCommunityIdIndexRouteImport } from './routes/$identifier/_authenticated/community/$id/index'
@@ -115,13 +112,6 @@ import { Route as IdentifierAuthenticatedContactsEditIdRouteImport } from './rou
 import { Route as IdentifierWidgetBookingCalendarNameSuccessIndexRouteImport } from './routes/$identifier/widget/booking/$calendarName/success/index'
 import { Route as IdentifierAuthenticatedMediaStorageStorageSplatIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/$storage/$/index'
 
-const IdentifierRouteImport = createFileRoute('/$identifier')()
-
-const IdentifierRoute = IdentifierRouteImport.update({
-  id: '/$identifier',
-  path: '/$identifier',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -592,12 +582,6 @@ const IdentifierAuthenticatedResellerIdIndexRoute =
     path: '/reseller/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
-const IdentifierAuthenticatedProductsAddIndexRoute =
-  IdentifierAuthenticatedProductsAddIndexRouteImport.update({
-    id: '/products/add/',
-    path: '/products/add/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
 const IdentifierAuthenticatedHomeDesignsAddIndexRoute =
   IdentifierAuthenticatedHomeDesignsAddIndexRouteImport.update({
     id: '/home-designs/add/',
@@ -816,7 +800,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
   '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
@@ -824,7 +807,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$identifier': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
@@ -842,6 +824,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
@@ -917,7 +900,6 @@ export interface FileRoutesByTo {
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
   '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
@@ -926,7 +908,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$identifier': typeof IdentifierRouteWithChildren
   '/$identifier/_authenticated': typeof IdentifierAuthenticatedRouteRouteWithChildren
   '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
@@ -1024,7 +1005,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/community/$id/': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/_authenticated/company/$id/': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/_authenticated/products/add/': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName/': typeof IdentifierWidgetBookingCalendarNameIndexRoute
   '/$identifier/_authenticated/media-storage/$storage/$/': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
@@ -1129,7 +1109,6 @@ export interface FileRouteTypes {
     | '/$identifier/community/$id'
     | '/$identifier/company/$id'
     | '/$identifier/home-designs/add'
-    | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
     | '/$identifier/media-storage/$storage/$'
@@ -1137,7 +1116,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$identifier'
     | '/$identifier/clerk'
     | '/forgot-password'
     | '/otp'
@@ -1155,6 +1133,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier'
     | '/$identifier/lost-deals-report'
     | '/payment-success'
     | '/privacy-policy'
@@ -1230,7 +1209,6 @@ export interface FileRouteTypes {
     | '/$identifier/community/$id'
     | '/$identifier/company/$id'
     | '/$identifier/home-designs/add'
-    | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
     | '/$identifier/media-storage/$storage/$'
@@ -1238,7 +1216,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/$identifier'
     | '/$identifier/_authenticated'
     | '/$identifier/clerk'
     | '/(auth)/forgot-password'
@@ -1336,7 +1313,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/community/$id/'
     | '/$identifier/_authenticated/company/$id/'
     | '/$identifier/_authenticated/home-designs/add/'
-    | '/$identifier/_authenticated/products/add/'
     | '/$identifier/_authenticated/reseller/$id/'
     | '/$identifier/widget/booking/$calendarName/'
     | '/$identifier/_authenticated/media-storage/$storage/$/'
@@ -1345,7 +1321,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  IdentifierRoute: typeof IdentifierRouteWithChildren
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
   authResetPasswordRoute: typeof authResetPasswordRoute
@@ -1358,13 +1333,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/$identifier': {
-      id: '/$identifier'
-      path: '/$identifier'
-      fullPath: '/$identifier'
-      preLoaderRoute: typeof IdentifierRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -1423,7 +1391,7 @@ declare module '@tanstack/react-router' {
     }
     '/$identifier/_authenticated': {
       id: '/$identifier/_authenticated'
-      path: '/$identifier'
+      path: ''
       fullPath: '/$identifier'
       preLoaderRoute: typeof IdentifierAuthenticatedRouteRouteImport
       parentRoute: typeof IdentifierRoute
@@ -1939,13 +1907,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedResellerIdIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
-    '/$identifier/_authenticated/products/add/': {
-      id: '/$identifier/_authenticated/products/add/'
-      path: '/products/add'
-      fullPath: '/$identifier/products/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedProductsAddIndexRouteImport
-      parentRoute: typeof IdentifierAuthenticatedRouteRoute
-    }
     '/$identifier/_authenticated/home-designs/add/': {
       id: '/$identifier/_authenticated/home-designs/add/'
       path: '/home-designs/add'
@@ -2089,340 +2050,8 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface IdentifierAuthenticatedSettingsRouteRouteChildren {
-  IdentifierAuthenticatedSettingsAccountRoute: typeof IdentifierAuthenticatedSettingsAccountRoute
-  IdentifierAuthenticatedSettingsAppearanceRoute: typeof IdentifierAuthenticatedSettingsAppearanceRoute
-  IdentifierAuthenticatedSettingsDisplayRoute: typeof IdentifierAuthenticatedSettingsDisplayRoute
-  IdentifierAuthenticatedSettingsNotificationsRoute: typeof IdentifierAuthenticatedSettingsNotificationsRoute
-  IdentifierAuthenticatedSettingsIndexRoute: typeof IdentifierAuthenticatedSettingsIndexRoute
-}
-
-const IdentifierAuthenticatedSettingsRouteRouteChildren: IdentifierAuthenticatedSettingsRouteRouteChildren =
-  {
-    IdentifierAuthenticatedSettingsAccountRoute:
-      IdentifierAuthenticatedSettingsAccountRoute,
-    IdentifierAuthenticatedSettingsAppearanceRoute:
-      IdentifierAuthenticatedSettingsAppearanceRoute,
-    IdentifierAuthenticatedSettingsDisplayRoute:
-      IdentifierAuthenticatedSettingsDisplayRoute,
-    IdentifierAuthenticatedSettingsNotificationsRoute:
-      IdentifierAuthenticatedSettingsNotificationsRoute,
-    IdentifierAuthenticatedSettingsIndexRoute:
-      IdentifierAuthenticatedSettingsIndexRoute,
-  }
-
-const IdentifierAuthenticatedSettingsRouteRouteWithChildren =
-  IdentifierAuthenticatedSettingsRouteRoute._addFileChildren(
-    IdentifierAuthenticatedSettingsRouteRouteChildren,
-  )
-
-interface IdentifierAuthenticatedRouteRouteChildren {
-  IdentifierAuthenticatedSettingsRouteRoute: typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
-  IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
-  IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
-  IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
-  IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
-  IdentifierAuthenticatedSequenceSwitchTabsRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
-  IdentifierAuthenticatedDefaultTemplateIndexRoute: typeof IdentifierAuthenticatedDefaultTemplateIndexRoute
-  IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
-  IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
-  IdentifierAuthenticatedBillingIndexRoute: typeof IdentifierAuthenticatedBillingIndexRoute
-  IdentifierAuthenticatedBillingAccountIndexRoute: typeof IdentifierAuthenticatedBillingAccountIndexRoute
-  IdentifierAuthenticatedBuilderOptionsIndexRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
-  IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
-  IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
-  IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
-  IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
-  IdentifierAuthenticatedCommunityIndexRoute: typeof IdentifierAuthenticatedCommunityIndexRoute
-  IdentifierAuthenticatedCompanyProfileIndexRoute: typeof IdentifierAuthenticatedCompanyProfileIndexRoute
-  IdentifierAuthenticatedCompanyIndexRoute: typeof IdentifierAuthenticatedCompanyIndexRoute
-  IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
-  IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
-  IdentifierAuthenticatedEmailMarketingIndexRoute: typeof IdentifierAuthenticatedEmailMarketingIndexRoute
-  IdentifierAuthenticatedEmailIndexRoute: typeof IdentifierAuthenticatedEmailIndexRoute
-  IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
-  IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  IdentifierAuthenticatedHomeDesignsIndexRoute: typeof IdentifierAuthenticatedHomeDesignsIndexRoute
-  IdentifierAuthenticatedIntegrationsIndexRoute: typeof IdentifierAuthenticatedIntegrationsIndexRoute
-  IdentifierAuthenticatedInvoiceIndexRoute: typeof IdentifierAuthenticatedInvoiceIndexRoute
-  IdentifierAuthenticatedLeadConversionReportIndexRoute: typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
-  IdentifierAuthenticatedLostDealsReportIndexRoute: typeof IdentifierAuthenticatedLostDealsReportIndexRoute
-  IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
-  IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
-  IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
-  IdentifierAuthenticatedOpportunityConversionReportIndexRoute: typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
-  IdentifierAuthenticatedPhoneIndexRoute: typeof IdentifierAuthenticatedPhoneIndexRoute
-  IdentifierAuthenticatedProductsIndexRoute: typeof IdentifierAuthenticatedProductsIndexRoute
-  IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
-  IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
-  IdentifierAuthenticatedSalesMonthReportIndexRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
-  IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
-  IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
-  IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
-  IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
-  IdentifierAuthenticatedTicketsIndexRoute: typeof IdentifierAuthenticatedTicketsIndexRoute
-  IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
-  IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
-  IdentifierAuthenticatedWhatsAppSetupIndexRoute: typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
-  IdentifierAuthenticatedContactsEditIdRoute: typeof IdentifierAuthenticatedContactsEditIdRoute
-  IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
-  IdentifierAuthenticatedEmailMarketingFolderIdRoute: typeof IdentifierAuthenticatedEmailMarketingFolderIdRoute
-  IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
-  IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
-  IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute: typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
-  IdentifierAuthenticatedOpportunitiesAddOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
-  IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
-  IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
-  IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
-  IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
-  IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
-  IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
-  IdentifierAuthenticatedBillingIdIndexRoute: typeof IdentifierAuthenticatedBillingIdIndexRoute
-  IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
-  IdentifierAuthenticatedCommunityIdIndexRoute: typeof IdentifierAuthenticatedCommunityIdIndexRoute
-  IdentifierAuthenticatedCompanyIdIndexRoute: typeof IdentifierAuthenticatedCompanyIdIndexRoute
-  IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  IdentifierAuthenticatedProductsAddIndexRoute: typeof IdentifierAuthenticatedProductsAddIndexRoute
-  IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
-  IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
-}
-
-const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
-  {
-    IdentifierAuthenticatedSettingsRouteRoute:
-      IdentifierAuthenticatedSettingsRouteRouteWithChildren,
-    IdentifierAuthenticatedIndexRoute: IdentifierAuthenticatedIndexRoute,
-    IdentifierAuthenticatedContactsAddContactRoute:
-      IdentifierAuthenticatedContactsAddContactRoute,
-    IdentifierAuthenticatedContactsClientDetailRoute:
-      IdentifierAuthenticatedContactsClientDetailRoute,
-    IdentifierAuthenticatedLotEditLotRoute:
-      IdentifierAuthenticatedLotEditLotRoute,
-    IdentifierAuthenticatedSequenceSwitchTabsRoute:
-      IdentifierAuthenticatedSequenceSwitchTabsRoute,
-    IdentifierAuthenticatedDefaultTemplateIndexRoute:
-      IdentifierAuthenticatedDefaultTemplateIndexRoute,
-    IdentifierAuthenticatedUserRoleIndexRoute:
-      IdentifierAuthenticatedUserRoleIndexRoute,
-    IdentifierAuthenticatedAppsIndexRoute:
-      IdentifierAuthenticatedAppsIndexRoute,
-    IdentifierAuthenticatedBillingIndexRoute:
-      IdentifierAuthenticatedBillingIndexRoute,
-    IdentifierAuthenticatedBillingAccountIndexRoute:
-      IdentifierAuthenticatedBillingAccountIndexRoute,
-    IdentifierAuthenticatedBuilderOptionsIndexRoute:
-      IdentifierAuthenticatedBuilderOptionsIndexRoute,
-    IdentifierAuthenticatedCalendarViewIndexRoute:
-      IdentifierAuthenticatedCalendarViewIndexRoute,
-    IdentifierAuthenticatedCalendarIndexRoute:
-      IdentifierAuthenticatedCalendarIndexRoute,
-    IdentifierAuthenticatedChatsIndexRoute:
-      IdentifierAuthenticatedChatsIndexRoute,
-    IdentifierAuthenticatedComingSoonIndexRoute:
-      IdentifierAuthenticatedComingSoonIndexRoute,
-    IdentifierAuthenticatedCommunityIndexRoute:
-      IdentifierAuthenticatedCommunityIndexRoute,
-    IdentifierAuthenticatedCompanyProfileIndexRoute:
-      IdentifierAuthenticatedCompanyProfileIndexRoute,
-    IdentifierAuthenticatedCompanyIndexRoute:
-      IdentifierAuthenticatedCompanyIndexRoute,
-    IdentifierAuthenticatedContactsIndexRoute:
-      IdentifierAuthenticatedContactsIndexRoute,
-    IdentifierAuthenticatedCreateTemplateIndexRoute:
-      IdentifierAuthenticatedCreateTemplateIndexRoute,
-    IdentifierAuthenticatedEmailMarketingIndexRoute:
-      IdentifierAuthenticatedEmailMarketingIndexRoute,
-    IdentifierAuthenticatedEmailIndexRoute:
-      IdentifierAuthenticatedEmailIndexRoute,
-    IdentifierAuthenticatedEmployeesIndexRoute:
-      IdentifierAuthenticatedEmployeesIndexRoute,
-    IdentifierAuthenticatedHelpCenterIndexRoute:
-      IdentifierAuthenticatedHelpCenterIndexRoute,
-    IdentifierAuthenticatedHomeDesignsIndexRoute:
-      IdentifierAuthenticatedHomeDesignsIndexRoute,
-    IdentifierAuthenticatedIntegrationsIndexRoute:
-      IdentifierAuthenticatedIntegrationsIndexRoute,
-    IdentifierAuthenticatedInvoiceIndexRoute:
-      IdentifierAuthenticatedInvoiceIndexRoute,
-    IdentifierAuthenticatedLeadConversionReportIndexRoute:
-      IdentifierAuthenticatedLeadConversionReportIndexRoute,
-    IdentifierAuthenticatedLostDealsReportIndexRoute:
-      IdentifierAuthenticatedLostDealsReportIndexRoute,
-    IdentifierAuthenticatedLotIndexRoute: IdentifierAuthenticatedLotIndexRoute,
-    IdentifierAuthenticatedMediaStorageIndexRoute:
-      IdentifierAuthenticatedMediaStorageIndexRoute,
-    IdentifierAuthenticatedMyProfileIndexRoute:
-      IdentifierAuthenticatedMyProfileIndexRoute,
-    IdentifierAuthenticatedOpportunitiesIndexRoute:
-      IdentifierAuthenticatedOpportunitiesIndexRoute,
-    IdentifierAuthenticatedOpportunityConversionReportIndexRoute:
-      IdentifierAuthenticatedOpportunityConversionReportIndexRoute,
-    IdentifierAuthenticatedPhoneIndexRoute:
-      IdentifierAuthenticatedPhoneIndexRoute,
-    IdentifierAuthenticatedProductsIndexRoute:
-      IdentifierAuthenticatedProductsIndexRoute,
-    IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
-    IdentifierAuthenticatedResellerIndexRoute:
-      IdentifierAuthenticatedResellerIndexRoute,
-    IdentifierAuthenticatedSalesMonthReportIndexRoute:
-      IdentifierAuthenticatedSalesMonthReportIndexRoute,
-    IdentifierAuthenticatedSequenceIndexRoute:
-      IdentifierAuthenticatedSequenceIndexRoute,
-    IdentifierAuthenticatedSitesIndexRoute:
-      IdentifierAuthenticatedSitesIndexRoute,
-    IdentifierAuthenticatedSurveyIndexRoute:
-      IdentifierAuthenticatedSurveyIndexRoute,
-    IdentifierAuthenticatedTasksIndexRoute:
-      IdentifierAuthenticatedTasksIndexRoute,
-    IdentifierAuthenticatedTicketsIndexRoute:
-      IdentifierAuthenticatedTicketsIndexRoute,
-    IdentifierAuthenticatedUsersIndexRoute:
-      IdentifierAuthenticatedUsersIndexRoute,
-    IdentifierAuthenticatedViewTemplateIndexRoute:
-      IdentifierAuthenticatedViewTemplateIndexRoute,
-    IdentifierAuthenticatedWhatsAppSetupIndexRoute:
-      IdentifierAuthenticatedWhatsAppSetupIndexRoute,
-    IdentifierAuthenticatedContactsEditIdRoute:
-      IdentifierAuthenticatedContactsEditIdRoute,
-    IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute:
-      IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute,
-    IdentifierAuthenticatedEmailMarketingFolderIdRoute:
-      IdentifierAuthenticatedEmailMarketingFolderIdRoute,
-    IdentifierAuthenticatedEmployeesAddemployeeAddRoute:
-      IdentifierAuthenticatedEmployeesAddemployeeAddRoute,
-    IdentifierAuthenticatedEmployeesEditEmployeeIdRoute:
-      IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
-    IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute:
-      IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute,
-    IdentifierAuthenticatedOpportunitiesAddOpportunityRoute:
-      IdentifierAuthenticatedOpportunitiesAddOpportunityRoute,
-    IdentifierAuthenticatedOpportunitiesAddPipelineRoute:
-      IdentifierAuthenticatedOpportunitiesAddPipelineRoute,
-    IdentifierAuthenticatedOpportunitiesEditOpportunityRoute:
-      IdentifierAuthenticatedOpportunitiesEditOpportunityRoute,
-    IdentifierAuthenticatedOpportunitiesEditPipelineRoute:
-      IdentifierAuthenticatedOpportunitiesEditPipelineRoute,
-    IdentifierAuthenticatedQmiAddqmiAddRoute:
-      IdentifierAuthenticatedQmiAddqmiAddRoute,
-    IdentifierAuthenticatedQmiEditQmiIDRoute:
-      IdentifierAuthenticatedQmiEditQmiIDRoute,
-    IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute:
-      IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
-    IdentifierAuthenticatedBillingIdIndexRoute:
-      IdentifierAuthenticatedBillingIdIndexRoute,
-    IdentifierAuthenticatedCalendarIdIndexRoute:
-      IdentifierAuthenticatedCalendarIdIndexRoute,
-    IdentifierAuthenticatedCommunityIdIndexRoute:
-      IdentifierAuthenticatedCommunityIdIndexRoute,
-    IdentifierAuthenticatedCompanyIdIndexRoute:
-      IdentifierAuthenticatedCompanyIdIndexRoute,
-    IdentifierAuthenticatedHomeDesignsAddIndexRoute:
-      IdentifierAuthenticatedHomeDesignsAddIndexRoute,
-    IdentifierAuthenticatedProductsAddIndexRoute:
-      IdentifierAuthenticatedProductsAddIndexRoute,
-    IdentifierAuthenticatedResellerIdIndexRoute:
-      IdentifierAuthenticatedResellerIdIndexRoute,
-    IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute:
-      IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute,
-  }
-
-const IdentifierAuthenticatedRouteRouteWithChildren =
-  IdentifierAuthenticatedRouteRoute._addFileChildren(
-    IdentifierAuthenticatedRouteRouteChildren,
-  )
-
-interface IdentifierClerkauthRouteRouteChildren {
-  IdentifierClerkauthSignInRoute: typeof IdentifierClerkauthSignInRoute
-  IdentifierClerkauthSignUpRoute: typeof IdentifierClerkauthSignUpRoute
-}
-
-const IdentifierClerkauthRouteRouteChildren: IdentifierClerkauthRouteRouteChildren =
-  {
-    IdentifierClerkauthSignInRoute: IdentifierClerkauthSignInRoute,
-    IdentifierClerkauthSignUpRoute: IdentifierClerkauthSignUpRoute,
-  }
-
-const IdentifierClerkauthRouteRouteWithChildren =
-  IdentifierClerkauthRouteRoute._addFileChildren(
-    IdentifierClerkauthRouteRouteChildren,
-  )
-
-interface IdentifierClerkAuthenticatedRouteRouteChildren {
-  IdentifierClerkAuthenticatedUserManagementRoute: typeof IdentifierClerkAuthenticatedUserManagementRoute
-}
-
-const IdentifierClerkAuthenticatedRouteRouteChildren: IdentifierClerkAuthenticatedRouteRouteChildren =
-  {
-    IdentifierClerkAuthenticatedUserManagementRoute:
-      IdentifierClerkAuthenticatedUserManagementRoute,
-  }
-
-const IdentifierClerkAuthenticatedRouteRouteWithChildren =
-  IdentifierClerkAuthenticatedRouteRoute._addFileChildren(
-    IdentifierClerkAuthenticatedRouteRouteChildren,
-  )
-
-interface IdentifierClerkRouteRouteChildren {
-  IdentifierClerkauthRouteRoute: typeof IdentifierClerkauthRouteRouteWithChildren
-  IdentifierClerkAuthenticatedRouteRoute: typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
-}
-
-const IdentifierClerkRouteRouteChildren: IdentifierClerkRouteRouteChildren = {
-  IdentifierClerkauthRouteRoute: IdentifierClerkauthRouteRouteWithChildren,
-  IdentifierClerkAuthenticatedRouteRoute:
-    IdentifierClerkAuthenticatedRouteRouteWithChildren,
-}
-
-const IdentifierClerkRouteRouteWithChildren =
-  IdentifierClerkRouteRoute._addFileChildren(IdentifierClerkRouteRouteChildren)
-
-interface IdentifierRouteChildren {
-  IdentifierAuthenticatedRouteRoute: typeof IdentifierAuthenticatedRouteRouteWithChildren
-  IdentifierClerkRouteRoute: typeof IdentifierClerkRouteRouteWithChildren
-  IdentifierauthForgotPasswordRoute: typeof IdentifierauthForgotPasswordRoute
-  IdentifierauthOtpRoute: typeof IdentifierauthOtpRoute
-  IdentifierauthSignInRoute: typeof IdentifierauthSignInRoute
-  IdentifierauthSignIn2Route: typeof IdentifierauthSignIn2Route
-  IdentifierauthSignUpRoute: typeof IdentifierauthSignUpRoute
-  Identifiererrors401Route: typeof Identifiererrors401Route
-  Identifiererrors403Route: typeof Identifiererrors403Route
-  Identifiererrors404Route: typeof Identifiererrors404Route
-  Identifiererrors500Route: typeof Identifiererrors500Route
-  Identifiererrors503Route: typeof Identifiererrors503Route
-  IdentifierLostDealsReportIndexRoute: typeof IdentifierLostDealsReportIndexRoute
-  IdentifierWidgetBookingCalendarNameIndexRoute: typeof IdentifierWidgetBookingCalendarNameIndexRoute
-  IdentifierWidgetBookingCalendarNameSuccessIndexRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
-}
-
-const IdentifierRouteChildren: IdentifierRouteChildren = {
-  IdentifierAuthenticatedRouteRoute:
-    IdentifierAuthenticatedRouteRouteWithChildren,
-  IdentifierClerkRouteRoute: IdentifierClerkRouteRouteWithChildren,
-  IdentifierauthForgotPasswordRoute: IdentifierauthForgotPasswordRoute,
-  IdentifierauthOtpRoute: IdentifierauthOtpRoute,
-  IdentifierauthSignInRoute: IdentifierauthSignInRoute,
-  IdentifierauthSignIn2Route: IdentifierauthSignIn2Route,
-  IdentifierauthSignUpRoute: IdentifierauthSignUpRoute,
-  Identifiererrors401Route: Identifiererrors401Route,
-  Identifiererrors403Route: Identifiererrors403Route,
-  Identifiererrors404Route: Identifiererrors404Route,
-  Identifiererrors500Route: Identifiererrors500Route,
-  Identifiererrors503Route: Identifiererrors503Route,
-  IdentifierLostDealsReportIndexRoute: IdentifierLostDealsReportIndexRoute,
-  IdentifierWidgetBookingCalendarNameIndexRoute:
-    IdentifierWidgetBookingCalendarNameIndexRoute,
-  IdentifierWidgetBookingCalendarNameSuccessIndexRoute:
-    IdentifierWidgetBookingCalendarNameSuccessIndexRoute,
-}
-
-const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
-  IdentifierRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  IdentifierRoute: IdentifierRouteWithChildren,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
   authResetPasswordRoute: authResetPasswordRoute,

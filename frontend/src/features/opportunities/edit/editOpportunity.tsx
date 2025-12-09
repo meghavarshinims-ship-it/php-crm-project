@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
@@ -7,11 +7,13 @@ import {
   AlertCircle,
   Check,
   CheckCheck,
+  Edit,
   // Edit,
   // Download,
   Loader2,
   Mail,
   MessageSquareMore,
+  Pencil,
   PhoneIcon,
   Search,
   Smile,
@@ -172,11 +174,11 @@ type TabKey =
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
-  { value: 'tasks', label: 'Tasks' },
-  { value: 'notes', label: 'Note' },
   { value: 'calls', label: 'Calls' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Task' },
 ]
 // type Props = {
 //     open: boolean;
@@ -192,6 +194,7 @@ type TaskCardProps = {
   onDelete?: () => void
   description: string
   attachments: any[]
+  onEdit?: () => void
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -239,81 +242,6 @@ function transformTasks(rawTasks: any[]) {
   )
 }
 
-// function TaskCard({ avatar, title, user, date, status, onDelete, description }: TaskCardProps) {
-//     const statusColor = {
-//         Overdue: "bg-red-100 text-red-600",
-//         Completed: "bg-green-100 text-green-600",
-//         Upcoming: "bg-purple-100 text-purple-600",
-//     }[status];
-
-//     return (
-//         <div className="border rounded-xl p-3 flex flex-col gap-2 shadow-sm mb-4">
-//             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-//                 <div className="flex flex-col gap-2 w-full">
-//                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
-//                         <div className="flex flex-col gap-2">
-//                             <h5 className="font-semibold text-sm text-black">{title}</h5>
-
-//                             <div className="flex items-center gap-2">
-//                                 <Avatar className='h-8 w-8'>
-//                                     <AvatarImage src={avatar} alt={avatar || 'User'} />
-//                                     <AvatarFallback>
-//                                         {user ? user.charAt(0).toUpperCase() : 'U'}
-//                                     </AvatarFallback>
-//                                 </Avatar>
-//                                 <p className="text-sm text-[#535862]">{user}</p>
-//                             </div>
-
-//                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
-//                                 <img
-//                                     src="/images/ClientInfoIcons/calender.svg"
-//                                     alt="calendar"
-//                                     className="w-4 h-4"
-//                                 />
-//                                 <div className="flex flex-col justify-center">
-//                                     <span className="mt-[2px]">Start Date:</span>
-//                                     <span className="text-black font-medium mt-[2px]">{date}</span>
-//                                 </div>
-//                             </div>
-//                         </div>
-
-//                         <div className="flex flex-col sm:items-end items-start gap-2">
-//                             <span
-//                                 className={`text-xs font-semibold px-2 py-0.5 rounded ${statusColor} h-1/2`}
-//                             >
-//                                 {status}
-//                             </span>
-
-//                             {user && <div className="items-center gap-2 hidden sm:invisible sm:flex">
-//                                 <Avatar className='w-6 h-6'>
-//                                     <AvatarImage src={avatar} />
-//                                     <AvatarFallback className={`font-bold text-xs`}>
-//                                         {user?.charAt(0)}
-//                                     </AvatarFallback>
-//                                 </Avatar>
-//                                 <p className="text-sm text-[#535862]">{user}</p>
-//                             </div>}
-
-//                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
-//                                 <img
-//                                     src="/images/ClientInfoIcons/calender.svg"
-//                                     alt="due date"
-//                                     className="w-4 h-4"
-//                                 />
-//                                 <span>Due Date:</span>
-//                                 <span className="text-black font-medium">{date}</span>
-//                             </div>
-//                         </div>
-//                     </div>
-//                 </div>
-
-//                 <button className="text-gray-400 hover:text-red-500 self-end sm:self-auto" onClick={onDelete}>
-//                     <Trash2 className="w-4 h-4" />
-//                 </button>
-//             </div>
-//         </div>
-//     );
-// }
 
 function TaskCard({
   avatar,
@@ -324,13 +252,10 @@ function TaskCard({
   onDelete,
   description,
   attachments,
+  onEdit,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
-  // const statusColor = {
-  //   todo: 'bg-yellow-100 text-yellow-600',
-  //   in_progress: 'bg-purple-100 text-purple-600',
-  //   done: 'bg-green-100 text-green-600',
-  // }[taskReq.status] || 'bg-gray-100 text-gray-600'   // fallback
+
   const statusColorMap = {
     todo: 'bg-yellow-100 text-yellow-600',
     in_progress: 'bg-purple-100 text-purple-600',
@@ -399,7 +324,7 @@ function TaskCard({
                 </div>
               )}
 
-              {date?.dueDate?.length > 0 && (
+              {/* {date?.dueDate?.length > 0 && (
                 <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                   <img
                     src='/images/ClientInfoIcons/calender.svg'
@@ -409,19 +334,19 @@ function TaskCard({
                   <span>Due Date:</span>
                   <span className='font-medium text-black'>{date.dueDate}</span>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>
 
-        {/* <button className="text-gray-400 self-end sm:self-auto"
+        <button className="text-gray-400 self-end sm:self-auto"
           onClick={(e) => {
             e.stopPropagation();
-            // onEdit();   // using parent callback
+            onEdit?.();
           }}
         >
           <Edit className="w-4 h-4" />
-        </button> */}
+        </button>
         <button
           className='self-end text-gray-400 hover:text-red-500 sm:self-auto'
           onClick={onDelete}
@@ -547,6 +472,7 @@ function transformNotes(rawData: any[]) {
 
 type NoteCardProps = Note & {
   onDelete?: () => void
+  onEdit?: () => void
 }
 
 function NoteCard({
@@ -555,6 +481,7 @@ function NoteCard({
   content,
   date,
   onDelete,
+  onEdit,
   attachments,
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
@@ -661,7 +588,10 @@ function NoteCard({
           )}
         </div>
 
-        <div className='mt-1 flex justify-end sm:mt-0 sm:items-start sm:justify-center'>
+        <div className='flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-3'>
+          <button onClick={onEdit} className="text-gray-400 hover:text-blue-500">
+            <Pencil className="w-4 h-4" />
+          </button>
           <button
             onClick={onDelete}
             className='text-gray-400 hover:text-red-500'
@@ -1815,6 +1745,7 @@ import {
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { DocumentViewer } from '@/components/DocumentViewer'
 
 type Email = {
   id: string
@@ -2037,7 +1968,7 @@ const DatePickerInput = ({
                   <Button
                     variant='outline'
                     className={cn(
-                      'w-full pl-3 text-left font-normal border border-gray-500 bg-white',
+                      'w-full pl-3 text-left font-normal border border-gray-300 bg-white',
                       !dateValue && 'text-muted-foreground'
                     )}
                   >
@@ -2070,15 +2001,6 @@ const DatePickerInput = ({
     />
   )
 }
-
-// type FormValues = {
-//     expectedClosingDate?: Date;
-//     estimatedMoveInDate?: Date;
-//     intendedClosingDay?: Date;
-//     notesModifiedDate?: Date;
-//     tags: number[];
-//     attachment?: string
-// };
 
 type FormValues = {
   primaryContactName: string
@@ -2202,14 +2124,17 @@ function normalizeOpportunityData(apiData: any): FormValues {
   }
 }
 
-const DocumentModel = ({ field }: { field: any }) => {
+const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files  }: { field: any, attachments: any, setFiles: any, setRemovedFileData: any, files: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const [files, setFiles] = useState<File[]>([])
+  // const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
 
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
   const [isSimulating, setIsSimulating] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [viewFile, setViewFile] = useState<any>(null)
+  // const [removedFileData, setRemovedFileData] = useState<any>([]);
 
   const simulateProgress = () => {
     setProgress(0)
@@ -2255,7 +2180,7 @@ const DocumentModel = ({ field }: { field: any }) => {
       toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
     }
 
-    setFiles((prev) => {
+    setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
         toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
         return prev
@@ -2297,7 +2222,7 @@ const DocumentModel = ({ field }: { field: any }) => {
     const droppedFiles = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : []
     if (!droppedFiles.length) return
 
-    setFiles((prev) => {
+    setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
         toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
         return prev
@@ -2333,14 +2258,22 @@ const DocumentModel = ({ field }: { field: any }) => {
     simulateProgress()
   }
 
-  const handleRemoveFile = (fileToRemove: File) => {
-    setFiles((prev) => {
-      const updated = prev.filter((file) => file !== fileToRemove)
+  const handleRemoveFile = (fileToRemove: any) => {
+    setFiles((prev: any) => {
+      const updated = prev.filter((file: any) => file !== fileToRemove)
       const validFiles = updated.filter((f: any) => !f.invalid)
       field.onChange(validFiles)
       return updated
     })
+    setRemovedFileData((prev: any) => [...prev, fileToRemove?.id])
   }
+
+  useEffect(() => {
+    if (attachments.length > 0) {
+      setFiles(attachments)
+    }
+  }, [attachments])
+
 
   return (
     <div className='flex flex-col gap-4 p-2'>
@@ -2420,11 +2353,14 @@ const DocumentModel = ({ field }: { field: any }) => {
                 >
                   <div className='flex items-center gap-3'>
                     <img
-                      src={getFileIcons(file.name)}
+                      src={getFileIcons(file.type || file.name)}
                       alt=''
                       className='h-8 w-8'
                     />
-                    <div>
+                    <div onClick={()=> {
+                      setOpen(true);
+                      setViewFile(file);
+                      }} className='cursor-pointer'>
                       <p
                         className={`text-sm font-medium ${file.invalid ? 'text-red-600' : ''
                           }`}
@@ -2435,7 +2371,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                         className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
                           }`}
                       >
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {file.size && (file.size / 1024 / 1024).toFixed(2) + 'MB'}
                         {file.invalid &&
                           file.invalidReason === 'size' &&
                           ` — exceeds ${MAX_FILE_SIZE_MB} MB limit`}
@@ -2457,6 +2393,7 @@ const DocumentModel = ({ field }: { field: any }) => {
           </div>
         )}
       </div>
+      <DocumentViewer isOpen={open} onClose={(e) => { e.stopPropagation(); setOpen(!open)}} file={viewFile} module={'opportunity'} />
     </div>
   )
 }
@@ -2465,7 +2402,7 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
       </h3>
 
@@ -2481,7 +2418,7 @@ function FormSkeleton() {
         </div>
       </div>
 
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         Opportunity Details
       </h3>
 
@@ -2527,6 +2464,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+  const [removedFileData, setRemovedFileData] = useState<any>([]);
+  const [files, setFiles] = useState<File[]>([])
 
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
@@ -2700,9 +2639,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           }
         }
       })
-      for (let index = 0; index < values.attachments.length; index++) {
-        formData.append('attachments[]', values.attachments[index]);
-      }
       return formData
     }
 
@@ -2719,9 +2655,24 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         )?.id
       }
       const payload = mapFormToPayload(values)
+
+      if (files?.length > 0) {
+        files.forEach((file: any) => {
+          // Only append if it's actually a File or Blob
+          if (file instanceof File || file instanceof Blob) {
+            payload.append("attachments[]", file);
+          }
+        });
+      }
+
+      if (removedFileData?.length > 0) {
+        removedFileData.forEach((file: any) => {
+          payload.append("attachments_to_delete[]", file);
+        });
+      }
       await updateOpportunity(data.id, payload)
-      // alert("Opportunity updated successfully ✅");
       toast.success('Opportunity updated successfully', { duration: 3000 })
+      navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -2756,15 +2707,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   return (
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+        <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
           {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
-        {/* {loading && (
-                    <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
-                        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
-                        <p className="mt-2 text-gray-600 text-sm">Loading...</p>
-                    </div>
-                )} */}
         <div className='grid translate-y-[-10px] grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
@@ -2779,7 +2724,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2807,7 +2752,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Email
                   </Label>
                   <Input
@@ -2821,41 +2766,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
 
-          {/* <div className="space-y-2">
-                        <Controller
-                            control={control}
-                            name="primaryPhoneNo"
-                            render={({ field }) => (
-                                <div className="space-y-2">
-                                    <Label>Primary Phone No</Label>
-                                    <div className="flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90">
-                                        <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
-                                            <img
-                                                src="/images/clientdetail/flagIcon.svg"
-                                                alt="US Flag"
-                                                className="w-5 h-5 object-contain"
-                                            />
-                                            <ChevronDown className="w-3 h-3 text-gray-500" />
-                                        </div>
-                                        <input
-                                            {...field}
-                                            type="tel"
-                                            inputMode="numeric"
-                                            placeholder="Enter Primary Phone No"
-                                            className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        />
-                    </div> */}
           <div className=''>
             <Controller
               control={control}
               name='phone_no'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Phone No
                   </Label>
                   <PhoneInput
@@ -2882,7 +2799,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm'>
               Additional Contacts (Max:10)
             </Label>
             <Popover>
@@ -2935,7 +2852,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
         </div>
         <div className='translate-y-[-20px]'>
-          <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+          <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
             Opportunity Details
           </h3>
         </div>
@@ -2953,7 +2870,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2975,7 +2892,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3006,7 +2923,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm gap-0'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3059,7 +2976,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3095,7 +3012,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Opportunity Value
                   </Label>
                   <Input
@@ -3125,7 +3042,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <TeamMemberSearch
                   label={
-                    <Label className='mb-1'>
+                    <Label className='mb-2 gap-0'>
                       Owner<span className='text-red-500'>*</span>
                     </Label>
                   }
@@ -3146,7 +3063,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name="followers"
               render={({ field }) => (
                 <TeamMemberMultiSelect
-                  label="Follower"
+                  label="Followers"
                   value={field.value ?? []}
                   onValueChange={(val) => {
                     const ownerId = form.getValues("ownerId");
@@ -3170,7 +3087,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input className='translate-y-[-6.5px]' {...field} placeholder='Enter Business ' />
+                  <Input className='' {...field} placeholder='Enter Business ' />
                 </div>
               )}
             />
@@ -3194,52 +3111,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
 
-          {/* <div className='space-y-2'>
-            <Label>Tags</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  type='button'
-                  variant='outline'
-                  className='w-full justify-between'
-                >
-                  {selectedTags.length === 0 ? (
-                    <span className='text-slate-500'>Select Tags</span>
-                  ) : selectedTags.length === 1 ? (
-                    tags.find((tag) => tag.id === selectedTags[0])?.name
-                  ) : (
-                    `${selectedTags.length} selected`
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                align='start'
-                sideOffset={4}
-                style={{ width: 'var(--radix-popover-trigger-width)' }}
-                className='max-h-[200px] overflow-y-auto p-2'
-              >
-                <div className='flex flex-col gap-2'>
-                  {tags.length > 0 ? (
-                    tags.map((tag) => (
-                      <label
-                        key={tag.id}
-                        className='flex cursor-pointer items-center space-x-2'
-                      >
-                        <Checkbox
-                          checked={selectedTags.includes(tag.id)}
-                          onCheckedChange={() => toggleTag(tag.id)}
-                          className='h-5 w-5 border border-gray-300'
-                        />
-                        <span className='text-sm'>{tag.name}</span>
-                      </label>
-                    ))
-                  ) : (
-                    <p className='text-sm text-gray-500'>No Data Found</p>
-                  )}
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div> */}
           <TagMultiSelectField
             form={form}
             tags={tags}
@@ -3247,36 +3118,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             mode='opportunity'
           />
 
-          {/* <div>
-            <Label className='mb-2 text-sm'>Industry Type</Label>
-            <Controller
-              control={control}
-              name='industryTypeId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Industry Type' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {industryTypes.length > 0 ? (
-                      industryTypes.map((ind) => (
-                        <SelectItem key={ind.id} value={String(ind.id)}>
-                          {ind.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        No Data Found
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div> */}
           {industryType === 'homeBuilder' && (
             <>
               <div>
@@ -3348,104 +3189,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   )}
                 />
               </div>
-              {/* <div>
-            <Label className='mb-2 text-sm'>Priority</Label>
-            <Controller
-              control={control}
-              name='priority'
-              render={({ field }) => (
-                <Select
-                  value={String(field.value ?? '')}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Priority' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='A-HIGH'>A-HIGH</SelectItem>
-                    <SelectItem value='B-MEDIUM'>B-MEDIUM</SelectItem>
-                    <SelectItem value='C-LOW'>C-LOW</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div> */}
-
-              {/* <div>
-            <Label className='mb-2 text-sm'>Interested</Label>
-            <Controller
-              control={control}
-              name='interestedId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Interested' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {interestedList.length > 0 ? (
-                      interestedList.map((i) => (
-                        <SelectItem key={i.id} value={String(i.id)}>
-                          {i.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        No Data Found
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div> */}
-              {/* <div>
-            <Label className='mb-2 text-sm'>Intended Day of Closing</Label>
-            <DatePickerInput control={control} name='intendedClosingDay' />
-          </div> */}
-
-              {/* <div>
-            <Label className='mb-2 text-sm'>Notes Modified Date</Label>
-            <DatePickerInput control={control} name='notesModifiedDate' />
-          </div> */}
             </>
           )}
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
             Add Attachment
           </Label>
           <Controller
             control={control}
             name='attachments'
             render={({ field }) => (
-              // <div
-              //     className="border-2 border-dashed border-black rounded-lg p-6 text-center items-center text-sm text-gray-500 cursor-pointer bg-white hover:bg-gray-50"
-              //     onClick={() => document.getElementById("fileInput")?.click()}
-              // >
-              //     <input
-              //         id="fileInput"
-              //         type="file"
-              //         accept=".png,.jpg,.jpeg,.pdf"
-              //         className="hidden"
-              //         onChange={(e) => {
-              //             if (e.target.files && e.target.files[0]) {
-              //                 field.onChange(e.target.files[0]); // store in react-hook-form
-              //             }
-              //         }}
-              //     />
-              //     <img src="/images/Opportunity/upload.svg" alt="upload" className="mx-auto mb-2" />
-              //     <p>
-              //         {field.value
-              //             ? field.value.name
-              //             : "Click to upload or drag and drop"}
-              //     </p>
-              //     <p className="text-xs">PNG, JPG (max. 800x400px) or PDF</p>
-              // </div>
-              <DocumentModel field={field} />
+              <DocumentModel field={field} attachments={data?.attachments} setFiles={setFiles} setRemovedFileData={setRemovedFileData} files={files} />
             )}
           />
         </div>
@@ -3488,14 +3244,6 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   )
 }
 
-// const NoResultFound = () => {
-//   return (
-//     <div className='text-muted-foreground flex flex-col gap-1 text-center text-sm'>
-//       <p>No result round</p>
-//     </div>
-//   )
-// }
-
 const EditOpportunities = ({ }) => {
   const { id, contact_id }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
@@ -3513,7 +3261,11 @@ const EditOpportunities = ({ }) => {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
+  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+  const [selectedTask, setSelectedTask] = useState<any>(null)
+  const [editMode, setEditMode] = useState(false)
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
+  const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
   const [searchNotes, setSearchNotes] = useState('')
@@ -3537,25 +3289,15 @@ const EditOpportunities = ({ }) => {
   const [selectedCallingNumber, setSelectedCallingNumber] = useState('')
   const [openNumberListPopover, setOpenNumberListPopover] = useState(false)
   const [canSendCustomMessage, setCanSendCustomMessage] = useState<any>(false)
-  // const [twilioConfig, setTwilioConfig] = useState({
-  //     TWILIO_SID: "",
-  //     TWILIO_TOKEN: "",
-  //     TWILIO_FROM: "",
-  //     TWILIO_API_KEY: "",
-  //     TWILIO_API_SECRET: "",
-  //     TWILIO_APP_SID: "",
-  // })
   const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
   const [emails, setEmails] = useState<any[]>([])
   const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover)
-  // const [twilioStatus, setTwilioStatus] = useState(false);
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
-  // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
 
   const fetchAllNotes = async () => {
     try {
@@ -3591,21 +3333,6 @@ const EditOpportunities = ({ }) => {
     }
   }
 
-  // const handleMakeCall = async (toNumber: string, refreshData: () => void) => {
-  //     const request = {
-  //         contact_id: contact_id,
-  //         to_number: toNumber,
-  //         record_call: true,
-  //         twiml_url: null
-  //     }
-  //     try {
-  //         const response = await makeCall(request);
-  //         // toast.success('Call started successfully!', { duration: 3000 })
-  //         refreshData()
-  //     } catch (error) {
-  //         toast.error('Failed to start call!', { duration: 3000 })
-  //     }
-  // }
 
   const fetchCallLogs = async () => {
     try {
@@ -3646,21 +3373,6 @@ const EditOpportunities = ({ }) => {
     }
   }
 
-  // const fetchTwilioDetails = async () => {
-  //     try {
-  //         const twilioDetails = await getTwilioDetails()
-  //         if (twilioDetails !== null) {
-  //             const data = JSON.parse(twilioDetails.value)
-  //             setTwilioConfig(data)
-  //             setTwilioStatus(false)
-  //         } else {
-  //             setTwilioStatus(true)
-  //         }
-  //     } catch (error) {
-  //         console.error('Error fetching Twilio details:', error)
-  //     }
-  // }
-
   const handleSelectText = () => {
     setShowTextChat(true)
     setShowWhatsAppChat(false)
@@ -3669,6 +3381,22 @@ const EditOpportunities = ({ }) => {
   const handleSelectWhatsApp = () => {
     setShowTextChat(false)
     setShowWhatsAppChat(true)
+  }
+
+  const handleEditTask = async (task: any) => {
+    try {
+      setFetchingUpdatedTask(true)
+      setEditMode(true)
+      setShowCreationModel(true)
+
+      const res = await axios.get(`/tasks/${task.id}`)
+      setSelectedTask(res.data.data)
+    } catch (err) {
+      toast.error("Failed to fetch task details")
+      console.log(err)
+    } finally {
+      setFetchingUpdatedTask(false)
+    }
   }
 
   useEffect(() => {
@@ -3790,14 +3518,19 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {
+                    setShowCreationModel(false)
+                    setEditMode(false);
+                    setSelectedTask(null);
+                    setSelectedNoteId(null);
+                  }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}
             </div>
-            <div className='flex-1 pr-1'>
+            <div className='flex-1 mx-2'>
               {showCreationModel && (
                 <CreationModel
                   mode={editOpportunityActiveTab}
@@ -3806,6 +3539,11 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  taskData={selectedTask}
+                  editMode={editMode}
+                  setEditMode={setEditMode}
+                  setSelectedTask={setSelectedTask}
+                  setShowCreationModel={setShowCreationModel}
                 />
               )}
 
@@ -3840,6 +3578,7 @@ const EditOpportunities = ({ }) => {
                       setDeleteTaskId(task.id)
                       setOpenConfirmDeleteTask(true)
                     }}
+                    onEdit={() => handleEditTask(task)}
                   />
                 )}
               />
@@ -3900,6 +3639,7 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  selectedNoteId={selectedNoteId}
                 />
               )}
 
@@ -3928,6 +3668,10 @@ const EditOpportunities = ({ }) => {
                       onDelete={() => {
                         setDeleteNotesId(note.id)
                         setOpenConfirmDeleteNotes(true)
+                      }}
+                      onEdit={() => {
+                        setSelectedNoteId(note.id)
+                        setShowCreationModel(true)
                       }}
                     />
                   )}

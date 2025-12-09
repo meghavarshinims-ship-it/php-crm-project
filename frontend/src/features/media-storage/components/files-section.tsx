@@ -5,6 +5,38 @@ import { FilesTable } from './files-table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import clsx from 'clsx'
 import { Grid3X3, List } from 'lucide-react'
+import { toast } from '@/lib/toast-utils'
+import { useRef, useState, useEffect } from 'react'
+import { Loader2 } from 'lucide-react'
+
+function useInView(options?: IntersectionObserverInit) {
+  const [inView, setInView] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  const optionsRef = useRef(options)
+  
+  useEffect(() => {
+    optionsRef.current = options
+  }, [options])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.isIntersecting)
+    }, optionsRef.current)
+
+    if (ref.current) {
+      observer.observe(ref.current)
+    }
+
+    return () => {
+      if (ref.current) {
+        observer.unobserve(ref.current)
+      }
+    }
+  }, []) // Empty dependency array to run once (or when ref changes, but ref is stable)
+
+  return { ref, inView }
+}
 
 export const FilesSection = ({
   files,
@@ -12,13 +44,40 @@ export const FilesSection = ({
   viewMode,
   isTrashEnabled,
   onViewModeChange,
+  onLoadMore,
+  hasMore,
+  isLoadingMore,
 }: {
   files: FileItem[]
   onFileSelect?: (file: FileItem) => void
   isTrashEnabled?: boolean
   viewMode: 'grid' | 'list'
   onViewModeChange: (mode: 'grid' | 'list') => void
+  onLoadMore: () => void
+  hasMore: boolean
+  isLoadingMore: boolean
 }) => {
+  const { ref, inView } = useInView({ threshold: 0.1 })
+
+  useEffect(() => {
+    if (inView && hasMore && !isLoadingMore) {
+      onLoadMore()
+    }
+  }, [inView, hasMore, isLoadingMore, onLoadMore])
+
+
+  const handleCopyLink = async (url:string) => {
+    try {
+      await navigator.clipboard.writeText(url as string)
+      toast.success('Link copied to clipboard', { duration: 2000 })
+    } catch (_) {
+      toast.error('Failed to copy link', { duration: 2000 })
+    }
+  }
+
+
+
+
   return (
     <section>
       {/* Header with title left and toggle right */}
@@ -55,21 +114,30 @@ export const FilesSection = ({
 
    
       {
-      files.length > 0 && (
+       
       viewMode === 'list' ? (
-        <FilesTable files={files} isTrashEnabled={isTrashEnabled} />
+        <FilesTable files={files} isTrashEnabled={isTrashEnabled}   onCopyLink={handleCopyLink} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {files.map((file) => (
-            <FileCard key={file.id} file={file} onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
+            <FileCard key={file.id} file={file}
+            onCopyLink={handleCopyLink}
+            onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
           ))}
         </div>
-      ))}
+      )}
+      
+      {/* Infinite Scroll Trigger */}
+      {(hasMore || isLoadingMore) && (
+        <div ref={ref} className="flex justify-center p-4 w-full">
+           {isLoadingMore && <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />}
+        </div>
+      )}
 
       {/* EMPTY STATE */}
       {files.length === 0 && (
         <div className="flex w-full flex-col items-center justify-center mt-6">
-          <NoFilesIcon size={200} />
+          <NoFilesIcon size={130} />
           <p className="text-center text-gray-500">No files found.</p>
         </div>
       )}

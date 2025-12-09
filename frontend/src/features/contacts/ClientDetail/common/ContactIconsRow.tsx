@@ -1,7 +1,7 @@
 // src/components/contact/ContactIconsRow.tsx
 
 import React from 'react';
-import { Mail, Phone, Folder, Tag, MessageSquareMore, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Folder, NotepadText, Tag, MessageSquareMore, MessageCircle } from 'lucide-react';
 import {
     Tooltip,
     TooltipContent,
@@ -22,7 +22,7 @@ interface IconsRowProps {
 
 export const IconsRow: React.FC<IconsRowProps> = ({
     setActiveTab,
-    setOpenShowAllTags,
+    // setOpenShowAllTags,
 }) => {
     const iconLabels: Record<string, string> = {
         Mail: "Email",
@@ -30,13 +30,14 @@ export const IconsRow: React.FC<IconsRowProps> = ({
         MessageSquareMore: "Chat",
         Folder: "Documents",
         Tag: "Tags",
+        NotepadText: "Task",
         MessageCircle: "WhatsApp",
     };
 
     return (
         <TooltipProvider>
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
-                {[Mail, Phone, MessageSquareMore, Folder, Tag, MessageCircle].map((Icon, i) => {
+                {[Mail, Phone, MessageSquareMore, Folder, NotepadText, MessageCircle].map((Icon, i) => {
                     const iconMap: Record<any, any> = {
                         MessageSquareMore: MessageSquareMoreIcon,
                         Folder: FolderIcon,
@@ -67,8 +68,11 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                                             case Folder:
                                                 setActiveTab("document");
                                                 break;
-                                            case Tag:
-                                                setOpenShowAllTags(true);
+                                            // case Tag:
+                                            //     setOpenShowAllTags(true);
+                                            //     break;
+                                            case NotepadText:
+                                                setActiveTab("task");
                                                 break;
                                             case MessageCircle:
                                                 setActiveTab("chat");
@@ -94,7 +98,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                                     )}
                                 </div>
                             </TooltipTrigger>
-                            <TooltipContent side="top">
+                            <TooltipContent side="top" sideOffset={-20}>
                                 <p>{label}</p>
                             </TooltipContent>
                         </Tooltip>

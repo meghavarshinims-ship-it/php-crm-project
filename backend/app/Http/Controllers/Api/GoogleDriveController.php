@@ -128,26 +128,13 @@ class GoogleDriveController extends Controller
 
         $formattedFolders = [];
         foreach ($folders as $folder) {
-            // Get asset count
-            try {
-                $countResult = $drive->files->listFiles([
-                    'q' => "'{$folder->getId()}' in parents and trashed = false",
-                    'fields' => 'files(id)',
-                    'pageSize' => 50
-                ]);
-              //  $assetCount = count(iterator_to_array($countResult->getFiles()));
-           
-            } catch (\Exception $e) {
-                $assetCount = 0;
-            }
-               $assetCount=0;
             $formattedFolders[] = [
                 'id' => $folder->getId(),
                 'name' => $folder->getName(),
                 'timestamp' => $folder->getModifiedTime(),
                 'webViewLink' => $folder->getWebViewLink(),
                 'thumbnailLink' => $folder->getThumbnailLink(),
-                'asset_count' => $assetCount,
+                'asset_count' => 0, // Google Drive API doesn't provide item count easily without extra calls
             ];
         }
         
@@ -196,120 +183,97 @@ protected function getFolderBreadcrumbs($drive, $folderId)
     return $breadcrumbs;
 }
 
-public function listFiles(Request $request)
-{
-    $status = $this->resolver->status();
-    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-        return response()->json(['error' => 'Provider not supported'], 400);
-    }
-
-    try {
-        [$client, $drive] = $this->googleClientFromTenant();
-
-        $folderId = $request->input('folder', 'root');
-        $pageSize = (int) $request->input('per_page', 50);
-        $page = (int) $request->input('page', 1);
-
-        $search = trim($request->input('search', ''));
-        $sortBy = $request->input('sort_by', 'name');        
-        $sortDirection = strtolower($request->input('sort_direction', 'asc')); 
-
-        // Query only FILES
-        $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
-
-        if ($search) {
-            $search = str_replace("'", "\\'", $search);
-            $query .= " and name contains '{$search}'";
+    public function listFiles(Request $request)
+    {
+        $status = $this->resolver->status();
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json(['error' => 'Provider not supported'], 400);
         }
 
-        $params = [
-            'q' => $query,
-            'pageSize' => 1000,
-            'fields' => 'files(id, name,mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
-        ];
+        try {
+            [$client, $drive] = $this->googleClientFromTenant();
 
-        // ---------------------------------------------
-        // 1) LOOP THROUGH ALL PAGES → BUILD FULL LIST
-        // ---------------------------------------------
-        $allFiles = [];
-        $pageToken = null;
+            $folderId = $request->input('folder', 'root');
+            $pageSize = (int) $request->input('per_page', 50);
+            $pageToken = $request->input('pageToken'); // Get pageToken from request
 
-        do {
-            if ($pageToken) $params['pageToken'] = $pageToken;
+            $search = trim($request->input('search', ''));
+            $sortBy = $request->input('sort_by', 'name');        
+            $sortDirection = strtolower($request->input('sort_direction', 'asc')); 
 
-            $response = $drive->files->listFiles($params);
-            $allFiles = array_merge($allFiles, iterator_to_array($response->getFiles()));
-            $pageToken = $response->getNextPageToken();
+            // Query only FILES
+            $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
 
-        } while ($pageToken);
-
-        // Now $allFiles contains ALL files in folder
-        $totalItems = count($allFiles);
-
-        // ---------------------------------------------
-        // 2) FORMAT FILES
-        // ---------------------------------------------
-        $formatted = [];
-        foreach ($allFiles as $file) {
-
-            $mimeType = $file->getMimeType(); // e.g., "image/png"
-            $shortType = explode('/', $mimeType)[1] ?? null; // returns "png" 
-            $formatted[] = [
-                'id' => $file->getId(),
-                'name' => $file->getName(),
-                'mimetype'       => $shortType,
-                'size' => $file->getSize() ? (int)$file->getSize() : 0,
-                'size_formatted' => $this->formatFileSize($file->getSize()),
-                'timestamp' => $file->getModifiedTime(),
-                'webViewLink' => $file->getWebViewLink(),
-                'webContentLink' => $file->getWebContentLink(),
-                'thumbnailLink' => $file->getThumbnailLink(),
-                 'fromType'      => 'GDRIVE',
-            ];
-        }
-
-        // ---------------------------------------------
-        // 3) SORTING
-        // ---------------------------------------------
-        usort($formatted, function ($a, $b) use ($sortBy, $sortDirection) {
-            $valueA = $a[$sortBy] ?? null;
-            $valueB = $b[$sortBy] ?? null;
-
-            if ($sortDirection === 'asc') {
-                return $valueA <=> $valueB;
-            } else {
-                return $valueB <=> $valueA;
+            if ($search) {
+                $search = str_replace("'", "\\'", $search);
+                $query .= " and name contains '{$search}'";
             }
-        });
 
-        // ---------------------------------------------
-        // 4) MANUAL PAGINATION
-        // ---------------------------------------------
-        $offset = ($page - 1) * $pageSize;
-        $pagedItems = array_slice($formatted, $offset, $pageSize);
+            // Map frontend sort options to Google Drive fields
+            $sortMap = [
+                'name' => 'name',
+                'date' => 'modifiedTime',
+                'size' => 'quotaBytesUsed',
+            ];
 
-        $lastPage = ceil($totalItems / $pageSize);
+            $orderBy = $sortMap[$sortBy] ?? 'name';
+            $orderBy .= " $sortDirection";
 
-        return response()->json([
-            'data' => $pagedItems,
-            'meta' => [
-                'total' => $totalItems,            // ← TRUE TOTAL
-                'per_page' => $pageSize,
-                'current_page' => $page,
-                'last_page' => $lastPage,
-                'from' => $offset + 1,
-                'to' => $offset + count($pagedItems)
-            ]
-        ]);
+            $params = [
+                'q' => $query,
+                'pageSize' => $pageSize, // Use requested page size
+                'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+                'orderBy' => $orderBy
+            ];
 
-    } catch (\Exception $e) {
-        return response()->json([
-            'error' => 'google_token_invalid',
-            'message' => $e->getMessage(),
-            'action' => 'Please reconnect your Google Drive account.'
-        ], 403);
+            if ($pageToken) {
+                $params['pageToken'] = $pageToken;
+            }
+
+            // Fetch from Google Drive
+            $response = $drive->files->listFiles($params);
+            $files = iterator_to_array($response->getFiles());
+            $nextPageToken = $response->getNextPageToken();
+
+            // Format files
+            $formatted = [];
+            foreach ($files as $file) {
+                $mimeType = $file->getMimeType();
+                $shortType = explode('/', $mimeType)[1] ?? null;
+                $formatted[] = [
+                    'id' => $file->getId(),
+                    'name' => $file->getName(),
+                    'mimetype'       => $shortType,
+                    'size' => $file->getSize() ? (int)$file->getSize() : 0,
+                    'size_formatted' => $this->formatFileSize($file->getSize()),
+                    'timestamp' => $file->getModifiedTime(),
+                    'webViewLink' => $file->getWebViewLink(),
+                    'webContentLink' => $file->getWebContentLink(),
+                    'thumbnailLink' => $file->getThumbnailLink(),
+                    'fromType'      => 'GDRIVE',
+                ];
+            }
+
+            // Note: We cannot easily get 'total' count from Google Drive without traversing all pages.
+            // We will omit 'total' or set it to null/0 if not available.
+            
+            return response()->json([
+                'data' => $formatted,
+                'nextPageToken' => $nextPageToken,
+                'meta' => [
+                    'per_page' => $pageSize,
+                    // 'total' is unknown
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'google_token_invalid',
+                'message' => $e->getMessage(),
+                'action' => 'Please reconnect your Google Drive account.'
+            ], 403);
+        }
     }
-}
 
     /**
      * Apply custom sorting to the files array
@@ -566,6 +530,168 @@ public function listFiles(Request $request)
         'paths' => $uploadedLocal
     ]);
 }
+ public function chunkUpload(Request $request)
+{
+    $request->validate([
+        "chunk"        => "required|file",
+        "file_name"    => "required|string",
+        "chunk_index"  => "required|integer",
+        "total_chunks" => "required|integer",
+        "total_size"   => "required|integer",
+        "parent_id"    => "nullable|string",
+    ]);
+
+    $status = $this->resolver->status();
+
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json([
+            'error' => 'Chunk upload only supports Google Drive'
+        ], 400);
+    }
+
+    [$client, $drive] = $this->googleClientFromTenant();
+  //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
+
+    $fileName    = $request->file_name;
+    $chunk       = $request->file("chunk");
+    $chunkIndex  = intval($request->chunk_index);
+    $totalChunks = intval($request->total_chunks);
+    $totalSize   = intval($request->total_size);
+    $parentId    = $request->parent_id ?: "root";
+
+    $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId);
+
+    // --- Step 1: Start session ---
+    if ($chunkIndex === 0) {
+        $existsQuery = sprintf(
+            "name = '%s' and '%s' in parents and trashed = false",
+            addslashes($fileName),
+            $parentId
+        );
+
+        $existing = $drive->files->listFiles([
+            'q' => $existsQuery,
+            'fields' => 'files(id, name)',
+            'pageSize' => 1
+        ]);
+
+        $uploadName = count($existing->getFiles()) > 0
+            ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
+            : $fileName;
+
+        $fileMetadata = [
+            'name' => $uploadName,
+            'parents' => [$parentId]
+        ];
+
+        $http = new \GuzzleHttp\Client();
+        $accessToken = $client->getAccessToken()['access_token'];
+
+        $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json; charset=UTF-8',
+                'X-Upload-Content-Type' => $chunk->getMimeType(),
+                'X-Upload-Content-Length' => $totalSize,
+            ],
+            'json' => $fileMetadata,
+        ]);
+
+        $sessionUrl = $response->getHeader('Location')[0] ?? null;
+
+        if (!$sessionUrl) {
+            return response()->json(['error' => 'No session URL returned'], 500);
+        }
+
+        cache()->put($sessionKey, [
+            "session_url" => $sessionUrl,
+            "bytes_uploaded" => 0,
+            "upload_name" => $uploadName
+        ], 3600);
+
+     /*   return response()->json([
+            'message' => 'Resumable upload started',
+            'session_url' => $sessionUrl,
+            'upload_name' => $uploadName
+        ]);*/
+    }
+
+    // --- Step 2: Upload chunk ---
+    $session = cache()->get($sessionKey);
+    if (!$session) {
+        return response()->json(['error' => 'Session expired'], 400);
+    }
+
+    $sessionUrl = $session['session_url'];
+    $start = $session['bytes_uploaded'];
+    $chunkSize = $chunk->getSize();
+    $end = $start + $chunkSize - 1;
+
+    $http = new \GuzzleHttp\Client();
+    $response = $http->request('PUT', $sessionUrl, [
+        'body' => file_get_contents($chunk->getRealPath()),
+        'headers' => [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Length' => $chunkSize,
+            'Content-Range' => "bytes $start-$end/$totalSize",
+            'Expect' => ''
+        ],
+    ]);
+
+    $status = $response->getStatusCode();
+
+    if ($status === 308) { // intermediate chunk
+        $rangeHeader = $response->getHeader('Range');
+        if (!empty($rangeHeader)) {
+            preg_match('/bytes=0-(\d+)/', $rangeHeader[0], $matches);
+            $lastByte = intval($matches[1] ?? $end);
+        } else {
+            $lastByte = $end;
+        }
+
+        cache()->put($sessionKey, [
+            'session_url' => $sessionUrl,
+            'bytes_uploaded' => $lastByte + 1,
+            'upload_name' => $session['upload_name']
+        ], 3600);
+
+        return response()->json([
+            'message' => "Chunk $chunkIndex uploaded",
+            'status' => $status,
+            'progress' => round((($lastByte + 1) / $totalSize) * 100)
+        ]);
+    }
+
+    if ($status === 200 || $status === 201) { // final chunk
+        $data = json_decode((string)$response->getBody(), true);
+
+        // Make public
+        try {
+            $permission = new \Google\Service\Drive\Permission([
+                'type' => 'anyone',
+                'role' => 'reader',
+            ]);
+            $drive->permissions->create($data['id'], $permission);
+        } catch (\Exception $e) {}
+
+        cache()->forget($sessionKey);
+
+        $fileInfo = $drive->files->get($data['id'], [
+            'fields' => 'id,name,mimeType,webViewLink,webContentLink,thumbnailLink'
+        ]);
+
+        return response()->json([
+            'message' => 'File upload complete',
+            'file' => $fileInfo
+        ]);
+    }
+
+    return response()->json([
+        'error' => 'Unexpected status code',
+        'status' => $status
+    ], 500);
+}
+
 
     public function delete($id)
     {

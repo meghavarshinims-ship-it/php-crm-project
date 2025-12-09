@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import axios, { AxiosResponse } from 'axios'
 
 // API Configuration
@@ -51,6 +52,7 @@ export interface RegisterData {
   password: string
   password_confirmation: string,
   country_code: string
+  category_id?: number;
 }
 
 export interface ApiErrorResponse {
@@ -59,7 +61,11 @@ export interface ApiErrorResponse {
   error?: string
   errors?: Record<string, string[]>
 }
-
+export interface Category {
+  id: number;
+  name: string;
+  group: string;
+}
 // Helper function to get CSRF token from cookie
 function getCsrfToken(): string | null {
   const cookies = document.cookie.split(';')
@@ -250,3 +256,22 @@ export function formatValidationErrors(error: any): Record<string, string> {
 
   return errors
 }
+
+export const getCategories = async (): Promise<Category[]> => {
+  const { data } = await axios.get("/categories");
+  const payload = data?.data || data || [];
+  return payload.map((c: any) => ({
+    id: c.id,
+    name: c.name || "N/A",
+    group: c.group || "Others",
+  }));
+};
+export const useCategories = () => {
+  return useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => {
+      await new Promise((r) => setTimeout(r, 300));
+      return getCategories();
+    },
+  });
+};

@@ -11,6 +11,7 @@ use App\Models\Company as MasterCompany;
 use App\Models\Country;
 use App\Models\State;
 use App\Models\Timezone;
+use App\Models\Category;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -65,6 +66,11 @@ class Company extends Model
         return $this->belongsTo(Timezone::class);
     }
 
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function businessType()
     {
         return $this->belongsTo(BusinessType::class);
@@ -101,5 +107,29 @@ class Company extends Model
 {
     return $this->hasMany(Employee::class, 'company_id', 'id');
 }
+
+    /**
+     * Get Stripe connection status from master company
+     */
+    public function getStripeConnectedAttribute(): bool
+    {
+        return $this->masterCompany?->stripe_connected ?? false;
+    }
+
+    /**
+     * Get Stripe account ID from master company
+     */
+    public function getStripeAccountIdAttribute(): ?string
+    {
+        return $this->masterCompany?->stripe_account_id ?? null;
+    }
+
+    /**
+     * Check if Stripe is connected (helper method)
+     */
+    public function isStripeConnected(): bool
+    {
+        return $this->stripe_connected ?? false;
+    }
 
 }

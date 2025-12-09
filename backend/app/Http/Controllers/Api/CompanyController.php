@@ -42,7 +42,7 @@ class CompanyController extends Controller
             //     return response()->json(['message' => 'You can not register company'], 400);
             // }
  
-            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'crm_type']);
+            $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'category_id', 'crm_type']);
             $ip = $request->ip();
           //  \Log::error('Company creation failed: ' . $companyData);
             // Handle localhost or LAN IPs
@@ -89,7 +89,8 @@ class CompanyController extends Controller
                         'name' => $result['company']->name,
                         'identifier' => $result['company']->identifier,
                         'company_url' => $result['company']->identifier_url,
-                        "crm_type" => $result["company"]->crm_type
+                        "crm_type" => $result["company"]->crm_type,
+                        "category" => $result["company"]->category
                     ],
                
                     "employee" => $result["employee"]

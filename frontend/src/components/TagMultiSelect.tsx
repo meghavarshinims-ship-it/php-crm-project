@@ -36,6 +36,22 @@ export function TagMultiSelectField({
         setLocalTags(tags)
     }, [tags])
 
+    useEffect(() => {
+  const handleClickOutside = (e: any) => {
+    // Close dropdown if clicking outside multi select
+    if (!e.target.closest(".tag-multi-select-dropdown")) {
+      setOpenDropdown(null);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
+
     const handleAddTag = async () => {
         if (!newTag.trim()) {
             setError("Tag name is required")
@@ -62,8 +78,8 @@ export function TagMultiSelectField({
             <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
             <MultiSelectField
                 name={mode === "contact" ? "tag" : "tags"}
-                label="Tag"
-                placeholder="Select Tag"
+                label="Tags"
+                placeholder="Select Tags"
                 options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
                 form={form}
                 openDropdown={openDropdown}

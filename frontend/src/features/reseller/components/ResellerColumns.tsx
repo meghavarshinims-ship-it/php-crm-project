@@ -94,7 +94,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
 
           {!logo && (
             <div
-              className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+              className="w-8 h-8 flex items-center justify-center rounded-full font-normal border border-gray-200"
               style={{ backgroundColor: bg, color: text }}
             >
               {firstLetter}

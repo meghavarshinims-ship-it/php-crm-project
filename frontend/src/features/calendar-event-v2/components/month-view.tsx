@@ -21,12 +21,14 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import AddScheduleModal from './AddScheduleModal'
+import { useTranslation } from 'react-i18next'
 
 interface MonthViewProps {
   date: Date
 }
 
 export default function MonthView({ date }: MonthViewProps) {
+  const { t } = useTranslation()
   const { tasks = [], isLoading } = useCalendarContext()
   const monthStart = startOfMonth(date)
   const monthEnd = endOfMonth(date)
@@ -79,7 +81,7 @@ export default function MonthView({ date }: MonthViewProps) {
       <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
         {/* Header Row */}
         <div className="bg-card border-border grid grid-cols-7 border-b">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+          {[t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')].map((day) => (
             <div
               key={day}
               className="text-foreground border-border border-r p-2 text-center text-xs font-semibold last:border-r-0 md:p-4 md:text-base"

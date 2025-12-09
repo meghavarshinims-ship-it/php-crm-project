@@ -50,23 +50,31 @@ export function SourceSelect({
         }
     };
 
-    const handleClearAll = () => {
-        onChange([]);
-        setSearchTerm("");
-    };
+    // const handleClearAll = () => {
+    //     onChange([]);
+    //     setSearchTerm("");
+    // };
 
     const filteredSources = localSources.filter((src) =>
         src.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-     const allSelected = value.length === localSources.length && localSources.length > 0;
+    const allSelected = value.length === localSources.length && localSources.length > 0;
 
-    const selectedLabels =allSelected?"All":localSources
-        .filter((src) => value.includes(src.id))
-        .map((src) => src.name)
-        .join(", ");
+    // const selectedLabels =allSelected?"All":localSources
+    //     .filter((src) => value.includes(src.id))
+    //     .map((src) => src.name)
+    //     .join(", ");
 
-    // ⚡ NEW: Check if all are selected
-   
+
+    const selectedList = localSources.filter(src => value.includes(src.id));
+
+const selectedLabels =
+  allSelected
+    ? "All"
+    : selectedList.length > 2
+    ? `${selectedList.slice(0, 2).map(m => m.name).join(", ")}...`
+    : selectedList.map(m => m.name).join(", ");
+
 
     return (
         <div className="space-y-2">
@@ -110,14 +118,14 @@ export function SourceSelect({
                     )}
 
                     {/* 🧹 Clear All Button */}
-                    {value.length > 0 && !allSelected && (
+                    {/* {value.length > 0 && !allSelected && (
                         <div
                             onClick={handleClearAll}
                             className="text-xs text-blue-600 hover:underline cursor-pointer mb-2 px-2"
                         >
                             Clear Selection
                         </div>
-                    )}
+                    )} */}
 
                     {/* ✅ Source List */}
                     <div className="max-h-56 overflow-y-auto space-y-1">
