@@ -4,7 +4,6 @@ import {
   Download,
   FileText,
   Link,
-  Maximize2,
   X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
