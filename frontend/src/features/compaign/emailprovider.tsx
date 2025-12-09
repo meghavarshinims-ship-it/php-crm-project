@@ -1,3 +1,4 @@
+import { googleProvider, microsoftProvider } from "@/api/compaignApi";
 import { useState } from "react";
 
 export default function EmailProviderModal({
@@ -29,6 +30,13 @@ export default function EmailProviderModal({
         }
 
         console.log("Selected Provider:", selectedProvider);
+        if(selectedProvider=="googleWorkspace"){
+            googleProvider()
+        }
+         if(selectedProvider=="microsoft365"){
+             microsoftProvider()
+         }
+        
 
         // 👉 Next Step Logic here
         // Example:
