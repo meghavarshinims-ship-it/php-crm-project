@@ -23,26 +23,38 @@ export default function EmailProviderModal({
         },
     ];
 
-    const handleContinue = () => {
-        if (!selectedProvider) {
-            alert("Please select a provider!");
-            return;
+   const handleContinue = async () => {
+    if (!selectedProvider) {
+        alert("Please select a provider!");
+        return;
+    }
+
+    console.log("Selected Provider:", selectedProvider);
+
+    try {
+        let response;
+
+        if (selectedProvider === "googleWorkspace") {
+            response = await googleProvider();
         }
 
-        console.log("Selected Provider:", selectedProvider);
-        if(selectedProvider=="googleWorkspace"){
-            googleProvider()
+        if (selectedProvider === "microsoft365") {
+            response = await microsoftProvider();
         }
-         if(selectedProvider=="microsoft365"){
-             microsoftProvider()
-         }
-        
 
-        // 👉 Next Step Logic here
-        // Example:
-        // onProviderSelect(selectedProvider)
-        // navigate("/setup")
-    };
+        console.log("API Response:", response);
+
+        // If your backend returns an OAuth redirect URL:
+        if (response?.url) {
+            window.location.href = response.url; 
+        }
+
+    } catch (err) {
+        console.error("Error connecting provider:", err);
+        alert("Failed to connect provider");
+    }
+};
+
 
     return (
        <div
