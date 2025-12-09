@@ -643,7 +643,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   />
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2' style={{ marginTop: "5px" }}>
                   <Label>Business Name</Label>
                   <Input
                     placeholder='Enter Business Name'

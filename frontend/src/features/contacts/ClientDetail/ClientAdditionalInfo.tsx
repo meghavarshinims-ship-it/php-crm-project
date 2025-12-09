@@ -1211,7 +1211,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
         return (
             <div className="flex flex-col py-12">
                 <div>
-                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
                     {!showCreationModel && (
                         <div className="text-center">
                             <EmptyCardState
@@ -1229,7 +1229,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
 
             <GroupedListRenderer
                 data={groupedEmails}
@@ -1702,7 +1702,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
                 <TabsList className="grid grid-cols-12 gap-2 w-full bg-white border">
                     {Array.from({ length: 6 }).map((_, i) => (

@@ -37,6 +37,9 @@ return [
     'stripe' => [
     'key' => env('STRIPE_KEY'),
     'secret' => env('STRIPE_SECRET'),
+    'connect_client_id' => env('STRIPE_CONNECT_CLIENT_ID'),
+    'redirect_uri' => env('STRIPE_CONNECT_REDIRECT_URI', '/api/v1/stripe/connect/callback'),
+    'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
 ],
     'twilio' => [
         'sid' => env('TWILIO_SID'),
