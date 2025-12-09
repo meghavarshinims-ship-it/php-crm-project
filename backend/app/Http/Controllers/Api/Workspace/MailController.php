@@ -146,7 +146,7 @@ class MailController extends Controller
                     'email'              => $userInfo->email,
                 ],
                 [
-                    'workspace_id' => $googlekey->workspace_id,
+                    'workspace_id' => $googlekey->id,
                     'provider'     => 'google',
                     'mail_mailer'        => 'google',
                     'mail_scheme'        => 'oauth2',
@@ -198,7 +198,7 @@ class MailController extends Controller
                     'email'              => $email,
                 ],
                 [
-                    'workspace_id' => $microsoftkey->workspace_id,
+                    'workspace_id' => $microsoftkey->id,
                     'provider'     => 'microsoft',
                     'mail_mailer'        => 'microsoft',
                     'mail_scheme'        => 'oauth2',
