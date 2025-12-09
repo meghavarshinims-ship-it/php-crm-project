@@ -293,10 +293,13 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('categories', CategoryController::class);
 
     // after login
+    Route::prefix('workspace')->group(function () {
+            Route::get('/callback/{type}', [MailController::class, 'callback']);
+    });
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
-            Route::get('/callback/{type}', [MailController::class, 'callback']);
+            
         });
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
