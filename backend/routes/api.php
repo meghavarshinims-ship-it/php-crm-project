@@ -108,12 +108,8 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
-<<<<<<< HEAD
 use App\Http\Controllers\Api\Workspace\MailController;
 
-=======
-use App\Http\Controllers\Api\StripeConnectController;
->>>>>>> 0476be23464108149256a8cdb14518121e45c462
 
 
 
