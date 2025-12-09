@@ -10,6 +10,7 @@ use Google\Service\Gmail;
 use Illuminate\Support\Facades\Http;
 use App\Models\Tenant\Workspace\WorkspaceIntegration;
 use App\Services\TenantService;
+use App\Models\Tenant\Workspace\EmailCampaignSetting;
 
 class MailController extends Controller
 {
@@ -127,53 +128,103 @@ class MailController extends Controller
         $tenantService->switchToTenantDatabase(auth()->user()->company);
         \DB::reconnect('tenant');
 
-        /* ----------------------------
-     | 5. Process GOOGLE OAuth
-     ---------------------------- */
+        
         if ($type === 'google') {
 
+            $googlekey= $this->workspasekeys('google');
             $client = $this->googleClient();
             $token  = $client->fetchAccessTokenWithAuthCode($request->code);
 
-            // Set the token and get user data
+            // Google user info
             $client->setAccessToken($token);
             $oauth2 = new \Google\Service\Oauth2($client);
             $userInfo = $oauth2->userinfo->get();
 
+            // Save into DB
+            EmailCampaignSetting::updateOrCreate(
+                [
+                    'workspace_id' => $googlekey->workspace_id,
+                    'provider'     => 'google',
+                ],
+                [
+                    'email'              => $userInfo->email,
+                    'mail_mailer'        => 'google',
+                    'mail_scheme'        => 'oauth2',
+                    'mail_host'          => 'smtp.gmail.com',
+                    'mail_port'          => 587,
+                    'mail_username'      => $userInfo->email,
+                    'mail_password'      => null,
+                    'mail_from_address'  => $userInfo->email,
+                    'mail_from_name'     => $userInfo->name,
+                    'access_token'       => $token['access_token'],
+                    'refresh_token'      => $token['refresh_token'] ?? null,
+                    'scopes'             => json_encode($token['scope'] ?? []),
+                    'token_expires_at'   => now()->addSeconds($token['expires_in']),
+                    'status'             => 1,
+                ]
+            );
+
             return response()->json([
-                "message" => "Google Connected",
-                "token"   => $token,
+                "message" => "Google Connected & Saved",
                 "email"   => $userInfo->email,
                 "name"    => $userInfo->name,
-                "picture" => $userInfo->picture
+                "token"   => $token
             ]);
         }
+
 
         /* ----------------------------
      | 6. Process MICROSOFT OAuth
      ---------------------------- */
         if ($type === 'microsoft') {
-
+          
             $token = $this->getMicrosoftToken($request->code);
+            $microsoftkey= $this->workspasekeys('microsoft');   
 
             if (isset($token['error'])) {
                 return response()->json(["error" => $token], 400);
             }
 
-            // Fetch user info
+            // Get user profile from Microsoft Graph
             $userInfo = Http::withToken($token['access_token'])
                 ->get("https://graph.microsoft.com/v1.0/me")
                 ->json();
 
+            $email = $userInfo['mail'] ?? $userInfo['userPrincipalName'];
+
+            // Save into DB
+            EmailCampaignSetting::updateOrCreate(
+                [
+                    'workspace_id' => $microsoftkey->workspace_id,
+                    'provider'     => 'microsoft',
+                ],
+                [
+                    'email'              => $email,
+                    'mail_mailer'        => 'microsoft',
+                    'mail_scheme'        => 'oauth2',
+                    'mail_host'          => 'smtp.office365.com',
+                    'mail_port'          => 587,
+                    'mail_username'      => $email,
+                    'mail_password'      => null,
+                    'mail_from_address'  => $email,
+                    'mail_from_name'     => $userInfo['displayName'] ?? null,
+                    'access_token'       => $token['access_token'],
+                    'refresh_token'      => $token['refresh_token'] ?? null,
+                    'scopes'             => json_encode($token['scope'] ?? ''),
+                    'token_expires_at'   => now()->addSeconds($token['expires_in']),
+                    'token_id'           => $userInfo['id'] ?? null,
+                    'status'             => 1,
+                ]
+            );
+
             return response()->json([
-                "message" => "Microsoft Connected Successfully",
-                "token"   => $token,
-                "email"   => $userInfo['mail'] ?? $userInfo['userPrincipalName'] ?? null,
+                "message" => "Microsoft Connected & Saved",
+                "email"   => $email,
                 "name"    => $userInfo['displayName'] ?? null,
-                "microsoft_id" => $userInfo['id'] ?? null,
-                "raw" => $userInfo
+                "token"   => $token
             ]);
         }
+
 
         return response()->json(['error' => 'Invalid provider'], 400);
     }
@@ -248,7 +299,7 @@ class MailController extends Controller
     }
     private function workspasekeys($type)
     {
-        $workspasekey = WorkspaceIntegration::where('provider', $type)->first();        
+        $workspasekey = WorkspaceIntegration::where('provider', $type)->first();
         return $workspasekey;
     }
 }
