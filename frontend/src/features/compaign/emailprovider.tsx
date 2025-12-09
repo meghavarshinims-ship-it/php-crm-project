@@ -23,44 +23,71 @@ export default function EmailProviderModal({
         },
     ];
 
-  const handleContinue = async () => {
-    if (!selectedProvider) {
-        alert("Please select a provider!");
-        return;
-    }
-
-    try {
-        let response;
-
-        if (selectedProvider === "googleWorkspace") {
-            response = await googleProvider();
-        }
-
-        if (selectedProvider === "microsoft365") {
-            response = await microsoftProvider();
-        }
-
-        console.log("API Response:", response);
-
-        // FIX: backend returns auth_url, not url
-        if (response?.auth_url) {
-            window.location.href = response.auth_url;
+    const handleContinue = async () => {
+        if (!selectedProvider) {
+            alert("Please select a provider!");
             return;
         }
 
-    } catch (err) {
-        console.error("Error connecting provider:", err);
-        alert("Failed to connect provider");
-    }
-};
+        try {
+            let response;
+
+            if (selectedProvider === "googleWorkspace") {
+                response = await googleProvider();
+            }
+
+            if (selectedProvider === "microsoft365") {
+                response = await microsoftProvider();
+            }
+
+            console.log("API Response:", response);
+
+            // FIX: backend returns auth_url, not url
+            if (response?.auth_url) {
+                openCenteredPopup(response.auth_url, "Google OAuth", 600, 700);
+                return;
+            }
+
+
+
+        } catch (err) {
+            console.error("Error connecting provider:", err);
+            alert("Failed to connect provider");
+        }
+    };
+
+    const openCenteredPopup = (url: string, title: string, width: number, height: number) => {
+        const left = window.screenX + (window.outerWidth - width) / 2;
+        const top = window.screenY + (window.outerHeight - height) / 2;
+
+        return window.open(
+            url,
+            title,
+            `
+      popup=yes,
+      toolbar=no,
+      location=no,
+      status=no,
+      menubar=no,
+      scrollbars=yes,
+      resizable=yes,
+      width=${width},
+      height=${height},
+      top=${top},
+      left=${left}
+    `
+        );
+    };
+
+
 
 
 
     return (
-       <div
-  className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-  onClick={onClose}
->
+        <div
+            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+            onClick={onClose}
+        >
 
             <div
                 className="bg-white w-[90%] max-w-4xl rounded-xl shadow-xl p-6"
@@ -89,10 +116,9 @@ export default function EmailProviderModal({
                             onClick={() => setSelectedProvider(p.id)}
                             className={`border rounded-xl p-4 cursor-pointer transition 
                                 hover:shadow-md flex gap-4 items-start
-                                ${
-                                    selectedProvider === p.id
-                                        ? "border-blue-500 bg-blue-50"
-                                        : "border-gray-200"
+                                ${selectedProvider === p.id
+                                    ? "border-blue-500 bg-blue-50"
+                                    : "border-gray-200"
                                 }
                             `}
                         >
@@ -111,10 +137,9 @@ export default function EmailProviderModal({
                         onClick={handleContinue}
                         disabled={!selectedProvider}
                         className={`px-6 py-2 rounded-lg text-sm text-white 
-                            ${
-                                selectedProvider
-                                    ? "bg-blue-600 hover:bg-blue-700"
-                                    : "bg-blue-400 cursor-not-allowed opacity-50"
+                            ${selectedProvider
+                                ? "bg-blue-600 hover:bg-blue-700"
+                                : "bg-blue-400 cursor-not-allowed opacity-50"
                             }
                         `}
                     >
