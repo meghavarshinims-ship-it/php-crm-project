@@ -108,6 +108,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
+use App\Http\Controllers\Api\Workspace\MailController;
 
 
 
@@ -289,9 +290,13 @@ Route::prefix('v1')->group(function () {
     // Categories
     //----------------------------------
     Route::apiResource('categories', CategoryController::class);
-
+    
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        Route::prefix('workspace')->group(function () {
+            Route::get('/connect/{type}', [MailController::class, 'redirect']);
+            Route::get('/callback/{type}', [MailController::class, 'callback']);
+        });
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
