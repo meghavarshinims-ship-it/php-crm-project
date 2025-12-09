@@ -1063,6 +1063,89 @@ private function sendInvoiceMail($invoice, $company, $data)
     }
 
     /**
+     * Process Stripe checkout using company's connected Stripe account
+     * This is for companies with their own Stripe Connect accounts
+     */
+    public function processStripeCheckoutWithConnect($invoiceId)
+    {
+        try {
+            $invoice = Invoice::with('company')->findOrFail($invoiceId);
+
+            if ($invoice->status === 'paid') {
+                throw new \Exception('Invoice already paid.');
+            }
+
+            // Get company's Stripe account
+            $company = $invoice->company;
+            if (!$company->stripe_connected || !$company->stripe_account_id) {
+                throw new \Exception('Company Stripe account not connected. Please connect your Stripe account first.');
+            }
+
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+            $paidAmount = $invoice->paid_amount ?? 0.00;
+            $amountDue = $totalAmount - $paidAmount;
+            
+            if ($amountDue <= 0) {
+                throw new \Exception('No amount due for this invoice.');
+            }
+
+            $amountInCents = (int) round($amountDue * 100);
+
+            // Set Stripe API key (platform key)
+            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+            $payload = [
+                'payment_method_types' => ['card'],
+                'line_items' => [[
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => [
+                            'name' => 'Invoice #' . $invoice->id . ' - ' . ($company->name ?? 'Company'),
+                            'description' => 'Payment for invoice dated ' . $invoice->created_date,
+                        ],
+                        'unit_amount' => $amountInCents,
+                    ],
+                    'quantity' => 1,
+                ]],
+                'mode' => 'payment',
+                'success_url' => url('/api/v1/billings/payment/success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
+                'metadata' => [
+                    'invoice_id' => $invoice->id,
+                    'company_id' => $company->id,
+                ],
+                'customer_email' => $company->email ?? null,
+            ];
+
+            // Create checkout session on the connected account
+            // This is the key difference - using stripe_account parameter
+            $session = \Stripe\Checkout\Session::create($payload, [
+                'stripe_account' => $company->stripe_account_id
+            ]);
+
+            StripeLog::create([
+                'invoice_id' => $invoice->id,
+                'stripe_session_id' => $session->id,
+                'status' => 'unpaid', // Initial status
+                'request_payload' => $payload,
+                'response_payload' => $session->toArray(),
+            ]);
+
+            Log::info("✅ Stripe Connect checkout session created for invoice ID: {$invoice->id}");
+            Log::info("🔗 Session ID: {$session->id}");
+            Log::info("💰 Amount Due: {$amountDue} USD");
+            Log::info("🏢 Stripe Account: {$company->stripe_account_id}");
+
+            return ['checkout_url' => $session->url];
+
+        } catch (\Exception $e) {
+            Log::error("❌ Failed to create Stripe Connect checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
      * Generate invoices for billings that are due on the given run date.
      */
     public function generateScheduledInvoices(?Carbon $runDate = null): array

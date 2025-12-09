@@ -1206,7 +1206,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0)
-        const { t } = useTranslation();
+    const { t } = useTranslation();
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
@@ -2287,7 +2287,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoNote}
-                                        
+
                                         title={t("contact.details.client_notes_tab.no_notes_title")}
                                         description={t("contact.details.client_notes_tab.no_notes_description")}
                                         primaryButton={{
@@ -2342,10 +2342,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 emptyAllMessage={!showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoTask}
-                                        title="You're all caught up. No tasks waiting for action."
-                                        description="Stay on top add your next task to keep the flow going."
+                                        title={t("contact.details.task_tab.no_task_title")}
+                                        description={t("contact.details.task_tab.no_task_description")}
                                         primaryButton={{
-                                            label: "Add Task",
+                                            label: t("contact.details.task_tab.add_task_button"),
                                             onClick: () => setShowCreationModel(true)
                                         }}
                                     />
@@ -2388,10 +2388,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoFile}
-                                        title="No files found"
-                                        description="Upload a file to get started"
+                                        title={t("contact.details.docs_tab.no_file_title")}
+                                        description={t("contact.details.docs_tab.no_file_description")}
                                         primaryButton={{
-                                            label: "Upload",
+                                            label: t("contact.details.docs_tab.upload"),
                                             onClick: () => setShowCreationModel(!showCreationModel)
                                         }}
                                     />
