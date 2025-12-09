@@ -37,6 +37,16 @@ import { cn } from "@/lib/utils"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
 
+// ✅ Template Name validation regex
+const templateNameRegex = /^[A-Za-z0-9\s'-]+$/
+const validateTemplateName = (value: string, label = "Template name", min = 3, max = 50): string | undefined => {
+  if (!value.trim()) return `${label} is required`
+  if (value.length < min) return `${label} must be at least ${min} characters`
+  if (value.length > max) return `${label} cannot exceed ${max} characters`
+  if (!templateNameRegex.test(value)) return `${label} cannot contain special characters`
+  return undefined
+}
+
 interface EditTemplateDialogProps {
   open: boolean
   onClose: () => void
@@ -141,13 +151,16 @@ export default function EditTemplateDialog({
       setSubject(templateData.subject || "")
       setHtmlCode(templateData.html_content || "")
       setFolder(templateData.email_template_folder_id?.toString() || "")
+      setErrors({})
     }
   }, [templateData])
 
   // ✅ Form validation
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    if (!templateName.trim()) newErrors.templateName = "Template Name is required"
+    const templateNameError = validateTemplateName(templateName)
+    if (templateNameError) newErrors.templateName = templateNameError
+    if (!templateName.trim()) newErrors.templateName = "Template name is required"
     if (!subject.trim()) newErrors.subject = "Subject is required"
     if (!folder.trim()) newErrors.folder = "Folder is required"
     if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
@@ -158,16 +171,23 @@ export default function EditTemplateDialog({
 
   // ✅ Field update
   const handleFieldChange = (field: string, value: string) => {
-    if (field === "templateName") setTemplateName(value)
+    if (field === "templateName") {
+      setTemplateName(value)
+      const err = validateTemplateName(value)
+      setErrors((prev) => ({ ...prev, templateName: err || "" }))
+    }
     if (field === "subject") setSubject(value)
     if (field === "htmlCode") setHtmlCode(value)
     if (field === "folder") setFolder(value)
 
-    setErrors((prev) => {
-      const updated = { ...prev }
-      if (value.trim()) delete updated[field]
-      return updated
-    })
+    // Clear other field errors when valid
+    if (value.trim() && field !== "templateName") {
+      setErrors((prev) => {
+        const updated = { ...prev }
+        delete updated[field]
+        return updated
+      })
+    }
   }
 
   // ✅ Update handler
@@ -215,6 +235,7 @@ export default function EditTemplateDialog({
                     value={templateName}
                     onChange={(e) => handleFieldChange("templateName", e.target.value)}
                     className={cn(errors.templateName && "border-red-500")}
+                    autoComplete="off"
                   />
                   {errors.templateName && (
                     <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
