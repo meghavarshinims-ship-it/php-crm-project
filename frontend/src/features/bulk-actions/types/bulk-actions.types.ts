@@ -4,7 +4,7 @@ export interface BulkActionItem {
   id: number;
   action_label: string;
   operation: 'Import' | 'Export' | 'Delete';
-  status: 'Complete' | 'Processing' | 'Failed' | 'Queued';
+  status: 'uploaded' | 'processing' | 'failed' | 'queued';
   user: {
     id: number;
     name: string;

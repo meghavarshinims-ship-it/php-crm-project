@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { BarChart3, MoreVertical } from 'lucide-react';
-import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import { BarChart3, CalendarIcon, MoreVertical } from 'lucide-react';
+import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { format } from 'date-fns';
 import BulkActionStatsDialog from './BulkActionStatsDialog';
-import { useBulkActions, usePrefetchBulkActions } from '../hooks/useBulkActions';
+import { usePrefetchBulkActions } from '../hooks/useBulkActions';
 import type { BulkActionItem, BulkActionFilters } from '../types/bulk-actions.types';
 import {
     Select,
@@ -22,109 +22,115 @@ import { Button } from '@/components/ui/button';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
 import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
-import { Skeleton } from '@/components/ui/skeleton';
+// import { Skeleton } from '@/components/ui/skeleton';
+import { api } from '@/lib/api';
+import showEmptyIcon from "@/assets/Contact/tableListEmpty.svg"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { Calendar } from '@/components/ui/calendar';
+import { DateRange } from 'react-day-picker';
 
-const BulkActionsTableSkeleton: React.FC = () => (
-    <div className="bg-white rounded-lg shadow-sm">
-        {/* Table Header Skeleton */}
-        <div className="border-b border-gray-200">
-            <div className="flex items-center justify-between p-4">
-                <Skeleton className="h-8 w-40" />
-                <div className="flex gap-2">
-                    <Skeleton className="h-8 w-24" />
-                    <Skeleton className="h-8 w-24" />
-                </div>
-            </div>
-        </div>
+// const BulkActionsTableSkeleton: React.FC = () => (
+//     <div className="bg-white rounded-lg shadow-sm">
+//         {/* Table Header Skeleton */}
+//         <div className="border-b border-gray-200">
+//             <div className="flex items-center justify-between p-4">
+//                 <Skeleton className="h-8 w-40" />
+//                 <div className="flex gap-2">
+//                     <Skeleton className="h-8 w-24" />
+//                     <Skeleton className="h-8 w-24" />
+//                 </div>
+//             </div>
+//         </div>
 
-        {/* Table Content Skeleton */}
-        <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-                {/* Table Header */}
-                <thead className="bg-gray-50">
-                    <tr>
-                        {[...Array(8)].map((_, i) => (
-                            <th key={i} className="px-4 py-3 text-left">
-                                <Skeleton className="h-4 w-20" />
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
+//         {/* Table Content Skeleton */}
+//         <div className="overflow-x-auto">
+//             <table className="min-w-full divide-y divide-gray-200">
+//                 {/* Table Header */}
+//                 <thead className="bg-gray-50">
+//                     <tr>
+//                         {[...Array(8)].map((_, i) => (
+//                             <th key={i} className="px-4 py-3 text-left">
+//                                 <Skeleton className="h-4 w-20" />
+//                             </th>
+//                         ))}
+//                     </tr>
+//                 </thead>
 
-                {/* Table Body Skeleton */}
-                <tbody className="bg-white divide-y divide-gray-200">
-                    {[...Array(5)].map((_, rowIndex) => (
-                        <tr key={rowIndex} className="hover:bg-gray-50">
-                            {/* Action Label */}
-                            <td className="px-4 py-3">
-                                <Skeleton className="h-4 w-32" />
-                            </td>
+//                 {/* Table Body Skeleton */}
+//                 <tbody className="bg-white divide-y divide-gray-200">
+//                     {[...Array(5)].map((_, rowIndex) => (
+//                         <tr key={rowIndex} className="hover:bg-gray-50">
+//                             {/* Action Label */}
+//                             <td className="px-4 py-3">
+//                                 <Skeleton className="h-4 w-32" />
+//                             </td>
 
-                            {/* Operation */}
-                            <td className="px-4 py-3">
-                                <Skeleton className="h-4 w-16" />
-                            </td>
+//                             {/* Operation */}
+//                             <td className="px-4 py-3">
+//                                 <Skeleton className="h-4 w-16" />
+//                             </td>
 
-                            {/* Status */}
-                            <td className="px-4 py-3">
-                                <Skeleton className="h-6 w-20 rounded-full" />
-                            </td>
+//                             {/* Status */}
+//                             <td className="px-4 py-3">
+//                                 <Skeleton className="h-6 w-20 rounded-full" />
+//                             </td>
 
-                            {/* User */}
-                            <td className="px-4 py-3">
-                                <div className="flex items-center gap-2">
-                                    <Skeleton className="h-8 w-8 rounded-full" />
-                                    <Skeleton className="h-4 w-24" />
-                                </div>
-                            </td>
+//                             {/* User */}
+//                             <td className="px-4 py-3">
+//                                 <div className="flex items-center gap-2">
+//                                     <Skeleton className="h-8 w-8 rounded-full" />
+//                                     <Skeleton className="h-4 w-24" />
+//                                 </div>
+//                             </td>
 
-                            {/* Created */}
-                            <td className="px-4 py-3">
-                                <div className="space-y-1">
-                                    <Skeleton className="h-4 w-24" />
-                                    <Skeleton className="h-3 w-16" />
-                                </div>
-                            </td>
+//                             {/* Created */}
+//                             <td className="px-4 py-3">
+//                                 <div className="space-y-1">
+//                                     <Skeleton className="h-4 w-24" />
+//                                     <Skeleton className="h-3 w-16" />
+//                                 </div>
+//                             </td>
 
-                            {/* Completed */}
-                            <td className="px-4 py-3">
-                                <div className="space-y-1">
-                                    <Skeleton className="h-4 w-24" />
-                                    <Skeleton className="h-3 w-16" />
-                                </div>
-                            </td>
+//                             {/* Completed */}
+//                             <td className="px-4 py-3">
+//                                 <div className="space-y-1">
+//                                     <Skeleton className="h-4 w-24" />
+//                                     <Skeleton className="h-3 w-16" />
+//                                 </div>
+//                             </td>
 
-                            {/* Statistics */}
-                            <td className="px-4 py-3">
-                                <Skeleton className="h-5 w-5" />
-                            </td>
+//                             {/* Statistics */}
+//                             <td className="px-4 py-3">
+//                                 <Skeleton className="h-5 w-5" />
+//                             </td>
 
-                            {/* Actions */}
-                            <td className="px-4 py-3">
-                                <Skeleton className="h-8 w-8" />
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+//                             {/* Actions */}
+//                             <td className="px-4 py-3">
+//                                 <Skeleton className="h-8 w-8" />
+//                             </td>
+//                         </tr>
+//                     ))}
+//                 </tbody>
+//             </table>
+//         </div>
 
-        {/* Pagination Skeleton */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
-            <Skeleton className="h-4 w-32" />
-            <div className="flex gap-2">
-                <Skeleton className="h-8 w-8" />
-                <Skeleton className="h-8 w-8" />
-                <Skeleton className="h-8 w-8" />
-                <Skeleton className="h-8 w-8" />
-            </div>
-        </div>
-    </div>
-);
+//         {/* Pagination Skeleton */}
+//         <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+//             <Skeleton className="h-4 w-32" />
+//             <div className="flex gap-2">
+//                 <Skeleton className="h-8 w-8" />
+//                 <Skeleton className="h-8 w-8" />
+//                 <Skeleton className="h-8 w-8" />
+//                 <Skeleton className="h-8 w-8" />
+//             </div>
+//         </div>
+//     </div>
+// );
 
 const BulkActionsPage: React.FC = () => {
     const [page, setPage] = useState(1);
     const [filters, setFilters] = useState<BulkActionFilters>({});
+    const [bulkActionsData, setBulkActionsData] = useState<any[]>([]);
     const [statsDialog, setStatsDialog] = useState<{
         open: boolean;
         actionId: number | null;
@@ -134,9 +140,39 @@ const BulkActionsPage: React.FC = () => {
         actionId: null,
         actionLabel: '',
     });
+    const [dateRange, setDateRange] = useState<DateRange | undefined>({
+            from: undefined,
+            to: undefined,
+        });
+        const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
-    const { data: bulkActions, isLoading } = useBulkActions(page, filters);
     const prefetchBulkActions = usePrefetchBulkActions();
+
+    // Function to fetch bulk actions data for pagination
+    const fetchBulkActionsData = async (pageNum: number, pageFilters?: BulkActionFilters) => {
+        const response = await api.contacts.getBulkActions({
+            page: pageNum,
+            per_page: 10,
+            ...pageFilters,
+        });
+        return response.data.data;
+    };
+
+    // Function to fetch meta data for pagination
+    const fetchBulkActionsMeta = async (pageFilters?: BulkActionFilters) => {
+        const response = await api.contacts.getBulkActions({
+            page: 1, // We need meta for current filters, page doesn't matter for meta
+            per_page: 10,
+            ...pageFilters,
+        });
+        return {
+            meta: {
+                total: response.data.meta.total,
+                last_page: response.data.meta.last_page,
+                per_page: response.data.meta.per_page,
+            }
+        };
+    };
 
     const handleStatsClick = (actionId: number, actionLabel: string) => {
         setStatsDialog({
@@ -191,7 +227,7 @@ const BulkActionsPage: React.FC = () => {
             accessorKey: 'operation',
             header: 'Operation',
             cell: () => (
-                <span className="text-sm text-gray-900">{"Import"}</span>
+                <span className="font-medium text-xs text-[#64676E]">{"Import"}</span>
             ),
         },
         {
@@ -199,7 +235,7 @@ const BulkActionsPage: React.FC = () => {
             header: 'Status',
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'uploaded'
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium text-xs text-[#64676E] ${row.original.status === 'uploaded'
                         ? 'bg-green-100 text-green-800'
                         : row.original.status === 'processing'
                             ? 'bg-blue-100 text-blue-800'
@@ -233,7 +269,7 @@ const BulkActionsPage: React.FC = () => {
                         >
                             {initials}
                         </div>
-                        <span className="text-sm text-gray-900">{user.name}</span>
+                        <span className="font-medium text-xs text-[#64676E]">{user.name}</span>
                     </div>
                 );
             },
@@ -248,7 +284,7 @@ const BulkActionsPage: React.FC = () => {
                         <span className="text-gray-900">
                             {format(date, 'MMM dd yyyy')}
                         </span>
-                        <span className="text-gray-500">{format(date, 'hh:mm a')}</span>
+                        <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
                 );
             },
@@ -266,7 +302,7 @@ const BulkActionsPage: React.FC = () => {
                         <span className="text-gray-900">
                             {format(date, 'MMM dd yyyy')}
                         </span>
-                        <span className="text-gray-500">{format(date, 'hh:mm a')}</span>
+                        <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
                 );
             },
@@ -316,82 +352,45 @@ const BulkActionsPage: React.FC = () => {
     ];
 
     const table = useReactTable({
-        data: bulkActions?.data || [],
+        data: bulkActionsData,
         columns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
     })
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-gray-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    {/* Header */}
-                    <div className="mb-6">
-                        <Skeleton className="h-8 w-48 mb-2" />
-                        <Skeleton className="h-4 w-96" />
-                    </div>
-
-                    {/* Filters */}
-                    <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
-                        <div className="flex flex-wrap gap-4">
-                            <div className="flex-1 min-w-[200px]">
-                                <Skeleton className="h-4 w-24 mb-2" />
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                            <div className="flex-1 min-w-[200px]">
-                                <Skeleton className="h-4 w-24 mb-2" />
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                            <div className="flex-1 min-w-[200px]">
-                                <Skeleton className="h-4 w-24 mb-2" />
-                                <Skeleton className="h-10 w-full" />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Table Skeleton */}
-                    <BulkActionsTableSkeleton />
-                </div>
-            </div>
-        )
-    }
-
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-white">
+            <div className="px-4 sm:px-6 lg:px-8 py-8">
                 {/* Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
                     <div className="flex flex-wrap gap-4">
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-[240px] justify-start bg-white">
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {dateRange?.from
+                                        ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                            dateRange.to!,
+                                            "dd MMM yyyy"
+                                        )}`
+                                        : "Select date range"}
+                                </Button>
+                            </PopoverTrigger>
+
+                            <PopoverContent className="w-auto p-2" align="start">
+                                <Calendar
+                                    mode="range"
+                                    numberOfMonths={2}
+                                    selected={dateRange}
+                                    onSelect={(value) => setDateRange(value || undefined)}
+                                    month={visibleMonth}
+                                    onMonthChange={setVisibleMonth}
+                                    initialFocus
+
+                                />
+                            </PopoverContent>
+                        </Popover>
                         <div className="flex-1 min-w-[200px]">
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                                Date From
-                            </label>
-                            <input
-                                type="date"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                onChange={(e) =>
-                                    setFilters((prev) => ({ ...prev, date_from: e.target.value }))
-                                }
-                            />
-                        </div>
-                        <div className="flex-1 min-w-[200px]">
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                                Date To
-                            </label>
-                            <input
-                                type="date"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                onChange={(e) =>
-                                    setFilters((prev) => ({ ...prev, date_to: e.target.value }))
-                                }
-                            />
-                        </div>
-                        <div className="flex-1 min-w-[200px]">
-                            <label className="text-sm font-medium text-gray-700 mb-2 block">
-                                Status
-                            </label>
                             <Select
                                 value={filters.status || 'all'}
                                 onValueChange={(value) =>
@@ -406,10 +405,10 @@ const BulkActionsPage: React.FC = () => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">All Status</SelectItem>
-                                    <SelectItem value="Complete">Complete</SelectItem>
-                                    <SelectItem value="Processing">Processing</SelectItem>
-                                    <SelectItem value="Failed">Failed</SelectItem>
-                                    <SelectItem value="Queued">Queued</SelectItem>
+                                    <SelectItem value="uploaded">Uploaded</SelectItem>
+                                    <SelectItem value="processing">Processing</SelectItem>
+                                    <SelectItem value="failed">Failed</SelectItem>
+                                    <SelectItem value="queued">Queued</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -442,37 +441,35 @@ const BulkActionsPage: React.FC = () => {
 
                 {/* Table */}
                 <div className="bg-white rounded-lg shadow-sm">
-                    <div className="">
-                        <CommonTable<BulkActionItem>
-                            columns={columns as any}
-                            data={bulkActions?.data || []}
-                            emptyState={
-                                <EmptyCardState
-                                    title="No bulk actions found"
-                                    description="Start by importing or exporting contacts"
-                                />
-                            }
-                        />
-                    </div>
+                    <CommonTable<BulkActionItem>
+                        columns={columns as any}
+                        data={bulkActionsData}
+                        emptyState={
+                            <EmptyCardState
+                                title="No bulk actions found"
+                                description="Start by importing or exporting contacts"
+                                imageSrc={showEmptyIcon}
+                            />
+                        }
+                    />
 
                     {/* Pagination */}
-                    {bulkActions && (
-                        <DataTableNewPagination
-                            table={table}
-                            page={page}
-                            setPage={(p) => {
-                                setPage(p);
-                                // Prefetch next page
-                                if (p < bulkActions.meta.last_page) {
-                                    prefetchBulkActions(p + 1, filters);
-                                }
-                            }}
-                            fetchMeta={async () => bulkActions.meta as any}
-                            fetchPage={async () => bulkActions.data as any}
-                            moduleKey="bulk-actions"
-                            filters={filters}
-                        />
-                    )}
+                    <DataTableNewPagination
+                        table={table}
+                        page={page}
+                        setPage={(p) => {
+                            setPage(p);
+                            // Prefetch next page
+                            prefetchBulkActions(p + 1, filters);
+                        }}
+                        fetchMeta={fetchBulkActionsMeta}
+                        fetchPage={fetchBulkActionsData}
+                        onPageData={(data) => {
+                            setBulkActionsData(data);
+                        }}
+                        moduleKey="bulk-actions"
+                        filters={filters}
+                    />
                 </div>
             </div>
 
