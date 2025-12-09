@@ -565,7 +565,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
             {/* <div className='flex items-center justify-between w-full'>
                 <AddOpportunityDialog
