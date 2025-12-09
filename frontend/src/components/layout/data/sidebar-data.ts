@@ -243,6 +243,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
+              {
+                title:"Campaign",
+                url: `/${identifier}/Campaign`,
+                icon: Emailsidebaricon,
+              },
+              
             ],
           },
           // {
