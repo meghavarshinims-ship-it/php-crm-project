@@ -23,13 +23,11 @@ export default function EmailProviderModal({
         },
     ];
 
-   const handleContinue = async () => {
+  const handleContinue = async () => {
     if (!selectedProvider) {
         alert("Please select a provider!");
         return;
     }
-
-    console.log("Selected Provider:", selectedProvider);
 
     try {
         let response;
@@ -44,9 +42,10 @@ export default function EmailProviderModal({
 
         console.log("API Response:", response);
 
-        // If your backend returns an OAuth redirect URL:
-        if (response?.url) {
-            window.location.href = response.url; 
+        // FIX: backend returns auth_url, not url
+        if (response?.auth_url) {
+            window.location.href = response.auth_url;
+            return;
         }
 
     } catch (err) {
@@ -54,6 +53,7 @@ export default function EmailProviderModal({
         alert("Failed to connect provider");
     }
 };
+
 
 
     return (
