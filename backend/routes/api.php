@@ -108,6 +108,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
+use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
 
 
@@ -290,7 +291,7 @@ Route::prefix('v1')->group(function () {
     // Categories
     //----------------------------------
     Route::apiResource('categories', CategoryController::class);
-    
+
     // after login
     Route::prefix('workspace')->group(function () {
             Route::get('/callback/{type}', [MailController::class, 'callback']);
@@ -366,6 +367,15 @@ Route::prefix('v1')->group(function () {
             Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
         });
+
+        Route::prefix('email-settings')->group(function () {
+            Route::post('/save', [EmailCampaignSettingController::class, 'saveEmailSettings']);
+            Route::put('/update/{id}', [EmailCampaignSettingController::class, 'updateEmailSettings']);
+            Route::delete('/delete/{id}', [EmailCampaignSettingController::class, 'deleteEmailSettings']);
+            Route::get('/all', [EmailCampaignSettingController::class, 'listEmailSettings']);
+            Route::get('/{id}', [EmailCampaignSettingController::class, 'getEmailSettings']);
+        });
+
         Route::post("share-pipeline", [PiplineController::class, "share"]);
 
         Route::get('inbox', [EmailLogController::class, 'inbox']);
