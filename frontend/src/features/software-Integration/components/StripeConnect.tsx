@@ -85,7 +85,7 @@ const StripeConnect: React.FC = () => {
                         {loading
                             ? t('software_integration.checking')
                             : connecting
-                            ? t('software_integration.connecting ')
+                            ? t('software_integration.connecting')
                             : disconnecting
                             ? t('software_integration.disconnecting')
                             : connected

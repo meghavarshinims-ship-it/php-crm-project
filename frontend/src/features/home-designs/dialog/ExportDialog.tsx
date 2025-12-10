@@ -11,8 +11,9 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
+  DialogTitle
 } from '@/components/ui/dialog'
+import { useTranslation } from 'react-i18next'
 
 type HomeDesign = {
   id: number
@@ -36,6 +37,7 @@ type Props = {
   exportData?: HomeDesign[]
   filters?: Filters
 }
+
 type Filters = {
   search: string
   stories: string[]
@@ -47,29 +49,29 @@ type Filters = {
   page?: number
 }
 
-const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
+const ExportHomeDesignDialog = ({ open, setOpen, filters }: Props) => {
   const [loading, setLoading] = useState(false)
+  const { t } = useTranslation()
 
   const handleExport = async (type: 'PDF' | 'CSV') => {
     setLoading(true)
     try {
-      
       const response: AxiosResponse<Blob> = await exportHomeDesigns({
-  type,
-  search: filters?.search || '',
-  stories: filters?.stories || [],
-  series: filters?.series || [],
-  status_get: filters?.status_get || '',
-  beds: filters?.beds || [],
-  baths: filters?.baths || [],
-  squareFeet: filters?.squareFeet || [],
-  page: 1,
-})
+        type,
+        search: filters?.search || '',
+        stories: filters?.stories || [],
+        series: filters?.series || [],
+        status_get: filters?.status_get || '',
+        beds: filters?.beds || [],
+        baths: filters?.baths || [],
+        squareFeet: filters?.squareFeet || [],
+        page: 1
+      })
 
-
-      // Get filename from header if possible
+      // filename
       const disposition = response.headers?.['content-disposition']
-      let filename = 'home-designs-export.' + (type === 'PDF' ? 'pdf' : 'csv')
+      let filename =
+        'home-designs-export.' + (type === 'PDF' ? 'pdf' : 'csv')
 
       if (disposition && typeof disposition === 'string') {
         const filenameMatch = disposition.split('filename=')[1]
@@ -79,7 +81,9 @@ const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
       }
 
       const blob = new Blob([response.data], {
-        type: type === 'PDF' ? 'application/pdf' : 'text/csv;charset=utf-8',
+        type: type === 'PDF'
+          ? 'application/pdf'
+          : 'text/csv;charset=utf-8'
       })
       const url = URL.createObjectURL(blob)
 
@@ -91,11 +95,18 @@ const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
 
-      toast.success(`Home Designs exported as ${type}`, { duration: 3000 })
+      toast.success(
+        t('homeDesign.toasts.export_success', { type }),
+        { duration: 3000 }
+      )
+
       setOpen(false)
     } catch (err) {
       console.error('Export error:', err)
-      toast.error(`Failed to export ${type}`, { duration: 3000 })
+      toast.error(
+        t('homeDesign.toasts.export_failed', { type }),
+        { duration: 3000 }
+      )
     } finally {
       setLoading(false)
     }
@@ -103,12 +114,12 @@ const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className='max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden'>
+      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
         <DialogClose asChild>
           <Button
             onClick={() => setOpen(false)}
             className='ring-offset-background absolute top-2 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none'
-            aria-label='Close'
+            aria-label={t('homeDesign.actions.close')}
             variant='ghost'
           >
             <svg
@@ -125,34 +136,42 @@ const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
         </DialogClose>
 
         <DialogHeader>
-          <DialogTitle>Export Home Designs</DialogTitle>
+          <DialogTitle>
+            {t('homeDesign.export.title')}
+          </DialogTitle>
         </DialogHeader>
-        <DialogDescription>Export Home Designs to CSV or PDF</DialogDescription>
-        <div className='py-2 text-center'>
+
+        <DialogDescription>
+          {t('homeDesign.export.description')}
+        </DialogDescription>
+
+        <div className="py-2 text-center">
           {loading ? (
             <>
-              <div className='mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-              <p className='mt-2 text-sm text-gray-600'>Preparing export...</p>
+              <div className="mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900"></div>
+              <p className="mt-2 text-sm text-gray-600">
+                {t('homeDesign.export.preparing')}
+              </p>
             </>
           ) : (
-            <div className='flex items-center justify-center gap-3'>
+            <div className="flex items-center justify-center gap-3">
               <Button
-                variant='outline'
-                className='flex h-[150px] w-[120px] flex-col items-center'
+                variant="outline"
+                className="flex h-[150px] w-[120px] flex-col items-center"
                 onClick={() => handleExport('CSV')}
                 disabled={loading}
               >
-                <FileText className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>Export as CSV</p>
+                <FileText className="mb-4 h-5 w-5 scale-[3.5] text-gray-500" />
+                <p>{t('homeDesign.export.csv')}</p>
               </Button>
               <Button
-                variant='outline'
-                className='flex h-[150px] w-[120px] flex-col items-center'
+                variant="outline"
+                className="flex h-[150px] w-[120px] flex-col items-center"
                 onClick={() => handleExport('PDF')}
                 disabled={loading}
               >
-                <FileDown className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>Export as PDF</p>
+                <FileDown className="mb-4 h-5 w-5 scale-[3.5] text-gray-500" />
+                <p>{t('homeDesign.export.pdf')}</p>
               </Button>
             </div>
           )}
@@ -165,7 +184,7 @@ const ExportHomeDesignDialog = ({ open, setOpen,filters }: Props) => {
               onClick={() => setOpen(false)}
               disabled={loading}
             >
-              Cancel
+              {t('homeDesign.actions.cancel')}
             </Button>
           </DialogClose>
         </DialogFooter>

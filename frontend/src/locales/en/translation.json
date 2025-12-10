@@ -79,7 +79,17 @@
     "supported_file_types_png_jpg": "Supported file types: PNG, JPG",
     "exporting": "Exporting...",
     "sending": "Sending...",
-    "learn_more": "Learn More"
+    "learn_more": "Learn More",
+    "slNo": "Sl. No.",
+    "title": "Title",
+    "file" : "File",
+    "category": "Category",
+    "sortOrder": "Sort Order",
+    "saving": "Saving...",
+    "online": "Online",
+    "offline": "Offline",
+    "options": "Options",
+    "no_results_found": "No results found"
   },
   "user_role": {
     "title": "User",
@@ -499,7 +509,7 @@
       "placeholder_state": "Enter State",
       "add_new_contact_title": "Add New Contact",
       "add_new_buyer_title": "Add New Buyer",
-      "subitting": " Submitting contact data...",
+      "submitting": " Submitting contact data...",
       "placeholder_relationship": "Select Relationship",  
       "tags": "Tags",
       "tag_modal": {
@@ -1494,5 +1504,438 @@
       "view_details": "View Details",
       "learn_more": "Learn more"
     }
+  },
+  "homeDesign":{
+    "sections": {
+      "general_information": "General Information",
+      "attributes": "Home Design Attributes",
+      "sales_marketing": "Sales & Marketing"
+    },
+    "title": "Home Design",
+    "search_placeholder": "Search Home Designs",
+    "fetch_design_failed"  : "Error fetching designs:",
+    "fetch_home_design_failed": "Failed to load home designs",
+    "status": "Status",
+    "add_home_design": "Add Home Design",
+    "export_home_designs": "Export Home Designs",
+    "clear_filters": "Clear Filters",
+    "home_design": "Home Design",
+    "gallery" : "Gallery",
+    "edit_home_design": "Edit Home Design",
+
+    "labels": {
+      "home_design_name": "Home Design Name",
+      "design_code": "Slug",
+      "status": "Status",
+      "square_footage": "Square Footage",
+      "number_of_bedrooms": "Bedrooms",
+      "number_of_bathrooms": "Bathrooms",
+      "garage_capacity": "Garage Capacity",
+      "no_of_exteriors": "No of Exteriors",
+      "stories": "Stories",
+      "series": "Series",
+      "communities_available_in": "Communities Available In",
+      "video_url": "Video URL",
+      "virtual_walkthrough": "Virtual Walkthrough URL",
+      "brochure_upload": "Brochure Upload (PDF only)",
+      "description": "Description",
+      "description_hint": "(Max 1500–2000 characters)",
+      "created": "created",
+      "updated": "updated"
+    },
+
+    "placeholders": {
+      "name": "Enter Home Design Name",
+      "design_code": "Enter Slug",
+      "square_footage": "Enter Square Footage",
+      "number_of_bedrooms": "Enter Bedrooms",
+      "number_of_bathrooms": "Enter Bathrooms",
+      "garage_capacity": "Enter Garage Capacity",
+      "no_of_exteriors": "Enter No of Exteriors",
+      "plan_description": "Enter description...",
+      "video_url": "Enter Video URL",
+      "virtual_walkthrough": "Enter Virtual Walkthrough URL",
+
+      "select_status_id": "Select Status",
+      "select_home_design_story_id": "Select Story",
+      "select_home_design_series_id": "Select Series",
+      "select_communities": "Select Communities",
+      "select_brochure_id": "Select Brochure"
+    },
+
+    "filters": {
+      "clear_filters": "Clear Filters",
+      "beds": "Beds",
+      "baths": "Baths",
+      "square_feet": "Sq Ft"
+    },
+
+    "beds": {
+      "label": "Beds",
+      "less_than_3": "<3 Beds",
+      "3": "3 Beds",
+      "3_5": "3.5 Beds",
+      "4": "4 Beds",
+      "4_5": "4.5 Beds",
+      "5_plus": "5+ Beds"
+    },
+
+    "baths": {
+      "label": "Baths",
+      "less_than_3": "<3 Baths",
+      "3": "3 Baths",
+      "3_5": "3.5 Baths",
+      "4": "4 Baths",
+      "4_5": "4.5 Baths",
+      "5_plus": "5+ Baths"
+    },
+
+    "squareFeet": {
+      "label": "Sq Ft",
+      "less_than_3000": "<3000",
+      "5500_plus": "5500+"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "submit": "Submit",
+      "submitting": "Submitting...",
+      "update": "Update",
+      "updating": "Updating...",
+      "add_home_design": "Add Home Design",
+      "export_home_designs": "Export Home Designs",
+      "close": "Close"
+    },
+    "export": {
+      "title": "Export Home Designs",
+      "description": "Export Home Designs to CSV or PDF",
+      "preparing": "Preparing export...",
+      "csv": "Export as CSV",
+      "pdf": "Export as PDF"
+    },
+
+    "toasts": {
+      "failed_load_static": "Failed to load static data",
+      "failed_load_data": "Failed to load home design data",
+      "fix_validation": "Please fix validation errors",
+      "saved_successfully": "Home design {{action}} successfully",
+      "failed_save": "Failed to {{action}} Home Design",
+      "video_deleted": "Video deleted successfully",
+      "video_delete_failed": "Video delete failed",
+      "export_success": "Home Designs exported as {{type}}",
+      "export_failed": "Failed to export {{type}}"
+    },
+
+    "dialogs": {
+      "delete_video_title": "Delete Video?",
+      "delete_video_msg": "Are you sure you want to delete this video? This action cannot be undone."
+    },
+
+    "errors": {
+      "name_required": "Home design name is required",
+      "name_max": "Home design name must be less than 50 characters",
+      "name_regex": "Home design name can only contain letters, numbers, spaces, hyphens, and apostrophes",
+      "no_spaces": "Home design name cannot be empty or just spaces",
+      "name_min": "Home design name must be at least 3 characters",
+
+      "status_required": "Status is required",
+
+      "square_invalid": "Square footage must be a valid number",
+      "square_range": "Square footage must be between 0 and 99999.99",
+
+      "bedrooms_invalid": "Bedrooms must be a valid number",
+      "bedroom_range": "Bedrooms must be between 0 and 99.5",
+
+      "bathrooms_invalid": "Bathrooms must be a valid number",
+      "bathroom_range": "Bathrooms must be between 0 and 99.5",
+
+      "garage_invalid": "Garage capacity must be a valid number",
+      "garage_range": "Garage capacity must be between 0 and 99",
+
+      "exterior_invalid": "No of exteriors must be a valid number",
+
+      "story_required": "Stories is required",
+      "series_required": "Series is required",
+
+      "description_spaces": "Description cannot be just spaces",
+
+      "url_invalid": "Enter a valid URL",
+      "url_spaces": "URL cannot be just spaces",
+
+      "video_invalid": "Enter a valid video URL",
+      "video_spaces": "Video URL cannot be just spaces",
+
+      "community_required": "At least one community must be selected",
+
+      "file_type_pdf": "Only PDF file is allowed",
+      "file_size": "File size must be less than 10MB",
+
+      "invalid_id": "Invalid home design ID"
+    }
+  },
+  
+  "qmi": {
+    "title": "QMI Brochure",
+    "not_available": "N/A",
+    "available": "Available",
+    "fetch_error": "Error fetching QMI data",
+    "no_data": "No QMI lots found",
+    "no_rows_selected" : "Please select at least one QMI lot to download",
+    "download_success" : "PDF downloaded successfully.",
+    "download_error":"Failed to download PDF",
+    "no_rows_selected_qmi":"Please select at least one QMI lot",
+    "export_qmi_lots":"Download Selected QMI Lots",
+    "download_pdf_email": "Download {{selectedRowsCount}} selected lot(s) as PDF or send via  email",
+    "preparing_your_request": "Preparing download...",
+    "send_email": "Send Mail",
+    "download_pdf": "Download PDF",
+    "lots_seleced": "{{selectedRowsCount}} lot(s) selected",
+    "dropdown_error": "Error fetching dropdown data:",
+    "choose_community": "Choose community",
+    "all_communities":"All Communities",
+    "invalid_email_format":"'Please enter valid email addresses. Separate multiple emails with commas.'",
+    "filters": {
+      "community": "Community Name",
+      "home_design": "Home Design",
+      "status": "Status"
+    },
+    "mail_dialog": {
+      "email_required": "Email is required",
+      "invalid_email_format": "Invalid email format",
+      "subject_required": "Subject is required",
+      "subject_max_length": "Subject must be 50 characters or less",
+      "message_required": "Description is required",
+      "message_max_length": "Description must be 350 characters or less",
+      "sending_email": "Sending email...",
+      "email_sent_success": "Email sent successfully!",
+      "email_send_failed": "Failed to send email",
+      "email_send_error": "Failed to send email. Please try again.",
+      "title_combined_pdf": "Send QMI List PDF",
+      "title_multiple_lots": "Send QMI Details for {{count}} Selected Lot(s)",
+      "title_single_lot": "Send QMI Details for Lot {{lot_number}}",
+      "sending": "Sending...",
+      "send_pdf": "Send PDF",
+      "send_to_lots": "Send to {{count}} Lot(s)",
+      "send_email": "Send Email",
+      "to_email": "To Email",
+      "email_count": "{{count}} email",
+      "email_count_plural": "{{count}} emails",
+      "email_placeholder": "email1@example.com, email2@example.com",
+      "multiple_emails_hint": "Separate multiple emails with commas",
+      "subject": "Subject",
+      "message": "Message",
+      "reset": "Reset"
+    },
+    "property_pdf": {
+      "price": "Price",
+      "lot_number": "Lot Number",
+      "total_sq_ft": "Total Sq Ft",
+      "finished_sq_ft": "Finished Sq Ft",
+      "style": "Style",
+      "garages": "Garages",
+      "home_design": "Home Design",
+      "bed_bath": "Bed/Bath",
+      "status": "Status",
+      "mls": "MLS#",
+      "floor_plans": "Floor Plans",
+      "company_name": "SKAD IT Solutions",
+      "website": "skaditsolutions.com",
+      "disclaimer": "*Information is reliable, but not guaranteed. Buyer to verify all information."
+    },
+    "placeholders": {
+      "community": "Choose community",
+      "home_design": "Choose home design",
+      "status": "Choose status"
+    },
+    "all_home_designs": "All Home Designs",
+    "all_statuses": "All Statuses",
+
+    "actions": {
+      "clear_filters": "Clear Filters",
+      "send_mail": "Send Mail",
+      "export_qmi": "Export QMI List"
+    },
+
+    "errors": {
+      "dropdown_fetch_failed": "Failed to load dropdown filters"
+    }
+
+  },
+  "builderOptions": {
+    "title": "Builder Options",
+    "tabs": {
+      "stories": "Stories",
+      "lotStatus": "Lot Status",
+      "homeDesignStatus": "Home Design Status",
+      "gallery": "Gallery"
+    },
+    "listTitle": "{{label}} List",
+    "addDialogTitle": "Add {{label}}",
+    "editDialogTitle": "Edit {{label}}",
+    "deleteDialogTitle": "Delete {{label}}",
+    "deleteConfirmation": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "typeSelectAtLeastOne": "Type (select at least one)",
+    "saveChanges": "Save changes",
+    "tableHeaders": {
+      "modules": "Modules"
+    },
+    "galleryTypes": {
+      "community": "Community",
+      "homeDesign": "Home Designs",
+      "modelHome": "Homes"
+    },
+    "errors": {
+      "selectAtLeastOneType": "Please select at least one type."
+    },
+    "createSuccess": "{{label}} created successfully",
+    "createFailed": "Creation failed",
+    "updateSuccess": "{{label}} updated successfully",
+    "updateFailed": "Update failed",
+    "deleteSuccess": "{{label}} deleted successfully",
+    "deleteFailed": "Delete failed"
+  },
+  "community": {
+    "title": "Community",
+    "communityName": "Community Name",
+    "searchCommunity": "Search Community",
+    "noCommunitiesFound": "No communities found.",
+    "addCommunity": "Add Community",
+    "exportCommunities": "Export Communities",
+    "exportCommunity": "Export Community",
+    "exportDescription": "Export Community to CSV or PDF",
+    "exportAsCSV": "Export as CSV",
+    "exportAsPDF": "Export as PDF",
+    "exportSuccess": "Community exported as {{type}}",
+    "exportFailed": "Failed to export {{type}}",
+    "preparingExport": "Preparing export...",
+    "form": {
+      "aboutCommunity": "About this Community",
+      "communityName": "Community Name",
+      "enterCommunityName": "Enter Community Name",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "salesAgent": "Sales Agent",
+      "selectSalesAgent": "Select Sales Agent",
+      "searchAgents": "Search Agents...",
+      "contactNumber": "Contact Number",
+      "enterContactNumber": "Enter Contact Number",
+      "status": "Status",
+      "locationInfo": "Location Info",
+      "address": "Address",
+      "maxCharacters": "Max {{count}} characters",
+      "maxCharactersRange": "Max {{min}}-{{max}} characters",
+      "enterAddress": "Enter Address",
+      "country": "Country",
+      "selectCountry": "Select Country",
+      "state": "State",
+      "selectState": "Select State",
+      "city": "City",
+      "selectCity": "Select City",
+      "zipCode": "Zip Code",
+      "enterZipCode": "Enter Zip Code",
+      "nearbyLandmarks": "Nearby Landmarks",
+      "enterNearbyLandmarks": "Enter Nearby Landmarks",
+      "latitude": "Latitude",
+      "latitudeExample": "e.g. 40.7608",
+      "longitude": "Longitude",
+      "longitudeExample": "e.g. 111.8910",
+      "communityNeighborhoods": "Community Neighborhoods",
+      "amenities": "Amenities",
+      "enterAmenities": "Enter Amenities (separated by commas)",
+      "educationZone": "Education Zone",
+      "enterEducationZone": "Enter Education Zone",
+      "hospital": "Hospital",
+      "enterHospital": "Enter Hospital",
+      "supermarket": "Supermarket",
+      "enterSupermarket": "Enter Supermarket",
+      "parks": "Parks",
+      "enterParks": "Enter Parks",
+      "salesMarketing": "Sales & Marketing",
+      "homeDesigns": "Home Designs",
+      "nearbyCommunities": "Nearby Communities",
+      "communityUrl": "Community URL",
+      "enterSlug": "Enter Slug",
+      "communityWebsiteUrl": "Community Website URL",
+      "enterCommunityWebsiteUrl": "Enter Community Website URL",
+      "uploadVideo": "Upload Video",
+      "deleteVideo": "Delete Video?",
+      "confirmDeleteVideo": "Are you sure you want to delete this video? This action cannot be undone.",
+      "description": "Description",
+      "enterDescription": "Description",
+      "updating": "Updating...",
+      "updatingCommunity": "Edit Community"
+    },
+    "fileManagement": {
+      "addNewFile": "Add New File",
+      "confirmDeleteFile": "You want to delete this file. This action cannot be undone.",
+      "fileDeleted": "File deleted successfully",
+      "deleteFailed": "Failed to delete file",
+      "title": "Title",
+      "enterTitle": "Enter title",
+      "category": "Category",
+      "selectCategory": "Select category",
+      "online": "Online",
+      "currentFile": "Current File",
+      "uploadNewFile": "Upload new file to replace this",
+      "updateFile": "Update File",
+      "saveFile": "Save File",
+      "noFilesFound": "No files found.",
+      "filesUploaded": "File(s) uploaded successfully",
+      "sortOrder": "Sort Order"
+    },
+    "lot": {
+      "lots": "Lots",
+      "selectHomeDesign": "Select Home Design",
+      "searchByLotNoOrHomeDesigns": "Search by Lot No or Home Designs",
+      "homeType": "Home Type",
+      "availableHome": "Available Home",
+      "modelHome": "Model Home",
+      "addLot": "Add lot",
+      "createLots": "Create Lots",
+      "enterLotNumberForLot": "Enter lot number for lot {{lot}}",
+      "enterLotNumbersForLots": "Enter lot numbers for lots {{lots}}",
+      "lotNumberAlreadyUsed": "Lot number already used at {{position}}",
+      "duplicateLotNumbers": "Duplicate lot numbers found at lots {{positions}}",
+      "lotCreatedSuccessfully": "Lot created successfully",
+      "failedToUpdateLot": "Failed to update lot",
+      "lotNo": "Lot No",
+      "sqFeet": "Sq Feet",
+      "lotStatus": "Lot Status",
+      "lotItem": {
+        "lotPlaceholder": "Lot #",
+        "selectHomeDesign": "Select Home Design",
+        "searchHomeDesigns": "Search Home Designs...",
+        "squareFeet": "Square feet",
+        "enterPrice": "Enter Price",
+        "remove": "Remove"
+      }
+    }
+  },
+  "lot": {
+    "table": {
+      "lotNo": "Lot No",
+      "homeDesigns": "Home Designs",
+      "salesAgent": "Sales Agent",
+      "price": "Price",
+      "lotStatus": "Lot Status",
+      "sqFeet": "Sq Feet",
+      "actions": "Actions"
+    },
+    "deleteDialog": {
+      "confirmDelete": "Are you sure ?",
+      "confirmDeleteLot": "You want to delete this lot. This action cannot be undone."
+    }
+  },
+  "validation": {
+    "titleRequired": "Title is required",
+    "titleMinLength": "Title must be at least 2 characters long",
+    "titleMaxLength": "Maximum 50 characters allowed for title",
+    "categoryRequired": "Category is required",
+    "uploadAtLeastOneFile": "Please upload at least one file",
+    "sortOrderWholeNumber": "Sort order must be a whole number",
+    "sortOrderMinValue": "Sort order must be at least 1",
+    "phoneRequired": "Phone number is required"
   }
+
 }
