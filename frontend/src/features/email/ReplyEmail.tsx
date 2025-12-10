@@ -5,7 +5,14 @@ import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichText
 import AiAssistanceButton from '@/components/commonAiAssistance/AiAssistanceButton';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-
+import {
+  FileText,
+  FileSpreadsheet,
+  FileImage,
+  FileText as FileDoc,
+  FileArchive,
+  File,
+} from "lucide-react"
 
 // Types
 interface EmailOption {
@@ -279,32 +286,83 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     'jpg', 'jpeg', 'png', 'gif', 'webp'
   ]
 
-  const handleAttachmentFiles = (updater: File[] | ((prev: File[]) => File[])) => {
-    setAttachedFiles((prev) => {
-      const incomingFiles =
-        typeof updater === 'function' ? updater(prev) : updater
 
-      const validFiles: File[] = []
-      const invalidFiles: string[] = []
+  const handleAttachmentFiles = (
+    input: File[] | ((prev: File[]) => File[])
+  ) => {
+    // ✅ Normalize input → File[]
+    const files: File[] = Array.isArray(input)
+      ? input
+      : input([]) // extract ONLY newly added files
 
-      incomingFiles.forEach((file) => {
-        const ext = file.name.split('.').pop()?.toLowerCase()
-        if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
-          validFiles.push(file)
-        } else {
-          invalidFiles.push(file.name)
-        }
-      })
+    if (!files.length) return
 
-      if (invalidFiles.length) {
-        toast.error(
-          `Invalid file type:\n${invalidFiles.join(', ')}`,
-          { duration: 2000 }
-        )
+    const validFiles: File[] = []
+    const invalidFiles: string[] = []
+
+    files.forEach((file) => {
+      const ext = file.name.split(".").pop()?.toLowerCase()
+      if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
+        validFiles.push(file)
+      } else {
+        invalidFiles.push(file.name)
       }
-
-      return [...prev, ...validFiles]
     })
+
+    if (invalidFiles.length) {
+      toast.error(
+        `Invalid file type:\n${invalidFiles.join(", ")}`,
+        { duration: 5000 }
+      )
+    }
+
+    if (!validFiles.length) return
+
+    setAttachedFiles((prev) => {
+      const existing = new Set(prev.map(f => `${f.name}-${f.size}`))
+
+      const unique = validFiles.filter(
+        f => !existing.has(`${f.name}-${f.size}`)
+      )
+
+      // ✅ FLATTEN correctly
+      return [...prev, ...unique]
+    })
+  }
+
+  const getFileIcon = (fileName: string) => {
+    const ext = fileName.split(".").pop()?.toLowerCase()
+
+    switch (ext) {
+      case "pdf":
+      case "doc":
+      case "docx":
+      case "txt":
+        return <FileDoc className="w-4 h-4 text-blue-600" />
+
+      case "xls":
+      case "xlsx":
+      case "csv":
+        return <FileSpreadsheet className="w-4 h-4 text-green-600" />
+
+      case "ppt":
+      case "pptx":
+        return <FileText className="w-4 h-4 text-orange-600" />
+
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "gif":
+      case "webp":
+        return <FileImage className="w-4 h-4 text-purple-600" />
+
+      case "zip":
+      case "rar":
+        return <FileArchive className="w-4 h-4 text-yellow-600" />
+
+      default:
+        return <File className="w-4 h-4 text-gray-500" />
+    }
   }
 
   return (
@@ -395,7 +453,10 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         <div className="px-4 py-2 border-b space-y-1">
           {attachedFiles.map((file, idx) => (
             <div key={idx} className="flex justify-between items-center text-sm">
-              <span>{file.name}</span>
+              <div className="flex items-center gap-2">
+                {getFileIcon(file.name)}
+                <span className="truncate">{file.name}</span>
+              </div>
               <button
                 onClick={() => removeFile(idx)}
                 className="text-red-500 hover:text-red-700"
