@@ -17,6 +17,12 @@ use App\Jobs\ProcessContactUpload;
 
 class ContactUploadController extends Controller
 {
+    private $urlFields = [
+        'facebook_url',
+        'instagram_url',
+        'linkedin_url',
+    ];
+
     public function store(Request $request)
     {
         $request->validate([

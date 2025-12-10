@@ -70,15 +70,19 @@ class ProcessContactUpload implements ShouldQueue
         $batch = [];
         $processedEmails = [];
 
+        $uploadType = strtolower($this->upload->type ?? 'create'); // create, update, create-or-update
+
         // Process rows
         while (($row = fgetcsv($handle)) !== false) {
             $rowNumber++;
+
             $raw = array_combine($headers, $row);
             if (!$raw) {
                 $this->logError($rowNumber, [], "Invalid row format");
                 continue;
             }
 
+            // Convert row into clean mapped field names
             $data = [];
             foreach ($raw as $header => $value) {
                 $key = $headerToKey[$header];
@@ -87,7 +91,7 @@ class ProcessContactUpload implements ShouldQueue
 
             $mapped = $this->mapRow($data, $this->upload->mapping ?? []);
 
-            // Validate required fields
+            // Validate EMAIL
             if (empty($mapped['email'])) {
                 $this->logError($rowNumber, $data, "Email is required");
                 continue;
@@ -98,31 +102,37 @@ class ProcessContactUpload implements ShouldQueue
                 continue;
             }
 
+            // Required first_name
             if (empty($mapped['first_name'])) {
                 $this->logError($rowNumber, $data, "First name is required");
                 continue;
             }
 
+            // In-CSV duplicate email
             if (isset($processedEmails[$mapped['email']])) {
                 $this->logError($rowNumber, $data, "Duplicate email in CSV");
                 continue;
             }
 
             $existing = Contact::where('email', $mapped['email'])->first();
-            $uploadType = $this->upload->type ?? 'create';
 
-            // Strict rules based on type
-            if ($uploadType === 'create' && $existing) {
-                $this->logError($rowNumber, $data, "Email already exists");
-                continue;
+            // -------- TYPE RULES --------
+            if ($uploadType === 'create') {
+                if ($existing) {
+                    $this->logError($rowNumber, $data, "Email already exists");
+                    continue;
+                }
             }
 
-            if ($uploadType === 'update' && !$existing) {
-                $this->logError($rowNumber, $data, "Email not found");
-                continue;
+            if ($uploadType === 'update') {
+                if (!$existing) {
+                    $this->logError($rowNumber, $data, "Email not found for update");
+                    continue;
+                }
             }
 
-            // Mark email processed
+            // create-or-update → always allowed
+
             $processedEmails[$mapped['email']] = true;
 
             $relations = $mapped['_relations'] ?? null;
@@ -136,12 +146,12 @@ class ProcessContactUpload implements ShouldQueue
             ];
 
             if (count($batch) >= $batchSize) {
-                $this->insertBatch($batch);
+                $this->insertBatch($batch, $uploadType);
                 $batch = [];
             }
         }
 
-        if (!empty($batch)) $this->insertBatch($batch);
+        if (!empty($batch)) $this->insertBatch($batch, $uploadType);
 
         fclose($handle);
 
@@ -150,16 +160,86 @@ class ProcessContactUpload implements ShouldQueue
         $this->upload->save();
     }
 
-    private function countRows($filePath)
+    private function insertBatch($batch, $uploadType)
     {
-        $h = fopen($filePath, 'r');
-        fgetcsv($h); // skip header
-        $count = 0;
-        while (fgetcsv($h) !== false) $count++;
-        fclose($h);
-        return $count;
+        foreach ($batch as $item) {
+
+            $mapped = $item['data'];
+            $relations = $item['relations'];
+            $row = $item['row'];
+            $existing = $item['existing'];
+
+            try {
+
+                // -------------------------
+                // CREATE
+                // -------------------------
+                if ($uploadType === 'create') {
+                    $contact = Contact::create($mapped);
+
+                    $this->logSuccess($row, $mapped, "Created contact");
+
+                    if ($relations) {
+                        $warnings = $this->syncRelations($contact, $relations);
+                        $this->logWarningsIfAny($row, $mapped, $warnings, "Created");
+                    }
+
+                    continue;
+                }
+
+                // -------------------------------------------------
+                // UPDATE
+                // -------------------------------------------------
+                if ($uploadType === 'update') {
+                    if (!$existing) {
+                        $this->logError($row, $mapped, "Cannot update: contact not found");
+                        continue;
+                    }
+
+                    $existing->update($mapped);
+                    $contact = $existing;
+
+                    $warnings = $relations ? $this->syncRelations($contact, $relations) : [];
+
+                    $this->logResult($row, $mapped, $warnings, "Updated");
+
+                    continue;
+                }
+
+                // -------------------------------------------------
+                // CREATE OR UPDATE
+                // -------------------------------------------------
+                if ($uploadType === 'create-or-update') {
+
+                    if ($existing) {
+                        $existing->update($mapped);
+                        $contact = $existing;
+
+                        $warnings = $relations ? $this->syncRelations($contact, $relations) : [];
+
+                        $this->logResult($row, $mapped, $warnings, "Updated");
+
+                    } else {
+                        $contact = Contact::create($mapped);
+
+                        $this->logSuccess($row, $mapped, "Created new contact");
+
+                        if ($relations) {
+                            $warnings = $this->syncRelations($contact, $relations);
+                            $this->logWarningsIfAny($row, $mapped, $warnings, "Created");
+                        }
+                    }
+                }
+
+            } catch (\Throwable $e) {
+                $this->logError($row, $mapped, "Failed: " . $e->getMessage());
+            }
+        }
     }
 
+    // -----------------------------
+    // LOGGING HELPERS
+    // -----------------------------
     private function logError($row, $data, $msg)
     {
         ContactUploadLog::create([
@@ -172,105 +252,50 @@ class ProcessContactUpload implements ShouldQueue
         $this->upload->increment('error_count');
     }
 
-    private function insertBatch($batch)
+    private function logSuccess($row, $data, $msg)
     {
-        foreach ($batch as $item) {
+        ContactUploadLog::create([
+            'upload_id'  => $this->upload->id,
+            'row_number' => $row,
+            'status'     => 'success',
+            'data'       => $data,
+            'message'    => $msg,
+        ]);
+        $this->upload->increment('success_count');
+    }
 
-            $mapped = $item['data'];
-            $relations = $item['relations'];
-            $row = $item['row'];
-            $existing = $item['existing'];
-            $type = $this->upload->type ?? 'create';
+    private function logWarningsIfAny($row, $data, $warnings, $action)
+    {
+        if (!$warnings) return;
 
-            try {
+        ContactUploadLog::create([
+            'upload_id'  => $this->upload->id,
+            'row_number' => $row,
+            'status'     => 'warning',
+            'data'       => $data,
+            'message'    => $action . ' (Warnings: ' . implode(', ', $warnings) . ')',
+        ]);
 
-                // CREATE
-                if ($type === 'create') {
-                    if ($existing) {
-                        ContactUploadLog::create([
-                            'upload_id'  => $this->upload->id,
-                            'row_number' => $row,
-                            'status'     => 'error',
-                            'data'       => $mapped,
-                            'message'    => 'Cannot create: email already exists (' . $mapped['email'] . ')',
-                        ]);
-                        $this->upload->increment('error_count');
-                        continue;
-                    }
-                    $contact = Contact::create($mapped);
-                    ContactUploadLog::create([
-                        'upload_id'  => $this->upload->id,
-                        'row_number' => $row,
-                        'status'     => 'success',
-                        'data'       => $mapped,
-                        'message'    => 'Created new contact',
-                    ]);
-                    $this->upload->increment('success_count');
+        $this->upload->increment('warning_count');
+    }
 
-                    if ($relations) {
-                        $warnings = $this->syncRelations($contact, $relations);
-                        if ($warnings) {
-                            ContactUploadLog::create([
-                                'upload_id'  => $this->upload->id,
-                                'row_number' => $row,
-                                'status'     => 'warning',
-                                'data'       => $mapped,
-                                'message'    => 'Created (Warnings: ' . implode(', ', $warnings) . ')',
-                            ]);
-                            $this->upload->increment('warning_count');
-                        }
-                    }
-                    continue;
-                }
-
-                // UPDATE / CREATE-OR-UPDATE
-                if (!$existing) {
-                    ContactUploadLog::create([
-                        'upload_id'  => $this->upload->id,
-                        'row_number' => $row,
-                        'status'     => 'error',
-                        'data'       => $mapped,
-                        'message'    => 'Cannot update: existing contact missing (email: '.$mapped['email'].')',
-                    ]);
-                    $this->upload->increment('error_count');
-                    continue;
-                }
-
-                $existing->update($mapped);
-                $contact = $existing;
-
-                $warnings = $relations ? $this->syncRelations($contact, $relations) : [];
-
-                ContactUploadLog::create([
-                    'upload_id'  => $this->upload->id,
-                    'row_number' => $row,
-                    'status'     => empty($warnings) ? 'success' : 'warning',
-                    'data'       => $mapped,
-                    'message'    => empty($warnings) ? 'Updated' : 'Updated (Warnings: ' . implode(', ', $warnings) . ')',
-                ]);
-
-                empty($warnings)
-                    ? $this->upload->increment('success_count')
-                    : $this->upload->increment('warning_count');
-
-            } catch (\Throwable $e) {
-                ContactUploadLog::create([
-                    'upload_id'  => $this->upload->id,
-                    'row_number' => $row,
-                    'status'     => 'error',
-                    'data'       => $mapped,
-                    'message'    => 'Failed: '.$e->getMessage(),
-                ]);
-                $this->upload->increment('error_count');
-            }
+    private function logResult($row, $data, $warnings, $action)
+    {
+        if (empty($warnings)) {
+            $this->logSuccess($row, $data, $action);
+        } else {
+            $this->logWarningsIfAny($row, $data, $warnings, $action);
         }
     }
 
+    // -----------------------------
+    // RELATIONS HANDLING
+    // -----------------------------
     private function syncRelations($contact, $relations)
     {
         $warnings = [];
 
-        // Tags
+        // TAGS
         if (!empty($relations['tags'])) {
             $tagIds = [];
             foreach ($relations['tags'] as $tagName) {
@@ -279,51 +304,73 @@ class ProcessContactUpload implements ShouldQueue
             $contact->tags()->sync($tagIds);
         }
 
-        // Source
+        // SOURCE
         if (!empty($relations['source'])) {
             $source = \App\Models\Tenant\LeadSource::firstOrCreate(['name' => $relations['source']]);
             $contact->source_id = $source->id;
         }
 
-        // Country
+        // COUNTRY
         if (!empty($relations['country'])) {
-            $country = \App\Models\Country::where('name', $relations['country'])->first();
-            $country ? $contact->country_id = $country->id : $warnings[] = "Country '{$relations['country']}' not found";
+            $country = \App\Models\Country::whereRaw("LOWER(name)=?", [strtolower($relations['country'])])->first();
+            if ($country) {
+                $contact->country_id = $country->id;
+            } else {
+                $warnings[] = "Country '{$relations['country']}' not found";
+            }
         }
 
-        // State
+        // STATE
         if (!empty($relations['state'])) {
-            $state = \App\Models\State::where('name', $relations['state'])->first();
-            $state ? $contact->state_id = $state->id : $warnings[] = "State '{$relations['state']}' not found";
+            $state = \App\Models\State::whereRaw("LOWER(name)=?", [strtolower($relations['state'])])->first();
+            if ($state) {
+                $contact->state_id = $state->id;
+            } else {
+                $warnings[] = "State '{$relations['state']}' not found";
+            }
         }
 
-        // City
+        // CITY
         if (!empty($relations['city'])) {
-            $city = \App\Models\City::where('name', $relations['city'])->first();
-            $city ? $contact->city_id = $city->id : $warnings[] = "City '{$relations['city']}' not found";
+            $city = \App\Models\City::whereRaw("LOWER(name)=?", [strtolower($relations['city'])])->first();
+            if ($city) {
+                $contact->city_id = $city->id;
+            } else {
+                $warnings[] = "City '{$relations['city']}' not found";
+            }
         }
 
-        // Followers
+        // FOLLOWERS
         if (!empty($relations['followers'])) {
             $ids = [];
             $notFound = [];
+
             foreach ($relations['followers'] as $identifier) {
                 $emp = \App\Models\Tenant\Employee::where('id', $identifier)
                     ->orWhere('work_email', $identifier)
-                 //  ->orWhere('first_name', $identifier)
-                    //->orWhere('last_name', $identifier)
-                    ->orWhereRaw("CONCAT(first_name,' ',last_name)=?", [$identifier])
+                    ->orWhere('first_name', $identifier)
+                    ->orWhere('last_name', $identifier)
+                    ->orWhereRaw("LOWER(CONCAT(first_name,' ',last_name)) = ?", [strtolower($identifier)])
                     ->first();
-                $emp ? $ids[] = $emp->id : $notFound[] = $identifier;
+
+                if ($emp) {
+                    $ids[] = $emp->id;
+                } else {
+                    $notFound[] = $identifier;
+                }
             }
+
             if ($ids) $contact->followers()->sync($ids);
-            if ($notFound) $warnings[] = "Followers not found: ".implode(', ', $notFound);
+            if ($notFound) $warnings[] = "Followers not found: " . implode(', ', $notFound);
         }
 
         $contact->save();
         return $warnings;
     }
 
+    // -----------------------------
+    // MAP CSV → CONTACT FIELDS
+    // -----------------------------
     private function mapRow($data, $mapping)
     {
         $mapped = [];
@@ -335,28 +382,46 @@ class ProcessContactUpload implements ShouldQueue
             $value = is_string($value) ? trim($value) : $value;
 
             // Relations
-            if (in_array($field, ['tags','followers']) && $value) {
+            if (in_array($field, ['tags', 'followers']) && $value) {
                 $rel[$field] = array_filter(array_map('trim', explode(',', $value)));
                 continue;
             }
-            if (in_array($field, ['country','state','city']) && $value) {
+
+            if (in_array($field, ['country', 'state', 'city']) && $value) {
                 $rel[$field] = $value;
                 continue;
             }
+
             if ($field === 'source' && $value) {
                 $rel['source'] = $value;
                 continue;
             }
 
+            // Date of birth
             if ($field === 'dob' && $value) {
-                try { $value = \Carbon\Carbon::parse($value)->format('Y-m-d'); } catch (\Throwable) { $value = null; }
+                try {
+                    $value = \Carbon\Carbon::parse($value)->format('Y-m-d');
+                } catch (\Throwable) {
+                    $value = null;
+                }
             }
 
             $mapped[$field] = $value;
         }
 
         if ($rel) $mapped['_relations'] = $rel;
+
         return $mapped;
+    }
+
+    private function countRows($filePath)
+    {
+        $h = fopen($filePath, 'r');
+        fgetcsv($h); 
+        $count = 0;
+        while (fgetcsv($h) !== false) $count++;
+        fclose($h);
+        return $count;
     }
 
     private function failUpload($msg)
