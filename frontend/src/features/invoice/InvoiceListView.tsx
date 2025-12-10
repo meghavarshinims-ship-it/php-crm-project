@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -38,11 +39,12 @@ const InvoiceTableSkeleton: React.FC = () => (
 )
 
 const InvoiceListView: React.FC = () => {
+  const { t } = useTranslation()
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [activeTab, setActiveTab] = useState("all")
- 
+
   const { data: invoiceInfo, isLoading } = useInvoice(page, search,activeTab)
 
 
@@ -59,7 +61,7 @@ const InvoiceListView: React.FC = () => {
 
 
   // ✅ Columns definition (no delete now)
-  const invoiceColumns = useMemo(() => getInvoiceColumns({t}), [t])
+  const invoiceColumns = useMemo(() => getInvoiceColumns(t), [t])
 
   return (
     <>

@@ -32,6 +32,12 @@ import { DeleteGeminiDetails } from "./DeleteGeminiDetails";
 import { useIntegration } from "./IntegrationContext"; // ✅ context import
 import { useTranslation } from "react-i18next";
 
+interface FormValues {
+  key: string;
+  value: string;
+  provider?: string;
+}
+
 interface ConnectGeminiProps {
   configData?: FormValues | null;
   open: boolean;
@@ -87,8 +93,6 @@ export const ConnectGemini = ({
     value: z.string().min(1, t('software_integration.common.value_required')),
     provider: z.string().optional(),
   });
-
-  type FormValues = z.infer<typeof formSchema>;
 
   const fieldLabels: any = {
     key: t('software_integration.gemini.api_key'),

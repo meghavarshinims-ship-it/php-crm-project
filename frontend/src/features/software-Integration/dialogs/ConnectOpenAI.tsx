@@ -56,6 +56,12 @@ function maskValue(value: string, visibleChars = 4) {
   return visiblePart + maskedPart;
 }
 
+interface FormValues {
+  key: string;
+  value: string;
+  provider?: string;
+}
+
 interface ConnectOpenAIProps {
   configData?: FormValues | null;
   open: boolean;
@@ -84,8 +90,6 @@ export const ConnectOpenAI = ({
     value: z.string().min(1, t('software_integration.common.value_required')),
     provider: z.string().optional(),
   });
-
-  type FormValues = z.infer<typeof formSchema>;
 
   const fieldLabels: any = {
     key: t('software_integration.openai.api_key'),
