@@ -171,10 +171,10 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-md border h-full border-gray-200 flex flex-col">
+    <div className="bg-white h-full flex flex-col">
       {/* Header Section with AI Toggle */}
-      <div className="p-6 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-4">
+      <div className="p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between">
           <h1 className="text-lg font-semibold text-gray-900 truncate flex-1">
             {selectedEmail.subject || 'No Subject'}
           </h1>
@@ -309,7 +309,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
       </div>
 
       {/* ðŸ"¥ Email Thread Display using Common Component */}
-      <div className="flex-1 overflow-auto">
+      <div className="overflow-auto max-h-[calc(100vh-140px)]">
         {formattedEmail && (
           <EmailThread
             email={formattedEmail}

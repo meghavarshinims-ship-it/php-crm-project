@@ -5,7 +5,7 @@ import './EmailNotificationCard.css'
 import {
   aiSummary,
 } from "@/api/aiAssistance";
-import { useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
@@ -18,73 +18,73 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         : "bg-white"; // read
 
 
-const [AISummary, setAISummary] = useState("Analyzing conversation...")
+  const [AISummary, setAISummary] = useState("Analyzing conversation...")
   // const [score, setScore] = useState(0);
   const [color, setColor] = useState("#e7edfaff");
 
 
 
-    // Function to get color based on score
-// const getHealthColor = (scoreValue: number) => {
-//   if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
-//   if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
-//   if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
-//   return "#DC2626";                                 
-// };
+  // Function to get color based on score
+  // const getHealthColor = (scoreValue: number) => {
+  //   if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
+  //   if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
+  //   if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
+  //   return "#DC2626";                                 
+  // };
 
-const getHealthColor = (scoreValue: number) => {
-  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
-  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
-  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
-  return "#ffd7d7ff";                                 
-};
-useEffect(() => {
-  let isMounted = true;
-
-  const fetchSummary = async () => {
-    try {
-      const summary = await aiSummary({
-        email_log_id: email.id, // ✅ use this card’s email id
-        user_id: 0,
-      });
-
-      if (!isMounted) return;
-
-      if (summary?.error) {
-        setAISummary("Analyzing conversation...");
-      } else {
-        // ✅ Properly display only the key summary text
-        setAISummary(summary?.lead_health || "No summary");
-        const s = summary?.health_score || 0;
-        setColor(getHealthColor(s));
-      }
-    } catch (err) {
-      if (isMounted) {
-        console.error("Error fetching summary:", err);
-        setAISummary("Analyzing conversation...");
-      }
-    }
+  const getHealthColor = (scoreValue: number) => {
+    if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";
+    if (scoreValue >= 7 && scoreValue <= 8) return "#fbffc0ff";
+    if (scoreValue >= 4 && scoreValue <= 6) return "#ffeee5ff";
+    return "#ffd7d7ff";
   };
+  useEffect(() => {
+    let isMounted = true;
 
-  // ✅ Load summary immediately when component mounts
-  fetchSummary();
+    const fetchSummary = async () => {
+      try {
+        const summary = await aiSummary({
+          email_log_id: email.id, // ✅ use this card’s email id
+          user_id: 0,
+        });
 
-  // Cleanup
-  return () => {
-    isMounted = false;
-  };
-}, [email.id]); // ✅ Runs once per card when it mounts or email changes
+        if (!isMounted) return;
+
+        if (summary?.error) {
+          setAISummary("Analyzing conversation...");
+        } else {
+          // ✅ Properly display only the key summary text
+          setAISummary(summary?.lead_health || "No summary");
+          const s = summary?.health_score || 0;
+          setColor(getHealthColor(s));
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error("Error fetching summary:", err);
+          setAISummary("Analyzing conversation...");
+        }
+      }
+    };
+
+    // ✅ Load summary immediately when component mounts
+    fetchSummary();
+
+    // Cleanup
+    return () => {
+      isMounted = false;
+    };
+  }, [email.id]); // ✅ Runs once per card when it mounts or email changes
 
 
   return (
     <div
       key={email.id}
       onClick={() => setSelectedEmail(email)}
-      className={`p-2 cursor-pointer border rounded-lg flex flex-col gap-1 mb-[8px] last:mb-0 ml-[10px] mr-[10px] transition-colors
+      className={`p-2 cursor-pointer border rounded-lg flex flex-col gap-1 mb-[8px] last:mb-0 transition-colors
       ${bgColor === email.id
           ? "border-blue-500 bg-blue-50"
-          : "border-gray-200 hover:border-blue-500"}
-      ${!email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
+          : "border-gray-100 hover:border-blue-500"}
+      ${!email.is_read ? "bg-[#f3f3ff]" : "bg-white"}
       `}
     >
       <div className="flex items-center">
@@ -112,7 +112,7 @@ useEffect(() => {
                   </span>
                 )}
               </span> */}
-              <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+              <span className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
                 {email.profile ? (
                   <img
                     src={email.profile}
@@ -121,7 +121,7 @@ useEffect(() => {
                   />
                 ) : (
                   <span className="text-sm">
-                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : 'U'}
+                    {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : 'U'}
                   </span>
                 )}
               </span>
@@ -133,7 +133,7 @@ useEffect(() => {
               <span className={`ml-1 cursor-pointer text-yellow-500`}>
                 {email.is_favorite ? "★" : "☆"}
               </span>
-              
+
               {/* Email read/unread icon */}
               {/* <span className="ml-2">
                 {email.is_read ? (
@@ -147,7 +147,7 @@ useEffect(() => {
                 )}
               </span> */}
             </div>
-           
+
             {/* Time */}
             <div className="flex">
               <div className="text-xs text-gray-400 pr-[5px]">
@@ -162,70 +162,70 @@ useEffect(() => {
 
       {/* Subject and body */}
       <div className="gap-2 items-center mt-1 overflow-hidden whitespace-nowrap">
-         <div className="flex justify-between">
+        <div className="flex justify-between">
           <h3
-            className="font-semibold text-gray-900 truncate mr-2"
+            className={`text-gray-900 truncate mr-2 ${!email.is_read ? "font-semibold" : "font-normal"}`}
             title={email.subject || "No Subject"}
           >
             {email.subject
               ? email.subject.split(" ").slice(0, 3).join(" ") +
-                (email.subject.split(" ").length > 2 ? "..." : "")
+              (email.subject.split(" ").length > 2 ? "..." : "")
               : "No Subject"}
           </h3>
 
 
-              <div className="text-xs text-gray-400 pr-[5px]">
-                <span
+          <div className="text-xs text-gray-400 pr-[5px]">
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                backgroundColor: color, // soft red background
+                color: "#1a1111ff", // dark red text/icon
+                borderRadius: "9999px",
+                padding: "3px 8px",
+                fontSize: "8px",
+                fontWeight: "800",
+                textTransform: "capitalize",
+              }}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                  fill="#2563eb"
+                  opacity="0.9"
+                />
+                <path
+                  d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                  fill="#3b82f6"
+                />
+              </svg>
+              <h2
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  backgroundColor: color, // soft red background
-                  color: "#1a1111ff", // dark red text/icon
-                  borderRadius: "9999px",
-                  padding: "3px 8px",
-                  fontSize: "8px",
-                  fontWeight: "800",
-                  textTransform: "capitalize",
+                  margin: 0,
+                  fontSize: "12px",
+                  fontWeight: "500",
                 }}
               >
-            <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                  >
-                                    <path
-                                      d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-                                      fill="#2563eb"
-                                      opacity="0.9"
-                                    />
-                                    <path
-                                      d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
-                                      fill="#3b82f6"
-                                    />
-                                  </svg>
-                <h2
-                  style={{
-                    margin: 0,
-                    fontSize: "12px",
-                    fontWeight: "500",
-                  }}
-                >
-                 {AISummary ? (
-        <p style={{ margin: 0 }}>
-          {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
-        </p>
-      ) : (
-        <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
-      )}
-                </h2>
-              </span>
-              </div>
-              </div>
-        
-    
+                {AISummary ? (
+                  <p style={{ margin: 0 }}>
+                    {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
+                  </p>
+                ) : (
+                  <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
+                )}
+              </h2>
+            </span>
+          </div>
+        </div>
+
+
         <ul className="gmailContHidden">
           <li
             className="text-gray-600 line-clamp-2 truncate"

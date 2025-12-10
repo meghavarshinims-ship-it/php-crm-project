@@ -73,6 +73,53 @@ export function DataTableNewPagination<TRow = any>({
         return Math.floor(offset / perPage);
     }, [offset, perPage]);
 
+    // ✅ Calculate which page numbers to display with ellipsis
+    const visiblePages = useMemo(() => {
+        const totalPages = pages.length + 1; // +1 for page 0
+
+        // If 5 or fewer pages, show all
+        if (totalPages <= 5) {
+            return pages.map(p => ({ type: 'page' as const, ...p, key: `page-${p.pageNum}` }));
+        }
+
+        const items: Array<{ type: 'page' | 'ellipsis'; pageNum?: number; cursor?: string; key: string }> = [];
+
+        // Always show first 2 pages
+        if (currentPage <= 2) {
+            // Show first 4 pages + ellipsis + last
+            for (let i = 0; i < Math.min(4, pages.length); i++) {
+                items.push({ type: 'page', ...pages[i], key: `page-${pages[i].pageNum}` });
+            }
+            if (pages.length > 4) {
+                items.push({ type: 'ellipsis', key: 'ellipsis-end' });
+            }
+        }
+        // Show ellipsis on both sides (middle pages)
+        else if (currentPage >= 3 && currentPage < totalPages - 3) {
+            items.push({ type: 'page', ...pages[0], key: `page-${pages[0].pageNum}` });
+            items.push({ type: 'ellipsis', key: 'ellipsis-start' });
+
+            // Show current page and neighbors
+            for (let i = Math.max(0, currentPage - 2); i <= Math.min(pages.length - 1, currentPage + 1); i++) {
+                items.push({ type: 'page', ...pages[i], key: `page-${pages[i].pageNum}` });
+            }
+
+            items.push({ type: 'ellipsis', key: 'ellipsis-end' });
+        }
+        // Near the end
+        else {
+            items.push({ type: 'page', ...pages[0], key: `page-${pages[0].pageNum}` });
+            items.push({ type: 'ellipsis', key: 'ellipsis-start' });
+
+            // Show last 4 pages
+            for (let i = Math.max(0, pages.length - 4); i < pages.length; i++) {
+                items.push({ type: 'page', ...pages[i], key: `page-${pages[i].pageNum}` });
+            }
+        }
+
+        return items;
+    }, [pages, currentPage]);
+
     const handlePageClick = (pageNum: number, pageCursor: string) => {
         setCursor(pageCursor);
         setOffset(pageNum * perPage);
@@ -117,19 +164,25 @@ export function DataTableNewPagination<TRow = any>({
                         1
                     </Button>
 
-                    {/* Other pages from paging object */}
-                    {pages.map(({ pageNum, cursor: pageCursor }) => (
-                        <Button
-                            key={pageNum}
-                            variant={currentPage === pageNum ? "default" : "ghost"}
-                            size="sm"
-                            disabled={metaQuery.isFetching}
-                            onClick={() => handlePageClick(pageNum, pageCursor)}
-                            className="min-w-[36px]"
-                        >
-                            {pageNum + 1}
-                        </Button>
-                    ))}
+                    {/* Pages with ellipsis */}
+                    {visiblePages.map((item) =>
+                        item.type === 'ellipsis' ? (
+                            <span key={item.key} className="px-2 text-gray-500">
+                                ...
+                            </span>
+                        ) : (
+                            <Button
+                                key={item.key}
+                                variant={currentPage === item.pageNum ? "default" : "ghost"}
+                                size="sm"
+                                disabled={metaQuery.isFetching}
+                                onClick={() => handlePageClick(item.pageNum!, item.cursor!)}
+                                className="min-w-[36px] text-[12px]"
+                            >
+                                {item.pageNum! + 1}
+                            </Button>
+                        )
+                    )}
                 </div>
 
                 {/* Right - Next Button & Info */}
