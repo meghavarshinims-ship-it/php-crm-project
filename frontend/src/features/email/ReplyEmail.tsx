@@ -273,8 +273,42 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setOpen?.(false);
   };
 
+  const ALLOWED_EXTENSIONS = [
+    'pdf', 'docx', 'xlsx', 'pptx',
+    'txt', 'csv',
+    'jpg', 'jpeg', 'png', 'gif', 'webp'
+  ]
+
+  const handleAttachmentFiles = (updater: File[] | ((prev: File[]) => File[])) => {
+    setAttachedFiles((prev) => {
+      const incomingFiles =
+        typeof updater === 'function' ? updater(prev) : updater
+
+      const validFiles: File[] = []
+      const invalidFiles: string[] = []
+
+      incomingFiles.forEach((file) => {
+        const ext = file.name.split('.').pop()?.toLowerCase()
+        if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
+          validFiles.push(file)
+        } else {
+          invalidFiles.push(file.name)
+        }
+      })
+
+      if (invalidFiles.length) {
+        toast.error(
+          `Invalid file type:\n${invalidFiles.join(', ')}`,
+          { duration: 2000 }
+        )
+      }
+
+      return [...prev, ...validFiles]
+    })
+  }
+
   return (
-    <div className="max-w-4xl mx-auto mt-10 p-4 border rounded-lg shadow-sm bg-white relative flex flex-col h-[80vh]">
+    <div className="max-w-4xl mx-auto p-4 border rounded-lg shadow-sm bg-white relative flex flex-col h-[80vh]">
       <button
         onClick={handleDiscard}
         className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 font-bold text-lg"
@@ -319,7 +353,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder=""
+              placeholder="Cc"
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -329,7 +363,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder=""
+              placeholder="Bcc"
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -355,7 +389,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         style={{ minHeight: '200px' }}
       />
 
-      <TextEditorToolbar targetRef={textRef} setFile={setAttachedFiles} />
+      <TextEditorToolbar targetRef={textRef} setFile={handleAttachmentFiles} />
 
       {attachedFiles.length > 0 && (
         <div className="px-4 py-2 border-b space-y-1">
