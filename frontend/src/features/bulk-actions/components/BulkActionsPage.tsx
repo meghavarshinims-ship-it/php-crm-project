@@ -246,10 +246,10 @@ const BulkActionsPage: React.FC = () => {
             ),
         },
         {
-            accessorKey: 'operation',
-            header: 'Operation',
-            cell: () => (
-                <span className="font-medium text-xs text-[#64676E]">{"Import"}</span>
+            accessorKey: 'type',
+            header: 'Type',
+            cell: ({ row }) => (
+                <span className="font-medium text-xs text-[#64676E]">{row.original.type}</span>
             ),
         },
         {
@@ -257,13 +257,13 @@ const BulkActionsPage: React.FC = () => {
             header: 'Status',
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium text-xs text-[#64676E] ${row.original.status === 'uploaded'
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium text-xs text-[#64676E] ${row.original.status === 'completed'
                         ? 'bg-green-100 text-green-800'
-                        : row.original.status === 'processing'
+                        : row.original.status === 'uploaded'
                             ? 'bg-blue-100 text-blue-800'
                             : row.original.status === 'failed'
                                 ? 'bg-red-100 text-red-800'
-                                : 'bg-gray-100 text-gray-800'
+                                : 'bg-orange-100 text-orange-800'
                         }`}
                 >
                     {row.original.status}
@@ -366,7 +366,6 @@ const BulkActionsPage: React.FC = () => {
                         >
                             View Statistics
                         </DropdownMenuItem>
-                        <DropdownMenuItem>Download Report</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             ),
@@ -438,6 +437,7 @@ const BulkActionsPage: React.FC = () => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="all">All Status</SelectItem>
+                                    <SelectItem value="completed">Completed</SelectItem>
                                     <SelectItem value="uploaded">Uploaded</SelectItem>
                                     <SelectItem value="processing">Processing</SelectItem>
                                     <SelectItem value="failed">Failed</SelectItem>

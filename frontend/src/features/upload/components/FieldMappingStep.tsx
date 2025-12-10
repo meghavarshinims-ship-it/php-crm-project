@@ -224,8 +224,8 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                               <SelectItem
                                 key={option.value}
                                 value={option.value}
-                              // disabled={isDisabled}
-                              // className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+                              disabled={isDisabled}
+                              className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
                               >
                                 <div className="flex items-center justify-between w-full">
                                   <span>{option.label}</span>
