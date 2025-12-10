@@ -25,6 +25,9 @@ class ContactUploadController extends Controller
     ];
 public function store(Request $request)
 {
+
+
+
     $request->validate([
         'file' => 'required|file',
         'file_name' => 'required|string',
@@ -105,7 +108,7 @@ public function store(Request $request)
         $upload = ContactUpload::findOrFail($upload_id);
 
     
-         $staticMapping = ContactMapping::STATIC_FIELDS;
+         $staticMapping = ContactMapping::getDynamicFields();
 
 
         $filePath = storage_path('app/' . $upload->file_path);
@@ -326,4 +329,65 @@ public function getUploadLogs(Request $request, $upload_id)
         ],
     ]);
 }
+
+public function downloadCsv($upload_id, Request $request)
+{
+    $statusFilter = $request->query('status');
+
+    $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
+        ->orderBy('row_number', 'asc');
+
+    if (!empty($statusFilter)) {
+        $logsQuery->where('status', $statusFilter);
+    }
+
+    $logs = $logsQuery->get();
+
+    $filename = "upload_logs_{$upload_id}.csv";
+
+    $headers = [
+        "Content-type"        => "text/csv",
+        "Content-Disposition" => "attachment; filename={$filename}",
+        "Pragma"              => "no-cache",
+        "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+        "Expires"             => "0"
+    ];
+
+    $columns = [
+   
+        'first_name',
+        'last_name',
+        'email',
+        'status',
+        'message',
+        'created_at'
+    ];
+
+    $callback = function () use ($logs, $columns) {
+        $file = fopen('php://output', 'w');
+
+        // Header row
+        fputcsv($file, $columns);
+
+        foreach ($logs as $log) {
+            $data = $log->data ?? [];
+
+            fputcsv($file, [
+ 
+                $data['first_name'] ?? '',
+                $data['last_name'] ?? '',
+                $data['email'] ?? '',
+                $log->status,
+                $log->message,
+                $log->created_at,
+            ]);
+        }
+
+        fclose($file);
+    };
+
+    return response()->stream($callback, 200, $headers);
+}
+
+
 }
