@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useTranslation } from 'react-i18next'
 import {
   Select,
   SelectTrigger,
@@ -28,7 +29,8 @@ interface LotItemProps {
 }
 
 export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: LotItemProps) {
-  
+  const { t } = useTranslation()
+
   const [search, setSearch] = useState('')
 
   // Filter home designs based on search
@@ -42,7 +44,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
     <div className='rounded-lg border p-4 shadow-sm'>
       <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
         <Input
-          placeholder='Lot #'
+          placeholder={t('lot.lotItem.lotPlaceholder')}
           value={lot.number}
           maxLength={10}
           onChange={(e) => {
@@ -60,12 +62,12 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           }
         >
           <SelectTrigger className="min-w-[190px] flex-1">
-            <SelectValue placeholder="Select Home Design" />
+            <SelectValue placeholder={t('lot.lotItem.selectHomeDesign')} />
           </SelectTrigger>
           <SelectContent className="z-[9999]">
              <div className='p-2'>
             <Input
-                    placeholder='Search Home Designs...'
+                    placeholder={t('lot.lotItem.searchHomeDesigns')}
                       value={search}
                       onChange={(e) => {
                         setSearch(e.target.value)
@@ -85,7 +87,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
 
         <Input
          type="number"
-          placeholder='Square feet'
+          placeholder={t('lot.lotItem.squareFeet')}
           value={lot.sqft}
           maxLength={10}
           onChange={(e) => {
@@ -100,7 +102,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
 
         <Input
          type="number"
-          placeholder='Enter Price'
+          placeholder={t('lot.lotItem.enterPrice')}
           value={lot.price}
           maxLength={10}
           onChange={(e) => {
@@ -119,7 +121,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           onClick={() => removeLot(lot.id)}
           className='flex-shrink-0 text-red-500 hover:bg-red-50 hover:text-red-600'
         >
-          Remove
+          {t('lot.lotItem.remove')}
         </Button>
       </div> }
     </div>

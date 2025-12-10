@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -27,28 +28,30 @@ import { DeleteTwilioDetails } from "./DeleteTwilioDetails";
 import { DialogClose } from "@radix-ui/react-dialog";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
-// ✅ Schema validation
-const formSchema = z.object({
-    TWILIO_SID: z.string().min(1, "SID is required"),
-    TWILIO_TOKEN: z.string().min(1, "Token is required"),
-    TWILIO_FROM: z.string().min(1, "From Number is required"),
-    TWILIO_API_KEY: z.string().min(1, "API Key is required"),
-    TWILIO_API_SECRET: z.string().min(1, "API Secret is required"),
-    TWILIO_APP_SID: z.string().min(1, "App SID is required"),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const fieldLabels: Record<keyof FormValues, string> = {
-    TWILIO_SID: "Twilio SID",
-    TWILIO_TOKEN: "Twilio Token",
-    TWILIO_FROM: "Twilio From Number",
-    TWILIO_API_KEY: "Twilio API Key",
-    TWILIO_API_SECRET: "Twilio API Secret",
-    TWILIO_APP_SID: "Twilio App SID",
-};
 
 export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView, setConnecting, setDisconnecting }: any) => {
+    const { t } = useTranslation();
+
+    // ✅ Schema validation
+    const formSchema = z.object({
+        TWILIO_SID: z.string().min(1, t('software_integration.twilio.sid_required')),
+        TWILIO_TOKEN: z.string().min(1, t('software_integration.twilio.token_required')),
+        TWILIO_FROM: z.string().min(1, t('software_integration.twilio.from_required')),
+        TWILIO_API_KEY: z.string().min(1, t('software_integration.twilio.api_key_required')),
+        TWILIO_API_SECRET: z.string().min(1, t('software_integration.twilio.api_secret_required')),
+        TWILIO_APP_SID: z.string().min(1, t('software_integration.twilio.app_sid_required')),
+    });
+
+    type FormValues = z.infer<typeof formSchema>;
+
+    const fieldLabels: Record<keyof FormValues, string> = {
+        TWILIO_SID: t('software_integration.twilio.sid'),
+        TWILIO_TOKEN: t('software_integration.twilio.token'),
+        TWILIO_FROM: t('software_integration.twilio.from_number'),
+        TWILIO_API_KEY: t('software_integration.twilio.api_key'),
+        TWILIO_API_SECRET: t('software_integration.twilio.api_secret'),
+        TWILIO_APP_SID: t('software_integration.twilio.app_sid'),
+    };
     const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
     const [openDelete, setOpenDelete] = useState(false);
     const form = useForm<FormValues>({
@@ -71,13 +74,13 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             const response = await createTwilioDetails(values);
             console.log(response)
             form.reset();
-            toast.success("Twilio config saved!", { duration: 3000 });
+            toast.success(t('software_integration.twilio.config_saved'), { duration: 3000 });
             setOpen(false);
             setViewOpen(true);
             useConnectionStatusStore.getState().setTwilioConfig(values)
             useConnectionStatusStore.getState().setTwilioConnectionStatus(true)
         } catch (error) {
-            let realMessage = "Something went wrong";
+            let realMessage = t('software_integration.common.something_went_wrong');
 
             if (axios.isAxiosError(error)) {
                 realMessage =
@@ -102,9 +105,9 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             setSavedConfig(null);
             useConnectionStatusStore.getState().setTwilioConfig({})
             setViewOpen(false);
-            toast.error("Twilio config deleted!", { duration: 3000 });
+            toast.error(t('software_integration.twilio.config_deleted'), { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to delete Twilio config", { duration: 3000 });
+            toast.error(t('software_integration.twilio.delete_failed'), { duration: 3000 });
         } finally {
             setDisconnecting(false)
         }
@@ -143,7 +146,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                 {/* <DialogClose onClick={() => { setOpen(false); form.reset(configData) }} /> */}
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
-                        <DialogTitle>Connect Twilio</DialogTitle>
+                        <DialogTitle>{t('software_integration.twilio.connect_title')}</DialogTitle>
                     </DialogHeader>
 
                     <Form {...form}>
@@ -161,7 +164,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                                             <FormLabel>{fieldLabels[name]}</FormLabel>
                                             <FormControl>
                                                 <Input
-                                                    placeholder={`Enter ${fieldLabels[name]}`}
+                                                    placeholder={t(`software_integration.twilio.enter_${name.toLowerCase()}`)}
                                                     {...field}
                                                     type={
                                                         name.includes("SECRET") || name.includes("TOKEN")
@@ -194,7 +197,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                             ))}
 
                             <DialogFooter>
-                                <Button type="submit">Save Configuration</Button>
+                                <Button type="submit">{t('software_integration.twilio.save_configuration')}</Button>
                             </DialogFooter>
                         </form>
                     </Form>
@@ -205,7 +208,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             <Dialog open={openView} onOpenChange={setViewOpen}>
                 <DialogContent className="sm:max-w-[600px]">
                     <DialogHeader>
-                        <DialogTitle>Twilio Configuration</DialogTitle>
+                        <DialogTitle>{t('software_integration.twilio.configuration_title')}</DialogTitle>
                     </DialogHeader>
                     <DialogClose onClick={() => setViewOpen(false)} />
                     {savedConfig && (
@@ -269,14 +272,14 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                             }}
                             className="flex items-center gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                         >
-                            <Edit className="h-4 w-4" /> Edit Config
+                            <Edit className="h-4 w-4" /> {t('software_integration.common.edit')} {t('software_integration.common.config')}
                         </Button>
                         <Button
                             variant="destructive"
                             onClick={() => setOpenDelete(true)}
                             className="flex items-center gap-2"
                         >
-                            <Trash2 className="h-4 w-4" /> Delete Config
+                            <Trash2 className="h-4 w-4" /> {t('software_integration.common.delete')} {t('software_integration.common.config')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

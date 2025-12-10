@@ -143,11 +143,11 @@ class MailController extends Controller
             // Save into DB
             EmailCampaignSetting::updateOrCreate(
                 [
-                    'workspace_id' => $googlekey->workspace_id,
-                    'provider'     => 'google',
+                    'email'              => $userInfo->email,
                 ],
                 [
-                    'email'              => $userInfo->email,
+                    'workspace_id' => $googlekey->id,
+                    'provider'     => 'google',
                     'mail_mailer'        => 'google',
                     'mail_scheme'        => 'oauth2',
                     'mail_host'          => 'smtp.gmail.com',
@@ -195,11 +195,11 @@ class MailController extends Controller
             // Save into DB
             EmailCampaignSetting::updateOrCreate(
                 [
-                    'workspace_id' => $microsoftkey->workspace_id,
-                    'provider'     => 'microsoft',
+                    'email'              => $email,
                 ],
                 [
-                    'email'              => $email,
+                    'workspace_id' => $microsoftkey->id,
+                    'provider'     => 'microsoft',
                     'mail_mailer'        => 'microsoft',
                     'mail_scheme'        => 'oauth2',
                     'mail_host'          => 'smtp.office365.com',

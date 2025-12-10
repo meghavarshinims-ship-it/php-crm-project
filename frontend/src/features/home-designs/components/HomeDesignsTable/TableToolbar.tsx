@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
-//import { getHomeDesignStories, getHomeDesignStatus,getHomeDesignSeries } from '@/api/Dropdown'
 import { getHomeDesignStatus } from '@/api/Dropdown'
 import { Button } from '@/components/ui/button'
-import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import MultiSelect from '@/components/multi-select'
-import { Filters } from '../HomeDesignsTable'
+import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { Filters } from '../HomeDesignsTable'
 import { useAuth } from '@/context/AuthContext';
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   currentFilters: Filters
@@ -23,43 +23,32 @@ type Props = {
 
 const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExportClick }) => {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { identifier } = useParams({ strict: false })
+  const { user, company } = useAuth();
 
-    const { user, company } = useAuth();
-    const isHomeBuilder = company?.crm_type == "homeBuilder";
-    const isPermission =  user?.permissions?.includes('home_builders.home_designs.add');
-  
-  
+  const isHomeBuilder = company?.crm_type === "homeBuilder";
+  const isPermission = user?.permissions?.includes('home_builders.home_designs.add');
 
   const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
- // const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
- //  const [seriesOptions, setSeriesOptions] = useState<{ name: string; id: string }[]>([])
 
-  /** Fetch story & status options once */
+  /** Fetch dropdowns */
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-       /* const [storiesData, statusesData,seriesData] = await Promise.all([
-          getHomeDesignStories(),
-          getHomeDesignStatus(),
-          getHomeDesignSeries()
-        ])*/
-        const [ statusesData] = await Promise.all([
-         // getHomeDesignStories(),
-          getHomeDesignStatus(),
-         // getHomeDesignSeries()
-        ])
-        
-     //   setStoryOptions(storiesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
-        setStatusOptions(statusesData.map((s: any) => ({ label: s.name, value: String(s.id) })))
-      //  setSeriesOptions(seriesData.map((s: any) => ({ name: s.title, id: String(s.id) })))
+        const [statusesData] = await Promise.all([getHomeDesignStatus()])
+        setStatusOptions(statusesData.map((s: any) => ({
+          label: s.name,
+          value: String(s.id)
+        })))
       } catch (err) {
-        console.error('Dropdown fetch failed:', err)
+        console.error(t('homeDesign.dropdown_fetch_failed'), err)
       }
     }
     fetchOptions()
   }, [])
 
+  /** Clear all filters */
   const clearFilters = () => {
     onFiltersChange({
       search: '',
@@ -82,76 +71,63 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
     currentFilters.baths.length > 0 ||
     currentFilters.squareFeet.length > 0
 
-
+  /** Beds Dropdown */
   const bedOptions = [
-    { id: 'l3', name: '<3 Beds' },
-    { id: '3', name: '3 Beds' },
-    { id: '3.5', name: '3.5 Beds' },
-    { id: '4', name: '4 Beds' },
-    { id: '4.5', name: '4.5 Beds' },
-    { id: '5', name: '5+ Beds' }
+    { id: 'l3', name: t('homeDesign.beds.less_than_3') },
+    { id: '3', name: t('homeDesign.beds.3') },
+    { id: '3.5', name: t('homeDesign.beds.3_5') },
+    { id: '4', name: t('homeDesign.beds.4') },
+    { id: '4.5', name: t('homeDesign.beds.4_5') },
+    { id: '5', name: t('homeDesign.beds.5_plus') }
   ]
 
-    const bathOptions = [
-    { id: 'l3', name: '<3 Baths' },
-    { id: '3', name: '3 Baths' },
-    { id: '3.5', name: '3.5 Baths' },
-    { id: '4', name: '4 Baths' },
-    { id: '4.5', name: '4.5 Baths' },
-    { id: '5', name: '5+ Baths' }
+  /** Baths Dropdown */
+  const bathOptions = [
+    { id: 'l3', name: t('homeDesign.baths.less_than_3') },
+    { id: '3', name: t('homeDesign.baths.3') },
+    { id: '3.5', name: t('homeDesign.baths.3_5') },
+    { id: '4', name: t('homeDesign.baths.4') },
+    { id: '4.5', name: t('homeDesign.baths.4_5') },
+    { id: '5', name: t('homeDesign.baths.5_plus') }
   ]
 
-
+  /** Square Footage Dropdown */
   const squareFeetOptions = [
-    { id: 'l3', name: ' <3000' },
+    { id: 'l3', name: t('homeDesign.squareFeet.less_than_3000') },
     { id: '3000-3500', name: '3000-3500' },
     { id: '3500-4000', name: '3500-4000' },
     { id: '4000-4500', name: '4000-4500' },
     { id: '4500-5000', name: '4500-5000' },
     { id: '5000-5500', name: '5000-5500' },
-    { id: '5500', name: '5500+' }
+    { id: '5500', name: t('homeDesign.squareFeet.5500_plus') }
   ]
 
-
-  /** Render */
   return (
     <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-top lg:justify-between">
+      
+      {/* Search + Filters */}
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
         <div className="flex flex-wrap gap-4">
+          
+          {/* Search */}
           <div className="relative w-full sm:w-50">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-          <input
-            type="text"
-            placeholder="Search Home Designs"
-            value={currentFilters.search}
-            onChange={e =>
-              onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })
-            }
-            className="h-10 w-full rounded-sm border border-gray-300 pr-3 pl-10 text-sm"
-          />
-        </div>
-        {/*  <MultiSelect
-            label=""
-            options={seriesOptions}
-            value={currentFilters.series}
-            onChange={v => onFiltersChange({ ...currentFilters, series: v })}
-            placeholder="Series"
-          />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+            <input
+              type="text"
+              placeholder={t('homeDesign.search_placeholder')}
+              value={currentFilters.search}
+              onChange={e => onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })}
+              className="h-10 w-full rounded-sm border border-gray-300 pr-3 pl-10 text-sm"
+            />
+          </div>
 
-          <MultiSelect
-            label=""
-            options={storyOptions}
-            value={currentFilters.stories}
-            onChange={v => onFiltersChange({ ...currentFilters, stories: v })}
-            placeholder="Stories"
-          />*/}
-
+          {/* Filters */}
           <MultiSelect
             label=""
             options={bedOptions}
             value={currentFilters.beds}
             onChange={v => onFiltersChange({ ...currentFilters, beds: v })}
-            placeholder="Beds"
+            placeholder={t('homeDesign.beds.label')}
             width="w-[140px]"
           />
 
@@ -159,8 +135,8 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             label=""
             options={bathOptions}
             value={currentFilters.baths}
-            onChange={v => onFiltersChange({ ...currentFilters, baths: v})}
-            placeholder="Baths"
+            onChange={v => onFiltersChange({ ...currentFilters, baths: v })}
+            placeholder={t('homeDesign.baths.label')}
             width="w-[140px]"
           />
 
@@ -168,32 +144,34 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             label=""
             options={squareFeetOptions}
             value={currentFilters.squareFeet}
-            onChange={v => onFiltersChange({ ...currentFilters, squareFeet: v})}
-            placeholder="Sq Ft"
+            onChange={v => onFiltersChange({ ...currentFilters, squareFeet: v })}
+            placeholder={t('homeDesign.squareFeet.label')}
             width="w-[145px]"
           />
 
           <SingleSelectDropdown
-            label="Status"
-            placeholder="Status"
+            label={t('homeDesign.status')}
+            placeholder={t('homeDesign.status')}
             options={statusOptions}
             value={statusOptions.find(o => o.value === currentFilters.status_get) || null}
-            onChange={opt =>
-              onFiltersChange({ ...currentFilters, status_get: opt?.value || ''})
-            }
+            onChange={opt => onFiltersChange({ ...currentFilters, status_get: opt?.value || '' })}
           />
 
+          {/* Clear Filters */}
           {hasActiveFilters && (
             <Button variant="outline" onClick={clearFilters} className="h-10">
-              Clear Filters
+              {t('homeDesign.clear_filters')}
             </Button>
           )}
         </div>
       </div>
 
+      {/* Actions */}
       <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
 
-       { isHomeBuilder && isPermission && ( <TooltipProvider>
+        {/* Add Button */}
+        {isHomeBuilder && isPermission && (
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -204,28 +182,30 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" align="center">
-                <p>Add Home Design</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>)}
-
-          {/* Export Button with Tooltip */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  onClick={() => onExportClick?.()}
-                  className="hover:bg-gray-200 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
-                >
-                  <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" align="center">
-                <p>Export Home Designs</p>
+                <p>{t('homeDesign.add_home_design')}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-        </div>
+        )}
+
+        {/* Export Button */}
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={() => onExportClick?.()}
+                className="hover:bg-gray-200 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
+              >
+                <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top" align="center">
+              <p>{t('homeDesign.export_home_designs')}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
+      </div>
     </div>
   )
 }

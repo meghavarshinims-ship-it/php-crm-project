@@ -8,9 +8,11 @@ import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
 import StripeConnect from './components/StripeConnect'
+import { useTranslation } from 'react-i18next'
 // import FacebookConnect from './components/Facebook'
 
 export default function softwareIntegrationPage() {
+    const { t } = useTranslation();
     const role = usePermissionStore((state) => state.role);
    console.log(role.slug)
     return (
@@ -20,7 +22,7 @@ export default function softwareIntegrationPage() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
-                                Software Integration
+                                {t('software_integration.title')}
                             </h2>
                         </div>
                     </div>

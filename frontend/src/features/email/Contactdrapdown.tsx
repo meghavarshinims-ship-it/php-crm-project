@@ -157,7 +157,7 @@ export function SearchableDropdown({
           {value.map((v: any, index: number) => (
             <div
               key={`${v.id}-${v.value}`}
-              className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-3 py-1 text-sm"
+              className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full pl-1 pr-3 py-1 text-sm"
             >
               <div
                 className={`w-6 h-6 rounded-full ${getAvatarColor(index)} flex items-center justify-center text-white text-xs font-semibold`}
