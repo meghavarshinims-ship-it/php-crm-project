@@ -148,13 +148,13 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
       {/* Required Fields Info */}
       <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-        <h4 className="text-sm font-medium text-gray-700">Fields required to</h4>
+        <h4 className="text-sm font-medium text-gray-700">Fields required to mapped</h4>
         <div className="space-y-1">
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">›</span> Create contacts
+            <span className="mr-2">›</span> Name
           </div>
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">›</span> Update contacts
+            <span className="mr-2">›</span> Email
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, CalendarIcon, MoreVertical } from 'lucide-react';
+import { BarChart3, CalendarIcon } from 'lucide-react';
 import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { format } from 'date-fns';
 import BulkActionStatsDialog from './BulkActionStatsDialog';
@@ -12,12 +12,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
@@ -273,14 +267,8 @@ const BulkActionsPage: React.FC = () => {
         {
             accessorKey: 'user',
             header: 'User',
-            cell: () => {
-                // const user = row.original.user;
-                const user = {
-                    id: 1,
-                    name: 'John Doe',
-                    initials: 'JD',
-                    color: 'bg-blue-500',
-                };
+            cell: ({ row }) => {
+                const user = row.original.employee;
                 const initials = getUserInitials(user.name);
                 const bgColor = getAvatarColor(user.name);
 
@@ -298,7 +286,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'created_at',
-            header: 'Created (MST)',
+            header: 'Created',
             cell: ({ row }) => {
                 const date = new Date(row.original.created_at);
                 return (
@@ -313,7 +301,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'completed_at',
-            header: 'Completed (MST)',
+            header: 'Completed',
             cell: ({ row }) => {
                 if (!row.original.completed_at) {
                     return <span className="text-sm text-gray-400">-</span>;
@@ -333,9 +321,6 @@ const BulkActionsPage: React.FC = () => {
             id: 'statistics',
             header: 'Statistics',
             cell: ({ row }) => {
-                if (row.original.status !== 'Complete') {
-                    return null;
-                }
                 return (
                     <button
                         onClick={() =>
@@ -347,29 +332,7 @@ const BulkActionsPage: React.FC = () => {
                     </button>
                 );
             },
-        },
-        {
-            id: 'actions',
-            header: 'Actions',
-            cell: ({ row }) => (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
-                            <MoreVertical className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                            onClick={() =>
-                                handleStatsClick(row.original.id, row.original.action_label)
-                            }
-                        >
-                            View Statistics
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            ),
-        },
+        }
     ];
 
     const table = useReactTable({
@@ -438,7 +401,6 @@ const BulkActionsPage: React.FC = () => {
                                 <SelectContent>
                                     <SelectItem value="all">All Status</SelectItem>
                                     <SelectItem value="completed">Completed</SelectItem>
-                                    <SelectItem value="uploaded">Uploaded</SelectItem>
                                     <SelectItem value="processing">Processing</SelectItem>
                                     <SelectItem value="failed">Failed</SelectItem>
                                     <SelectItem value="queued">Queued</SelectItem>
