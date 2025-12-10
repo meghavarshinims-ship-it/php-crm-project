@@ -83,6 +83,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
   // Handle mapping changes
   const handleMappingChange = (index: number, value: string) => {
+    debugger
     setFields((prevFields) =>
       prevFields.map((field, i) =>
         i === index
@@ -102,7 +103,6 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       return acc;
     }, {} as Record<string, string>);
 
-    console.log('Mappings to save:', mappingData);
     saveMapping.mutate(
       { uploadId: initiatedResponse.upload_id, mapping: { mapping: mappingData } },
       {
@@ -113,7 +113,12 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
     );
   };
 
-  const pendingCount = fields.filter((f) => f.status === 'pending').length;
+  // Check if mandatory fields are mapped
+  const isEmailMapped = fields.some((field) => field.mappedTo === 'email');
+  const isFirstNameMapped = fields.some((field) => field.mappedTo === 'first_name');
+  const areMandatoryFieldsMapped = isEmailMapped && isFirstNameMapped;
+
+  // const pendingCount = fields.filter((f) => f.status === 'pending').length;
 
   // Get field mapping options from static_mapping
   const fieldMappingOptions = initiatedResponse?.static_mapping
@@ -148,13 +153,23 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
       {/* Required Fields Info */}
       <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-        <h4 className="text-sm font-medium text-gray-700">Fields required to mapped</h4>
+        <h4 className="text-sm font-medium text-gray-700">Mandatory fields to map</h4>
         <div className="space-y-1">
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">›</span> Name
+            <span className="mr-2">•</span> First Name
+            {isFirstNameMapped ? (
+              <CheckCircle className="w-4 h-4 text-green-600 ml-2" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-red-600 ml-2" />
+            )}
           </div>
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">›</span> Email
+            <span className="mr-2">•</span> Email
+            {isEmailMapped ? (
+              <CheckCircle className="w-4 h-4 text-green-600 ml-2" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-red-600 ml-2" />
+            )}
           </div>
         </div>
       </div>
@@ -247,23 +262,22 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         </div>
       </div>
 
-      {/* Warning for unmapped fields */}
-      {pendingCount > 0 && (
+      {/* Warning for unmapped mandatory fields */}
+      {!areMandatoryFieldsMapped && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start">
           <AlertCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-yellow-800">
-            You have {pendingCount} unmapped field{pendingCount > 1 ? 's' : ''}. Please map all
-            fields before continuing.
+            Please map the mandatory fields: Email and First Name before continuing.
           </p>
         </div>
       )}
 
-      {/* Success message when all fields are mapped */}
-      {pendingCount === 0 && fields.length > 0 && (
+      {/* Success message when mandatory fields are mapped */}
+      {areMandatoryFieldsMapped && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
           <CheckCircle className="w-5 h-5 text-green-600 mr-3 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-green-800">
-            All fields are mapped successfully! You can now proceed to the next step.
+            Mandatory fields are mapped successfully! You can now proceed to the next step.
           </p>
         </div>
       )}
@@ -279,7 +293,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         </button>
         <button
           onClick={handleContinue}
-          disabled={pendingCount > 0 || saveMapping.isPending}
+          disabled={!areMandatoryFieldsMapped || saveMapping.isPending}
           className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center transition-colors"
         >
           {saveMapping.isPending ? (
