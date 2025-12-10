@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from "react-i18next";
+
 
 type Props = {
   value: string
@@ -57,6 +59,7 @@ export const SourceSearch = ({
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
+    const { t } = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -170,8 +173,8 @@ export const SourceSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Source'}
-        searchPlaceholder='Search sources...'
+        placeholder={t("contact.select_source")}
+        searchPlaceholder={t("contact.search_placeholder")}
         emptyMessage='No sources found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
@@ -203,17 +206,17 @@ export const SourceSearch = ({
       >
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
-            <DialogTitle>Add New Source</DialogTitle>
-            <DialogDescription>Create a new source</DialogDescription>
+            <DialogTitle>{t("contact.add_new_source")}</DialogTitle>
+            <DialogDescription>{t("contact.create_new_source")}</DialogDescription>
           </DialogHeader>
 
           <div className='grid gap-4'>
             <Label htmlFor='newSource' className='translate-y-2'>
-              Source <span className='text-red-500'>*</span>
+              {t("contact.new_source")}<span className='text-red-500'>*</span>
             </Label>
             <Input
               id='newSource'
-              placeholder='Enter new source'
+              placeholder={t("contact.placeholder_source")}
               value={newSource}
               onChange={(e) => {
                 setNewSource(e.target.value)
@@ -244,14 +247,14 @@ export const SourceSearch = ({
                   setError('')
                 }}
               >
-                Cancel
+                {t("contact.cancel")}
               </Button>
             </DialogClose>
             <Button
               onClick={handleAddSource}
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
             >
-              Add
+                {t("contact.add")}
             </Button>
           </DialogFooter>
         </DialogContent>

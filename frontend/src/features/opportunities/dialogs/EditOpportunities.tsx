@@ -1634,7 +1634,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
-                    Contact Details
+                    Contact Details 
                 </h3>
                 {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">

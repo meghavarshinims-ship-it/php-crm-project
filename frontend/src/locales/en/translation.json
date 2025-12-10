@@ -189,6 +189,86 @@
     "apply": "Apply",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Buyer",
+    "primary_contact":"Primary Contact",
+    "profile_picture":"Profile Picture",
+    "upload":"Upload",
+    "remove":"Remove",
+    "first_name_required":"First name is required",
+    "gender":"Gender",
+    "placeholder_gender":"'Select Gender",
+    "male":"Male",
+    "female":"Female",
+    "other":"Other",
+    "date_of_birth":" Date of Birth",
+    "placeholder_date_of_birth":"  Select Date of Birth",
+    "email":" Email",
+    "placeholder_email":" Enter Email",
+    "email_required":"Email is required",
+    "primary_number":" Primary Number",
+    "placeholder_primary_number":"Enter Primary Number",
+    "secondary_number":"Secondary Number",
+    "placeholder_secondary_number":"Enter Secondary Number",      
+    "source":"Source",
+    "owner_requried": "Owner is required",
+    "owner":" Owner (Assign To)",
+    "placeholder_owner":"Select Owner",
+    "followers":"Followers",
+    "select_followers":"Select Followers",
+    "country":" Country",
+    "placeholder_country":"Select Country",
+    "state":"State",
+    "placeholder_state":"Select State",
+    "city":"City",
+    "placeholder_city":"Select City",
+    "zip_code":"  Zip Code",
+    "placeholder_zip_code":"Enter Zip Code",
+    "address":"Address",
+    "placeholder_address":"  Enter Address",
+    " price_range":"Price Range",
+    "placeholder_price_range":" Select Price Range",
+    "secondary_contact":" Secondary Contact",
+    "relationship":"Relationship",
+    "placeholder_relationship":" Select Relationship",
+    "placeholder_valid_email":" Please enter a valid email address",
+    "contact_number":"  Contact Number",
+    "placeholder_contact_number":" Enter Contact Number",
+    "cancel":"Cancel",
+    "submit":"Submit",
+    "header_add_contact":"Add new tag",
+    "created_tag":"Tag created successfully",
+    " tags":"Tags",
+    "select_tags":"Select Tags",
+    "add_new_tag":"Add New Tag",
+    "create_and_save":"  Create and save a new tag",
+    "tag_name":" Tag Name",
+    "placeholder_tag_name": "Enter tag name",
+    "add_tag":"  Add",
+    "tags_required":"Tag name is required",
+    "enter_tag_name":"Enter tag name",
+    "add_new_source":"Add New Source",
+    "create_new_source":" Create a new source",
+    "new_source":"Source",
+    "placeholder_source":"Enter new source",
+    "add":"Add",
+    "select_source":"Select Source",
+    "search_placeholder":"Search sources...",
+    
+
+    
+   
+
+
+
+
+ 
+
+
+ 
+                           
+
+
+
+
     "delete_confirmation": {
       "title": "Delete Contact",
       "msg": "Are you sure you want to delete this contact?",
