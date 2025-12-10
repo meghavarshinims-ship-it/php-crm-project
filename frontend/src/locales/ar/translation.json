@@ -347,6 +347,8 @@
       "realtor_buyer_details": "تفاصيل المشتري",
       "realtor_contact_details": "تفاصيل جهة الاتصال",
       "realtor_update_but": "تحديث",
+      "doc_uploaded": "تم الرفع بنسبة 100٪",
+      "doc_error": "خطأ",
       "tabs": {
         "call": "مكالمة",
         "text": "رسالة",

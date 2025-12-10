@@ -339,8 +339,8 @@ export const getBillingColumns = (
                 <DialogHeader>
                   <DialogTitle>{t('billing.delete_title')}</DialogTitle>
                   <DialogDescription>
-                    <Trans i18nKey="billing.delete_confirmation" values={{ name: companyName }}>
-                      Are you sure you want to delete <b>{{ name: companyName }}</b> billing?
+                    <Trans i18nKey="billing.delete_confirmation">
+                      Are you sure you want to delete <b>{companyName}</b> billing?
                     </Trans>
                   </DialogDescription>
                 </DialogHeader>
@@ -362,12 +362,12 @@ export const getBillingColumns = (
                   <DialogTitle>{isStopped ? t('billing.start_invoice') : t('billing.stop_invoice')}</DialogTitle>
                   <DialogDescription>
                     {isStopped ? (
-                      <Trans i18nKey="billing.start_confirmation" values={{ name: companyName }}>
-                        Are you sure you want to start invoice generation for <b>{{ name: companyName }}</b>?
+                      <Trans i18nKey="billing.start_confirmation">
+                        Are you sure you want to start invoice generation for <b>{companyName}</b>?
                       </Trans>
                     ) : (
-                      <Trans i18nKey="billing.stop_confirmation" values={{ name: companyName }}>
-                        Are you sure you want to stop invoice generation for <b>{{ name: companyName }}</b>?
+                      <Trans i18nKey="billing.stop_confirmation">
+                        Are you sure you want to stop invoice generation for <b>{companyName}</b>?
                       </Trans>
                     )}
                   </DialogDescription>

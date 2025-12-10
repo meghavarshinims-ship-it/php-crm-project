@@ -298,6 +298,8 @@
       "realtor_buyer_details": "Détails de l’Acheteur",
       "realtor_contact_details": "Détails du Contact",
       "realtor_update_but": "Mettre à jour",
+      "doc_uploaded": "Téléchargé à 100%",
+      "doc_error": "Erreur",
       "tabs": {
         "call": "Appel",
         "text": "Message",

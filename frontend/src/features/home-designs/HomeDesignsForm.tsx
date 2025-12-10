@@ -429,7 +429,6 @@ const FileUploadWithLabel = ({
 
 /* ------------------- Skeleton Loader ------------------- */
 const AddHomeDesignSkeleton = () => {
-  const { t } = useTranslation()
   return (
     <Card className='w-full rounded-xl bg-white shadow-sm'>
       <CardContent className='space-y-6 p-6'>

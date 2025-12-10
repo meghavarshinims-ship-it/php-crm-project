@@ -297,6 +297,8 @@
       "realtor_buyer_details": "Detalles del Comprador",
       "realtor_contact_details": "Detalles del Contacto",
       "realtor_update_but": "Actualizar",
+      "doc_uploaded": "100% cargado",
+"doc_error": "Error",
       "tabs": {
         "call": "Llamada",
         "text": "Mensaje",
