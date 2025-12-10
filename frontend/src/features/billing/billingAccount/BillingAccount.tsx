@@ -48,7 +48,7 @@ export default function BillingAccount() {
     { key: 'unpaid', label: t('billing.pending') },
   ]
 
-  const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
+  const invoiceColumns = useMemo(() => getInvoiceColumns(t), [])
   const invoices = invoiceInfo?.data || []
 
   const handleTabChange = (tab: string) => {

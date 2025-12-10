@@ -9,7 +9,7 @@ use App\Models\Company;
 use App\Models\StripePayment;
 use App\Services\BillingService;
 use App\Http\Controllers\Api\BillingController;
-
+use App\Http\Controllers\Api\AttachmentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -282,4 +282,8 @@ Route::get('/test-payment-verification/{invoiceId}', [BillingController::class, 
 
 // ✅ Handle actual payment success
 Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+
+Route::get('/attachment/download/{token}', [AttachmentController::class, 'download'])
+    ->name('attachment.download');
+
 });

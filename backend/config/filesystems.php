@@ -64,7 +64,19 @@ return [
             'root' => storage_path('app/crm-attachments'),
             'url' => env('APP_URL') . '/storage/crm-attachments',
             'visibility' => 'private',
+            'throw' => false,
+            'permissions' => [
+                'file' => [
+                    'public' => 0644,
+                    'private' => 0644,
+                ],
+                'dir' => [
+                    'public' => 0755,
+                    'private' => 0755,
+                ],
+            ],
         ],
+    
     ],
 
     /*

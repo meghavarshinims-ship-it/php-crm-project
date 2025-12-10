@@ -386,7 +386,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
          return [$messageIdHeader, $inReplyTo, $references];
     }
 
-   private static function sendViaGmail($user, $emailLog, $request, $integration)
+   private static function sendViaGmailOLD($user, $emailLog, $request, $integration)
     {
         try {
             $accessToken = $integration->value;
@@ -1296,5 +1296,481 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
 
         return Integration::PROVIDER_OUTLOOK;
+    }
+
+    private static function sendViaGmail($user, $emailLog, $request, $integration)
+    {
+        try {
+            $accessToken = $integration->value;
+    
+            $gmailThreadId   = "";
+            $inReplyTo       = null;
+            $references      = null;
+            $messageIdHeader = null;
+    
+            // ------------------ Threading ------------------
+            if ($request->parent_id) {
+                $emailLog1 = EmailLog::find($request->parent_id);
+    
+                if ($emailLog1) {
+                    $threadMessageId = $emailLog1->message_id;
+    
+                    [$messageIdHeader, $inReplyTo, $references] =
+                        self::fetchThreadHeaders($accessToken, $threadMessageId);
+    
+                    $gmailThreadId = $emailLog1->thread_id;
+                }
+            }
+    
+            // ------------------ Build RFC822 email ------------------
+            $boundary = uniqid("hub_", true);
+    
+            $headers  = "From: {$user->work_email}\r\n";
+            $headers .= "To: {$emailLog->to_email}\r\n";
+    
+            // Clean and encode subject properly
+            $subject = preg_replace('/^(Re:\s*)+/i', '', trim($emailLog->subject));
+            $subject = self::encodeSubject($subject); // Encode non-ASCII characters
+            $headers .= "Subject: {$subject}\r\n";
+    
+            if ($messageIdHeader) {
+                $headers .= "In-Reply-To: {$messageIdHeader}\r\n";
+                $headers .= "References: {$messageIdHeader}\r\n";
+            }
+    
+            $headers .= "MIME-Version: 1.0\r\n";
+            $headers .= "Content-Type: multipart/mixed; boundary=\"{$boundary}\"\r\n\r\n";
+    
+            // ------------------ Body ------------------
+            // Clean and ensure UTF-8 encoding
+            $finalBodyHtml = self::cleanUtf8($emailLog->body);
+    
+            if (!empty($emailLog->parent_body)) {
+                $parentBody = self::cleanUtf8($emailLog->parent_body);
+                $parentFrom = self::cleanUtf8($emailLog->parent_from);
+                
+                $quoted = sprintf(
+                    "<br>On %s, %s wrote:<br>
+                    <blockquote style='margin:0 0 0 10px;border-left:1px solid #ccc;padding-left:8px;'>
+                        %s
+                    </blockquote><br>",
+                    $emailLog->parent_date,
+                    e($parentFrom),
+                    nl2br("> " . str_replace("\n", "\n> ", e($parentBody)))
+                );
+                $finalBodyHtml .= $quoted;
+            }
+    
+            // ------------------ Handle attachments ------------------
+            $largeAttachmentLinks = [];
+            $MAX_GMAIL = 25 * 1024 * 1024; // 25 MB
+    
+            // Start building the complete message body
+            $messageBody = "";
+            
+            // Add HTML body part first
+            $messageBody .= "--{$boundary}\r\n";
+            $messageBody .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+            $messageBody .= $finalBodyHtml . "\r\n\r\n";
+    
+            // Get current tenant identifier from request
+            $tenantIdentifier = null;
+            $tenantId = null;
+            $company = null;
+    
+            // Method 1: Get from request headers (x-tenant)
+            if ($request->hasHeader('x-tenant')) {
+                $tenantIdentifier = $request->header('x-tenant');
+                $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+                if ($company) {
+                    $tenantId = $company->id;
+                }
+            }
+            
+            // // Method 2: Get from query parameter (tenantname - for email tracking)
+            // if (!$tenantIdentifier && $request->has('tenantname')) {
+            //     $tenantIdentifier = $request->input('tenantname');
+            //     $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
+            //     if ($company) {
+            //         $tenantId = $company->id;
+            //     }
+            // }
+            
+            // // Method 3: Get from user's company relationship
+            // if (!$tenantIdentifier && $user && $user->company_id) {
+            //     $company = Company::on('mysql')->find($user->company_id);
+            //     if ($company) {
+            //         $tenantId = $company->id;
+            //         $tenantIdentifier = $company->identifier;
+            //     }
+            // }
+            
+            // // Method 4: Get from emailLog
+            // if (!$tenantIdentifier && $emailLog && $emailLog->company_id) {
+            //     $company = Company::on('mysql')->find($emailLog->company_id);
+            //     if ($company) {
+            //         $tenantId = $company->id;
+            //         $tenantIdentifier = $company->identifier;
+            //     }
+            // }
+    
+            if (!$tenantIdentifier || !$company) {
+                logger()->warning("Tenant context not found for large attachments", [
+                    'user_id' => $user->id ?? null,
+                    'email_log_id' => $emailLog->id ?? null,
+                    'x-tenant_header' => $request->header('x-tenant'),
+                    'tenantname_param' => $request->input('tenantname')
+                ]);
+            }
+    
+            // Process regular attachments
+            foreach ($emailLog->getMedia('attachments') as $attachment) {
+                $path     = $attachment->getPath();
+                $fileName = $attachment->file_name;
+                $mime     = $attachment->mime_type;
+                $size     = filesize($path);
+    
+                // Clean filename for UTF-8
+                $fileName = self::cleanUtf8($fileName);
+    
+                if ($size > $MAX_GMAIL) {
+                    if ($tenantIdentifier && $company) {
+                        // Upload to local filesystem and generate secure link
+                        $downloadLink = self::uploadToLocalFilesystem($path, $fileName, $mime, $emailLog->id, $tenantId, $tenantIdentifier);
+                        $largeAttachmentLinks[] = [
+                            'name' => $fileName,
+                            'link' => $downloadLink,
+                            'size' => self::formatBytes($size)
+                        ];
+                    } else {
+                        // Can't handle large files without tenant context
+                        $largeAttachmentLinks[] = [
+                            'name' => $fileName,
+                            'link' => '#',
+                            'size' => self::formatBytes($size),
+                            'error' => 'File too large (' . self::formatBytes($size) . ') - Please contact sender for alternative delivery'
+                        ];
+                    }
+                } else {
+                    // Normal Gmail attachment
+                    $fileContent = base64_encode(file_get_contents($path));
+    
+                    $messageBody .= "--{$boundary}\r\n";
+                    $messageBody .= "Content-Type: {$mime}; name=\"{$fileName}\"\r\n";
+                    $messageBody .= "Content-Disposition: attachment; filename=\"{$fileName}\"\r\n";
+                    $messageBody .= "Content-Transfer-Encoding: base64\r\n\r\n";
+                    $messageBody .= chunk_split($fileContent) . "\r\n";
+                }
+            }
+    
+            // Add large attachments links if any
+            if (!empty($largeAttachmentLinks)) {
+                $largeAttachmentsHtml = "<br><br><b>Large File Attachments:</b><br>";
+                $hasValidLinks = false;
+                
+                // Build the list of valid links
+                $validLinks = [];
+                foreach ($largeAttachmentLinks as $item) {
+                    if (!isset($item['error'])) {
+                        $hasValidLinks = true;
+                        $validLinks[] = $item;
+                    }
+                }
+                
+                if ($hasValidLinks) {
+                    $largeAttachmentsHtml .= "The following files are too large for direct email attachment. You can download them using the links below (available for 30 days):<br><ul>";
+                    
+                    foreach ($validLinks as $item) {
+                        // Use target="_blank" and add noreferrer for better compatibility
+                        $largeAttachmentsHtml .= "<li><a href='{$item['link']}' target='_blank' rel='noopener noreferrer'>{$item['name']}</a> ({$item['size']})</li>";
+                    }
+                    
+                    $largeAttachmentsHtml .= "</ul>";
+                    $largeAttachmentsHtml .= "<small><em>Note: These download links will expire in 30 days. If the link doesn't work, copy and paste it into your browser.</em></small>";
+                    
+                    // Add large attachments note as a separate HTML part
+                    $messageBody .= "--{$boundary}\r\n";
+                    $messageBody .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+                    $messageBody .= $largeAttachmentsHtml . "\r\n\r\n";
+                }
+            }
+    
+            // Close the multipart boundary
+            $messageBody .= "--{$boundary}--";
+    
+            // ------------------ Build final message ------------------
+            $fullMessage = $headers . $messageBody;
+            
+            // ------------------ Send via Gmail API ------------------
+            $raw = base64_encode($fullMessage);
+            $raw = str_replace(['+', '/', '='], ['-', '_', ''], $raw);
+    
+            $payload = ['raw' => $raw];
+            if ($gmailThreadId) {
+                $payload['threadId'] = $gmailThreadId;
+            }
+    
+            // Use Http::withHeaders to ensure proper JSON encoding
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json'
+            ])->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+    
+            if ($response->status() === 401) {
+                $accessToken = self::refreshGmailToken($user);
+    
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $accessToken,
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json'
+                ])->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+            }
+    
+            if (!$response->successful()) {
+                logger()->error("Gmail sendMail FAILED", [
+                    'response' => $response->body(),
+                    'status' => $response->status()
+                ]);
+                return ['success' => false];
+            }
+    
+            $data = $response->json();
+    
+            // ------------------ Save metadata ------------------
+            EmailLog::where('id', $emailLog->id)->update([
+                'message_id'              => $data['id'],
+                'thread_id'               => $data['threadId'],
+                'gmail_message_header_id' => $messageIdHeader,
+                'references'              => $references,
+                'in_reply_to'             => $inReplyTo
+            ]);
+    
+            return [
+                'success'    => true,
+                'message_id' => $data['id'],
+                'thread_id'  => $data['threadId']
+            ];
+    
+        } catch (\Throwable $e) {
+            logger()->error("Gmail sendViaGmail exception: {$e->getMessage()}", [
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return ['success' => false];
+        }
+    }
+    
+    private static function uploadToGoogleDriveHttp($filePath, $fileName, $mimeType, $accessToken, $user = null)
+    {
+        try {
+            // Clean filename for UTF-8
+            $fileName = self::cleanUtf8($fileName);
+            
+            // If cleaning fails, use a safe fallback
+            if (empty($fileName)) {
+                $fileName = 'attachment_' . time();
+            }
+    
+            // First, try with the provided access token
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->attach(
+                'metadata',
+                json_encode([
+                    'name' => $fileName,
+                    'mimeType' => $mimeType
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'metadata.json'
+            )->attach(
+                'file',
+                fopen($filePath, 'r'),
+                $fileName
+            )->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart');
+    
+            // If token is invalid (401), try to refresh it if user is provided
+            if ($response->status() === 401 && $user) {
+                logger()->info("Drive token expired, attempting to refresh...");
+                $accessToken = self::refreshGmailToken($user);
+                
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $accessToken,
+                ])->attach(
+                    'metadata',
+                    json_encode([
+                        'name' => $fileName,
+                        'mimeType' => $mimeType
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'metadata.json'
+                )->attach(
+                    'file',
+                    fopen($filePath, 'r'),
+                    $fileName
+                )->post('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart');
+            }
+    
+            if (!$response->successful()) {
+                $errorBody = $response->body();
+                throw new \Exception("Drive upload failed. Status: {$response->status()}. Response: " . substr($errorBody, 0, 500));
+            }
+    
+            $fileId = $response->json()["id"];
+    
+            // Make public
+            $permissionResponse = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json',
+            ])->post("https://www.googleapis.com/drive/v3/files/{$fileId}/permissions", [
+                "role" => "reader",
+                "type" => "anyone"
+            ]);
+    
+            if (!$permissionResponse->successful()) {
+                logger()->warning("Failed to make Drive file public, but upload succeeded. File ID: {$fileId}");
+            }
+    
+            return $fileId;
+            
+        } catch (\Throwable $e) {
+            logger()->error("Google Drive upload error: {$e->getMessage()}");
+            throw $e;
+        }
+    }
+    
+    private static function driveLink($fileId)
+    {
+        return "https://drive.google.com/file/d/{$fileId}/view";
+    }
+
+    /**
+     * Upload file to local filesystem and generate secure download link
+     */
+    private static function uploadToLocalFilesystem($filePath, $fileName, $mimeType, $emailLogId, $tenantId, $tenantIdentifier)
+    {
+        try {
+            // Generate unique filename
+            $uniqueId = uniqid();
+            $extension = pathinfo($fileName, PATHINFO_EXTENSION);
+            $safeFileName = preg_replace('/[^a-zA-Z0-9\-_\.]/', '_', pathinfo($fileName, PATHINFO_FILENAME));
+            $storedFileName = $safeFileName . '_' . $uniqueId . '.' . $extension;
+            
+            // Create tenant-specific directory path using identifier
+            $tenantPath = 'tenant_' . $tenantIdentifier . '/' . date('Y/m/d');
+            $fullPath = $tenantPath . '/' . $storedFileName;
+            
+            // Ensure directory exists
+            Storage::disk('crm_attachments')->makeDirectory($tenantPath);
+            
+            // Store in crm_attachments disk with tenant path
+            Storage::disk('crm_attachments')->put($fullPath, file_get_contents($filePath));
+            
+            // Generate secure download token
+            $token = self::generateDownloadToken($fullPath, $emailLogId, $tenantId, $tenantIdentifier);
+            
+            // Generate absolute URL for the download link
+            return url(route('attachment.download', ['token' => $token]));
+            
+        } catch (\Throwable $e) {
+            logger()->error("Local filesystem upload error: {$e->getMessage()}", [
+                'filePath' => $filePath,
+                'fileName' => $fileName,
+                'tenantIdentifier' => $tenantIdentifier
+            ]);
+            throw new \Exception("Failed to upload large attachment: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Generate secure download token for the file
+     */
+    private static function generateDownloadToken($filePath, $emailLogId, $tenantId, $tenantIdentifier)
+    {
+        $data = [
+            'file' => $filePath,
+            'email_log_id' => $emailLogId,
+            'tenant_id' => $tenantId,
+            'tenant_identifier' => $tenantIdentifier,
+            'expires_at' => now()->addDays(30)->timestamp,
+            'generated_at' => now()->timestamp,
+        ];
+    
+        try {
+            $data['ip'] = request()->ip() ?? '0.0.0.0';
+        } catch (\Throwable $e) {
+            $data['ip'] = '0.0.0.0';
+        }
+    
+        // Encrypt the data
+        $encrypted = encrypt($data);
+    
+        // URL-safe Base64
+        $base64 = base64_encode($encrypted);
+    
+        // Make URL-safe: replace + / with - _ (keep padding removed)
+        $token = strtr(rtrim($base64, '='), '+/', '-_');
+    
+        return $token;
+    }
+    
+
+    private static function formatBytes($bytes, $precision = 2)
+    {
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        
+        $bytes = max($bytes, 0);
+        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow = min($pow, count($units) - 1);
+        
+        $bytes /= pow(1024, $pow);
+        
+        return round($bytes, $precision) . ' ' . $units[$pow];
+    }
+    // ==================== UTF-8 HELPER FUNCTIONS ====================
+    
+    /**
+     * Clean and ensure UTF-8 encoding
+     */
+    private static function cleanUtf8($string)
+    {
+        if (!is_string($string)) {
+            return (string) $string;
+        }
+        
+        // Remove null bytes
+        $string = str_replace("\0", '', $string);
+        
+        // Convert to UTF-8 if not already
+        if (!mb_check_encoding($string, 'UTF-8')) {
+            $string = mb_convert_encoding($string, 'UTF-8', mb_detect_encoding($string, null, true) ?: 'UTF-8');
+        }
+        
+        // Remove invalid UTF-8 characters
+        $string = mb_convert_encoding($string, 'UTF-8', 'UTF-8');
+        
+        // Remove control characters (except newlines, tabs, etc.)
+        $string = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $string);
+        
+        return $string;
+    }
+    
+    /**
+     * Encode email subject with non-ASCII characters
+     */
+    private static function encodeSubject($subject)
+    {
+        // Clean subject first
+        $subject = self::cleanUtf8($subject);
+        
+        if (empty($subject)) {
+            return '(No Subject)';
+        }
+        
+        // Check if subject contains non-ASCII characters
+        if (preg_match('/[^\x00-\x7F]/', $subject)) {
+            // Encode subject for RFC 2047
+            return '=?UTF-8?B?' . base64_encode($subject) . '?=';
+        }
+        
+        return $subject;
     }
 }
