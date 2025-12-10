@@ -69,6 +69,7 @@ class ProcessContactUpload implements ShouldQueue
         $batchSize = 500;
         $batch = [];
         $processedEmails = [];
+
        
 
         $uploadType = strtolower($this->upload->type ?? 'create'); // create, update, create-or-update
@@ -92,6 +93,9 @@ class ProcessContactUpload implements ShouldQueue
 
             $mapped = $this->mapRow($data, $this->upload->mapping ?? []);
             $mapped['owner_id'] = $this->upload->user_id;
+            $mapped['agent_id'] = $this->upload->user_id;
+            $mapped['created_by'] = $this->upload->user_id;
+
               $warnings=[];
 
             // Validate EMAIL
@@ -120,20 +124,19 @@ class ProcessContactUpload implements ShouldQueue
             if (empty($firstName)) {
                 $this->logError($rowNumber, $data, "first_name is required");
                 continue; // skip saving the row entirely
+            } else {
+                // Check if length exceeds 50 characters
+                if (strlen($firstName) > 50) {
+                    $this->logError($rowNumber, $data, "First Name: '{$firstName}' must not exceed 50 characters");
+                    continue;
+                }
+                
+                // Check if first name contains only letters and spaces
+                if (!preg_match('/^[a-zA-Z\s]+$/', $firstName)) {
+                    $this->logError($rowNumber, $data, "First Name: '{$firstName}' can only contain letters and spaces");
+                    continue;
+                }
             }
-
-            // Check length
-            if (strlen($firstName) > 50) {
-                $this->logError($rowNumber, $data, "First Name: '{$firstName}' must not exceed 50 characters");
-                continue;
-            }
-
-            // Check only letters and spaces
-            if (!preg_match('/^[a-zA-Z\s]+$/', $firstName)) {
-                $this->logError($rowNumber, $data, "First Name: '{$firstName}' can only contain letters and spaces");
-                continue;
-            }
-
 
 
 
@@ -141,16 +144,17 @@ class ProcessContactUpload implements ShouldQueue
             // LAST NAME
             // -------------------------------
             $lastName = $mapped['last_name'] ?? '';
-
-            if ($lastName && strlen($lastName) > 50) {
-                $warnings[] = "last_name: '{$lastName}' exceeds 50 characters and will not be saved";
-                unset($mapped['last_name']);
+            if ($lastName) {
+                if (strlen($lastName) > 50) {
+                    $warnings[] = "last_name: '{$lastName}' exceeds 50 characters and will not be saved";
+                    unset($mapped['last_name']);
+                }
+                elseif (!preg_match('/^[a-zA-Z\s]+$/', $lastName)) {
+                    $warnings[] = "last_name: '{$lastName}' can only contain letters and spaces";
+                    unset($mapped['last_name']);
+                }
             }
 
-            if ($lastName && !preg_match('/^[a-zA-Z\\s]+$/', $lastName)) {
-                $warnings[] = "last_name: '{$lastName}' can only contain letters and spaces";
-                unset($mapped['last_name']);
-            }
 
             
             $first = $mapped['first_name'] ?? '';
@@ -158,6 +162,7 @@ class ProcessContactUpload implements ShouldQueue
 
             $fullName = trim($first . ' ' . $last);  
             $mapped['full_name'] = $fullName;
+           
 
 
 
