@@ -9,7 +9,7 @@ class ContactMapping
         'gender'     => 'Gender',
         'dob'        => 'Date Of Birth',
         'email'      => 'Email',
-        'phone_no'   => 'Primary Number',
+        'phone_no'   => 'Primary Phone Number',
       
         'country'    => 'Country',
         'state'      => 'State',
@@ -22,12 +22,12 @@ class ContactMapping
         'source'     => 'Source',
         'followers'  => 'Followers',
        
-        'phone_no' => 'Secondary Phone Number',
+        //'phone_no' => 'Secondary Phone Number',
         'business_email' =>'Secondary Email',
         'job_title' => 'Job Title',
         'industry' => 'Industry',
         'business_name' => 'Business Name',
-        
+
         'facebook_url' => 'Facebook URL',
         'instagram_url' => 'Instagram URL',
         'linkedin_url' => 'Linkedin URL',
