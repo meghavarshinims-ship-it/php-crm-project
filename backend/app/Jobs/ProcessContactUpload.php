@@ -69,6 +69,7 @@ class ProcessContactUpload implements ShouldQueue
         $batchSize = 500;
         $batch = [];
         $processedEmails = [];
+       
 
         $uploadType = strtolower($this->upload->type ?? 'create'); // create, update, create-or-update
 
@@ -90,6 +91,8 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             $mapped = $this->mapRow($data, $this->upload->mapping ?? []);
+            $mapped['owner_id'] = $this->upload->user_id;
+              $warnings=[];
 
             // Validate EMAIL
             if (empty($mapped['email'])) {
@@ -102,17 +105,175 @@ class ProcessContactUpload implements ShouldQueue
                 continue;
             }
 
-            // Required first_name
-            if (empty($mapped['first_name'])) {
-                $this->logError($rowNumber, $data, "First name is required");
-                continue;
-            }
-
-            // In-CSV duplicate email
+                    // In-CSV duplicate email
             if (isset($processedEmails[$mapped['email']])) {
                 $this->logError($rowNumber, $data, "Duplicate email in CSV");
                 continue;
             }
+
+            // -------------------------------
+            // FIRST NAME
+            // -------------------------------
+            $firstName = $mapped['first_name'] ?? '';
+
+            // Check empty first name (this is critical → log as error and skip)
+            if (empty($firstName)) {
+                $this->logError($rowNumber, $data, "first_name is required");
+                continue; // skip saving the row entirely
+            }
+
+            // Check length
+            if (strlen($firstName) > 50) {
+                $this->logError($rowNumber, $data, "First Name: '{$firstName}' must not exceed 50 characters");
+                continue;
+            }
+
+            // Check only letters and spaces
+            if (!preg_match('/^[a-zA-Z\s]+$/', $firstName)) {
+                $this->logError($rowNumber, $data, "First Name: '{$firstName}' can only contain letters and spaces");
+                continue;
+            }
+
+
+
+
+            // -------------------------------
+            // LAST NAME
+            // -------------------------------
+            $lastName = $mapped['last_name'] ?? '';
+
+            if ($lastName && strlen($lastName) > 50) {
+                $warnings[] = "last_name: '{$lastName}' exceeds 50 characters and will not be saved";
+                unset($mapped['last_name']);
+            }
+
+            if ($lastName && !preg_match('/^[a-zA-Z\\s]+$/', $lastName)) {
+                $warnings[] = "last_name: '{$lastName}' can only contain letters and spaces";
+                unset($mapped['last_name']);
+            }
+
+            
+            $first = $mapped['first_name'] ?? '';
+            $last  = $mapped['last_name'] ?? '';
+
+            $fullName = trim($first . ' ' . $last);  
+            $mapped['full_name'] = $fullName;
+
+
+
+
+            // -------------------------------
+            // GENDER
+            // -------------------------------
+            $gender = $mapped['gender'] ?? null;
+
+            if ($gender) {
+                $genderLower = strtolower($gender);
+
+                if (!in_array($genderLower, ['male', 'female', 'other'])) {
+                    $warnings[] = "gender: '{$gender}' must be 'male', 'female', or 'other'";
+                    unset($mapped['gender']);
+                } else {
+                    $mapped['gender'] = $genderLower;
+                }
+            }
+
+
+            $dob = $mapped['dob'] ?? null;
+            if ($dob) {
+                try {
+                    $dob = \Carbon\Carbon::parse($dob)->format('Y-m-d');
+                    $mapped['dob'] = $dob;
+                } catch (\Throwable $e) {
+                    $warnings[] = "dob: '{$dob}' is not a valid date";
+                    unset($mapped['dob']); // remove invalid DOB but continue processing row
+                }
+            }
+
+
+            // -------------------------------
+            // ZIP CODE
+            // -------------------------------
+            $zipCode = $mapped['zip_code'] ?? '';
+
+            if ($zipCode && strlen($zipCode) > 50) {
+                $warnings[] = "zip_code: '{$zipCode}' must not exceed 50 characters";
+                unset($mapped['zip_code']);
+            }
+
+
+            if (!empty($mapped['business_email']) && !filter_var($mapped['business_email'], FILTER_VALIDATE_EMAIL)) {
+                $warnings[] = "Business Email: '{$mapped['business_email']}' is not a valid email";
+                unset($mapped['business_email']); // optional: remove invalid value
+            }
+
+
+            // -------------------------------
+            // JOB TITLE
+            // -------------------------------
+            $jobTitle = $mapped['job_title'] ?? '';
+            if ($jobTitle && strlen($jobTitle) > 50) {
+                $warnings[] = "job_title: '{$jobTitle}' exceeds 50 characters and will not be saved";
+                unset($mapped['job_title']);
+            }
+
+            // -------------------------------
+            // INDUSTRY
+            // -------------------------------
+            $industry = $mapped['industry'] ?? '';
+            if ($industry && strlen($industry) > 50) {
+                $warnings[] = "industry: '{$industry}' exceeds 50 characters and will not be saved";
+                unset($mapped['industry']);
+            }
+
+            // -------------------------------
+            // BUSINESS NAME
+            // -------------------------------
+            $businessName = $mapped['business_name'] ?? '';
+            if ($businessName && strlen($businessName) > 50) {
+                $warnings[] = "business_name: '{$businessName}' exceeds 50 characters and will not be saved";
+                unset($mapped['business_name']);
+            }
+
+
+            // -------------------------------
+            // SOCIAL URLS
+            // -------------------------------
+                $fieldLabels = [
+                'facebook_url' => 'Facebook URL',
+                'instagram_url' => 'Instagram URL',
+                'linkedin_url' => 'Linkedin URL',
+                'home_budget' => 'Project Budject',
+            ];
+
+            // SOCIAL URL VALIDATION
+            $socialFields = ['facebook_url', 'instagram_url', 'linkedin_url'];
+
+            foreach ($socialFields as $field) {
+                if (!empty($mapped[$field])) {
+                    if (!filter_var($mapped[$field], FILTER_VALIDATE_URL)) {
+                        $label = $fieldLabels[$field] ?? $field;
+                        $warnings[] = "{$label}: '{$mapped[$field]}' is not a valid URL and will not be saved";
+                        unset($mapped[$field]);
+                    }
+                }
+            }
+
+
+
+            // -------------------------------
+            // HOME BUDGET
+            // -------------------------------
+            if (!empty($mapped['home_budget'])) {
+                if (strlen($mapped['home_budget']) > 50) {
+                    $warnings[] = "Project Budject: '{$mapped['home_budget']}' exceeds 50 characters and will not be saved";
+                    unset($mapped['home_budget']);
+                }
+            }
+
+
+
+
 
             $existing = Contact::where('email', $mapped['email'])->first();
 
@@ -139,7 +300,8 @@ class ProcessContactUpload implements ShouldQueue
             unset($mapped['_relations']);
 
             $batch[] = [
-                'data'      => [...$mapped, 'updated_at' => now()],
+                'data'      => [...$mapped, 'updated_at' => now(), '_row_warnings' => $warnings],
+
                 'relations' => $relations,
                 'existing'  => $existing,
                 'row'       => $rowNumber,
@@ -160,82 +322,86 @@ class ProcessContactUpload implements ShouldQueue
         $this->upload->save();
     }
 
-    private function insertBatch($batch, $uploadType)
-    {
-        foreach ($batch as $item) {
+  private function insertBatch($batch, $uploadType)
+{
+    foreach ($batch as $item) {
 
-            $mapped = $item['data'];
-            $relations = $item['relations'];
-            $row = $item['row'];
-            $existing = $item['existing'];
+        $mapped = $item['data'];
+        $row = $item['row'];
+        $existing = $item['existing'];
+        $relations = $item['relations'];
 
-            try {
+        $rowWarnings = $mapped['_row_warnings'] ?? [];
+        unset($mapped['_row_warnings']); // remove before saving
 
-                // -------------------------
-                // CREATE
-                // -------------------------
-                if ($uploadType === 'create') {
-                    $contact = Contact::create($mapped);
+        try {
 
+            if ($uploadType === 'create') {
+                $contact = Contact::create($mapped);
+                $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                $allWarnings = array_merge($rowWarnings, $relationWarnings);
+
+                if (!empty($allWarnings)) {
+                    $this->logWarningsIfAny($row, $mapped, $allWarnings, "Created");
+                } else {
                     $this->logSuccess($row, $mapped, "Created contact");
+                }
 
-                    if ($relations) {
-                        $warnings = $this->syncRelations($contact, $relations);
-                        $this->logWarningsIfAny($row, $mapped, $warnings, "Created");
-                    }
+                continue;
+            }
 
+            if ($uploadType === 'update') {
+                if (!$existing) {
+                    $this->logError($row, $mapped, "Cannot update: contact not found");
                     continue;
                 }
 
-                // -------------------------------------------------
-                // UPDATE
-                // -------------------------------------------------
-                if ($uploadType === 'update') {
-                    if (!$existing) {
-                        $this->logError($row, $mapped, "Cannot update: contact not found");
-                        continue;
-                    }
+                $existing->update($mapped);
+                $contact = $existing;
+                $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
+                if (!empty($allWarnings)) {
+                    $this->logWarningsIfAny($row, $mapped, $allWarnings, "Updated");
+                } else {
+                    $this->logSuccess($row, $mapped, "Updated contact");
+                }
+
+                continue;
+            }
+
+            // create-or-update
+            if ($uploadType === 'create-or-update') {
+                if ($existing) {
                     $existing->update($mapped);
                     $contact = $existing;
+                    $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                    $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
-                    $warnings = $relations ? $this->syncRelations($contact, $relations) : [];
-
-                    $this->logResult($row, $mapped, $warnings, "Updated");
-
-                    continue;
-                }
-
-                // -------------------------------------------------
-                // CREATE OR UPDATE
-                // -------------------------------------------------
-                if ($uploadType === 'create-or-update') {
-
-                    if ($existing) {
-                        $existing->update($mapped);
-                        $contact = $existing;
-
-                        $warnings = $relations ? $this->syncRelations($contact, $relations) : [];
-
-                        $this->logResult($row, $mapped, $warnings, "Updated");
-
+                    if (!empty($allWarnings)) {
+                        $this->logWarningsIfAny($row, $mapped, $allWarnings, "Updated");
                     } else {
-                        $contact = Contact::create($mapped);
+                        $this->logSuccess($row, $mapped, "Updated contact");
+                    }
+                } else {
+                    $contact = Contact::create($mapped);
+                    $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                    $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
+                    if (!empty($allWarnings)) {
+                        $this->logWarningsIfAny($row, $mapped, $allWarnings, "Created");
+                    } else {
                         $this->logSuccess($row, $mapped, "Created new contact");
-
-                        if ($relations) {
-                            $warnings = $this->syncRelations($contact, $relations);
-                            $this->logWarningsIfAny($row, $mapped, $warnings, "Created");
-                        }
                     }
                 }
-
-            } catch (\Throwable $e) {
-                $this->logError($row, $mapped, "Failed: " . $e->getMessage());
             }
+
+        } catch (\Throwable $e) {
+            $this->logError($row, $mapped, "Failed: " . $e->getMessage());
         }
     }
+}
+
 
     // -----------------------------
     // LOGGING HELPERS
@@ -295,20 +461,34 @@ class ProcessContactUpload implements ShouldQueue
     {
         $warnings = [];
 
-        // TAGS
+        // -------------------------------
+        // TAGS (case-insensitive)
+        // -------------------------------
         if (!empty($relations['tags'])) {
             $tagIds = [];
             foreach ($relations['tags'] as $tagName) {
-                $tagIds[] = \App\Models\Tenant\Tag::firstOrCreate(['name' => $tagName])->id;
+                // Check lowercase first
+                $tag = \App\Models\Tenant\Tag::whereRaw('LOWER(name) = ?', [strtolower($tagName)])->first();
+                if (!$tag) {
+                    $tag = \App\Models\Tenant\Tag::create(['name' => $tagName]);
+                }
+                $tagIds[] = $tag->id;
             }
             $contact->tags()->sync($tagIds);
         }
 
-        // SOURCE
+        // -------------------------------
+        // SOURCE (case-insensitive)
+        // -------------------------------
         if (!empty($relations['source'])) {
-            $source = \App\Models\Tenant\LeadSource::firstOrCreate(['name' => $relations['source']]);
+            $sourceName = $relations['source'];
+            $source = \App\Models\Tenant\LeadSource::whereRaw('LOWER(name) = ?', [strtolower($sourceName)])->first();
+            if (!$source) {
+                $source = \App\Models\Tenant\LeadSource::create(['name' => $sourceName]);
+            }
             $contact->source_id = $source->id;
         }
+
 
         // COUNTRY
         if (!empty($relations['country'])) {
@@ -364,6 +544,9 @@ class ProcessContactUpload implements ShouldQueue
             if ($notFound) $warnings[] = "Followers not found: " . implode(', ', $notFound);
         }
 
+
+
+
         $contact->save();
         return $warnings;
     }
@@ -397,14 +580,7 @@ class ProcessContactUpload implements ShouldQueue
                 continue;
             }
 
-            // Date of birth
-            if ($field === 'dob' && $value) {
-                try {
-                    $value = \Carbon\Carbon::parse($value)->format('Y-m-d');
-                } catch (\Throwable) {
-                    $value = null;
-                }
-            }
+        
 
             $mapped[$field] = $value;
         }
