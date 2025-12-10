@@ -17,43 +17,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-
-// Schema validation with multiple email support
-const formSchema = z.object({
-  email: z
-    .string()
-    .transform((val) => val.trim())
-    .refine((val) => val.length > 0, 'Email is required')
-    .refine((val) => {
-      // Split by comma and trim each email
-      const emails = val
-        .split(',')
-        .map((email) => email.trim())
-        .filter((email) => email.length > 0)
-
-      // Check if we have at least one email
-      if (emails.length === 0) return false
-
-      // Validate each email
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      return emails.every((email) => emailRegex.test(email))
-    }, 'Please enter valid email addresses. Separate multiple emails with commas.'),
-  subject: z
-    .string()
-    .transform((val) => val.trim())
-    .refine((val) => val.length > 0, 'Subject is required')
-    .refine((val) => val.length <= 50, 'Subject must be 50 characters or less'),
-  message: z
-    .string()
-    .transform((val) => val.trim())
-    .refine((val) => val.length > 0, 'Description is required')
-    .refine(
-      (val) => val.length <= 350,
-      'Description must be 350 characters or less'
-    ),
-})
-
-type FormValues = z.infer<typeof formSchema>
+import { useTranslation } from 'react-i18next'
 
 // Reusable Field component
 type FieldProps<T extends FieldValues> = {
@@ -131,6 +95,7 @@ export function MailDialog({
   onOpenChange,
   trigger,
 }: MailDialogProps) {
+  const { t } = useTranslation()
   const [internalOpen, setInternalOpen] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const dialogCloseRef = useRef<HTMLButtonElement>(null)
@@ -138,6 +103,43 @@ export function MailDialog({
   // Use controlled open state if provided, otherwise use internal state
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
   const setIsOpen = onOpenChange || setInternalOpen
+
+  // Schema validation with multiple email support - must be inside component to access t()
+  const formSchema = z.object({
+    email: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => val.length > 0, t('qmi.mail_dialog.email_required'))
+      .refine((val) => {
+        // Split by comma and trim each email
+        const emails = val
+          .split(',')
+          .map((email) => email.trim())
+          .filter((email) => email.length > 0)
+
+        // Check if we have at least one email
+        if (emails.length === 0) return false
+
+        // Validate each email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        return emails.every((email) => emailRegex.test(email))
+      }, t('qmi.mail_dialog.invalid_email_format')),
+    subject: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => val.length > 0, t('qmi.mail_dialog.subject_required'))
+      .refine((val) => val.length <= 50, t('qmi.mail_dialog.subject_max_length')),
+    message: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => val.length > 0, t('qmi.mail_dialog.message_required'))
+      .refine(
+        (val) => val.length <= 350,
+        t('qmi.mail_dialog.message_max_length')
+      ),
+  })
+
+  type FormValues = z.infer<typeof formSchema>
 
   const {
     register,
@@ -149,26 +151,17 @@ export function MailDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
-      subject: getDefaultSubject(),
-      message: getDefaultMessage(),
+      subject: '',
+      message: '',
     },
   })
-
-  // Helper functions for default values
-  function getDefaultSubject() {
-    return ''
-  }
-
-  function getDefaultMessage() {
-    return ''
-  }
 
   // Watch the email field to show current state
   const emailValue = watch('email')
 
   const onSubmit = async (data: FormValues) => {
     console.log('submit success')
-    const loadingToast = toast.loading('Sending email...')
+    const loadingToast = toast.loading(t('qmi.mail_dialog.sending_email'))
 
     try {
       setIsSending(true)
@@ -181,7 +174,7 @@ export function MailDialog({
 
       // Check for success based on code (200 means success)
       if (response.code === 200) {
-        toast.success(response.message || 'Email sent successfully!', {
+        toast.success(response.message || t('qmi.mail_dialog.email_sent_success'), {
           duration: 3000,
         })
 
@@ -194,7 +187,7 @@ export function MailDialog({
         }
         resetForm()
       } else {
-        throw new Error(response.message || 'Failed to send email')
+        throw new Error(response.message || t('qmi.mail_dialog.email_send_failed'))
       }
     } catch (error: any) {
       toast.dismiss(loadingToast)
@@ -202,7 +195,7 @@ export function MailDialog({
       toast.error(
         error.response?.data?.message ||
           error.message ||
-          'Failed to send email. Please try again.',
+          t('qmi.mail_dialog.email_send_error'),
         { duration: 3000 }
       )
     } finally {
@@ -243,7 +236,7 @@ export function MailDialog({
 
     // Check for success based on code instead of success property
     if (response.code !== 200) {
-      throw new Error(response.message || 'Failed to send email')
+      throw new Error(response.message || t('qmi.mail_dialog.email_send_failed'))
     }
 
     return response
@@ -253,8 +246,8 @@ export function MailDialog({
   const resetForm = () => {
     reset({
       email: '',
-      subject: getDefaultSubject(),
-      message: getDefaultMessage(),
+      subject: '',
+      message: '',
     })
   }
 
@@ -271,20 +264,20 @@ export function MailDialog({
   // Get title based on mode
   const getDialogTitle = () => {
     if (isCombinedPdf) {
-      return 'Send QMI List PDF'
+      return t('qmi.mail_dialog.title_combined_pdf')
     }
     if (isMultiple) {
-      return `Send QMI Details for ${selectedQmiLots.length} Selected Lot(s)`
+      return t('qmi.mail_dialog.title_multiple_lots', { count: selectedQmiLots.length })
     }
-    return `Send QMI Details for Lot ${qmiLot?.lot_number || ''}`
+    return t('qmi.mail_dialog.title_single_lot', { lot_number: qmiLot?.lot_number || '' })
   }
 
   // Get button text based on mode
   const getButtonText = () => {
-    if (isSending) return 'Sending...'
-    if (isCombinedPdf) return 'Send PDF'
-    if (isMultiple) return `Send to ${selectedQmiLots.length} Lot(s)`
-    return 'Send Email'
+    if (isSending) return t('qmi.mail_dialog.sending')
+    if (isCombinedPdf) return t('qmi.mail_dialog.send_pdf')
+    if (isMultiple) return t('qmi.mail_dialog.send_to_lots', { count: selectedQmiLots.length })
+    return t('qmi.mail_dialog.send_email')
   }
 
   return (
@@ -317,35 +310,35 @@ export function MailDialog({
         >
           <div className='flex flex-col space-y-2'>
             <div className='flex items-center justify-between'>
-              <Label htmlFor='email'>To Email</Label>
+              <Label htmlFor='email'>{t('qmi.mail_dialog.to_email')}</Label>
               {getEmailCount() > 0 && (
                 <span className='text-muted-foreground text-xs'>
-                  {getEmailCount()} email{getEmailCount() > 1 ? 's' : ''}
+                  {t('qmi.mail_dialog.email_count', { count: getEmailCount() })}
                 </span>
               )}
             </div>
             <Input
               id='email'
               type='text'
-              placeholder='email1@example.com, email2@example.com'
+              placeholder={t('qmi.mail_dialog.email_placeholder')}
               {...register('email')}
             />
             {errors.email && (
               <p className='text-sm text-red-500'>{errors.email.message}</p>
             )}
             <p className='text-muted-foreground text-xs'>
-              Separate multiple emails with commas
+              {t('qmi.mail_dialog.multiple_emails_hint')}
             </p>
           </div>
 
           <Field<FormValues>
-            label='Subject'
+            label={t('qmi.mail_dialog.subject')}
             id='subject'
             register={register}
             error={errors.subject}
           />
           <Field<FormValues>
-            label='Message'
+            label={t('qmi.mail_dialog.message')}
             id='message'
             register={register}
             error={errors.message}
@@ -360,7 +353,7 @@ export function MailDialog({
               onClick={resetForm}
               disabled={isSending}
             >
-              Reset
+              {t('qmi.mail_dialog.reset')}
             </Button>
             <Button type='submit' disabled={isSending}>
               {getButtonText()}

@@ -108,6 +108,8 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
+use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
+use App\Http\Controllers\Api\Workspace\MailController;
 
 
 
@@ -229,7 +231,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/invoices/{invoiceId}/payments', [BillingController::class, 'addPaymentToInvoice']);
     Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvoicePayments']);
     Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
-
+    Route::post('/invoices/{invoiceId}/stripe-checkout-connect', [BillingController::class, 'createStripeCheckoutWithConnect']);
     Route::post('/invoices/{invoiceId}/stripe-checkout', [BillingController::class, 'createStripeCheckout']);
     // Get invoice details for display
     Route::get('/invoice-details', [BillingController::class, 'fetchInvoiceDetails']);
@@ -291,7 +293,14 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('categories', CategoryController::class);
 
     // after login
+    Route::prefix('workspace')->group(function () {
+            Route::get('/callback/{type}', [MailController::class, 'callback']);
+    });
     Route::middleware('auth:sanctum')->group(function () {
+        Route::prefix('workspace')->group(function () {
+            Route::get('/connect/{type}', [MailController::class, 'redirect']);
+            
+        });
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
@@ -358,6 +367,15 @@ Route::prefix('v1')->group(function () {
             Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
         });
+
+        Route::prefix('email-settings')->group(function () {
+            Route::post('/save', [EmailCampaignSettingController::class, 'saveEmailSettings']);
+            Route::put('/update/{id}', [EmailCampaignSettingController::class, 'updateEmailSettings']);
+            Route::delete('/delete/{id}', [EmailCampaignSettingController::class, 'deleteEmailSettings']);
+            Route::get('/all', [EmailCampaignSettingController::class, 'listEmailSettings']);
+            Route::get('/{id}', [EmailCampaignSettingController::class, 'getEmailSettings']);
+        });
+
         Route::post("share-pipeline", [PiplineController::class, "share"]);
 
         Route::get('inbox', [EmailLogController::class, 'inbox']);
@@ -1122,6 +1140,13 @@ Route::prefix('v1')->group(function () {
         Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
 
+        // Stripe Connect routes
+        Route::prefix('stripe')->group(function () {
+            Route::get('/connect', [StripeConnectController::class, 'connect']);
+            Route::get('/connect/status', [StripeConnectController::class, 'status']);
+            Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+        });
+
         // Ninja Support URL
         //----------------------------------
         Route::get('/ninja-support-url', NinjaSupportController::class);
@@ -1156,6 +1181,11 @@ Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
+// Stripe Connect OAuth callback (no auth required)
+Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+// Stripe webhook (no auth required, signature verification in controller)
+Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
+
 Route::prefix('webhooks/twilio')->group(function () {
     Route::post('/status', [CallController::class, 'callStatus'])->name('twilio.call-status');
     Route::post('/voice-response', [CallController::class, 'voiceResponse'])->name('twilio.voice-response');
@@ -1169,6 +1199,12 @@ Route::prefix('webhooks/twilio')->group(function () {
 Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
+
+// Stripe Connect OAuth callback (no auth required)
+Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
+// Stripe webhook (no auth required, signature verification in controller)
+Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
 // Facebook Integration Routes
 Route::prefix('facebook')->group(function () {
@@ -1190,7 +1226,7 @@ Route::prefix('facebook')->group(function () {
     // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
     // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-
+Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);

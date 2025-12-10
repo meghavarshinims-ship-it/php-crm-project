@@ -10,12 +10,7 @@ import Pagination from '@/components/pagination/pagination'
 import { getInvoiceColumns } from '@/features/invoice/components/InvoiceColumns'
 import { useInvoice } from '@/features/invoice/hooks/useInvoice'
 import BillingOverview from './BillingOverview'
-
-const tabs = [
-  { key: 'all', label: 'All' },
-  { key: 'paid', label: 'Paid' },
-  { key: 'unpaid', label: 'Pending' },
-]
+import { useTranslation } from 'react-i18next'
 
 // 💡 Loading Skeleton for Billing Table
 const BillingTableSkeleton = () => (
@@ -33,6 +28,7 @@ const BillingTableSkeleton = () => (
 )
 
 export default function BillingAccount() {
+  const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState('all')
@@ -46,7 +42,13 @@ export default function BillingAccount() {
     company?.id
   )
 
-  const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
+  const tabs = [
+    { key: 'all', label: t('billing.all') },
+    { key: 'paid', label: t('billing.paid') },
+    { key: 'unpaid', label: t('billing.pending') },
+  ]
+
+  const invoiceColumns = useMemo(() => getInvoiceColumns(t), [])
   const invoices = invoiceInfo?.data || []
 
   const handleTabChange = (tab: string) => {
@@ -65,18 +67,17 @@ export default function BillingAccount() {
       <BillingOverview />
       <Card className='gap-0 rounded-xl bg-white py-0 shadow-sm'>
         <div className='flex flex-wrap items-center justify-between gap-3 px-6 py-4'>
-          <h3 className='text-base font-bold'>Invoices</h3>
+          <h3 className='text-base font-bold'>{t('billing.invoices')}</h3>
           <div className='flex flex-wrap items-center gap-3'>
             <div className='flex flex-wrap items-center gap-2'>
               {tabs.map((tab) => (
                 <Button
                   key={tab.key}
                   variant={activeTab === tab.key ? 'default' : 'outline'}
-                  className={`h-[36px] rounded-md px-4 text-sm font-medium ${
-                    activeTab === tab.key
+                  className={`h-[36px] rounded-md px-4 text-sm font-medium ${activeTab === tab.key
                       ? 'bg-[var(--crm-btn-color)] text-white hover:bg-blue-700'
                       : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                  }`}
+                    }`}
                   onClick={() => handleTabChange(tab.key)}
                 >
                   {tab.label}
@@ -87,7 +88,7 @@ export default function BillingAccount() {
               <Search className='absolute top-2.5 left-3 h-4 w-4 text-gray-400' />
               <Input
                 type='text'
-                placeholder='Search clients...'
+                placeholder={t('billing.search_clients')}
                 value={searchQuery}
                 onChange={handleSearchChange}
                 className='h-[38px] rounded-md pl-9'
@@ -108,7 +109,7 @@ export default function BillingAccount() {
           </CardContent>
         ) : (
           <Card className='bg-white p-6 text-center text-gray-500 m-6'>
-            No Invoice records found.
+            {t('billing.no_invoice_records')}
           </Card>
         )}
       </Card>

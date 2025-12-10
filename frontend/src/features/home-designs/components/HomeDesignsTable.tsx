@@ -8,6 +8,8 @@ import { CommonTable } from '@/components/common-table/CommonTable'
 import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 import Pagination from '@/components/pagination/pagination'
+import { useTranslation } from 'react-i18next'
+
 
 const TableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -52,6 +54,7 @@ export function HomeDesignsTable({
   data?: any[]
   refreshTrigger:number
 }) {
+  const { t } = useTranslation()
   const [homeDesigns, setHomeDesigns] = useState(initialData ?? [])
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
@@ -107,8 +110,8 @@ export function HomeDesignsTable({
         links,
       })
     } catch (err) {
-      console.error('Error fetching designs:', err)
-      toast.error('Failed to load home designs', { duration: 3000 })
+      console.error(t('homeDesign.fetch_design_failed'), err)
+      toast.error(t('homeDesign.fetch_design_failed'), { duration: 3000 })
       setHomeDesigns([])
     } finally {
       setIsLoading(false)
@@ -154,7 +157,7 @@ export function HomeDesignsTable({
            {isLoading && isFirstLoad.current ? (
             <TableSkeleton />
           ) : homeDesigns.length === 0 ? (
-            <div className="p-6 text-center text-gray-500">No data found</div>
+            <div className="p-6 text-center text-gray-500">{t('common.no_data_found')}</div>
           ) : (
             <CommonTable columns={columns} data={homeDesigns} />
           )}

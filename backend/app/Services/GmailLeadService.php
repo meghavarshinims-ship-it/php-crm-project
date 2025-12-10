@@ -70,7 +70,7 @@ class GmailLeadService implements LeadServiceInterface
 
             foreach ($messages['messages'] ?? [] as $message) {
                 $leadData = $this->processMessage($message['id']);
-                if ($leadData && !empty($leadData['email'])) {
+                if ($leadData && !empty($leadData['email']) && !empty($leadData['name'])) {
                     $contact = $this->createOrUpdateContact($leadData);
                     if ($contact) {
                         $leads[] = $contact;
@@ -202,8 +202,8 @@ class GmailLeadService implements LeadServiceInterface
 
     private function extractAllDataFromBody($body, $subject = '')
     {
-        $content = $body . ' ' . $subject; // Combine body and subject for better extraction
-        
+        //$content = $body . ' ' . $subject; // Combine body and subject for better extraction
+        $content = $body;
         return [
             'name' => $this->extractName($content),
             'email' => $this->extractEmail($content),

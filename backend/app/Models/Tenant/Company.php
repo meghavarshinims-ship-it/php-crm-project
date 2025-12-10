@@ -108,4 +108,28 @@ class Company extends Model
     return $this->hasMany(Employee::class, 'company_id', 'id');
 }
 
+    /**
+     * Get Stripe connection status from master company
+     */
+    public function getStripeConnectedAttribute(): bool
+    {
+        return $this->masterCompany?->stripe_connected ?? false;
+    }
+
+    /**
+     * Get Stripe account ID from master company
+     */
+    public function getStripeAccountIdAttribute(): ?string
+    {
+        return $this->masterCompany?->stripe_account_id ?? null;
+    }
+
+    /**
+     * Check if Stripe is connected (helper method)
+     */
+    public function isStripeConnected(): bool
+    {
+        return $this->stripe_connected ?? false;
+    }
+
 }

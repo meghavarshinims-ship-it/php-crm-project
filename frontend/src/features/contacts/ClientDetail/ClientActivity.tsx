@@ -18,7 +18,6 @@ import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-a
 // Import TanStack Query hooks
 import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
-import { T } from 'node_modules/@faker-js/faker/dist/airline-CLphikKp';
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
@@ -142,7 +141,7 @@ function RecentActivitiesSkeleton() {
   const { t } = useTranslation();
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-white shadow-none border-none'
+      className='min-h-1/2 max-w-full overflow-y-auto rounded-xl border p-0 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
@@ -188,7 +187,7 @@ function RecentActivitiesSkeleton() {
 export function ClientActivitySkeleton() {
   return (
     <div
-      className='flex h-[calc(100vh-100px)] flex-col gap-4 overflow-y-auto p-2'
+      className='flex h-auto flex-col gap-4 overflow-y-auto p-2'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
@@ -238,9 +237,9 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   }
 
   return (
-    <Card className='w-full border-[#E2E4E9] px-0 shadow-none'>
+    <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
       <CardContent>
-        <div className='mb-3 flex items-center justify-between'>
+        <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
             <CardTitle>Appointments</CardTitle>
@@ -260,7 +259,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
         </div>
 
         <div
-          className='max-h-64 overflow-y-auto'
+          className='overflow-y-auto'
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
@@ -364,15 +363,15 @@ function RecentActivities({ contactId }: { contactId: number }) {
 
   return (
     <Card
-      className='min-h-1/2 max-w-full rounded-lg p-4 bg-white shadow-none border-none'
+      className='max-w-full h-1/2 overflow-y-auto rounded-xl px-4 pb-4 pt-0 bg-white shadow-none border'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>{t("contact.details.activities.heading")}</h2>
-        <div className='sticky top-10 max-h-[calc(100vh-435px)] space-y-6 overflow-y-auto'>
+        <h2 className='text-lg font-medium sticky top-0 z-1 bg-white py-4'>{t("contact.details.activities.heading")}</h2>
+        <div className='sticky top-10 space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>
               <p className='mb-4 text-sm text-[#455DE4]'>{date}</p>
@@ -420,7 +419,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
 function ClientActivity({ contactId }: { contactId: number }) {
   return (
     <div
-      className='flex h-[calc(100vh-100px)] flex-col gap-4 overflow-y-auto'
+      className='flex h-[calc(100vh-100px)] flex-col gap-4'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',

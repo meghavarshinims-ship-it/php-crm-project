@@ -135,6 +135,7 @@ class EmailLogController extends Controller
      */
     public function compose(EmailLogRequest $request)
     {
+        
         try {
             Log::info('Composing email via Gmail API', [
                 'contact_id' => $request->contact_id,

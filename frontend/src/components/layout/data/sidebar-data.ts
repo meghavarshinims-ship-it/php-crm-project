@@ -207,7 +207,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
-            title: 'Route Planner',
+            title: t("menu.route_planner"),
             url: `/${identifier}/route`,
             icon: RoutePlannerIcon,
           },
@@ -243,6 +243,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
+              {
+                title:"Campaign",
+                url: `/${identifier}/Campaign`,
+                icon: Emailsidebaricon,
+              },
+              
             ],
           },
           // {
@@ -362,17 +368,17 @@ export function getSidebarData(identifier: any): SidebarData {
   // ✅ Add Home Builder menu (if applicable)
   if (company?.crm_type === 'homeBuilder') {
     obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 1, 0, {
-      title: 'Home Builders',
+      title: t("menu.home_builder"),
       icon: HomeBuilderIcon,
       items: [
         {
-          title: 'Community',
+          title: t("menu.community"),
           url: `/${identifier}/community`,
           icon: CommunityIcon,
           permission: 'home_builders.community.view',
         },
         {
-          title: 'Home Designs',
+          title: t("menu.home_designs"),
           url: `/${identifier}/home-designs`,
           icon: ManageHomeDesignIcon,
           permission: 'home_builders.home_designs.view',
@@ -384,13 +390,13 @@ export function getSidebarData(identifier: any): SidebarData {
            permission: 'home_builders.model_homes.view',      
          },*/
         {
-          title: 'QMI Brochure',
+          title: t("menu.qni"),
           url: `/${identifier}/qmi`,
           icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',
         },
         {
-          title: 'Builder Options',
+          title: t("menu.builder_options"),
           url: `/${identifier}/builder-options`,
           icon: SettingsIcon,
           permission: 'home_builders.settings.view',

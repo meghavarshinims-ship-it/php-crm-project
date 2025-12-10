@@ -34,7 +34,6 @@ import { CollapsibleSection } from './common/CollapsibleSection';
 import {
     FormInput,
     PhoneInputField,
-    DatePickerInput,
     FormSelect,
     FormMultiSelect,
     FormTextarea,
@@ -49,6 +48,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
 // import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
@@ -186,7 +186,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
             social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
-            owner_id: 0, followers: []
+            owner_id: 0, followers: [], dob: null,
+
+
+
         }
     });
 
@@ -565,7 +568,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
             {/* <div className='flex items-center justify-between w-full'>
                 <AddOpportunityDialog
@@ -831,7 +834,28 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
                                     <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
                                     <FormSelect control={form.control} name="relationship" label="Relationship" placeholder="Select Relationship" options={relationshipOptions} />
-                                    <DatePickerInput control={form.control} name="estimatedMoveInDate" label="Estimated Move in Date" placeholder="Select Estimated Move in Date" />
+                                    {/* <Controller
+                                        control={form.control}
+                                        name="estimatedMoveInDate"
+                                        render={({ field, fieldState }) => (
+                                            <DatePickerDOB
+                                                label="Estimated Move in Date"
+                                                placeholder="Select Estimated Move in Date"
+                                                value={field.value}
+                                                onChange={(val) => field.onChange(val)}   // val is string 'yyyy-mm-dd'
+                                                error={fieldState.error?.message}
+                                            />
+                                        )}
+                                    /> */}
+                                    <DatePickerDOBForm
+                                        control={form.control}
+                                        name="estimatedMoveInDate"
+                                        label="Estimated Move in Date"
+                                        placeholder="Select Estimated Move in Date"
+                                    />
+
+
+
                                     <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
                                     <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
                                     <FormInput control={form.control} name="totalFamilyMembers" label="Total Family Members" placeholder="Enter Total Family Members" />
@@ -847,8 +871,22 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             activeSection={activeSection}
                             onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <DatePickerInput control={form.control} name="first_contact_date" label={t("contact.details.first_contact_date")} placeholder={t("contact.details.placeholder_first_contact_date")} />
-                            <DatePickerInput control={form.control} name="second_contact_date" label={t("contact.details.second_contact_date")} placeholder={t("contact.details.placeholder_second_contact_date")} />
+                            {/* <DatePickerInput control={form.control} name="first_contact_date" label={t("contact.details.first_contact_date")} placeholder={t("contact.details.placeholder_first_contact_date")} />
+                            <DatePickerInput control={form.control} name="second_contact_date" label={t("contact.details.second_contact_date")} placeholder={t("contact.details.placeholder_second_contact_date")} /> */}
+                            <DatePickerDOBForm
+                                control={form.control}
+                                name="first_contact_date"
+                                label={t("contact.details.first_contact_date")}
+                                placeholder={t("contact.details.placeholder_first_contact_date")}
+                            />
+
+                            <DatePickerDOBForm
+                                control={form.control}
+                                name="second_contact_date"
+                                label={t("contact.details.second_contact_date")}
+                                placeholder={t("contact.details.placeholder_second_contact_date")}
+                            />
+
 
                             <SelectField
                                 name='country'
@@ -990,7 +1028,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             {updateContactMutation.isPending ? (
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                             ) : (
-                                ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") +' '+ t("contact.details.realtor_contact_details")}`
+                                ` ${permission === 'homeBuilder' ? t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_buyer_details") : t("contact.details.realtor_update_but") + ' ' + t("contact.details.realtor_contact_details")}`
                             )}
                         </Button>
                     </div>
