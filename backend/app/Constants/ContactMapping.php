@@ -27,6 +27,7 @@ class ContactMapping
         'job_title' => 'Job Title',
         'industry' => 'Industry',
         'business_name' => 'Business Name',
+        
         'facebook_url' => 'Facebook URL',
         'instagram_url' => 'Instagram URL',
         'linkedin_url' => 'Linkedin URL',
