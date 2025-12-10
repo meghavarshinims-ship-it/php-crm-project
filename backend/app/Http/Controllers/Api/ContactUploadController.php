@@ -13,6 +13,7 @@ use Maatwebsite\Excel\HeadingRowImport;
 use Illuminate\Support\Facades\Storage;
 use App\Constants\ContactMapping;
 use App\Jobs\ProcessContactUpload;
+use App\Models\Tenant\Employee;
 
 
 class ContactUploadController extends Controller
@@ -22,71 +23,79 @@ class ContactUploadController extends Controller
         'instagram_url',
         'linkedin_url',
     ];
+public function store(Request $request)
+{
+    $request->validate([
+        'file' => 'required|file',
+        'file_name' => 'required|string',
+        'chunk_index' => 'required|integer',
+        'total_chunks' => 'required|integer',
+        'type' => 'required|string',
+        'upload_id' => 'required|string' // unique ID for this upload session
+    ]);
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|file',
-            'file_name' => 'required|string',
-            'chunk_index' => 'required|integer',
-            'total_chunks' => 'required|integer',
-            'type' => 'required|string'
-        ]);
+    $chunk = $request->file('file');
+    
+    $fileName = $request->file_name;
+    $type = $request->type;
+    $uploadId = $request->upload_id;  // unique session
+    
+    // Unique temp directory per upload session
+    $tempDir = storage_path("app/contacts_uploads/temp/{$uploadId}");
+    if (!file_exists($tempDir)) mkdir($tempDir, 0777, true);
 
-        $chunk = $request->file('file');
-        $fileName = $request->file_name;
-        $type = $request->type;
+    // Save the chunk
+    $chunk->move($tempDir, $request->chunk_index);
 
-        $tempDir = storage_path("app/contacts_uploads/temp/{$fileName}");
-        if (!file_exists($tempDir)) mkdir($tempDir, 0777, true);
+    // Calculate progress
+    $uploadedChunks = array_diff(scandir($tempDir), ['.', '..']);
+    $progress = round((count($uploadedChunks) / $request->total_chunks) * 100);
 
-        // Save current chunk
-        $chunk->move($tempDir, $request->chunk_index);
+    // If all chunks uploaded, assemble final file
+    if (count($uploadedChunks) == $request->total_chunks) {
 
-        // Check if all chunks are uploaded
-        $uploadedChunks = array_diff(scandir($tempDir), ['.', '..']);
-        $progress = round((count($uploadedChunks) / $request->total_chunks) * 100);
+        // NEW: make final file name unique
+        $uniqueFileName = time() . "_" . $fileName;
 
-        // If all chunks uploaded, assemble final file
-        if (count($uploadedChunks) == $request->total_chunks) {
-            $finalPath = storage_path("app/contacts_uploads/{$fileName}");
-            $out = fopen($finalPath, 'ab');
+        $finalPath = storage_path("app/contacts_uploads/{$uniqueFileName}");
+        $out = fopen($finalPath, 'ab');
 
-            for ($i = 0; $i < $request->total_chunks; $i++) {
-                $chunkData = file_get_contents($tempDir . "/{$i}");
-                fwrite($out, $chunkData);
-            }
-
-            fclose($out);
-
-            // Remove temp chunks
-            array_map('unlink', glob($tempDir . "/*"));
-            rmdir($tempDir);
-
-            // Save in DB
-            $upload = ContactUpload::create([
-                'user_id' => $request->user()->id,
-                'file_name' => $fileName,
-                'file_path' => "contacts_uploads/{$fileName}",
-                'file_size' => filesize($finalPath),
-                'type' => $type,
-                'status' => 'uploaded'
-            ]);
-
-            return response()->json([
-                'message' => 'File uploaded successfully',
-                'upload_id' => $upload->id,
-                'data' => $this->getMappingArray($upload->id),
-                'progress' => 100
-            ]);
+        for ($i = 0; $i < $request->total_chunks; $i++) {
+            $chunkData = file_get_contents($tempDir . "/{$i}");
+            fwrite($out, $chunkData);
         }
 
+        fclose($out);
+
+        // Delete temp folder
+        array_map('unlink', glob($tempDir . "/*"));
+        rmdir($tempDir);
+
+        // Save upload record
+        $upload = ContactUpload::create([
+            'user_id' => $request->user()->id,
+            'file_name' => $uniqueFileName,
+            'file_path' => "contacts_uploads/{$uniqueFileName}",
+            'file_size' => filesize($finalPath),
+            'type' => $type,
+            'status' => 'uploaded'
+        ]);
+
         return response()->json([
-            'message' => 'Chunk uploaded',
-            'chunk_index' => $request->chunk_index,
-            'progress' => $progress
+            'message' => 'File uploaded successfully',
+            'upload_id' => $upload->id,
+            'data' => $this->getMappingArray($upload->id),
+            'progress' => 100
         ]);
     }
+
+    return response()->json([
+        'message' => 'Chunk uploaded',
+        'chunk_index' => $request->chunk_index,
+        'progress' => $progress
+    ]);
+}
+
 
     /**
      * Get mapping: static DB fields + file headers
@@ -179,19 +188,65 @@ class ContactUploadController extends Controller
 public function getUserUploads(Request $request)
 {
     $userId = auth()->id();
-    $perPage = $request->query('per_page', 10); 
-    $uploads = ContactUpload::where('user_id', $userId)
-                ->orderBy('created_at', 'desc')
-                ->paginate($perPage, [
-                    'id',
-                    'file_name',
-                    'file_path',
-                    'status',
-                    'created_at',
-                ]);
 
-   return apiResponse(200, "Uploads retrived successfully", $uploads);
+    // limit per page
+    $limit = $request->filled('limit') 
+        ? (int)$request->limit 
+        : config('crm.limit', 10);
+
+
+    $uploads = ContactUpload::where('user_id', $userId)
+        ->with(['employee:id,first_name,last_name,work_email']);
+
+    // Filter by status if provided
+    if ($request->filled('status')) {
+        $uploads->where('status', $request->status);
+    } else {
+        // Default filter
+        $uploads->whereNotIn('status', ['uploaded']);
+    }
+
+     if ($request->filled('date_from')) {
+        $uploads->whereDate('created_at', '>=', $request->date_from);
+    }
+
+    // Apply date_to filter
+    if ($request->filled('date_to')) {
+        $uploads->whereDate('created_at', '<=', $request->date_to);
+    }
+
+    $uploads = $uploads
+        ->orderBy('created_at', 'desc')
+        ->paginate(
+            $limit,
+            [
+                'id',
+                'file_name',
+                'file_path',
+                'user_id',
+                'type',
+                'status',
+                'created_at',
+            ]
+        );
+
+        $uploads->getCollection()->transform(function ($upload) {
+
+    if ($upload->employee) {
+        $upload->employee->setAttribute('name',
+            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
+        );
+
+        $upload->employee->setAttribute('email', $upload->employee->work_email);
+    }
+
+    return $upload;
+});
+
+
+    return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }
+
 
 /**
  * Get upload logs with totals and pagination
