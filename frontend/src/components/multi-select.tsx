@@ -4,6 +4,7 @@ import { Command, CommandGroup, CommandItem } from '@/components/ui/command'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { AlertCircle, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import {
   Popover,
   PopoverTrigger,
@@ -40,9 +41,12 @@ const MultiSelect = ({
   searchValue,
   setSearch
 }: MultiSelectProps) => {
-  // Internal search state if parent doesn't provide
+
+  const { t } = useTranslation()
+
   const [internalSearch, setInternalSearch] = useState('')
   const currentSearch = searchValue !== undefined ? searchValue : internalSearch
+
   const handleSearch = (val: string) => {
     if (setSearch) setSearch(val)
     else setInternalSearch(val)
@@ -61,7 +65,6 @@ const MultiSelect = ({
     onChange(value.filter((v) => v !== id))
   }
 
-  // Filtered options memoized
   const filteredOptions = useMemo(() => {
     return options.filter(opt =>
       opt.name.toLowerCase().includes(currentSearch.toLowerCase())
@@ -70,9 +73,11 @@ const MultiSelect = ({
 
   return (
     <div className='space-y-2'>
+
       {label && (
         <Label className='gap-1'>
-          {label} {required && <span className='text-red-500'>*</span>}
+          {t(label)} 
+          {required && <span className='text-red-500'>*</span>}
         </Label>
       )}
 
@@ -81,41 +86,35 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
+            className={`bg-white min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
               !label ? `rounded-[5px] border-[1.5px] border-gray-300 ${width} min-h-[40px] overflow-auto` : ''
             }`}
           >
             {value.length > 0 ? (
-             
-                value.map((id) => {
-                  const opt = options.find((o) => String(o.id) === id)
-                  return (
-                    <span
-                      key={id}
-                      className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
+              value.map((id) => {
+                const opt = options.find((o) => String(o.id) === id)
+                return (
+                  <span
+                    key={id}
+                    className='flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-sm text-blue-800'
+                  >
+                    {opt?.name}
+                    <button
+                      type='button'
+                      onClick={(e) => removeItem(id, e)}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className='ml-1 text-blue-600 hover:text-blue-800'
                     >
-                      {opt?.name}
-                      <button
-                        type='button'
-                        onClick={(e) => removeItem(id, e)}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        className='ml-1 text-blue-600 hover:text-blue-800'
-                      >
-                        <X className='h-3 w-3' />
-                      </button>
-                    </span>
-                  )
-                })
-       
+                      <X className='h-3 w-3' />
+                    </button>
+                  </span>
+                )
+              })
             ) : (
               <span
-                className={
-                  label
-                    ? 'text-muted-foreground/70'
-                    : 'text-[#0a1d2e] font-normal'
-                }
+                className={label ? 'text-muted-foreground/70' : 'text-[#0a1d2e] font-normal'}
               >
-                Select {placeholder ?? label}
+                {t('common.select')} {t(placeholder ?? label)}
               </span>
             )}
           </Button>
@@ -124,14 +123,14 @@ const MultiSelect = ({
         <PopoverContent className='w-[var(--radix-popover-trigger-width)] p-0'>
           <Command>
             <CommandGroup>
+
               <div className='p-2'>
                 <input
-                  placeholder={`Search ${label || 'options'}...`}
+                  placeholder={`${t('common.search')} ${label || t('common.options')}...`}
                   value={currentSearch}
                   onChange={(e) => handleSearch(e.target.value)}
                   className='w-full rounded border p-1 text-sm'
                 />
-
               </div>
 
               {filteredOptions.length > 0 ? (
@@ -155,9 +154,10 @@ const MultiSelect = ({
                 })
               ) : (
                 <div className='px-4 py-2 text-sm text-muted-foreground'>
-                  No results found
+                  {t('common.no_results_found')}
                 </div>
               )}
+
             </CommandGroup>
           </Command>
         </PopoverContent>

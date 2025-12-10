@@ -1,6 +1,7 @@
 import { getCommunityColumns } from './columns'
 import { Card, CardContent } from '@/components/ui/card'
 import { CommonTable } from '@/components/common-table/CommonTable';
+import { useTranslation } from 'react-i18next';
 
 export type Community = {
   id: string | number
@@ -22,6 +23,7 @@ export default function CommunityListTable({
   communities,
   setPage,
 }: TableProps) {
+  const { t } = useTranslation()
 
     const comunityColumns = getCommunityColumns({setPage});
 
@@ -32,7 +34,7 @@ export default function CommunityListTable({
    <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
           <CardContent className="p-0">
             {communities.length === 0 ? (
-              <p className="py-6 text-center text-gray-500">No data found</p>
+              <p className="py-6 text-center text-gray-500">{t('common.no_data_found')}</p>
             ) : (
               <CommonTable columns={comunityColumns} data={communities} disableRowClick />
             )}

@@ -27,76 +27,7 @@ import {
 } from '@/components/ui/select'
 import { useUpdateAvailability } from '../hooks/useUpdateAvailability'
 import { ICalendar } from '../types'
-
-const timeSlotSchema = z
-  .object({
-    startTime: z
-      .string()
-      .min(1, 'Start time is required')
-      .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format'),
-    endTime: z
-      .string()
-      .min(1, 'End time is required')
-      .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format'),
-  })
-  .refine(
-    (data) => {
-      const [startHour, startMin] = data.startTime.split(':').map(Number)
-      const [endHour, endMin] = data.endTime.split(':').map(Number)
-      return endHour * 60 + endMin > startHour * 60 + startMin
-    },
-    {
-      message: 'End time must be after start time',
-      path: ['endTime'],
-    }
-  )
-
-const dayAvailabilitySchema = z.object({
-  day: z.string(),
-  isAvailable: z.boolean(),
-  timeSlots: z
-    .array(timeSlotSchema)
-    .refine(
-      (timeSlots) => !hasOverlap(timeSlots),
-      'Time slots cannot overlap within the same day'
-    ),
-})
-
-const availabilitySchema = z
-  .object({
-    timezone: z.string().min(1, 'Timezone is required'),
-    weeklyAvailability: z.array(dayAvailabilitySchema),
-    meetingDuration: z
-      .string()
-      .min(1, 'Duration is required')
-      .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'Must be a valid number greater than 0',
-      }),
-    durationType: z.enum(['minutes', 'hours'], {
-      required_error: 'Select duration type',
-    }),
-    slotInterval: z
-      .string()
-      .min(1, 'Slot interval is required')
-      .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-        message: 'Must be a valid number greater than 0',
-      }),
-    slotIntervalType: z.enum(['minutes', 'hours'], {
-      required_error: 'Select slot interval type',
-    }),
-  })
-  .refine(
-    (data) =>
-      data.weeklyAvailability.some(
-        (day) => day.isAvailable && day.timeSlots.length > 0
-      ),
-    {
-      message: 'At least one day must be available with time slots',
-      path: ['weeklyAvailability'],
-    }
-  )
-
-type AvailabilityForm = z.infer<typeof availabilitySchema>
+import { useTranslation } from 'react-i18next'
 
 const daysOfWeek = [
   { key: 'saturday', label: 'Saturday' },
@@ -123,6 +54,78 @@ export default function AvailabilityScheduler({
   meeting_duration_type?: string
   timezone?: string
 }) {
+  const { t } = useTranslation()
+
+  const timeSlotSchema = z
+    .object({
+      startTime: z
+        .string()
+        .min(1, t('calendar.validation.start_time_required'))
+        .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, t('calendar.validation.invalid_time_format')),
+      endTime: z
+        .string()
+        .min(1, t('calendar.validation.end_time_required'))
+        .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, t('calendar.validation.invalid_time_format')),
+    })
+    .refine(
+      (data) => {
+        const [startHour, startMin] = data.startTime.split(':').map(Number)
+        const [endHour, endMin] = data.endTime.split(':').map(Number)
+        return endHour * 60 + endMin > startHour * 60 + startMin
+      },
+      {
+        message: t('calendar.validation.end_time_after_start'),
+        path: ['endTime'],
+      }
+    )
+
+  const dayAvailabilitySchema = z.object({
+    day: z.string(),
+    isAvailable: z.boolean(),
+    timeSlots: z
+      .array(timeSlotSchema)
+      .refine(
+        (timeSlots) => !hasOverlap(timeSlots),
+        t('calendar.validation.overlap_error')
+      ),
+  })
+
+  const availabilitySchema = z
+    .object({
+      timezone: z.string().min(1, t('calendar.validation.timezone_required')),
+      weeklyAvailability: z.array(dayAvailabilitySchema),
+      meetingDuration: z
+        .string()
+        .min(1, t('calendar.validation.meeting_duration_required'))
+        .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
+          message: t('calendar.validation.positive_number'),
+        }),
+      durationType: z.enum(['minutes', 'hours'], {
+        required_error: t('calendar.validation.duration_type_required'),
+      }),
+      slotInterval: z
+        .string()
+        .min(1, t('calendar.validation.slot_interval_required'))
+        .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
+          message: t('calendar.validation.positive_number'),
+        }),
+      slotIntervalType: z.enum(['minutes', 'hours'], {
+        required_error: t('calendar.validation.slot_interval_type_required'),
+      }),
+    })
+    .refine(
+      (data) =>
+        data.weeklyAvailability.some(
+          (day) => day.isAvailable && day.timeSlots.length > 0
+        ),
+      {
+        message: t('calendar.validation.at_least_one_day_available'),
+        path: ['weeklyAvailability'],
+      }
+    )
+
+  type AvailabilityForm = z.infer<typeof availabilitySchema>
+
   const form = useForm<AvailabilityForm>({
     resolver: zodResolver(availabilitySchema),
     defaultValues: {
@@ -232,10 +235,10 @@ export default function AvailabilityScheduler({
       },
     })
       .then(() => {
-        toast.success('Calendar updated successfully!', { duration: 3000 })
+        toast.success(t('calendar.calendar_updated_success'), { duration: 3000 })
       })
       .catch((error) => {
-        toast.error(`Failed to update availability: ${error.message}`, {
+        toast.error(`${t('calendar.update_availability_failed')}: ${error.message}`, {
           duration: 3000,
         })
       })
@@ -243,17 +246,16 @@ export default function AvailabilityScheduler({
 
   return (
     <div>
-      My availability
+      {t('calendar.my_availability')}
       <p className='text-muted-foreground text-sm'>{timezone}</p>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
-          {fields.map((field, dayIndex) => {
+          {fields.map((fieldArrayItem, dayIndex) => {
             const dayData = form.watch(`weeklyAvailability.${dayIndex}`)
-            const dayInfo = daysOfWeek.find((d) => d.key === field.day)
 
             return (
               <div
-                key={field.id}
+                key={fieldArrayItem.id}
                 className='flex items-start gap-4 py-1 last:border-b-0'
               >
                 {/* Day checkbox */}
@@ -276,7 +278,7 @@ export default function AvailabilityScheduler({
                           />
                         </FormControl>
                         <Label className='text-sm font-medium'>
-                          {dayInfo?.label}
+                          {t(`days.${fieldArrayItem.day}`)}
                         </Label>
                       </FormItem>
                     )}
@@ -287,7 +289,7 @@ export default function AvailabilityScheduler({
                 <div className='flex-1'>
                   {!dayData.isAvailable ? (
                     <div className='text-muted-foreground flex items-center text-sm'>
-                      Unavailable
+                      {t('calendar.unavailable')}
                     </div>
                   ) : (
                     <div className='space-y-2'>
@@ -315,7 +317,7 @@ export default function AvailabilityScheduler({
                           />
 
                           <span className='text-muted-foreground text-sm'>
-                            to
+                            {t('calendar.to')}
                           </span>
 
                           {/* End time */}
@@ -337,7 +339,7 @@ export default function AvailabilityScheduler({
                           />
                           {form.formState.errors.weeklyAvailability &&
                             form.formState.errors.weeklyAvailability[
-                              dayIndex
+                            dayIndex
                             ] &&
                             form.formState.errors.weeklyAvailability[dayIndex]
                               .timeSlots?.root?.message && (
@@ -409,13 +411,13 @@ export default function AvailabilityScheduler({
                 name='slotInterval'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel htmlFor='slotInterval'>Slot Interval</FormLabel>
+                    <FormLabel htmlFor='slotInterval'>{t('calendar.slot_interval')}</FormLabel>
                     <div className='flex'>
                       <FormControl>
                         <Input
                           id='slotInterval'
                           type='number'
-                          placeholder='Enter Duration'
+                          placeholder={t('calendar.enter_duration')}
                           {...field}
                           className='rounded-r-none border-r-0'
                         />
@@ -431,11 +433,11 @@ export default function AvailabilityScheduler({
                               onValueChange={field.onChange}
                             >
                               <SelectTrigger className='w-32 rounded-l-none border-l-0'>
-                                <SelectValue placeholder='Select unit' />
+                                <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value='minutes'>Minutes</SelectItem>
-                                <SelectItem value='hours'>Hours</SelectItem>
+                                <SelectItem value='minutes'>{t('calendar.minutes')}</SelectItem>
+                                <SelectItem value='hours'>{t('calendar.hours')}</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -456,14 +458,14 @@ export default function AvailabilityScheduler({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel htmlFor='meetingDuration'>
-                      Meeting Duration
+                      {t('calendar.duration')}
                     </FormLabel>
                     <div className='flex'>
                       <FormControl>
                         <Input
                           id='meetingDuration'
                           type='number'
-                          placeholder='Enter Duration'
+                          placeholder={t('calendar.enter_duration')}
                           {...field}
                           className='rounded-r-none border-r-0'
                         />
@@ -479,11 +481,11 @@ export default function AvailabilityScheduler({
                               onValueChange={field.onChange}
                             >
                               <SelectTrigger className='w-32 rounded-l-none border-l-0'>
-                                <SelectValue placeholder='Select unit' />
+                                <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value='minutes'>Minutes</SelectItem>
-                                <SelectItem value='hours'>Hours</SelectItem>
+                                <SelectItem value='minutes'>{t('calendar.minutes')}</SelectItem>
+                                <SelectItem value='hours'>{t('calendar.hours')}</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -503,7 +505,7 @@ export default function AvailabilityScheduler({
               {isUpdating ? (
                 <Loader2 className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
-              Save Availability
+              {t('calendar.save_availability')}
             </Button>
           </div>
         </form>

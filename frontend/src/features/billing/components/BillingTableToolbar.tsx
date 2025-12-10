@@ -17,12 +17,14 @@ type Props = {
   searchQuery: string
 }
 
+import { useTranslation } from 'react-i18next'
+
 const BillingTableToolbar: React.FC<Props> = ({
   onSearch,
   onAddBilling,
   searchQuery,
 }) => {
- 
+  const { t } = useTranslation()
 
   return (
     <div className="flex w-full items-center justify-between bg-white px-0 py-4">
@@ -30,7 +32,7 @@ const BillingTableToolbar: React.FC<Props> = ({
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
           type="text"
-          placeholder="Search..."
+          placeholder={t('billing.search_placeholder')}
           value={searchQuery}
           onChange={onSearch}
           className="pl-8"
@@ -50,7 +52,7 @@ const BillingTableToolbar: React.FC<Props> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" align="center">
-              <p>Add Billing</p>
+              <p>{t('billing.add_billing')}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

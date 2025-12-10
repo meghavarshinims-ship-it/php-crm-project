@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CirclePlus, Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -23,7 +24,8 @@ const permissionMap: Record<string, string> = {
 
 
 export default function FileManagement({ type, id }: { type:string; id: string }) {
- 
+  const { t } = useTranslation()
+
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
@@ -64,7 +66,7 @@ export default function FileManagement({ type, id }: { type:string; id: string }
           <div className='flex justify-end pb-5'>
             <Button onClick={addFile}>
               <CirclePlus className='h-4 w-4' />
-              Add New File
+              {t('community.fileManagement.addNewFile')}
             </Button>
           </div>
         )}
@@ -98,14 +100,14 @@ export default function FileManagement({ type, id }: { type:string; id: string }
         <DialogOverlay className='fixed inset-0 bg-black/50' />
         <DialogContent className='fixed top-1/2 left-1/2 w-[90vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg'>
           <DialogHeader>
-            <DialogTitle>Are you sure ?</DialogTitle>
+            <DialogTitle>{t('common.confirm')}</DialogTitle>
             <DialogDescription>
-              You want to delete this file. This action cannot be undone.
+              {t('community.fileManagement.confirmDeleteFile')}
             </DialogDescription>
           </DialogHeader>
           <div className='flex justify-end space-x-2'>
             <Button variant='outline' onClick={() => setDeleteItem(null)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               variant='destructive'
@@ -116,18 +118,18 @@ export default function FileManagement({ type, id }: { type:string; id: string }
                 })
                   .then(() => {
                     setDeleteItem(null)
-                    toast.success('File deleted successfully', {
+                    toast.success(t('community.fileManagement.fileDeleted'), {
                       duration: 3000,
                     })
                   })
                   .catch((error) => {
                     console.error('Delete failed:', error)
-                    toast.error('Failed to delete file', { duration: 3000 })
+                    toast.error(t('community.fileManagement.deleteFailed'), { duration: 3000 })
                   })
               }
               disabled={isPending}
             >
-              {isPending && <Loader2 className='h-4 w-4 animate-spin' />} Delete
+              {isPending && <Loader2 className='h-4 w-4 animate-spin' />} {t('common.delete')}
             </Button>
           </div>
         </DialogContent>
