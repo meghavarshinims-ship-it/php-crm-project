@@ -469,7 +469,7 @@
       "gender": "Gender",
       "placeholder_gender": "Select Gender",
          "validation_min_3":"Minimum 3 characters required",
-    "validation_max_50":"Maximum 50 characters allowed",
+    "validation_reached_50":"Maximum 50 characters allowed",
       "dob": "Date of Birth",
       "placeholder_dob": "Select Date of Birth",
       "primary_number": "Primary Number",

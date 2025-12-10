@@ -834,6 +834,13 @@ function AddContact(): React.ReactElement {
                         }
                         return true
                       },
+                      maxChars: (value: unknown) => {
+                        if (typeof value === "string" && value.length >= 50) {
+                          return t("contact.add_contact_form.validation_reached_50")
+                        }
+                        return true
+                      }
+
                     },
                   }}
                   handleInputTrim={handleInputTrim}
@@ -859,6 +866,7 @@ function AddContact(): React.ReactElement {
                         }
                         return true
                       },
+
                     },
                   }}
                   handleInputTrim={handleInputTrim}
@@ -893,27 +901,31 @@ function AddContact(): React.ReactElement {
                 /> */}
 
                 <InputField
-                  name='email'
-                  label={t("contact.add_contact_form.email")}
-                  placeholder={t("contact.add_contact_form.placeholder_email")}
-                  form={form}
-                  rules={{
-                    required: { value: true, message: t("contact.add_contact_form.validation_email") },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === 'string' &&
-                          value &&
-                          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                        ) {
-                          return t("contact.add_contact_form.validation_email_pattern")
-                        }
-                        return true
-                      },
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
+  name="email"
+  label={`${t("contact.add_contact_form.email")} *`}
+  placeholder={t("contact.add_contact_form.placeholder_email")}
+  form={form}
+  rules={{
+    required: {
+      value: true,
+      message: t("contact.add_contact_form.validation_email"),
+    },
+    validate: {
+      pattern: (value: unknown) => {
+        if (
+          typeof value === "string" &&
+          value &&
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+        ) {
+          return t("contact.add_contact_form.validation_email_pattern");
+        }
+        return true;
+      },
+    },
+  }}
+  handleInputTrim={handleInputTrim}
+/>
+
                 {/* 
                 <InputField
                   name="personalNumber"
@@ -1324,15 +1336,23 @@ function AddContact(): React.ReactElement {
                       validate: {
                         pattern: (value: unknown) => {
                           if (
-                            typeof value === 'string' &&
+                            typeof value === "string" &&
                             value &&
                             !/^[A-Za-z\s]+$/.test(value)
                           ) {
-                            return t("contact.add_contact_form.validation_secondary_number_pattern")
+                            return t("contact.add_contact_form.validation_first_name_pattern")
                           }
                           return true
                         },
-                      },
+
+                        maxChars: (value: unknown) => {
+                          if (typeof value === "string" && value.length >= 50) {
+                            return t("contact.add_contact_form.validation_reached_50")
+                          }
+                          return true
+                        }
+                      }
+
                     }}
                     handleInputTrim={handleInputTrim}
                   />
