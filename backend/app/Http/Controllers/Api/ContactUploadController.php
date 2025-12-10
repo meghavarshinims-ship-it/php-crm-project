@@ -279,9 +279,13 @@ public function getUploadLogs(Request $request, $upload_id)
     // Get logs with cursor pagination
     $perPage = $request->query('per_page', 50);
     $cursor = $request->query('cursor');
+    $statusFilter = $request->query('status');
 
     $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
         ->orderBy('row_number', 'asc');
+      if (!empty($statusFilter)) {
+        $logsQuery->where('status', $statusFilter);
+    }
 
     // Apply cursor if provided
     if ($cursor) {
