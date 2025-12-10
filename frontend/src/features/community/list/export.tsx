@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { AxiosResponse } from 'axios'
 import { FileText, FileDown } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +25,8 @@ type Props = {
 }
 
 const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) => {
+  const { t } = useTranslation()
+
   const [loading, setLoading] = useState(false)
 
   const handleExport = async (type: 'PDF' | 'CSV') => {
@@ -53,11 +56,11 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
 
-    toast.success(`Community exported as ${type}`, { duration: 3000 });
+    toast.success(t('community.exportSuccess', { type }), { duration: 3000 });
     setOpen(false);
   } catch (err) {
     console.error('Export error:', err);
-    toast.error(`Failed to export ${type}`, { duration: 3000 });
+    toast.error(t('community.exportFailed', { type }), { duration: 3000 });
   } finally {
     setLoading(false);
   }
@@ -88,14 +91,14 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
         </DialogClose>
 
         <DialogHeader>
-          <DialogTitle>Export Community</DialogTitle>
+          <DialogTitle>{t('community.exportCommunity')}</DialogTitle>
         </DialogHeader>
-        <DialogDescription>Export Community to CSV or PDF</DialogDescription>
+        <DialogDescription>{t('community.exportDescription')}</DialogDescription>
         <div className='py-2 text-center'>
           {loading ? (
             <>
               <div className='mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-              <p className='mt-2 text-sm text-gray-600'>Preparing export...</p>
+              <p className='mt-2 text-sm text-gray-600'>{t('community.preparingExport')}</p>
             </>
           ) : (
             <div className='flex items-center justify-center gap-3'>
@@ -106,7 +109,7 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
                 disabled={loading}
               >
                 <FileText className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>Export as CSV</p>
+                <p>{t('community.exportAsCSV')}</p>
               </Button>
               <Button
                 variant='outline'
@@ -115,7 +118,7 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
                 disabled={loading}
               >
                 <FileDown className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>Export as PDF</p>
+                <p>{t('community.exportAsPDF')}</p>
               </Button>
             </div>
           )}
@@ -128,7 +131,7 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
               onClick={() => setOpen(false)}
               disabled={loading}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
           </DialogClose>
         </DialogFooter>

@@ -1,11 +1,12 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import type { BookingData } from './appointment-booking'
+import type { BookingData } from './types'
 import { useAppointments } from './appointment-provider'
 import { AppointmentSidebar } from './appointment-sidebar'
 import { Calendar } from './calendar'
 import { TimeSlots } from './time-slots'
+import { useTranslation } from 'react-i18next'
 
 interface AppointmentStepProps {
   bookingData: BookingData
@@ -14,6 +15,7 @@ interface AppointmentStepProps {
 }
 
 export function AppointmentStep({ onNext }: AppointmentStepProps) {
+  const { t } = useTranslation()
   const { formData } = useAppointments()
   const isNextEnabled =
     formData.start_time && formData.selected_time?.trim().length
@@ -28,10 +30,10 @@ export function AppointmentStep({ onNext }: AppointmentStepProps) {
         <div className='grid gap-8 md:grid-cols-2'>
           <div className='px-0 md:px-2'>
             <h2 className='text-foreground mb-4 text-lg font-medium'>
-              Select Date & Time
+              {t('calendar.select_date_time')}
             </h2>
             <p className='text-muted-foreground mb-6 text-sm'>
-              Pick a date & time for appointment
+              {t('calendar.pick_date_time')}
             </p>
 
             <Calendar />
@@ -39,7 +41,7 @@ export function AppointmentStep({ onNext }: AppointmentStepProps) {
 
           <div>
             <h2 className='text-foreground mb-4 text-lg font-medium'>
-              Availability
+              {t('calendar.availability')}
             </h2>
 
             <TimeSlots />
@@ -51,7 +53,7 @@ export function AppointmentStep({ onNext }: AppointmentStepProps) {
               variant='outline'
               disabled
             >
-              Cancel
+              {t('calendar.cancel')}
             </Button>
             <Button
               size={'lg'}
@@ -59,7 +61,7 @@ export function AppointmentStep({ onNext }: AppointmentStepProps) {
               disabled={!isNextEnabled}
               className='bg-primary hover:bg-primary/90 w-[150px] p-2'
             >
-              Next
+              {t('calendar.next')}
             </Button>
           </div>
         </div>

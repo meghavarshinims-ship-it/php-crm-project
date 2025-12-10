@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useBulkActionStats, useDownloadBulkActionReport } from '../hooks/useBulkActions';
 import { ColumnDef } from '@tanstack/react-table';
-import type { BulkActionStats } from '../types/bulk-actions.types';
+import type { LogEntry } from '../types/bulk-actions.types';
 import { CommonTable } from '@/components/common-table/CommonTable';
 
 interface BulkActionStatsDialogProps {
@@ -26,8 +26,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     onClose,
     actionId,
 }) => {
-    const [activeTab, setActiveTab] = useState<'all' | 'success' | 'error'>('all');
-    const { data: stats, isLoading } = useBulkActionStats(actionId);
+    const [activeTab, setActiveTab] = useState<'all' | 'success' | 'warning' | 'error'>('all');
+    const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
     const downloadReport = useDownloadBulkActionReport();
 
     const handleDownload = () => {
@@ -36,19 +36,33 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         }
     };
 
-    const columns: ColumnDef<BulkActionStats>[] = [
+    const columns: ColumnDef<LogEntry>[] = [
         {
-            accessorKey: 'id',
-            header: 'ID',
+            accessorKey: 'row_number',
+            header: 'Row',
             cell: ({ row }) => (
-                <span className="text-sm text-gray-900">{row.original.id}</span>
+                <span className="text-sm text-gray-900">{row.original.row_number}</span>
             ),
         },
         {
-            accessorKey: 'identifier',
-            header: 'Identifier',
+            accessorKey: 'first_name',
+            header: 'First Name',
             cell: ({ row }) => (
-                <span className="text-sm text-gray-900">{row.original.identifier}</span>
+                <span className="text-sm text-gray-900">{row.original.first_name}</span>
+            ),
+        },
+        {
+            accessorKey: 'last_name',
+            header: 'Last Name',
+            cell: ({ row }) => (
+                <span className="text-sm text-gray-900">{row.original.last_name}</span>
+            ),
+        },
+        {
+            accessorKey: 'email',
+            header: 'Email',
+            cell: ({ row }) => (
+                <span className="text-sm text-gray-900">{row.original.email}</span>
             ),
         },
         {
@@ -56,8 +70,11 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             header: 'Status',
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'Success'
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        row.original.status === 'success'
                             ? 'bg-green-100 text-green-800'
+                            : row.original.status === 'warning'
+                            ? 'bg-yellow-100 text-yellow-800'
                             : 'bg-red-100 text-red-800'
                         }`}
                 >
@@ -65,18 +82,33 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                 </span>
             ),
         },
+        {
+            accessorKey: 'message',
+            header: 'Message',
+            cell: ({ row }) => (
+                <span className="text-sm text-gray-900">{row.original.message}</span>
+            ),
+        },
+        {
+            accessorKey: 'created_at',
+            header: 'Created At',
+            cell: ({ row }) => (
+                <span className="text-sm text-gray-900">{new Date(row.original.created_at).toLocaleString()}</span>
+            ),
+        },
     ];
 
-    const filteredData = stats?.items.filter((item) => {
+    const filteredData = statsResponse?.logs.filter((item) => {
         if (activeTab === 'all') return true;
-        if (activeTab === 'success') return item.status === 'Success';
-        if (activeTab === 'error') return item.status === 'Error';
+        if (activeTab === 'success') return item.status === 'success';
+        if (activeTab === 'warning') return item.status === 'warning';
+        if (activeTab === 'error') return item.status === 'error';
         return true;
     }) || [];
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
+            <DialogContent className="max-h-[80vh] overflow-hidden flex flex-col bg-white sm:max-w-[80%]">
                 <DialogHeader className="flex flex-row items-center justify-between pb-4">
                     <DialogTitle className="text-xl font-bold">
                         Bulk Import Stats
@@ -88,73 +120,84 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     <div className="flex items-center justify-center py-12">
                         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
                     </div>
-                ) : stats ? (
+                ) : statsResponse ? (
                     <div className="flex-1 overflow-auto">
+                        {/* Upload Info */}
+                        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
+                            <h3 className="text-lg font-semibold mb-2">Upload Details</h3>
+                            <p className='text-xs'><strong className='text-gray-400 text-sm'>File:</strong> {statsResponse.upload.file_name}</p>
+                            <p className='text-xs'><strong className='text-gray-400 text-sm'>Type:</strong> {statsResponse.upload.type}</p>
+                            <p className='text-xs'><strong className='text-gray-400 text-sm'>Status:</strong> {statsResponse.totals.processing_status}</p>
+                        </div>
+
                         {/* Statistics Cards */}
-                        <div className="grid grid-cols-3 gap-4 mb-6">
+                        <div className="grid grid-cols-4 gap-4 mb-6">
                             <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">All</p>
-                                <p className="text-3xl font-bold text-gray-900">{stats.all}</p>
+                                <p className="text-sm text-gray-600 mb-1">Total Rows</p>
+                                <p className="text-3xl font-bold text-gray-900">{statsResponse.totals.total_rows}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
                                 <p className="text-sm text-gray-600 mb-1">Success</p>
-                                <div className="flex items-baseline gap-2">
-                                    <p className="text-3xl font-bold text-gray-900">{stats.success}</p>
-                                    <p className="text-lg font-semibold text-green-600">
-                                        {stats.successPercentage.toFixed(0)}%
-                                    </p>
-                                </div>
+                                <p className="text-3xl font-bold text-green-600">{statsResponse.totals.success_count}</p>
+                            </div>
+                            <div className="bg-white border rounded-lg p-4">
+                                <p className="text-sm text-gray-600 mb-1">Warning</p>
+                                <p className="text-3xl font-bold text-yellow-600">{statsResponse.totals.warning_count}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
                                 <p className="text-sm text-gray-600 mb-1">Error</p>
-                                <div className="flex items-baseline gap-2">
-                                    <p className="text-3xl font-bold text-gray-900">{stats.error}</p>
-                                    <p className="text-lg font-semibold text-yellow-600">
-                                        {stats.errorPercentage.toFixed(0)}%
-                                    </p>
-                                </div>
+                                <p className="text-3xl font-bold text-red-600">{statsResponse.totals.error_count}</p>
                             </div>
                         </div>
 
                         {/* Tabs */}
-                        <div className="flex gap-6 border-b mb-4">
-                            <button
-                                onClick={() => setActiveTab('all')}
-                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'all'
-                                        ? 'text-blue-600 border-b-2 border-blue-600'
-                                        : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                All
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('success')}
-                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'success'
-                                        ? 'text-blue-600 border-b-2 border-blue-600'
-                                        : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                Success
-                            </button>
-                            <button
-                                onClick={() => setActiveTab('error')}
-                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'error'
-                                        ? 'text-blue-600 border-b-2 border-blue-600'
-                                        : 'text-gray-600 hover:text-gray-900'
-                                    }`}
-                            >
-                                Error
-                            </button>
-                        </div>
+                         <div className="flex gap-6 border-b mb-4">
+                             <button
+                                 onClick={() => setActiveTab('all')}
+                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'all'
+                                         ? 'text-blue-600 border-b-2 border-blue-600'
+                                         : 'text-gray-600 hover:text-gray-900'
+                                     }`}
+                             >
+                                 All ({statsResponse.logs.length})
+                             </button>
+                             <button
+                                 onClick={() => setActiveTab('success')}
+                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'success'
+                                         ? 'text-blue-600 border-b-2 border-blue-600'
+                                         : 'text-gray-600 hover:text-gray-900'
+                                     }`}
+                             >
+                                 Success ({statsResponse.totals.success_count})
+                             </button>
+                             <button
+                                 onClick={() => setActiveTab('warning')}
+                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'warning'
+                                         ? 'text-blue-600 border-b-2 border-blue-600'
+                                         : 'text-gray-600 hover:text-gray-900'
+                                     }`}
+                             >
+                                 Warning ({statsResponse.totals.warning_count})
+                             </button>
+                             <button
+                                 onClick={() => setActiveTab('error')}
+                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'error'
+                                         ? 'text-blue-600 border-b-2 border-blue-600'
+                                         : 'text-gray-600 hover:text-gray-900'
+                                     }`}
+                             >
+                                 Error ({statsResponse.totals.error_count})
+                             </button>
+                         </div>
 
                         {/* Table */}
                         <div className="border rounded-lg overflow-hidden">
-                            <CommonTable<BulkActionStats>
+                            <CommonTable<LogEntry>
                                 columns={columns}
                                 data={filteredData}
                                 emptyState={
                                     <div className="text-center py-8 text-gray-500">
-                                        No {activeTab} records found
+                                        No {activeTab} logs found
                                     </div>
                                 }
                             />

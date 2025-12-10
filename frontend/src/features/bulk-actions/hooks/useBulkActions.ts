@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { BulkActionFilters } from '../types/bulk-actions.types';
+import { BulkActionFilters, BulkActionStatsResponse } from '../types/bulk-actions.types';
 
 export const useBulkActions = (
     page: number = 1,
@@ -23,12 +23,12 @@ export const useBulkActions = (
 };
 
 export const useBulkActionStats = (actionId: number | null) => {
-    return useQuery({
+    return useQuery<BulkActionStatsResponse | null>({
         queryKey: ['bulk-action-stats', actionId],
         queryFn: async () => {
             if (!actionId) return null;
             const response = await api.contacts.getBulkActionStats(actionId);
-            return response.data.data;
+            return response.data.data as unknown as BulkActionStatsResponse;
         },
         enabled: !!actionId,
     });

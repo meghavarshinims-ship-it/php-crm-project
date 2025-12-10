@@ -43,3 +43,40 @@ export interface BulkActionStatsData {
   errorPercentage: number;
   items: BulkActionStats[];
 }
+
+export interface UploadInfo {
+  id: number;
+  file_name: string;
+  type: string;
+}
+
+export interface TotalsInfo {
+  total_rows: number;
+  success_count: number;
+  warning_count: number;
+  error_count: number;
+  processing_status: string;
+}
+
+export interface LogEntry {
+  id: number;
+  row_number: number;
+  status: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  message: string;
+  created_at: string;
+}
+
+export interface PaginationInfo {
+  next_cursor: number;
+  has_more: boolean;
+}
+
+export interface BulkActionStatsResponse {
+  upload: UploadInfo;
+  totals: TotalsInfo;
+  logs: LogEntry[];
+  pagination: PaginationInfo;
+}

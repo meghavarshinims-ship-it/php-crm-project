@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { exportRouteToPDF, exportToGoogleMaps, exportToAppleMaps } from '../utils/route-export'
 import googleMapIcon from '@/assets/google-map.png'
 import appleMapIcon from '@/assets/apple-map.png'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@/lib/toast-utils'
 
 interface RouteSummaryCardProps {
   route: RoutePlan
@@ -15,6 +17,7 @@ interface RouteSummaryCardProps {
 }
 
 export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOptimize }: RouteSummaryCardProps) {
+  const { t } = useTranslation()
   const [distanceUnit, setDistanceUnit] = useState<'km' | 'miles'>('km')
 
   // Calculate total distance
@@ -44,7 +47,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
       await exportRouteToPDF(route, userLocation, leads)
     } catch (error) {
       console.error('Error exporting PDF:', error)
-      alert('Failed to export PDF. Please try again.')
+      toast.error(t('route_planner.export_pdf_failed'))
     } finally {
       setIsExporting(false)
     }
@@ -74,7 +77,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
               <div className='h-6 w-6 rounded-lg bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center transition-colors'>
                 <RotateCcw className='h-3.5 w-3.5 group-hover:rotate-180 transition-transform duration-500' />
               </div>
-              <span>Re-optimize</span>
+              <span>{t('route_planner.re_optimize')}</span>
             </button>
           </div>
         )}
@@ -86,7 +89,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
               <div className='h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center'>
                 <Sparkles className='h-3.5 w-3.5 text-primary' />
               </div>
-              <h4 className='text-base font-bold text-slate-900 dark:text-slate-100'>Smart Schedule</h4>
+              <h4 className='text-base font-bold text-slate-900 dark:text-slate-100'>{t('route_planner.smart_schedule')}</h4>
             </div>
             <div className='flex items-start gap-2'>
               <div className='h-1.5 w-1.5 rounded-full bg-primary mt-1.5 flex-shrink-0'></div>
@@ -102,28 +105,28 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
               <div className='h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center'>
                 <Users className='h-3.5 w-3.5 text-primary' />
               </div>
-              Route Statistics
+{t('route_planner.route_statistics')}
             </h3>
             <div className='flex items-center gap-2'>
               <button
                 onClick={handleExportPDF}
                 disabled={isExporting}
                 className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50'
-                title='Export to PDF'
+                title={t('route_planner.export_to_pdf')}
               >
                 <FileText className='h-4 w-4 text-primary' />
               </button>
               <button
                 onClick={handleExportGoogleMaps}
                 className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
-                title='Open in Google Maps'
+                title={t('route_planner.open_in_google_maps')}
               >
                 <img src={googleMapIcon} alt='Google Maps' className='h-4 w-4' />
               </button>
               <button
                 onClick={handleExportAppleMaps}
                 className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
-                title='Open in Apple Maps'
+                title={t('route_planner.open_in_apple_maps')}
               >
                 <img src={appleMapIcon} alt='Apple Maps' className='h-4 w-4' />
               </button>
@@ -137,7 +140,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
             <div className='flex items-center justify-between mb-2'>
               <div className='flex items-center gap-2'>
                 <MapPin className='h-4 w-4 text-primary' />
-                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Distance</span>
+                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.distance')}</span>
               </div>
               <button
                 onClick={() => setDistanceUnit(distanceUnit === 'km' ? 'miles' : 'km')}
@@ -155,7 +158,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
           <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Travel Time</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.travel_time')}</span>
             </div>
             <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{timeDisplay}</p>
           </div>
@@ -164,7 +167,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
           <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Users className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Stops</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.stops')}</span>
             </div>
             <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{numberOfStops}</p>
           </div>
@@ -173,7 +176,7 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
           <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Avg/Stop</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.avg_per_stop')}</span>
             </div>
             <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{avgTimePerStop}m</p>
           </div>

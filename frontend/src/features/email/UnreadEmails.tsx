@@ -108,7 +108,7 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
   if (loading) return <p className="p-4 text-gray-500">Loading emails...</p>;
 
   return (
-    <div className="divide-y rounded-lg overflow-y-auto mr-[10px] ml-10px " style={{ maxHeight: 'calc(100vh - 280px)' }}>
+    <div className="divide-y rounded-lg overflow-y-auto mr-[10px] ml-10px " style={{ maxHeight: 'calc(100vh - 281px)' }}>
       {filteredEmails.length > 0 ? (
         filteredEmails.map((email) => (
           <div
@@ -118,7 +118,7 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
           >
             <div className="flex items-center">
               {/* Avatar */}
-               <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+               <span className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
                 {email.profile ? (
                   <img
                     src={email.profile}

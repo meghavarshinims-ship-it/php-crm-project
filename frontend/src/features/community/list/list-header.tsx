@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from '@tanstack/react-router'
 import { PlusCircle, Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { getSalesAgent } from '@/api/Community'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,6 +46,8 @@ export default function CommunityListHeader({
   statusAI,
   setAgent,
 }: CommunityListHeaderProps) {
+  const { t } = useTranslation()
+
   const handleSearchChange = (value: string) => {
     setSearch?.(value)
     setPage?.(1)
@@ -67,7 +70,7 @@ export default function CommunityListHeader({
     try {
       const data = await getSalesAgent(searchAgent)
       const formattedOptions = [
-        { label: 'Select Sales Agent', value: '0' },
+        { label: t('community.form.selectSalesAgent'), value: '0' },
         ...data.map((item: any) => ({
           label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
           value: String(item.id),
@@ -98,7 +101,7 @@ export default function CommunityListHeader({
             </span>
             <Input
               className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
-              placeholder='Search Community'
+              placeholder={t('community.searchCommunity')}
               type='text'
               onChange={(e) => handleSearchChange(e.target.value)}
               value={search}
@@ -116,12 +119,12 @@ export default function CommunityListHeader({
               >
               <SelectTrigger    className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal [&[data-placeholder]]:text-black'
           style={{ borderRadius: '5px',height: '40px' }}>
-                <SelectValue placeholder='Select Sales Agent' />
+                <SelectValue placeholder={t('community.form.selectSalesAgent')} />
               </SelectTrigger>
               <SelectContent>
                 <div className='p-2'>
                   <Input
-                    placeholder='Search Agents...'
+                    placeholder={t('community.form.searchAgents')}
                     value={searchAgent}
                     onChange={(e) => setAgentSearch(e.target.value)}
                     className='mb-2 w-full'
@@ -134,7 +137,7 @@ export default function CommunityListHeader({
                     </SelectItem>
                   )) ): (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
+                          {t('common.noDataFound')}
                         </div>
                   )}
               </SelectContent>
@@ -143,11 +146,11 @@ export default function CommunityListHeader({
 
    
           <SingleSelectDropdown
-            label='Status'
-            placeholder='Status'
+            label={t('common.status')}
+            placeholder={t('common.status')}
             options={[
-              { label: 'Active', value: '1' },
-              { label: 'Inactive', value: '0' },
+              { label: t('common.active'), value: '1' },
+              { label: t('common.inactive'), value: '0' },
             ]}
             onChange={(opt) => {
               setStatusAI?.(opt?.value == null ? '' : String(opt?.value))
@@ -173,7 +176,7 @@ export default function CommunityListHeader({
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side='top' align='center'>
-                    <p>Add Community</p>
+                    <p>{t('community.addCommunity')}</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -193,7 +196,7 @@ export default function CommunityListHeader({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side='top' align='center'>
-                  <p>Export Communities</p>
+                  <p>{t('community.exportCommunities')}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

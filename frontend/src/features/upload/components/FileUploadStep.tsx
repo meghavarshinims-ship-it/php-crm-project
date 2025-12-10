@@ -178,7 +178,30 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
 
     return (
         <div className="space-y-6">
-            {/* File Upload Area */}
+            {/* Import Mode Selection */}
+            <div className="space-y-3">
+                <Label className="text-sm font-medium text-gray-700">
+                    Choose how to import contacts
+                </Label>
+
+                <Select value={importMode} onValueChange={setImportMode} disabled={isUploading}>
+                    <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
+                        <SelectValue placeholder="Select import mode" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {IMPORT_MODES.map((mode) => (
+                            <SelectItem key={mode.value} value={mode.value}>
+                                {mode.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
+                {importModeDescription && (
+                    <p className="text-xs text-gray-500 mt-2">{importModeDescription}</p>
+                )}
+            </div>
+            {/* File Upload Area */} 
             <div
                 className={`relative bg-white border-2 border-dashed rounded-lg p-12 text-center transition-all ${dragActive
                         ? 'border-blue-500 bg-blue-50'
@@ -251,29 +274,7 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                 </div>
             )}
 
-            {/* Import Mode Selection */}
-            <div className="space-y-3">
-                <Label className="text-sm font-medium text-gray-700">
-                    Choose how to import contacts
-                </Label>
-
-                <Select value={importMode} onValueChange={setImportMode} disabled={isUploading}>
-                    <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
-                        <SelectValue placeholder="Select import mode" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {IMPORT_MODES.map((mode) => (
-                            <SelectItem key={mode.value} value={mode.value}>
-                                {mode.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-
-                {importModeDescription && (
-                    <p className="text-xs text-gray-500 mt-2">{importModeDescription}</p>
-                )}
-            </div>
+            
 
             {/* Upload Progress */}
             {isUploading && progress > 0 && (

@@ -12,8 +12,10 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
+import { useTranslation } from "react-i18next"
 
 export default function CreateTemplate(type: any) {
+    const { t } = useTranslation();
     const textRef = useRef<HTMLDivElement | null>(null)
     let params: any;
     let templateId: any;
@@ -72,23 +74,23 @@ export default function CreateTemplate(type: any) {
         let newErrors: { [key: string]: string } = {}
 
         if (activeTab === "text" && !headerText.trim()) {
-            newErrors.headerText = "Header Text is required"
+            newErrors.headerText = t('whatsapp.header_text_required')
         }
         if (!bodyText.trim()) {
-            newErrors.bodyText = "Body Text is required"
+            newErrors.bodyText = t('whatsapp.body_text_required')
         }
         if (activeTab === "location") {
-            if (!form.latitude.trim()) newErrors.latitude = "Latitude is required"
-            if (!form.longitude.trim()) newErrors.longitude = "Longitude is required"
-            if (!form.name.trim()) newErrors.name = "Location Name is required"
-            if (!form.address.trim()) newErrors.address = "Location Address is required"
+            if (!form.latitude.trim()) newErrors.latitude = t('whatsapp.latitude_required')
+            if (!form.longitude.trim()) newErrors.longitude = t('whatsapp.longitude_required')
+            if (!form.name.trim()) newErrors.name = t('whatsapp.location_name_required')
+            if (!form.address.trim()) newErrors.address = t('whatsapp.location_address_required')
         }
         if (buttonText.trim() || buttonLink.trim()) {
             if (!buttonText.trim()) {
-                newErrors.buttonText = "Please fill the button text"
+                newErrors.buttonText = t('whatsapp.button_text_required')
             }
             if (!buttonLink.trim()) {
-                newErrors.url = "Please fill  URL"
+                newErrors.url = t('whatsapp.url_required')
             }
         }
         setErrors(newErrors)

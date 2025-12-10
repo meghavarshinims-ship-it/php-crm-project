@@ -10,15 +10,17 @@ import {
 } from "@/api/gmailoutlook";
 import { usePermissionStore } from "@/stores/permissionStore";
 import { Link2 } from "lucide-react"
+import { useTranslation } from "react-i18next";
 
 export default function OutlookIntegration() {
-  const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
+    const { t } = useTranslation();
+    const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
 
     const [loading, setLoading] = useState(true);
     const [connecting, setConnecting] = useState(false);
     const [disconnecting, setDisconnecting] = useState(false);
-    
-   
+
+
     // Check URL params for OAuth callback result
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
@@ -29,20 +31,20 @@ export default function OutlookIntegration() {
         const workEmail = urlParams.get('work_email');
 
         if (connected === 'connected' && email) {
-            toast.success(`Outlook connected successfully! (${email})`, { duration: 4000 });
+            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
             window.history.replaceState({}, document.title, window.location.pathname);
         } else if (error) {
             const errorMessages: Record<string, string> = {
-                'token_exchange_failed': 'Failed to exchange authorization code. Please try again.',
-                'profile_fetch_failed': 'Failed to fetch Outlook profile. Please try again.',
-                'callback_failed': 'OAuth callback failed. Please try again.',
-                'email_mismatch': outlookEmail && workEmail 
-                    ? `Outlook account (${outlookEmail}) does not match your work email (${workEmail}). Please login with your work email.`
-                    : 'Outlook email does not match your work email. Please use your work email.',
+                'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'profile_fetch_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'callback_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'email_mismatch': outlookEmail && workEmail
+                    ? `${t('software_integration.gmail_outlook.email_mismatch')} (${outlookEmail}) ${t('software_integration.gmail_outlook.does_not_match')} (${workEmail}). ${t('software_integration.gmail_outlook.use_work_email')}`
+                    : t('software_integration.gmail_outlook.email_mismatch_simple'),
             };
-            
-           setTimeout(() => {
-                toast.info(errorMessages[error] || `Outlook connection failed: ${error}`, { duration: 6000 });
+
+            setTimeout(() => {
+                toast.info(errorMessages[error] || `${t('software_integration.gmail_outlook.outlook_connection_failed')}: ${error}`, { duration: 6000 });
                 window.history.replaceState({}, document.title, window.location.pathname);
             }, 2000);
         }
@@ -62,7 +64,7 @@ export default function OutlookIntegration() {
 
         } catch (error: any) {
             console.error('Error checking Outlook status:', error);
-            setOutlookStatus({id:null});
+            setOutlookStatus({ id: null });
         } finally {
             setLoading(false);
         }
@@ -73,11 +75,11 @@ export default function OutlookIntegration() {
         try {
             setConnecting(true);
             const authData = await getOutlookAuthUrl();
-            toast.info('Redirecting to Outlook authorization...', { duration: 2000 });
+            toast.info(t('software_integration.common.loading'), { duration: 2000 });
             window.location.href = authData.url;
         } catch (error: any) {
             console.error('Outlook login failed:', error);
-            const errorMessage = error.response?.data?.message || 'Failed to get Outlook URL. Please try again.';
+            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.connection_failed');
             toast.error(errorMessage, { duration: 4000 });
             setConnecting(false);
         }
@@ -88,31 +90,31 @@ export default function OutlookIntegration() {
         try {
             setDisconnecting(true);
             await disconnectOutlook();
-            toast.success('Outlook disconnected successfully!', { duration: 3000 });
+            toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
             await checkOutlookStatus();
         } catch (error: any) {
             console.error('Failed to disconnect Outlook:', error);
-            const errorMessage = error.response?.data?.message || 'Failed to disconnect Outlook. Please try again.';
+            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.disconnect_failed');
             toast.error(errorMessage, { duration: 3000 });
         } finally {
             setDisconnecting(false);
         }
     };
 
-   /* const formatConnectedDate = (dateString: string) => {
-        try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch {
-            return 'Invalid date';
-        }
-    };
-    */
+    /* const formatConnectedDate = (dateString: string) => {
+         try {
+             return new Date(dateString).toLocaleDateString('en-US', {
+                 year: 'numeric',
+                 month: 'short',
+                 day: 'numeric',
+                 hour: '2-digit',
+                 minute: '2-digit'
+             });
+         } catch {
+             return 'Invalid date';
+         }
+     };
+     */
 
     const EmailCard = ({
         title,
@@ -126,9 +128,9 @@ export default function OutlookIntegration() {
     }: {
         title: string;
         icon: React.ReactNode;
-        outlookStatus:{ id: number | null } | null,
-       // connected: boolean;
-      
+        outlookStatus: { id: number | null } | null,
+        // connected: boolean;
+
         onConnect: () => void;
         onDisconnect: () => void;
         connecting: boolean;
@@ -191,33 +193,32 @@ export default function OutlookIntegration() {
 
                     <p className="text-gray-600 text-sm leading-relaxed text-left">
                         {outlookStatus?.id
-                            ? `Your ${title} account is connected and ready to sync emails.`
+                            ? t('software_integration.gmail_outlook.connected_description', { title })
                             : description
                         }
                     </p>
 
                     <hr />
 
-                    {permission.includes('settings.software_integration.add') && 
-                    <Button
-                        className={`w-fit font-medium py-2 rounded-md ${
-                            outlookStatus?.id
-                                ? 'bg-red-600 hover:bg-red-700 text-white'
-                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
-                        }`}
-                        onClick={outlookStatus?.id ? onDisconnect : onConnect}
-                        disabled={loading || connecting || disconnecting}
-                    >
-                        {outlookStatus?.id ? (
-                            <Link2 className="w-5 h-5 mr-2" />
-                        ) : (
-                            <Link2 className="w-5 h-5 mr-2" />
-                        )}
-                        {loading ? 'Checking...' :
-                            connecting ? 'Connecting...' :
-                                disconnecting ? 'Disconnecting...' :
-                                    outlookStatus?.id ? 'Disconnect' : 'Connect'}
-                    </Button>
+                    {permission.includes('settings.software_integration.add') &&
+                        <Button
+                            className={`w-fit font-medium py-2 rounded-md ${outlookStatus?.id
+                                    ? 'bg-red-600 hover:bg-red-700 text-white'
+                                    : 'bg-background hover:bg-blue-700 text-black hover:text-white'
+                                }`}
+                            onClick={outlookStatus?.id ? onDisconnect : onConnect}
+                            disabled={loading || connecting || disconnecting}
+                        >
+                            {outlookStatus?.id ? (
+                                <Link2 className="w-5 h-5 mr-2" />
+                            ) : (
+                                <Link2 className="w-5 h-5 mr-2" />
+                            )}
+                            {loading ? t('software_integration.checking') :
+                                connecting ? t('software_integration.connecting') :
+                                    disconnecting ? t('software_integration.disconnecting') :
+                                        outlookStatus?.id ? t('software_integration.disconnect') : t('software_integration.connect')}
+                        </Button>
                     }
                 </CardContent>
             </Card>
@@ -227,15 +228,15 @@ export default function OutlookIntegration() {
     return (
         <div className="flex items-left justify-left">
             <EmailCard
-                title="Outlook"
+                title={t('software_integration.gmail_outlook.outlook_title')}
                 icon={<img src={OutlookIcon} alt="Outlook" className="" />}
                 outlookStatus={outlookStatus}
-           
+
                 onConnect={handleOutlookLogin}
                 onDisconnect={handleOutlookDisconnect}
                 connecting={connecting}
                 disconnecting={disconnecting}
-                description="Connect your Outlook with Arches CRM to sync and manage all emails seamlessly."
+                description={t('software_integration.gmail_outlook.description')}
             />
         </div>
     );
