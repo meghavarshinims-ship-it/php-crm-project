@@ -14,6 +14,8 @@ interface Props {
   type?: string
   rules?: {
     required?: { value: boolean; message: string }
+    minLength?: { value: number; message: string }
+    maxLength?: { value: number; message: string }
     validate?: Record<string, (value: unknown) => boolean | string>
   }
   form: UseFormReturn<Contact>
