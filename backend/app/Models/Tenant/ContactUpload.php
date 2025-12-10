@@ -38,5 +38,9 @@ class ContactUpload extends Model
     {
         return $this->belongsTo(\App\Models\User::class, 'user_id');
     }
+        public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'user_id', 'id');
+    }
 
 }

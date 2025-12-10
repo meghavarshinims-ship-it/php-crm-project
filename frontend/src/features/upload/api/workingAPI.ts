@@ -1,16 +1,22 @@
 import { FileUploadResponse } from "@/lib/api";
 import axios from "axios";
 
-// Your existing upload function with correct return type
+const generateUploadSessionId = () => crypto.randomUUID();
+
 export const uploadFile = async (
-    file: any,
+    file: File,
     importMode?: string,
     onProgress?: (progress: number) => void
 ): Promise<FileUploadResponse> => {
+
     const CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+
+    // NEW: Unique upload session for chunk isolation
+    const uploadSessionId = generateUploadSessionId();
+
     let uploadId: number | null = null;
-    let data = {};
+    let mappingData: any = {};
 
     for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
         const start = chunkIndex * CHUNK_SIZE;
@@ -24,34 +30,39 @@ export const uploadFile = async (
         formData.append("total_chunks", totalChunks.toString());
         formData.append("type", importMode || "create");
 
-        try {
-            const res = await axios.post<FileUploadResponse>("/contacts-upload-file", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
-            });
+        // NEW: Required for backend temp folder uniqueness
+        formData.append("upload_id", uploadSessionId);
 
-            // Calculate progress if backend does not return it
+        try {
+            const res = await axios.post<FileUploadResponse>(
+                "/contacts-upload-file",
+                formData,
+                { headers: { "Content-Type": "multipart/form-data" } }
+            );
+
+            // Progress calculation fallback
             const currentProgress = Math.round(((chunkIndex + 1) / totalChunks) * 100);
 
             if (onProgress) {
-                // Use backend progress if available, otherwise frontend-calculated
                 onProgress(res.data.progress ?? currentProgress);
             }
 
+            // Only returned on last chunk
             if (res.data.upload_id) uploadId = res.data.upload_id;
-            if (Object.keys(res.data).length > 0) data = res.data.data;
+            if (res.data.data) mappingData = res.data.data;
+
         } catch (error) {
             console.error(`Chunk ${chunkIndex + 1} upload failed:`, error);
-            throw error; // stop uploading on first failure
+            throw error;
         }
     }
 
-    // Return final response matching FileUploadResponse type
     return {
         success: true,
         message: "Upload complete",
         upload_id: uploadId ?? undefined,
         progress: 100,
-        data: data,
+        data: mappingData,
     };
 };
 
