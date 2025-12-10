@@ -260,7 +260,7 @@ public function getUploadLogs(Request $request, $upload_id)
         return apiResponse(403, "Unauthorized access", null);
     }
 
-    // Get totals
+        // Get totals
     $totals = [
         'total_rows' => $upload->total_rows ?? 0,
         'success_count' => $upload->success_count ?? 0,
@@ -268,6 +268,13 @@ public function getUploadLogs(Request $request, $upload_id)
         'error_count' => $upload->error_count ?? 0,
         'processing_status' => $upload->processing_status,
     ];
+
+    // Avoid division by zero
+    $total = $totals['total_rows'] > 0 ? $totals['total_rows'] : 1;
+
+    $totals['success_percentage'] = round(($totals['success_count'] / $total) * 100, 2);
+    $totals['warning_percentage'] = round(($totals['warning_count'] / $total) * 100, 2);
+    $totals['error_percentage'] = round(($totals['error_count'] / $total) * 100, 2);
 
     // Get logs with cursor pagination
     $perPage = $request->query('per_page', 50);
