@@ -350,6 +350,8 @@
       "realtor_buyer_details": "Buyer Details",
       "realtor_contact_details": "Contact Details",
       "realtor_update_but": "Update",
+      "doc_uploaded":"100% uploaded",
+      "doc_error":"Error",
       "tabs": {
         "call": "Call",
         "text": "Text",

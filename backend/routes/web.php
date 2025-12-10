@@ -33,6 +33,27 @@ Route::get('/testemail', function () {
 
 
 });
+Route::get('/php-test', function () {
+    return [
+        'upload_max_filesize' => ini_get('upload_max_filesize'),
+        'post_max_size' => ini_get('post_max_size'),
+        'memory_limit' => ini_get('memory_limit'),
+        'loaded_ini_file'     => php_ini_loaded_file(),
+        'additional_ini_files'=> php_ini_scanned_files(),
+    ];
+});
+
+Route::get('/download-crm-file/{file}', function ($file) {
+
+    $path = storage_path("app/crm-attachments/" . $file);
+
+    if (!file_exists($path)) {
+        abort(404);
+    }
+
+    return response()->download($path);
+
+})->name('crm.file.download')->middleware('signed');
 
 // Export Contact Download From email
 //----------------------------------
