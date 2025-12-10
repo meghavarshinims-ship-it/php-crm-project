@@ -59,7 +59,12 @@ return [
             'throw' => false,
             'report' => false,
         ],
-
+        'crm_attachments' => [
+            'driver' => 'local',
+            'root' => storage_path('app/crm-attachments'),
+            'url' => env('APP_URL') . '/storage/crm-attachments',
+            'visibility' => 'private',
+        ],
     ],
 
     /*

@@ -47,17 +47,17 @@ class EmailLogRequest extends FormRequest
             "attachments.*" => [
                 'nullable',
                 'file',
-                'max:4096'
+                //'max:4096'
             ]
         ];
     }
 
     public function withValidator($validator)
     {
+        
         $validator->after(function (Validator $validator) {
             $contactId = $this->contact_id;
             $contact = Contact::find($contactId);
-
             if ($contact->dnd_mail) {
                 $validator->errors()->add('contact_id', 'This contact is not allowed to receive Email because of DND.');
             }

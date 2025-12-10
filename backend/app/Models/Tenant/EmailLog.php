@@ -18,6 +18,8 @@ use Illuminate\Support\Arr;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 class EmailLog extends Model implements HasMedia, AuditableContract
 {
     use SoftDeletes, AuditableFieldsTrait, AuditableTrait, InteractsWithMedia;
@@ -848,7 +850,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             // -------------------------------
             $mediaItems = $emailLog->getMedia('attachments');
             $attachments = [];
-    
+            $largeLinksHtml = '';
             foreach ($mediaItems as $attachment) {
                 if ($attachment->size <= 4194304) {
                     $attachments[] = [
@@ -856,9 +858,30 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                         'name'         => $attachment->file_name,
                         'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
                     ];
+                }else{
+                         /** LARGE FILE — Store in disk & attach link */
+                    $fileName = time() . '_' . $attachment->file_name;
+                    
+                    Storage::disk('crm_attachments')->put(
+                        $fileName,
+                        file_get_contents($attachment->getPath())
+                    );
+
+                    // Signed URL valid for 7 days
+                    $signedUrl = URL::temporarySignedRoute(
+                        'crm.file.download',
+                        now()->addDays(30),
+                        ['file' => $fileName]
+                    );
+                    $largeLinksHtml .= "
+                        <p>
+                            <strong>{$attachment->file_name}</strong><br>
+                            <a href=\"{$signedUrl}\" target=\"_blank\">Download Attachment</a>
+                        </p>
+                    ";
                 }
             }
-    
+            
             // ----------------------------------------------------
             // Detect if this email is a REPLY to an existing email
             // ----------------------------------------------------
@@ -967,12 +990,22 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             // ----------------------------------------------------
             // NEW EMAIL MODE → sendMail
             // ----------------------------------------------------
+
+             $finalBody = "
+                <div>{$emailLog->body}</div>
+                " . (!empty($largeLinksHtml) ? "
+                <br><hr>
+                <h3>Download Attachments</h3>
+                {$largeLinksHtml}
+                " : "") . "
+            ";
+            
             $payload = [
                 'message' => [
                     'subject' => $emailLog->subject,
                     'body' => [
                         'contentType' => 'HTML',
-                        'content' => $emailLog->body,
+                        'content' => $finalBody,
                     ],
                     'toRecipients' => [
                         ['emailAddress' => ['address' => $emailLog->to_email]],
