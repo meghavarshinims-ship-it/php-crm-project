@@ -30,19 +30,7 @@ import {
 } from "@/api/openai";
 import { DeleteOpenAIDetails } from "./DeleteOpenAIDetails";
 import { useIntegration } from "./IntegrationContext";
-
-const formSchema = z.object({
-  key: z.string().min(1, "API Key is required"),
-  value: z.string().min(1, "Value is required"),   
-  provider: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const fieldLabels: any = {
-  key: "OpenAI API Key",
-  value: "Value",
-};
+import { useTranslation } from "react-i18next";
 
 type Config = {
   provider: string;
@@ -68,6 +56,12 @@ function maskValue(value: string, visibleChars = 4) {
   return visiblePart + maskedPart;
 }
 
+interface FormValues {
+  key: string;
+  value: string;
+  provider?: string;
+}
+
 interface ConnectOpenAIProps {
   configData?: FormValues | null;
   open: boolean;
@@ -87,8 +81,20 @@ export const ConnectOpenAI = ({
   setConnecting,
   setDisconnecting,
 }: ConnectOpenAIProps) => {
+  const { t } = useTranslation();
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+
+  const formSchema = z.object({
+    key: z.string().min(1, t('software_integration.openai.api_key_required')),
+    value: z.string().min(1, t('software_integration.common.value_required')),
+    provider: z.string().optional(),
+  });
+
+  const fieldLabels: any = {
+    key: t('software_integration.openai.api_key'),
+    value: t('software_integration.common.value'),
+  };
 
   const { setOpenAIConnected, geminiConnected } = useIntegration();
 
@@ -107,12 +113,12 @@ export const ConnectOpenAI = ({
     try {
       await createGrammarProvider(values as any);
       form.reset();
-      toast.success("OpenAI config saved!", { duration: 3000 });
+      toast.success(t('software_integration.openai.config_saved'), { duration: 3000 });
       setOpen(false);
       setViewOpen(true);
       setOpenAIConnected(true);
     } catch {
-      toast.error("Failed to save OpenAI config", { duration: 3000 });
+      toast.error(t('software_integration.openai.config_save_failed'), { duration: 3000 });
     } finally {
       setConnecting(false);
     }
@@ -124,10 +130,10 @@ export const ConnectOpenAI = ({
       await deleteGrammarProvider({ provider: "OpenAI" });
       setSavedConfig(null);
       setViewOpen(false);
-      toast.error("OpenAI config deleted!", { duration: 3000 });
+      toast.error(t('software_integration.openai.config_deleted'), { duration: 3000 });
       setOpenAIConnected(false);
     } catch {
-      toast.error("Failed to delete OpenAI config", { duration: 3000 });
+      toast.error(t('software_integration.openai.delete_failed'), { duration: 3000 });
     } finally {
       setDisconnecting(false);
     }
@@ -160,12 +166,12 @@ export const ConnectOpenAI = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Connect OpenAI</DialogTitle>
+            <DialogTitle>{t('software_integration.openai.connect_title')}</DialogTitle>
           </DialogHeader>
 
           {geminiConnected ? (
             <p className="text-red-500 text-sm">
-              Gemini is already connected. Disconnect it first to enable OpenAI.
+              {t('software_integration.openai.gemini_connected_warning')}
             </p>
           ) : (
             <Form {...form}>
@@ -181,7 +187,7 @@ export const ConnectOpenAI = ({
                         <FormLabel>{fieldLabels[name]}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder={`Enter ${fieldLabels[name]}`}
+                            placeholder={t(`software_integration.openai.enter_${name.toLowerCase()}`)}
                             {...field}
                             type={name.includes("key") ? "password" : "text"}
                           />
@@ -193,7 +199,7 @@ export const ConnectOpenAI = ({
                 ))}
                 <DialogFooter>
                   <Button type="submit" disabled={form.formState.isSubmitting || geminiConnected}>
-                    {form.formState.isSubmitting ? "Saving..." : "Save Configuration"}
+                    {form.formState.isSubmitting ? t('software_integration.common.saving') : t('software_integration.openai.save_configuration')}
                   </Button>
                 </DialogFooter>
               </form>
@@ -205,7 +211,7 @@ export const ConnectOpenAI = ({
       <Dialog open={openView} onOpenChange={setViewOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>OpenAI Configuration</DialogTitle>
+            <DialogTitle>{t('software_integration.openai.configuration_title')}</DialogTitle>
           </DialogHeader>
 
           {savedConfig && (
@@ -235,14 +241,14 @@ export const ConnectOpenAI = ({
               }}
               className="flex items-center gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
             >
-              <Edit className="h-4 w-4" /> Edit Config
+              <Edit className="h-4 w-4" /> {t('software_integration.common.edit')} {t('software_integration.common.config')}
             </Button>
             <Button
               variant="destructive"
               onClick={() => setOpenDelete(true)}
               className="flex items-center gap-2"
             >
-              <Trash2 className="h-4 w-4" /> Delete Config
+              <Trash2 className="h-4 w-4" /> {t('software_integration.common.delete')} {t('software_integration.common.config')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -16,6 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   onApplyFilter?: (filters: {
@@ -57,6 +58,7 @@ const QmiTableToolbar = React.memo(
     selectedRowIds = [],
     onExportClick,
   }: Props) => {
+    const { t } = useTranslation();
     const [filters, setFilters] = useState({
       community: currentFilters?.community || '',
       homeDesign: currentFilters?.homeDesign || '',
@@ -130,7 +132,7 @@ const QmiTableToolbar = React.memo(
 
           await loadingPromise
         } catch (error) {
-          console.error('Error fetching dropdown data:', error)
+          console.error(t('qmi.dropdown_error'), error)
           setLoading({
             community: false,
             homeDesign: false,
@@ -176,143 +178,158 @@ const QmiTableToolbar = React.memo(
       (filters.status && filters.status !== 'all')
 
     return (
-      <TooltipProvider>
-        <div className='flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between'>
-          <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto'>
-            <div className='flex w-full flex-col gap-1 sm:w-auto'>
-              <label className='text-sm font-medium'>Community Name</label>
-              <Select
-                onValueChange={(value) =>
-                  handleDropdownChange('community', value)
-                }
-                value={filters.community}
-              >
-                <SelectTrigger className='w-full sm:w-[200px]'>
-                  <SelectValue placeholder='Choose community' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='all'>All Communities</SelectItem>
-                  {loading.community ? (
-                    <SelectItem value='loading' disabled>
-                      Loading...
-                    </SelectItem>
-                  ) : (
-                    options.community.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+  <TooltipProvider>
+    <div className="flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between">
 
-            <div className='flex w-full flex-col gap-1 sm:w-auto'>
-              <label className='text-sm font-medium'>Home Design</label>
-              <Select
-                onValueChange={(value) =>
-                  handleDropdownChange('homeDesign', value)
-                }
-                value={filters.homeDesign}
-              >
-                <SelectTrigger className='w-full sm:w-[200px]'>
-                  <SelectValue placeholder='Choose home design' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='all'>All Home Designs</SelectItem>
-                  {loading.homeDesign ? (
-                    <SelectItem value='loading' disabled>
-                      Loading...
-                    </SelectItem>
-                  ) : (
-                    options.homeDesign.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+      {/* FILTERS SECTION */}
+      <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto">
 
-            <div className='flex w-full flex-col gap-1 sm:w-auto'>
-              <label className='text-sm font-medium'>Status</label>
-              <Select
-                onValueChange={(value) => handleDropdownChange('status', value)}
-                value={filters.status}
-              >
-                <SelectTrigger className='w-full sm:w-[180px]'>
-                  <SelectValue placeholder='Choose status' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='all'>All Statuses</SelectItem>
-                  {loading.status ? (
-                    <SelectItem value='loading' disabled>
-                      Loading...
-                    </SelectItem>
-                  ) : (
-                    options.status.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
+        {/* COMMUNITY */}
+        <div className="flex w-full flex-col gap-1 sm:w-auto">
+          <label className="text-sm font-medium">{t('qmi.filters.community')}</label>
 
-            {/* Show Clear Filters button only when filters are applied */}
-            {hasActiveFilters && (
-              <div className='flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end'>
-                <div className='flex flex-col gap-1'>
-                  <Button
-                    variant='outline'
-                    className='w-full sm:w-[120px]'
-                    onClick={handleClearFilters}
-                  >
-                    Clear Filters
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
+          <Select
+            onValueChange={(value) => handleDropdownChange('community', value)}
+            value={filters.community}
+          >
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder={t('qmi.placeholders.community')} />
+            </SelectTrigger>
 
-          {/* Action Buttons - Only show when rows are selected */}
-          {selectedRowsCount > 0 && (
-            <div className='flex w-full items-end justify-end gap-2 sm:w-auto'>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    className='w-full sm:w-fit'
-                    onClick={() => setMailOpen(true)}
-                  >
-                    <Mail className='h-5 w-5' />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Send Mail</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    onClick={() => onExportClick?.()}
-                    className='rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow'
-                  >
-                    <FileDown className='h-5 w-6 text-gray-600' />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>QMI Lists</TooltipContent>
-              </Tooltip>
-              <MailDialog
-                selectedQmiLots={selectedRowIds}
-                isMultiple={true}
-                open={mailOpen}
-                onOpenChange={setMailOpen}
-              />
-            </div>
-          )}
+            <SelectContent>
+              <SelectItem value="all">{t('qmi.all_communities')}</SelectItem>
+
+              {loading.community ? (
+                <SelectItem value="loading" disabled>
+                  {t('common.loading')}
+                </SelectItem>
+              ) : (
+                options.community.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
         </div>
-      </TooltipProvider>
-    )
+
+        {/* HOME DESIGN */}
+        <div className="flex w-full flex-col gap-1 sm:w-auto">
+          <label className="text-sm font-medium">{t('qmi.filters.home_design')}</label>
+
+          <Select
+            onValueChange={(value) => handleDropdownChange('homeDesign', value)}
+            value={filters.homeDesign}
+          >
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <SelectValue placeholder={t('qmi.placeholders.home_design')} />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">{t('qmi.all_home_designs')}</SelectItem>
+
+              {loading.homeDesign ? (
+                <SelectItem value="loading" disabled>
+                  {t('common.loading')}
+                </SelectItem>
+              ) : (
+                options.homeDesign.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* STATUS */}
+        <div className="flex w-full flex-col gap-1 sm:w-auto">
+          <label className="text-sm font-medium">{t('qmi.filters.status')}</label>
+
+          <Select
+            onValueChange={(value) => handleDropdownChange('status', value)}
+            value={filters.status}
+          >
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <SelectValue placeholder={t('qmi.placeholders.status')} />
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">{t('qmi.all_statuses')}</SelectItem>
+
+              {loading.status ? (
+                <SelectItem value="loading" disabled>
+                  {t('common.loading')}
+                </SelectItem>
+              ) : (
+                options.status.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* CLEAR FILTERS */}
+        {hasActiveFilters && (
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-end">
+            <div className="flex flex-col gap-1">
+              <Button
+                variant="outline"
+                className="w-full sm:w-[120px]"
+                onClick={handleClearFilters}
+              >
+                {t('qmi.actions.clear_filters')}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ACTION BUTTONS WHEN ROWS SELECTED */}
+      {selectedRowsCount > 0 && (
+        <div className="flex w-full items-end justify-end gap-2 sm:w-auto">
+
+          {/* SEND MAIL */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button className="w-full sm:w-fit" onClick={() => setMailOpen(true)}>
+                <Mail className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t('qmi.actions.send_mail')}</TooltipContent>
+          </Tooltip>
+
+          {/* EXPORT BUTTON */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onClick={() => onExportClick?.()}
+                className="rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow"
+              >
+                <FileDown className="h-5 w-6 text-gray-600" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t('qmi.actions.export_qmi')}</TooltipContent>
+          </Tooltip>
+
+          {/* MAIL DIALOG */}
+          <MailDialog
+            selectedQmiLots={selectedRowIds}
+            isMultiple={true}
+            open={mailOpen}
+            onOpenChange={setMailOpen}
+          />
+        </div>
+      )}
+    </div>
+  </TooltipProvider>
+)
+
   }
 )
 

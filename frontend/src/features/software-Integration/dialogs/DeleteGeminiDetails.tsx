@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useIntegration } from "./IntegrationContext";
+import { useTranslation } from "react-i18next";
 
 interface ConfirmDeleteDialogProps {
   open: boolean;
@@ -20,6 +21,7 @@ export function DeleteGeminiDetails({
   onOpenChange,
   onConfirm,
 }: ConfirmDeleteDialogProps) {
+  const { t } = useTranslation();
   const { setGeminiConnected } = useIntegration(); // ✅ from context
 
   const handleDelete = () => {
@@ -32,18 +34,17 @@ export function DeleteGeminiDetails({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Confirm Delete</DialogTitle>
+          <DialogTitle>{t('software_integration.common.delete_confirmation')}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete the Gemini configuration? This action
-            cannot be undone.
+            {t('software_integration.gemini.confirm_delete_config')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex gap-2 justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('software_integration.common.cancel')}
           </Button>
           <Button variant="destructive" onClick={handleDelete}>
-            Delete
+            {t('software_integration.common.delete')}
           </Button>
         </DialogFooter>
       </DialogContent>

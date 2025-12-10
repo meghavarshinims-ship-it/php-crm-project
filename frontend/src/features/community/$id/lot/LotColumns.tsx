@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import EditIcon from '@/assets/Employee/EditIcon.svg';
 import { Trash2,Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { deleteLot } from '@/api/lot';
 import {
   Tooltip,
@@ -50,8 +51,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
   setPage,
   children
 }) => {
-
-
+  const { t } = useTranslation()
 
    const [loading, setLoading] = useState(false)
     const [open, setOpen] = useState(false); 
@@ -64,12 +64,12 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
        setLoading(true)
       await deleteLot(id);
       setPage(1)
-     
-      toast.success("Lot deleted successfully", {duration:3000});
+
+      toast.success(t('lot.lotCreatedSuccessfully'), {duration:3000});
       setOpen(false);
     } catch (error) {
-                                    
-      toast.error("Failed to delete file",{duration:3000});
+
+      toast.error(t('lot.failedToUpdateLot'),{duration:3000});
     } finally{
       setLoading(false)
       setOpen(false);
@@ -83,13 +83,13 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure ?</AlertDialogTitle>
+          <AlertDialogTitle>{t('lot.deleteDialog.confirmDelete')}</AlertDialogTitle>
           <AlertDialogDescription>
-            You want to delete this lot. This action cannot be undone.
+            {t('lot.deleteDialog.confirmDeleteLot')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button
     variant="destructive"
     disabled={loading}
@@ -101,12 +101,12 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 
       <>
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  Deleting...
+                  {t('common.deleting')}
                 </>
        
       </>
     ) : (
-      "Delete"
+      t('common.delete')
     )}
   </Button>
         </AlertDialogFooter>
@@ -118,6 +118,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 export const getLotColumns = ({
   setPage,
 }: GetLotColumnsProps): ColumnDef<LotRecord, any>[] => {
+  const { t } = useTranslation()
 
   const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
@@ -135,7 +136,7 @@ export const getLotColumns = ({
   return [
     {
       accessorKey: 'lotNo',
-      header: () => <div className="w-[80px] font-semibold">Lot No</div>,
+      header: () => <div className="w-[80px] font-semibold">{t('lot.table.lotNo')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           <span className="font-bold text-[#64748B]">{row.original.lotNo}</span>
@@ -144,22 +145,22 @@ export const getLotColumns = ({
     },
     {
       accessorKey: 'Home Design',
-      header: () => <div className="w-[100px] font-semibold">Home Designs</div>,
+      header: () => <div className="w-[100px] font-semibold">{t('lot.table.homeDesigns')}</div>,
       cell: ({ row }) => <div>{row.original.homeDesign}</div>,
     },
     {
       accessorKey: 'Sales Agent',
-      header: () => <div className="w-[150px] font-semibold">Sales Agent</div>,
+      header: () => <div className="w-[150px] font-semibold">{t('lot.table.salesAgent')}</div>,
       cell: ({ row }) => <div>{row.original.salesAgent}</div>,
     },
     {
       accessorKey: 'price',
-      header: () => <div className="w-[100px] font-semibold">Price</div>,
+      header: () => <div className="w-[100px] font-semibold">{t('lot.table.price')}</div>,
       cell: ({ row }) => <div>{row.original.price}</div>
     },
     {
       accessorKey: "lotStatus",
-      header: () => <div className="w-[100px] font-semibold">Lot Status</div>,
+      header: () => <div className="w-[100px] font-semibold">{t('lot.table.lotStatus')}</div>,
       cell: ({ row }) => {
         const rawStatus = row.original.lotStatus;
         const status = rawStatus ? String(rawStatus) : undefined;
@@ -187,12 +188,12 @@ export const getLotColumns = ({
     },
     {
       accessorKey: 'sqft',
-      header: () => <div className="w-[100px] font-semibold">Sq Feet</div>,
+      header: () => <div className="w-[100px] font-semibold">{t('lot.table.sqFeet')}</div>,
       cell: ({ row }) => <div>{row.original.sqft}</div>,
     },
     {
       id: 'actions',
-      header: () => <div className="font-semibold">Actions</div>,
+      header: () => <div className="font-semibold">{t('lot.table.actions')}</div>,
       cell: ({row}) => (
        
        <TooltipProvider>
@@ -212,7 +213,7 @@ export const getLotColumns = ({
                   </button> )}
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Edit</p>
+                  <p>{t('common.edit')}</p>
                 </TooltipContent>
               </Tooltip>
 
@@ -226,7 +227,7 @@ export const getLotColumns = ({
         </button>
       </TooltipTrigger>
     </DeleteDialog>
-    <TooltipContent>Delete</TooltipContent>
+    <TooltipContent>{t('common.delete')}</TooltipContent>
   </Tooltip>
               )}
         

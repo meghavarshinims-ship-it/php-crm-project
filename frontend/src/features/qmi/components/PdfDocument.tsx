@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Image,
 } from '@react-pdf/renderer'
+import { useTranslation } from 'react-i18next'
 
 // Add proper type definitions
 interface FloorPlan {
@@ -148,6 +149,8 @@ const styles = StyleSheet.create({
 
 // Create a typed component
 const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
+  const { t } = useTranslation()
+
   return (
     <Document>
       {/* Cover Page */}
@@ -165,56 +168,56 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
         <Image src={data.mainImage} style={styles.image} />
 
         <View style={{ marginBottom: 30 }}>
-          <Text style={styles.tableCellLabel}>Price</Text>
+          <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.price')}</Text>
           <Text style={styles.tableCellPrice}>{data.price}</Text>
         </View>
 
         <View style={styles.table}>
           <View style={styles.tableRow}>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Lot Number</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.lot_number')}</Text>
               <Text style={styles.tableCellValue}>{data.lotNumber}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Total Sq Ft</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.total_sq_ft')}</Text>
               <Text style={styles.tableCellValue}>{data.totalSqFt}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Finished Sq Ft</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.finished_sq_ft')}</Text>
               <Text style={styles.tableCellValue}>{data.finishedSqFt}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Style</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.style')}</Text>
               <Text style={styles.tableCellValue}>{data.style}</Text>
             </View>
           </View>
 
           <View style={styles.tableRow}>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Garages</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.garages')}</Text>
               <Text style={styles.tableCellValue}>{data.garages}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Home Design</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.home_design')}</Text>
               <Text style={styles.tableCellValue}>{data.homeDesign}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Bed/Bath</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.bed_bath')}</Text>
               <Text style={styles.tableCellValue}>{data.bedBath}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Status</Text>
+              <Text style={styles.tableCellLabel}>{t('qmi.property_pdf.status')}</Text>
               <Text style={styles.tableCellValue}>{data.status}</Text>
             </View>
           </View>
 
           {/*  <View style={styles.tableRow}>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>MLS#</Text>
+              <Text style={styles.tableCellLabel}>{t('property_pdf.mls')}</Text>
               <Text style={styles.tableCellValue}>{data.mls}</Text>
             </View>
             <View style={styles.tableCol}>
-              <Text style={styles.tableCellLabel}>Status</Text>
+              <Text style={styles.tableCellLabel}>{t('property_pdf.status')}</Text>
               <Text style={styles.tableCellValue}>{data.status}</Text>
             </View>
             <View style={styles.tableCol}></View>
@@ -226,14 +229,13 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
           <View style={styles.logoContainer}>
             <Image src={data.skadLogoUrl} style={styles.logo} />
             <View>
-              <Text style={styles.companyName}>SKAD IT Solutions</Text>
-              <Text style={styles.website}>skaditsolutions.com</Text>
+              <Text style={styles.companyName}>{t('qmi.property_pdf.company_name')}</Text>
+              <Text style={styles.website}>{t('qmi.property_pdf.website')}</Text>
             </View>
           </View>
           {
             <Text style={styles.disclaimerText}>
-              *Information is reliable, but not guaranteed. Buyer to verify all
-              information.
+              {t('qmi.property_pdf.disclaimer')}
             </Text>
           }
         </View>
@@ -243,7 +245,7 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
       <Page style={styles.page}>
         <View style={styles.headerLogo}>
           <View>
-            <Text style={styles.title}>Floor Plans</Text>
+            <Text style={styles.title}>{t('qmi.property_pdf.floor_plans')}</Text>
           </View>
           <View>
             <Image src={data.imageLogoUrl} style={styles.logo} />
@@ -266,13 +268,12 @@ const PropertyPdf: React.FC<{ data: PropertyData }> = ({ data }) => {
           <View style={styles.logoContainer}>
             <Image src={data.skadLogoUrl} style={styles.logo} />
             <View>
-              <Text style={styles.companyName}>SKAD IT Solutions</Text>
-              <Text style={styles.website}>skaditsolutions.com</Text>
+              <Text style={styles.companyName}>{t('qmi.property_pdf.company_name')}</Text>
+              <Text style={styles.website}>{t('qmi.property_pdf.website')}</Text>
             </View>
           </View>
           <Text style={styles.disclaimerText}>
-            *Information is reliable, but not guaranteed. Buyer to verify all
-            information.
+            {t('qmi.property_pdf.disclaimer')}
           </Text>
         </View>
       </Page>

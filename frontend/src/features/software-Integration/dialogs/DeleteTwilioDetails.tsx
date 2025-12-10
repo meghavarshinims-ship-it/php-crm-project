@@ -7,6 +7,7 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "react-i18next"
 
 interface ConfirmDeleteDialogProps {
     open: boolean
@@ -19,6 +20,8 @@ export function DeleteTwilioDetails({
     onOpenChange,
     onConfirm,
 }: ConfirmDeleteDialogProps) {
+    const { t } = useTranslation();
+
     const handleDelete = () => {
         onConfirm()
         onOpenChange(false)
@@ -28,9 +31,9 @@ export function DeleteTwilioDetails({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[400px]">
                 <DialogHeader>
-                    <DialogTitle>Confirm Delete</DialogTitle>
+                    <DialogTitle>{t('software_integration.common.delete_confirmation')}</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to delete? This action cannot be undone.
+                        {t('software_integration.common.confirm_delete')}
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter className="flex gap-2 justify-end">
@@ -38,13 +41,13 @@ export function DeleteTwilioDetails({
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                     >
-                        Cancel
+                        {t('software_integration.common.cancel')}
                     </Button>
                     <Button
                         variant="destructive"
                         onClick={handleDelete}
                     >
-                        Delete
+                        {t('software_integration.common.delete')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

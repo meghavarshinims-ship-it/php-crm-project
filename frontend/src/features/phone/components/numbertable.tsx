@@ -33,6 +33,8 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
+import { useTranslation } from "react-i18next"
+
 
 interface NumberItem {
   id: number;
@@ -50,6 +52,7 @@ interface NumberItem {
 }
 
 export function NumbersTable() {
+  const { t } = useTranslation();
   const [data, setData] = useState<NumberItem[]>([]);
   const [openDelete, setOpenDelete] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
@@ -64,7 +67,7 @@ export function NumbersTable() {
       setData(res || []);
     } catch (error) {
       setLoading(false);
-      console.error("Failed to load numbers:", error);
+      console.error(t('phone.faile_to_load_numbers'), error);
     } finally {
       setLoading(false);
     }
@@ -89,10 +92,10 @@ export function NumbersTable() {
         <Table>
           <TableHeader>
             <TableRow className="bg-[#F3F4F8]">
-              <TableHead>Numbers</TableHead>
-              <TableHead>Friendly Name</TableHead>
-              <TableHead>Capabilities</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead>{t('phone.number')}</TableHead>
+              <TableHead>{t('phone.friendly_name')}</TableHead>
+              <TableHead>{t('phone.capabilities')}</TableHead>
+              <TableHead>{t('phone.action')}</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -138,7 +141,7 @@ export function NumbersTable() {
         {Number(data[0]?.code) !== 400 ? (
         <BuyNumberDialog onSuccess={handleReload}>
           <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
-            <span className="text-xl"><Plus /></span> Add number
+            <span className="text-xl"><Plus /></span> {t('phone.add_number')}
           </Button>
         </BuyNumberDialog>
         ) : ''
@@ -149,10 +152,10 @@ export function NumbersTable() {
       <Table>
         <TableHeader>
           <TableRow className="bg-[#F3F4F8]">
-            <TableHead>Numbers</TableHead>
-            <TableHead>Friendly Name</TableHead>
-            <TableHead>Capabilities</TableHead>
-            <TableHead>Action</TableHead>
+            <TableHead>{t('phone.number')}</TableHead>
+            <TableHead>{t('phone.friendly_name')}</TableHead>
+            <TableHead>{t('phone.capabilities')}</TableHead>
+            <TableHead>{t('phone.action')}</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -163,7 +166,7 @@ export function NumbersTable() {
               <TableCell colSpan={4}>
                 <EmptyCardState
                     imageSrc={showEmptyIconUserRole}
-                    title="No data found"
+                    title={t('phone.no_data_found')}
                 />
                 {/* <p className="text-center text-gray-500 py-6 font-bold">No data found</p> */}
               </TableCell>
@@ -217,7 +220,7 @@ export function NumbersTable() {
                         className="text-destructive"
                       >
                         <Trash2 className="w-5 h-5" />
-                        <span className="text-md font-bold ml-2">Delete</span>
+                        <span className="text-md font-bold ml-2">{t('phone.delete')}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -231,7 +234,7 @@ export function NumbersTable() {
                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                         >
-                            Connect Twillio
+                            {t('phone.connect_twillio')}
                         </Button>
                     </div>
                 </TableCell>
@@ -248,6 +251,7 @@ export function NumbersTable() {
 }
 
 const DeleteConfirmDialog = ({ open, setOpen, number, onDeleted }: any) => {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false)
     const handleDelete = async () => {
          setLoading(true)
@@ -258,7 +262,7 @@ const DeleteConfirmDialog = ({ open, setOpen, number, onDeleted }: any) => {
           setOpen(false);
           
         } catch (error) {
-            console.error("Failed to delete Phone number", error)
+            console.error(t('phone.fail_delete_phone_no'), error)
         } finally {
             setLoading(false)
         }
@@ -268,27 +272,26 @@ const DeleteConfirmDialog = ({ open, setOpen, number, onDeleted }: any) => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Delete Phone Number</DialogTitle>
+          <DialogTitle>{t('phone.delete_phone_no')}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this number? This action cannot be
-            undone.
+            {t('phone.sure_to_delete')}
           </DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="text-center py-6">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
-            <p className="mt-2 text-gray-600 text-sm">Deleting...</p>
+            <p className="mt-2 text-gray-600 text-sm">{t('phone.deleting')}</p>
           </div>
         ) : (
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" onClick={() => setOpen(false)}>
-                Cancel
+                {t('phone.cancel')}
               </Button>
             </DialogClose>
             <Button onClick={handleDelete} variant="destructive">
-              Delete
+              {t('phone.delete')}
             </Button>
           </DialogFooter>
         )}

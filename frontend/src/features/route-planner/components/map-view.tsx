@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+  import { useEffect, useState, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -270,6 +270,14 @@ export function MapView({
   onMapTypeChange,
 }: MapViewProps) {
   const [shouldAnimate, setShouldAnimate] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+
+  // Avoid rendering MapContainer during SSR / before window exists
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsClient(true)
+    }
+  }, [])
 
   // Trigger animation when route changes
   useEffect(() => {
@@ -370,6 +378,17 @@ export function MapView({
     }
     
     return polyline
+  }
+
+  const hasValidLocation =
+    userLocation &&
+    typeof userLocation.lat === 'number' &&
+    typeof userLocation.lng === 'number' &&
+    !isNaN(userLocation.lat) &&
+    !isNaN(userLocation.lng)
+
+  if (!isClient || !hasValidLocation) {
+    return <div className='relative h-full w-full' />
   }
 
   return (

@@ -88,6 +88,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { DocumentViewer } from "@/components/DocumentViewer"
+import { t } from "i18next"
 
 type CallRecord = {
     id: number;
@@ -110,6 +111,7 @@ type TransformedCall = {
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
+    //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.formatted_created_at);
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -128,11 +130,11 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             minute: "2-digit",
             hour12: true,
         })
-
+        
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
-            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Primary No" : "Secondary No",
+            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? t("contact.details.primary_no") : t("contact.details.secondary_no"),
             date: formattedDate,
             time: time,
             duration: item.formatted_duration,
@@ -1611,6 +1613,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
 type DocumentCardProps = { file: any; onDelete?: () => void };
 
 function transformFiles(rawData: any[]) {
+    //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.date);
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -1632,7 +1635,7 @@ function transformFiles(rawData: any[]) {
             url: item.url,
             date: formattedDate,
             size: item.size ? `${item.size} KB` : "",
-            status: item.error ? "Error" : "100% uploaded",
+            status: item.error ? t("contact.details.doc_error") : t("contact.details.doc_uploaded"),
         };
 
         if (!acc[properDate]) {
