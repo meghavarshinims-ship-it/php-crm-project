@@ -93,6 +93,9 @@ class ProcessContactUpload implements ShouldQueue
 
             $mapped = $this->mapRow($data, $this->upload->mapping ?? []);
             $mapped['owner_id'] = $this->upload->user_id;
+            $mapped['agent_id'] = $this->upload->user_id;
+            $mapped['created_by'] = $this->upload->user_id;
+
               $warnings=[];
 
             // Validate EMAIL
@@ -159,6 +162,7 @@ class ProcessContactUpload implements ShouldQueue
 
             $fullName = trim($first . ' ' . $last);  
             $mapped['full_name'] = $fullName;
+           
 
 
 
