@@ -503,6 +503,44 @@ const EmailMessage: React.FC<{
         );
     };
 
+
+const ReplyWrapper: React.FC<{
+  isReplying: boolean;
+  level: number;
+  onClose: () => void;
+  ReplyComponent: React.ComponentType<any>;
+  emailData: any;
+}> = ({ isReplying, level, onClose, ReplyComponent, emailData }) => {
+  const replyRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (isReplying && replyRef.current) {
+      replyRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }
+  }, [isReplying]);
+
+  if (!isReplying) return null;
+
+  return (
+    <div
+      ref={replyRef}
+      className={`mt-3 mb-2 rounded-lg ${
+        level > 0 ? "ml-12" : ""
+      }`}
+    >
+      <ReplyComponent
+        open={isReplying}
+        setOpen={(open: boolean) => !open && onClose()}
+        mailId={emailData.id}
+        email={emailData}
+      />
+    </div>
+  );
+};
+
 // ============================================
 // EMAIL THREAD COMPONENT (Recursive)
 // ============================================
@@ -581,7 +619,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
                 />
 
                 {/* Reply Editor */}
-                {isReplying && ReplyComponent && (
+                {/* {isReplying && ReplyComponent && (
                     <div className={`px-4 py-4 bg-gray-50 ${currentLevel > 0 ? 'ml-12' : ''}`}>
                         <ReplyComponent
                             open={isReplying}
@@ -590,7 +628,20 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
                             email={emailData}
                         />
                     </div>
+                )} */}
+
+              {ReplyComponent && (
+                  <ReplyWrapper
+                    isReplying={isReplying}
+                    level={currentLevel}
+                    onClose={() => setReplyingTo(null)}
+                    ReplyComponent={ReplyComponent}
+                    emailData={emailData}
+                  />
                 )}
+
+
+
 
                 {/* Nested Replies */}
                 {emailData.replies && emailData.replies.length > 0 && (
