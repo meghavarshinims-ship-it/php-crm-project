@@ -65,7 +65,7 @@ function ChatMessages({ activeChat, smsData }: any) {
   return (
     <div
       ref={scrollRef}
-      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[calc(100vh-280px)] scroll-smooth"
+      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[calc(100vh-281px)] scroll-smooth"
     >
       {all.length === 0 ? (
         <div className="py-8 text-center text-gray-500">
@@ -363,7 +363,7 @@ const Email: FC = () => {
             className='flex flex-1 flex-col h-full'
           >
             {/* Main Tabs Header */}
-            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pb-2 pt-4 min-h-[calc(100vh-80px)] h-full'>
+            <div className='sticky top-0 border-b border-t border-gray-200 bg-white min-h-[calc(100vh-80px)] h-full'>
 
 
               {/* Email Tab Content */}
@@ -371,11 +371,11 @@ const Email: FC = () => {
                 value='email'
                 className='m-0 flex flex-1 overflow-hidden h-full'
               >
-                <div className='px-3'>
-                  <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
+                <div className='p-3 border-r border-gray-200'>
+                  <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#F1F1F1] p-2'>
                     <TabsTrigger
                       value='email'
-                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                      className={`flex-1 rounded-md border border-[#E2E2E2] !bg-white py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
                       <div className='relative'>
                         <Mail className='h-4 w-4' />
@@ -389,7 +389,7 @@ const Email: FC = () => {
                     </TabsTrigger>
                     <TabsTrigger
                       value='chat'
-                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                      className={`flex-1 rounded-md border border-[#E2E2E2] bg-white py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
                       <div className='relative'>
                         <MessageCircle className='h-4 w-4' />
@@ -411,7 +411,7 @@ const Email: FC = () => {
                         setEmailSubTab(val as 'inbox' | 'sent')
                         setSelectedEmail(null)
                       }}
-                      className='flex h-full flex-col'
+                      className='flex h-full flex-col gap-0'
                     >
                       {/* Email Sub Tabs Header */}
                       {/* <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 pt-4 pb-2">
@@ -443,7 +443,7 @@ const Email: FC = () => {
 
                       {/* Email List */}
                       {/* Email List */}
-                      <div className='mt-3 flex-1 overflow-auto'>
+                      <div className='mt-2 flex-1 overflow-auto'>
                         {isLoadingEmails ? (
                           <EmailListSkeleton />
                         ) : emailSubTab === 'inbox' ? (
@@ -483,8 +483,8 @@ const Email: FC = () => {
                           selectedEmail={selectedEmail}
                           onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
                           onDelete={(id) => {
-                            setDeleteEmailId(Number(id)); 
-                            setOpenConfirmDelete(true); 
+                            setDeleteEmailId(Number(id));
+                            setOpenConfirmDelete(true);
                           }}
 
                           onStar={async (id: any, isStarred) => {
@@ -500,7 +500,7 @@ const Email: FC = () => {
                             setOpen={setOpenConfirmDelete}
                             deleteMailId={deleteEmailId}
                             refreshData={async () => {
-                              await refreshEmails();   
+                              await refreshEmails();
                               setSelectedEmail(null);
                               setDeleteEmailId(null);
                             }}
@@ -524,12 +524,12 @@ const Email: FC = () => {
               <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
-                  <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white'>
-                    <div className='px-3'>
-                      <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
+                  <div className='flex w-[451.5px] flex-col border-r border-gray-200 bg-white'>
+                    <div className='p-3'>
+                      <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#f1f1f1] p-2'>
                         <TabsTrigger
                           value='email'
-                          className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                          className={`flex-1 rounded-md border border-[#E2E2E2] !bg-white py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                         >
                           <div className='relative'>
                             <Mail className='h-4 w-4' />
@@ -543,7 +543,7 @@ const Email: FC = () => {
                         </TabsTrigger>
                         <TabsTrigger
                           value='chat'
-                          className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                          className={`flex-1 rounded-md border border-[#E2E2E2] !bg-white py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                         >
                           <div className='relative'>
                             <MessageCircle className='h-4 w-4' />
@@ -558,12 +558,12 @@ const Email: FC = () => {
                       </TabsList>
                     </div>
                     {/* Header - Fixed */}
-                    <div className="shrink-0 border-b border-gray-200 p-4">
+                    <div className="shrink-0 border-b border-gray-200 px-3 pb-4">
                       <div className="relative"> {/* <-- make parent relative */}
                         <input
                           type="text"
                           placeholder="Search or start new chat"
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                         />
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>

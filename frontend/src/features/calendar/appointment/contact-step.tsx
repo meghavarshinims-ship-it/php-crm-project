@@ -6,8 +6,9 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import type { BookingData } from './appointment-booking'
+import type { BookingData } from './types'
 import { AppointmentSidebar } from './appointment-sidebar'
+import { useTranslation } from 'react-i18next'
 
 interface ContactStepProps {
   bookingData: BookingData
@@ -24,6 +25,7 @@ export function ContactStep({
   onSchedule,
   isPending,
 }: ContactStepProps) {
+  const { t } = useTranslation()
   const isScheduleEnabled =
     bookingData.firstName &&
     bookingData.phone &&
@@ -39,25 +41,25 @@ export function ContactStep({
       <div className='flex flex-col space-y-8 p-5 lg:col-span-2 lg:p-7'>
         <div className='flex-1'>
           <h2 className='text-foreground mb-6 text-lg font-medium'>
-            Enter Details
+            {t('calendar.enter_details')}
           </h2>
 
           <div className='mb-6 grid gap-6 md:grid-cols-2'>
             <div className='space-y-2'>
-              <Label htmlFor='firstName'>First Name*</Label>
+              <Label htmlFor='firstName'>{t('calendar.first_name_required')}</Label>
               <Input
                 id='firstName'
-                placeholder='Enter First Name'
+                placeholder={t('calendar.enter_first_name')}
                 value={bookingData.firstName}
                 onChange={(e) => onDataChange({ firstName: e.target.value })}
               />
             </div>
 
             <div className='space-y-2'>
-              <Label htmlFor='lastName'>Last Name</Label>
+              <Label htmlFor='lastName'>{t('calendar.last_name')}</Label>
               <Input
                 id='lastName'
-                placeholder='Enter Last Name'
+                placeholder={t('calendar.enter_last_name')}
                 value={bookingData.lastName}
                 onChange={(e) => onDataChange({ lastName: e.target.value })}
               />
@@ -66,21 +68,21 @@ export function ContactStep({
 
           <div className='mb-6 grid gap-6 md:grid-cols-2'>
             <div className='space-y-2'>
-              <Label htmlFor='phone'>Phone No*</Label>
+              <Label htmlFor='phone'>{t('calendar.phone_required')}</Label>
               <Input
                 id='phone'
-                placeholder='Enter Phone No'
+                placeholder={t('calendar.enter_phone')}
                 value={bookingData.phone}
                 onChange={(e) => onDataChange({ phone: e.target.value })}
               />
             </div>
 
             <div className='space-y-2'>
-              <Label htmlFor='email'>Email*</Label>
+              <Label htmlFor='email'>{t('calendar.email_required')}</Label>
               <Input
                 id='email'
                 type='email'
-                placeholder='Enter Email'
+                placeholder={t('calendar.enter_email')}
                 value={bookingData.email}
                 onChange={(e) => onDataChange({ email: e.target.value })}
               />
@@ -88,10 +90,10 @@ export function ContactStep({
           </div>
 
           <div className='mb-6 space-y-2'>
-            <Label htmlFor='additionalInfo'>Additional Information</Label>
+            <Label htmlFor='additionalInfo'>{t('calendar.additional_info')}</Label>
             <Textarea
               id='additionalInfo'
-              placeholder='Enter Description'
+              placeholder={t('calendar.enter_description')}
               value={bookingData.additionalInfo}
               onChange={(e) => onDataChange({ additionalInfo: e.target.value })}
               rows={4}
@@ -107,8 +109,7 @@ export function ContactStep({
               }
             />
             <Label htmlFor='consent' className='text-sm leading-relaxed'>
-              I confirm that I want to receive content from this company using
-              any contact information I provide.
+              {t('calendar.consent_text')}
             </Label>
           </div>
         </div>
@@ -120,7 +121,7 @@ export function ContactStep({
             variant={'outline'}
             onClick={onBack}
           >
-            Cancel
+            {t('calendar.cancel')}
           </Button>
           <Button
             onClick={onSchedule}
@@ -129,7 +130,7 @@ export function ContactStep({
             className='w-[150px] p-2'
           >
             {isPending && <LoaderCircle className='h-4 w-4 animate-spin' />}
-            Schedule Meeting
+            {t('calendar.schedule_meeting')}
           </Button>
         </div>
       </div>

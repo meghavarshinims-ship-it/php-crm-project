@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createInfo } from "../api/api"; // your API
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 
 export interface CreatePayload {
   name?: string;
@@ -10,12 +11,13 @@ export interface CreatePayload {
 }
 
 export default function useCreateInfo(tab: string, label: string) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: CreatePayload) => createInfo(tab, payload),
     onSuccess: () => {
-      toast.success(`${label} created successfully`, { duration: 3000 });
+      toast.success(t('builderOptions.createSuccess', { label }), { duration: 3000 });
       queryClient.invalidateQueries({ queryKey: ["list-builders-settings", tab] });
     },
     onError: (err: any) => {
@@ -30,7 +32,7 @@ export default function useCreateInfo(tab: string, label: string) {
     // fallback for a general Laravel error message
     toast.error(err.response.data.message, { duration: 3000 });
   } else {
-    toast.error("Creation failed",{ duration: 3000 });
+    toast.error(t('builderOptions.createFailed'),{ duration: 3000 });
   }
   
     },

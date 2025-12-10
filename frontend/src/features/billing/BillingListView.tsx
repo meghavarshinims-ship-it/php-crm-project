@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { getBillingColumns } from "./components/BillingColumns"
 import { useBills } from "./hooks/useBilling"
 import Pagination from "@/components/pagination/pagination"
+import { useTranslation } from "react-i18next"
 
 const BillingTableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white py-0 pt-1 shadow-sm">
@@ -44,10 +45,10 @@ const BillingListView: React.FC = () => {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/billing/" as any })
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
+  const { t } = useTranslation()
+  const { data: billings, isLoading, isError } = useBills(page, searchQuery)
 
-  
-  const { data: billings, isLoading, isError } = useBills(page, searchQuery,)
-  const columns = useMemo(() => getBillingColumns({setPage}), [billings])
+  const columns = useMemo(() => getBillingColumns({ setPage, t }), [billings])
 
   const handleAddBilling = useCallback(() => {
     navigate({ to: `/${identifier}/billing/add` })
@@ -61,7 +62,7 @@ const BillingListView: React.FC = () => {
   if (isError) {
     return (
       <Card className="p-6 text-center text-red-600">
-        Failed to load billing data. Please try again later.
+        {t('billing.failed_load')}
       </Card>
     )
   }
@@ -72,7 +73,7 @@ const BillingListView: React.FC = () => {
   } else if (!billings || billings.data.length === 0) {
     content = (
       <div className="p-8 text-center text-gray-500 border-t">
-        No billing records found.
+        {t('billing.no_records')}
       </div>
     )
   } else {
@@ -89,7 +90,7 @@ const BillingListView: React.FC = () => {
     <>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0 pt-1">
         <CardContent className="p-0">
-          <BillingTableToolbar onAddBilling={handleAddBilling}  onSearch={handleSearchChange} searchQuery={searchQuery} />
+          <BillingTableToolbar onAddBilling={handleAddBilling} onSearch={handleSearchChange} searchQuery={searchQuery} />
           {content}
         </CardContent>
       </Card>
