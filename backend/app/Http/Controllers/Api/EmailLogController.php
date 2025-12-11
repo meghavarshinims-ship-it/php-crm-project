@@ -268,7 +268,7 @@ class EmailLogController extends Controller
     {
         // create model first so we can reference relations when creating notification
         $emailLogModel = EmailLog::createFromRequest($request);
-
+        
         // Create notification for agent about the sent email
         /*try {
             $contact = $emailLogModel->contact;
