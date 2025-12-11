@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-notifications';
 import { NotificationItem } from './notification-item';
 import { useParams } from '@tanstack/react-router';
-import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
+// import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
 export function NotificationPopup() {
   const {
     notifications,
@@ -90,7 +90,7 @@ export function NotificationPopup() {
   return (
     
     <Popover open={open} onOpenChange={setOpen}>
-      <LanguageSwitcher />
+      {/* <LanguageSwitcher /> */}
       <PopoverTrigger asChild>
 
         <Button variant="ghost" size="icon" className="relative">
