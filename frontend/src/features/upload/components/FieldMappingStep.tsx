@@ -2,13 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { SearchableSingleSelect } from '@/components/SearchableSingleSelect';
 import { useSaveFieldMapping } from '../hooks/useContactUpload';
 
 // ============================================
@@ -224,35 +218,18 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <Select
+                      <SearchableSingleSelect
+                        options={fieldMappingOptions.map((option) => ({
+                          ...option,
+                          disabled: mappedValues.has(option.value),
+                        }))}
                         value={field.mappedTo || ''}
                         onValueChange={(value) => handleMappingChange(index, value)}
-                      >
-                        <SelectTrigger className="w-full text-sm">
-                          <SelectValue placeholder="Please Select" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {fieldMappingOptions.map((option) => {
-                            const isDisabled = mappedValues.has(option.value);
-
-                            return (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              disabled={isDisabled}
-                              className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
-                              >
-                                <div className="flex items-center justify-between w-full">
-                                  <span>{option.label}</span>
-                                  {isDisabled && (
-                                    <span className="ml-2 text-xs text-gray-400">(already mapped)</span>
-                                  )}
-                                </div>
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
+                        placeholder="Please Select"
+                        searchPlaceholder="Search fields..."
+                        emptyMessage="No fields found"
+                        className="w-full"
+                      />
                     </td>
                   </tr>
                 );

@@ -40,7 +40,7 @@ export function DataTableCursorPagination<TData = any>({
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Fetch current page data
-  const pageQuery = useQuery({
+  const pageQuery: any = useQuery({
     queryKey: [moduleKey, "cursor-page", cursor],
     queryFn: () => fetchPage(cursor),
     staleTime: 1000 * 30,
@@ -85,6 +85,8 @@ export function DataTableCursorPagination<TData = any>({
   const canPrev = currentIndex > 0;
   const canNext = pageQuery.data?.meta.pagination.has_more || false;
   const isFetching = pageQuery.isFetching || isLoading;
+  const page = currentIndex + 1;
+  const totalResults = pageQuery.data?.meta.total ?? 0;
 
   return (
     <div className="flex flex-col md:flex-row items-center justify-between px-2 md:px-4 py-3 text-sm gap-2">
@@ -132,7 +134,8 @@ export function DataTableCursorPagination<TData = any>({
           "Loading..."
         ) : pageQuery.data ? (
           <>
-            {pageQuery.data.data.length} items loaded
+            Showing {(page - 1) * 10 + 1} -{" "}
+            {Math.min(page * 10, totalResults)} of {totalResults} results
           </>
         ) : (
           "No data"

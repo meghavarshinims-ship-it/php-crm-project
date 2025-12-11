@@ -47,7 +47,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
 
         return {
             data: responseData.logs,
-            meta: { pagination: responseData.pagination }
+            meta: { pagination: responseData.pagination, total: responseData.totals.total_rows },
         };
     };
 
@@ -252,8 +252,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                         />
 
 
-                        {/* Download Button */}
-                        <div className="mt-6 flex justify-start">
+                        {/* Download Button - Sticky */}
+                        <div className="sticky bottom-0 bg-white border-t mt-6 pt-4 flex justify-start">
                             <Button
                                 onClick={handleDownload}
                                 disabled={downloadReport.isPending}
