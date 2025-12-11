@@ -49,6 +49,7 @@
     "please_wait": "يرجى الانتظار...",
     "canceling": "جارٍ الإلغاء...",
     "no_data_found": "لا توجد بيانات",
+    "noDataFound": "لا توجد بيانات",
     "invalid_image": "يرجى رفع صورة صالحة من نوع بي إن جي، جاي بي جي، جاي بي إي جي",
     "invalid_file": "يرجى رفع ملف صالح",
     "pick_a_date": "اختر التاريخ",
@@ -209,8 +210,9 @@
     "home_builder": "بُنّاءو المنازل",
     "community": "المجتمع",
     "home_designs": "تصاميم المنازل",
-    "qni": "كتيّب QMI",
-    "builder_options": "خيارات البنّاء"
+    "qni": "كتيّب  قيو إم آي",
+    "builder_options": "خيارات البنّاء",
+    "route_planner": "مخطط الرحلات"
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -1480,6 +1482,8 @@
       "saving": "جارٍ الحفظ...",
       "value": "القيمة",
       "expires": "ينتهي",
+      "community_gallery": "معرض المجتمع",
+      "lot_tab": "قطعة الأرض",
       "token_expires": "تنتهي صلاحية الرمز",
       "edit": "تعديل",
       "delete": "حذف",

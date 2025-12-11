@@ -49,6 +49,7 @@
     "please_wait": "Aguarde...",
     "canceling": "Cancelando...",
     "no_data_found": "Nenhum dado encontrado",
+    "noDataFound": "Nenhum dado encontrado",
     "invalid_image": "Envie uma imagem válida: pê en gê, jê pê gê, jê pê ê gê",
     "invalid_file": "Envie um arquivo válido",
     "pick_a_date": "Escolha uma data",
@@ -158,7 +159,8 @@
     "community": "Comunidade",
     "home_designs": "Designs de casas",
     "qni": "Folheto QMI",
-    "builder_options": "Opções do construtor"
+    "builder_options": "Opções do construtor",
+    "route_planner": "Planejador de rotas"
   },
   "contact": {
     "last_contacted": "Último contato",
@@ -1427,6 +1429,8 @@
       "invalid_date": "Data inválida",
       "saving": "Salvando...",
       "value": "Valor",
+       "community_gallery": "Galeria da comunidade",
+      "lot_tab": "Lote",
       "expires": "Expira",
       "token_expires": "Token expira",
       "edit": "Editar",
