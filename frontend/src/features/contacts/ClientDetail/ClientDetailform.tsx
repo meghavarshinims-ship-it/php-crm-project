@@ -49,6 +49,7 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
+import { TagMultiSelectField } from '@/components/TagMultiSelect';
 // import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
@@ -175,7 +176,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', job_title: '', gender: '', business_name: '', industry: '',
             linkedin_url: '', facebook_url: '', instagram_url: '', secondaryName: '',
-            secondaryContactNo: '', secondaryEmail: '', relationship: '', estimatedMoveInDate: null,
+            secondaryContactNo: '', secondaryEmail: '', relationship: '', estimated_move_in: null,
             aboutClient: '', specialInstruction: '', totalFamilyMembers: '', knowAboutUs: '',
             businessName: '', first_contact_date: null, second_contact_date: null, country: '',
             state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
@@ -214,10 +215,17 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         value: String(c.id)
     }));
 
+
+
+    const fetchTags = async () => {
+        await queryClient.invalidateQueries({ queryKey: ['tags'] });
+    };
+
     const tagOptions: SelectOption[] = tags.map((t: any) => ({
         label: t.name,
         value: String(t.id)
     }));
+
 
     const relationshipOptions: SelectOption[] = relationships.map((rel: string) => ({
         label: rel,
@@ -279,7 +287,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             const profileUrl = contact?.profile || "";
             setProfileData({ name: fullName, profileUrl });
         }
-
         // Populate all form fields
         form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
         form.setValue('first_name', contact.first_name || '');
@@ -302,7 +309,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         form.setValue('linkedin_url', contact.linkedin_url || '');
         form.setValue('facebook_url', contact.facebook_url || '');
         form.setValue('instagram_url', contact.instagram_url || '');
-        form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
+        form.setValue(
+            "estimated_move_in",
+            contact.estimated_move_in ? contact.estimated_move_in.split("T")[0] : null
+        );
         form.setValue('aboutClient', contact.description || '');
         form.setValue('specialInstruction', contact.special_instruction || '');
         form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
@@ -496,6 +506,14 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             first_contact_date: data.first_contact_date
                 ? new Date(data.first_contact_date).toISOString().split('T')[0]
                 : null,
+            employer_name: data.employerName || '',
+            description: data.aboutClient || '',
+            special_instruction: data.specialInstruction || '',
+            no_of_people: data.totalFamilyMembers || '',
+            intend_to_buy: data.intendToBuy || '',
+            no_of_children: data.howManyChildren || '',
+
+
         };
 
         // Add source if exists
@@ -597,6 +615,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 setOpen={setOpenShowAllTags}
                 tagsData={contactTags as any}
             />
+            {/* <TagMultiSelectField
+                  form={form}
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
+                /> */}
 
             {/* Form Content - Continue in Part 4 */}
             <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -613,12 +637,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <FormInput control={form.control} name="first_name" label={t("contact.details.first_name")} placeholder={t("contact.details.placeholder_first_name")} />
                             <FormInput control={form.control} name="last_name" label={t("contact.details.last_name")} placeholder={t("contact.details.placeholder_last_name")} />
 
-                            <FormMultiSelect
-                                control={form.control}
-                                name="tags"
-                                label={t("contact.details.tags")}
-                                placeholder={t("contact.details.placeholder_tag")}
-                                options={tagOptions}
+                            <TagMultiSelectField
+                                form={form}
+                                tags={tagOptions}
+                                fetchTags={fetchTags}
+                                mode="contact"
                             />
 
                             <PhoneInputField
@@ -849,7 +872,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     /> */}
                                     <DatePickerDOBForm
                                         control={form.control}
-                                        name="estimatedMoveInDate"
+                                        name="estimated_move_in"
                                         label="Estimated Move in Date"
                                         placeholder="Select Estimated Move in Date"
                                     />

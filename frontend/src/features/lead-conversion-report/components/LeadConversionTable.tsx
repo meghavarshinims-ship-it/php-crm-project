@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
@@ -11,6 +11,7 @@ import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
 import SpinnerRow from "@/components/ui/spinloader";
+import { useTranslation } from "react-i18next";
 
 interface LeadConversionRow {
     Source: string | null;
@@ -27,30 +28,48 @@ export const getSortIcon = (sort: any) => {
     return <ArrowUpDown className="ml-2 w-4 h-4" />;
 };
 
-const columns: ColumnDef<LeadConversionRow>[] = [
-    { accessorKey: "Source", header: "Source" },
-    { accessorKey: "Total_Leads", header: "Total Leads" },
-    { accessorKey: "Opportunities", header: "Opportunities" },
-    { accessorKey: "Deals_Won", header: "Deals Won" },
-    { accessorKey: "Conversion_Rate", header: "Conversion Rate (%)" },
-    { accessorKey: "Revenue", header: "Revenue" },
-];
-
 const LeadConversionTable: React.FC = () => {
+    const { t } = useTranslation();
+    
+    const columns: ColumnDef<LeadConversionRow>[] = useMemo(() => [
+        { 
+            accessorKey: "Source", 
+            header: t("report.source") 
+        },
+        { 
+            accessorKey: "Total_Leads", 
+            header: t("report.total_leads")
+        },
+        { 
+            accessorKey: "Opportunities", 
+            header: t("report.opportunities")
+        },
+        { 
+            accessorKey: "Deals_Won", 
+            header: t("report.deals_won")
+        },
+        { 
+            accessorKey: "Revenue", 
+            header: t("report.revenue")
+        },
+        { 
+            accessorKey: "Conversion_Rate", 
+            header: t("report.conversion_rate")
+        },
+    ], [t]);
+
     const [data, setData] = useState<LeadConversionRow[]>([]);
     const [searchTriggered, setSearchTriggered] = useState(false);
-
     const [page, setPage] = useState(1);
     const [perPage] = useState(10);
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
-
     const [searchSignal, setSearchSignal] = useState(0);
-
     const [sorting, setSorting] = useState<SortingState>([]);
+    const [loading, setLoading] = useState(false);
+    
     const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
-    const [loading,setLoading]=useState(false)
 
     const table = useReactTable({
         data,
@@ -58,7 +77,6 @@ const LeadConversionTable: React.FC = () => {
         state: { sorting },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
-        // getSortedRowModel: getSortedRowModel()
     });
 
     const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
@@ -71,7 +89,6 @@ const LeadConversionTable: React.FC = () => {
         <div className="w-full">
             <Card className="w-full rounded-xl shadow-sm bg-white p-3">
                 <CardContent className="p-0">
-
                     <LeadConversionToolbar
                         page={page}
                         perPage={perPage}
@@ -106,24 +123,24 @@ const LeadConversionTable: React.FC = () => {
                             </thead>
 
                             <tbody>
-                                  {loading && <SpinnerRow colSpan={columns.length} />}
+                                {loading && <SpinnerRow colSpan={columns.length} />}
                                 {!loading &&
-                                table.getRowModel().rows.map((row) => (
-                                    <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
-                                        {row.getVisibleCells().map((cell) => (
-                                            <td key={cell.id} className="px-4 py-2 border">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
+                                    table.getRowModel().rows.map((row) => (
+                                        <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
+                                            {row.getVisibleCells().map((cell) => (
+                                                <td key={cell.id} className="px-4 py-2 border">
+                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
 
                                 {!loading && data.length === 0 && (
                                     <tr>
                                         <td colSpan={columns.length} className="text-center py-6 text-gray-500">
-                                            {searchTriggered
-                                                ? "No data available"
-                                                : "Use filters above to fetch results."}
+                                            {searchTriggered 
+                                                ?  t("report.no_data_available")
+                                                :  t("report.use_filter")}
                                         </td>
                                     </tr>
                                 )}

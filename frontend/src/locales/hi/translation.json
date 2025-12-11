@@ -49,6 +49,7 @@
     "please_wait": "कृपया प्रतीक्षा करें...",
     "canceling": "रद्द किया जा रहा है...",
     "no_data_found": "कोई डेटा नहीं मिला",
+    "noDataFound": "कोई डेटा नहीं मिला",
     "invalid_image": "कृपया एक मान्य पी एन जी, जे पी जी, जे पी ई जी छवि अपलोड करें",
     "invalid_file": "कृपया एक मान्य फ़ाइल अपलोड करें",
     "pick_a_date": "तारीख चुनें",
@@ -88,7 +89,13 @@
     "online": "ऑनलाइन",
     "offline": "ऑफ़लाइन",
     "options": "विकल्प",
-    "no_results_found": "कोई परिणाम नहीं मिला"
+    "no_results_found": "कोई परिणाम नहीं मिला",
+    "yes_delete": "हाँ, हटाएं",
+    "select_date_range": "तिथि सीमा चुनें",
+    "placeholder_employee": "कर्मचारी चुनें",
+    "clear": "साफ़ करें",
+    "label_export": "निर्यात",
+    "label_excel": "एक्सेल"
   },
   "dashboard": {
     "title": "डैशबोर्ड",
@@ -160,7 +167,8 @@
     "community": "समुदाय",
     "home_designs": "होम डिज़ाइन",
     "qni": "QMI ब्रोशर",
-    "builder_options": "बिल्डर विकल्प"
+    "builder_options": "बिल्डर विकल्प",
+    "route_planner": "मार्ग योजनाकार"
   },
   "contact": {
     "last_contacted": "अंतिम संपर्क",
@@ -196,6 +204,67 @@
     "apply": "लागू करें",
     "contacts_page_title": "संपर्क",
     "buyer_page_title": "खरीदार",
+    "primary_contact": "प्राथमिक संपर्क",
+    "profile_picture": "प्रोफ़ाइल चित्र",
+    "upload": "अपलोड करें",
+    "remove": "हटाएं",
+    "first_name_required": "पहला नाम आवश्यक है",
+    "gender": "लिंग",
+    "placeholder_gender": "लिंग चुनें",
+    "male": "पुरुष",
+    "female": "महिला",
+    "other": "अन्य",
+    "date_of_birth": "जन्म तिथि",
+    "placeholder_date_of_birth": "जन्म तिथि चुनें",
+    "email": "ईमेल",
+    "placeholder_email": "ईमेल दर्ज करें",
+    "email_required": "ईमेल आवश्यक है",
+    "primary_number": "प्राथमिक नंबर",
+    "placeholder_primary_number": "प्राथमिक नंबर दर्ज करें",
+    "secondary_number": "द्वितीयक नंबर",
+    "placeholder_secondary_number": "द्वितीयक नंबर दर्ज करें",
+    "source": "स्रोत",
+    "owner_requried": "मालिक आवश्यक है",
+    "owner": "मालिक (सौंपा गया)",
+    "followers": "अनुयायी",
+    "select_followers": "अनुयायी चुनें",
+    "country": "देश",
+    "placeholder_country": "देश चुनें",
+    "state": "राज्य",
+    "placeholder_state": "राज्य चुनें",
+    "city": "शहर",
+    "placeholder_city": "शहर चुनें",
+    "zip_code": "पिन कोड",
+    "placeholder_zip_code": "पिन कोड दर्ज करें",
+    "address": "पता",
+    "placeholder_address": "पता दर्ज करें",
+    "price_range": "मूल्य सीमा",
+    "placeholder_price_range": "मूल्य सीमा चुनें",
+    "secondary_contact": "द्वितीयक संपर्क",
+    "relationship": "संबंध",
+    "placeholder_relationship": "संबंध चुनें",
+    "placeholder_valid_email": "कृपया एक मान्य ईमेल पता दर्ज करें",
+    "contact_number": "संपर्क नंबर",
+    "placeholder_contact_number": "संपर्क नंबर दर्ज करें",
+    "cancel": "रद्द करें",
+    "submit": "जमा करें",
+    "header_add_contact": "नया टैग जोड़ें",
+    "created_tag": "टैग सफलतापूर्वक बनाया गया",
+    "select_tags": "टैग चुनें",
+    "add_new_tag": "नया टैग जोड़ें",
+    "create_and_save": "एक नया टैग बनाएं और सहेजें",
+    "tag_name": "टैग नाम",
+    "placeholder_tag_name": "टैग नाम दर्ज करें",
+    "add_tag": "जोड़ें",
+    "tags_required": "टैग नाम आवश्यक है",
+    "enter_tag_name": "टैग नाम दर्ज करें",
+    "add_new_source": "नया स्रोत जोड़ें",
+    "create_new_source": "एक नया स्रोत बनाएं",
+    "new_source": "स्रोत",
+    "placeholder_source": "नया स्रोत दर्ज करें",
+    "add": "जोड़ें",
+    "select_source": "स्रोत चुनें",
+    "search_placeholder": "स्रोत खोजें...",
     "delete_confirmation": {
       "title": "संपर्क हटाएँ",
       "msg": "क्या आप वाकई इस संपर्क को हटाना चाहते हैं?",
@@ -294,6 +363,8 @@
       "realtor_buyer_details": "खरीदार का विवरण",
       "realtor_contact_details": "संपर्क विवरण",
       "realtor_update_but": "अपडेट करें",
+      "doc_uploaded": "100% अपलोड हो गया",
+      "doc_error": "त्रुटि",
       "tabs": {
         "call": "कॉल",
         "text": "संदेश",
@@ -403,6 +474,7 @@
       "validation_first_name": "पहला नाम आवश्यक है",
       "validation_first_name_pattern": "पहला नाम केवल अक्षरों और रिक्त स्थानों से बना होना चाहिए",
       "last_name": "अंतिम नाम",
+      "placeholder_owner": "मालिक चुनें",
       "placeholder_last_name": "अंतिम नाम दर्ज करें",
       "validation_last_name": "अंतिम नाम आवश्यक है",
       "validation_last_name_pattern": "अंतिम नाम केवल अक्षरों और रिक्त स्थानों से बना होना चाहिए",
@@ -497,7 +569,6 @@
         "deleting_single_contacts": "संपर्क हटाया जा रहा है"
       }
     }
-
   },
   "employee": {
     "title": "कर्मचारी",
@@ -767,7 +838,6 @@
       "meeting_color_required": "कृपया मीटिंग का रंग चुनें"
     }
   },
-
   "days": {
     "mon": "सोम",
     "tue": "मंगल",
@@ -807,9 +877,6 @@
     "disconnect_confirmation": "क्या आप वास्तव में अपने Edifice खाते को डिस्कनेक्ट करना चाहते हैं?",
     "disconnect_success": "सफलतापूर्वक डिस्कनेक्ट किया गया!",
     "disconect_failure": "डिस्कनेक्ट करने में विफल"
-  },
-  "invoice": {
-    "title": "चालान"
   },
   "bussiness_profile": {
     "placeholder_company_name": "कानूनी कंपनी नाम",
@@ -1029,7 +1096,7 @@
     "sequence_require": "सीक्वेंस आवश्यक है!",
     "save_workflow_fail": "वर्कफ़्लो सहेजने में विफल!"
   },
-   "invoice": {
+  "invoice": {
     "title": "चालान",
     "no_invoice_found": "कोई चालान नहीं मिला",
     "invoice_id": "चालान आईडी",
@@ -1244,7 +1311,6 @@
     "checking": "जांच हो रही है...",
     "view_details": "विवरण देखें",
     "something_went_wrong": "कुछ गलत हो गया",
-
     "whatsapp": {
       "name": "वाट्सऐप",
       "description": "अपने वाट्सऐप बिज़नेस खाते को जोड़ें ताकि आप अपने सीआरएम से संदेश भेज और प्राप्त कर सकें।",
@@ -1282,13 +1348,11 @@
       "timezone": "समय क्षेत्र",
       "waba_label": "WABA"
     },
-
     "facebook": {
       "name": "फेसबुक",
       "description": "फेसबुक को Arches CRM के साथ जोड़कर पेज और लीड प्रबंधन सहज बनाएं।",
       "title": "फेसबुक"
     },
-
     "twilio": {
       "name": "ट्विलियो",
       "description": "एसएमएस और वॉयस संचार के लिए ट्विलियो को इंटीग्रेट करें।",
@@ -1317,7 +1381,6 @@
       "enter_twilio_api_secret": "ट्विलियो API सीक्रेट दर्ज करें",
       "enter_twilio_app_sid": "ट्विलियो ऐप SID दर्ज करें"
     },
-
     "openai": {
       "name": "ओपन एआई",
       "description": "टेक्स्ट निर्माण और विश्लेषण के लिए ओपन एआई के शक्तिशाली मॉडल को जोड़ें।",
@@ -1336,7 +1399,6 @@
       "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं? यह क्रिया वापस नहीं ली जा सकती।",
       "gemini_connected_warning": "जेमिनी पहले से कनेक्ट है। ओपन एआई सक्रिय करने के लिए पहले उसे डिसकनेक्ट करें।"
     },
-
     "gemini": {
       "name": "जेमिनी",
       "description": "उन्नत भाषा प्रसंस्करण के लिए गूगल जेमिनी जोड़ें।",
@@ -1353,7 +1415,6 @@
       "delete_failed": "जेमिनी सेटिंग्स हटाने में विफल",
       "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं?"
     },
-
     "sendgrid": {
       "name": "सेंडग्रिड",
       "description": "विश्वसनीय ईमेल डिलीवरी और विश्लेषण के लिए सेंडग्रिड जोड़ें।",
@@ -1375,7 +1436,6 @@
       "config_deleted": "सेंडग्रिड सेटिंग्स हटाई गईं!",
       "delete_failed": "सेटिंग्स हटाने में विफल"
     },
-
     "stripe": {
       "name": "स्ट्राइप",
       "description": "सुरक्षित भुगतान प्रसंस्करण के लिए स्ट्राइप जोड़ें।",
@@ -1393,7 +1453,6 @@
       "config_deleted": "स्ट्राइप सेटिंग्स हटाई गईं!",
       "delete_failed": "सेटिंग्स हटाने में विफल"
     },
-
     "gmail_outlook": {
       "name": "जीमेल / आउटलुक",
       "description": "निर्बाध संचार के लिए अपने ईमेल खातों को जोड़ें।",
@@ -1411,7 +1470,6 @@
       "outlook_connection_failed": "आउटलुक कनेक्शन विफल",
       "outlook_title": "आउटलुक"
     },
-
     "linqhive": {
       "name": "लिंकहाइव",
       "description": "उन्नत डेटा इंटीग्रेशन के लिए लिंकहाइव जोड़ें।",
@@ -1428,12 +1486,13 @@
       "personal_profile": "व्यक्तिगत प्रोफ़ाइल",
       "business_profile": "व्यावसायिक प्रोफ़ाइल"
     },
-
     "common": {
       "something_went_wrong": "कुछ गलत हो गया",
       "invalid_date": "अमान्य तिथि",
       "saving": "सहेजा जा रहा है...",
       "value": "मान",
+      "community_gallery": "समुदाय गैलरी",
+      "lot_tab": "प्लॉट",
       "expires": "समाप्त होता है",
       "token_expires": "टोकन समाप्त होगा",
       "edit": "संपादित करें",
@@ -1454,7 +1513,6 @@
       "attributes": "गृह डिजाइन विशेषताएँ",
       "sales_marketing": "बिक्री और विपणन"
     },
-
     "title": "गृह डिजाइन",
     "search_placeholder": "गृह डिजाइनों में खोजें",
     "fetch_design_failed": "डिजाइन प्राप्त करने में त्रुटि",
@@ -1466,7 +1524,6 @@
     "home_design": "गृह डिजाइन",
     "gallery": "गैलरी",
     "edit_home_design": "गृह डिजाइन संपादित करें",
-
     "labels": {
       "home_design_name": "गृह डिजाइन नाम",
       "design_code": "पहचान कोड",
@@ -1487,7 +1544,6 @@
       "created": "निर्मित",
       "updated": "अद्यतन"
     },
-
     "placeholders": {
       "name": "गृह डिजाइन नाम दर्ज करें",
       "design_code": "पहचान कोड दर्ज करें",
@@ -1499,21 +1555,18 @@
       "plan_description": "विवरण दर्ज करें…",
       "video_url": "वीडियो लिंक दर्ज करें",
       "virtual_walkthrough": "वर्चुअल भ्रमण लिंक दर्ज करें",
-
       "select_status_id": "स्थिति चुनें",
       "select_home_design_story_id": "मंज़िल चुनें",
       "select_home_design_series_id": "श्रृंखला चुनें",
       "select_communities": "समुदाय चुनें",
       "select_brochure_id": "पुस्तिका चुनें"
     },
-
     "filters": {
       "clear_filters": "फ़िल्टर साफ़ करें",
       "beds": "बिस्तर",
       "baths": "स्नानघर",
       "square_feet": "क्षेत्रफल"
     },
-
     "beds": {
       "label": "बिस्तर",
       "less_than_3": "३ से कम बिस्तर",
@@ -1523,7 +1576,6 @@
       "4_5": "४.५ बिस्तर",
       "5_plus": "५ या अधिक बिस्तर"
     },
-
     "baths": {
       "label": "स्नानघर",
       "less_than_3": "३ से कम स्नानघर",
@@ -1533,13 +1585,11 @@
       "4_5": "४.५ स्नानघर",
       "5_plus": "५ या अधिक स्नानघर"
     },
-
     "squareFeet": {
       "label": "क्षेत्रफल",
       "less_than_3000": "३००० से कम",
       "5500_plus": "५५०० या अधिक"
     },
-
     "actions": {
       "cancel": "रद्द करें",
       "delete": "हटाएँ",
@@ -1552,7 +1602,6 @@
       "export_home_designs": "गृह डिजाइन निर्यात करें",
       "close": "बंद करें"
     },
-
     "export": {
       "title": "गृह डिजाइन निर्यात",
       "description": "गृह डिजाइन को तालिका या दस्तावेज़ के रूप में निर्यात करें",
@@ -1560,7 +1609,6 @@
       "csv": "तालिका रूप में निर्यात करें",
       "pdf": "दस्तावेज़ रूप में निर्यात करें"
     },
-
     "toasts": {
       "failed_load_static": "स्थिर डेटा लोड नहीं हो सका",
       "failed_load_data": "गृह डिजाइन डेटा लोड नहीं हो सका",
@@ -1572,51 +1620,36 @@
       "export_success": "गृह डिजाइन सफलतापूर्वक {{type}} के रूप में निर्यात",
       "export_failed": "निर्यात {{type}} विफल"
     },
-
     "dialogs": {
       "delete_video_title": "वीडियो हटाएँ?",
       "delete_video_msg": "क्या आप निश्चित हैं कि आप यह वीडियो हटाना चाहते हैं? यह कार्रवाई वापस नहीं की जा सकती।"
     },
-
     "errors": {
       "name_required": "गृह डिजाइन नाम अनिवार्य है",
       "name_max": "नाम ५० अक्षरों से कम होना चाहिए",
       "name_regex": "नाम में केवल अक्षर, अंक, रिक्त स्थान और चिह्न हो सकते हैं",
       "no_spaces": "नाम केवल रिक्त स्थान नहीं हो सकता",
       "name_min": "नाम कम से कम ३ अक्षरों का होना चाहिए",
-
       "status_required": "स्थिति आवश्यक है",
-
       "square_invalid": "क्षेत्रफल मान्य संख्या होना चाहिए",
       "square_range": "क्षेत्रफल ० से ९९९९९.९९ के बीच होना चाहिए",
-
       "bedrooms_invalid": "शयनकक्ष मान्य संख्या होनी चाहिए",
       "bedroom_range": "शयनकक्ष ० से ९९.५ के बीच होने चाहिए",
-
       "bathrooms_invalid": "स्नानघर मान्य संख्या होनी चाहिए",
       "bathroom_range": "स्नानघर ० से ९९.५ के बीच होने चाहिए",
-
       "garage_invalid": "गैरेज क्षमता मान्य संख्या होनी चाहिए",
       "garage_range": "गैरेज क्षमता ० से ९९ के बीच होनी चाहिए",
-
       "exterior_invalid": "बाहरी रूपों की संख्या मान्य होनी चाहिए",
-
       "story_required": "मंज़िल आवश्यक है",
       "series_required": "श्रृंखला आवश्यक है",
-
       "description_spaces": "विवरण खाली नहीं हो सकता",
-
       "url_invalid": "मान्य लिंक दर्ज करें",
       "url_spaces": "लिंक केवल रिक्त स्थान नहीं हो सकता",
-
       "video_invalid": "वीडियो लिंक मान्य नहीं है",
       "video_spaces": "वीडियो लिंक केवल रिक्त स्थान नहीं हो सकता",
-
       "community_required": "कम से कम एक समुदाय चुनना आवश्यक है",
-
       "file_type_pdf": "केवल दस्तावेज़ प्रारूप स्वीकार्य है",
       "file_size": "फ़ाइल का आकार १० एमबी से कम होना चाहिए",
-
       "invalid_id": "अमान्य गृह डिजाइन पहचान"
     }
   },
@@ -1640,13 +1673,11 @@
     "choose_community": "समुदाय चुनें",
     "all_communities": "सभी समुदाय",
     "invalid_email_format": "कृपया मान्य ईमेल पते दर्ज करें। कई ईमेल को अल्पविराम से अलग करें।",
-
     "filters": {
       "community": "समुदाय का नाम",
       "home_design": "गृह डिजाइन",
       "status": "स्थिति"
     },
-
     "mail_dialog": {
       "email_required": "ईमेल आवश्यक है",
       "invalid_email_format": "अमान्य ईमेल प्रारूप",
@@ -1658,28 +1689,22 @@
       "email_sent_success": "ईमेल सफलतापूर्वक भेजा गया",
       "email_send_failed": "ईमेल भेजने में विफल",
       "email_send_error": "ईमेल भेजना विफल। कृपया पुनः प्रयास करें।",
-
       "title_combined_pdf": "क्यू-एम-आई सूची दस्तावेज़ भेजें",
       "title_multiple_lots": "{{count}} चयनित स्थानों के लिए क्यू-एम-आई विवरण भेजें",
       "title_single_lot": "स्थान {{lot_number}} के लिए क्यू-एम-आई विवरण भेजें",
-
       "sending": "भेजा जा रहा है…",
       "send_pdf": "दस्तावेज़ भेजें",
       "send_to_lots": "{{count}} स्थानों को भेजें",
       "send_email": "ईमेल भेजें",
       "to_email": "प्राप्तकर्ता ईमेल",
-
       "email_count": "{{count}} ईमेल",
       "email_count_plural": "{{count}} ईमेल",
-
       "email_placeholder": "example1@domain.com, example2@domain.com",
       "multiple_emails_hint": "कई ईमेल को अल्पविराम से अलग करें",
-
       "subject": "विषय",
       "message": "संदेश",
       "reset": "रीसेट"
     },
-
     "property_pdf": {
       "price": "मूल्य",
       "lot_number": "स्थान संख्या",
@@ -1696,22 +1721,18 @@
       "website": "एस-के-ए-डी-आई-टी-सोल्यूशन्स-डॉट-कॉम",
       "disclaimer": "*जानकारी विश्वसनीय है परंतु सुनिश्चित नहीं। खरीदार को स्वयं सत्यापित करना चाहिए।"
     },
-
     "placeholders": {
       "community": "समुदाय चुनें",
       "home_design": "गृह डिजाइन चुनें",
       "status": "स्थिति चुनें"
     },
-
     "all_home_designs": "सभी गृह डिजाइन",
     "all_statuses": "सभी स्थितियाँ",
-
     "actions": {
       "clear_filters": "फ़िल्टर साफ़ करें",
       "send_mail": "ईमेल भेजें",
       "export_qmi": "क्यू-एम-आई सूची निर्यात करें"
     },
-
     "errors": {
       "dropdown_fetch_failed": "ड्रॉप-डाउन फ़िल्टर लोड नहीं हो सके"
     }
@@ -1729,24 +1750,19 @@
     "editDialogTitle": "{{label}} संपादित करें",
     "deleteDialogTitle": "{{label}} हटाएं",
     "deleteConfirmation": "क्या आप सच में \"{{name}}\" हटाना चाहते हैं? यह प्रक्रिया वापस नहीं की जा सकती।",
-
     "typeSelectAtLeastOne": "प्रकार (कम से कम एक चुनें)",
     "saveChanges": "परिवर्तन सहेजें",
-
     "tableHeaders": {
       "modules": "मॉड्यूल"
     },
-
     "galleryTypes": {
       "community": "समुदाय",
       "homeDesign": "गृह डिजाइन",
       "modelHome": "आवासीय मॉडल"
     },
-
     "errors": {
       "selectAtLeastOneType": "कृपया कम से कम एक प्रकार चुनें।"
     },
-
     "createSuccess": "{{label}} सफलतापूर्वक बनाया गया",
     "createFailed": "निर्माण विफल",
     "updateSuccess": "{{label}} सफलतापूर्वक अपडेट किया गया",
@@ -1768,7 +1784,6 @@
     "exportSuccess": "समुदाय {{type}} के रूप में निर्यात किया गया",
     "exportFailed": "{{type}} निर्यात करने में विफल",
     "preparingExport": "निर्यात तैयार किया जा रहा है...",
-
     "form": {
       "aboutCommunity": "इस समुदाय के बारे में",
       "communityName": "समुदाय का नाम",
@@ -1826,7 +1841,6 @@
       "updating": "अपडेट किया जा रहा है...",
       "updatingCommunity": "समुदाय संपादित करें"
     },
-
     "fileManagement": {
       "addNewFile": "नई फ़ाइल जोड़ें",
       "confirmDeleteFile": "क्या आप इस फ़ाइल को हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।",
@@ -1845,7 +1859,6 @@
       "filesUploaded": "फ़ाइलें सफलतापूर्वक अपलोड हुईं",
       "sortOrder": "क्रम संख्या"
     },
-
     "lot": {
       "lots": "स्थल",
       "selectHomeDesign": "गृह डिज़ाइन चुनें",
@@ -1864,7 +1877,6 @@
       "lotNo": "स्थल संख्या",
       "sqFeet": "वर्ग फुट",
       "lotStatus": "स्थल स्थिति",
-
       "lotItem": {
         "lotPlaceholder": "स्थल #",
         "selectHomeDesign": "गृह डिज़ाइन चुनें",
@@ -1875,7 +1887,7 @@
       }
     }
   },
-   "lot": {
+  "lot": {
     "table": {
       "lotNo": "स्थल संख्या",
       "homeDesigns": "गृह डिज़ाइन",
@@ -1890,7 +1902,6 @@
       "confirmDeleteLot": "क्या आप यह स्थल हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।"
     }
   },
-
   "validation": {
     "titleRequired": "शीर्षक आवश्यक है",
     "titleMinLength": "शीर्षक कम से कम 2 अक्षर होना चाहिए",
@@ -1900,6 +1911,317 @@
     "sortOrderWholeNumber": "क्रम संख्या पूर्णांक होनी चाहिए",
     "sortOrderMinValue": "क्रम संख्या कम से कम 1 होनी चाहिए",
     "phoneRequired": "फ़ोन नंबर आवश्यक है"
+  },
+  "email_template": {
+    "header_email": "ईमेल टेम्पलेट",
+    "header_add_folder": "फ़ोल्डर जोड़ें",
+    "header_add_new_folder": "नया फ़ोल्डर जोड़ें",
+    "label_folder": "फ़ोल्डर नाम",
+    "placeholder_folder": "फ़ोल्डर नाम दर्ज करें",
+    "button_cancel": "रद्द करें",
+    "button_save": "सहेजें",
+    "label_title": "शीर्षक",
+    "label_updated_on": "अद्यतन तिथि",
+    "label_updated_by": "अद्यतन किया गया",
+    "label_actions": "कार्रवाई",
+    "label_rename": "नाम बदलें",
+    "button_delete": "हटाएं",
+    "placeholder_template": "टेम्पलेट विकल्प चुनें",
+    "new_template": "नया टेम्पलेट",
+    "choose_a_template": "टेम्पलेट चुनें",
+    "new_email_template": "नया ईमेल टेम्पलेट",
+    "template_name": "टेम्पलेट नाम",
+    "placeholder_template_name": "टेम्पलेट नाम दर्ज करें",
+    "folder": "फ़ोल्डर",
+    "loading_folders": "फ़ोल्डर लोड हो रहे हैं...",
+    "no_folders_found": "कोई फ़ोल्डर नहीं मिला",
+    "subject": "विषय",
+    "placeholder_email": "ईमेल विषय दर्ज करें",
+    "main_content": "मुख्य सामग्री",
+    "placeholder_email_desc": "विवरण दर्ज करें",
+    "loading_templates_available": "कोई टेम्पलेट उपलब्ध नहीं है",
+    "loading_templates": "टेम्पलेट लोड हो रहे हैं...",
+    "preview": "पूर्वावलोकन",
+    "close": "बंद करें"
+  },
+  "inbox": {
+    "label_inbox": "इनबॉक्स",
+    "label_chat_text_box": "चैट टेक्स्ट बॉक्स",
+    "button_send": "भेजें",
+    "placeholder_send": "अपना संदेश टाइप करें...",
+    "send_desc": "आपके संदेश",
+    "send_message_with_chat": "चैट शुरू करने के लिए एक संदेश भेजें।",
+    "send_message": "संदेश भेजें",
+    "email": "ईमेल",
+    "chat": "चैट",
+    "placeholder_chat": "खोजें या नई चैट शुरू करें",
+    "all_chats": "सभी चैट",
+    "to": "प्रति",
+    "empty_card_title": "देखने के लिए कृपया एक ईमेल चुनें",
+    "empty_card_desc": "देखने के लिए कोई ईमेल चयनित नहीं है",
+    "all": "सभी",
+    "unread": "अपठित",
+    "compose": "लिखें",
+    "inbox_title": "इनबॉक्स खाली है",
+    "inbox_desc": "अभी कोई नया मेल नहीं है, बाद में जाँचें।",
+    "no_message": "अभी तक कोई संदेश नहीं है।",
+    "new_inbox_message": "नया संदेश",
+    "cc": "सीसी",
+    "bcc": "बीसीसी",
+    "placeholder_cc": "सीसी",
+    "placeholder_bcc": "बीसीसी",
+    "placeholder_subject": "विषय",
+    "remove_button": "हटाएं",
+    "discard_button": "खारिज करें",
+    "sending": "भेजा जा रहा है",
+    "ai_assistance": "एआई सहायक"
+  },
+  "report": {
+    "lead_conversion_header": "लीड रूपांतरण रिपोर्ट",
+    "source": "स्रोत",
+    "total_leads": "कुल लीड",
+    "opportunities": "अवसर",
+    "deals_won": "जीते गए सौदे",
+    "revenue": "राजस्व",
+    "conversion_rate": "रूपांतरण दर",
+    "fetch_data_fail": "डेटा प्राप्त करने में विफल",
+    "placeholder_date_range_warning": "कृपया तिथि सीमा चुनें",
+    "excel_error": "सर्वर ने एक्सेल के बजाय JSON लौटाया। बैकएंड निर्यात तर्क जांचें",
+    "excel_download": "एक्सेल डाउनलोड किया गया!",
+    "excel_export_fail": "एक्सेल निर्यात करने में विफल",
+    "select_sources": "स्रोत चुनें",
+    "placeholder_search_sources": "स्रोत खोजें...",
+    "no_sources_found": "कोई स्रोत नहीं मिला",
+    "no_data_available": "कोई डेटा उपलब्ध नहीं",
+    "use_filter": "परिणाम प्राप्त करने के लिए ऊपर दिए गए फ़िल्टर का उपयोग करें",
+    "sales_by_month_report": "माह के अनुसार बिक्री रिपोर्ट",
+    "label_employee": "कर्मचारी",
+    "total_opportunities": "कुल अवसर",
+    "total_value": "कुल मूल्य",
+    "average_deal_size": "औसत सौदा आकार",
+    "win_rate": "जीत दर (%)",
+    "click_the_filter": "डेटा देखने के लिए ऊपर दिए गए फ़िल्टर पर क्लिक करें।",
+    "header_lost_deals_report": "खोए गए सौदों की रिपोर्ट",
+    "value": "मूल्य",
+    "stage": "चरण",
+    "lost_date": "खोने की तिथि",
+    "owner": "मालिक",
+    "opportunity": "अवसर",
+    "downloaded": "डाउनलोड किया गया",
+    "export_failed": "निर्यात विफल",
+    "header_contact_opportunity": "संपर्क से अवसर रूपांतरण रिपोर्ट",
+    "contact_name": "संपर्क का नाम",
+    "contact_date": "संपर्क तिथि",
+    "status": "स्थिति",
+    "conversion_status": "रूपांतरण स्थिति",
+    "clear_all": "सब साफ़ करें",
+    "select_all": "सब चुनें",
+    "clear_selection": "चयन साफ़ करें",
+    "converted": "रूपांतरित",
+    "not_converted": "रूपांतरित नहीं",
+    "no_status_found": "कोई स्थिति नहीं मिली",
+    "placeholder_select_status": "स्थिति चुनें",
+    "all": "सभी"
+  },
+  "assets": {
+    "header_assets": "संपत्तियाँ",
+    "connect_storage": "अपना स्टोरेज कनेक्ट करें",
+    "storage_desc": "फ़ाइल प्रबंधन शुरू करने के लिए एक स्टोरेज प्रदाता चुनें",
+    "connect_google_drive": "Google Drive कनेक्ट करें",
+    "filesentry": "FilesEntry",
+    "google_drive": "Google Drive",
+    "create_folder": "फ़ोल्डर बनाएँ",
+    "folder_name": "फ़ोल्डर का नाम",
+    "button_create": "बनाएँ",
+    "placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें"
+  },
+  "opportunity": {
+    "header_opportunity": "अवसर",
+    "add_opportunity": {
+      "header_contact_details": "संपर्क विवरण",
+      "label_primary": "प्राथमिक",
+      "label_homeBuilder": "होम बिल्डर",
+      "label_buyer": "खरीदार",
+      "label_contact": "संपर्क",
+      "label_name": "नाम",
+      "label_primary_email": "प्राथमिक ईमेल",
+      "placeholder_primary_email": "प्राथमिक ईमेल दर्ज करें",
+      "label_primary_phone_no": "प्राथमिक फोन नंबर",
+      "placeholder_primary_phone_no": "प्राथमिक फोन नंबर दर्ज करें",
+      "header_opportunity_details": "अवसर विवरण",
+      "opportunity_name": "अवसर का नाम",
+      "placeholder_opportunity_name": "अवसर का नाम दर्ज करें",
+      "label_pipeline": "पाइपलाइन",
+      "placeholder_pipeline": "पाइपलाइन चुनें",
+      "no_data_found": "कोई डेटा नहीं मिला",
+      "label_stage": "चरण",
+      "placeholder_stage": "चरण चुनें",
+      "load_stage": "चरण लोड हो रहे हैं...",
+      "label_status": "स्थिति",
+      "placeholder_status": "स्थिति चुनें",
+      "label_opportunity_amount": "अवसर राशि",
+      "placeholder_opportunity_amount": "अवसर राशि दर्ज करें",
+      "label_owner": "मालिक",
+      "placeholder_owner": "मालिक चुनें",
+      "label_followers": "अनुयायी",
+      "placeholder_followers": "अनुयायी चुनें",
+      "label_business_name": "व्यवसाय का नाम",
+      "placeholder_business_name": "व्यवसाय का नाम दर्ज करें",
+      "label_source": "स्रोत",
+      "label_industry_type": "उद्योग प्रकार",
+      "placeholder_industry_type": "उद्योग प्रकार चुनें",
+      "industry_not_found": "कोई उद्योग प्रकार नहीं मिला",
+      "opportunity_value": "अवसर मूल्य",
+      "opportunity_owner": "अवसर मालिक",
+      "tags": "टैग",
+      "created_on": "पर बनाया गया",
+      "updated_on": "पर अपडेट किया गया",
+      "label_pipeline_name": "पाइपलाइन नाम",
+      "placeholder_pipeline_name": "पाइपलाइन नाम दर्ज करें",
+      "check_availability": "उपलब्धता जाँच रहा है...",
+      "stage": "चरण",
+      "placeholder_stage_name": "चरण नाम दर्ज करें",
+      "add_stage": "चरण जोड़ें",
+      "initial_stage": "प्रारंभिक चरण"
+    },
+    "edit_opportunity": {
+      "edit_opportunity_header": "अवसर संपादित करें",
+      "header_contact_details": "संपर्क विवरण",
+      "loading": "लोड हो रहा है...",
+      "primary_contact_name": "प्राथमिक संपर्क नाम",
+      "placeholder_primary_contact_name": "प्राथमिक संपर्क नाम दर्ज करें",
+      "label_primary_email": "प्राथमिक ईमेल",
+      "placeholder_primary_email": "प्राथमिक ईमेल दर्ज करें",
+      "label_primary_phone_no": "प्राथमिक फोन नंबर",
+      "placeholder_primary_phone_no": "प्राथमिक फोन नंबर दर्ज करें",
+      "additional_contacts": "अतिरिक्त संपर्क (अधिकतम:10)",
+      "no_data_found": "कोई डेटा नहीं मिला",
+      "header_opportunity_details": "अवसर विवरण",
+      "opportunity_name": "अवसर का नाम",
+      "pipeline": "पाइपलाइन",
+      "placeholder_pipeline": "पाइपलाइन चुनें",
+      "stage": "चरण",
+      "placeholder_stage": "चरण चुनें",
+      "label_status": "स्थिति",
+      "placeholder_status": "स्थिति चुनें",
+      "opportunity_value": "अवसर मूल्य",
+      "owner": "मालिक",
+      "label_followers": "अनुयायी",
+      "business_name": "व्यवसाय का नाम",
+      "opportunity_source": "अवसर स्रोत",
+      "tags": "टैग",
+      "select_tags": "टैग चुनें",
+      "industry_type": "उद्योग प्रकार",
+      "placeholder_industry_type": "उद्योग प्रकार चुनें",
+      "follow_up": "फॉलो अप",
+      "placeholder_follow_up": "फॉलो अप चुनें",
+      "expected_closing_date": "अपेक्षित समापन तिथि",
+      "estimated_move_in_date": "अनुमानित प्रवेश तिथि",
+      "industry": "उद्योग",
+      "priority": "प्राथमिकता",
+      "placeholder_priority": "प्राथमिकता चुनें",
+      "priority_high": "ए-उच्च",
+      "priority_medium": "बी-मध्यम",
+      "priority_low": "सी-कम",
+      "interested": "रुचि",
+      "placeholder_interested": "रुचि चुनें",
+      "intended_closing_day": "इच्छित समापन दिवस",
+      "notes_modified_date": "नोट्स संशोधित तिथि",
+      "add_attachment": "अटैचमेंट जोड़ें",
+      "attachment_requirements": "PNG, JPG (अधिकतम 800x400px) या PDF",
+      "created_by": "द्वारा बनाया गया",
+      "created_on": "पर बनाया गया:",
+      "brandon_aminoff": "ब्रैंडन एमिनॉफ",
+      "cancel": "रद्द करें",
+      "call_start_success": "कॉल सफलतापूर्वक शुरू हुई!",
+      "call_start_failed": "कॉल शुरू करने में विफल",
+      "sms": "एसएमएस",
+      "whatsapp": "व्हाट्सएप",
+      "calendar": "कैलेंडर",
+      "compose": "लिखें",
+      "discard": "हटाएं",
+      "no_call_history": "कोई कॉल इतिहास नहीं मिला।",
+      "work_phone": "कार्य फोन:",
+      "personal_phone": "व्यक्तिगत फोन:",
+      "dial_now": "अभी डायल करें",
+      "no_notes": "कोई नोट उपलब्ध नहीं",
+      "add_notes": "नोट्स जोड़ें",
+      "no_tasks": "कोई कार्य उपलब्ध नहीं",
+      "add_task": "कार्य जोड़ें",
+      "opportunity_name_required": "अवसर का नाम आवश्यक है",
+      "stage_required": "चरण आवश्यक है",
+      "valid_stage": "कृपया एक वैध चरण चुनें",
+      "placeholder_followers": "अनुयायी चुनें",
+      "placeholder_business": "व्यवसाय का नाम दर्ज करें",
+      "drag_file": "अपलोड शुरू करने के लिए अपनी फ़ाइलें खींचें",
+      "or": "या",
+      "browse_files": "फ़ाइलें ब्राउज़ करें",
+      "only_support": "केवल .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv और .zip फ़ाइलों का समर्थन करता है",
+      "maximum": "अधिकतम",
+      "files": "फ़ाइलें",
+      " mb_per_file": " MB प्रति फ़ाइल",
+      "placeholder_opportunity_name": "अवसर का नाम दर्ज करें"
+    },
+    "calls_opportunity": {
+      "no_calls_found": "कोई कॉल नहीं मिली।",
+      "log_schedule": "अपनी बातचीत को ट्रैक करने के लिए कॉल लॉग या शेड्यूल करें।",
+      "connect_twilio": "Twilio से कनेक्ट करें"
+    },
+    "text": {
+      "no_message": "अभी तक कोई संदेश नहीं।",
+      "start_new_chat": "जुड़े रहने के लिए एक नई चैट शुरू करें।",
+      "from": "से",
+      "to": "को"
+    },
+    "email": {
+      "clear_inbox": "इनबॉक्स खाली है",
+      "no_email_message": "अभी कोई नया मेल नहीं - बाद में पुनः जांचें",
+      "compose": "लिखें",
+      "new_message": "नया संदेश",
+      "cc": "सीसी",
+      "bcc": "बीसीसी",
+      "subject": "विषय",
+      "body_text": "मुख्य पाठ",
+      "sending": "भेज रहा है...",
+      "send": "भेजें",
+      "smart_assist": "स्मार्ट सहायता",
+      "notes": {
+        "no_notes": "अभी तक कोई नोट नहीं",
+        "notes_desc": "अपने विचार या अपडेट्स रिकॉर्ड करने के लिए एक नोट जोड़ें।",
+        "add_note": "नोट जोड़ें",
+        "discard": "खारिज करें"
+      },
+      "opportunity_tab": {
+        "opportunity_details": "अवसर विवरण",
+        "manage_appointment": "अपॉइंटमेंट प्रबंधित करें",
+        "tasks": "कार्य",
+        "notes": "नोट्स",
+        "calls": "कॉल",
+        "text": "टेक्स्ट",
+        "email": "ईमेल"
+      },
+      "tasks": {
+        "assigned_to": "सौंपा गया",
+        "start_time": "प्रारंभ समय",
+        "end_time": "समाप्ति समय",
+        "status": "स्थिति",
+        "select_status": "स्थिति चुनें",
+        "todo": "कार्य सूची",
+        "in_progress": "प्रगति पर",
+        "done": "पूर्ण",
+        "priority": "प्राथमिकता",
+        "select_priority": "प्राथमिकता चुनें",
+        "low": "कम",
+        "medium": "मध्यम",
+        "high": "उच्च",
+        "title": "शीर्षक",
+        "placeholder_title": "शीर्षक दर्ज करें...",
+        "description": "विवरण",
+        "placeholder_description": "विवरण दर्ज करें",
+        "update_task": "कार्य अपडेट करें",
+        "add_task": "कार्य जोड़ें",
+        "adding": "जोड़ा जा रहा है..."
+      }
+    }
   }
-
 }

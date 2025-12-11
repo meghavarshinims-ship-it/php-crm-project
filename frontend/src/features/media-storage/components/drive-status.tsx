@@ -1,6 +1,8 @@
 import { Loader2 } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { STORAGE_PROVIDERS } from '../types'
+import { useTranslation } from "react-i18next"
+
 
 type Props = {
   loading: boolean
@@ -9,6 +11,8 @@ type Props = {
 }
 
 export default function StorageToggle({ loading, value, handleChange }: Props) {
+                const { t } = useTranslation();
+
   return (
     <ToggleGroup
       type='single'
@@ -21,7 +25,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
         aria-label='FilesEntry'
         className='text-muted-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground flex items-center gap-2 px-4 py-2 transition shadow-md'
       >
-        FilesEntry
+        {t("assets.filesentry")}
       </ToggleGroupItem>
 
       <ToggleGroupItem
@@ -32,7 +36,7 @@ export default function StorageToggle({ loading, value, handleChange }: Props) {
         {loading && value === STORAGE_PROVIDERS.GOOGLE_DRIVE ? (
           <Loader2 className='h-4 w-4 animate-spin' />
         ) : null}
-        Google Drive
+               {t("assets.google_drive")}
       </ToggleGroupItem>
     </ToggleGroup>
   )

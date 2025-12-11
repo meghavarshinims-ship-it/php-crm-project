@@ -1164,7 +1164,7 @@ const TaskModel = ({
             setBodyText('');
         }
     }, [editMode]);
-
+    const { t } = useTranslation();
     if (fetching) {
         return (
             <div className="animate-pulse flex flex-col gap-4">
@@ -1187,7 +1187,7 @@ const TaskModel = ({
             </div>
         );
     }
-    const { t } = useTranslation();
+    
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
             <div>

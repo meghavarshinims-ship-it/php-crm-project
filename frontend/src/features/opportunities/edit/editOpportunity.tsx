@@ -120,6 +120,8 @@ import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
+import { useTranslation } from "react-i18next";
+
 
 //import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
@@ -1166,6 +1168,7 @@ function ChatSection({
   const whatsAppStatus = useConnectionStatusStore(
     (state) => state.whatsAppConnectionStatus
   )
+  
 
   // Phone numbers
   const SMSfromNumbersArray = twilioConfig
@@ -1428,6 +1431,7 @@ function ChatSection({
       handleTemplateSend()
     }
   }, [selectedWhatsAppTemplate])
+  const { t } = useTranslation();
 
   return (
     <>
@@ -1447,7 +1451,7 @@ function ChatSection({
               <PopoverTrigger asChild>
                 <button className='flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between'>
                   <div className='flex items-center gap-1'>
-                    <span>From: </span>
+                    <span>{t("opportunity.text.from")}: </span>
                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                   </div>
                 </button>
@@ -1475,7 +1479,7 @@ function ChatSection({
               <PopoverTrigger asChild>
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
-                    <span>To: </span>
+                    <span>{t("opportunity.text.to")}: </span>
                     <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
                   </div>
                 </button>
@@ -1503,8 +1507,8 @@ function ChatSection({
               // <img src={EmptyMsgState} alt='' className='mx-auto' />
               <EmptyCardState
                 imageSrc={EmptyNoText}
-                title='No messages yet.'
-                description='Start a new chat to stay connected.'
+                title= {t("opportunity.text.no_message")}
+                description={t("opportunity.text.start_new_chat")}
               // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
               />
             ) : (
@@ -1670,7 +1674,7 @@ function ChatSection({
                             navigate({ to: `/${identifier}/integrations` })
                           }
                         >
-                          Connect Twillio
+                         {t("opportunity.calls_opportunity.connect_twilio")}
                         </Button>
                       </div>
                     )
@@ -1857,6 +1861,8 @@ function EmailHistory({
     Object.values(groupedEmails).every((emails: any) => emails.length === 0)
 
   if (isEmpty) {
+                const { t } = useTranslation();
+
     return (
       <div>
         {showCreationModel && (
@@ -1870,8 +1876,8 @@ function EmailHistory({
           {!showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
-              title='Inbox is clear'
-              description='No new mail right nowâ€"check back later.'
+              title={t("opportunity.email.clear_inbox")}
+              description={t("opportunity.email.no_email_message")}
             // primaryButton={{
             //   label: 'Compose',
             //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -1882,6 +1888,7 @@ function EmailHistory({
       </div>
     )
   }
+const { t } = useTranslation();
 
   return (
     <div className='flex flex-col gap-6'>
@@ -1901,8 +1908,8 @@ function EmailHistory({
           !showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
-              title='Inbox is clear'
-              description='No new mail right now—check back later.'
+              title={t("opportunity.email.clear_inbox")}
+              description={t("opportunity.email.no_email_message")}
             // primaryButton={{
             //   label: 'Compose',
             //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -2273,6 +2280,7 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
       setFiles(attachments)
     }
   }, [attachments])
+        const { t } = useTranslation();
 
 
   return (
@@ -2296,11 +2304,11 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
             <img src={uploadIcon} alt='upload' className='h-16 w-16' />
           </div>
           <p className='font-semibold text-black'>
-            Drag your file(s) to start uploading
+             {t("opportunity.edit_opportunity.drag_file")}
           </p>
           <div className='flex items-center gap-2'>
             <div className='w-[80px] flex-1 border-1 border-t border-gray-100'></div>
-            <p className='text-sm text-gray-500'>OR</p>
+            <p className='text-sm text-gray-500'>{t("opportunity.edit_opportunity.or")}</p>
             <div className='w-[80px] flex-1 border-1 border-t border-gray-100'></div>
           </div>
 
@@ -2310,13 +2318,13 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
             className='border border-gray-300'
             onClick={() => fileRef.current?.click()}
           >
-            Browse files
+           {t("opportunity.edit_opportunity.browse_files")}
           </Button>
           <p className='text-sm font-semibold text-[var(--crm-btn-color)]'>
-            Only support .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
+             {t("opportunity.edit_opportunity.only_support")}
           </p>
           <p className='text-xs text-gray-500'>
-            Maximum {MAX_FILES} files • {MAX_FILE_SIZE_MB} MB per file
+          {t("opportunity.edit_opportunity.maximum")} {MAX_FILES}  {t("opportunity.edit_opportunity.files")}  • {MAX_FILE_SIZE_MB} {t("opportunity.edit_opportunity.mb_per_file")}
           </p>
           <input
             id='fileInput'
@@ -2523,6 +2531,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const formattedData = processTags(data)
     setTags(formattedData)
   }
+          const { t } = useTranslation();
 
   useEffect(() => {
     fetchSelectData()
@@ -2708,7 +2717,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-          {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
+          {industryType === 'homeBuilder' ? 'Buyer Details' : t("opportunity.edit_opportunity.header_contact_details")}
         </h3>
         <div className='grid translate-y-[-10px] grid-cols-2 gap-4 p-2'>
           <div>
@@ -2725,11 +2734,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <div>
                   <Label className='mb-2 text-sm gap-0'>
-                    Primary Contact Name<span className='text-red-500'>*</span>
+                     {t("opportunity.edit_opportunity.primary_contact_name")}<span className='text-red-500'>*</span>
                   </Label>
                   <Input
                     {...field}
-                    placeholder='Enter Primary Contact Name'
+                                                   placeholder={t("opportunity.edit_opportunity.enter_primary_contact_name")}
                     className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
                     disabled={true}
                   />
@@ -2753,11 +2762,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field }) => (
                 <div>
                   <Label className='mb-2 text-sm'>
-                    Primary Email
+                   {t("opportunity.edit_opportunity.label_primary_email")}
                   </Label>
                   <Input
                     {...field}
-                    placeholder='Enter Primary Email'
+                    placeholder={t("opportunity.edit_opportunity.placeholder_primary_email")}
+
                     className='border-1'
                     disabled={true}
                   />
@@ -2773,7 +2783,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field }) => (
                 <div className='space-y-2'>
                   <Label className='mb-2 text-sm'>
-                    Primary Phone No
+                    <Label>{t("opportunity.edit_opportunity.label_primary_phone_no")}</Label>
+
                   </Label>
                   <PhoneInput
                     {...field}
@@ -2800,7 +2811,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
           <div>
             <Label className='mb-2 text-sm'>
-              Additional Contacts (Max:10)
+            {t("opportunity.edit_opportunity.additional_contacts")}
             </Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -2844,7 +2855,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       </label>
                     ))
                   ) : (
-                    <p className='text-sm text-gray-500'>No Data Found</p>
+                    <p className='text-sm text-gray-500'> {t("common.no_data_found")}</p>
                   )}
                 </div>
               </PopoverContent>
@@ -2853,7 +2864,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         </div>
         <div className='translate-y-[-20px]'>
           <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
-            Opportunity Details
+           {t("opportunity.edit_opportunity.header_opportunity_details")}
+
           </h3>
         </div>
         <div className='grid translate-y-[-25px] grid-cols-2 gap-4 p-2'>
@@ -2862,7 +2874,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               control={control}
               name='opportunityName'
               rules={{
-                required: 'Opportunity Name is required',
+                required: t("opportunity.edit_opportunity.opportunity_name_required"),
                 minLength: {
                   value: 2,
                   message: 'Opportunity Name must be at least 2 characters',
@@ -2871,13 +2883,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <div>
                   <Label className='mb-2 text-sm gap-0'>
-                    Opportunity Name<span className='text-red-500'>*</span>
+                   {t("opportunity.edit_opportunity.opportunity_name")}<span className='text-red-500'>*</span>
                   </Label>
                   <Input
                     {...field}
-                    placeholder='Enter Opportunity Name'
-                    className={fieldState.error ? 'border-red-500' : ''}
-                  />
+                    placeholder={t("opportunity.edit_opportunity.placeholder_opportunity_name")} />
+
                   {fieldState.error && (
                     <div className='flex items-center gap-1 mt-1 text-destructive'>
                       <AlertCircle className='h-4 w-4' />
@@ -2892,7 +2903,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.pipeline")}</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -2902,7 +2913,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Pipeline' />
+                    <SelectValue placeholder={t("opportunity.edit_opportunity.select_pipeline")} />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.length > 0 ? (
@@ -2913,7 +2924,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       ))
                     ) : (
                       <SelectItem value='no-data' disabled>
-                        No Data Found
+                        {t("common.no_data_found")}
                       </SelectItem>
                     )}
                   </SelectContent>
@@ -2924,13 +2935,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
           <div>
             <Label className='mb-2 text-sm gap-0'>
-              Stage<span className='text-red-500'>*</span>
+              {t("opportunity.edit_opportunity.stage")}<span className='text-red-500'>*</span>
             </Label>
             <Controller
               control={control}
               name='stageId'
               rules={{
-                required: 'Stage is required',
+                required:   t("opportunity.edit_opportunity.stage_required"),
                 validate: (value) =>
                   value !== null && value !== undefined && value !== 0,
               }}
@@ -2947,7 +2958,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     <SelectTrigger
                       className={`w-full border-1 ${fieldState.error ? 'border-red-500' : ''}`}
                     >
-                      <SelectValue placeholder='Select Stage' />
+                      <SelectValue placeholder={t("opportunity.edit_opportunity.select_stage")} />
                     </SelectTrigger>
                     <SelectContent>
                       {stages.length > 0 ? (
@@ -2958,7 +2969,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                         ))
                       ) : (
                         <SelectItem value='no-data' disabled>
-                          No Data Found
+                          {t("common.no_data_found")}
                         </SelectItem>
                       )}
                     </SelectContent>
@@ -2966,8 +2977,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   {fieldState.error && (
                     <p className='mt-1 text-xs text-red-500'>
                       {fieldState.error.type === 'required'
-                        ? 'Stage is required'
-                        : 'Please select a valid stage'}
+                        ? t("opportunity.edit_opportunity.stage_required")
+                        : t("opportunity.edit_opportunity.valid_stage")}
                     </p>
                   )}
                 </>
@@ -2976,7 +2987,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.label_status")}</Label>
             <Controller
               control={control}
               name='statusId'
@@ -2986,7 +2997,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '1')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Status' />
+                    <SelectValue  placeholder={t("opportunity.edit_opportunity.placeholder_status")} />
                   </SelectTrigger>
                   <SelectContent>
                     {statuses.length > 0 ? (
@@ -2997,7 +3008,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       ))
                     ) : (
                       <SelectItem value='no-data' disabled>
-                        No Data Found
+                       {t("common.no_data_found")}
                       </SelectItem>
                     )}
                   </SelectContent>
@@ -3013,7 +3024,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field }) => (
                 <div>
                   <Label className='mb-2 text-sm'>
-                    Opportunity Value
+{t("opportunity.edit_opportunity.opportunity_value")}
                   </Label>
                   <Input
                     {...field}
@@ -3043,7 +3054,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <TeamMemberSearch
                   label={
                     <Label className='mb-2 gap-0'>
-                      Owner<span className='text-red-500'>*</span>
+                     {t("opportunity.edit_opportunity.owner")}<span className='text-red-500'>*</span>
                     </Label>
                   }
                   value={field.value?.toString() || ''}
@@ -3051,7 +3062,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     field.onChange(value)
                   }}
                   errorMessage={fieldState?.error?.message}
-                  placeholder='Select Owner'
+                  placeholder={t("opportunity.edit_opportunity.select_owner")}
                 />
               )}
             />
@@ -3063,7 +3074,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name="followers"
               render={({ field }) => (
                 <TeamMemberMultiSelect
-                  label="Followers"
+                  label={t("opportunity.edit_opportunity.label_followers")}
                   value={field.value ?? []}
                   onValueChange={(val) => {
                     const ownerId = form.getValues("ownerId");
@@ -3072,8 +3083,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     field.onChange(uniqueValues);
                   }}
                   className="bg-white"
-                  placeholder="Select Followers"
-                />
+                  placeholder={t("opportunity.edit_opportunity.placeholder_followers")}
+         />
               )}
             />
           </div>
@@ -3085,9 +3096,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field }) => (
                 <div>
                   <Label className='mb-2 text-sm'>
-                    Business Name
+                  {t("opportunity.edit_opportunity.business_name")}
                   </Label>
-                  <Input className='' {...field} placeholder='Enter Business ' />
+                  <Input className='' {...field} placeholder={t("opportunity.edit_opportunity.placeholder_business")} />
                 </div>
               )}
             />
@@ -3103,7 +3114,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   onValueChange={field.onChange}
                   label={
                     <Label className='mb-2'>
-                      Opportunity Source
+                     {t("opportunity.edit_opportunity.opportunity_source")}
                     </Label>
                   }
                 />
@@ -3121,7 +3132,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           {industryType === 'homeBuilder' && (
             <>
               <div>
-                <Label className='mb-2 text-sm'>Follow Up</Label>
+                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.follow_up")}</Label>
                 <Controller
                   control={control}
                   name='followUpId'
@@ -3131,7 +3142,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       value={String(field.value ?? '')}
                     >
                       <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder='Select Follow Up' />
+                        <SelectValue placeholder={t("opportunity.edit_opportunity.select_follow_up")}  />
                       </SelectTrigger>
                       <SelectContent className='max-h-[250px]'>
                         {followUps.length > 0 ? (
@@ -3142,7 +3153,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                           ))
                         ) : (
                           <SelectItem value='no-data' disabled>
-                            No Data Found
+                          {t("common.no_data_found")}
                           </SelectItem>
                         )}
                       </SelectContent>
@@ -3152,15 +3163,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               </div>
 
               <div>
-                <Label className='mb-2 text-sm'>Expected Closing Date</Label>
+                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.expected_closing_date")}</Label>
                 <DatePickerInput control={control} name='expectedClosingDate' />
               </div>
               <div>
-                <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
+                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.estimated_move_in_date")}</Label>
                 <DatePickerInput control={control} name='estimatedMoveInDate' />
               </div>
               <div>
-                <Label className='mb-2 text-sm'>Industry</Label>
+                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.industry")}</Label>
                 <Controller
                   control={control}
                   name='industry'
@@ -3170,7 +3181,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       value={field.value ?? ''}
                     >
                       <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder='Select Industry' />
+                        <SelectValue placeholder={t("opportunity.edit_opportunity.select_industry")} />
                       </SelectTrigger>
                       <SelectContent>
                         {industries.length > 0 ? (
@@ -3181,7 +3192,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                           ))
                         ) : (
                           <SelectItem value='no-data' disabled>
-                            No Data Found
+                             {t("common.no_data_found")}
                           </SelectItem>
                         )}
                       </SelectContent>
@@ -3195,7 +3206,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
         <div className='col-span-2'>
           <Label className='mb-2 ml-2 translate-y-1 text-sm'>
-            Add Attachment
+           {t("opportunity.edit_opportunity.add_attachment")}
           </Label>
           <Controller
             control={control}
@@ -3209,14 +3220,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <div className='mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between'>
           <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
-              Created By:{' '}
+               {t("opportunity.edit_opportunity.created_by")}:{' '}
               <span className='text-[#455DE4] capitalize'>
                 {data?.created_by ||
                   'N/A'}
               </span>
             </p>
             <p>
-              Created On:{' '}
+               {t("opportunity.edit_opportunity.created_on")}:{' '}
               <span className='text-black'>
                 {data?.created_at_formatted_date || 'N/A'}
               </span>
@@ -3228,14 +3239,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               e.stopPropagation()
               navigate({ to: `/${identifier}/opportunities/` })
             }}>
-              Cancel
+             {t("common.cancel")}
             </Button>
             <Button
               className=' bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
               type='submit'
               disabled={loading}
             >
-              {loading ? 'Updating...' : 'Update'}
+              {loading ?  t("common.updating") :  t("common.update")}
             </Button>
           </div>
         </div>
@@ -3444,6 +3455,11 @@ const EditOpportunities = ({ }) => {
       }
     }
   }, [id, reloadFlag])
+        const { t } = useTranslation();
+
+  useEffect(() => {
+    setEditOpportunityActiveTab('opportunity details'); // default first tab
+  }, [id]); // reset whenever 'id' changes (new opportunity)
 
   return (
     <div className='flex h-full flex-col rounded-xl p-2'>
@@ -3617,7 +3633,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  Add Note
+                  {t("opportunity.notes.add_note")}
                 </Button>
               ) : (
                 <Button
@@ -3626,7 +3642,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                 {t("opportunity.notes.discard")}
                 </Button>
               )}
             </div>
@@ -3652,8 +3668,8 @@ const EditOpportunities = ({ }) => {
                     !showCreationModel && (
                       <EmptyCardState
                         imageSrc={EmptyNoNote}
-                        title='No notes yet'
-                        description='Add a note to capture your thoughts or updates.'
+                        title={t("opportunity.notes.no_notes")}
+                        description={t("opportunity.notes.notes_desc")}
                       // primaryButton={{
                       //   label: 'Add Note',
                       //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -3810,9 +3826,8 @@ const EditOpportunities = ({ }) => {
                     !showCreationModel && (
                       <EmptyCardState
                         imageSrc={EmptyNoCall}
-                        title='No calls found.'
-                        description='Log or schedule a call to track your interactions.'
-                      />
+                        title= {t("opportunity.calls_opportunity.no_calls_found")}
+                        description={t("opportunity.calls_opportunity.log_schedule")}/>
                     )
                   }
                   renderItem={(call: any, idx: number) => (
@@ -3936,7 +3951,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(true)}
                 >
                   <Mail className='h-5 w-5' />
-                  Compose
+                 {t("opportunity.email.compose")}
                 </Button>
               ) : (
                 <Button
@@ -3945,7 +3960,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
