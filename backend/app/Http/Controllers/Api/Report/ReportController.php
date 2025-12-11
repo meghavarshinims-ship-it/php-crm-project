@@ -60,12 +60,13 @@ class ReportController extends Controller
                 $total = $group->count();
                 $won = $group->where('opportunity_status_id', 3)->count();
                 $totalValue = $group->where('opportunity_status_id', 3)->sum('opportunity_value');
+                
                 $winRate = $total > 0 ? round(($won / $total) * 100, 2) : 0;
                 return [
                     'Salesperson'          => $name,
                     'Total_Opportunities'  => $total > 0 ? (string)$total : "0",
                     'Deals_Won'            => $won > 0 ? (string)$won : "0",
-                    'Total_Value'          => $totalValue > 0 ? (string)$totalValue : "0",
+                    'Total_Value'          => $totalValue > 0 ? "$ ".(string)$totalValue : "$ 0",
                     'Average_Deal_Size'    => $won > 0 ? (string)round($totalValue / $won, 2) : "0",
                     'Win_Rate'             => (string)$winRate, // stored PURE number string
                 ];
@@ -186,6 +187,8 @@ class ReportController extends Controller
             ->get()
             ->map(function ($item) {
                 $item->Owner = trim(($item->owner->first_name ?? '') . ' ' . ($item->owner->last_name ?? ''));
+                $item->Value = '$' . number_format((float) $item->Value, 2);
+                $item->Lost_Date = Carbon::parse($item->Lost_Date)->format('m/d/Y');
                 unset($item->owner, $item->owner_id);
                 return $item;
             })
@@ -291,6 +294,7 @@ class ReportController extends Controller
         }
         $results = $results->get()->map(function ($row) {
             $row->Conversion_Rate = $row->Conversion_Rate . ' %';
+            $row->Revenue= '$' . number_format((float) $row->Revenue, 2);
             return $row;
         });
         if ($request->export === 'excel') {
@@ -406,7 +410,12 @@ class ReportController extends Controller
                 }
             })
             ->orderByDesc('contacts.created_at')
-            ->get();
+            ->get()
+            ->map(function ($item) {
+                $item->Contact_Date = Carbon::parse($item->Contact_Date)->format('m/d/Y');
+                $item->Total_Value = '$' . number_format((float) $item->Total_Value, 2);
+                return $item;
+            });
 
         if ($sortBy && isset($allowedSort[$sortBy])) {
             $results = collect($results)->sortBy(

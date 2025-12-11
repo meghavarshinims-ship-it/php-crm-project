@@ -11,6 +11,8 @@ import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
 import SpinnerRow from "@/components/ui/spinloader";
+import { useTranslation } from "react-i18next"
+
 
 
 
@@ -30,6 +32,7 @@ export const getSortIcon = (sort: any) => {
 };
 
 const LostDealsTable: React.FC = () => {
+     const { t } = useTranslation();
 
     const [tableData, setTableData] = useState<LostDealRow[]>([]);
     const [searchTriggered, setSearchTriggered] = useState(false);
@@ -55,12 +58,12 @@ const LostDealsTable: React.FC = () => {
     };
 
     const columns: ColumnDef<LostDealRow>[] = [
-        { accessorKey: "Opportunity", header: "Opportunity" },
-        { accessorKey: "Source", header: "Source" },
-        { accessorKey: "Value", header: "Value" },
-        { accessorKey: "Stage", header: "Stage" },
-        { accessorKey: "Lost_Date", header: "Lost Date" },
-        { accessorKey: "Owner", header: "Employee" },
+        { accessorKey: "Opportunity", header: t("report.opportunity")},
+        { accessorKey: "Source", header:  t("report.source")},
+        { accessorKey: "Value", header:  t("report.value") },
+        { accessorKey: "Stage", header:  t("report.stage") },
+        { accessorKey: "Lost_Date", header: t("report.lost_date") },
+        { accessorKey: "Owner", header:  t("report.owner") },
     ];
 
     const table = useReactTable({
@@ -126,8 +129,8 @@ const LostDealsTable: React.FC = () => {
                                     <tr>
                                         <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                             {searchTriggered
-                                                ? "No data available"
-                                                : "Click the filters above to view data."}
+                                                ?  t("report.no_data_available")
+                                                :  t("report.click_the_filter")}
                                         </td>
                                     </tr>
                                 )}

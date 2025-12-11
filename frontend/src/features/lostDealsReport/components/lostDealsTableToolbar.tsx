@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, Search, ChevronDown, FileDown, XCircle } from "lucide-react";
+import { CalendarIcon, Search, ChevronDown, XCircle, FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -12,6 +12,9 @@ import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
 import { toast } from "sonner";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
+
+
 
 interface LostDealsTableToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -21,8 +24,8 @@ interface LostDealsTableToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
-    setLoading:(status: boolean) => void;
-    loading?:boolean
+    setLoading: (status: boolean) => void;
+    loading?: boolean
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
@@ -30,11 +33,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     onSearchTriggered,
     page,
     perPage,
-     sort_by,
+    sort_by,
     sort_order,
     setLoading,
     loading
-    
+
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -43,13 +46,15 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
+         const { t } = useTranslation();
+    
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
-      const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -70,7 +75,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Search **/
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -95,7 +100,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error("Failed to fetch data.");
+            toast.error(t("report.fetch_data_fail"));
         } finally {
             setLoading(false);
         }
@@ -114,7 +119,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Export **/
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -147,11 +152,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Downloaded!");
+            toast.success(t("report.downloaded"));
 
         } catch (error) {
             console.error(error);
-            toast.error("Export failed.");
+            toast.error(t("report.export_failed"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -161,7 +166,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Load Default Filters **/
     useEffect(() => {
         const loadDefaults = async () => {
-             const today = new Date();
+            const today = new Date();
             const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
             setDateRange({ from: firstDay, to: lastDay });
@@ -180,11 +185,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         loadDefaults();
     }, []);
 
-   useEffect(() => {
-      if (initialLoaded) {
-          handleSearch();
-      }
-  }, [initialLoaded, sort_by, sort_order, page]); 
+    useEffect(() => {
+        if (initialLoaded) {
+            handleSearch();
+        }
+    }, [initialLoaded, sort_by, sort_order, page]);
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
@@ -201,24 +206,26 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from
                                 ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(dateRange.to!, "dd MMM yyyy")}`
-                                : "Select date range"}
+                                : t("common.select_date_range")}
                         </Button>
                     </PopoverTrigger>
 
                     <PopoverContent className="w-full">
                         <Calendar
-                           mode="range"
+                            mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)}
                             month={visibleMonth}
                             onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
+
                     </PopoverContent>
                 </Popover>
 
-                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
+                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
                 <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
 
                 {/* SEARCH */}
@@ -228,13 +235,13 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     disabled={loading || exporting}
                 >
                     <Search className="w-4 h-4 mr-1" />
-                    {loading ? "Searching..." : "Search"}
+                    {loading ? t("common.searching") : t("common.search")}
                 </Button>
 
                 {hasActiveFilters && filtersApplied && (
                     <Button variant="outline" className="h-[36px]" onClick={handleClearFilters}>
                         <XCircle className="w-4 h-4 mr-1" />
-                        Clear
+                          {t("common.clear")}
                     </Button>
                 )}
             </div>
@@ -247,8 +254,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     onClick={() => setExportMenuOpen((p) => !p)}
                     disabled={loading || exporting}
                 >
-                    <FileDown className="w-4 h-4 mr-2" />
-                    {exporting ? "Exporting..." : "Export"}
+                    <FileUp  className="w-4 h-4"/>
+                    {exporting ? t("common.exporting") : t("common.label_export")}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
@@ -258,7 +265,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                             className="px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
                             onClick={handleExport}
                         >
-                            Excel
+                            {t("common.label_excel")}
                         </div>
                     </div>
                 )}

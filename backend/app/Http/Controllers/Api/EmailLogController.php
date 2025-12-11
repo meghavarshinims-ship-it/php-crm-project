@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Notification;
 use Illuminate\Support\Str;
-
+use DB;
 class EmailLogController extends Controller
 {
     /**
@@ -268,7 +268,7 @@ class EmailLogController extends Controller
     {
         // create model first so we can reference relations when creating notification
         $emailLogModel = EmailLog::createFromRequest($request);
-
+        
         // Create notification for agent about the sent email
         /*try {
             $contact = $emailLogModel->contact;
@@ -584,11 +584,13 @@ class EmailLogController extends Controller
             ->where('master_id',$master_id)
             ->orderBy('connection_order', 'asc')
             ->get();
+            $employee = Employee::select(DB::raw("CONCAT(first_name, ' ', last_name) AS full_name"),"profile_picture")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => $value->connected_account,
+                    'name' => $employee->full_name,
+                    "image"=> $employee->profile_picture,
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
                     'connected_at' => $value->connected_at,

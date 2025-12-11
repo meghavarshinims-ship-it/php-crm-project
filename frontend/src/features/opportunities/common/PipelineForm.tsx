@@ -8,6 +8,8 @@ import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { useTranslation } from "react-i18next"
+
 
 export interface Stage {
     id: number;
@@ -48,6 +50,8 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
     const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
     const [checkingName, setCheckingName] = useState(false);
+            const { t } = useTranslation();
+
 
     const validatePipelineName = async (name: string) => {
         if (isEdit) {
@@ -337,9 +341,9 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
                 {/* Pipeline Name */}
                 <div className="space-y-2">
-                    <Label>Pipeline Name<span className="text-red-600 ml-[-6px]">*</span></Label>
+                    <Label> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600 ml-[-6px]">*</span></Label>
                     <Input
-                        placeholder="Enter Pipeline Name"
+                        placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
                         value={pipelineName}
                         maxLength={150}
                         className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
@@ -362,7 +366,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     )}
                     {checkingName && (
                         <p className="text-xs text-gray-500 mt-1">
-                            Checking availability...
+                           {t("opportunity.add_opportunity.check_availability")}
                         </p>
                     )}
                 </div>
@@ -393,10 +397,10 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
                                 <div className="flex-1 space-y-2 w-full min-w-0">
                                     <Label>
-                                        Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)<span className="text-red-600">*</span></span>}
+                                      {t("opportunity.add_opportunity.stage")}{index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)<span className="text-red-600">*</span></span>}
                                     </Label>
                                     <Input
-                                        placeholder="Enter Stage Name"
+                                        placeholder= {t("opportunity.add_opportunity.placeholder_stage_name")}
                                         value={stage.name}
                                         maxLength={150}
                                         required
@@ -451,7 +455,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                         className="flex items-center gap-2 w-full sm:w-auto mb-3"
                         onClick={handleAddStage}
                     >
-                        <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
+                        <img src="/images/pipeline/addpipline.svg" alt="add-pipline" />  {t("opportunity.add_opportunity.add_stage")}
                     </Button>
                 </div>
             </div>
@@ -466,13 +470,15 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     }}
                     className=""
                 >
-                    Cancel
-                </Button>
+                     {t("common.cancel")}
+                    </Button>
+
                 <Button
                     onClick={handleSubmit}
                     className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
-                    {isEdit ? "Update" : "Submit"}
+                    {isEdit ? 
+                     t("common.update") :  t("common.submit")}
                 </Button>
             </div>
         </div>

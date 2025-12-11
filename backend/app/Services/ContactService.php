@@ -225,8 +225,7 @@ class ContactService
         }
         
         // Get paginated results
-        $contacts = $query->paginate($limit, ['id', 'first_name', 'last_name', 'email'], 'page', $page);
-        
+        $contacts = $query->cursorPaginate($limit, ['id', 'first_name', 'last_name', 'email'], 'page', $page);
         // Transform the data for dropdown
         $contacts->getCollection()->transform(function ($contact) {
             $displayName = trim($contact->first_name . ' ' . $contact->last_name);
