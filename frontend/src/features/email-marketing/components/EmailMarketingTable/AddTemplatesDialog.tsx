@@ -47,6 +47,43 @@ interface AddTemplatesDialogProps {
   foldersLoading?: boolean;
 }
 
+// =========================
+// Template Name Validator
+// =========================
+export const validateTemplateName = (
+  label: string,
+  value: string,
+  minLength: number,
+  maxLength: number,
+): string | null => {
+
+  if (!value || !value.trim()) {
+    return `${label} is required`;
+  }
+
+  if (value.length < minLength) {
+    return `${label} must be at least ${minLength} characters`;
+  }
+
+  if (value.length > maxLength) {
+    return `${label} cannot exceed ${maxLength} characters`;
+  }
+
+  // 50 char strict rule
+  if (value.length > 50) {
+    return `${label} cannot be more than 50 characters`;
+  }
+
+  // No special characters except space, - and _
+  const nameRegex = /^[A-Za-z0-9 _-]+$/;
+  if (!nameRegex.test(value)) {
+    return `${label} cannot contain special characters`;
+  }
+
+  return null;
+};
+
+
 // ✅ Variable token mapping
 const TEMPLATE_VARIABLES: Record<string, string> = {
   contact_id: "{{Contact.id}}",
@@ -159,8 +196,9 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   // ✅ Core Validation Function
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    if (!templateName.trim()) newErrors.templateName = "Template Name is required"
-    if (!subject.trim()) newErrors.subject = "Email Subject is required"
+    const templateNameError = validateTemplateName("Template name", templateName, 3, 50);
+    if (templateNameError) newErrors.templateName = templateNameError;
+    if (!subject.trim()) newErrors.subject = "Email subject is required"
     if (!folder.trim()) newErrors.folder = "Folder selection is required"
     if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
 
@@ -170,26 +208,47 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
 
   // ✅ Field-specific live validation
   const handleFieldChange = (field: keyof Errors, value: string) => {
-    if (field === "templateName") setTemplateName(value)
-    if (field === "subject") setSubject(value)
-    if (field === "htmlCode") setHtmlCode(value)
-    if (field === "folder") setFolder(value)
+    if (field === "templateName") {
+      setTemplateName(value);
 
-    setErrors((prev) => {
-      const newErrors = { ...prev }
-      // Remove error if value now valid
-      if (value.trim()) delete newErrors[field as keyof Errors]
-      // Add error if empty
-      else {
-        if (field === "templateName") newErrors.templateName = "Template Name is required"
-        if (field === "folder") newErrors.folder = "Folder selection is required"
-        if (field === "subject") newErrors.subject = "Email Subject is required"
-        if (field === "htmlCode") newErrors.htmlCode = "Main content is required"
-      }
-      return newErrors
-    })
-    setErrors((prev) => ({ ...prev, folder: undefined }));
-  }
+      // live validation for template name
+      const err = validateTemplateName("Template Name", value, 3, 50);
+      setErrors(prev => ({
+        ...prev,
+        templateName: err || undefined,
+      }));
+      return;
+    }
+
+    // other fields...
+    if (field === "subject") {
+      setSubject(value);
+      setErrors(prev => ({
+        ...prev,
+        subject: value.trim() ? undefined : "Email Subject is required",
+      }));
+    }
+
+    if (field === "folder") {
+      setFolder(value);
+      setErrors(prev => ({
+        ...prev,
+        folder: value.trim() ? undefined : "Folder selection is required",
+      }));
+    }
+
+    if (field === "htmlCode") {
+      setHtmlCode(value);
+      setErrors(prev => ({
+        ...prev,
+        htmlCode:
+          value.trim() && value !== "<p><br></p>"
+            ? undefined
+            : "Main content is required",
+      }));
+    }
+  };
+
 
   const handleSave = async () => {
     if (!validateForm()) return
@@ -248,6 +307,13 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
       setFolder(String(folderId));
     }
   }, [folderId]);
+
+  useEffect(() => {
+    if (openNew) {
+      // Clear template name error when dialog opens
+      setErrors(prev => ({ ...prev, templateName: undefined }));
+    }
+  }, [openNew]);
 
 
   useEffect(() => {

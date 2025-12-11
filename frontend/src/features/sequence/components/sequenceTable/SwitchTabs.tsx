@@ -23,7 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
+import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -395,8 +395,10 @@ const WorkflowSettings = ({
     sequenceData,
     setSelectedDays,
     setActiveTab,
-    setSequenceData
+    setSequenceData,
+    timezone
 }: any) => {
+    console.log("sequenceData===",sequenceData)
 
     const validateTimes = (start: Date, end: Date) => {
         if (start && end && end < start) {
@@ -438,6 +440,7 @@ const WorkflowSettings = ({
 
             setTaskReq((prev: any) => ({
                 ...prev,
+                timezone_id: String(sequenceData.timezone_id),
                 from_name: sequenceData.from_name,
                 from_email: sequenceData.from_email,
                 from_number: sequenceData.from_number,
@@ -462,7 +465,7 @@ const WorkflowSettings = ({
                 allow_reentry: allowReentry,
                 allow_multiple_opportunities: allowMultiple,
                 stop_on_response: allowStopResponse,
-                timezone_id: 2,
+                timezone_id: taskReq?.timezone_id ? Number(taskReq.timezone_id) : null,
                 specific_time: allowSpecificTime,
                 start_time: taskReq?.slot?.start_time.toTimeString().slice(0, 5), // HH:mm
                 end_time: taskReq?.slot?.end_time.toTimeString().slice(0, 5),     // HH:mm
@@ -570,24 +573,37 @@ const WorkflowSettings = ({
                 {/* Timezone */}
                 <div>
                     <Label className="text-sm font-medium text-gray-800 block mb-1">Timezone</Label>
-                    <Select defaultValue="accountTime">
+
+                    <Select
+                        value={taskReq?.timezone_id || ""}           // selected value
+                        onValueChange={(val) =>
+                            setTaskReq((prev: any) => ({
+                                ...prev,
+                                timezone_id: val,                   // update selected timezone
+                            }))
+                        }
+                    >
                         <SelectTrigger className="w-[260px] bg-white border-gray-300">
-                            <SelectValue placeholder="Account Timezone" />
+                            <SelectValue placeholder="Select Timezone" />
                         </SelectTrigger>
-                        <SelectContent className="z-[2000]">
+
+                        <SelectContent className="z-[3000] max-h-[300px] overflow-y-auto">
                             <SelectGroup>
-                                <SelectItem value="accountTime">Account Timezone</SelectItem>
-                                <SelectItem value="contactTime">Contact Timezone</SelectItem>
+                                {timezone?.map((tz: any) => (
+                                    <SelectItem key={tz.id} value={String(tz.id)}>
+                                        {tz.name}
+                                    </SelectItem>
+                                ))}
                             </SelectGroup>
                         </SelectContent>
                     </Select>
+
                     <p className="text-sm text-gray-600 mt-1">
                         Wait steps will proceed based on this timezone.{" "}
-                        <a href="#" className="text-blue-600 hover:underline">
-                            Learn More
-                        </a>
+                        <a className="text-blue-600 hover:underline">Learn More</a>
                     </p>
                 </div>
+
 
                 {/* Time Window */}
                 <div>
@@ -727,7 +743,7 @@ const WorkflowSettings = ({
                 </div>
 
                 {/* From Number */}
-                <div>
+                {/* <div>
                     <Label className="text-sm font-medium text-gray-800 block mb-1">From Number</Label>
                     <Select
                         value={taskReq?.from_number || ""}
@@ -748,7 +764,7 @@ const WorkflowSettings = ({
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                </div>
+                </div> */}
 
                 {/* Conversations */}
                 <div className="flex items-start gap-3">
@@ -865,6 +881,7 @@ export default function SwitchTabs() {
     const [sequenceData, setSequenceData] = useState<any>(null);
     const [sequenceId, setSequenceId] = useState<any>(null);
     const [isPushingLive, setIsPushingLive] = useState(false);
+    const [timezones, settimezones] = useState([])
 
     const navigate = useNavigate();
     const { identifier } = useParams({
@@ -1037,7 +1054,6 @@ export default function SwitchTabs() {
                 newSequenceId = response.id; // Capture the new workflow ID
                 setSequenceId(newSequenceId);
             }
-            console.log("allSequences===============", allSequences)
 
             // ✅ Map sequences with valid sequence_id
             const updatedSequences = allSequences.map((seq) => ({
@@ -1180,9 +1196,11 @@ export default function SwitchTabs() {
             try {
                 console.log("📡 Fetching sequence from backend...");
                 const response = await getSequenceById(sequenceId);
-                console.log("✅ Sequence fetched:", response);
+                const timezonedata = await gettimezones();
+                settimezones(timezonedata)
+                //  console.log("🌍 Timezones:", timezonedata);
+                // console.log("✅ Sequence fetched:", response);
                 setSequenceData(response);
-
                 if (response) {
                     // 🧠 Transform backend → frontend structure
                     const mappedTriggers = [
@@ -1602,6 +1620,7 @@ export default function SwitchTabs() {
                         sequenceData={sequenceData}
                         setActiveTab={setActiveTab}
                         setSequenceData={setSequenceData}
+                        timezone={timezones}
                     />
                 </TabsContent>
             </Tabs>
