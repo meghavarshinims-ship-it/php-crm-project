@@ -4,6 +4,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
 import { useConnectStorage } from '../hooks/useConnectStorage'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { useTranslation } from "react-i18next"
+
 
 export function ConnectionView() {
   const { mutateAsync: connect, isPending } = useConnectStorage()
@@ -15,6 +17,7 @@ export function ConnectionView() {
 
 
 
+              const { t } = useTranslation();
 
 const permission = usePermissionStore((state) => state.permissions);
   return (
@@ -23,10 +26,10 @@ const permission = usePermissionStore((state) => state.permissions);
         <CardContent className='space-y-6 p-8 text-center'>
           <div className='space-y-2'>
             <h1 className='text-2xl font-semibold text-gray-900'>
-              Connect Your Storage
+             {t("assets.connect_storage")}
             </h1>
             <p className='text-gray-600'>
-              Choose a storage provider to get started with file management
+             {t("assets.storage_desc")}
             </p>
           </div>
 
@@ -42,7 +45,7 @@ const permission = usePermissionStore((state) => state.permissions);
               ) : (
                 <GoogleDriveIcon size={30} />
               )}
-              Connect Google Drive
+             {t("assets.connect_google_drive")}
             </Button>
 }
 

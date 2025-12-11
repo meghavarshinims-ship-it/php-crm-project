@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from "react-i18next"
+
 
 interface CreateFolderDialogProps {
   open: boolean
@@ -39,13 +41,14 @@ export function CreateFolderDialog({
     setFolderName('')
     onOpenChange(false)
   }
+  const { t } = useTranslation();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className='sm:max-w-md' hideClose>
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
           <DialogTitle className='text-xl font-semibold'>
-            Create Folder
+           {t("assets.create_folder")}
           </DialogTitle>
           <Button
             variant='ghost'
@@ -63,13 +66,13 @@ export function CreateFolderDialog({
               htmlFor='folderName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-              Folder Name<span className='text-red-500 -ml-2'>*</span>
+                 {t("assets.folder_name")}<span className='text-red-500 -ml-2'>*</span>
             </Label>
             <Input
               id='folderName'
               value={folderName}
               onChange={(e) => setFolderName(e.target.value)}
-              placeholder='Enter folder name'
+              placeholder={t("assets.placeholder_folder_name")}
               className='border-gray-200'
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -86,7 +89,7 @@ export function CreateFolderDialog({
               className='flex items-center gap-2 bg-transparent'
             >
               <X className='h-4 w-4 hidden' />
-              Cancel
+               {t("common.cancel")}
             </Button>
             <Button
               onClick={handleCreate}
@@ -98,7 +101,7 @@ export function CreateFolderDialog({
               ) : (
                 <Plus className='h-4 w-4 hidden' />
               )}
-              Create
+               {t("assets.button_create")}
             </Button>
           </div>
         </div>

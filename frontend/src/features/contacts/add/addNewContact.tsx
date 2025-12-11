@@ -47,6 +47,7 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
+
 interface PhoneInputFieldProps {
   name: string
   label: string
@@ -64,6 +65,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }) => {
   const { control } = useFormContext()
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
 
   // Detect user's country from IP first
   useEffect(() => {
@@ -208,6 +210,7 @@ function AddContact(): React.ReactElement {
   const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
+      // const { t } = useTranslation()
   const [country, setCountry] = useState<string | null>(null)
 
 
@@ -722,6 +725,7 @@ function AddContact(): React.ReactElement {
 
   const { contactSource } = form.watch()
 
+
   console.log('@contactSource', contactSource)
   console.log(sources)
 
@@ -877,9 +881,9 @@ function AddContact(): React.ReactElement {
                   label={t("contact.add_contact_form.gender")}
                   placeholder={t("contact.add_contact_form.placeholder_gender")}
                   options={[
-                    { value: 'male', label: 'Male' },
-                    { value: 'female', label: 'Female' },
-                    { value: 'other', label: 'Other' },
+                    { value: 'male', label:t("contact.male") },
+                    { value: 'female', label: t("contact.female") },
+                    { value: 'other', label: t("contact.other")},
                   ]}
                   form={form}
                 />
