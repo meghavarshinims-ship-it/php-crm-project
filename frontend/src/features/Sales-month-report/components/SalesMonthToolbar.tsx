@@ -239,7 +239,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full">
-                        <Calendar className="w-full"
+                        <Calendar
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
@@ -247,6 +247,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             month={visibleMonth}
                             onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>
