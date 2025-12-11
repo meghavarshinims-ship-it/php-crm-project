@@ -584,7 +584,7 @@ class EmailLogController extends Controller
             ->where('master_id',$master_id)
             ->orderBy('connection_order', 'asc')
             ->get();
-            $employee = Employee::select(DB::raw("CONCAT(first_name, ' ', last_name) AS full_name"),"profile_picture")->where('id', $master_id)->first();
+            $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
                 $email_account[] = [
