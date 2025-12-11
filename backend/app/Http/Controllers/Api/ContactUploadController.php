@@ -280,7 +280,7 @@ public function getUploadLogs(Request $request, $upload_id)
     $totals['error_percentage'] = round(($totals['error_count'] / $total) * 100, 2);
 
     // Get logs with cursor pagination
-    $perPage = $request->query('per_page', 50);
+    $perPage = $request->query('per_page', 10);
     $cursor = $request->query('cursor');
     $statusFilter = $request->query('status');
 

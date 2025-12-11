@@ -360,10 +360,10 @@ export const api = {
       axios.get('/contacts-upload-files', { params }),
 
     getBulkActionStats: (actionId: number, params?: Record<string, any>): Promise<AxiosResponse<BulkActionStatsResponse>> =>
-      axios.get(`/contact-uploads/${actionId}/logs`, { params }),
+      axios.get(`/contact-uploads/${actionId}/logs`, { params: { limit: 10, ...params } }),
 
     downloadBulkActionReport: (actionId: number): Promise<AxiosResponse<Blob>> =>
-      axios.get(`/contacts-upload-files/${actionId}/download`, {
+      axios.get(`/contact-download-logs/${actionId}`, {
         responseType: 'blob',
       }),
 
