@@ -74,6 +74,11 @@ class AiMailController extends Controller
             $lead_health = $summary['lead_health'] ?? null;
             $health_score = $summary['health_score'] ?? null;
             $executive_summary = $summary['executive_summary'] ?? null;
+            $classification = $summary['classification'] ?? null;
+            $scenario_name = $summary['scenario_name'] ?? null;
+            $action = $summary['action'] ?? null;
+            $confidence = $summary['confidence'] ?? null;
+            $summary_text = $summary['text'] ?? null;
 
             $subject = $reply['subject'] ?? null;
             $body = $reply['body'] ?? null;
@@ -90,6 +95,11 @@ class AiMailController extends Controller
                     'lead_health' => $lead_health,
                     'health_score' => $health_score,
                     'executive_summary' => $executive_summary,
+                    'classification' => $classification,
+                    'scenario_name' => $scenario_name,
+                    'action' => $action,
+                    'confidence' => $confidence,
+                    'text' => $summary_text,
                     'subject' => $subject,
                     'body' => $body,
                     'to_recipient' => $to_recipient,

@@ -48,6 +48,11 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   const [copied, setCopied] = useState(false)
   const [showReply, setShowReply] = useState(false)
   const [loadingSummary, setLoadingSummary] = useState(false)
+  const [aiClassification, setAIClassification] = useState("")
+  const [aiScenarioName, setAIScenarioName] = useState("")
+  const [aiAction, setAIAction] = useState("")
+  const [aiConfidence, setAIConfidence] = useState("")
+  const [aiReplySubject, setAIReplySubject] = useState("")
 
 
   const formatReply = (reply: any): any => {
@@ -132,6 +137,11 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
           setAISummary(summary.executive_summary || "No summary available")
           const body = summary.body || "No reply body generated"
           setAIDraftText(body)
+          setAIClassification(summary.classification || "")
+          setAIScenarioName(summary.scenario_name || "")
+          setAIAction(summary.action || "")
+          setAIConfidence(summary.confidence || "")
+          setAIReplySubject(summary.reply_subject || "")
         }
       } catch (err) {
         if (isMounted) {
@@ -241,6 +251,36 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                 {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
               </div>
             )}
+
+            <div className="text-xs text-gray-600 space-y-1">
+              <div className="flex flex-wrap gap-2">
+                {aiClassification && (
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800">
+                    Classification: {aiClassification}
+                  </span>
+                )}
+                {aiScenarioName && (
+                  <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-800">
+                    Scenario: {aiScenarioName}
+                  </span>
+                )}
+                {aiAction && (
+                  <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                    Action: {aiAction}
+                  </span>
+                )}
+                {aiConfidence && (
+                  <span className="px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-900">
+                    Confidence: {aiConfidence}
+                  </span>
+                )}
+              </div>
+              {aiReplySubject && (
+                <p className="text-gray-500">
+                  Suggested subject: <strong>{aiReplySubject}</strong>
+                </p>
+              )}
+            </div>
 
             <div className="border-t border-gray-200 pt-3 mt-3 flex items-center justify-between">
               <span className="text-xs text-gray-500 italic">
