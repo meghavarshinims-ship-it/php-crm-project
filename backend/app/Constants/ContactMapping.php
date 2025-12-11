@@ -22,7 +22,7 @@ class ContactMapping
         'source'     => 'Source',
         'followers'  => 'Followers',
        
-        //'phone_no' => 'Secondary Phone Number',
+
         'business_email' =>'Secondary Email',
         'job_title' => 'Job Title',
         'industry' => 'Industry',
@@ -35,4 +35,31 @@ class ContactMapping
 
 
     ];
+
+  public static function getDynamicFields()
+{
+
+
+    $parentCompanyDetails = getUserParentCompanyDetails();
+ 
+
+    if (empty($parentCompanyDetails) || empty($parentCompanyDetails->crm_type)) {
+        return self::STATIC_FIELDS;
+    }
+
+    if ($parentCompanyDetails->crm_type === 'homeBuilder') {
+        return array_merge(self::STATIC_FIELDS, [
+            'home_phone_no' => 'Secondary Phone Number',
+             'secondary_email' => 'Secondary Contact Email',
+            'secondary_first_name' => 'Secondary Contact First Name',
+            'secondary_last_name' => 'Secondary Contact Last Name',
+            'secondary_relationship' => 'Secondary Contact Relationship',
+            'secondary_mobile_no' => 'Secondary Contact Mobile No',
+           
+        ]);
+    }
+
+    return self::STATIC_FIELDS;
+}
+
 }
