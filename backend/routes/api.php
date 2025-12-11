@@ -133,6 +133,8 @@ Route::get('/fetch-leads', function () {
 
 Route::prefix('v1')->group(function () {
 
+    
+
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
     Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
@@ -735,6 +737,7 @@ Route::prefix('v1')->group(function () {
        // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
         Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
         Route::get('/contact-uploads/{upload_id}/logs', [ContactUploadController::class, 'getUploadLogs']);
+        Route::get('/contact-download-logs/{upload_id}', [ContactUploadController::class, 'downloadCsv']);
 
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
