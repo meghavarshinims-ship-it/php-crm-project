@@ -41,9 +41,9 @@ class EmailLogController extends Controller
     public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
-
+        
         $user = $request->user();
 
         $emailLogs = EmailLog::applyFilters($request->all())
@@ -584,7 +584,7 @@ class EmailLogController extends Controller
             ->where('master_id',$master_id)
             ->orderBy('connection_order', 'asc')
             ->get();
-            $employee = Employee::select(DB::raw("CONCAT(first_name, ' ', last_name) AS full_name"),"profile_picture")->where('id', $master_id)->first();
+            $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
                 $email_account[] = [

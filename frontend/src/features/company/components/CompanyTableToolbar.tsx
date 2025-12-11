@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +32,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
   // packageFilter = '',
   onAddCompany,
 }) => {
+  const { t } = useTranslation()
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSearch?.(e.target.value)
   }
@@ -46,7 +48,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
         <Search className='absolute top-2.5 left-2 h-4 w-4 text-gray-400' />
         <Input
           type='text'
-          placeholder='Search...'
+          placeholder={t('common.search_placeholder', { defaultValue: 'Search...' })}
           value={searchQuery}
           onChange={handleSearchChange}
           className='pl-8'
@@ -73,7 +75,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
             className='rounded-md bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
             variant='default'
           >
-            <Plus /> Add Company
+            <Plus /> {t('company.actions.add', { defaultValue: 'Add Company' })}
           </Button>
           {/* <TooltipProvider delayDuration={150}>
             <Tooltip>

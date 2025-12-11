@@ -11,6 +11,7 @@ import {
   DialogFooter, DialogHeader, DialogTitle, DialogClose
 } from '@/components/ui/dialog'
 import { useState } from 'react'
+import { TFunction } from 'i18next'
 import { toast } from 'sonner'
 import { ColumnDef } from '@tanstack/react-table'
 import { Reseller } from '../api/resellerApi'
@@ -30,7 +31,7 @@ const avatarPalette = [
   { bg: "#E0E7FF", text: "#3730A3" },
 ]
 
-export const getResellerColumns = ({ setPage }: { setPage: (page: number) => void }): ColumnDef<Reseller>[] => [
+export const getResellerColumns = ({ setPage, t }: { setPage: (page: number) => void; t: TFunction }): ColumnDef<Reseller>[] => [
   // {
   //   id: 'select',
   //   header: ({ table }) => (
@@ -62,7 +63,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
       >
-        Reseller Name
+        {t("reseller.columns.name", { defaultValue: "Reseller Name" })}
         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
       </Button>
     ),
@@ -109,25 +110,25 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
 
   {
     accessorKey: 'contact_person',
-    header: () => <div className="font-semibold">Contact Person</div>,
+    header: () => <div className="font-semibold">{t("reseller.columns.contact_person", { defaultValue: "Contact Person" })}</div>,
     cell: ({ row }) => <div className="text-gray-600 capitalize">{row.original.contact_person}</div>,
   },
 
   {
     accessorKey: 'email',
-    header: () => <div className="font-semibold">Email</div>,
+    header: () => <div className="font-semibold">{t("reseller.columns.email", { defaultValue: "Email" })}</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.email}</div>,
   },
 
   {
     accessorKey: 'phone_number',
-    header: () => <div className="font-semibold">Phone</div>,
+    header: () => <div className="font-semibold">{t("reseller.columns.phone", { defaultValue: "Phone" })}</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.phone_number}</div>,
   },
 
   {
     accessorKey: 'created_at',
-    header: () => <div className="font-semibold">Created At</div>,
+    header: () => <div className="font-semibold">{t("reseller.columns.created_at", { defaultValue: "Created At" })}</div>,
     cell: ({ row }) => {
       const date = new Date(row.original.created_at)
       return <div className="text-gray-600">{date.toLocaleDateString()}</div>
@@ -136,7 +137,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
 
   {
     id: 'action',
-    header: () => <div className="font-semibold">Action</div>,
+    header: () => <div className="font-semibold">{t("reseller.columns.action", { defaultValue: "Action" })}</div>,
     cell: ({ row }) => {
       const reseller = row.original
       const navigate = useNavigate()
@@ -182,7 +183,9 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
               <div className="flex flex-col">
                 <div onClick={handleEdit} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Pencil className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">Edit</span>
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    {t("common.edit", { defaultValue: "Edit" })}
+                  </span>
                 </div>
                 {/*<div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Ban className="w-5 h-5 text-muted-foreground" />
@@ -198,7 +201,9 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
                 </div>*/}
                 <div onClick={() => setDeleteDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Trash2 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">Delete</span>
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    {t("common.delete", { defaultValue: "Delete" })}
+                  </span>
                 </div>
               </div>
             </PopoverContent>
@@ -207,17 +212,24 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
           <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Delete Reseller</DialogTitle>
+                <DialogTitle>{t("reseller.delete.title", { defaultValue: "Delete Reseller" })}</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to delete {reseller.name}? This action cannot be undone.
+                  {t("reseller.delete.description", {
+                    name: reseller.name,
+                    defaultValue: "Are you sure you want to delete {{name}}? This action cannot be undone.",
+                  })}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>Cancel</Button>
+                  <Button variant="outline" disabled={loading}>
+                    {t("common.cancel", { defaultValue: "Cancel" })}
+                  </Button>
                 </DialogClose>
                 <Button variant="destructive" onClick={handleDelete} disabled={loading}>
-                  {loading ? 'Deleting...' : 'Delete'}
+                  {loading
+                    ? t("common.deleting", { defaultValue: "Deleting..." })
+                    : t("common.delete", { defaultValue: "Delete" })}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -226,17 +238,26 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
           <Dialog open={deactivateDialog} onOpenChange={setDeactivateDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Deactivate Reseller</DialogTitle>
+                <DialogTitle>
+                  {t("reseller.deactivate.title", { defaultValue: "Deactivate Reseller" })}
+                </DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to deactivate {reseller.name}?
+                  {t("reseller.deactivate.description", {
+                    name: reseller.name,
+                    defaultValue: "Are you sure you want to deactivate {{name}}?",
+                  })}
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>Cancel</Button>
+                  <Button variant="outline" disabled={loading}>
+                    {t("common.cancel", { defaultValue: "Cancel" })}
+                  </Button>
                 </DialogClose>
                 <Button variant="destructive" onClick={handleDeactivate} disabled={loading}>
-                  {loading ? 'Deactivating...' : 'Deactivate'}
+                  {loading
+                    ? t("reseller.deactivate.loading", { defaultValue: "Deactivating..." })
+                    : t("reseller.deactivate.action", { defaultValue: "Deactivate" })}
                 </Button>
               </DialogFooter>
             </DialogContent>

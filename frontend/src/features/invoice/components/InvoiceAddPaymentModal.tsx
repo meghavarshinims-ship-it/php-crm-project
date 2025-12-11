@@ -30,44 +30,27 @@ import {
 import { FormDatePicker } from "../components/DatePicker"
 import { useCreatePayment } from "../hooks/useInvoice"
 import { AlertCircle } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
-
-const paymentSchema = z.object({
-  payment_date: z.date({ required_error: "Payment Date is required" }),
-  payment_method: z.string().nonempty("Payment Mode is required"),
-  transaction_id: z.string().nonempty("Transaction ID is required"),
-  amount: z.string().nonempty("Amount Paid is required"),
-  status: z.string().nonempty("Invoice Status is required"),
-  notes: z.string().optional(),
-  invoice_id: z.number().optional(),
-  company_id: z.number().optional(),
-})
-
-type PaymentFormValues = z.infer<typeof paymentSchema>
+type PaymentFormValues = {
+  payment_date: Date
+  payment_method: string
+  transaction_id: string
+  amount: string
+  status: string
+  notes?: string
+  invoice_id?: number
+  company_id?: number
+}
 
 interface AddPaymentModalProps {
   open: boolean
   onClose: () => void
   clientName: string
   totalAmount: number
-  invoiceID:number
-  companyID:number
+  invoiceID: number
+  companyID: number
 }
-
-const paymentModes = [
-  { label: "Cash", value: "cash" },
-  { label: "Bank Transfer", value: "bank_transfer" },
-  { label: "UPI", value: "upi" },
-  { label: "Cheque", value: "cheque" },
-]
-
-const invoiceStatuses = [
-  { label: "Paid", value: "paid" },
-  { label: "Partially Paid", value: "partially_paid" },
- //invoiceStatus { label: "Pending", value: "pending" },
-]
-
-  
 
 const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
   open,
@@ -77,15 +60,42 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
   companyID,
   totalAmount
 }) => {
+  const { t } = useTranslation()
+
+  // Payment modes with translations
+  const paymentModes = [
+    { label: t('payment.payment_modes.cash'), value: "cash" },
+    { label: t('payment.payment_modes.bank_transfer'), value: "bank_transfer" },
+    { label: t('payment.payment_modes.upi'), value: "upi" },
+    { label: t('payment.payment_modes.cheque'), value: "cheque" },
+  ]
+
+  // Invoice statuses with translations
+  const invoiceStatuses = [
+    { label: t('payment.invoice_statuses.paid'), value: "paid" },
+    { label: t('payment.invoice_statuses.partially_paid'), value: "partially_paid" },
+  ]
+
+  // Validation schema with translations
+  const paymentSchema = z.object({
+    payment_date: z.date({ required_error: t('payment.validation.payment_date_required') }),
+    payment_method: z.string().nonempty(t('payment.validation.payment_mode_required')),
+    transaction_id: z.string().nonempty(t('payment.validation.transaction_id_required')),
+    amount: z.string().nonempty(t('payment.validation.amount_required')),
+    status: z.string().nonempty(t('payment.validation.invoice_status_required')),
+    notes: z.string().optional(),
+    invoice_id: z.number().optional(),
+    company_id: z.number().optional(),
+  })
 
   const enhancedSchema = paymentSchema.extend({
     amount: z
       .string()
-      .nonempty("Amount Paid is required")
-      .refine((val) => Number(val) > 0, "Amount must be greater than 0")
+      .nonempty(t('payment.validation.amount_required'))
+      .refine((val) => Number(val) > 0, t('payment.validation.amount_greater_than_zero'))
       .refine(
         (val) => Number(val) <= totalAmount,
-        `Amount cannot be greater than $${totalAmount}`
+        t('payment.validation.amount_cannot_exceed', { amount: totalAmount })
       ),
   })
 
@@ -99,15 +109,17 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
       status: totalAmount <= 0 ? "paid" : "partially_paid",
       notes: "",
       company_id: companyID,
-      invoice_id:invoiceID
+      invoice_id: invoiceID
     },
   })
+
   useEffect(() => {
     if (!open) return;
     form.setValue("amount", totalAmount.toString());
     const initialStatus = totalAmount <= 0 ? "paid" : "partially_paid";
     form.setValue("status", initialStatus);
   }, [open, totalAmount, form]);
+
   const watchedAmount = useWatch({
     control: form.control,
     name: "amount",
@@ -122,28 +134,24 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
     }
   }, [watchedAmount, totalAmount, open, form]);
 
-
-
-
   const createPayment = useCreatePayment();
 
- const handleSubmit = async (data: PaymentFormValues) => {
-  try {
-    await createPayment.mutateAsync(data); 
-    form.reset();
-    onClose();
-  } catch (error) {
-    console.error(error);
-  }
-};
-
+  const handleSubmit = async (data: PaymentFormValues) => {
+    try {
+      await createPayment.mutateAsync(data); 
+      form.reset();
+      onClose();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[480px] max-h-[100vh] p-0 overflow-hidden rounded-xl">
         <DialogHeader className="px-6 pt-5 pb-2 border-b">
           <DialogTitle className="text-lg font-semibold">
-            Add Payment for {clientName}
+            {t('payment.add_payment_for', { clientName })}
           </DialogTitle>
         </DialogHeader>
 
@@ -153,13 +161,14 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
             onSubmit={form.handleSubmit(handleSubmit)}
             className="max-h-[calc(100vh-160px)] overflow-y-auto px-6 py-5 space-y-5"
           >
+            {/* Payment Date */}
             <FormField
               control={form.control}
               name="payment_date"
               render={() => (
                 <FormItem>
                   <FormLabel className="gap-1">
-                    Payment Date <span className="text-red-500">*</span>
+                    {t('payment.fields.payment_date')} <span className="text-red-500">*</span>
                   </FormLabel>
                   <div
                     className={`${
@@ -168,11 +177,11 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                   >
                     <FormDatePicker
                       name="payment_date"
-                      placeholder="Select Payment Date"
+                      placeholder={t('payment.placeholders.select_payment_date')}
                       control={form.control}
                     />
                   </div>
-                 {form.formState.errors.payment_date && (
+                  {form.formState.errors.payment_date && (
                     <div className="flex items-center gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
                       <FormMessage className="text-xs"/>
@@ -182,13 +191,14 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               )}
             />
 
+            {/* Payment Mode */}
             <FormField
               control={form.control}
               name="payment_method"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="gap-1">
-                    Payment Mode <span className="text-red-500">*</span>
+                    {t('payment.fields.payment_mode')} <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
                     <Select
@@ -202,7 +212,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                             : ""
                         }`}
                       >
-                        <SelectValue placeholder="Select Payment Mode" />
+                        <SelectValue placeholder={t('payment.placeholders.select_payment_mode')} />
                       </SelectTrigger>
                       <SelectContent>
                         {paymentModes.map((mode) => (
@@ -223,17 +233,18 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               )}
             />
 
+            {/* Transaction ID */}
             <FormField
               control={form.control}
               name="transaction_id"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="gap-1">
-                    Transaction ID <span className="text-red-500">*</span>
+                    {t('payment.fields.transaction_id')} <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter Transaction ID"
+                      placeholder={t('payment.placeholders.enter_transaction_id')}
                       className={`${
                         form.formState.errors.transaction_id
                           ? "border-red-500"
@@ -252,13 +263,14 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               )}
             />
 
+            {/* Amount Paid */}
             <FormField
               control={form.control}
               name="amount"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="gap-1">
-                    Amount Paid <span className="text-red-500">*</span>
+                    {t('payment.fields.amount_paid')} <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
@@ -267,7 +279,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       </span>
                       <Input
                         type="number"
-                        placeholder="Enter amount paid"
+                        placeholder={t('payment.placeholders.enter_amount_paid')}
                         className={`pl-7 ${form.formState.errors.amount
                             ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20 focus-visible:ring-[3px]"
                             : ""
@@ -286,13 +298,14 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               )}
             />
 
+            {/* Invoice Status */}
             <FormField
               control={form.control}
               name="status"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="gap-1">
-                    Invoice Status <span className="text-red-500">*</span>
+                    {t('payment.fields.invoice_status')} <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
                     <Select
@@ -306,7 +319,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                             : ""
                         }`}
                       >
-                        <SelectValue placeholder="Select Invoice Status" />
+                        <SelectValue placeholder={t('payment.placeholders.select_invoice_status')} />
                       </SelectTrigger>
                       <SelectContent>
                         {invoiceStatuses.map((status) => (
@@ -327,15 +340,16 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               )}
             />
 
+            {/* Notes */}
             <FormField
               control={form.control}
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes / Comments</FormLabel>
+                  <FormLabel>{t('payment.fields.notes')}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Enter any remarks or comments..."
+                      placeholder={t('payment.placeholders.enter_notes')}
                       rows={3}
                       className={`${
                         form.formState.errors.notes ? "border-red-500" : ""
@@ -357,14 +371,14 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                 onClose()
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
               form="paymentForm"
               disabled={form.formState.isSubmitting}
             >
-              {form.formState.isSubmitting ? "Submitting..." : "Submit"}
+              {form.formState.isSubmitting ? t('common.submitting') : t('common.submit')}
             </Button>
           </DialogFooter>
         </Form>

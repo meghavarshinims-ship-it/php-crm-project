@@ -52,7 +52,7 @@ const BillingTableToolbar: React.FC<Props> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" align="center">
-              <p>{t('billing.add_billing')}</p>
+              <p>{t('billing.add_billing')} </p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
