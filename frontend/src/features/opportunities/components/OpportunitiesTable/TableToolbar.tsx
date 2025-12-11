@@ -191,6 +191,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     }, 1000); // 1 second debounce
     };
 
+    const truncate = (text: string, max = 50) =>
+        text.length > max ? text.slice(0, max) + "…" : text;
+
 
     if (type === 'pipeline') {
         return (
@@ -380,12 +383,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="w-full">
                             <SelectGroup>
                                 {pipelineData && pipelineData.length > 0 ? (
                                     pipelineData.map((pipeline) => (
-                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()} className="truncate max-w-[250px]">
-                                            {pipeline.name}
+                                        <SelectItem title={pipeline.name} key={pipeline.id} value={pipeline.id.toString()} className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black">
+                                            {truncate(pipeline.name, 30)}
                                         </SelectItem>
                                     ))
                                 ) : (
