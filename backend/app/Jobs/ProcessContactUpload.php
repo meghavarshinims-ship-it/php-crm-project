@@ -280,6 +280,77 @@ class ProcessContactUpload implements ShouldQueue
 
 
 
+            // -------------------------------
+            // SECONDARY CONTACT
+            // -------------------------------
+            $secData = [];
+            $secFields = [
+                'secondary_first_name' => 'first_name',
+                'secondary_last_name' => 'last_name',
+                'secondary_relationship' => 'relationship',
+                'secondary_mobile_no' => 'mobile_no',
+                'secondary_email' => 'email',
+            ];
+            
+            $hasSecondary = false;
+            foreach ($secFields as $csvKey => $dbKey) {
+                if (array_key_exists($csvKey, $mapped)) {
+                    $val = $mapped[$csvKey];
+                    if ($val !== '' && $val !== null) {
+                        $secData[$dbKey] = $val;
+                        $hasSecondary = true;
+                    }
+                    unset($mapped[$csvKey]); 
+                }
+            }
+
+            if ($hasSecondary) {
+                 if (!empty($secData['first_name'])) {
+                     if (strlen($secData['first_name']) > 50) {
+                        $warnings[] = "Secondary Contact First Name exceeds 50 chars";
+                        unset($secData['first_name']);
+                     } elseif (!preg_match('/^[a-zA-Z\s]+$/', $secData['first_name'])) {
+                        $warnings[] = "Secondary Contact First Name invalid chars";
+                        unset($secData['first_name']);
+                     }
+                 }
+
+                 if (!empty($secData['last_name'])) {
+                     if (strlen($secData['last_name']) > 50) {
+                        $warnings[] = "Secondary Contact Last Name exceeds 50 chars";
+                        unset($secData['last_name']);
+                     } elseif (!preg_match('/^[a-zA-Z\s]+$/', $secData['last_name'])) {
+                        $warnings[] = "Secondary Contact Last Name invalid chars";
+                        unset($secData['last_name']);
+                     }
+                 }
+
+                 if (!empty($secData['email']) && !filter_var($secData['email'], FILTER_VALIDATE_EMAIL)) {
+                      $warnings[] = "Secondary Contact Email invalid";
+                      unset($secData['email']);
+                 }
+
+                 if (!empty($secData['mobile_no']) && strlen($secData['mobile_no']) > 50) {
+                      $warnings[] = "Secondary Contact Mobile exceeds 50 chars";
+                      unset($secData['mobile_no']);
+                 }
+
+                 if (!empty($secData['relationship'])) {
+                     $relUpper = strtoupper($secData['relationship']);
+                     $cases = array_column(\App\Enums\SecondaryContactRealtionshipEnum::cases(), 'value');
+                     if (!in_array($relUpper, $cases)) {
+                         $warnings[] = "Secondary Contact Relationship '{$secData['relationship']}' invalid";
+                         unset($secData['relationship']);
+                     } else {
+                         $secData['relationship'] = $relUpper;
+                     }
+                 }
+
+                 if (!empty($secData)) {
+                     $mapped['_secondary_contact'] = $secData;
+                 }
+            }
+
             $existing = Contact::where('email', $mapped['email'])->first();
 
             // -------- TYPE RULES --------
@@ -337,13 +408,15 @@ class ProcessContactUpload implements ShouldQueue
         $relations = $item['relations'];
 
         $rowWarnings = $mapped['_row_warnings'] ?? [];
-        unset($mapped['_row_warnings']); // remove before saving
+        $secondaryData = $mapped['_secondary_contact'] ?? null;
+        unset($mapped['_row_warnings'], $mapped['_secondary_contact']); // remove before saving
 
         try {
 
             if ($uploadType === 'create') {
                 $contact = Contact::create($mapped);
                 $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                if ($secondaryData) $this->saveSecondary($contact, $secondaryData);
                 $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
                 if (!empty($allWarnings)) {
@@ -364,6 +437,7 @@ class ProcessContactUpload implements ShouldQueue
                 $existing->update($mapped);
                 $contact = $existing;
                 $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                if ($secondaryData) $this->saveSecondary($contact, $secondaryData);
                 $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
                 if (!empty($allWarnings)) {
@@ -381,6 +455,7 @@ class ProcessContactUpload implements ShouldQueue
                     $existing->update($mapped);
                     $contact = $existing;
                     $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                    if ($secondaryData) $this->saveSecondary($contact, $secondaryData);
                     $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
                     if (!empty($allWarnings)) {
@@ -391,6 +466,7 @@ class ProcessContactUpload implements ShouldQueue
                 } else {
                     $contact = Contact::create($mapped);
                     $relationWarnings = $relations ? $this->syncRelations($contact, $relations) : [];
+                    if ($secondaryData) $this->saveSecondary($contact, $secondaryData);
                     $allWarnings = array_merge($rowWarnings, $relationWarnings);
 
                     if (!empty($allWarnings)) {
@@ -610,5 +686,13 @@ class ProcessContactUpload implements ShouldQueue
         $this->upload->processing_status = 'failed';
         $this->upload->error_message = $msg;
         $this->upload->save();
+    }
+
+    private function saveSecondary($contact, $data)
+    {
+        \App\Models\Tenant\SecondaryContact::updateOrCreate(
+            ['contact_id' => $contact->id],
+            $data
+        );
     }
 }
