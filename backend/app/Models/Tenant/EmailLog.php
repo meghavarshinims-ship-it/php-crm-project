@@ -1002,24 +1002,30 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     public static function getProvider($request)
     {
         $user = $request->user();
-
-        $integration = Integration::where("master_id", $user->id)
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
+        if(empty($from_email_address)){
+            $integration = Integration::where("master_id", $user->id)
             ->where("provider", Integration::PROVIDER_OUTLOOK)
             ->first();
-
-        if (!$integration) {
-            $integration = Integration::where("master_id", $user->id)
-                ->where("provider", Integration::PROVIDER_GMAIL)
-                ->first();
-
             if (!$integration) {
-                return "system";
+                $integration = Integration::where("master_id", $user->id)
+                    ->where("provider", Integration::PROVIDER_GMAIL)
+                    ->first();
+
+                if (!$integration) {
+                    return "system";
+                }
+
+                return Integration::PROVIDER_GMAIL;
             }
-
-            return Integration::PROVIDER_GMAIL;
+            return Integration::PROVIDER_OUTLOOK;
+        }else{
+            $integration = Integration::where("master_id", $user->id)
+            ->where("connected_account", $from_email_address)
+            ->first();
+           
+            return $integration->provider;
         }
-
-        return Integration::PROVIDER_OUTLOOK;
     }
 
     private static function sendViaGmail($user, $emailLog, $request, $integration)
