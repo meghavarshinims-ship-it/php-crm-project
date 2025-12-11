@@ -19,7 +19,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
 
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
-  // const [score, setScore] = useState(0);
+  const [scenario, setScenario] = useState("")
   const [color, setColor] = useState("#e7edfaff");
 
 
@@ -57,6 +57,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
           setAISummary(summary?.lead_health || "No summary");
           const s = summary?.health_score || 0;
           setColor(getHealthColor(s));
+          setScenario(summary?.scenario_name || "")
         }
       } catch (err) {
         if (isMounted) {
@@ -180,12 +181,12 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
-                backgroundColor: color, // soft red background
-                color: "#1a1111ff", // dark red text/icon
+                backgroundColor: color,
+                color: "#1a1111ff",
                 borderRadius: "9999px",
-                padding: "3px 8px",
-                fontSize: "8px",
-                fontWeight: "800",
+                padding: "3px 10px",
+                fontSize: "12px",
+                fontWeight: "600",
                 textTransform: "capitalize",
               }}
             >
@@ -206,21 +207,21 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                   fill="#3b82f6"
                 />
               </svg>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: "12px",
-                  fontWeight: "500",
-                }}
-              >
-                {AISummary ? (
-                  <p style={{ margin: 0 }}>
-                    {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
-                  </p>
-                ) : (
-                  <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
-                )}
-              </h2>
+              <span style={{ margin: 0 }}>
+                {(() => {
+                  const summaryText = AISummary.replace(/^"(.+(?="$))"$/, "$1").trim();
+                  const isAnalyzing =
+                    summaryText === "Analyzing conversation..." || summaryText === "";
+                  const isNoSummary = /no summary/i.test(summaryText);
+                  if (scenario) {
+                    return scenario;
+                  }
+                  if (isNoSummary) {
+                    return "No Summary";
+                  }
+                  return isAnalyzing ? "Analyzing..." : summaryText;
+                })()}
+              </span>
             </span>
           </div>
         </div>

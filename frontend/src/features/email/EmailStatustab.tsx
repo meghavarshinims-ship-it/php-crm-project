@@ -2,6 +2,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
 import { Mail, MailOpen, Plus } from "lucide-react";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
+import { useTranslation } from "react-i18next"
+
 // import EmptyNoEmail from "@/assets/Contact/1email.png"
 
 type Email = {
@@ -31,6 +33,7 @@ export default function EmailStatustab({
   setShowCompose, // 👈 add this
 }: Props) {
   const unreadEmails = emails.filter((email) => !email.is_read);
+        const { t } = useTranslation();
 
   return (
     <div className="relative w-full">
@@ -49,7 +52,7 @@ export default function EmailStatustab({
               data-[state=active]:border-blue-600 
               data-[state=active]:bg-[#fff]"
           >
-            <Mail className="w-4 h-4" />All
+            <Mail className="w-4 h-4" />{t("inbox.all")}
           </TabsTrigger>
 
           <TabsTrigger
@@ -60,7 +63,7 @@ export default function EmailStatustab({
               data-[state=active]:border-blue-600 
               data-[state=active]:bg-[#F9F9FF]"
           >
-            <MailOpen className="w-4 h-4" />Unread
+            <MailOpen className="w-4 h-4" />{t("inbox.unread")}
           </TabsTrigger>
 
           {/* 📝 Compose button (not a tab anymore) */}
@@ -76,7 +79,7 @@ export default function EmailStatustab({
               <Mail className="w-5 h-5" />
               <Plus className="w-3 h-3 absolute -top-1 -right-1 bg-white rounded-full" />
             </div>
-            <span>Compose</span>
+            <span>{t("inbox.compose")}</span>
           </button>
         </TabsList>
 
@@ -98,8 +101,8 @@ export default function EmailStatustab({
               <div className="mt-40">   {/* 20px = 1.25rem (approx) */}
                 <EmptyCardState
                   // imageSrc={EmptyNoEmail}
-                  title="Inbox is clear"
-                  description="No new mail right now check back later."
+                  title={t("inbox.inbox_title")}
+                  description={t("inbox.inbox_desc")}
                 />
               </div>
             )}
@@ -125,8 +128,8 @@ export default function EmailStatustab({
               <div className="mt-40">   {/* 20px = 1.25rem (approx) */}
                 <EmptyCardState
                   // imageSrc={EmptyNoEmail}
-                  title="Inbox is clear"
-                  description="No new mail right now check back later."
+                   title={t("inbox.inbox_title")}
+                         description={t("inbox.inbox_desc")}
                 />
               </div>
 
