@@ -580,17 +580,26 @@ class EmailLogController extends Controller
         try {
             $master_id = auth()->user()->id;
             $integration = Integration::on('tenant')
-            ->where(function ($q) {
-                $q->where('provider','like','outlook%')
-                ->orWhere('provider', 'like','gmail%');
-            })
+            ->where('account_identifier','email')
             ->where('master_id',$master_id)
             ->orderBy('connection_order', 'asc')
             ->get();
+            $email_account = [];
+            foreach ($integration as $key => $value) {
+                $email_account[] = [
+                    'id' => $value->id,
+                    'name' => $value->connected_account,
+                    'provider' => $value->provider,
+                    'connection_order' => $value->connection_order,
+                    'connected_at' => $value->connected_at,
+                    'connected_account' => $value->connected_account,
+                    'account_identifier' => $value->account_identifier,
+                ];
+            }
             return response()->json([
                 'code'    => 200,
                 'message' => "Email Lists retrieved successfully",
-                'data' => $integration           
+                'data' => $email_account          
             ]);
         } catch (\Exception $e) {
             return response()->json([
