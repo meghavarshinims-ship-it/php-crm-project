@@ -1,6 +1,6 @@
 // src/features/upload/components/BulkActionStatsDialog.tsx
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import {
     Dialog,
@@ -31,23 +31,51 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const [activeTab, setActiveTab] = useState<'all' | 'success' | 'warning' | 'error'>('all');
     const [cursor, setCursor] = useState<number | null>(null);
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
+    const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
     const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
     const downloadReport = useDownloadBulkActionReport();
 
+    // Reset cursor and force pagination refresh when tab changes
+    useEffect(() => {
+        setCursor(null);
+        setCurrentLogs([]);
+        setPaginationKey(prev => prev + 1); // This forces DataTableCursorPagination to refetch
+    }, [activeTab]);
+
+    // Reset everything when dialog opens/closes or actionId changes
+    useEffect(() => {
+        if (open && actionId) {
+            setActiveTab('all');
+            setCursor(null);
+            setCurrentLogs([]);
+            setPaginationKey(prev => prev + 1);
+        }
+    }, [open, actionId]);
+
     // Function to fetch page data for cursor pagination
     const fetchPageData = async (pageCursor: number | null) => {
-        if (!actionId) return { data: [], meta: { pagination: { next_cursor: null, has_more: false } } };
+        if (!actionId) return { data: [], meta: { pagination: { next_cursor: null, has_more: false }, total: 0 } };
 
         const params: any = {};
         if (pageCursor) params.cursor = pageCursor;
+
+        // Add status filter based on active tab
+        if (activeTab !== 'all') {
+            params.status = activeTab;
+        }
 
         const response = await api.contacts.getBulkActionStats(actionId, params);
         const responseData = response.data.data as unknown as BulkActionStatsResponse;
 
         return {
             data: responseData.logs,
-            meta: { pagination: responseData.pagination, total: responseData.totals.total_rows },
+            meta: {
+                pagination: responseData.pagination,
+                total: activeTab === 'all'
+                    ? responseData.totals.total_rows
+                    : responseData.totals[`${activeTab}_count` as keyof typeof responseData.totals] as number
+            },
         };
     };
 
@@ -55,6 +83,10 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         if (actionId) {
             downloadReport.mutate(actionId);
         }
+    };
+
+    const handleTabChange = (tab: 'all' | 'success' | 'warning' | 'error') => {
+        setActiveTab(tab);
     };
 
     const columns: ColumnDef<LogEntry>[] = [
@@ -92,10 +124,10 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'success'
-                            ? 'bg-green-100 text-green-800'
-                            : row.original.status === 'warning'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-red-100 text-red-800'
+                        ? 'bg-green-100 text-green-800'
+                        : row.original.status === 'warning'
+                            ? 'bg-yellow-100 text-yellow-800'
+                            : 'bg-red-100 text-red-800'
                         }`}
                 >
                     {row.original.status}
@@ -123,14 +155,6 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
     ];
 
-    const filteredData = currentLogs.filter((item) => {
-        if (activeTab === 'all') return true;
-        if (activeTab === 'success') return item.status === 'success';
-        if (activeTab === 'warning') return item.status === 'warning';
-        if (activeTab === 'error') return item.status === 'error';
-        return true;
-    });
-
     return (
         <Dialog open={open} onOpenChange={onClose}>
             <DialogContent className="max-h-[80vh] overflow-hidden flex flex-col bg-white sm:max-w-[80%]">
@@ -138,7 +162,6 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     <DialogTitle className="text-xl font-bold">
                         Bulk Import Stats
                     </DialogTitle>
-
                 </DialogHeader>
 
                 {isLoading ? (
@@ -193,16 +216,16 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                         {/* Tabs */}
                         <div className="flex gap-6 border-b mb-4">
                             <button
-                                onClick={() => setActiveTab('all')}
+                                onClick={() => handleTabChange('all')}
                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'all'
                                     ? 'text-blue-600 border-b-2 border-blue-600'
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                All ({currentLogs.length})
+                                All ({statsResponse.totals.total_rows})
                             </button>
                             <button
-                                onClick={() => setActiveTab('success')}
+                                onClick={() => handleTabChange('success')}
                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'success'
                                     ? 'text-blue-600 border-b-2 border-blue-600'
                                     : 'text-gray-600 hover:text-gray-900'
@@ -211,7 +234,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 Success ({statsResponse.totals.success_count})
                             </button>
                             <button
-                                onClick={() => setActiveTab('warning')}
+                                onClick={() => handleTabChange('warning')}
                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'warning'
                                     ? 'text-blue-600 border-b-2 border-blue-600'
                                     : 'text-gray-600 hover:text-gray-900'
@@ -220,7 +243,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 Warning ({statsResponse.totals.warning_count})
                             </button>
                             <button
-                                onClick={() => setActiveTab('error')}
+                                onClick={() => handleTabChange('error')}
                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'error'
                                     ? 'text-blue-600 border-b-2 border-blue-600'
                                     : 'text-gray-600 hover:text-gray-900'
@@ -234,7 +257,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                         <div className="border rounded-lg overflow-hidden">
                             <CommonTable<LogEntry>
                                 columns={columns}
-                                data={filteredData}
+                                data={currentLogs}
                                 emptyState={
                                     <div className="text-center py-8 text-gray-500">
                                         No {activeTab} logs found
@@ -242,15 +265,15 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 }
                             />
                         </div>
-                        {/* Cursor Pagination */}
+                        {/* Cursor Pagination - Key prop forces remount on tab change */}
                         <DataTableCursorPagination
+                            key={`${actionId}-${activeTab}-${paginationKey}`}
                             cursor={cursor}
                             setCursor={setCursor}
                             fetchPage={fetchPageData}
                             onPageData={setCurrentLogs}
-                            moduleKey="bulk-action-logs"
+                            moduleKey={`bulk-action-logs-${activeTab}-${actionId}`}
                         />
-
 
                         {/* Download Button - Sticky */}
                         <div className="sticky bottom-0 bg-white border-t mt-6 pt-4 flex justify-start">
