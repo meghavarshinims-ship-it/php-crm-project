@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Tenant\WhatsAppTemplate;
-
+use App\Helpers\DynamicTranslator;
 class MessageLogResource extends JsonResource
 {
     /**
@@ -17,7 +17,7 @@ class MessageLogResource extends JsonResource
     {
 
         $templateData = null;
-        
+        $lang = auth()->user()->preferred_language ?? 'en';
         // Check if this is a template message
         if ($this->type === 'WHATSAPP' && $this->template_id) {
             $template = WhatsAppTemplate::find($this->template_id);
@@ -42,7 +42,7 @@ class MessageLogResource extends JsonResource
             "loggable_type" => $this->loggable_type,
             "type" => $this->type,
             "to" => $this->to,
-            "message" => $this->shouldShowMessage($this->message) ? $this->message : '',
+            "message" => DynamicTranslator::auto_translate($this->shouldShowMessage($this->message) ? $this->message : '',$lang),
             "status" => $this->status,
             "direction" => $this->direction,
             "is_read" => $this->is_read,

@@ -296,6 +296,8 @@
       "realtor_buyer_details": "Detalhes do Comprador",
       "realtor_contact_details": "Detalhes do Contato",
       "realtor_update_but": "Atualizar",
+      "doc_uploaded": "100% enviado",
+      "doc_error": "Erro",
       "tabs": {
         "call": "Chamada",
         "text": "Mensagem",

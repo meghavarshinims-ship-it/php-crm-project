@@ -296,6 +296,8 @@
       "realtor_buyer_details": "खरीदार का विवरण",
       "realtor_contact_details": "संपर्क विवरण",
       "realtor_update_but": "अपडेट करें",
+      "doc_uploaded": "100% अपलोड हो गया",
+      "doc_error": "त्रुटि",
       "tabs": {
         "call": "कॉल",
         "text": "संदेश",

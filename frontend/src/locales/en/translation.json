@@ -352,6 +352,8 @@
       "realtor_buyer_details": "Buyer Details",
       "realtor_contact_details": "Contact Details",
       "realtor_update_but": "Update",
+      "doc_uploaded":"100% uploaded",
+      "doc_error":"Error",
       "tabs": {
         "call": "Call",
         "text": "Text",
@@ -470,6 +472,8 @@
       "placeholder_email": "Enter Email Address",
       "gender": "Gender",
       "placeholder_gender": "Select Gender",
+         "validation_min_3":"Minimum 3 characters required",
+    "validation_reached_50":"Maximum 50 characters allowed",
       "dob": "Date of Birth",
       "placeholder_dob": "Select Date of Birth",
       "primary_number": "Primary Number",
