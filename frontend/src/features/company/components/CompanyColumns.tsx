@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { TFunction } from "i18next"
 import type { ColumnDef, Column } from "@tanstack/react-table"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { MoreVertical, Trash2, ArrowUpDown, Pencil } from "lucide-react"
@@ -32,7 +33,8 @@ export interface Company {
 }
 
 interface GetCompanyColumnsProps {
-  isReseller: boolean 
+  isReseller: boolean
+  t: TFunction
 }
 const avatarPalette = [
   { bg: "#FEE2E2", text: "#B91C1C" },
@@ -47,7 +49,8 @@ const avatarPalette = [
   { bg: "#E0E7FF", text: "#3730A3" },
 ]
 export const getCompanyColumns = ({
-  isReseller
+  isReseller,
+  t,
 }: GetCompanyColumnsProps): ColumnDef<Company, any>[] => {
   const columns: ColumnDef<Company, any>[] = [
     // {
@@ -88,7 +91,7 @@ export const getCompanyColumns = ({
       className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
       onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
     >
-      Company Name
+      {t("company.columns.company_name", { defaultValue: "Company Name" })}
       <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
     </Button>
   ),
@@ -139,7 +142,7 @@ export const getCompanyColumns = ({
           className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Reseller Name
+          {t("company.columns.reseller_name", { defaultValue: "Reseller Name" })}
           <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
         </Button>
       ),
@@ -160,7 +163,7 @@ export const getCompanyColumns = ({
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Company Email
+        {t("company.columns.company_email", { defaultValue: "Company Email" })}
         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
       </Button>
     ),
@@ -170,13 +173,17 @@ export const getCompanyColumns = ({
   })
 
   // ✅ Contact Person
-  columns.push({
-    accessorKey: "contact_person",
-    header: () => <div className="w-[180px] font-semibold">Contact Person</div>,
-    cell: ({ row }) => (
-      <div className="text-gray-700 capitalize">{row.original.contact_person || "—"}</div>
-    ),
-  })
+columns.push({
+  accessorKey: "contact_person",
+  header: () => (
+    <div className="w-[180px] font-semibold">
+      {t("company.columns.contact_person", { defaultValue: "Contact Person" })}
+    </div>
+  ),
+  cell: ({ row }) => (
+    <div className="text-gray-700 capitalize">{row.original.contact_person || "—"}</div>
+  ),
+})
 
   // ✅ Mobile Number
   columns.push({
@@ -188,7 +195,7 @@ export const getCompanyColumns = ({
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        Mobile Number
+        {t("company.columns.mobile_number", { defaultValue: "Mobile Number" })}
         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
       </Button>
     ),
@@ -207,7 +214,7 @@ export const getCompanyColumns = ({
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
       >
-        User Count
+        {t("company.columns.user_count", { defaultValue: "User Count" })}
         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
       </Button>
     ),
@@ -217,24 +224,28 @@ export const getCompanyColumns = ({
   })
 
   // ✅ Status
-  columns.push({
-    accessorKey: "status",
-    enableSorting: true,
-    header: () => <div className="w-[80px] font-semibold">Status</div>,
-    cell: ({ row }) => {
-      const status = row.original.status
-      const color =
-        status === "active"
-          ? "text-green-600 bg-green-100"
-          : status === "inactive"
-          ? "text-red-600 bg-red-100"
-          : "text-gray-600 bg-gray-100"
-      const dotColor =
-        status === "active"
-          ? "bg-green-600"
-          : status === "inactive"
-          ? "bg-red-600"
-          : "bg-gray-400"
+columns.push({
+  accessorKey: "status",
+  enableSorting: true,
+  header: () => (
+    <div className="w-[80px] font-semibold">
+      {t("company.columns.status", { defaultValue: "Status" })}
+    </div>
+  ),
+  cell: ({ row }) => {
+    const status = row.original.status
+    const color =
+      status === "active"
+        ? "text-green-600 bg-green-100"
+        : status === "inactive"
+        ? "text-red-600 bg-red-100"
+        : "text-gray-600 bg-gray-100"
+    const dotColor =
+      status === "active"
+        ? "bg-green-600"
+        : status === "inactive"
+        ? "bg-red-600"
+        : "bg-gray-400"
 
       return (
         <div
@@ -251,7 +262,11 @@ export const getCompanyColumns = ({
   // ✅ Actions
 columns.push({
   id: "action",
-  header: () => <div className="font-semibold text-center">Action</div>,
+  header: () => (
+    <div className="font-semibold text-center">
+      {t("company.columns.action", { defaultValue: "Action" })}
+    </div>
+  ),
   cell: ({ row }) => {
     const company = row.original
     const [deleteDialog, setDeleteDialog] = useState(false)
@@ -298,7 +313,7 @@ columns.push({
               >
                 <Pencil className="w-5 h-5 text-muted-foreground" />
                 <span className="text-sm font-semibold text-muted-foreground ml-1">
-                  Edit
+                  {t("common.edit", { defaultValue: "Edit" })}
                 </span>
               </div>
 
@@ -308,7 +323,7 @@ columns.push({
               >
                 <Trash2 className="w-5 h-5 text-muted-foreground" />
                 <span className="text-sm font-semibold text-muted-foreground">
-                  Delete
+                  {t("common.delete", { defaultValue: "Delete" })}
                 </span>
               </div>
             </div>
@@ -319,15 +334,19 @@ columns.push({
         <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Are you sure?</DialogTitle>
+              <DialogTitle>
+                {t("company.delete.title", { defaultValue: "Are you sure?" })}
+              </DialogTitle>
               <DialogDescription>
-                You want to delete this company. This action cannot be undone.
+                {t("company.delete.description", {
+                  defaultValue: "You want to delete this company. This action cannot be undone.",
+                })}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline" disabled={loading}>
-                  Cancel
+                  {t("common.cancel", { defaultValue: "Cancel" })}
                 </Button>
               </DialogClose>
               <Button
@@ -335,7 +354,9 @@ columns.push({
                 onClick={handleDelete}
                 disabled={loading}
               >
-                {loading ? "Deleting..." : "Delete"}
+                {loading
+                  ? t("common.deleting", { defaultValue: "Deleting..." })
+                  : t("common.delete", { defaultValue: "Delete" })}
               </Button>
             </DialogFooter>
           </DialogContent>

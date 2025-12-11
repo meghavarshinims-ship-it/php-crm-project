@@ -91,7 +91,10 @@
     "online": "Online",
     "offline": "Offline",
     "options": "Options",
-    "no_results_found": "No results found"
+    "no_results_found": "No results found",
+    "search_placeholder": "Search...",
+    "operation_failed": "Operation failed.",
+    "upload": "Upload"
   },
   "user_role": {
     "title": "User",
@@ -214,7 +217,13 @@
     "home_designs": "Home Designs",
     "qni": "QMI Brochure",
     "builder_options": "Builder Options",
-    "route_planner": "Route Planner"
+    "route_planner": "Route Planner",
+    "client_settings" : "Client Settings",
+    "invoice": "Invoice",
+    "companies": "Companies",
+    "reseller" : "Reseller",
+    "reseller_billing" : "Billing",
+    "reseller_invoice" : "Invoice"
   },
   "contact": {
     "last_contacted": "Last Contacted",
@@ -895,7 +904,16 @@
     "export_as_pdf": "Export as PDF?",
     "about_export_invoice": "You are about to export the invoice for",
     "as_a_pdf": "as a PDF.",
-    "send_payment_reminder": "You are about to send a payment reminder to"
+    "send_payment_reminder": "You are about to send a payment reminder to",
+    "payment_created": "Payment created successfully!",
+    "payment_failed": "Failed to create invoice",
+    "invoice_filter": {
+      "all": "All",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "overdue": "Overdue",
+      "search_placeholder": "Search..."
+    }
   },
   "billing": {
     "title": "Billing",
@@ -1957,6 +1975,351 @@
     "sortOrderWholeNumber": "Sort order must be a whole number",
     "sortOrderMinValue": "Sort order must be at least 1",
     "phoneRequired": "Phone number is required"
+  },
+  "reseller_billing": {
+    "add_billing": "Add Billing",
+    "edit_billing": "Edit Billing",
+    "fields": {
+      "type": "Type",
+      "company": "Company",
+      "billing_frequency": "Billing Frequency",
+      "billing_type": "Billing Type",
+      "billing_month": "Billing Month",
+      "billing_generation_date": "Billing Generation Date",
+      "cost": "Cost ($)",
+      "due_days": "Due Days (max 365)",
+      "tax_percentage": "Tax Percentage (%)",
+      "total_cost": "Total Cost ($)",
+      "invoice_notes": "Invoice Notes"
+    },
+    "placeholders": {
+      "select_type": "Select Type",
+      "select_company": "Select Company",
+      "select_billing_frequency": "Select Billing Frequency",
+      "select_billing_type": "Select Billing Type",
+      "select_billing_month": "Select Billing Month",
+      "select_day": "Select Day",
+      "enter_cost": "Enter Cost",
+      "enter_due_days": "Enter Due Days",
+      "enter_tax_percentage": "Enter Tax Percentage",
+      "enter_invoice_notes": "Enter Your Invoice Notes..."
+    },
+    "options": {
+      "company": "Company",
+      "reseller": "Reseller",
+      "per_employee": "Per Employee"
+    },
+    "validation": {
+      "company_required": "Company is required",
+      "billing_frequency_required": "Billing frequency is required",
+      "billing_type_required": "Billing type is required",
+      "cost_required": "Cost is required",
+      "cost_valid_number": "Cost must be a valid number",
+      "cost_greater_than_zero": "Cost must be greater than 0",
+      "billing_day_required": "Billing day is required",
+      "billing_due_days_required": "Billing due days are required",
+      "billing_due_days_valid_number": "Billing due days must be a valid number",
+      "billing_due_days_greater_than_zero": "Billing due days must be greater than 0",
+      "due_days_max_365": "Due days cannot exceed 365",
+      "tax_percentage_required": "Tax percentage is required",
+      "tax_percentage_valid_number": "Tax percentage must be a valid number",
+      "tax_percentage_max_100": "Tax percentage cannot exceed 100%",
+      "billing_month_required": "Billing month is required"
+    },
+    "messages": {
+      "failed_to_load": "Failed to load form data",
+      "updated_successfully": "Billing updated successfully",
+      "created_successfully": "Billing created successfully",
+      "failed_to_save": "Failed to save billing. Please try again.",
+      "deleted_successfully": "Billing deleted successfully",
+      "failed_to_create": "Failed to create billing. Please try again.",
+      "failed_to_update": "Failed to update billing. Please try again.",
+      "failed_to_delete": "Failed to delete billing. Please try again.",
+      "invoice_stopped_successfully": "Invoice generation stopped successfully",
+      "invoice_resumed_successfully": "Invoice generation started successfully",
+      "failed_to_stop_invoice": "Failed to stop invoice generation. Please try again.",
+      "failed_to_resume_invoice": "Failed to resume invoice generation. Please try again."
+    },
+    "cost_per": "Cost per {{frequency}}",
+    "total_employees": "Total Employees",
+    "no_company_available": "No Company available"
+  },
+  "payment": {
+    "loading": "Loading...",
+    "not_found": "Page not found.",
+    "success_title": "Payment Successful!",
+    "company": "Company:",
+    "billing_details": "Billing Details",
+    "billing_type": "Billing Type",
+    "frequency": "Frequency",
+    "amount": "Amount",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "tax": "Tax",
+    "grand_total": "Grand Total",
+    "note": "This is a confirmation of your payment. Please keep this record for your reference.",
+    "add_payment_for": "Add Payment for {{clientName}}",
+    "fields": {
+      "payment_date": "Payment Date",
+      "payment_mode": "Payment Mode",
+      "transaction_id": "Transaction ID",
+      "amount_paid": "Amount Paid",
+      "invoice_status": "Invoice Status",
+      "notes": "Notes / Comments"
+    },
+    "placeholders": {
+      "select_payment_date": "Select Payment Date",
+      "select_payment_mode": "Select Payment Mode",
+      "enter_transaction_id": "Enter Transaction ID",
+      "enter_amount_paid": "Enter amount paid",
+      "select_invoice_status": "Select Invoice Status",
+      "enter_notes": "Enter any remarks or comments..."
+    },
+    "payment_modes": {
+      "cash": "Cash",
+      "bank_transfer": "Bank Transfer",
+      "upi": "UPI",
+      "cheque": "Cheque"
+    },
+    "invoice_statuses": {
+      "paid": "Paid",
+      "partially_paid": "Partially Paid"
+    },
+    "validation": {
+      "payment_date_required": "Payment Date is required",
+      "payment_mode_required": "Payment Mode is required",
+      "transaction_id_required": "Transaction ID is required",
+      "amount_required": "Amount Paid is required",
+      "amount_greater_than_zero": "Amount must be greater than 0",
+      "amount_cannot_exceed": "Amount cannot be greater than ${{amount}}",
+      "invoice_status_required": "Invoice Status is required"
+    }
+  },
+  "invoiceSummary": {
+    "totalInvoices": "Total Invoices",
+    "totalPaid": "Total Paid",
+    "totalUnpaid": "Total Unpaid",
+    "dueInNext7Days": "Due in Next 7 Days",
+    "lastUpdate": "Last update"
+  },
+  "company": {
+    "createSuccess": "Company created successfully",
+    "createError": "Failed to create company. Please try again.",
+    "updateSuccess": "Company updated successfully",
+    "updateError": "Failed to update company. Please try again.",
+    "deleteSuccess": "Company deleted successfully",
+    "deleteError": "Failed to delete company. Please try again.",
+    "title": "Companies",
+    "errors": {
+      "load_failed": "Failed to load company data. Please try again later."
+    },
+    "empty": "No companies found.",
+    "actions": {
+      "add": "Add Company"
+    },
+    "columns": {
+      "company_name": "Company Name",
+      "reseller_name": "Reseller Name",
+      "company_email": "Company Email",
+      "contact_person": "Contact Person",
+      "mobile_number": "Mobile Number",
+      "user_count": "User Count",
+      "status": "Status",
+      "action": "Action"
+    },
+    "delete": {
+      "title": "Are you sure?",
+      "description": "You want to delete this company. This action cannot be undone."
+    },
+    "form": {
+      "title_add": "Add Company",
+      "title_edit": "Edit Company",
+      "logo_alt": "Company Logo",
+      "logo_label": "Company Logo",
+      "logo_help": "Support PNG, JPG, GIF under 2MB.",
+      "favicon_alt": "Company Favicon",
+      "favicon_label": "Company Favicon",
+      "favicon_help": "Support PNG, JPG, GIF under 512KB.",
+      "reseller_label": "Reseller Name",
+      "reseller_placeholder": "Select Reseller",
+      "reseller_search": "Search Reseller...",
+      "reseller_loading": "Loading resellers...",
+      "reseller_error": "Failed to load resellers",
+      "reseller_empty": "No resellers available",
+      "fields": {
+        "name": {
+          "label": "Company Name",
+          "placeholder": "Enter Company Name"
+        },
+        "email": {
+          "label": "Company Email",
+          "placeholder": "Enter Company Email"
+        },
+        "contact_person": {
+          "label": "Contact Person",
+          "placeholder": "Enter Contact Person"
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter Contact Number"
+        },
+        "address": {
+          "label": "Company Address",
+          "placeholder": "Enter Company Address"
+        },
+        "industry": {
+          "label": "Industry",
+          "placeholder": "Select Industry",
+          "general": "General",
+          "home_builder": "Home Builder"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter Password"
+        },
+        "confirm_password": {
+          "label": "Confirm Password",
+          "placeholder": "Confirm Password"
+        }
+      },
+      "validation": {
+        "name_required": "Company name is required",
+        "name_min": "Company name must be at least 3 characters",
+        "name_max": "Company name must be at most 50 characters",
+        "email_required": "Company email address is required",
+        "email_invalid": "Company email address is invalid",
+        "phone_required": "Phone number is required",
+        "phone_length": "Phone number must be between 7 and 15 digits",
+        "address_required": "Company address is required",
+        "address_min": "Company address must be at least 3 characters",
+        "password_max": "Password cannot exceed 50 characters",
+        "password_strength": "Password must contain at least one uppercase letter, one lowercase letter, and one special character",
+        "password_match": "Passwords do not match",
+        "contact_required": "Contact person is required",
+        "contact_min": "Contact person must be at least 3 characters",
+        "contact_max": "Contact person must be at most 50 characters",
+        "logo_type": "Logo must be a PNG, JPG, or GIF file",
+        "logo_size": "Logo size must not exceed 2MB",
+        "favicon_type": "Favicon must be a PNG or ICO file",
+        "favicon_size": "Favicon size must not exceed 512KB"
+      }
+    }
+  },
+  "reseller": {
+    "title": "Resellers",
+    "errors": { "load_failed": "Failed to load reseller data. Please try again later." },
+    "empty": "No reseller records found.",
+    "actions": { "add": "Add Reseller" },
+    "columns": {
+      "name": "Reseller Name",
+      "contact_person": "Contact Person",
+      "email": "Email",
+      "phone": "Phone",
+      "created_at": "Created At",
+      "action": "Action"
+    },
+    "delete": {
+      "title": "Delete Reseller",
+      "description": "Are you sure you want to delete {{name}}? This action cannot be undone."
+    },
+    "deactivate": {
+      "title": "Deactivate Reseller",
+      "description": "Are you sure you want to deactivate {{name}}?",
+      "loading": "Deactivating...",
+      "action": "Deactivate"
+    },
+    "toast": {
+      "create_success": "Reseller created successfully",
+      "create_error": "Failed to create reseller.",
+      "update_success": "Reseller updated successfully",
+      "update_error": "Failed to update reseller.",
+      "delete_success": "Reseller deleted successfully",
+      "delete_error": "Failed to delete reseller."
+    },
+    "form": {
+      "title_add": "Add Reseller",
+      "title_edit": "Edit Reseller",
+      "logo_alt": "Reseller Logo",
+      "logo_label": "Reseller Logo",
+      "logo_help": "We support PNG, JPG, GIF under 2MB.",
+      "favicon_alt": "Reseller Favicon",
+      "favicon_label": "Reseller Favicon",
+      "favicon_help": "We support PNG, JPG under 512KB.",
+      "sections": {
+        "business_details": "Business Details"
+      },
+      "fields": {
+        "name": { "label": "Reseller Name", "placeholder": "Enter Reseller Name" },
+        "contact_person": { "label": "Contact Person", "placeholder": "Enter Contact Person" },
+        "phone": { "label": "Phone Number", "placeholder": "Enter Contact Number" },
+        "email": { "label": "Email", "placeholder": "Enter Email Address" },
+        "password": { "label": "Password", "placeholder": "Enter Password" },
+        "confirm_password": { "label": "Confirm Password", "placeholder": "Confirm Password" },
+        "business_name": { "label": "Business Name", "placeholder": "Enter Business Name" },
+        "business_niche": { "label": "Business Niche", "placeholder": "Enter Business Niche" },
+        "business_phone": { "label": "Business Phone", "placeholder": "Enter Business Phone" },
+        "address": { "label": "Address", "placeholder": "Enter Address" },
+        "country": {
+          "label": "Country",
+          "placeholder": "Select Country",
+          "search": "Search Country...",
+          "empty": "No countries available"
+        },
+        "state": {
+          "label": "State",
+          "placeholder": "Select State",
+          "search": "Search State...",
+          "empty": "No states available"
+        },
+        "city": {
+          "label": "City",
+          "placeholder": "Select City",
+          "search": "Search city...",
+          "empty": "No cities available"
+        },
+        "zip": { "label": "Zip Code", "placeholder": "Enter Zip Code" }
+      },
+      "validation": {
+        "name_required": "Reseller name is required",
+        "name_min": "Reseller name must be at least 3 characters",
+        "name_max": "Reseller name must be at most 50 characters",
+        "name_letters": "Reseller name must contain only letters",
+        "contact_required": "Contact person is required",
+        "contact_min": "Contact person must be at least 3 characters",
+        "contact_max": "Contact person must be at most 50 characters",
+        "contact_letters": "Contact person name must contain only letters",
+        "phone_required": "Phone number is required",
+        "phone_digits": "Phone number must contain only digits",
+        "phone_length": "Phone number must be between 7 and 15 digits",
+        "email_required": "Email is required",
+        "email_invalid": "Invalid email address",
+        "business_name_required": "Business name is required",
+        "business_name_min": "Business name must be at least 3 characters",
+        "business_name_max": "Business name must be at most 50 characters",
+        "business_name_letters": "Business name must contain only letters",
+        "business_niche_required": "Business niche is required",
+        "business_niche_min": "Business niche must be at least 3 characters",
+        "business_niche_max": "Business niche must be at most 50 characters",
+        "business_phone_required": "Business phone is required",
+        "business_phone_digits": "Business phone must contain only digits",
+        "business_phone_length": "Business phone must be between 7 and 15 digits",
+        "address_required": "Address is required",
+        "address_min": "Address must be at least 3 characters",
+        "city_required": "City is required",
+        "state_required": "State is required",
+        "country_required": "Country is required",
+        "zip_required": "ZIP code is required",
+        "zip_min": "ZIP code must be at least 5 characters",
+        "zip_max": "ZIP code must not exceed 10 characters",
+        "password_max": "Password cannot exceed 50 characters",
+        "password_strength": "Password must contain at least one uppercase letter and one special character",
+        "password_match": "Passwords do not match",
+        "logo_type": "Logo must be a PNG, JPG, or GIF file",
+        "logo_size": "Logo size must not exceed 2MB",
+        "favicon_type": "Favicon must be a PNG or ICO file",
+        "favicon_size": "Favicon size must not exceed 512KB"
+      }
+    }
   }
 
 }

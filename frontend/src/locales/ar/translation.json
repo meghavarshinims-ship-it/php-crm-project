@@ -89,7 +89,10 @@
     "online": "متصل",
     "offline": "غير متصل",
     "options": "الخيارات",
-    "no_results_found": "لم يتم العثور على نتائج"
+    "no_results_found": "لم يتم العثور على نتائج",
+    "search_placeholder": "بحث...",
+    "operation_failed": "فشلت العملية.",
+    "upload": "رفع"
   },
   "user_role": {
     "title": "مستخدم",
@@ -212,7 +215,13 @@
     "home_designs": "تصاميم المنازل",
     "qni": "كتيّب  قيو إم آي",
     "builder_options": "خيارات البنّاء",
-    "route_planner": "مخطط الرحلات"
+    "route_planner": "مخطط الرحلات",
+    "client_settings": "إعدادات العميل",
+    "invoice": "فاتورة",
+    "companies": "الشركات",
+    "reseller": "الموزّع",
+    "reseller_billing": "الفوترة",
+    "reseller_invoice": "الفاتورة"
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -850,9 +859,7 @@
     "disconnect_success": "تم قطع الاتصال بنجاح!",
     "disconect_failure": "فشل في قطع الاتصال"
   },
-  "invoice": {
-    "title": "الفاتورة"
-  },
+  
   "bussiness_profile": {
     "placeholder_company_name": "الاسم القانوني للشركة",
     "placeholder_company_email": "أدخل بريد الشركة",
@@ -1096,7 +1103,16 @@
     "export_as_pdf": "تصدير كملف PDF؟",
     "about_export_invoice": "أنت على وشك تصدير الفاتورة الخاصة بـ",
     "as_a_pdf": "كملف PDF.",
-    "send_payment_reminder": "أنت على وشك إرسال تذكير بالدفع إلى"
+    "send_payment_reminder": "أنت على وشك إرسال تذكير بالدفع إلى",
+    "payment_created": "تم إنشاء الدفعة بنجاح!",
+    "payment_failed": "فشل في إنشاء الفاتورة",
+    "invoice_filter": {
+      "all": "الكل",
+      "paid": "مدفوع",
+      "unpaid": "غير مدفوع",
+      "overdue": "متأخر",
+      "search_placeholder": "ابحث..."
+    }
   },
   "billing": {
     "title": "الفوترة",
@@ -2157,5 +2173,357 @@
     "sortOrderMinValue": "يجب أن تكون قيمة ترتيب الفرز ١ أو أكثر",
     "phoneRequired": "رقم الهاتف مطلوب"
   }
+  },
+  "reseller_billing": {
+    "add_billing": "إضافة فاتورة",
+    "edit_billing": "تعديل الفاتورة",
+    "fields": {
+      "type": "النوع",
+      "company": "الشركة",
+      "billing_frequency": "تكرار الفوترة",
+      "billing_type": "نوع الفوترة",
+      "billing_month": "شهر الفوترة",
+      "billing_generation_date": "تاريخ إنشاء الفاتورة",
+      "cost": "التكلفة ($)",
+      "due_days": "أيام الاستحقاق (حد أقصى 365)",
+      "tax_percentage": "نسبة الضريبة (%)",
+      "total_cost": "إجمالي التكلفة ($)",
+      "invoice_notes": "ملاحظات الفاتورة"
+    },
+    "placeholders": {
+      "select_type": "اختر النوع",
+      "select_company": "اختر الشركة",
+      "select_billing_frequency": "اختر تكرار الفوترة",
+      "select_billing_type": "اختر نوع الفوترة",
+      "select_billing_month": "اختر شهر الفوترة",
+      "select_day": "اختر اليوم",
+      "enter_cost": "أدخل التكلفة",
+      "enter_due_days": "أدخل أيام الاستحقاق",
+      "enter_tax_percentage": "أدخل نسبة الضريبة",
+      "enter_invoice_notes": "أدخل ملاحظات الفاتورة..."
+    },
+    "options": {
+      "company": "شركة",
+      "reseller": "موزّع",
+      "per_employee": "لكل موظف"
+    },
+    "validation": {
+      "company_required": "الشركة مطلوبة",
+      "billing_frequency_required": "تكرار الفوترة مطلوب",
+      "billing_type_required": "نوع الفوترة مطلوب",
+      "cost_required": "التكلفة مطلوبة",
+      "cost_valid_number": "يجب أن تكون التكلفة رقمًا صالحًا",
+      "cost_greater_than_zero": "يجب أن تكون التكلفة أكبر من 0",
+      "billing_day_required": "يوم الفوترة مطلوب",
+      "billing_due_days_required": "أيام الاستحقاق مطلوبة",
+      "billing_due_days_valid_number": "يجب أن تكون أيام الاستحقاق رقمًا صالحًا",
+      "billing_due_days_greater_than_zero": "يجب أن تكون أيام الاستحقاق أكبر من 0",
+      "due_days_max_365": "لا يمكن أن تتجاوز أيام الاستحقاق 365",
+      "tax_percentage_required": "نسبة الضريبة مطلوبة",
+      "tax_percentage_valid_number": "يجب أن تكون نسبة الضريبة رقمًا صالحًا",
+      "tax_percentage_max_100": "لا يمكن لنسبة الضريبة أن تتجاوز 100%",
+      "billing_month_required": "شهر الفوترة مطلوب"
+    },
+    "messages": {
+      "failed_to_load": "فشل في تحميل بيانات النموذج",
+      "updated_successfully": "تم تحديث الفاتورة بنجاح",
+      "created_successfully": "تم إنشاء الفاتورة بنجاح",
+      "failed_to_save": "فشل في حفظ الفاتورة. يرجى المحاولة مرة أخرى.",
+      "deleted_successfully": "تم حذف الفاتورة بنجاح",
+      "failed_to_create": "فشل في إنشاء الفاتورة. يرجى المحاولة مرة أخرى.",
+      "failed_to_update": "فشل في تحديث الفاتورة. يرجى المحاولة مرة أخرى.",
+      "failed_to_delete": "فشل في حذف الفاتورة. يرجى المحاولة مرة أخرى.",
+      "invoice_stopped_successfully": "تم إيقاف إنشاء الفاتورة بنجاح",
+      "invoice_resumed_successfully": "تم استئناف إنشاء الفاتورة بنجاح",
+      "failed_to_stop_invoice": "فشل في إيقاف إنشاء الفاتورة. يرجى المحاولة مرة أخرى.",
+      "failed_to_resume_invoice": "فشل في استئناف إنشاء الفاتورة. يرجى المحاولة مرة أخرى."
+    },
+    "cost_per": "التكلفة لكل {{frequency}}",
+    "total_employees": "إجمالي الموظفين",
+    "no_company_available": "لا توجد شركة متاحة"
+  },
+  "payment": {
+    "loading": "جارٍ التحميل...",
+    "not_found": "لم يتم العثور على الصفحة.",
+    "success_title": "تم الدفع بنجاح!",
+    "company": "الشركة:",
+    "billing_details": "تفاصيل الفوترة",
+    "billing_type": "نوع الفوترة",
+    "frequency": "التكرار",
+    "amount": "المبلغ",
+    "total": "الإجمالي",
+    "subtotal": "المجموع الفرعي",
+    "tax": "الضريبة",
+    "grand_total": "الإجمالي الكلي",
+    "note": "هذا تأكيد بعملية الدفع الخاصة بك. يرجى الاحتفاظ بهذه النسخة للرجوع إليها لاحقًا.",
+    "title": "إضافة دفعة لـ {{name}}",
+
+    "fields": {
+      "payment_date": "تاريخ الدفع",
+      "payment_method": "طريقة الدفع",
+      "transaction_id": "رقم المعاملة",
+      "amount": "المبلغ المدفوع",
+      "status": "حالة الفاتورة",
+      "notes": "ملاحظات / تعليقات"
+    },
+
+    "placeholders": {
+      "payment_date": "اختر تاريخ الدفع",
+      "payment_method": "اختر طريقة الدفع",
+      "transaction_id": "أدخل رقم المعاملة",
+      "amount": "أدخل المبلغ المدفوع",
+      "status": "اختر حالة الفاتورة",
+      "notes": "أدخل أي ملاحظات أو تعليقات..."
+    },
+
+    "methods": {
+      "cash": "نقدًا",
+      "bank_transfer": "تحويل بنكي",
+      "upi": "يو بي آي",
+      "cheque": "شيك"
+    },
+
+    "status": {
+      "paid": "مدفوع",
+      "partially_paid": "مدفوع جزئيًا"
+    },
+
+    "buttons": {
+      "cancel": "إلغاء",
+      "submit": "إرسال"
+    },
+
+    "validation": {
+      "payment_date": "تاريخ الدفع مطلوب",
+      "payment_method": "طريقة الدفع مطلوبة",
+      "transaction_id": "رقم المعاملة مطلوب",
+      "amount": "المبلغ مطلوب",
+      "status": "حالة الفاتورة مطلوبة",
+      "greater_than_zero": "يجب أن يكون المبلغ أكبر من 0",
+      "not_exceed": "لا يمكن أن يتجاوز المبلغ {{amount}} دولارًا"
+    }
+  },
+  "invoiceSummary": {
+    "totalInvoices": "إجمالي الفواتير",
+    "totalPaid": "إجمالي المدفوع",
+    "totalUnpaid": "إجمالي غير المدفوع",
+    "dueInNext7Days": "مستحق خلال 7 أيام القادمة",
+    "lastUpdate": "آخر تحديث"
+  },
+  "company": {
+    "errors": {
+      "load_failed": "فشل في تحميل بيانات الشركات. يرجى المحاولة لاحقاً."
+    },
+    "empty": "لا توجد شركات.",
+    "actions": {
+      "add": "إضافة شركة"
+    },
+    "columns": {
+      "company_name": "اسم الشركة",
+      "reseller_name": "اسم الموزع",
+      "company_email": "البريد الإلكتروني للشركة",
+      "contact_person": "مسؤول الاتصال",
+      "mobile_number": "رقم الجوال",
+      "user_count": "عدد المستخدمين",
+      "status": "الحالة",
+      "action": "الإجراء"
+    },
+    "delete": {
+      "title": "هل أنت متأكد؟",
+      "description": "هل تريد حذف هذه الشركة؟ لا يمكن التراجع عن هذا الإجراء."
+    },
+    "title": "الشركات",
+    
+    "form": {
+      "title_add": "إضافة شركة",
+      "title_edit": "تعديل شركة",
+      "logo_alt": "شعار الشركة",
+      "logo_label": "شعار الشركة",
+      "logo_help": "يدعم PNG أو JPG أو GIF بحد أقصى 2 ميجابايت.",
+      "favicon_alt": "أيقونة الشركة",
+      "favicon_label": "أيقونة الشركة",
+      "favicon_help": "يدعم PNG أو JPG أو GIF بحد أقصى 512 كيلوبايت.",
+      "reseller_label": "اسم الموزع",
+      "reseller_placeholder": "اختر الموزع",
+      "reseller_search": "ابحث عن موزع...",
+      "reseller_loading": "جاري تحميل الموزعين...",
+      "reseller_error": "فشل تحميل الموزعين",
+      "reseller_empty": "لا يوجد موزعون",
+      "fields": {
+        "name": {
+          "label": "اسم الشركة",
+          "placeholder": "أدخل اسم الشركة"
+        },
+        "email": {
+          "label": "البريد الإلكتروني للشركة",
+          "placeholder": "أدخل البريد الإلكتروني للشركة"
+        },
+        "contact_person": {
+          "label": "مسؤول الاتصال",
+          "placeholder": "أدخل مسؤول الاتصال"
+        },
+        "phone": {
+          "label": "رقم الجوال",
+          "placeholder": "أدخل رقم الاتصال"
+        },
+        "address": {
+          "label": "عنوان الشركة",
+          "placeholder": "أدخل عنوان الشركة"
+        },
+        "industry": {
+          "label": "الصناعة",
+          "placeholder": "اختر الصناعة",
+          "general": "عام",
+          "home_builder": "بناء المنازل"
+        },
+        "password": {
+          "label": "كلمة المرور",
+          "placeholder": "أدخل كلمة المرور"
+        },
+        "confirm_password": {
+          "label": "تأكيد كلمة المرور",
+          "placeholder": "أكّد كلمة المرور"
+        }
+      },
+      "validation": {
+        "name_required": "اسم الشركة مطلوب",
+        "name_min": "يجب ألا يقل اسم الشركة عن 3 أحرف",
+        "name_max": "يجب ألا يزيد اسم الشركة عن 50 حرفاً",
+        "email_required": "البريد الإلكتروني للشركة مطلوب",
+        "email_invalid": "البريد الإلكتروني للشركة غير صالح",
+        "phone_required": "رقم الجوال مطلوب",
+        "phone_length": "يجب أن يكون رقم الجوال بين 7 و15 رقماً",
+        "address_required": "عنوان الشركة مطلوب",
+        "address_min": "يجب ألا يقل عنوان الشركة عن 3 أحرف",
+        "password_max": "لا يجوز أن تتجاوز كلمة المرور 50 حرفاً",
+        "password_strength": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف صغير ورمز خاص واحد على الأقل",
+        "password_match": "كلمتا المرور غير متطابقتين",
+        "contact_required": "مسؤول الاتصال مطلوب",
+        "contact_min": "يجب ألا يقل اسم مسؤول الاتصال عن 3 أحرف",
+        "contact_max": "يجب ألا يزيد اسم مسؤول الاتصال عن 50 حرفاً",
+        "logo_type": "يجب أن يكون الشعار بصيغة PNG أو JPG أو GIF",
+        "logo_size": "يجب ألا يتجاوز حجم الشعار 2 ميجابايت",
+        "favicon_type": "يجب أن تكون الأيقونة بصيغة PNG أو ICO",
+        "favicon_size": "يجب ألا يتجاوز حجم الأيقونة 512 كيلوبايت"
+      }
+    }
+    
+  },
+   "reseller": {
+    "title": "الموزعون",
+    "errors": { "load_failed": "فشل تحميل بيانات الموزعين. يرجى المحاولة لاحقاً." },
+    "empty": "لا توجد سجلات موزعين.",
+    "actions": { "add": "إضافة موزع" },
+    "columns": {
+      "name": "اسم الموزع",
+      "contact_person": "مسؤول الاتصال",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "created_at": "تاريخ الإنشاء",
+      "action": "الإجراء"
+    },
+    "delete": {
+      "title": "حذف الموزع",
+      "description": "هل أنت متأكد أنك تريد حذف {{name}}؟ لا يمكن التراجع عن هذا الإجراء."
+    },
+    "deactivate": {
+      "title": "إيقاف الموزع",
+      "description": "هل أنت متأكد أنك تريد إيقاف {{name}}؟",
+      "loading": "جاري الإيقاف...",
+      "action": "إيقاف"
+    },
+    "toast": {
+      "create_success": "تم إنشاء الموزع بنجاح",
+      "create_error": "فشل إنشاء الموزع.",
+      "update_success": "تم تحديث الموزع بنجاح",
+      "update_error": "فشل تحديث الموزع.",
+      "delete_success": "تم حذف الموزع بنجاح",
+      "delete_error": "فشل حذف الموزع."
+    },
+    "form": {
+      "title_add": "إضافة موزع",
+      "title_edit": "تعديل موزع",
+      "logo_alt": "شعار الموزع",
+      "logo_label": "شعار الموزع",
+      "logo_help": "ندعم PNG أو JPG أو GIF بحد أقصى 2 ميجابايت.",
+      "favicon_alt": "أيقونة الموزع",
+      "favicon_label": "أيقونة الموزع",
+      "favicon_help": "ندعم PNG أو JPG بحد أقصى 512 كيلوبايت.",
+      "sections": {
+        "business_details": "تفاصيل العمل"
+      },
+      "fields": {
+        "name": { "label": "اسم الموزع", "placeholder": "أدخل اسم الموزع" },
+        "contact_person": { "label": "مسؤول الاتصال", "placeholder": "أدخل مسؤول الاتصال" },
+        "phone": { "label": "رقم الهاتف", "placeholder": "أدخل رقم الاتصال" },
+        "email": { "label": "البريد الإلكتروني", "placeholder": "أدخل البريد الإلكتروني" },
+        "password": { "label": "كلمة المرور", "placeholder": "أدخل كلمة المرور" },
+        "confirm_password": { "label": "تأكيد كلمة المرور", "placeholder": "أكّد كلمة المرور" },
+        "business_name": { "label": "اسم العمل", "placeholder": "أدخل اسم العمل" },
+        "business_niche": { "label": "مجال العمل", "placeholder": "أدخل مجال العمل" },
+        "business_phone": { "label": "هاتف العمل", "placeholder": "أدخل هاتف العمل" },
+        "address": { "label": "العنوان", "placeholder": "أدخل العنوان" },
+        "country": {
+          "label": "الدولة",
+          "placeholder": "اختر الدولة",
+          "search": "ابحث عن الدولة...",
+          "empty": "لا توجد دول متاحة"
+        },
+        "state": {
+          "label": "الولاية",
+          "placeholder": "اختر الولاية",
+          "search": "ابحث عن الولاية...",
+          "empty": "لا توجد ولايات متاحة"
+        },
+        "city": {
+          "label": "المدينة",
+          "placeholder": "اختر المدينة",
+          "search": "ابحث عن المدينة...",
+          "empty": "لا توجد مدن متاحة"
+        },
+        "zip": { "label": "الرمز البريدي", "placeholder": "أدخل الرمز البريدي" }
+      },
+      "validation": {
+        "name_required": "اسم الموزع مطلوب",
+        "name_min": "يجب ألا يقل اسم الموزع عن 3 أحرف",
+        "name_max": "يجب ألا يزيد اسم الموزع عن 50 حرفاً",
+        "name_letters": "يجب أن يحتوي اسم الموزع على أحرف فقط",
+        "contact_required": "مسؤول الاتصال مطلوب",
+        "contact_min": "يجب ألا يقل اسم مسؤول الاتصال عن 3 أحرف",
+        "contact_max": "يجب ألا يزيد اسم مسؤول الاتصال عن 50 حرفاً",
+        "contact_letters": "يجب أن يحتوي اسم مسؤول الاتصال على أحرف فقط",
+        "phone_required": "رقم الهاتف مطلوب",
+        "phone_digits": "يجب أن يحتوي رقم الهاتف على أرقام فقط",
+        "phone_length": "يجب أن يكون رقم الهاتف بين 7 و15 رقماً",
+        "email_required": "البريد الإلكتروني مطلوب",
+        "email_invalid": "البريد الإلكتروني غير صالح",
+        "business_name_required": "اسم العمل مطلوب",
+        "business_name_min": "يجب ألا يقل اسم العمل عن 3 أحرف",
+        "business_name_max": "يجب ألا يزيد اسم العمل عن 50 حرفاً",
+        "business_name_letters": "يجب أن يحتوي اسم العمل على أحرف فقط",
+        "business_niche_required": "مجال العمل مطلوب",
+        "business_niche_min": "يجب ألا يقل مجال العمل عن 3 أحرف",
+        "business_niche_max": "يجب ألا يزيد مجال العمل عن 50 حرفاً",
+        "business_phone_required": "هاتف العمل مطلوب",
+        "business_phone_digits": "يجب أن يحتوي هاتف العمل على أرقام فقط",
+        "business_phone_length": "يجب أن يكون هاتف العمل بين 7 و15 رقماً",
+        "address_required": "العنوان مطلوب",
+        "address_min": "يجب ألا يقل العنوان عن 3 أحرف",
+        "city_required": "المدينة مطلوبة",
+        "state_required": "الولاية مطلوبة",
+        "country_required": "الدولة مطلوبة",
+        "zip_required": "الرمز البريدي مطلوب",
+        "zip_min": "يجب ألا يقل الرمز البريدي عن 5 أحرف",
+        "zip_max": "يجب ألا يزيد الرمز البريدي عن 10 أحرف",
+        "password_max": "لا يجوز أن تتجاوز كلمة المرور 50 حرفاً",
+        "password_strength": "يجب أن تحتوي كلمة المرور على حرف كبير وحرف خاص واحد على الأقل",
+        "password_match": "كلمتا المرور غير متطابقتين",
+        "logo_type": "يجب أن يكون الشعار بصيغة PNG أو JPG أو GIF",
+        "logo_size": "يجب ألا يتجاوز حجم الشعار 2 ميجابايت",
+        "favicon_type": "يجب أن تكون الأيقونة بصيغة PNG أو ICO",
+        "favicon_size": "يجب ألا يتجاوز حجم الأيقونة 512 كيلوبايت"
+      }
+    }
   }
+
 }

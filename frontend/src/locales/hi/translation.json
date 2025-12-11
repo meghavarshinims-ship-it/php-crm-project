@@ -162,7 +162,13 @@
     "home_designs": "होम डिज़ाइन",
     "qni": "QMI ब्रोशर",
     "builder_options": "बिल्डर विकल्प",
-    "route_planner": "मार्ग योजनाकार"
+    "route_planner": "मार्ग योजनाकार",
+    "client_settings": "क्लाइंट सेटिंग्स",
+    "invoice": "इनवॉइस",
+    "companies": "कंपनियाँ",
+    "reseller": "रीसेलर",
+    "reseller_billing": "बिलिंग",
+    "reseller_invoice": "इनवॉइस"
   },
   "contact": {
     "last_contacted": "अंतिम संपर्क",

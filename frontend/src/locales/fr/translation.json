@@ -163,7 +163,13 @@
     "home_designs": "Conceptions de maisons",
     "qni": "Brochure QMI",
     "builder_options": "Options du constructeur",
-    "route_planner": "Planificateur d'itinéraire"
+    "route_planner": "Planificateur d'itinéraire",
+    "client_settings": "Paramètres du Client",
+    "invoice": "Facture",
+    "companies": "Entreprises",
+    "reseller": "Revendeur",
+    "reseller_billing": "Facturation",
+    "reseller_invoice": "Facture"
   },
   "contact": {
     "last_contacted": "Dernier contact",

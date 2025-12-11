@@ -160,7 +160,13 @@
     "home_designs": "Designs de casas",
     "qni": "Folheto QMI",
     "builder_options": "Opções do construtor",
-    "route_planner": "Planejador de rotas"
+    "route_planner": "Planejador de rotas",
+    "client_settings": "Configurações do Cliente",
+    "invoice": "Fatura",
+    "companies": "Empresas",
+    "reseller": "Revendedor",
+    "reseller_billing": "Cobrança",
+    "reseller_invoice": "Fatura"
   },
   "contact": {
     "last_contacted": "Último contato",
