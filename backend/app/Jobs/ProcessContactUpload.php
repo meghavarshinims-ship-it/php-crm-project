@@ -146,11 +146,11 @@ class ProcessContactUpload implements ShouldQueue
             $lastName = $mapped['last_name'] ?? '';
             if ($lastName) {
                 if (strlen($lastName) > 50) {
-                    $warnings[] = "last_name: '{$lastName}' exceeds 50 characters and will not be saved";
+                    $warnings[] = "Last Name: '{$lastName}' exceeds 50 characters and will not be saved";
                     unset($mapped['last_name']);
                 }
                 elseif (!preg_match('/^[a-zA-Z\s]+$/', $lastName)) {
-                    $warnings[] = "last_name: '{$lastName}' can only contain letters and spaces";
+                    $warnings[] = "Last Name: '{$lastName}' can only contain letters and spaces";
                     unset($mapped['last_name']);
                 }
             }
@@ -176,7 +176,7 @@ class ProcessContactUpload implements ShouldQueue
                 $genderLower = strtolower($gender);
 
                 if (!in_array($genderLower, ['male', 'female', 'other'])) {
-                    $warnings[] = "gender: '{$gender}' must be 'male', 'female', or 'other'";
+                    $warnings[] = "Gender: '{$gender}' must be 'male', 'female', or 'other'";
                     unset($mapped['gender']);
                 } else {
                     $mapped['gender'] = $genderLower;
@@ -190,8 +190,31 @@ class ProcessContactUpload implements ShouldQueue
                     $dob = \Carbon\Carbon::parse($dob)->format('Y-m-d');
                     $mapped['dob'] = $dob;
                 } catch (\Throwable $e) {
-                    $warnings[] = "dob: '{$dob}' is not a valid date";
+                    $warnings[] = "Date of Birth: '{$dob}' is not a valid date";
                     unset($mapped['dob']); // remove invalid DOB but continue processing row
+                }
+            }
+
+
+              $first_contact_date = $mapped['first_contact_date'] ?? null;
+            if ($first_contact_date) {
+                try {
+                    $first_contact_date = \Carbon\Carbon::parse($first_contact_date)->format('Y-m-d');
+                    $mapped['first_contact_date'] = $first_contact_date;
+                } catch (\Throwable $e) {
+                    $warnings[] = "First Contract Date: '{$first_contact_date}' is not a valid date";
+                    unset($mapped['first_contact_date']); // remove invalid DOB but continue processing row
+                }
+            }
+
+              $second_contact_date = $mapped['second_contact_date'] ?? null;
+            if ($second_contact_date) {
+                try {
+                    $second_contact_date = \Carbon\Carbon::parse($second_contact_date)->format('Y-m-d');
+                    $mapped['second_contact_date'] = $second_contact_date;
+                } catch (\Throwable $e) {
+                    $warnings[] = "Second Contract Date: '{$second_contact_date}' is not a valid date";
+                    unset($mapped['second_contact_date']); // remove invalid DOB but continue processing row
                 }
             }
 
@@ -202,7 +225,7 @@ class ProcessContactUpload implements ShouldQueue
             $zipCode = $mapped['zip_code'] ?? '';
 
             if ($zipCode && strlen($zipCode) > 50) {
-                $warnings[] = "zip_code: '{$zipCode}' must not exceed 50 characters";
+                $warnings[] = "Zip Code: '{$zipCode}' must not exceed 50 characters";
                 unset($mapped['zip_code']);
             }
 
