@@ -38,11 +38,11 @@ const SalesMonthTable: React.FC = () => {
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
     const [loading, setLoading] = useState(false);
-    
+
 
     // SORTING STATE
     const [sorting, setSorting] = useState<SortingState>([]);
-                    const { t } = useTranslation();
+    const { t } = useTranslation();
 
 
     const sort_by = sorting[0]?.id || undefined;
@@ -54,13 +54,13 @@ const SalesMonthTable: React.FC = () => {
         setLastPage(lastPageNo);
     };
 
-    const columns: ColumnDef<SalesPerformanceRow>[] = [ 
-        { accessorKey: "Salesperson", header: t("report.label_employee")} ,
-        { accessorKey: "Total_Opportunities", header:  t("report.total_opportunities")} ,
-        { accessorKey: "Deals_Won", header:  t("report.deals_won")} ,
-        { accessorKey: "Total_Value", header:  t("report.total_value")} ,
-        { accessorKey: "Average_Deal_Size", header:  t("report.average_deal_size")} ,
-        { accessorKey: "Win_Rate", header:  t("report.win_rate")} ,
+    const columns: ColumnDef<SalesPerformanceRow>[] = [
+        { accessorKey: "Salesperson", header: t("report.label_employee") },
+        { accessorKey: "Total_Opportunities", header: t("report.total_opportunities") },
+        { accessorKey: "Deals_Won", header: t("report.deals_won") },
+        { accessorKey: "Total_Value", header: t("report.total_value") },
+        { accessorKey: "Average_Deal_Size", header: t("report.average_deal_size") },
+        { accessorKey: "Win_Rate", header: t("report.win_rate") },
 
     ];
 
@@ -84,10 +84,10 @@ const SalesMonthTable: React.FC = () => {
                     onSearchTriggered={setSearchTriggered}
                     sort_order={sort_order}
                     sort_by={sort_by}
-                     setLoading={setLoading} 
-                     loading={loading}
-                      
-                     
+                    setLoading={setLoading}
+                    loading={loading}
+
+
                 />
 
                 <CardContent className="p-0">
@@ -98,7 +98,7 @@ const SalesMonthTable: React.FC = () => {
                                     {headerGroup.headers.map((header) => (
                                         <th
                                             key={header.id}
-                                            className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                                            className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none whitespace-nowrap"
                                             onClick={header.column.getToggleSortingHandler()}
                                         >
                                             <div className="flex items-center">
@@ -113,16 +113,16 @@ const SalesMonthTable: React.FC = () => {
 
                         <tbody>
                             {loading && <SpinnerRow colSpan={columns.length} />}
-                            {  !loading &&
-                            table.getRowModel().rows.map((row) => (
-                                <tr key={row.id} className="hover:bg-gray-50">
-                                    {row.getVisibleCells().map((cell) => (
-                                        <td key={cell.id} className="px-4 py-2 border-b border-gray-200">
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))}
+                            {!loading &&
+                                table.getRowModel().rows.map((row) => (
+                                    <tr key={row.id} className="hover:bg-gray-50">
+                                        {row.getVisibleCells().map((cell) => (
+                                            <td key={cell.id} className="px-4 py-2 border-b border-gray-200">
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
 
                             {!loading && data.length === 0 && (
                                 <tr>
