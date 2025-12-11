@@ -90,7 +90,7 @@ const LotList: React.FC = () => {
             try {
               const data = await getHomeDesign()
              const formattedOptions = [
-                { name: t('lot.selectHomeDesign'), id: null },
+                { name: t('community.lot.selectHomeDesign'), id: null },
                 ...data.map((item: any) => ({
                   id: item.id,
                   name: item.name,
@@ -161,7 +161,7 @@ const fetchLots = async () => {
   return (
     <div className='bg-white py-4 px-0'> 
      <LotTableToolbar homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} filters={filters} setFilters={setFilters} />
-      <h3 className='mt-0 mb-3 text-[16px] font-bold'>{t('lot.lots')}</h3>
+      <h3 className='mt-0 mb-3 text-[16px] font-bold'>{t('community.lot.lots')}</h3>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
           {lotData.length === 0 ? (

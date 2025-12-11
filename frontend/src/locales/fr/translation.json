@@ -49,6 +49,7 @@
     "please_wait": "Veuillez patienter...",
     "canceling": "Annulation...",
     "no_data_found": "Aucune donnée trouvée",
+    "noDataFound": "Aucune donnée trouvée",
     "invalid_image": "Veuillez télécharger une image valide : pé énné gé, ji pé gé, ji pé é gé",
     "invalid_file": "Veuillez télécharger un fichier valide",
     "pick_a_date": "Choisir une date",
@@ -161,7 +162,8 @@
     "community": "Communauté",
     "home_designs": "Conceptions de maisons",
     "qni": "Brochure QMI",
-    "builder_options": "Options du constructeur"
+    "builder_options": "Options du constructeur",
+    "route_planner": "Planificateur d'itinéraire"
   },
   "contact": {
     "last_contacted": "Dernier contact",
@@ -1400,6 +1402,8 @@
       "invalid_date": "Date invalide",
       "saving": "Enregistrement...",
       "value": "Valeur",
+      "community_gallery": "Galerie de la communauté",
+      "lot_tab": "Parcelle",
       "expires": "Expire",
       "token_expires": "Le jeton expire",
       "edit": "Modifier",

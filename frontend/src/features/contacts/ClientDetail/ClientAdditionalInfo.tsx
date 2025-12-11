@@ -1560,8 +1560,8 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                 >
                     <p
                         className={`transition-all duration-300 ${expanded
-                            ? "line-clamp-none"
-                            : "overflow-hidden text-ellipsis whitespace-nowrap"
+                                ? "whitespace-normal break-words" 
+                                : "overflow-hidden text-ellipsis whitespace-nowrap"
                             }`}
                         title={!expanded ? description : ""}
                     >

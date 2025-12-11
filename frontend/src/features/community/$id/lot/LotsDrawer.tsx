@@ -87,8 +87,8 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
       if (missingLots.length > 0) {
         const message =
           missingLots.length === 1
-            ? t('lot.enterLotNumberForLot', { lot: missingLots[0] })
-            : t('lot.enterLotNumbersForLots', { lots: missingLots.join(", ") });
+            ? t('community.lot.enterLotNumberForLot', { lot: missingLots[0] })
+            : t('community.lot.enterLotNumbersForLots', { lots: missingLots.join(", ") });
         toast.error(message, { duration: 3000 });
         return;
       }
@@ -96,8 +96,8 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
       if (duplicateLots.length > 0) {
         const message =
           duplicateLots.length === 1
-            ? t('lot.lotNumberAlreadyUsed', { position: duplicateLots[0] })
-            : t('lot.duplicateLotNumbers', { positions: duplicateLots.join(", ") });
+            ? t('community.lot.lotNumberAlreadyUsed', { position: duplicateLots[0] })
+            : t('community.lot.duplicateLotNumbers', { positions: duplicateLots.join(", ") });
         toast.error(message, { duration: 3000 });
         return;
       }
@@ -121,10 +121,10 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
     setAddOption(data[0]?.id)
     setOpen(false)
     setLots([emptyInfo])
-    toast.success(t('lot.lotCreatedSuccessfully'), { duration: 3000 });
+    toast.success(t('community.lot.lotCreatedSuccessfully'), { duration: 3000 });
 
     } catch (error) {
-       handleApiError(error, t('lot.failedToUpdateLot'));
+       handleApiError(error, t('community.lot.failedToUpdateLot'));
   } finally{
     setLoading(false)
   }
@@ -152,7 +152,7 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
         setOpen(true)
         setLots([emptyInfo])
       }} className='h-10'>
-        <PlusCircle className='h-4 w-4' /> {t('lot.addLot')}
+        <PlusCircle className='h-4 w-4' /> {t('community.lot.addLot')}
       </Button>
 
       <Drawer open={open} onClose={() => setOpen(false)}>
@@ -167,7 +167,7 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
         {/* Header */}
         <div className='mb-4'>
           <h2 className='border-b border-gray-200 pb-2 text-[18px] font-semibold text-[#111322]'>
-            {t('lot.createLots')}
+            {t('community.lot.createLots')}
           </h2>
         </div>
 

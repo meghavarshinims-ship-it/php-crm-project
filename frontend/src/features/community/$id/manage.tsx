@@ -4,6 +4,8 @@ import FileManagement from './file-management'
 import Form from './form'
 import LotList from './lot/LotList'
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next'
+
 
 const tabTriggerClasses = `
   rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 
@@ -15,6 +17,8 @@ const tabTriggerClasses = `
 `;
 
 export default function UpdateCommunity() {
+
+  const { t } = useTranslation();
   const { id } = useParams({
     from: '/$identifier/_authenticated/community/$id/',
   })
@@ -36,21 +40,21 @@ export default function UpdateCommunity() {
             value='subdivision'
             className={tabTriggerClasses}
           >
-            {id == 'add' ? 'Add Community' : 'Edit Community'}
+            {id == 'add' ? t('community.addCommunity') : t('community.updatingCommunity')}
           </TabsTrigger>
         
           {id !== 'add' && <TabsTrigger
             value='file-management'
              className={tabTriggerClasses}
           >
-           Community Gallery
+           {t('common.community_gallery')}
           </TabsTrigger> }
 
            {id !== 'add' && <TabsTrigger
             value='lot'
             className="rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600"
           >
-            Lot
+            {t('community.lot_tab')}
           </TabsTrigger> }
 
         </TabsList>
