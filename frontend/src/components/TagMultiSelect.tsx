@@ -37,19 +37,19 @@ export function TagMultiSelectField({
     }, [tags])
 
     useEffect(() => {
-  const handleClickOutside = (e: any) => {
-    // Close dropdown if clicking outside multi select
-    if (!e.target.closest(".tag-multi-select-dropdown")) {
-      setOpenDropdown(null);
-    }
-  };
+        const handleClickOutside = (e: any) => {
+            // Close dropdown if clicking outside multi select
+            if (!e.target.closest(".tag-multi-select-dropdown")) {
+                setOpenDropdown(null);
+            }
+        };
 
-  document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("mousedown", handleClickOutside);
 
-  return () => {
-    document.removeEventListener("mousedown", handleClickOutside);
-  };
-}, []);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
 
     const handleAddTag = async () => {
@@ -75,18 +75,22 @@ export function TagMultiSelectField({
 
     return (
         <div className="space-y-2 z-10">
-            <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
-            <MultiSelectField
-                name={mode === "contact" ? "tag" : "tags"}
-                label="Tags"
-                placeholder="Select Tags"
-                options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
-                form={form}
-                openDropdown={openDropdown}
-                setOpenDropdown={setOpenDropdown}
-                setOpenDialog={setOpenDialog}
-            />
+            <div
+                className={`tag-multi-select-dropdown ${mode === "contact" ? "translate-y-[-3.5px]" : ""
+                    } ${openDropdown ? "z-[9999] relative" : "z-auto"}`}
+            >
+                <MultiSelectField
+                    name="tags"
+                    label="Tags"
+                    placeholder="Select Tags"
+                    options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
+                    form={form}
+                    openDropdown={openDropdown}
+                    setOpenDropdown={setOpenDropdown}
+                    setOpenDialog={setOpenDialog}
+                />
             </div>
+
 
             {/* Dialog for new tag creation */}
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
@@ -98,7 +102,7 @@ export function TagMultiSelectField({
 
                     <div className="grid gap-4 py-4">
                         <Label htmlFor="newTag"
-                        className="translate-y-2">Tag Name<span className='text-red-500'>*</span></Label>
+                            className="translate-y-2">Tag Name<span className='text-red-500'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder="Enter tag name"

@@ -49,6 +49,7 @@
     "please_wait": "कृपया प्रतीक्षा करें...",
     "canceling": "रद्द किया जा रहा है...",
     "no_data_found": "कोई डेटा नहीं मिला",
+    "noDataFound": "कोई डेटा नहीं मिला",
     "invalid_image": "कृपया एक मान्य पी एन जी, जे पी जी, जे पी ई जी छवि अपलोड करें",
     "invalid_file": "कृपया एक मान्य फ़ाइल अपलोड करें",
     "pick_a_date": "तारीख चुनें",
@@ -160,7 +161,8 @@
     "community": "समुदाय",
     "home_designs": "होम डिज़ाइन",
     "qni": "QMI ब्रोशर",
-    "builder_options": "बिल्डर विकल्प"
+    "builder_options": "बिल्डर विकल्प",
+    "route_planner": "मार्ग योजनाकार"
   },
   "contact": {
     "last_contacted": "अंतिम संपर्क",
@@ -294,6 +296,8 @@
       "realtor_buyer_details": "खरीदार का विवरण",
       "realtor_contact_details": "संपर्क विवरण",
       "realtor_update_but": "अपडेट करें",
+      "doc_uploaded": "100% अपलोड हो गया",
+      "doc_error": "त्रुटि",
       "tabs": {
         "call": "कॉल",
         "text": "संदेश",
@@ -1434,6 +1438,8 @@
       "invalid_date": "अमान्य तिथि",
       "saving": "सहेजा जा रहा है...",
       "value": "मान",
+      "community_gallery": "समुदाय गैलरी",
+      "lot_tab": "प्लॉट",
       "expires": "समाप्त होता है",
       "token_expires": "टोकन समाप्त होगा",
       "edit": "संपादित करें",

@@ -138,6 +138,13 @@ export const PushToLive= async (payload:any,seqId?: number) => {
     return data.data;
   };
 
+export const gettimezones = async () => {
+  const { data } = await axios.get(`/timezones`);
+  return data.data;
+};
+
+
+
 
 
 
