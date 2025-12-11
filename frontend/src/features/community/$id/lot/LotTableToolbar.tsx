@@ -86,8 +86,8 @@ const LotTableToolbar = React.memo(
     }, [searchAgent])
 
     const homeTypeOptions = [
-  { label: t('lot.availableHome'), value: '1' },
-  { label: t('lot.modelHome'), value: '2' },
+  { label: t('community.lot.availableHome'), value: '1' },
+  { label: t('community.lot.modelHome'), value: '2' },
 ]
 
 
@@ -102,7 +102,7 @@ const LotTableToolbar = React.memo(
               </span>
               <Input
                 className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
-                placeholder={t('lot.searchByLotNoOrHomeDesigns')}
+                placeholder={t('community.lot.searchByLotNoOrHomeDesigns')}
                 type='text'
                 onChange={(e) => {
                   setFilters((prev: any) => ({
@@ -159,8 +159,8 @@ const LotTableToolbar = React.memo(
 
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
             <SingleSelectDropdown
-              label={t('lot.homeType')}
-              placeholder={t('lot.homeType')}
+              label={t('community.lot.homeType')}
+              placeholder={t('community.lot.homeType')}
               options={homeTypeOptions}
               onChange={(opt) => {
                 setFilters((prev: any) => ({

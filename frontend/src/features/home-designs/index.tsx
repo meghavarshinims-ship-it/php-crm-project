@@ -19,6 +19,7 @@ export default function HomeDesigns() {
   }
 
   const columns = getHomeColumns({
+    t,
     onDeleteSuccess: handleDeleteSuccess,
   })
 

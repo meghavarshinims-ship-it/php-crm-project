@@ -44,7 +44,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
     <div className='rounded-lg border p-4 shadow-sm'>
       <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
         <Input
-          placeholder={t('lot.lotItem.lotPlaceholder')}
+          placeholder={t('community.lot.lotItem.lotPlaceholder')}
           value={lot.number}
           maxLength={10}
           onChange={(e) => {
@@ -62,12 +62,12 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           }
         >
           <SelectTrigger className="min-w-[190px] flex-1">
-            <SelectValue placeholder={t('lot.lotItem.selectHomeDesign')} />
+            <SelectValue placeholder={t('community.lot.lotItem.selectHomeDesign')} />
           </SelectTrigger>
           <SelectContent className="z-[9999]">
              <div className='p-2'>
             <Input
-                    placeholder={t('lot.lotItem.searchHomeDesigns')}
+                    placeholder={t('community.lot.lotItem.searchHomeDesigns')}
                       value={search}
                       onChange={(e) => {
                         setSearch(e.target.value)
@@ -87,7 +87,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
 
         <Input
          type="number"
-          placeholder={t('lot.lotItem.squareFeet')}
+          placeholder={t('community.lot.lotItem.squareFeet')}
           value={lot.sqft}
           maxLength={10}
           onChange={(e) => {
@@ -102,7 +102,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
 
         <Input
          type="number"
-          placeholder={t('lot.lotItem.enterPrice')}
+          placeholder={t('community.lot.lotItem.enterPrice')}
           value={lot.price}
           maxLength={10}
           onChange={(e) => {
@@ -121,7 +121,7 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
           onClick={() => removeLot(lot.id)}
           className='flex-shrink-0 text-red-500 hover:bg-red-50 hover:text-red-600'
         >
-          {t('lot.lotItem.remove')}
+          {t('community.lot.lotItem.remove')}
         </Button>
       </div> }
     </div>
