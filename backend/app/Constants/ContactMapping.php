@@ -31,7 +31,9 @@ class ContactMapping
         'facebook_url' => 'Facebook URL',
         'instagram_url' => 'Instagram URL',
         'linkedin_url' => 'Linkedin URL',
-        'home_budget' => 'Project Budject'
+        'home_budget' => 'Project Budject',
+        'first_contact_date' => 'First Contact Date',
+        'second_contact_date' => 'Second Contact Date'
 
 
     ];
