@@ -19,6 +19,8 @@ class Integration extends Model
         'connected_at',
         'last_sync_at',
         'status',
+        'connection_order',
+        'connected_account'
     ];
 
     protected $casts = [
