@@ -70,12 +70,11 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             header: 'Status',
             cell: ({ row }) => (
                 <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        row.original.status === 'success'
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'success'
                             ? 'bg-green-100 text-green-800'
                             : row.original.status === 'warning'
-                            ? 'bg-yellow-100 text-yellow-800'
-                            : 'bg-red-100 text-red-800'
+                                ? 'bg-yellow-100 text-yellow-800'
+                                : 'bg-red-100 text-red-800'
                         }`}
                 >
                     {row.original.status}
@@ -113,7 +112,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     <DialogTitle className="text-xl font-bold">
                         Bulk Import Stats
                     </DialogTitle>
-                    
+
                 </DialogHeader>
 
                 {isLoading ? (
@@ -137,58 +136,73 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 <p className="text-3xl font-bold text-gray-900">{statsResponse.totals.total_rows}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">Success</p>
+                                <div className="flex items-center justify-between mb-1">
+                                    <p className="text-sm text-gray-600">Success</p>
+                                    <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded">
+                                        {statsResponse.totals.success_percentage}%
+                                    </span>
+                                </div>
                                 <p className="text-3xl font-bold text-green-600">{statsResponse.totals.success_count}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">Warning</p>
+                                <div className="flex items-center justify-between mb-1">
+                                    <p className="text-sm text-gray-600">Warning</p>
+                                    <span className="text-xs font-semibold text-yellow-600 bg-yellow-50 px-2 py-1 rounded">
+                                        {statsResponse.totals.warning_percentage}%
+                                    </span>
+                                </div>
                                 <p className="text-3xl font-bold text-yellow-600">{statsResponse.totals.warning_count}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">Error</p>
+                                <div className="flex items-center justify-between mb-1">
+                                    <p className="text-sm text-gray-600">Error</p>
+                                    <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded">
+                                        {statsResponse.totals.error_percentage}%
+                                    </span>
+                                </div>
                                 <p className="text-3xl font-bold text-red-600">{statsResponse.totals.error_count}</p>
                             </div>
                         </div>
 
                         {/* Tabs */}
-                         <div className="flex gap-6 border-b mb-4">
-                             <button
-                                 onClick={() => setActiveTab('all')}
-                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'all'
-                                         ? 'text-blue-600 border-b-2 border-blue-600'
-                                         : 'text-gray-600 hover:text-gray-900'
-                                     }`}
-                             >
-                                 All ({statsResponse.logs.length})
-                             </button>
-                             <button
-                                 onClick={() => setActiveTab('success')}
-                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'success'
-                                         ? 'text-blue-600 border-b-2 border-blue-600'
-                                         : 'text-gray-600 hover:text-gray-900'
-                                     }`}
-                             >
-                                 Success ({statsResponse.totals.success_count})
-                             </button>
-                             <button
-                                 onClick={() => setActiveTab('warning')}
-                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'warning'
-                                         ? 'text-blue-600 border-b-2 border-blue-600'
-                                         : 'text-gray-600 hover:text-gray-900'
-                                     }`}
-                             >
-                                 Warning ({statsResponse.totals.warning_count})
-                             </button>
-                             <button
-                                 onClick={() => setActiveTab('error')}
-                                 className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'error'
-                                         ? 'text-blue-600 border-b-2 border-blue-600'
-                                         : 'text-gray-600 hover:text-gray-900'
-                                     }`}
-                             >
-                                 Error ({statsResponse.totals.error_count})
-                             </button>
-                         </div>
+                        <div className="flex gap-6 border-b mb-4">
+                            <button
+                                onClick={() => setActiveTab('all')}
+                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'all'
+                                    ? 'text-blue-600 border-b-2 border-blue-600'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                All ({statsResponse.logs.length})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('success')}
+                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'success'
+                                    ? 'text-blue-600 border-b-2 border-blue-600'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                Success ({statsResponse.totals.success_count})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('warning')}
+                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'warning'
+                                    ? 'text-blue-600 border-b-2 border-blue-600'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                Warning ({statsResponse.totals.warning_count})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('error')}
+                                className={`pb-2 px-1 text-sm font-medium transition-colors ${activeTab === 'error'
+                                    ? 'text-blue-600 border-b-2 border-blue-600'
+                                    : 'text-gray-600 hover:text-gray-900'
+                                    }`}
+                            >
+                                Error ({statsResponse.totals.error_count})
+                            </button>
+                        </div>
 
                         {/* Table */}
                         <div className="border rounded-lg overflow-hidden">

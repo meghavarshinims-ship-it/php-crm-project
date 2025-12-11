@@ -56,6 +56,10 @@ export interface TotalsInfo {
   warning_count: number;
   error_count: number;
   processing_status: string;
+  processing_percentage: number;
+  warning_percentage: number;
+  error_percentage: number;
+  success_percentage: number;
 }
 
 export interface LogEntry {
