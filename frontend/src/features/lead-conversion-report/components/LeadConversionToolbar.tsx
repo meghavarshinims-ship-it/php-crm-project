@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileUp, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -213,16 +213,16 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
-                        <Calendar
-                            mode="range"
-                            numberOfMonths={2}
-                            selected={dateRange}
-                            onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                
-                            onMonthChange={setVisibleMonth}     
-                            initialFocus
-
-                        />
+                       <Calendar
+                                                   mode="range"
+                                                   numberOfMonths={2}
+                                                   selected={dateRange}
+                                                   onSelect={(value) => setDateRange(value || undefined)}
+                                                   month={visibleMonth}
+                                                   onMonthChange={setVisibleMonth}
+                                                   initialFocus
+                                                   showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                                               />
                     </PopoverContent>
                 </Popover>
 
@@ -249,7 +249,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             </div>
             <div className="relative" ref={menuRef}>
                 <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                    <FileDown className="w-4 h-4" />
+                    <FileUp  className="w-4 h-4"/>
                     {exporting ? t("common.exporting"):  t("common.label_export")}
                     <ChevronDown className="w-4 h-4" />
                 </Button>

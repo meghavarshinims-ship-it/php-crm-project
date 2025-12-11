@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, Search, ChevronDown, FileDown, XCircle } from "lucide-react";
+import { CalendarIcon, Search, ChevronDown, XCircle, FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -286,9 +286,10 @@ const { t } = useTranslation();
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                 // ✅ controls visible view
-                            onMonthChange={setVisibleMonth}      // ✅ allow navigation
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>
@@ -346,7 +347,7 @@ const { t } = useTranslation();
                     onClick={() => setExportMenuOpen((prev) => !prev)}
 
                 >
-                    <FileDown className="w-4 h-4" />
+                    <FileUp  className="w-4 h-4"/>
                     {exporting ?   t("common.exporting") :   t("common.label_export")}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>

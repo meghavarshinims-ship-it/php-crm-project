@@ -235,16 +235,17 @@ class OutlookController extends Controller
 
     public function webhook(Request $request)
     {
+       
         // 1️⃣ Microsoft validation handshake
         if ($request->has('validationToken')) {
             return response($request->get('validationToken'), 200)
                 ->header('Content-Type', 'text/plain');
         }
-
+        
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
             
-            
+            logger("request-outlook-subscriptionId",[$notification['subscriptionId']]);
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -256,10 +257,11 @@ class OutlookController extends Controller
             DB::reconnect('tenant');
 
             $integration = Integration::on('tenant')
-                ->where('provider', 'outlook')
+                ->where('provider', 'like', 'outlook%')
+                ->where('value', 'like', '%"subscription_id":"'.$notification['subscriptionId'].'"%')
                 ->where('master_id', $employeeId)
                 ->first();
-
+            
             if (!$integration) continue;
 
             $config      = json_decode($integration->value, true);
@@ -269,7 +271,7 @@ class OutlookController extends Controller
             $messageId = basename($notification['resource']);
             $response  = Http::withToken($accessToken)
                 ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
-
+             
             // 🔄 Refresh token if expired
             if ($response->status() === 401) {
                 $accessToken = EmailLog::refreshAccessToken($integration);
@@ -278,6 +280,8 @@ class OutlookController extends Controller
             }
 
             $message = $response->json();
+            
+            
             $userResponse = Http::withToken($accessToken)
     ->get('https://graph.microsoft.com/v1.0/me');
             $mailUserId = null;
@@ -327,7 +331,7 @@ class OutlookController extends Controller
                 $contactId = $contact?->id;
             }
 
-            logger("hi from outlook webhook", [$mailUserId]);
+            
             
             $rawBody = $message['body']['content'] ?? '';
             $parts = $this->splitOutlookReply($rawBody);

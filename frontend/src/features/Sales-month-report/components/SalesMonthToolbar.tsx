@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileUp, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -239,7 +239,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full">
-                        <Calendar className="w-full"
+                        <Calendar
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
@@ -247,6 +247,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             month={visibleMonth}
                             onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>
@@ -277,10 +278,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             {/* EXPORT SECTION */}
             <div className="relative" ref={menuRef}>
                 <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                    <FileDown className="w-4 h-4" />
+                    <FileUp  className="w-4 h-4"/>
                     {exporting ? t("common.exporting") : t("common.label_export")}
                     <ChevronDown className="w-4 h-4" />
                 </Button>
+
+                
 
                 {exportMenuOpen && (
                     <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
