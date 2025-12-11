@@ -7,10 +7,12 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\Integration;
 use App\Models\Tenant\Employee;
 use App\Models\Tenant\LeadSource;
+use App\Models\Tenant\Note;
 use App\Models\Tenant\Tag;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use OwenIt\Auditing\Models\Audit;
+
 class OutlookLeadService implements LeadServiceInterface
 {
     private $employeeId;
@@ -73,7 +75,23 @@ class OutlookLeadService implements LeadServiceInterface
                     $contact = $this->createOrUpdateContact($leadData);
                     if ($contact) {
                         $leads[] = $contact;
-                        
+                        //Add Note Lead Added from this Mail
+                        $note = Note::create([
+                            'contact_id'   => $contact->id,
+                            'note'         => $leadData['message'], 
+                            'agent_id'     => $this->employeeId, 
+                        ]);
+                        $this->createAuditLog($note, 'created', [], $note->toArray());
+                        auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
+                        // if($leadData['utm']){
+                        //     $noteText = "\n\n---\nUTM DATA\n" . json_encode($leadData['utm']);
+                        //     Note::create([
+                        //         'contact_id'   => $contact->id,
+                        //         'note'         => $noteText, 
+                        //         'agent_id'     => $this->employeeId, 
+                        //     ]);
+                        //     auditRelationChange($contact, 'created', 'notes', null, 'UTM Note Added', false);
+                        // }
                         // Mark email as read to avoid processing again
                         if ($this->markAsRead) {
                             $this->markEmailAsRead($message['id']);
@@ -132,6 +150,7 @@ class OutlookLeadService implements LeadServiceInterface
                 'source' => 'outlook',
                 'source_id' => $message['id'],
                 'agent_id' => $this->employeeId,
+                'utm' => $extractedData['utm'] ?? null,
                 'raw_data' => [
                     'received_date' => $message['receivedDateTime'] ?? '',
                     'body_preview' => substr($body, 0, 500),
@@ -162,31 +181,47 @@ class OutlookLeadService implements LeadServiceInterface
             'interest' => $this->extractInterest($content),
             'source' => $this->extractSource($content),
             'requirements' => $this->extractRequirements($content),
+            'utm' => $this->extractUtmParameters($content),
         ];
     }
 
     private function extractName($content)
     {
         $patterns = [
+            // Labels
             '/(?:name|full name|contact name|your name)[:\s]*([^\n\r<]+)/i',
             '/^name[:\s]*([^\n\r]+)/im',
             '/from[:\s]*([^\n\r<]+)/i',
             '/dear[:\s]*([^\n\r,]+)/i',
-            '/hello[,\s]*([^\n\r!]+)/i',
-            '/([A-Z][a-z]+ [A-Z][a-z]+)/', // Basic name pattern: First Last
+    
+            // Greetings: Hi, Hello, Hey, Dear
+            '/(?:Hi|Hello|Hey|Dear)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,3})/i',
+    
+            // Generic First Last with optional middle/initials, hyphens, apostrophes
+            '/\b([A-Z][a-z]+(?:[\s\-\'\.][A-Z][a-z]+){0,3})\b/'
         ];
-
+    
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $content, $matches)) {
                 $name = trim($matches[1]);
+    
+                // Remove trailing punctuation
+                $name = rtrim($name, ',.?!');
+    
+                // Convert all caps to capitalized format
+                if (strtoupper($name) === $name) {
+                    $name = ucwords(strtolower($name));
+                }
+    
                 if ($this->isValidName($name)) {
                     return $name;
                 }
             }
         }
-        
+    
         return null;
     }
+    
 
     private function extractEmail($content)
     {
@@ -350,6 +385,45 @@ class OutlookLeadService implements LeadServiceInterface
         return !empty($requirements) ? implode(', ', $requirements) : null;
     }
 
+    private function extractUtmParameters($content)
+    {
+        $utm = [
+            'utm_source'   => null,
+            'utm_medium'   => null,
+            'utm_campaign' => null,
+            'utm_term'     => null,
+            'utm_content'  => null,
+            'url'          => null, // base URL without query parameters
+        ];
+    
+        // Find all URLs in the message
+        preg_match_all('/https?:\/\/[^\s"]+/i', $content, $matches);
+    
+        foreach ($matches[0] as $url) {
+    
+            // Save base URL without query parameters
+            $baseUrl = strtok($url, '?');
+            $utm['url'] = $baseUrl;
+    
+            // Extract UTM query parameters
+            $query = parse_url($url, PHP_URL_QUERY);
+            if (!$query) continue;
+    
+            parse_str($query, $params);
+    
+            foreach ($utm as $key => $value) {
+                if ($key === 'url') continue; // skip the url key
+                if (isset($params[$key])) {
+                    $utm[$key] = $params[$key];
+                }
+            }
+    
+            // Stop after first URL with UTM found (optional)
+            break;
+        }
+    
+        return $utm;
+    }
     // Validation helper methods
     private function isValidName($name)
     {
@@ -490,22 +564,40 @@ class OutlookLeadService implements LeadServiceInterface
 
     private function prepareContactData(array $leadData)
     {
-        // Get or create lead source
+
+        $utm = $leadData['utm'] ?? [];
+    
         $sourceId = $this->getOrCreateLeadSource($leadData['source']);
         $tagId = $this->getOrCreateTag("Website Form");
+        $fullName = trim($leadData['name']);
+    
+        $nameParts = explode(' ', $fullName, 2);
+    
+        $firstName = $nameParts[0];
+        $lastName  = $nameParts[1] ?? '';
+    
         return [
-            'first_name' => $leadData['name'],
-            //'last_name' => $leadData['email'],
-            'email' => $leadData['email'],
-            'phone' => $leadData['phone'],
-            'source_id' => $sourceId,
-            'source' => $leadData['source'],
-            'tag_id' => $tagId,
-            'agent_id' => $leadData['agent_id'],
-            'message' => $leadData['message'],
-            'last_contacted_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
+            'first_name'       => $firstName,
+            'last_name'        => $lastName,
+            'full_name'        => $fullName,
+            'email'            => $leadData['email'],
+            'phone_no'         => $leadData['phone'],
+            'source_id'        => $sourceId,
+            'source'           => $leadData['source'],
+            'tag_id'           => $tagId,
+            'agent_id'         => $leadData['agent_id'],
+            'message'          => $leadData['message'],
+            'last_contacted_at'=> now(),
+            'created_at'       => now(),
+            'updated_at'       => now(),
+    
+            'utm_source'       => $utm['utm_source'] ?? null,
+            'utm_medium'       => $utm['utm_medium'] ?? null,
+            'utm_campaign'     => $utm['utm_campaign'] ?? null,
+            'utm_term'         => $utm['utm_term'] ?? null,
+            'utm_content'      => $utm['utm_content'] ?? null,
+    
+            'utm_url'              => $utm['url'] ?? null,
         ];
     }
 
