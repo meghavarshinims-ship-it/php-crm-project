@@ -7,6 +7,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
 import { CalendarIcon } from "@radix-ui/react-icons"
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 
 interface DatePickerDOBFormProps {
     control: any
@@ -57,13 +58,27 @@ export function DatePickerDOBForm({
         setOpen(false)
     }
 
+    // useEffect(() => {
+    //     if (!open) return
+
+    //     const close = () => setOpen(false)
+
+    //     window.addEventListener("scroll", close, true)
+    //     window.addEventListener("resize", close)
+
+    //     return () => {
+    //         window.removeEventListener("scroll", close, true)
+    //         window.removeEventListener("resize", close)
+    //     }
+    // }, [open])
+
     return (
         <div className="w-full space-y-1">
             {label && <label className="block mb-2 text-sm font-semibold">{label}</label>}
 
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <div className="relative">
+                    <div className="relative w-full">
                         <Input
                             value={formattedDate}
                             readOnly
@@ -78,36 +93,50 @@ export function DatePickerDOBForm({
                     </div>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-auto p-2" align="start">
+                <PopoverContent className="!w-[--radix-popover-trigger-width] p-1" align="start">
                     {/* Year & Month Dropdowns */}
-                    <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]">
-                        <select
-                            value={currentMonth.getFullYear()}
-                            onChange={(e) =>
+                    <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-full">
+                        <Select
+                            value={String(currentMonth.getFullYear())}
+                            onValueChange={(value) =>
                                 setCurrentMonth(
-                                    new Date(parseInt(e.target.value), currentMonth.getMonth(), 1)
+                                    new Date(parseInt(value), currentMonth.getMonth(), 1)
                                 )
                             }
-                            className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
                         >
-                            {years.map((y) => (
-                                <option key={y} value={y}>{y}</option>
-                            ))}
-                        </select>
+                            <SelectTrigger className="!h-[28px] w-[75px] text-[13px] px-2">
+                                <SelectValue />
+                            </SelectTrigger>
 
-                        <select
-                            value={currentMonth.getMonth()}
-                            onChange={(e) =>
+                            <SelectContent>
+                                {years.map((y) => (
+                                    <SelectItem key={y} value={String(y)} className="cursor-pointer">
+                                        {y}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        <Select
+                            value={String(currentMonth.getMonth())}
+                            onValueChange={(value) =>
                                 setCurrentMonth(
-                                    new Date(currentMonth.getFullYear(), parseInt(e.target.value), 1)
+                                    new Date(currentMonth.getFullYear(), parseInt(value), 1)
                                 )
                             }
-                            className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
                         >
-                            {months.map((m, i) => (
-                                <option key={m} value={i}>{m}</option>
-                            ))}
-                        </select>
+                            <SelectTrigger className="!h-[28px] w-[110px] text-[13px] px-2">
+                                <SelectValue />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                                {months.map((m, i) => (
+                                    <SelectItem key={m} value={String(i)} className="cursor-pointer">
+                                        {m}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     {/* Calendar */}
@@ -122,6 +151,6 @@ export function DatePickerDOBForm({
 
                 </PopoverContent>
             </Popover>
-        </div>
+        </div >
     )
 }

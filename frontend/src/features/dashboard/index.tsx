@@ -126,6 +126,8 @@ const WaveBar = (props: any) => {
   );
 };
 
+const truncate = (text: string, max = 50) =>
+  text.length > max ? text.slice(0, max) + "…" : text;
 
 const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
 
@@ -877,7 +879,7 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardHeader>
                 <div className="flex flex-col md:flex-row justify-between w-full gap-1">
                     
-                    <div className="w-[140px]">
+                    <div className="w-[135px]">
                       <CardTitle>{t("dashboard.salesPipeline")}</CardTitle>
                       <TooltipProvider>
                         <ShadTooltip>
@@ -891,7 +893,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                       </TooltipProvider>
                     </div>
                       
-                      <div className="flex gap-2 flex-wrap xl:flex-nowrap items-center justify-end ">
+                      <div className="flex gap-2 flex-wrap xl:flex-nowrap items-center justify-end">
                         <div className="col-span-12 md:col-span-6 text-right ml-auto xl:ml-0">
                           <div className="flex flex-col space-y-2 w-full items-end">
                             <ul className="flex border border-[#F4F3FF] rounded-md overflow-hidden w-full md:w-[200px]  text-[14px] pr-2">
@@ -973,16 +975,16 @@ const handleSelectToSales = (date: Date | undefined) => {
                                       value={field.value}
                                     >
                                       <FormControl>
-                                        <SelectTrigger className="w-[150px] lg:w-[180px]">
+                                        <SelectTrigger className="w-[150px] lg:w-[130px]">
                                           <SelectValue placeholder="All" />
                                         </SelectTrigger>
                                       </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="all">All</SelectItem>
+                                      <SelectContent className="w-full">
+                                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">All</SelectItem>
 
                                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
-                                          <SelectItem key={pipeline.id} value={String(pipeline.id)}>
-                                            {pipeline.name}
+                                          <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" title={pipeline.name} key={pipeline.id} value={String(pipeline.id)}>
+                                            {truncate(pipeline.name, 35)}
                                           </SelectItem>
                                         ))}
 

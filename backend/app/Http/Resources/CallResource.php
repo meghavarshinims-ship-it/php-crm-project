@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
 class CallResource extends JsonResource
 {
     /**
@@ -14,12 +14,14 @@ class CallResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $lang = auth()->user()->preferred_language ?? 'en';
+       
         return [
             'id' => $this->id,
             'contact_id' => $this->contact_id,
             'contact' => [
                 'id' => $this->contact->id ?? null,
-                'first_name' => $this->contact->first_name ?? null,
+                'first_name' => DynamicTranslator::auto_translate($this->contact->first_name ?? '',$lang),
                 'phone_no' => $this->contact->phone_no ?? null,
             ],
             'twilio_call_sid' => $this->twilio_call_sid,
@@ -43,7 +45,7 @@ class CallResource extends JsonResource
             'answered_by' => $this->answered_by,
             'call_start_time' => $this->call_start_time?->toISOString(),
             'call_end_time' => $this->call_end_time?->toISOString(),
-            'notes' => $this->notes,
+            'notes' => !empty($this->notes)?DynamicTranslator::auto_translate($this->notes ?? '',$lang):'',
             'tags' => $this->tags ?? [],
             'is_recorded' => $this->is_recorded,
             'recording_status' => $this->recording_status,

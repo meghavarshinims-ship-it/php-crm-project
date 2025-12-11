@@ -25,21 +25,7 @@ import {
 import { createSendGridDetails, deleteSendGridDetails } from "@/api/sendgrid";
 import { DeleteTwilioDetails as DeleteSendGridDetails } from "./DeleteTwilioDetails";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
-
-// ✅ Validation Schema
-const formSchema = z.object({
-  MAIL_USERNAME: z.string().min(1, "Username is required"),
-  MAIL_PASSWORD: z.string().min(1, "Password is required"),
-  MAIL_FROM_ADDRESS: z.string().email("Enter valid from email"),
-});
-
-type FormValues = z.infer<typeof formSchema>;
-
-const fieldLabels: Record<keyof FormValues, string> = {
-  MAIL_USERNAME: "Username",
-  MAIL_PASSWORD: "Password",
-  MAIL_FROM_ADDRESS: "From Address",
-};
+import { useTranslation } from "react-i18next";
 
 export const ConnectSendGrid = ({
   configData,
@@ -50,8 +36,24 @@ export const ConnectSendGrid = ({
   setConnecting,
   setDisconnecting,
 }: any) => {
+  const { t } = useTranslation();
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+
+  // ✅ Validation Schema
+  const formSchema = z.object({
+    MAIL_USERNAME: z.string().min(1, t('software_integration.sendgrid.username_required')),
+    MAIL_PASSWORD: z.string().min(1, t('software_integration.sendgrid.password_required')),
+    MAIL_FROM_ADDRESS: z.string().email(t('software_integration.sendgrid.valid_email_required')),
+  });
+
+  type FormValues = z.infer<typeof formSchema>;
+
+  const fieldLabels: Record<keyof FormValues, string> = {
+    MAIL_USERNAME: t('software_integration.sendgrid.username'),
+    MAIL_PASSWORD: t('software_integration.sendgrid.password'),
+    MAIL_FROM_ADDRESS: t('software_integration.sendgrid.from_address'),
+  };
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -76,13 +78,13 @@ export const ConnectSendGrid = ({
     setConnecting(true);
     try {
       await createSendGridDetails(finalValues);
-      toast.success("SendGrid configuration saved!");
+      toast.success(t('software_integration.sendgrid.config_saved'));
       setOpen(false);
       setViewOpen(true);
       setSavedConfig(values);
       useConnectionStatusStore.getState().setSendGridConnectionStatus(true);
     } catch (error) {
-      toast.error("Failed to save SendGrid configuration");
+      toast.error(t('software_integration.sendgrid.config_save_failed'));
     } finally {
       setConnecting(false);
     }
@@ -94,10 +96,10 @@ export const ConnectSendGrid = ({
       await deleteSendGridDetails();
       setSavedConfig(null);
       setViewOpen(false);
-      toast.error("SendGrid configuration deleted!");
+      toast.error(t('software_integration.sendgrid.config_deleted'));
       useConnectionStatusStore.getState().setSendGridConnectionStatus(false);
     } catch {
-      toast.error("Failed to delete configuration");
+      toast.error(t('software_integration.sendgrid.delete_failed'));
     } finally {
       setDisconnecting(false);
     }
@@ -121,7 +123,7 @@ export const ConnectSendGrid = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Connect SendGrid</DialogTitle>
+            <DialogTitle>{t('software_integration.sendgrid.connect_title')}</DialogTitle>
           </DialogHeader>
 
           <Form {...form}>
@@ -136,7 +138,7 @@ export const ConnectSendGrid = ({
                       <FormLabel>{fieldLabels[name]}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder={`Enter ${fieldLabels[name]}`}
+                          placeholder={t(`software_integration.sendgrid.enter_${name.toLowerCase().replace('mail_', '')}`)}
                           type={name.includes("PASSWORD") ? "password" : "text"}
                           {...field}
                         />
@@ -148,7 +150,7 @@ export const ConnectSendGrid = ({
               ))}
 
               <DialogFooter>
-                <Button type="submit">Save Configuration</Button>
+                <Button type="submit">{t('software_integration.sendgrid.save_configuration')}</Button>
               </DialogFooter>
             </form>
           </Form>
@@ -159,7 +161,7 @@ export const ConnectSendGrid = ({
       <Dialog open={openView} onOpenChange={setViewOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>SendGrid Configuration</DialogTitle>
+            <DialogTitle>{t('software_integration.sendgrid.configuration_title')}</DialogTitle>
           </DialogHeader>
 
           {savedConfig && (
@@ -188,10 +190,10 @@ export const ConnectSendGrid = ({
                 setOpen(true);
               }}
             >
-              <Edit className="h-4 w-4 mr-2" /> Edit Config
+              <Edit className="h-4 w-4 mr-2" /> {t('software_integration.common.edit')} {t('software_integration.common.config')}
             </Button>
             <Button variant="destructive" onClick={() => setOpenDelete(true)}>
-              <Trash2 className="h-4 w-4 mr-2" /> Delete
+              <Trash2 className="h-4 w-4 mr-2" /> {t('software_integration.common.delete')}
             </Button>
           </DialogFooter>
         </DialogContent>

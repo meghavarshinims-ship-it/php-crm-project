@@ -2,12 +2,17 @@ import { ColumnDef } from '@tanstack/react-table'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
-import { Trash2 } from 'lucide-react'
+import { PencilLine, Share2, Trash2 } from 'lucide-react'
 import React, { useEffect,useState } from 'react'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
-import EditIcon from '@/assets/Employee/EditIcon.svg'
-import SharePipline from '@/assets/Employee/SharePipline.svg'
+// import EditIcon from '@/assets/Employee/EditIcon.svg'
+// import SharePipline from '@/assets/Employee/SharePipline.svg'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -177,7 +182,7 @@ export const getOpportunitiesColumns = ({
                         <Avatar>
                             <AvatarImage src={opportunity.profile_picture} />
                             {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{opportunity.opportunity_name.split('')[0]}</AvatarFallback> */}
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[opportunity.id % fallBackColorClasses.length]}`}>
+                            <AvatarFallback className={`font-normal ${fallBackColorClasses[opportunity.id % fallBackColorClasses.length]}`}>
                                 {opportunity.opportunity_name.split('')[0]}
                             </AvatarFallback>
                         </Avatar>
@@ -420,7 +425,7 @@ export const getPipelineColumns = ({
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />
                             {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback> */}
-                            <AvatarFallback className={`font-bold ${fallBackColorClasses[colorIndex]}`}>
+                            <AvatarFallback className={`font-normal ${fallBackColorClasses[colorIndex]}`}>
                                 {pipeline.name.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
@@ -476,19 +481,45 @@ export const getPipelineColumns = ({
                         /> */}
 
                         {permission.includes('opportunities.edit') &&(pipeline?.shares?.length==0) && 
-                        <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
-                            setSelectedPipeline(pipeline.id)
-                            navigate({to: `/${identifier}/opportunities/edit/pipeline`});
-                        }} />
+                        // <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
+                        //     setSelectedPipeline(pipeline.id)
+                        //     navigate({to: `/${identifier}/opportunities/edit/pipeline`});
+                        // }} />
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <PencilLine className="w-5 h-5 text-muted-foreground" onClick={() => { 
+                                    setSelectedPipeline(pipeline.id)
+                                    navigate({to: `/${identifier}/opportunities/edit/pipeline`});
+                                }}/>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit</p>
+                            </TooltipContent>
+                        </Tooltip>
                     }    
                         {permission.includes('opportunities.delete') &&(pipeline?.shares?.length==0) && 
-                        <Trash2
-                            className='cursor-pointer w-5 h-5 text-black hover:text-red-600 transition-colors'
-                            onClick={openDeleteDialog}
-                        />
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Trash2
+                                    className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
+                                    onClick={openDeleteDialog}
+                                />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Delete</p>
+                            </TooltipContent>
+                        </Tooltip>
                         }
                         {permission.includes('opportunities.edit') && 
-                            <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
+                            // <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Share2 className="w-5 h-5 text-muted-foreground" onClick={()=>{openShareDialog(setOpen)}}/>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Share</p>
+                                </TooltipContent>
+                            </Tooltip>
                         } 
                         <DeletePipline
                             isOpen={isDeleteDialogOpen}

@@ -6,6 +6,7 @@ import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
 import type { ControllerRenderProps, FieldError, UseFormReturn } from "react-hook-form"
 import { Contact } from "@/types/contact"
+import { useTranslation } from "react-i18next"
 
 interface Props {
   name: keyof Contact
@@ -14,6 +15,8 @@ interface Props {
   type?: string
   rules?: {
     required?: { value: boolean; message: string }
+    minLength?: { value: number; message: string }
+    maxLength?: { value: number; message: string }
     validate?: Record<string, (value: unknown) => boolean | string>
   }
   form: UseFormReturn<Contact>
@@ -63,6 +66,7 @@ export const InputField = ({
   const isPassword = name === "password"
 
   const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name)
+    const { t } = useTranslation()
 
   return (
     <FormField
@@ -91,6 +95,7 @@ export const InputField = ({
           },
         },
       }}
+        
 
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>
@@ -134,29 +139,46 @@ export const InputField = ({
                     }
                   }}
                   onChange={(e) => {
-                    let value = e.target.value
+                    let value = e.target.value;
+
+                    // === LIVE VALIDATION: if more than 50 chars ===
+                    if (value.length > 50) {
+                      form.setError(name, {
+                        type: "maxLength",
+                        message: t("contact.add_contact_form.validation_reached_50")
+                      });
+                      return; // Block input
+                    } else {
+                      // Clear error when user goes back under limit
+                      form.clearErrors(name);
+                    }
 
                     if (isPassword && onPasswordChange) {
-                      value = value.replace(/\s/g, "")
+                      value = value.replace(/\s/g, "");
                       onPasswordChange(
                         { ...e, target: { ...e.target, value } },
                         field as ControllerRenderProps<Contact, "password">
-                      )
-                    } else {
-                      if (handleInputTrim) value = handleInputTrim(value)
-
-                      if (isPhoneField) {
-                        const digitsOnly = value.replace(/\D/g, "")
-                        form.setValue(name, digitsOnly, { shouldValidate: true }) // only digits stored
-                        return // don't call field.onChange, because it overrides controlled value
-                      }
-
-                      field.onChange(value)
+                      );
+                      return;
                     }
+
+                    if (handleInputTrim) value = handleInputTrim(value);
+
+                    if (isPhoneField) {
+                      const digitsOnly = value.replace(/\D/g, "");
+                      if (digitsOnly.length > 10) return;
+                      form.setValue(name, digitsOnly, { shouldValidate: true });
+                      return;
+                    }
+
+                    field.onChange(value);
                   }}
 
-                  maxLength={50}
-                  minLength={2}
+
+
+
+                  // maxLength={50}
+                  // minLength={2}
                   // value={typeof field.value === "string" || typeof field.value === "number" ? field.value : ""}
                   value={
                     isPhoneField && typeof field.value === "string"

@@ -4,10 +4,13 @@ import { Button } from '@/components/ui/button';
 import StripeIcon from '@/assets/stripe.svg';
 import { Link2 } from "lucide-react";
 import axios from 'axios';
+import { useTranslation } from "react-i18next";
+
 
 const StripeConnect: React.FC = () => {
     const [connected, setConnected] = useState(false);
     const [loading, setLoading] = useState(true);
+    const { t } = useTranslation();
     const [connecting, setConnecting] = useState(false);
     const [disconnecting, setDisconnecting] = useState(false);
 
@@ -62,10 +65,10 @@ const StripeConnect: React.FC = () => {
                         </div>
                     </div>
 
-                    <h2 className="text-xl font-semibold">Stripe</h2>
+                    <h2 className="text-xl font-semibold">{t('software_integration.stripe.name')}</h2>
 
                     <p className="text-gray-600 text-sm leading-relaxed font-funnel text-left">
-                        Connect your Stripe account to enable seamless online payment processing and automatic transaction syncing inside Arches CRM.
+                        {t('software_integration.stripe.description')}
                     </p>
                     <hr />
                     <Button
@@ -80,14 +83,14 @@ const StripeConnect: React.FC = () => {
                         <Link2 className="w-5 h-5 mr-2" />
 
                         {loading
-                            ? "Checking..."
+                            ? t('software_integration.checking')
                             : connecting
-                            ? "Connecting..."
+                            ? t('software_integration.connecting')
                             : disconnecting
-                            ? "Disconnecting..."
+                            ? t('software_integration.disconnecting')
                             : connected
-                            ? "Disconnect"
-                            : "Connect"}
+                            ? t('software_integration.disconnect')
+                            : t('software_integration.connect')}
                     </Button>
 
                 </CardContent>

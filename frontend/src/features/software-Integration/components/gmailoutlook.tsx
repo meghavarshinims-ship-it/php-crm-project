@@ -11,13 +11,15 @@ import {
 } from "@/api/gmailoutlook"
 import { usePermissionStore } from "@/stores/permissionStore"
 import { Link2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 export default function EmailIntegration() {
+    const { t } = useTranslation();
     const [gmailStatus, setGmailStatus] = useState<GmailStatusResponse | null>(null)
     const [loading, setLoading] = useState(true)
     const [gmailConnecting, setGmailConnecting] = useState(false)
     const [gmailDisconnecting, setGmailDisconnecting] = useState(false)
-    
+
     const rawUserData = localStorage.getItem('user_data');
     const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
     const currentEmployeeId = userData.id;
@@ -32,21 +34,21 @@ export default function EmailIntegration() {
         const workEmail = urlParams.get('work_email');
 
         if (gmailConnected === 'connected' && email) {
-            toast.success(`Gmail connected successfully! (${email})`, { duration: 4000 });
+            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
             // Clean URL
             window.history.replaceState({}, document.title, window.location.pathname);
         } else if (error) {
             const errorMessages: Record<string, string> = {
-                'token_exchange_failed': 'Failed to exchange authorization code. Please try again.',
-                'profile_fetch_failed': 'Failed to fetch Gmail profile. Please try again.',
-                'callback_failed': 'OAuth callback failed. Please try again.',
-                'email_mismatch': gmailEmail && workEmail 
-                    ? `Gmail account (${gmailEmail}) does not match your work email (${workEmail}). Please login with your work email.`
-                    : 'Gmail email does not match your work email. Please use your work email.',
+                'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'profile_fetch_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'callback_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'email_mismatch': gmailEmail && workEmail
+                    ? `${t('software_integration.gmail_outlook.email_mismatch')} (${gmailEmail}) ${t('software_integration.gmail_outlook.does_not_match')} (${workEmail}). ${t('software_integration.gmail_outlook.use_work_email')}`
+                    : t('software_integration.gmail_outlook.email_mismatch_simple'),
             };
-            
-           setTimeout(() => {
-                toast.info(errorMessages[error] || `Gmail connection failed: ${error}`, { duration: 6000 });
+
+            setTimeout(() => {
+                toast.info(errorMessages[error] || `${t('software_integration.gmail_outlook.gmail_connection_failed')}: ${error}`, { duration: 6000 });
                 window.history.replaceState({}, document.title, window.location.pathname);
             }, 2000);
         }
@@ -85,18 +87,18 @@ export default function EmailIntegration() {
     const handleGmailLogin = async () => {
         try {
             setGmailConnecting(true);
-            
+
             // Get OAuth URL from backend
             const authData = await getGmailAuthUrl(currentEmployeeId);
-            
-            toast.info('Redirecting to Gmail authorization...', { duration: 2000 });
-            
+
+            toast.info(t('software_integration.common.loading'), { duration: 2000 });
+
             // Redirect to Google OAuth
             window.location.href = authData.url;
-            
+
         } catch (error: any) {
             console.error('Gmail login failed:', error);
-            const errorMessage = error.response?.data?.message || 'Failed to get Gmail authorization URL. Please try again.';
+            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.connection_failed');
             toast.error(errorMessage, { duration: 4000 });
             setGmailConnecting(false);
         }
@@ -107,11 +109,11 @@ export default function EmailIntegration() {
         try {
             setGmailDisconnecting(true);
             await disconnectGmail(currentEmployeeId);
-            toast.success('Gmail disconnected successfully!', { duration: 3000 });
+            toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
             await checkGmailStatus();
         } catch (error: any) {
             console.error('Failed to disconnect Gmail:', error);
-            const errorMessage = error.response?.data?.message || 'Failed to disconnect Gmail. Please try again.';
+            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.disconnect_failed');
             toast.error(errorMessage, { duration: 3000 });
         } finally {
             setGmailDisconnecting(false);
@@ -203,29 +205,29 @@ export default function EmailIntegration() {
         disconnecting: boolean;
         description: string;
     }) => {
-            //const tokenExpired = isTokenExpired(expiresAt);
-    //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
- const permission = usePermissionStore((state) => state.permissions);
-    return (
-       <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
-        <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
-                {/* Icon with status indicator */}
-                <div className="relative mb-4">
-                    <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
-                        {icon}
-                    </div>
-                    {/* {!loading && (
+        //const tokenExpired = isTokenExpired(expiresAt);
+        //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
+        const permission = usePermissionStore((state) => state.permissions);
+        return (
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
+                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
+                    {/* Icon with status indicator */}
+                    <div className="relative mb-4">
+                        <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
+                            {icon}
+                        </div>
+                        {/* {!loading && (
                         <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
                             connected ? 'bg-green-500' : 'bg-gray-400'
                         }`}>
                         </div>
                     )} */}
-                </div>
+                    </div>
 
-                {/* Title and Status */}
-                <div>
-                    <h2 className="text-xl font-semibold ">{title}</h2>
-                    {/* <p className={`text-sm mt-1  ${connected ? 'text-green-600' : 'text-gray-600'}`}>
+                    {/* Title and Status */}
+                    <div>
+                        <h2 className="text-xl font-semibold ">{title}</h2>
+                        {/* <p className={`text-sm mt-1  ${connected ? 'text-green-600' : 'text-gray-600'}`}>
                         {loading ? 'Checking status...' :
                             connected ? 'Connected' : 'Not Connected'}
                     </p>
@@ -234,10 +236,10 @@ export default function EmailIntegration() {
                             Employee: {employeeName}
                         </p>
                     )} */}
-                </div>
+                    </div>
 
-                {/* Connection Details */}
-                {/* {connected && email && (
+                    {/* Connection Details */}
+                    {/* {connected && email && (
                     <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-gray-600 ">Email:</span>
@@ -262,57 +264,56 @@ export default function EmailIntegration() {
                     </div>
                 )} */}
 
-                {/* Description */}
-                <p className="text-gray-600 text-sm leading-relaxed text-left">
-                    {connected
-                        ? `Your ${title} account is connected and ready to sync emails.`
-                        : description
+                    {/* Description */}
+                    <p className="text-gray-600 text-sm leading-relaxed text-left">
+                        {connected
+                            ? t('software_integration.gmail_outlook.connected_description', { title })
+                            : description
+                        }
+                    </p>
+
+                    <hr />
+
+                    {/* Action Button - FIXED: Only check connected status */}
+                    {permission.includes('settings.software_integration.add') &&
+                        <Button
+                            className={`w-fit font-medium py-2 rounded-md ${connected
+                                    ? 'bg-red-600 hover:bg-red-700 text-white'
+                                    : 'bg-background hover:bg-blue-700 text-black hover:text-white'
+                                }`}
+                            onClick={connected ? onDisconnect : onConnect}
+                            disabled={loading || connecting || disconnecting}
+                        >
+                            {connected ? (
+                                <Link2 className="w-5 h-5 mr-2" />
+                            ) : (
+                                <Link2 className="w-5 h-5 mr-2" />
+                            )}
+                            {loading ? t('software_integration.checking') :
+                                connecting ? t('software_integration.connecting') :
+                                    disconnecting ? t('software_integration.disconnecting') :
+                                        connected ? t('software_integration.disconnect') : t('software_integration.connect')}
+                        </Button>
                     }
-                </p>
 
-                <hr />
-
-                {/* Action Button - FIXED: Only check connected status */}
-                {permission.includes('settings.software_integration.add') && 
-                <Button
-                    className={`w-fit font-medium py-2 rounded-md ${
-                        connected
-                            ? 'bg-red-600 hover:bg-red-700 text-white'
-                            : 'bg-background hover:bg-blue-700 text-black hover:text-white'
-                    }`}
-                    onClick={connected ? onDisconnect : onConnect}
-                    disabled={loading || connecting || disconnecting}
-                >
-                    {connected ? (
-                        <Link2 className="w-5 h-5 mr-2" />
-                    ) : (
-                        <Link2 className="w-5 h-5 mr-2" />
-                    )}
-                    {loading ? 'Checking...' :
-                        connecting ? 'Connecting...' :
-                            disconnecting ? 'Disconnecting...' :
-                                connected ? 'Disconnect' : 'Connect'}
-                </Button>
-                }
-
-                {/* Token Expiry Info - Show for all connected accounts */}
-                {/* {connected && expiresAt && (
+                    {/* Token Expiry Info - Show for all connected accounts */}
+                    {/* {connected && expiresAt && (
                     <div className="w-full text-center">
                         <p className="text-xs text-gray-500 ">
                             {formatExpiryDate(expiresAt)}
                         </p>
                     </div>
                 )} */}
-            </CardContent>
-        </Card>
-    );
-};
-    
+                </CardContent>
+            </Card>
+        );
+    };
+
 
     return (
         <div className="flex items-start justify-start">
             <EmailCard
-                title="Gmail"
+                title={t('software_integration.gmail_outlook.name')}
                 icon={<img src={GmailIcon} alt="Gmail" className="w-12 h-12" />}
                 connected={gmailStatus?.gmail?.connected || false}
                 email={gmailStatus?.gmail?.email ?? null}
@@ -324,7 +325,7 @@ export default function EmailIntegration() {
                 onDisconnect={handleGmailDisconnect}
                 connecting={gmailConnecting}
                 disconnecting={gmailDisconnecting}
-                description="Connect your Gmail with Arches CRM to bring all conversations in one place. Stay on top of client communication without switching tabs."
+                description={t('software_integration.gmail_outlook.description')}
             />
         </div>
     );

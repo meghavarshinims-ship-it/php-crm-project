@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PlusCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from 'react-i18next'
 import { Drawer } from '@/features/lot/components/Drawer'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
@@ -26,6 +27,7 @@ interface LotsDrawerProps {
 
 
 export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawerProps) {
+  const { t } = useTranslation()
 
    const { id } = useParams({
         from: '/$identifier/_authenticated/community/$id/',
@@ -85,8 +87,8 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
       if (missingLots.length > 0) {
         const message =
           missingLots.length === 1
-            ? `Enter lot number for lot ${missingLots[0]}`
-            : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+            ? t('community.lot.enterLotNumberForLot', { lot: missingLots[0] })
+            : t('community.lot.enterLotNumbersForLots', { lots: missingLots.join(", ") });
         toast.error(message, { duration: 3000 });
         return;
       }
@@ -94,8 +96,8 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
       if (duplicateLots.length > 0) {
         const message =
           duplicateLots.length === 1
-            ? `Lot number already used at ${duplicateLots[0]}`
-            : `Duplicate lot numbers found at lots ${duplicateLots.join(", ")}`;
+            ? t('community.lot.lotNumberAlreadyUsed', { position: duplicateLots[0] })
+            : t('community.lot.duplicateLotNumbers', { positions: duplicateLots.join(", ") });
         toast.error(message, { duration: 3000 });
         return;
       }
@@ -119,10 +121,10 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
     setAddOption(data[0]?.id)
     setOpen(false)
     setLots([emptyInfo])
-    toast.success("Lot created successfully", { duration: 3000 });
+    toast.success(t('community.lot.lotCreatedSuccessfully'), { duration: 3000 });
 
     } catch (error) {
-       handleApiError(error, "Failed to update lot");
+       handleApiError(error, t('community.lot.failedToUpdateLot'));
   } finally{
     setLoading(false)
   }
@@ -140,7 +142,7 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
       } else if (error instanceof Error) {
       toast.error(`${message}: ${error.message}`, { duration: 3000 });
     } else {
-      toast.error(`${message}: Unknown error`, { duration: 3000 });
+      toast.error(`${message}: ${t('common.unknownError')}`, { duration: 3000 });
     }
   };
 
@@ -150,7 +152,7 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
         setOpen(true)
         setLots([emptyInfo])
       }} className='h-10'>
-        <PlusCircle className='h-4 w-4' /> Add lot
+        <PlusCircle className='h-4 w-4' /> {t('community.lot.addLot')}
       </Button>
 
       <Drawer open={open} onClose={() => setOpen(false)}>
@@ -165,7 +167,7 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
         {/* Header */}
         <div className='mb-4'>
           <h2 className='border-b border-gray-200 pb-2 text-[18px] font-semibold text-[#111322]'>
-            Create Lots
+            {t('community.lot.createLots')}
           </h2>
         </div>
 
@@ -177,15 +179,15 @@ export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawer
         {/* Buttons right after list */}
         <div className='mt-4 flex items-center gap-3'>
           <Button variant='outline' onClick={addLot}>
-            <PlusCircle className='h-4 w-4' /> Add
+            <PlusCircle className='h-4 w-4' /> {t('common.add')}
           </Button>
           <Button disabled={loading} onClick={handleSave} className='ml-auto'>
              {loading ? (
               <>
-                Saving...
+                {t('common.saving')}
               </>
             ) : (
-              "Save"
+              t('common.save')
             )}
           </Button>
         </div>

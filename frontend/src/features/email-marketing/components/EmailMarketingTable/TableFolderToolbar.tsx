@@ -29,27 +29,42 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
 
     const [open, setOpen] = useState(false)
     const [folderName, setFolderName] = useState("")
-    const [errors, setErrors] = useState<Record<string, string>>({})
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({})
     const { mutate: createFolder } = useCreateEmailFolder()
+
+    const folderNameRegex = /^[A-Za-z0-9\s'-]+$/;
+
+    const validateFolderName = (
+        label: string,
+        value: string,
+        min = 3,
+        max = 50
+    ): string | undefined => {
+        if (!value.trim()) return `${label} is required`;
+        if (value.length < min) return `${label} must be at least ${min} characters`;
+        if (value.length > max) return `${label} cannot exceed ${max} characters`;
+        if (!folderNameRegex.test(value))
+            return `${label} cannot contain special characters`;
+
+        return undefined;
+    };
 
     // ✅ Field-specific live validation
     const handleFieldChange = (field: string, value: string) => {
-        if (field === "folderName") setFolderName(value)
+        if (field === "folderName") {
+            setFolderName(value);
 
-        setErrors((prev) => {
-        const newErrors = { ...prev }
+            const err = validateFolderName("Folder name", value, 3, 50);
 
-        // Remove error if value is now valid
-        if (value.trim()) {
-            delete newErrors[field]
-        } else {
-            if (field === "folderName")
-            newErrors.folderName = "Folder Name is required"
+            setErrors((prev) => ({
+                ...prev,
+                folderName: err || undefined,
+            }));
+
+            return;
         }
+    };
 
-        return newErrors
-        })
-    }
 
     // ✅ Reset form
     const resetForm = () => {
@@ -63,25 +78,25 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
     }, [open])
 
     const handleSave = (e: React.FormEvent) => {
-        e.preventDefault()
+        e.preventDefault();
 
-        if (!folderName.trim()) {
-        setErrors({ folderName: "Folder Name is required" })
-        return
+        const err = validateFolderName("Folder name", folderName, 3, 50);
+
+        if (err) {
+            setErrors({ folderName: err });
+            return;
         }
 
-        // ✅ Call API (no UI change)
         createFolder(
-        { name: folderName },
-        {
+            { name: folderName },
+            {
             onSuccess: () => {
-            console.log("✅ Folder created:", folderName)
-            resetForm()
-            setOpen(false)
+                resetForm();
+                setOpen(false);
             },
-        }
-        )
-    }
+            }
+        );
+    };
 
 
     return (

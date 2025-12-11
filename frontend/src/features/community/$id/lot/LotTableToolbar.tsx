@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Search } from 'lucide-react'
 import { getSalesAgent } from '@/api/Community'
+import { useTranslation } from 'react-i18next'
 import { getLotStatus } from '@/api/lot'
 import { Input } from '@/components/ui/input'
 import {
@@ -36,6 +37,7 @@ interface OptionLot {
 
 const LotTableToolbar = React.memo(
   ({ filters, setFilters, setAddOption,setPage, homeDesigns }: Props) => {
+    const { t } = useTranslation()
 
     const { user, company } = useAuth();
     const isHomeBuilder = company?.crm_type == "homeBuilder";
@@ -68,7 +70,7 @@ const LotTableToolbar = React.memo(
       try {
         const data = await getSalesAgent(searchAgent)
         const formattedOptions = [
-          { label: 'Select Sales Agent', value: '0' },
+          { label: t('community.form.selectSalesAgent'), value: '0' },
           ...data.map((item: any) => ({
             label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
             value: String(item.id),
@@ -84,8 +86,8 @@ const LotTableToolbar = React.memo(
     }, [searchAgent])
 
     const homeTypeOptions = [
-  { label: 'Available Home', value: '1' },
-  { label: 'Model Home', value: '2' },
+  { label: t('community.lot.availableHome'), value: '1' },
+  { label: t('community.lot.modelHome'), value: '2' },
 ]
 
 
@@ -100,7 +102,7 @@ const LotTableToolbar = React.memo(
               </span>
               <Input
                 className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
-                placeholder='Search by Lot No or Home Designs'
+                placeholder={t('community.lot.searchByLotNoOrHomeDesigns')}
                 type='text'
                 onChange={(e) => {
                   setFilters((prev: any) => ({
@@ -128,12 +130,12 @@ const LotTableToolbar = React.memo(
                 className='flex h-10 w-[200px] justify-between border-[1.5px] border-gray-300 font-normal'
                 style={{ borderRadius: '5px', height: '40px' }}
               >
-                <SelectValue placeholder='Select Sales Agent' />
+                <SelectValue placeholder={t('community.form.selectSalesAgent')} />
               </SelectTrigger>
               <SelectContent>
                 <div className='p-2'>
                   <Input
-                    placeholder='Search Agents...'
+                    placeholder={t('community.form.searchAgents')}
                     value={searchAgent}
                     onChange={(e) => setAgentSearch(e.target.value)}
                     className='mb-2 w-full'
@@ -148,7 +150,7 @@ const LotTableToolbar = React.memo(
                   ))
                 ) : (
                   <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
+                    {t('common.noDataFound')}
                   </div>
                 )}
               </SelectContent>
@@ -157,8 +159,8 @@ const LotTableToolbar = React.memo(
 
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
             <SingleSelectDropdown
-              label='Home Type'
-              placeholder='Home Type'
+              label={t('community.lot.homeType')}
+              placeholder={t('community.lot.homeType')}
               options={homeTypeOptions}
               onChange={(opt) => {
                 setFilters((prev: any) => ({
@@ -172,8 +174,8 @@ const LotTableToolbar = React.memo(
 
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
             <SingleSelectDropdown
-              label='Status'
-              placeholder='Status'
+              label={t('common.status')}
+              placeholder={t('common.status')}
               options={lotStatusOptions}
               onChange={(opt) => {
                 setFilters((prev: any) => ({

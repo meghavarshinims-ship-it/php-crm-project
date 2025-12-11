@@ -3454,6 +3454,10 @@ const EditOpportunities = ({ }) => {
   }, [id, reloadFlag])
         const { t } = useTranslation();
 
+  useEffect(() => {
+    setEditOpportunityActiveTab('opportunity details'); // default first tab
+  }, [id]); // reset whenever 'id' changes (new opportunity)
+
   return (
     <div className='flex h-full flex-col rounded-xl p-2'>
       <Tabs

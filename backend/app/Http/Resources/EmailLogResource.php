@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
 class EmailLogResource extends JsonResource
 {
     /**
@@ -14,14 +14,15 @@ class EmailLogResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $lang = auth()->user()->preferred_language ?? 'en';
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
             "to_email" => $this->to_email,
             "cc" => $this->cc,
             "bcc" => $this->bcc,
-            "subject" => $this->subject,
-            "body" => $this->body,
+            "subject" => !empty($this->subject)?DynamicTranslator::auto_translate($this->subject,$lang):'',
+            "body" => !empty($this->body)?DynamicTranslator::auto_translate($this->body,$lang):'',
             "sent_at" => $this->sent_at,
             "parent_id" => $this->parent_id,
 

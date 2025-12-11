@@ -8,19 +8,12 @@ import { useUpdateAppointment } from '../hooks/useUpdateAppointment'
 import { useAppointments } from './appointment-provider'
 import { AppointmentStep } from './appointment-step'
 import { ContactStep } from './contact-step'
+import { useTranslation } from 'react-i18next'
 
-export type BookingData = {
-  selectedDate: Date | null
-  selectedTime: string | null
-  firstName: string
-  lastName: string
-  phone: string
-  email: string
-  additionalInfo: string
-  consent: boolean
-}
+import { BookingData } from './types'
 
 export function AppointmentBooking() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { identifier, calendarName } = useParams({
     from: '/$identifier/widget/booking/$calendarName/',
@@ -99,7 +92,7 @@ export function AppointmentBooking() {
       appointment_source: 'Calendar',
     })
       .then((result) => {
-        toast.success('Appointment scheduled successfully!', { duration: 3000 })
+        toast.success(t('calendar.appointment_scheduled_success'), { duration: 3000 })
 
         console.log(result, 'RESULT')
         router.navigate({
@@ -114,7 +107,7 @@ export function AppointmentBooking() {
         })
       })
       .catch(() => {
-        toast.error('Failed to schedule appointment. Please try again.', {
+        toast.error(t('calendar.schedule_failed'), {
           duration: 3000,
         })
       })

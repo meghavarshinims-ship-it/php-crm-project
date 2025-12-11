@@ -37,6 +37,7 @@ import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -95,6 +96,7 @@ function TemplateListSkeleton() {
 }
 
 export const PhoneNumberListView = () => {
+    const { t } = useTranslation();
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -111,9 +113,9 @@ export const PhoneNumberListView = () => {
         try {
             await deleteWhatsappPhoneNumber(id);
             setData((prev) => prev.filter((row) => row.id !== id));
-            toast.success("Phone number deleted successfully");
+            toast.success(t('whatsapp.phone_deleted_successfully'));
         } catch (err) {
-            toast.error("Failed to delete phone number");
+            toast.error(t('whatsapp.failed_to_delete_phone'));
         } finally {
             setLoading(false);
         }
@@ -145,9 +147,9 @@ export const PhoneNumberListView = () => {
                 );
             }
 
-            toast.success(`Phone number ${newStatus === 1 ? 'activated' : 'deactivated'} successfully`);
+            toast.success(t(`whatsapp.phone_${newStatus === 1 ? 'activated' : 'deactivated'}_successfully`));
         } catch (err) {
-            toast.error("Failed to update phone number status");
+            toast.error(t('whatsapp.failed_to_update_phone_status'));
         }
     };
 
@@ -177,7 +179,7 @@ export const PhoneNumberListView = () => {
             const apiData = await getWhatsappPhoneNumbers();
             setData(mapApiToRows(apiData));
         } catch (error) {
-            toast.error("Failed to load phone numbers", {
+            toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
                 duration: 3000,
             });
         } finally {
@@ -202,7 +204,7 @@ export const PhoneNumberListView = () => {
                 toast.error(`No results found for "${query}"`, { duration: 3000 });
             }
         } catch (error) {
-            toast.error("Failed to search phone numbers");
+                toast.error(t('whatsapp.failed_to_search_phone_numbers'));
         } finally {
             setLoading(false);
         }
@@ -247,7 +249,7 @@ export const PhoneNumberListView = () => {
                 ) : data.length === 0 ? (
                     <Card>
                         <p className="text-center text-gray-500 py-6">
-                            {searchedValue ? `No results found for "${searchedValue}"` : "No data found"}
+                            {searchedValue ? `${t('whatsapp.no_results_found')} "${searchedValue}"` : t('whatsapp.no_data_found')}
                         </p>
                     </Card>
                 ) : (
@@ -295,14 +297,15 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
+    const { t } = useTranslation();
     const [templates, setTemplates] = useState<any[]>([]);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [metaStatus, setMetaStatus] = useState("Loading...")
-    const [verificationStatus, setVerificationStatus] = useState("Loading...")
-    const [accountName, setAccountName] = useState("Loading...")
+    const [metaStatus, setMetaStatus] = useState(t('whatsapp.loading'))
+    const [verificationStatus, setVerificationStatus] = useState(t('whatsapp.loading'))
+    const [accountName, setAccountName] = useState(t('whatsapp.loading'))
     const [templatesLoading, setTemplatesLoading] = useState(true)
     const [searchValue, setSearchValue] = useState("")
     // Add state for message analytics
@@ -319,16 +322,16 @@ export const WhatsAppBusiness = () => {
                     setTokenMessage("");
                 } else {
                     setTokenDialogOpen(true);
-                    setTokenMessage("Your WhatsApp token is inactive or expired.");
+                    setTokenMessage(t('whatsapp.token_expired'));
                 }
             } catch (error: any) {
                 console.error('Error checking WhatsApp status:', error);
                 if (error.response?.status === 500 || error.response?.status === 404) {
                     setTokenDialogOpen(true);
-                    setTokenMessage("WhatsApp connection not found. Please connect your WhatsApp account first.");
+                    setTokenMessage(t('whatsapp.not_connected'));
                 } else {
                     setTokenDialogOpen(true);
-                    setTokenMessage("Failed to check WhatsApp status. Please try again.");
+                    setTokenMessage(t('whatsapp.failed_to_check_status'));
                 }
             }
         };
@@ -365,16 +368,16 @@ export const WhatsAppBusiness = () => {
                 // Handle different status scenarios
                 if (data?.account_status === 'NOT_CONNECTED') {
                     setTokenDialogOpen(true);
-                    setTokenMessage('WhatsApp not connected. Please connect your WhatsApp account first.');
+                    setTokenMessage(t('whatsapp.not_connected'));
                 } else if (data?.account_status === 'NO_WABA_SELECTED') {
                     setTokenDialogOpen(true);
-                    setTokenMessage('No WhatsApp Business Account selected. Please select a WABA account.');
+                    setTokenMessage(t('whatsapp.no_waba_selected'));
                 } else if (data?.account_status === 'TOKEN_EXPIRED') {
                     setTokenDialogOpen(true);
-                    setTokenMessage('WhatsApp access token has expired. Please reconnect your account.');
+                    setTokenMessage(t('whatsapp.token_expired'));
                 } else if (data?.account_status === 'RESTRICTED') {
                     setTokenDialogOpen(true);
-                    setTokenMessage('Your WhatsApp Business Account has restrictions. Please check your Meta Business Manager.');
+                    setTokenMessage(t('whatsapp.restricted'));
                 }
 
             } catch (error: any) {
@@ -399,7 +402,7 @@ export const WhatsAppBusiness = () => {
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
-                toast.error("Failed to load templates. Please refresh the page.", {
+                toast.error(t('whatsapp.failed_to_load_templates'), {
                     duration: 3000, // duration in ms (4 seconds)
                 });
                 setTemplates([]);
@@ -424,10 +427,10 @@ export const WhatsAppBusiness = () => {
         try {
             await deleteWhatsppTemplate(id);
             setTemplates(templates.filter((tpl) => tpl.id !== id));
-            toast.success("Template deleted successfully", { duration: 3000 });
+            toast.success(t('whatsapp.template_deleted_successfully'), { duration: 3000 });
         } catch (error: any) {
             console.error('Error deleting template:', error);
-            toast.error("Failed to delete template. Please try again.");
+            toast.error(t('whatsapp.failed_to_delete_template'));
         }
     }
 
@@ -464,7 +467,7 @@ export const WhatsAppBusiness = () => {
             setTemplates(Array.isArray(data) ? data : []);
         } catch (error: any) {
             console.error('Error searching templates:', error);
-            toast.error("Failed to search templates. Please try again.");
+            toast.error(t('whatsapp.failed_to_search_templates'));
             setTemplates([]);
         } finally {
             setTemplatesLoading(false);
@@ -485,10 +488,10 @@ export const WhatsAppBusiness = () => {
             const data = await getAllWhatsappTemplates();
             setTemplates(Array.isArray(data) ? data : []);
 
-            toast.success("Templates synced successfully from Facebook");
+            toast.success(t('whatsapp.templates_synced_successfully'));
         } catch (error: any) {
             console.error('Error syncing templates:', error);
-            toast.error("Failed to sync templates from Facebook");
+            toast.error(t('whatsapp.failed_to_sync_templates'));
         } finally {
             setTemplatesLoading(false);
         }
@@ -507,7 +510,7 @@ export const WhatsAppBusiness = () => {
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>WhatsApp Connection Required</DialogTitle>
+                        <DialogTitle>{t('whatsapp.connection_required')}</DialogTitle>
                         <DialogDescription>{tokenMessage}</DialogDescription>
                     </DialogHeader>
                     <Button
@@ -517,7 +520,7 @@ export const WhatsAppBusiness = () => {
                             navigate({ to: `/${identifier}/integrations` });
                         }}
                     >
-                        Go to Integrations
+                        {t('whatsapp.go_to_integrations')}
                     </Button>
                 </DialogContent>
             </Dialog>
@@ -528,7 +531,7 @@ export const WhatsAppBusiness = () => {
                     <div className="">
                         <h1 className="text-md  font-semibold">{accountName}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
-                            <span className="font-medium text-sm ">Account Status</span>
+                            <span className="font-medium text-sm ">{t('whatsapp.account_status')}</span>
                             <Badge
                                 variant="secondary"
                                 className={`${metaStatus === 'ACTIVE' ? 'text-green-700 bg-green-100' :
@@ -539,7 +542,7 @@ export const WhatsAppBusiness = () => {
                             >
                                 ✓ {metaStatus}
                             </Badge>
-                            <span className="font-medium text-sm ">Meta Business Verification</span>
+                            <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
                                 variant="secondary"
                                 className={`${verificationStatus === "verified" || verificationStatus === "approved"
@@ -557,7 +560,7 @@ export const WhatsAppBusiness = () => {
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full md:w-auto">
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
                             <p className="text-xs text-muted-foreground ">
-                                Total Messages Sent (last 7 days)
+                                {t('whatsapp.total_messages_sent')}
                             </p>
                             {analyticsLoading ? (
                                 <Skeleton className="h-6 w-8" />
@@ -569,7 +572,7 @@ export const WhatsAppBusiness = () => {
                         </div>
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
                             <p className="text-xs text-muted-foreground ">
-                                Total Messages Delivered (last 7 days)
+                                {t('whatsapp.total_messages_delivered')}
                             </p>
                             {analyticsLoading ? (
                                 <Skeleton className="h-6 w-8" />
@@ -590,24 +593,24 @@ export const WhatsAppBusiness = () => {
                         <TabsTrigger
                             value="numbers"
                             className="flex items-center p-2 relative px-4 py-3 text-gray-600
-                                data-[state=active]:text-blue-600 
-                                data-[state=active]:after:content-[''] 
-                                data-[state=active]:after:absolute 
-                                data-[state=active]:after:bottom-0 
-                                data-[state=active]:after:left-0 
-                                data-[state=active]:after:h-[2px] 
-                                data-[state=active]:after:w-full 
+                                data-[state=active]:text-blue-600
+                                data-[state=active]:after:content-['']
+                                data-[state=active]:after:absolute
+                                data-[state=active]:after:bottom-0
+                                data-[state=active]:after:left-0
+                                data-[state=active]:after:h-[2px]
+                                data-[state=active]:after:w-full
                                 data-[state=active]:after:bg-blue-600 "
                         >
-                            Numbers
+                            {t('whatsapp.numbers')}
                         </TabsTrigger>
                         <TabsTrigger
                             value="templates"
                             className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 "
                         >
-                            Templates
+                            {t('whatsapp.templates')}
                             <span className="ml-1 rounded bg-blue-50  px-2 py-0.5 text-xs text-blue-600">
-                                {templates.length} Templates
+                                {templates.length} {t('whatsapp.templates')}
                             </span>
                         </TabsTrigger>
                     </TabsList>
@@ -622,7 +625,7 @@ export const WhatsAppBusiness = () => {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input
                                     type="text"
-                                    placeholder="Search"
+                                    placeholder={t('whatsapp.search_templates')}
                                     className="pl-9 w-full"
                                     value={searchValue}
                                     onChange={handleSearchChange}
@@ -636,13 +639,13 @@ export const WhatsAppBusiness = () => {
                                     disabled={templatesLoading}
                                 >
                                     <RefreshCw className="mr-1 h-4 w-4" />
-                                    {templatesLoading ? 'Syncing...' : 'Sync Templates From Facebook'}
+                                    {templatesLoading ? t('whatsapp.syncing') : t('whatsapp.sync_templates_from_facebook')}
                                 </Button>
                                 <Button
                                     className="bg-[#373DC0] hover:bg-blue-600 text-white "
                                     onClick={handleCreateTemplate}
                                 >
-                                    <span className="mr-1">＋</span> Create Template
+                                    <span className="mr-1">＋</span> {t('whatsapp.create_template')}
                                 </Button>
                             </div>
                         </div>
@@ -652,7 +655,7 @@ export const WhatsAppBusiness = () => {
                         ) : templates.length === 0 ? (
                             <Card className="p-8 text-center">
                                 <p className="text-gray-500">
-                                    {searchValue ? `No templates found for "${searchValue}"` : "No templates found"}
+                                    {searchValue ? `${t('whatsapp.no_results_found')} "${searchValue}"` : t('whatsapp.no_templates_found')}
                                 </p>
                             </Card>
                         ) : (
@@ -697,9 +700,9 @@ export const WhatsAppBusiness = () => {
                                                         </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>{t('whatsapp.edit')}</DropdownMenuItem>
                                                         <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
-                                                            Delete
+                                                            {t('whatsapp.delete')}
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -734,7 +737,7 @@ export const WhatsAppBusiness = () => {
                                                 className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
                                                 onClick={() => handleView(tpl.id)}
                                             >
-                                                View Report <TrendingUp className="ml-1 h-4 w-4" />
+                                                {t('whatsapp.view_report')} <TrendingUp className="ml-1 h-4 w-4" />
                                             </Button>
                                         </CardFooter>
                                     </Card>

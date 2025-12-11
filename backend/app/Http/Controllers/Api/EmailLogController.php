@@ -135,6 +135,7 @@ class EmailLogController extends Controller
      */
     public function compose(EmailLogRequest $request)
     {
+        
         try {
             Log::info('Composing email via Gmail API', [
                 'contact_id' => $request->contact_id,
@@ -571,6 +572,32 @@ class EmailLogController extends Controller
             ]);
 
             return apiResponse(500, "Failed to update favorite status: " . $e->getMessage());
+        }
+    }
+
+    public function getConnectedAccount()
+    {
+        try {
+            $master_id = auth()->user()->id;
+            $integration = Integration::on('tenant')
+            ->where(function ($q) {
+                $q->where('provider','like','outlook%')
+                ->orWhere('provider', 'like','gmail%');
+            })
+            ->where('master_id',$master_id)
+            ->orderBy('connection_order', 'asc')
+            ->get();
+            return response()->json([
+                'code'    => 200,
+                'message' => "Email Lists retrieved successfully",
+                'data' => $integration           
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+            'code'    => 500,
+            'message' => "Failed to retrieve email lists: " . $e->getMessage(),
+            'data' => null           
+        ]);
         }
     }
 }
