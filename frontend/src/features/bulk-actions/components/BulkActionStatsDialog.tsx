@@ -10,9 +10,11 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useBulkActionStats, useDownloadBulkActionReport } from '../hooks/useBulkActions';
+import DataTableCursorPagination from '@/components/common-table/pagination/DataTableCursorPagination';
 import { ColumnDef } from '@tanstack/react-table';
-import type { LogEntry } from '../types/bulk-actions.types';
+import type { LogEntry, BulkActionStatsResponse } from '../types/bulk-actions.types';
 import { CommonTable } from '@/components/common-table/CommonTable';
+import { api } from '@/lib/api';
 
 interface BulkActionStatsDialogProps {
     open: boolean;
@@ -27,8 +29,27 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     actionId,
 }) => {
     const [activeTab, setActiveTab] = useState<'all' | 'success' | 'warning' | 'error'>('all');
+    const [cursor, setCursor] = useState<number | null>(null);
+    const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
+
     const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
     const downloadReport = useDownloadBulkActionReport();
+
+    // Function to fetch page data for cursor pagination
+    const fetchPageData = async (pageCursor: number | null) => {
+        if (!actionId) return { data: [], meta: { pagination: { next_cursor: null, has_more: false } } };
+
+        const params: any = {};
+        if (pageCursor) params.cursor = pageCursor;
+
+        const response = await api.contacts.getBulkActionStats(actionId, params);
+        const responseData = response.data.data as unknown as BulkActionStatsResponse;
+
+        return {
+            data: responseData.logs,
+            meta: { pagination: responseData.pagination }
+        };
+    };
 
     const handleDownload = () => {
         if (actionId) {
@@ -85,7 +106,12 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             accessorKey: 'message',
             header: 'Message',
             cell: ({ row }) => (
-                <span className="text-sm text-gray-900">{row.original.message}</span>
+                <span
+                    className="text-sm text-gray-900 truncate block max-w-xs"
+                    title={row.original.message}
+                >
+                    {row.original.message}
+                </span>
             ),
         },
         {
@@ -97,13 +123,13 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
     ];
 
-    const filteredData = statsResponse?.logs.filter((item) => {
+    const filteredData = currentLogs.filter((item) => {
         if (activeTab === 'all') return true;
         if (activeTab === 'success') return item.status === 'success';
         if (activeTab === 'warning') return item.status === 'warning';
         if (activeTab === 'error') return item.status === 'error';
         return true;
-    }) || [];
+    });
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
@@ -173,7 +199,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                All ({statsResponse.logs.length})
+                                All ({currentLogs.length})
                             </button>
                             <button
                                 onClick={() => setActiveTab('success')}
@@ -216,6 +242,15 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 }
                             />
                         </div>
+                        {/* Cursor Pagination */}
+                        <DataTableCursorPagination
+                            cursor={cursor}
+                            setCursor={setCursor}
+                            fetchPage={fetchPageData}
+                            onPageData={setCurrentLogs}
+                            moduleKey="bulk-action-logs"
+                        />
+
 
                         {/* Download Button */}
                         <div className="mt-6 flex justify-start">

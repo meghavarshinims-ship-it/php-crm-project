@@ -359,8 +359,8 @@ export const api = {
     }): Promise<AxiosResponse<BulkActionsResponse>> =>
       axios.get('/contacts-upload-files', { params }),
 
-    getBulkActionStats: (actionId: number): Promise<AxiosResponse<BulkActionStatsResponse>> =>
-      axios.get(`/contact-uploads/${actionId}/logs`),
+    getBulkActionStats: (actionId: number, params?: Record<string, any>): Promise<AxiosResponse<BulkActionStatsResponse>> =>
+      axios.get(`/contact-uploads/${actionId}/logs`, { params }),
 
     downloadBulkActionReport: (actionId: number): Promise<AxiosResponse<Blob>> =>
       axios.get(`/contacts-upload-files/${actionId}/download`, {
