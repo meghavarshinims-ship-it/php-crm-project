@@ -144,10 +144,7 @@ class OutlookController extends Controller
             ], 422);
         }
         // 6️⃣ Save tenant-specific integration
-        $account_exist = Integration::on('tenant')->where(function ($q) {
-                $q->where('provider', 'like','outlook%')
-                ->orWhere('provider', 'like','gmail%');
-            })->orderBy('connection_order','desc')->first();
+        $account_exist = Integration::on('tenant')->where('account_identifier', 'email')->orderBy('connection_order','desc')->first();
            
         if(!empty($account_exist)){
             try{
@@ -164,6 +161,7 @@ class OutlookController extends Controller
                         'subscription_id'  => $subscription['id'] ?? null,
                         'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                     ]),
+                    'account_identifier'=> 'email',
                     'connected_at' => now(),
                     'provider'  => 'outlook-'. $connection_order,
                     'connected_account'  => $outlookEmail,
@@ -197,7 +195,8 @@ class OutlookController extends Controller
                     'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                 ]),
                 'connected_at' => now(),
-                'connected_account'  => $outlookEmail
+                'connected_account'  => $outlookEmail,
+                'account_identifier'=> 'email'
             ]
         );
         }

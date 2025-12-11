@@ -20,7 +20,8 @@ class Integration extends Model
         'last_sync_at',
         'status',
         'connection_order',
-        'connected_account'
+        'connected_account',
+        'account_identifier'
     ];
 
     protected $casts = [
