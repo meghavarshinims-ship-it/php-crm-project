@@ -95,9 +95,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     public static function createFromRequest(EmailLogRequest $request)
     {
+        
         self::disableAuditing();
         $emailLog = self::create($request->getEmailLogPayload());
-        
         // ✅ Auto-link reply to parent message
         if (!empty($request->parent_id)) {
             $parent = self::find($request->parent_id);
@@ -132,77 +132,124 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         $providerUsed = 'system';
         $mailSent     = false;
+        if(isset($request->from_email_address)&&(!empty($request->from_email_address))){
+            $checkIntegration = Integration::where('account_identifier', 'email')
+                    ->where('master_id', $user?->id)
+                    ->where('connected_account', $request->from_email_address)
+                    ->first();
+            if($checkIntegration){ 
+                if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
+                    $result = self::sendViaOutlook($user, $emailLog, $request);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $checkIntegration->provider;
+                        self::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'references' => $result['references'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                            'mail_user_id'=>$result['mail_user_id'] ?? null,
+                        ]);
+                        self::enableAuditing();
+                    }
+                    
+                } else if (preg_match('/^gmail(?:-\d+)?$/', $checkIntegration->provider)) {
+                    $gmailIntegration = Integration::where('account_identifier', 'email')
+                    ->where('connected_account', $request->from_email_address)
+                    ->where('key', 'access_token')
+                    ->where('master_id', $user?->id)
+                    ->first();
+                    $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = $checkIntegration->provider;
+                        self::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                        ]);
+                        self::enableAuditing();
+                    }
+                }
+            }else{
+                // Add audit log
+                auditRelationChange($emailLog, 'created', "email", null, "Account not connected", false);
 
-        // ✅ 1️⃣ Try SendGrid first
-        $sendGridIntegration = Integration::where('provider', Integration::PROVIDER_SENDGRID)
-            ->where('key', 'config')
-            ->first();
-        
-        if ($sendGridIntegration) {
-            $result = self::sendViaSendGrid($emailLog, $replyToEmail, $sendGridIntegration);
-            if ($result['success']) {
-                $mailSent     = true;
-                $providerUsed = Integration::PROVIDER_SENDGRID;
+                return $emailLog;
             }
-        }
-
-        // ✅ 2️⃣ Outlook
-        if (!$mailSent) {
-            $outlookIntegration = Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+        }else{
+            // ✅ 1️⃣ Try SendGrid first
+            $sendGridIntegration = Integration::where('provider', Integration::PROVIDER_SENDGRID)
                 ->where('key', 'config')
-                ->where('master_id', $user?->id)
                 ->first();
-           
-            if ($outlookIntegration) {
-                
-                $result = self::sendViaOutlook($user, $emailLog, $request);
+            
+            if ($sendGridIntegration) {
+                $result = self::sendViaSendGrid($emailLog, $replyToEmail, $sendGridIntegration);
                 if ($result['success']) {
                     $mailSent     = true;
-                    $providerUsed = Integration::PROVIDER_OUTLOOK;
-                    self::disableAuditing();
-                    $emailLog->update([
-                        'message_id' => $result['message_id'] ?? null,
-                        'references' => $result['references'] ?? null,
-                        'thread_id'  => $result['thread_id'] ?? null,
-                        'mail_user_id'=>$result['mail_user_id'] ?? null,
-                    ]);
-                    self::enableAuditing();
+                    $providerUsed = Integration::PROVIDER_SENDGRID;
                 }
+            }
+
+            // ✅ 2️⃣ Outlook
+            if (!$mailSent) {
+                $outlookIntegration = Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+                    ->where('key', 'config')
+                    ->where('master_id', $user?->id)
+                    ->first();
+            
+                if ($outlookIntegration) {
+                    
+                    $result = self::sendViaOutlook($user, $emailLog, $request);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = Integration::PROVIDER_OUTLOOK;
+                        self::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'references' => $result['references'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                            'mail_user_id'=>$result['mail_user_id'] ?? null,
+                        ]);
+                        self::enableAuditing();
+                    }
+                }
+            }
+            
+
+            // ✅ 3️⃣ Gmail
+            if (!$mailSent) {
+                $gmailIntegration = Integration::where('provider', Integration::PROVIDER_GMAIL)
+                    ->where('key', 'access_token')
+                    ->where('master_id', $user?->id)
+                    ->first();
+
+                if ($gmailIntegration) {
+                    $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = Integration::PROVIDER_GMAIL;
+                        self::disableAuditing();
+                        $emailLog->update([
+                            'message_id' => $result['message_id'] ?? null,
+                            'thread_id'  => $result['thread_id'] ?? null,
+                        ]);
+                        self::enableAuditing();
+                    }
+                }
+            }
+
+            // ✅ 4️⃣ Fallback: Laravel default SMTP
+            if (!$mailSent) {
+                Mail::to($emailLog->to_email)
+                    ->cc($emailLog->cc ?? [])
+                    ->bcc($emailLog->bcc ?? [])
+                    ->send(new EmailMailable($emailLog, $replyToEmail));
+
+                $providerUsed = 'system';
             }
         }
         
-
-        // ✅ 3️⃣ Gmail
-        if (!$mailSent) {
-            $gmailIntegration = Integration::where('provider', Integration::PROVIDER_GMAIL)
-                ->where('key', 'access_token')
-                ->where('master_id', $user?->id)
-                ->first();
-
-            if ($gmailIntegration) {
-                $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
-                if ($result['success']) {
-                    $mailSent     = true;
-                    $providerUsed = Integration::PROVIDER_GMAIL;
-                    self::disableAuditing();
-                    $emailLog->update([
-                        'message_id' => $result['message_id'] ?? null,
-                        'thread_id'  => $result['thread_id'] ?? null,
-                    ]);
-                    self::enableAuditing();
-                }
-            }
-        }
-
-        // ✅ 4️⃣ Fallback: Laravel default SMTP
-        if (!$mailSent) {
-            Mail::to($emailLog->to_email)
-                ->cc($emailLog->cc ?? [])
-                ->bcc($emailLog->bcc ?? [])
-                ->send(new EmailMailable($emailLog, $replyToEmail));
-
-            $providerUsed = 'system';
-        }
 
         // Update email log
         self::disableAuditing();
@@ -831,11 +878,18 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     private static function sendViaOutlook($user, $emailLog, $request)
     {
-       
-        $integration = Integration::where('provider', 'outlook')
+        if(isset($request->from_email_address)&&(!empty($request->from_email_address))){
+            $integration = Integration::where('connected_account', $request->from_email_address)
+            ->where('master_id', $user?->id)
+            ->where('connected_account', $request->from_email_address)
+            ->first();
+        }else{
+            $integration = Integration::where('provider', 'outlook')
             ->where('key', 'config')
             ->where('master_id', $user?->id)
             ->first();
+        }
+        
     
         if (!$integration) {
             return ['success' => false];

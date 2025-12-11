@@ -222,8 +222,20 @@ class EmailIntegrationController extends Controller
             // Validate Gmail email matches employee work email
             $gmailEmail = strtolower(trim($userProfile['email']));
             $workEmail = strtolower(trim($employee->work_email));
-
-            if ($gmailEmail !== $workEmail) {
+            
+            // Count existing Gmail accounts
+            $existingCount = Integration::where('master_id', $employeeId)
+                ->where('account_identifier', 'email')
+                ->distinct()
+                ->count('connected_account');
+            
+            // Set provider name
+            $providerName = $existingCount === 0 
+                ? Integration::PROVIDER_GMAIL
+                : 'gmail-' . $existingCount;
+            
+            // First Gmail connection → must match work email
+            if ($existingCount === 0 && $gmailEmail !== $workEmail) {
                 Log::warning('Gmail email does not match employee work email', [
                     'employee_id' => $employeeId,
                     'employee_name' => $employee->first_name . ' ' . $employee->last_name,
@@ -263,7 +275,7 @@ class EmailIntegrationController extends Controller
             ];
            
             // Store Gmail integration data for this employee
-            $this->storeGmailIntegrationForEmployee($employeeId, $employeeData);
+            $this->storeGmailIntegrationForEmployee($employeeId, $employeeData,$userProfile['email'],'email',$providerName);
 
             Integration::where('provider', Integration::PROVIDER_OUTLOOK)
                 ->where('master_id', $employeeId)
@@ -319,17 +331,25 @@ class EmailIntegrationController extends Controller
     /**
      * Store Gmail integration data for specific employee
      */
-    private function storeGmailIntegrationForEmployee($employeeId, $data)
+    private function storeGmailIntegrationForEmployee($employeeId, $data,$connectedEmail,$account_identifier,$providerName)
     {
+        
+        $lastConnectionOrder = Integration::where('master_id', $employeeId)
+    ->max('connection_order');
+
+    $nextConnectionOrder = $lastConnectionOrder ? $lastConnectionOrder + 1 : 1;
         
         try {
             foreach ($data as $key => $value) {
                 if ($value !== null) {
                     Integration::updateOrCreate(
                         [
-                            'provider' => Integration::PROVIDER_GMAIL,
-                            'key' => $key,
-                            'master_id' => $employeeId 
+                          'provider'           => $providerName,
+                        'master_id'          => $employeeId,
+                        'connected_account'  => $connectedEmail,   
+                        'account_identifier' => $key === 'email' ? $account_identifier : '', 
+                        'connection_order' => $key === 'email' ? $nextConnectionOrder : '0', 
+                        'key'               => $key,
                         ],
                         [
                             'value' => is_array($value) ? json_encode($value) : $value,

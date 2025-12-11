@@ -268,7 +268,7 @@ class EmailLogController extends Controller
     {
         // create model first so we can reference relations when creating notification
         $emailLogModel = EmailLog::createFromRequest($request);
-
+        
         // Create notification for agent about the sent email
         /*try {
             $contact = $emailLogModel->contact;
@@ -572,6 +572,41 @@ class EmailLogController extends Controller
             ]);
 
             return apiResponse(500, "Failed to update favorite status: " . $e->getMessage());
+        }
+    }
+
+    public function getConnectedAccount()
+    {
+        try {
+            $master_id = auth()->user()->id;
+            $integration = Integration::on('tenant')
+            ->where('account_identifier','email')
+            ->where('master_id',$master_id)
+            ->orderBy('connection_order', 'asc')
+            ->get();
+            $email_account = [];
+            foreach ($integration as $key => $value) {
+                $email_account[] = [
+                    'id' => $value->id,
+                    'name' => $value->connected_account,
+                    'provider' => $value->provider,
+                    'connection_order' => $value->connection_order,
+                    'connected_at' => $value->connected_at,
+                    'connected_account' => $value->connected_account,
+                    'account_identifier' => $value->account_identifier,
+                ];
+            }
+            return response()->json([
+                'code'    => 200,
+                'message' => "Email Lists retrieved successfully",
+                'data' => $email_account          
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+            'code'    => 500,
+            'message' => "Failed to retrieve email lists: " . $e->getMessage(),
+            'data' => null           
+        ]);
         }
     }
 }

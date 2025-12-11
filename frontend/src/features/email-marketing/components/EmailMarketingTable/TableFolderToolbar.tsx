@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import AddTemplatesDialog from "./AddTemplatesDialog"
 import { Separator } from "@radix-ui/react-separator"
+import { useTranslation } from "react-i18next"
+
 import {
   Dialog,
   DialogClose,
@@ -23,30 +25,46 @@ interface TableToolbarProps {
 }
 
 export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
+      const { t } = useTranslation();
 
     const [open, setOpen] = useState(false)
     const [folderName, setFolderName] = useState("")
-    const [errors, setErrors] = useState<Record<string, string>>({})
+    const [errors, setErrors] = useState<Record<string, string | undefined>>({})
     const { mutate: createFolder } = useCreateEmailFolder()
+
+    const folderNameRegex = /^[A-Za-z0-9\s'-]+$/;
+
+    const validateFolderName = (
+        label: string,
+        value: string,
+        min = 3,
+        max = 50
+    ): string | undefined => {
+        if (!value.trim()) return `${label} is required`;
+        if (value.length < min) return `${label} must be at least ${min} characters`;
+        if (value.length > max) return `${label} cannot exceed ${max} characters`;
+        if (!folderNameRegex.test(value))
+            return `${label} cannot contain special characters`;
+
+        return undefined;
+    };
 
     // ✅ Field-specific live validation
     const handleFieldChange = (field: string, value: string) => {
-        if (field === "folderName") setFolderName(value)
+        if (field === "folderName") {
+            setFolderName(value);
 
-        setErrors((prev) => {
-        const newErrors = { ...prev }
+            const err = validateFolderName("Folder name", value, 3, 50);
 
-        // Remove error if value is now valid
-        if (value.trim()) {
-            delete newErrors[field]
-        } else {
-            if (field === "folderName")
-            newErrors.folderName = "Folder Name is required"
+            setErrors((prev) => ({
+                ...prev,
+                folderName: err || undefined,
+            }));
+
+            return;
         }
+    };
 
-        return newErrors
-        })
-    }
 
     // ✅ Reset form
     const resetForm = () => {
@@ -60,25 +78,25 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
     }, [open])
 
     const handleSave = (e: React.FormEvent) => {
-        e.preventDefault()
+        e.preventDefault();
 
-        if (!folderName.trim()) {
-        setErrors({ folderName: "Folder Name is required" })
-        return
+        const err = validateFolderName("Folder name", folderName, 3, 50);
+
+        if (err) {
+            setErrors({ folderName: err });
+            return;
         }
 
-        // ✅ Call API (no UI change)
         createFolder(
-        { name: folderName },
-        {
+            { name: folderName },
+            {
             onSuccess: () => {
-            console.log("✅ Folder created:", folderName)
-            resetForm()
-            setOpen(false)
+                resetForm();
+                setOpen(false);
             },
-        }
-        )
-    }
+            }
+        );
+    };
 
 
     return (
@@ -89,7 +107,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                         <Input
                         type="text"
-                        placeholder="Search"
+                        placeholder={t("common.search")}
                         value={search}
                         onChange={(e) => onSearch(e.target.value)}
                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full md:w-[19rem]"
@@ -101,16 +119,16 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
-                                        <Button className="" variant="outline">Add Folder</Button>
+                                        <Button className="" variant="outline">{t("email_template.header_add_folder")}</Button>
                                     </DialogTrigger>
                                     <DialogContent className="sm:max-w-[425px]">
                                         <DialogHeader>
-                                            <DialogTitle>Add New Folder</DialogTitle>
+                                            <DialogTitle>{t("email_template.header_add_new_folder")}</DialogTitle>
                                         </DialogHeader>
                                         <Separator className="bg-gray-300 h-[1px]" />
                                         <div className="grid gap-4">
                                             <div className="grid gap-3">
-                                            <Label htmlFor="foldername">Folder Name<span className="text-red-500 -ml-2">*</span></Label>
+                                            <Label htmlFor="foldername">{t("email_template.label_folder")}<span className="text-red-500 -ml-2">*</span></Label>
                                             <Input
                                                 id="foldername"
                                                 name="foldername"
@@ -119,7 +137,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                                     handleFieldChange("folderName", e.target.value)
                                                 }
                                                 className={errors.folderName ? "border-red-500" : ""}
-                                                placeholder="Enter folder name"
+                                                placeholder={t("email_template.placeholder_folder")}
                                                 />
                                                 {errors.folderName && (
                                                 <p className="text-red-500 text-sm">
@@ -130,9 +148,9 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                         </div>
                                         <DialogFooter>
                                             <DialogClose asChild>
-                                                <Button variant="outline">Cancel</Button>
+                                                <Button variant="outline">{t("email_template.button_cancel")}</Button>
                                             </DialogClose>
-                                            <Button type="submit" onClick={handleSave}>Save</Button>
+                                            <Button type="submit" onClick={handleSave}>{t("email_template.button_save")}</Button>
                                         </DialogFooter>
                                     </DialogContent>
                                 </form>

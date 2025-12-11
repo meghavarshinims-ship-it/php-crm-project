@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import axios from "axios";
 import { MultiSelectStatus } from "./statusOption";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
+import { useTranslation } from "react-i18next";
+
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -41,6 +43,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         from: undefined,
         to: undefined,
     });
+const { t } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -273,7 +276,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                                     dateRange.to!,
                                     "dd MMM yyyy"
                                 )}`
-                                : "Select date range"}
+                                : t("common.select_date_range")}
                         </Button>
                     </PopoverTrigger>
 
@@ -295,7 +298,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select Employee"
+                        placeholder={t("common.placeholder_employee")}
                     />
                 </div>
 
@@ -319,7 +322,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                     >
                         <Search className="w-4 h-4" />
-                        {loading ? "Searching..." : "Search"}
+                        {loading ? t("common.searching") :t("common.search")}
                     </Button>
 
                     {hasActiveFilters && filtersApplied && (
@@ -329,7 +332,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
-                            Clear
+                           { t("common.clear")}
                         </Button>
                     )}
                 </div>
@@ -344,7 +347,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                 >
                     <FileDown className="w-4 h-4" />
-                    {exporting ? "Exporting..." : "Export"}
+                    {exporting ?   t("common.exporting") :   t("common.label_export")}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
@@ -354,7 +357,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
                             onClick={handleExport}
                         >
-                            Excel
+                           {t("common.label_excel")}
                         </div>
                     </div>
                 )}
