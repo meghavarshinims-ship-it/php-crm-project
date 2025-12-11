@@ -1451,7 +1451,7 @@ function ChatSection({
               <PopoverTrigger asChild>
                 <button className='flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between'>
                   <div className='flex items-center gap-1'>
-                    <span>From: </span>
+                    <span>{t("opportunity.text.from")}: </span>
                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                   </div>
                 </button>
@@ -1479,7 +1479,7 @@ function ChatSection({
               <PopoverTrigger asChild>
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
-                    <span>To: </span>
+                    <span>{t("opportunity.text.to")}: </span>
                     <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
                   </div>
                 </button>
@@ -1507,8 +1507,8 @@ function ChatSection({
               // <img src={EmptyMsgState} alt='' className='mx-auto' />
               <EmptyCardState
                 imageSrc={EmptyNoText}
-                title='No messages yet.'
-                description='Start a new chat to stay connected.'
+                title= {t("opportunity.text.no_message")}
+                description={t("opportunity.text.start_new_chat")}
               // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
               />
             ) : (
@@ -1674,7 +1674,7 @@ function ChatSection({
                             navigate({ to: `/${identifier}/integrations` })
                           }
                         >
-                         {t("opportunity.calls.connect_twilio")}
+                         {t("opportunity.calls_opportunity.connect_twilio")}
                         </Button>
                       </div>
                     )
@@ -1861,6 +1861,8 @@ function EmailHistory({
     Object.values(groupedEmails).every((emails: any) => emails.length === 0)
 
   if (isEmpty) {
+                const { t } = useTranslation();
+
     return (
       <div>
         {showCreationModel && (
@@ -1874,8 +1876,8 @@ function EmailHistory({
           {!showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
-              title='Inbox is clear'
-              description='No new mail right nowâ€"check back later.'
+              title={t("opportunity.email.clear_inbox")}
+              description={t("opportunity.email.no_email_message")}
             // primaryButton={{
             //   label: 'Compose',
             //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -1886,6 +1888,7 @@ function EmailHistory({
       </div>
     )
   }
+const { t } = useTranslation();
 
   return (
     <div className='flex flex-col gap-6'>
@@ -1905,8 +1908,8 @@ function EmailHistory({
           !showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
-              title='Inbox is clear'
-              description='No new mail right now—check back later.'
+              title={t("opportunity.email.clear_inbox")}
+              description={t("opportunity.email.no_email_message")}
             // primaryButton={{
             //   label: 'Compose',
             //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -3630,7 +3633,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  Add Note
+                  {t("opportunity.notes.add_note")}
                 </Button>
               ) : (
                 <Button
@@ -3639,7 +3642,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                 {t("opportunity.notes.discard")}
                 </Button>
               )}
             </div>
@@ -3665,8 +3668,8 @@ const EditOpportunities = ({ }) => {
                     !showCreationModel && (
                       <EmptyCardState
                         imageSrc={EmptyNoNote}
-                        title='No notes yet'
-                        description='Add a note to capture your thoughts or updates.'
+                        title={t("opportunity.notes.no_notes")}
+                        description={t("opportunity.notes.notes_desc")}
                       // primaryButton={{
                       //   label: 'Add Note',
                       //   onClick: () => setShowCreationModel(!showCreationModel),
@@ -3823,8 +3826,8 @@ const EditOpportunities = ({ }) => {
                     !showCreationModel && (
                       <EmptyCardState
                         imageSrc={EmptyNoCall}
-                        title= {t("opportunity.calls.no_calls_found")}
-                        description={t("opportunity.calls.log_schedule")}/>
+                        title= {t("opportunity.calls_opportunity.no_calls_found")}
+                        description={t("opportunity.calls_opportunity.log_schedule")}/>
                     )
                   }
                   renderItem={(call: any, idx: number) => (
@@ -3948,7 +3951,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(true)}
                 >
                   <Mail className='h-5 w-5' />
-                  Compose
+                 {t("opportunity.email.compose")}
                 </Button>
               ) : (
                 <Button
@@ -3957,7 +3960,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>

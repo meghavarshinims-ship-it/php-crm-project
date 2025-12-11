@@ -76,16 +76,14 @@
     "discard": "Discard",
     "no_results": "No results",
     "to": "to",
-
     "time": "Time",
-
     "supported_file_types_png_jpg": "Supported file types: PNG, JPG",
     "exporting": "Exporting...",
     "sending": "Sending...",
     "learn_more": "Learn More",
     "slNo": "Sl. No.",
     "title": "Title",
-    "file" : "File",
+    "file": "File",
     "category": "Category",
     "sortOrder": "Sort Order",
     "saving": "Saving...",
@@ -94,11 +92,11 @@
     "options": "Options",
     "no_results_found": "No results found",
     "yes_delete": "Yes, delete",
-    "select_date_range":"Select date range",
-    "placeholder_employee":"Select Employee",
-    "clear":"Clear",
+    "select_date_range": "Select date range",
+    "placeholder_employee": "Select Employee",
+    "clear": "Clear",
     "label_export": "Export",
-    "label_excel":"Excel"
+    "label_excel": "Excel"
   },
   "user_role": {
     "title": "User",
@@ -257,86 +255,68 @@
     "apply": "Apply",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Buyer",
-    "primary_contact":"Primary Contact",
-    "profile_picture":"Profile Picture",
-    "upload":"Upload",
-    "remove":"Remove",
-    "first_name_required":"First name is required",
-    "gender":"Gender",
-    "placeholder_gender":"'Select Gender",
-    "male":"Male",
-    "female":"Female",
-    "other":"Other",
-    "date_of_birth":" Date of Birth",
-    "placeholder_date_of_birth":"  Select Date of Birth",
-    "email":" Email",
-    "placeholder_email":" Enter Email",
-    "email_required":"Email is required",
-    "primary_number":" Primary Number",
-    "placeholder_primary_number":"Enter Primary Number",
-    "secondary_number":"Secondary Number",
-    "placeholder_secondary_number":"Enter Secondary Number",      
-    "source":"Source",
+    "primary_contact": "Primary Contact",
+    "profile_picture": "Profile Picture",
+    "upload": "Upload",
+    "remove": "Remove",
+    "first_name_required": "First name is required",
+    "gender": "Gender",
+    "placeholder_gender": "'Select Gender",
+    "male": "Male",
+    "female": "Female",
+    "other": "Other",
+    "date_of_birth": " Date of Birth",
+    "placeholder_date_of_birth": "  Select Date of Birth",
+    "email": " Email",
+    "placeholder_email": " Enter Email",
+    "email_required": "Email is required",
+    "primary_number": " Primary Number",
+    "placeholder_primary_number": "Enter Primary Number",
+    "secondary_number": "Secondary Number",
+    "placeholder_secondary_number": "Enter Secondary Number",
+    "source": "Source",
     "owner_requried": "Owner is required",
-    "owner":" Owner (Assign To)",
-   
-    "followers":"Followers",
-    "select_followers":"Select Followers",
-    "country":" Country",
-    "placeholder_country":"Select Country",
-    "state":"State",
-    "placeholder_state":"Select State",
-    "city":"City",
-    "placeholder_city":"Select City",
-    "zip_code":"  Zip Code",
-    "placeholder_zip_code":"Enter Zip Code",
-    "address":"Address",
-    "placeholder_address":"  Enter Address",
-    " price_range":"Price Range",
-    "placeholder_price_range":" Select Price Range",
-    "secondary_contact":" Secondary Contact",
-    "relationship":"Relationship",
-    "placeholder_relationship":" Select Relationship",
-    "placeholder_valid_email":" Please enter a valid email address",
-    "contact_number":"  Contact Number",
-    "placeholder_contact_number":" Enter Contact Number",
-    "cancel":"Cancel",
-    "submit":"Submit",
-    "header_add_contact":"Add new tag",
-    "created_tag":"Tag created successfully",
-    " tags":"Tags",
-    "select_tags":"Select Tags",
-    "add_new_tag":"Add New Tag",
-    "create_and_save":"  Create and save a new tag",
-    "tag_name":" Tag Name",
+    "owner": " Owner (Assign To)",
+    "followers": "Followers",
+    "select_followers": "Select Followers",
+    "country": " Country",
+    "placeholder_country": "Select Country",
+    "state": "State",
+    "placeholder_state": "Select State",
+    "city": "City",
+    "placeholder_city": "Select City",
+    "zip_code": "  Zip Code",
+    "placeholder_zip_code": "Enter Zip Code",
+    "address": "Address",
+    "placeholder_address": "  Enter Address",
+    " price_range": "Price Range",
+    "placeholder_price_range": " Select Price Range",
+    "secondary_contact": " Secondary Contact",
+    "relationship": "Relationship",
+    "placeholder_relationship": " Select Relationship",
+    "placeholder_valid_email": " Please enter a valid email address",
+    "contact_number": "  Contact Number",
+    "placeholder_contact_number": " Enter Contact Number",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "header_add_contact": "Add new tag",
+    "created_tag": "Tag created successfully",
+    " tags": "Tags",
+    "select_tags": "Select Tags",
+    "add_new_tag": "Add New Tag",
+    "create_and_save": "  Create and save a new tag",
+    "tag_name": " Tag Name",
     "placeholder_tag_name": "Enter tag name",
-    "add_tag":"  Add",
-    "tags_required":"Tag name is required",
-    "enter_tag_name":"Enter tag name",
-    "add_new_source":"Add New Source",
-    "create_new_source":" Create a new source",
-    "new_source":"Source",
-    "placeholder_source":"Enter new source",
-    "add":"Add",
-    "select_source":"Select Source",
-    "search_placeholder":"Search sources...",
-
-
-    
-   
-
-
-
-
- 
-
-
- 
-                           
-
-
-
-
+    "add_tag": "  Add",
+    "tags_required": "Tag name is required",
+    "enter_tag_name": "Enter tag name",
+    "add_new_source": "Add New Source",
+    "create_new_source": " Create a new source",
+    "new_source": "Source",
+    "placeholder_source": "Enter new source",
+    "add": "Add",
+    "select_source": "Select Source",
+    "search_placeholder": "Search sources...",
     "delete_confirmation": {
       "title": "Delete Contact",
       "msg": "Are you sure you want to delete this contact?",
@@ -439,8 +419,8 @@
       "realtor_buyer_details": "Buyer Details",
       "realtor_contact_details": "Contact Details",
       "realtor_update_but": "Update",
-      "doc_uploaded":"100% uploaded",
-      "doc_error":"Error",
+      "doc_uploaded": "100% uploaded",
+      "doc_error": "Error",
       "tabs": {
         "call": "Call",
         "text": "Text",
@@ -559,8 +539,8 @@
       "placeholder_email": "Enter Email Address",
       "gender": "Gender",
       "placeholder_gender": "Select Gender",
-         "validation_min_3":"Minimum 3 characters required",
-    "validation_reached_50":"Maximum 50 characters allowed",
+      "validation_min_3": "Minimum 3 characters required",
+      "validation_reached_50": "Maximum 50 characters allowed",
       "dob": "Date of Birth",
       "placeholder_dob": "Select Date of Birth",
       "primary_number": "Primary Number",
@@ -578,7 +558,7 @@
       "placeholder_city": "Enter City",
       "state": "State",
       "zip_code": "Zip Code",
-       "placeholder_owner":"Select Owner",
+      "placeholder_owner": "Select Owner",
       "country": "Country",
       "price_range": "Price Range",
       "placeholder_price_range": "Select Price Range",
@@ -592,10 +572,10 @@
       "secondary_email": "Secondary Email Address",
       "validation_secondary_email": "Email is required",
       "validation_secondary_email_pattern": "Please enter a valid email address",
-      "placeholder_secondary_email": "Enter Email Address",  
+      "placeholder_secondary_email": "Enter Email Address",
       "contact_number": "Contact Number",
       "placeholder_contact_number": "Enter Contact Number",
-      "relationship": "Relationship",  
+      "relationship": "Relationship",
       "submit_button": "Submit",
       "cancel_button": "Cancel",
       "placeholder_zip_code": "Enter Zip Code",
@@ -604,7 +584,7 @@
       "add_new_contact_title": "Add New Contact",
       "add_new_buyer_title": "Add New Buyer",
       "submitting": " Submitting contact data...",
-      "placeholder_relationship": "Select Relationship",  
+      "placeholder_relationship": "Select Relationship",
       "tags": "Tags",
       "tag_modal": {
         "title": "Tags",
@@ -1593,7 +1573,7 @@
       "learn_more": "Learn more"
     }
   },
-  "homeDesign":{
+  "homeDesign": {
     "sections": {
       "general_information": "General Information",
       "attributes": "Home Design Attributes",
@@ -1601,13 +1581,13 @@
     },
     "title": "Home Design",
     "search_placeholder": "Search Home Designs",
-    "fetch_design_failed"  : "Error fetching designs:",
+    "fetch_design_failed": "Error fetching designs:",
     "fetch_home_design_failed": "Failed to load home designs",
     "add_home_design": "Add Home Design",
     "export_home_designs": "Export Home Designs",
     "clear_filters": "Clear Filters",
     "home_design": "Home Design",
-    "gallery" : "Gallery",
+    "gallery": "Gallery",
     "edit_home_design": "Edit Home Design",
     "home_designs": "Home Designs",
     "sq_feet": "Sq feet",
@@ -1623,7 +1603,6 @@
     "deleting": "Deleting...",
     "deleted_successfully": "Home design deleted successfully",
     "delete_failed": "Failed to delete!",
-
     "labels": {
       "home_design_name": "Home Design Name",
       "design_code": "Slug",
@@ -1644,7 +1623,6 @@
       "created": "created",
       "updated": "updated"
     },
-
     "placeholders": {
       "name": "Enter Home Design Name",
       "design_code": "Enter Slug",
@@ -1656,21 +1634,18 @@
       "plan_description": "Enter description...",
       "video_url": "Enter Video URL",
       "virtual_walkthrough": "Enter Virtual Walkthrough URL",
-
       "select_status_id": "Select Status",
       "select_home_design_story_id": "Select Story",
       "select_home_design_series_id": "Select Series",
       "select_communities": "Select Communities",
       "select_brochure_id": "Select Brochure"
     },
-
     "filters": {
       "clear_filters": "Clear Filters",
       "beds": "Beds",
       "baths": "Baths",
       "square_feet": "Sq Ft"
     },
-
     "beds": {
       "label": "Beds",
       "less_than_3": "<3 Beds",
@@ -1680,7 +1655,6 @@
       "4_5": "4.5 Beds",
       "5_plus": "5+ Beds"
     },
-
     "baths": {
       "label": "Baths",
       "less_than_3": "<3 Baths",
@@ -1690,7 +1664,6 @@
       "4_5": "4.5 Baths",
       "5_plus": "5+ Baths"
     },
-
     "squareFeet": {
       "label": "Sq Ft",
       "less_than_3000": "<3000",
@@ -1715,7 +1688,6 @@
       "csv": "Export as CSV",
       "pdf": "Export as PDF"
     },
-
     "toasts": {
       "failed_load_static": "Failed to load static data",
       "failed_load_data": "Failed to load home design data",
@@ -1727,66 +1699,50 @@
       "export_success": "Home Designs exported as {{type}}",
       "export_failed": "Failed to export {{type}}"
     },
-
     "dialogs": {
       "delete_video_title": "Delete Video?",
       "delete_video_msg": "Are you sure you want to delete this video? This action cannot be undone."
     },
-
     "errors": {
       "name_required": "Home design name is required",
       "name_max": "Home design name must be less than 50 characters",
       "name_regex": "Home design name can only contain letters, numbers, spaces, hyphens, and apostrophes",
       "no_spaces": "Home design name cannot be empty or just spaces",
       "name_min": "Home design name must be at least 3 characters",
-
       "status_required": "Status is required",
-
       "square_invalid": "Square footage must be a valid number",
       "square_range": "Square footage must be between 0 and 99999.99",
-
       "bedrooms_invalid": "Bedrooms must be a valid number",
       "bedroom_range": "Bedrooms must be between 0 and 99.5",
-
       "bathrooms_invalid": "Bathrooms must be a valid number",
       "bathroom_range": "Bathrooms must be between 0 and 99.5",
-
       "garage_invalid": "Garage capacity must be a valid number",
       "garage_range": "Garage capacity must be between 0 and 99",
-
       "exterior_invalid": "No of exteriors must be a valid number",
-
       "story_required": "Stories is required",
       "series_required": "Series is required",
-
       "description_spaces": "Description cannot be just spaces",
-
       "url_invalid": "Enter a valid URL",
       "url_spaces": "URL cannot be just spaces",
-
       "video_invalid": "Enter a valid video URL",
       "video_spaces": "Video URL cannot be just spaces",
-
       "community_required": "At least one community must be selected",
-
       "file_type_pdf": "Only PDF file is allowed",
       "file_size": "File size must be less than 10MB",
-
       "invalid_id": "Invalid home design ID"
     }
   },
-  
   "qmi": {
     "title": "QMI Brochure",
     "not_available": "N/A",
     "available": "Available",
     "fetch_error": "Error fetching QMI data",
     "no_data": "No QMI lots found",
-    "no_rows_selected" : "Please select at least one QMI lot to download",
-    "download_success" : "PDF downloaded successfully.",
-    "download_error":"Failed to download PDF",
-    "no_rows_selected_qmi":"Please select at least one QMI lot",
-    "export_qmi_lots":"Download Selected QMI Lots",
+    "no_rows_selected": "Please select at least one QMI lot to download",
+    "download_success": "PDF downloaded successfully.",
+    "download_error": "Failed to download PDF",
+    "no_rows_selected_qmi": "Please select at least one QMI lot",
+    "export_qmi_lots": "Download Selected QMI Lots",
     "download_pdf_email": "Download {{selectedRowsCount}} selected lot(s) as PDF or send via  email",
     "preparing_your_request": "Preparing download...",
     "send_email": "Send Mail",
@@ -1794,8 +1750,8 @@
     "lots_seleced": "{{selectedRowsCount}} lot(s) selected",
     "dropdown_error": "Error fetching dropdown data:",
     "choose_community": "Choose community",
-    "all_communities":"All Communities",
-    "invalid_email_format":"'Please enter valid email addresses. Separate multiple emails with commas.'",
+    "all_communities": "All Communities",
+    "invalid_email_format": "'Please enter valid email addresses. Separate multiple emails with commas.'",
     "filters": {
       "community": "Community Name",
       "home_design": "Home Design",
@@ -1851,17 +1807,14 @@
     },
     "all_home_designs": "All Home Designs",
     "all_statuses": "All Statuses",
-
     "actions": {
       "clear_filters": "Clear Filters",
       "send_mail": "Send Mail",
       "export_qmi": "Export QMI List"
     },
-
     "errors": {
       "dropdown_fetch_failed": "Failed to load dropdown filters"
     }
-
   },
   "builderOptions": {
     "title": "Builder Options",
@@ -1898,7 +1851,7 @@
   },
   "community": {
     "title": "Community",
-    "lot_tab":"Lot",
+    "lot_tab": "Lot",
     "updatingCommunity": "Update Community",
     "communityName": "Community Name",
     "searchCommunity": "Search Community",
@@ -2040,139 +1993,132 @@
     "sortOrderMinValue": "Sort order must be at least 1",
     "phoneRequired": "Phone number is required"
   },
-  "email_template":{
-    "header_email":"Email Templates",
-    "header_add_folder":"Add Folder",
-    "header_add_new_folder":"Add New Folder",
-    "label_folder":"Folder Name",
-    "placeholder_folder":"Enter folder name",
-    "button_cancel":"Cancel",
-    "button_save":"Save",
-    "label_title":"Title",
-    "label_updated_on":"Updated On",
-    "label_updated_by":"Updated By",
-    "label_actions":"Action",
-    "label_rename":"  Rename",
-    "button_delete":" Delete",
-    "placeholder_template":"Select Template Option",
-    "new_template":"New Template",
-    "choose_a_template":"Choose a Template",
-    "new_email_template":" New Email Template",
-    "template_name":" Template Name",
-    "placeholder_template_name":"Enter template name",
-    "folder":" Folder",
-    " loading_folders":"  Loading folders...",
-    "no_folders_found":"No folders found",
-    "subject":"Subject",
-    "placeholder_email":"Enter email subject",
-    "main_content":"Main Content",
-      "placeholder_email_desc":"Enter Description",
-      "loading_templates_available":"No templates available",
-    "loading_templates":"Loading templates...",
-    " preview":" Preview",
-    "close":" Close"
+  "email_template": {
+    "header_email": "Email Templates",
+    "header_add_folder": "Add Folder",
+    "header_add_new_folder": "Add New Folder",
+    "label_folder": "Folder Name",
+    "placeholder_folder": "Enter folder name",
+    "button_cancel": "Cancel",
+    "button_save": "Save",
+    "label_title": "Title",
+    "label_updated_on": "Updated On",
+    "label_updated_by": "Updated By",
+    "label_actions": "Action",
+    "label_rename": "  Rename",
+    "button_delete": " Delete",
+    "placeholder_template": "Select Template Option",
+    "new_template": "New Template",
+    "choose_a_template": "Choose a Template",
+    "new_email_template": " New Email Template",
+    "template_name": " Template Name",
+    "placeholder_template_name": "Enter template name",
+    "folder": " Folder",
+    " loading_folders": "  Loading folders...",
+    "no_folders_found": "No folders found",
+    "subject": "Subject",
+    "placeholder_email": "Enter email subject",
+    "main_content": "Main Content",
+    "placeholder_email_desc": "Enter Description",
+    "loading_templates_available": "No templates available",
+    "loading_templates": "Loading templates...",
+    " preview": " Preview",
+    "close": " Close"
   },
-
-  "inbox":{
-    "label_inbox":"Inbox",
-    "label_chat_text_box":" Chat Text Box",
-    "button_send":"Send",
-    "placeholder_send":"Type your messages...'",
-    "send_desc":"Your messages",
-    "send_message_with_chat":"Send a message to start a chat.",
-    "send_message":" Send message",
-    "email":"Email",
-    "chat":"Chat",
-    "placeholder_chat":"Search or start new chat",
-    "all_chats":" All Chats" ,
-    "to":"To"  ,
-    "empty_card_title":"Please select an email to view",
-    "empty_card_desc":"No email selected to view",
-    "all":"All",
-    "unread":"Unread",
-    "compose":"Compose",
-    "inbox_title":"Inbox is clear",
-    "inbox_desc":"No new mail right now check back later.",
-    "no_message":"No messages yet.",
-    "new_inbox_message":"New Message",
-    "cc":" Cc",
-    "bcc":" Bcc",
-    "placeholder_cc":"Cc",
-    "placeholder_bcc":"Bcc",
-    "placeholder_subject":"Subject",
-    "remove_button":"Remove",
-    "discard_button":"Discard",
-    "sending":"Sending",
-    "ai_assistance":"AI Assistance",
-    "placeholder_to":"To"
+  "inbox": {
+    "label_inbox": "Inbox",
+    "label_chat_text_box": " Chat Text Box",
+    "button_send": "Send",
+    "placeholder_send": "Type your messages...'",
+    "send_desc": "Your messages",
+    "send_message_with_chat": "Send a message to start a chat.",
+    "send_message": " Send message",
+    "email": "Email",
+    "chat": "Chat",
+    "placeholder_chat": "Search or start new chat",
+    "all_chats": " All Chats",
+    "to": "To",
+    "empty_card_title": "Please select an email to view",
+    "empty_card_desc": "No email selected to view",
+    "all": "All",
+    "unread": "Unread",
+    "compose": "Compose",
+    "inbox_title": "Inbox is clear",
+    "inbox_desc": "No new mail right now check back later.",
+    "no_message": "No messages yet.",
+    "new_inbox_message": "New Message",
+    "cc": " Cc",
+    "bcc": " Bcc",
+    "placeholder_cc": "Cc",
+    "placeholder_bcc": "Bcc",
+    "placeholder_subject": "Subject",
+    "remove_button": "Remove",
+    "discard_button": "Discard",
+    "sending": "Sending",
+    "ai_assistance": "AI Assistance",
+    "placeholder_to": "To"
   },
-  "report":{
-    "lead_conversion_header":"Lead Conversion Report",
-    "source":"Source",
-    "total_leads":"Total_Leads",
-    "opportunities":"Opportunities",
-    "deals_won":"Deals_Won",
-    "revenue":"Revenue",
-    "conversion_rate":"Conversion_Rate",
-    "fetch_data_fail":"Failed to fetch data",
-    "placeholder_date_range_warning":"Please select a date range",
-    "excel_error":"Server returned JSON instead of Excel. Check backend export logic",
-    "excel_download":"Excel downloaded!",
-    "excel_export_fail":"Failed to export Excel",
-
-    "select_sources":"Select Sources",
-    "placeholder_search_sources":"Search sources...",
-    "no_sources_found":" No sources found",
-    "no_data_available":"No data available",
-    "use_filter":"Use filters above to fetch results",
-    "sales_by_month_report":"Sales By Month Report",
-    "label_employee":"Employee",
-    "total_opportunities":"Total Opportunities",
-    "total_value":"Total Value",
-    "average_deal_size":"Average Deal Size",
-    "win_rate" :"Win Rate (%)" ,
-    "click_the_filter":"Click the filters above to view data.",
-    "header_lost_deals_report":"Lost Deals Report",
-    "value":"Value",
-    "stage":"Stage",
-    "lost_date":"Lost_Date",
-    "owner":"Owner",
-    "opportunity":"Opportunity",
-    "downloaded":"Downloaded",
-    "export_failed":"Export failed.",
-    "header_contact_opportunity":"Contact to Opportunity Conversion Report",
-    "contact_name":"Contact Name",
-    "contact_date":"Contact Date",
-    "status":"Status",
-    "conversion_status":"Conversion_Status",
-    "clear_all":"Clear All",
+  "report": {
+    "lead_conversion_header": "Lead Conversion Report",
+    "source": "Source",
+    "total_leads": "Total_Leads",
+    "opportunities": "Opportunities",
+    "deals_won": "Deals_Won",
+    "revenue": "Revenue",
+    "conversion_rate": "Conversion_Rate",
+    "fetch_data_fail": "Failed to fetch data",
+    "placeholder_date_range_warning": "Please select a date range",
+    "excel_error": "Server returned JSON instead of Excel. Check backend export logic",
+    "excel_download": "Excel downloaded!",
+    "excel_export_fail": "Failed to export Excel",
+    "select_sources": "Select Sources",
+    "placeholder_search_sources": "Search sources...",
+    "no_sources_found": " No sources found",
+    "no_data_available": "No data available",
+    "use_filter": "Use filters above to fetch results",
+    "sales_by_month_report": "Sales By Month Report",
+    "label_employee": "Employee",
+    "total_opportunities": "Total Opportunities",
+    "total_value": "Total Value",
+    "average_deal_size": "Average Deal Size",
+    "win_rate": "Win Rate (%)",
+    "click_the_filter": "Click the filters above to view data.",
+    "header_lost_deals_report": "Lost Deals Report",
+    "value": "Value",
+    "stage": "Stage",
+    "lost_date": "Lost_Date",
+    "owner": "Owner",
+    "opportunity": "Opportunity",
+    "downloaded": "Downloaded",
+    "export_failed": "Export failed.",
+    "header_contact_opportunity": "Contact to Opportunity Conversion Report",
+    "contact_name": "Contact Name",
+    "contact_date": "Contact Date",
+    "status": "Status",
+    "conversion_status": "Conversion_Status",
+    "clear_all": "Clear All",
     "select_all": "Select All",
-    "clear_selection":"Clear Selection",
-    "converted":"Converted",
-    "not_converted":"Not Converted",
-    "no_status_found":"No status found",
-    "placeholder_select_status":"Select Status",
-    "all":"All"
+    "clear_selection": "Clear Selection",
+    "converted": "Converted",
+    "not_converted": "Not Converted",
+    "no_status_found": "No status found",
+    "placeholder_select_status": "Select Status",
+    "all": "All"
   },
-  "assets":{
-    "header_assets":"Assets",
-    "connect_storage":" Connect Your Storage",
-    "storage_desc":"  Choose a storage provider to get started with file management",
-    "connect_google_drive":"   Connect Google Drive",
-    "filesentry":"FilesEntry",
-    "google_drive":" Google Drive",
-    "create_folder":" Create Folder",
-    "folder_name":" Folder Name",
-    "button_create":"Create",
-    "placeholder_folder_name":"Enter folder name"
-                                    
-
-
+  "assets": {
+    "header_assets": "Assets",
+    "connect_storage": " Connect Your Storage",
+    "storage_desc": "  Choose a storage provider to get started with file management",
+    "connect_google_drive": "   Connect Google Drive",
+    "filesentry": "FilesEntry",
+    "google_drive": " Google Drive",
+    "create_folder": " Create Folder",
+    "folder_name": " Folder Name",
+    "button_create": "Create",
+    "placeholder_folder_name": "Enter folder name"
   },
-
   "opportunity": {
     "header_opportunity": "Opportunity",
-    
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2184,7 +2130,6 @@
       "placeholder_primary_email": "Enter Primary Email",
       "label_primary_phone_no": "Primary Phone No",
       "placeholder_primary_phone_no": "Enter Primary Phone No",
-      
       "header_opportunity_details": "Opportunity Details",
       "opportunity_name": "Opportunity Name",
       "placeholder_opportunity_name": "Enter Opportunity Name",
@@ -2221,7 +2166,6 @@
       "add_stage": "Add Stage",
       "initial_stage": "Initial Stage"
     },
-    
     "edit_opportunity": {
       "edit_opportunity_header": "Edit Opportunity",
       "header_contact_details": "Contact Details",
@@ -2234,7 +2178,6 @@
       "placeholder_primary_phone_no": "Enter Primary Phone No",
       "additional_contacts": "Additional Contacts (Max:10)",
       "no_data_found": "No Data Found",
-      
       "header_opportunity_details": "Opportunity Details",
       "opportunity_name": "Opportunity Name",
       "pipeline": "Pipeline",
@@ -2287,25 +2230,80 @@
       "add_notes": "Add Notes",
       "no_tasks": "No tasks available",
       "add_task": "Add Task",
-      "opportunity_name_required":"Opportunity Name is required",
-      "stage_required":"Stage is required",
-      "valid_stage":"Please select a valid stage",
-       "placeholder_followers": "Select Followers",
-       "placeholder_business":"Enter Business ",
-      "drag_file":" Drag your file(s) to start uploading",
-      "or":"OR",
-      "browse_files":"Browse files",
-      "only_support":"   Only support .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files",
-      "maximum":"Maximum",
-      "files":"files",
-      " mb_per_file":" MB per file",
-      "placeholder_opportunity_name":"Enter Opportunity Name"
+      "opportunity_name_required": "Opportunity Name is required",
+      "stage_required": "Stage is required",
+      "valid_stage": "Please select a valid stage",
+      "placeholder_followers": "Select Followers",
+      "placeholder_business": "Enter Business ",
+      "drag_file": " Drag your file(s) to start uploading",
+      "or": "OR",
+      "browse_files": "Browse files",
+      "only_support": "   Only support .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files",
+      "maximum": "Maximum",
+      "files": "files",
+      " mb_per_file": " MB per file",
+      "placeholder_opportunity_name": "Enter Opportunity Name"
     },
-    "calls":{
-      "no_calls_found":" No calls found.",
-      "log_schedule":"Log or schedule a call to track your interactions.",
-      "connect_twilio":"Connect Twillio"
+    "calls_opportunity": {
+      "no_calls_found": " No calls found.",
+      "log_schedule": "Log or schedule a call to track your interactions.",
+      "connect_twilio": "Connect Twillio"
+    },
+    "text": {
+      "no_message": "No messages yet.",
+      "start_new_chat": "Start a new chat to stay connected.",
+      "from": "From",
+      "to": "To"
+    },
+    "email": {
+      "clear_inbox": "Inbox is clear",
+      "no_email_message": "No new mail right nowâ€ check back later",
+      "compose": "Compose",
+      "new_message": "New Message",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "subject": "Subject",
+      "body_text": " Body Text",
+      "sending": "Sending...",
+      "send": "Send",
+      "smart_assist": "Smart Assist"
+    },
+    "notes": {
+      "no_notes": "  No notes yet",
+      "notes_desc": "Add a note to capture your thoughts or updates.'",
+      "add_note": "Add Note",
+      "discard": "Discard"
+    },
+    "opportunity_tab": {
+      "opportunity_details": " Opportunity Details",
+      "manage_appointment": "Manage Appointment",
+      "tasks": "Tasks",
+      "notes": "Notes",
+      "calls": "Calls",
+      "text": "Text",
+      "email": "Email"
+    },
+    "tasks": {
+      "assigned_to": "Assigned To",
+      "start_time": "Start Time",
+      "end_time": "End Time",
+      "status": "Status",
+      "select_status": "Select Status",
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "done": "Done",
+      "priority": "Priority",
+      "select_priority": "Select Priority",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "title": "Title",
+      "placeholder_title": "Enter Title...",
+      "description": "Description",
+      "placeholder_description": "Enter Description",
+      "update_task": "Update Task",
+      "add_task": "Add Task",
+      "adding": "Adding..."
     }
   }
-
 }
