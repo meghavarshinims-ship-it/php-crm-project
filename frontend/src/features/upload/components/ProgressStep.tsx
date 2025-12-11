@@ -13,7 +13,7 @@ const ImportProgressStep: React.FC<{
                         <CheckCircle className="w-10 h-10 text-green-600" />
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900">Import Complete!</h3>
-                    <p className="text-gray-600">Your contacts have been successfully imported.</p>
+                    <p className="text-gray-600">Your contacts have been saved, and the import process will begin shortly.</p>
                 </div>
             ) : (
                 <div className="space-y-4">

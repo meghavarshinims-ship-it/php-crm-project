@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BarChart3, CalendarIcon } from 'lucide-react';
 import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import { format } from 'date-fns';
+import { useQueryClient } from '@tanstack/react-query';
 import BulkActionStatsDialog from './BulkActionStatsDialog';
 import { usePrefetchBulkActions } from '../hooks/useBulkActions';
 import type { BulkActionItem, BulkActionFilters } from '../types/bulk-actions.types';
@@ -122,6 +123,7 @@ import { DateRange } from 'react-day-picker';
 // );
 
 const BulkActionsPage: React.FC = () => {
+    const queryClient = useQueryClient();
     const [page, setPage] = useState(1);
     const [filters, setFilters] = useState<BulkActionFilters>({});
     const [bulkActionsData, setBulkActionsData] = useState<any[]>([]);
@@ -141,6 +143,16 @@ const BulkActionsPage: React.FC = () => {
         const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     const prefetchBulkActions = usePrefetchBulkActions();
+
+    // Auto-refresh data every 10 seconds
+    useEffect(() => {
+        const interval = setInterval(() => {
+            // Invalidate and refetch bulk-actions queries
+            queryClient.invalidateQueries({ queryKey: ['bulk-actions'] });
+        }, 10000);
+
+        return () => clearInterval(interval);
+    }, [queryClient]);
 
     // Update filters when date range changes
     // Note: DataTableNewPagination automatically resets page to 1 when filters change
