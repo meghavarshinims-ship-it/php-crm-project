@@ -90,12 +90,15 @@
     "offline": "ऑफ़लाइन",
     "options": "विकल्प",
     "no_results_found": "कोई परिणाम नहीं मिला",
-    "yes_delete": "हाँ, हटाएं",
+    "yes_delete": "हाँ, हटाएँ",
     "select_date_range": "तिथि सीमा चुनें",
     "placeholder_employee": "कर्मचारी चुनें",
-    "clear": "साफ़ करें",
+    "clear": "साफ करें",
     "label_export": "निर्यात",
-    "label_excel": "एक्सेल"
+    "label_excel": "एक्सेल",
+    "search_placeholder": "खोजें...",
+    "operation_failed": "क्रिया विफल हो गई।",
+    "upload": "अपलोड करें"
   },
   "dashboard": {
     "title": "डैशबोर्ड",
@@ -2227,6 +2230,388 @@
         "update_task": "कार्य अपडेट करें",
         "add_task": "कार्य जोड़ें",
         "adding": "जोड़ा जा रहा है..."
+      }
+    }
+  },
+  "reseller_billing": {
+    "add_billing": "बिलिंग जोड़ें",
+    "edit_billing": "बिलिंग संपादित करें",
+    "fields": {
+      "type": "प्रकार",
+      "company": "कंपनी",
+      "billing_frequency": "बिलिंग आवृत्ति",
+      "billing_type": "बिलिंग प्रकार",
+      "billing_month": "बिलिंग माह",
+      "billing_generation_date": "चालान निर्माण तिथि",
+      "cost": "लागत ($)",
+      "due_days": "देय दिन (अधिकतम 365)",
+      "tax_percentage": "कर प्रतिशत (%)",
+      "total_cost": "कुल लागत ($)",
+      "invoice_notes": "चालान टिप्पणियाँ"
+    },
+    "placeholders": {
+      "select_type": "प्रकार चुनें",
+      "select_company": "कंपनी चुनें",
+      "select_billing_frequency": "बिलिंग आवृत्ति चुनें",
+      "select_billing_type": "बिलिंग प्रकार चुनें",
+      "select_billing_month": "बिलिंग माह चुनें",
+      "select_day": "दिन चुनें",
+      "enter_cost": "लागत दर्ज करें",
+      "enter_due_days": "देय दिन दर्ज करें",
+      "enter_tax_percentage": "कर प्रतिशत दर्ज करें",
+      "enter_invoice_notes": "अपनी चालान टिप्पणियाँ दर्ज करें..."
+    },
+    "options": {
+      "company": "कंपनी",
+      "reseller": "पुनर्विक्रेता",
+      "per_employee": "प्रति कर्मचारी"
+    },
+    "validation": {
+      "company_required": "कंपनी आवश्यक है",
+      "billing_frequency_required": "बिलिंग आवृत्ति आवश्यक है",
+      "billing_type_required": "बिलिंग प्रकार आवश्यक है",
+      "cost_required": "लागत आवश्यक है",
+      "cost_valid_number": "लागत एक मान्य संख्या होनी चाहिए",
+      "cost_greater_than_zero": "लागत 0 से अधिक होनी चाहिए",
+      "billing_day_required": "बिलिंग दिन आवश्यक है",
+      "billing_due_days_required": "देय दिन आवश्यक हैं",
+      "billing_due_days_valid_number": "देय दिन एक मान्य संख्या होनी चाहिए",
+      "billing_due_days_greater_than_zero": "देय दिन 0 से अधिक होने चाहिए",
+      "due_days_max_365": "देय दिन 365 से अधिक नहीं हो सकते",
+      "tax_percentage_required": "कर प्रतिशत आवश्यक है",
+      "tax_percentage_valid_number": "कर प्रतिशत एक मान्य संख्या होनी चाहिए",
+      "tax_percentage_max_100": "कर प्रतिशत 100% से अधिक नहीं हो सकता",
+      "billing_month_required": "बिलिंग माह आवश्यक है"
+    },
+    "messages": {
+      "failed_to_load": "फॉर्म डेटा लोड करने में विफल",
+      "updated_successfully": "बिलिंग सफलतापूर्वक अपडेट की गई",
+      "created_successfully": "बिलिंग सफलतापूर्वक बनाई गई",
+      "failed_to_save": "बिलिंग सहेजने में विफल। कृपया पुनः प्रयास करें।",
+      "deleted_successfully": "बिलिंग सफलतापूर्वक हटाई गई",
+      "failed_to_create": "बिलिंग बनाने में विफल। कृपया पुनः प्रयास करें।",
+      "failed_to_update": "बिलिंग अपडेट करने में विफल। कृपया पुनः प्रयास करें।",
+      "failed_to_delete": "बिलिंग हटाने में विफल। कृपया पुनः प्रयास करें।",
+      "invoice_stopped_successfully": "चालान निर्माण सफलतापूर्वक रोका गया",
+      "invoice_resumed_successfully": "चालान निर्माण सफलतापूर्वक शुरू किया गया",
+      "failed_to_stop_invoice": "चालान निर्माण रोकने में विफल। कृपया पुनः प्रयास करें।",
+      "failed_to_resume_invoice": "चालान निर्माण फिर से शुरू करने में विफल। कृपया पुनः प्रयास करें।"
+    },
+    "cost_per": "प्रति {{frequency}} लागत",
+    "total_employees": "कुल कर्मचारी",
+    "no_company_available": "कोई कंपनी उपलब्ध नहीं"
+  },
+  "payment": {
+    "loading": "लोड हो रहा है...",
+    "not_found": "पृष्ठ नहीं मिला।",
+    "success_title": "भुगतान सफल!",
+    "company": "कंपनी:",
+    "billing_details": "बिलिंग विवरण",
+    "billing_type": "बिलिंग प्रकार",
+    "frequency": "आवृत्ति",
+    "amount": "राशि",
+    "total": "कुल",
+    "subtotal": "उप-योग",
+    "tax": "कर",
+    "grand_total": "कुल योग",
+    "note": "यह आपके भुगतान की पुष्टि है। कृपया इस रिकॉर्ड को अपने संदर्भ के लिए सुरक्षित रखें।",
+    "add_payment_for": "{{clientName}} के लिए भुगतान जोड़ें",
+    "fields": {
+      "payment_date": "भुगतान तिथि",
+      "payment_mode": "भुगतान मोड",
+      "transaction_id": "लेनदेन आईडी",
+      "amount_paid": "भुगतान की गई राशि",
+      "invoice_status": "चालान स्थिति",
+      "notes": "टिप्पणियाँ / टिप्पणी"
+    },
+    "placeholders": {
+      "select_payment_date": "भुगतान तिथि चुनें",
+      "select_payment_mode": "भुगतान मोड चुनें",
+      "enter_transaction_id": "लेनदेन आईडी दर्ज करें",
+      "enter_amount_paid": "भुगतान की गई राशि दर्ज करें",
+      "select_invoice_status": "चालान स्थिति चुनें",
+      "enter_notes": "टिप्पणियाँ या टिप्पणी दर्ज करें..."
+    },
+    "payment_modes": {
+      "cash": "नकद",
+      "bank_transfer": "बैंक ट्रांसफर",
+      "upi": "यूपीआई",
+      "cheque": "चेक"
+    },
+    "invoice_statuses": {
+      "paid": "भुगतान किया गया",
+      "partially_paid": "आंशिक रूप से भुगतान किया गया"
+    },
+    "validation": {
+      "payment_date_required": "भुगतान तिथि आवश्यक है",
+      "payment_mode_required": "भुगतान मोड आवश्यक है",
+      "transaction_id_required": "लेनदेन आईडी आवश्यक है",
+      "amount_required": "भुगतान की गई राशि आवश्यक है",
+      "amount_greater_than_zero": "राशि 0 से अधिक होनी चाहिए",
+      "amount_cannot_exceed": "राशि ${{amount}} से अधिक नहीं हो सकती",
+      "invoice_status_required": "चालान स्थिति आवश्यक है"
+    }
+  },
+  "invoiceSummary": {
+    "totalInvoices": "कुल चालान",
+    "totalPaid": "कुल भुगतान किया गया",
+    "totalUnpaid": "कुल अवैतनिक",
+    "dueInNext7Days": "अगले 7 दिनों में देय",
+    "lastUpdate": "अंतिम अपडेट"
+  },
+  "company": {
+    "createSuccess": "कंपनी सफलतापूर्वक बनाई गई",
+    "createError": "कंपनी बनाने में विफल। कृपया पुनः प्रयास करें।",
+    "updateSuccess": "कंपनी सफलतापूर्वक अपडेट की गई",
+    "updateError": "कंपनी अपडेट करने में विफल। कृपया पुनः प्रयास करें।",
+    "deleteSuccess": "कंपनी सफलतापूर्वक हटाई गई",
+    "deleteError": "कंपनी हटाने में विफल। कृपया पुनः प्रयास करें।",
+    "title": "कंपनियाँ",
+    "errors": {
+      "load_failed": "कंपनी डेटा लोड करने में विफल। कृपया बाद में पुनः प्रयास करें।"
+    },
+    "empty": "कोई कंपनी नहीं मिली।",
+    "actions": {
+      "add": "कंपनी जोड़ें"
+    },
+    "columns": {
+      "company_name": "कंपनी का नाम",
+      "reseller_name": "पुनर्विक्रेता का नाम",
+      "company_email": "कंपनी ईमेल",
+      "contact_person": "संपर्क व्यक्ति",
+      "mobile_number": "मोबाइल नंबर",
+      "user_count": "उपयोगकर्ता संख्या",
+      "status": "स्थिति",
+      "action": "कार्रवाई"
+    },
+    "delete": {
+      "title": "क्या आप सुनिश्चित हैं?",
+      "description": "आप इस कंपनी को हटाना चाहते हैं। यह कार्रवाई पूर्ववत नहीं की जा सकती।"
+    },
+    "form": {
+      "title_add": "कंपनी जोड़ें",
+      "title_edit": "कंपनी संपादित करें",
+      "logo_alt": "कंपनी लोगो",
+      "logo_label": "कंपनी लोगो",
+      "logo_help": "2 एमबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करता है।",
+      "favicon_alt": "कंपनी फ़ेविकॉन",
+      "favicon_label": "कंपनी फ़ेविकॉन",
+      "favicon_help": "512 केबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करता है।",
+      "reseller_label": "पुनर्विक्रेता का नाम",
+      "reseller_placeholder": "पुनर्विक्रेता चुनें",
+      "reseller_search": "पुनर्विक्रेता खोजें...",
+      "reseller_loading": "पुनर्विक्रेता लोड हो रहे हैं...",
+      "reseller_error": "पुनर्विक्रेता लोड करने में विफल",
+      "reseller_empty": "कोई पुनर्विक्रेता उपलब्ध नहीं",
+      "fields": {
+        "name": {
+          "label": "कंपनी का नाम",
+          "placeholder": "कंपनी का नाम दर्ज करें"
+        },
+        "email": {
+          "label": "कंपनी ईमेल",
+          "placeholder": "कंपनी ईमेल दर्ज करें"
+        },
+        "contact_person": {
+          "label": "संपर्क व्यक्ति",
+          "placeholder": "संपर्क व्यक्ति दर्ज करें"
+        },
+        "phone": {
+          "label": "फोन नंबर",
+          "placeholder": "संपर्क नंबर दर्ज करें"
+        },
+        "address": {
+          "label": "कंपनी का पता",
+          "placeholder": "कंपनी का पता दर्ज करें"
+        },
+        "industry": {
+          "label": "उद्योग",
+          "placeholder": "उद्योग चुनें",
+          "general": "सामान्य",
+          "home_builder": "गृह निर्माता"
+        },
+        "password": {
+          "label": "पासवर्ड",
+          "placeholder": "पासवर्ड दर्ज करें"
+        },
+        "confirm_password": {
+          "label": "पासवर्ड की पुष्टि करें",
+          "placeholder": "पासवर्ड की पुष्टि करें"
+        }
+      },
+      "validation": {
+        "name_required": "कंपनी का नाम आवश्यक है",
+        "name_min": "कंपनी के नाम में कम से कम 3 अक्षर होने चाहिए",
+        "name_max": "कंपनी के नाम में अधिकतम 50 अक्षर होने चाहिए",
+        "email_required": "कंपनी का ईमेल पता आवश्यक है",
+        "email_invalid": "कंपनी का ईमेल पता मान्य नहीं है",
+        "phone_required": "फोन नंबर आवश्यक है",
+        "phone_length": "फोन नंबर में 7 से 15 अंक होने चाहिए",
+        "address_required": "कंपनी का पता आवश्यक है",
+        "address_min": "कंपनी के पते में कम से कम 3 अक्षर होने चाहिए",
+        "password_max": "पासवर्ड 50 अक्षरों से अधिक नहीं हो सकता",
+        "password_strength": "पासवर्ड में कम से कम एक बड़ा अक्षर, एक छोटा अक्षर और एक विशेष वर्ण होना चाहिए",
+        "password_match": "पासवर्ड मेल नहीं खाते",
+        "contact_required": "संपर्क व्यक्ति आवश्यक है",
+        "contact_min": "संपर्क व्यक्ति में कम से कम 3 अक्षर होने चाहिए",
+        "contact_max": "संपर्क व्यक्ति में अधिकतम 50 अक्षर होने चाहिए",
+        "logo_type": "लोगो पीएनजी, जेपीजी या जीआईएफ फाइल होना चाहिए",
+        "logo_size": "लोगो का आकार 2 एमबी से अधिक नहीं होना चाहिए",
+        "favicon_type": "फ़ेविकॉन पीएनजी या आईसीओ फाइल होना चाहिए",
+        "favicon_size": "फ़ेविकॉन का आकार 512 केबी से अधिक नहीं होना चाहिए"
+      }
+    }
+  },
+  "reseller": {
+    "title": "पुनर्विक्रेता",
+    "errors": {
+      "load_failed": "पुनर्विक्रेता डेटा लोड करने में विफल। कृपया बाद में पुनः प्रयास करें।"
+    },
+    "empty": "कोई पुनर्विक्रेता रिकॉर्ड नहीं मिला।",
+    "actions": {
+      "add": "पुनर्विक्रेता जोड़ें"
+    },
+    "columns": {
+      "name": "पुनर्विक्रेता का नाम",
+      "contact_person": "संपर्क व्यक्ति",
+      "email": "ईमेल",
+      "phone": "फोन",
+      "created_at": "निर्मित",
+      "action": "कार्रवाई"
+    },
+    "delete": {
+      "title": "पुनर्विक्रेता हटाएं",
+      "description": "क्या आप सुनिश्चित हैं कि आप {{name}} को हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।"
+    },
+    "deactivate": {
+      "title": "पुनर्विक्रेता निष्क्रिय करें",
+      "description": "क्या आप सुनिश्चित हैं कि आप {{name}} को निष्क्रिय करना चाहते हैं?",
+      "loading": "निष्क्रिय हो रहा है...",
+      "action": "निष्क्रिय करें"
+    },
+    "toast": {
+      "create_success": "पुनर्विक्रेता सफलतापूर्वक बनाया गया",
+      "create_error": "पुनर्विक्रेता बनाने में विफल।",
+      "update_success": "पुनर्विक्रेता सफलतापूर्वक अपडेट किया गया",
+      "update_error": "पुनर्विक्रेता अपडेट करने में विफल।",
+      "delete_success": "पुनर्विक्रेता सफलतापूर्वक हटाया गया",
+      "delete_error": "पुनर्विक्रेता हटाने में विफल।"
+    },
+    "form": {
+      "title_add": "पुनर्विक्रेता जोड़ें",
+      "title_edit": "पुनर्विक्रेता संपादित करें",
+      "logo_alt": "पुनर्विक्रेता लोगो",
+      "logo_label": "पुनर्विक्रेता लोगो",
+      "logo_help": "हम 2 एमबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करते हैं।",
+      "favicon_alt": "पुनर्विक्रेता फ़ेविकॉन",
+      "favicon_label": "पुनर्विक्रेता फ़ेविकॉन",
+      "favicon_help": "हम 512 केबी से कम के पीएनजी, जेपीजी का समर्थन करते हैं।",
+      "sections": {
+        "business_details": "व्यवसाय विवरण"
+      },
+      "fields": {
+        "name": {
+          "label": "पुनर्विक्रेता का नाम",
+          "placeholder": "पुनर्विक्रेता का नाम दर्ज करें"
+        },
+        "contact_person": {
+          "label": "संपर्क व्यक्ति",
+          "placeholder": "संपर्क व्यक्ति दर्ज करें"
+        },
+        "phone": {
+          "label": "फोन नंबर",
+          "placeholder": "संपर्क नंबर दर्ज करें"
+        },
+        "email": {
+          "label": "ईमेल",
+          "placeholder": "ईमेल पता दर्ज करें"
+        },
+        "password": {
+          "label": "पासवर्ड",
+          "placeholder": "पासवर्ड दर्ज करें"
+        },
+        "confirm_password": {
+          "label": "पासवर्ड की पुष्टि करें",
+          "placeholder": "पासवर्ड की पुष्टि करें"
+        },
+        "business_name": {
+          "label": "व्यवसाय का नाम",
+          "placeholder": "व्यवसाय का नाम दर्ज करें"
+        },
+        "business_niche": {
+          "label": "व्यवसाय क्षेत्र",
+          "placeholder": "व्यवसाय क्षेत्र दर्ज करें"
+        },
+        "business_phone": {
+          "label": "व्यवसाय फोन",
+          "placeholder": "व्यवसाय फोन दर्ज करें"
+        },
+        "address": {
+          "label": "पता",
+          "placeholder": "पता दर्ज करें"
+        },
+        "country": {
+          "label": "देश",
+          "placeholder": "देश चुनें",
+          "search": "देश खोजें...",
+          "empty": "कोई देश उपलब्ध नहीं"
+        },
+        "state": {
+          "label": "राज्य",
+          "placeholder": "राज्य चुनें",
+          "search": "राज्य खोजें...",
+          "empty": "कोई राज्य उपलब्ध नहीं"
+        },
+        "city": {
+          "label": "शहर",
+          "placeholder": "शहर चुनें",
+          "search": "शहर खोजें...",
+          "empty": "कोई शहर उपलब्ध नहीं"
+        },
+        "zip": {
+          "label": "पिन कोड",
+          "placeholder": "पिन कोड दर्ज करें"
+        }
+      },
+      "validation": {
+        "name_required": "पुनर्विक्रेता का नाम आवश्यक है",
+        "name_min": "पुनर्विक्रेता के नाम में कम से कम 3 अक्षर होने चाहिए",
+        "name_max": "पुनर्विक्रेता के नाम में अधिकतम 50 अक्षर होने चाहिए",
+        "name_letters": "पुनर्विक्रेता के नाम में केवल अक्षर होने चाहिए",
+        "contact_required": "संपर्क व्यक्ति आवश्यक है",
+        "contact_min": "संपर्क व्यक्ति में कम से कम 3 अक्षर होने चाहिए",
+        "contact_max": "संपर्क व्यक्ति में अधिकतम 50 अक्षर होने चाहिए",
+        "contact_letters": "संपर्क व्यक्ति के नाम में केवल अक्षर होने चाहिए",
+        "phone_required": "फोन नंबर आवश्यक है",
+        "phone_digits": "फोन नंबर में केवल अंक होने चाहिए",
+        "phone_length": "फोन नंबर में 7 से 15 अंक होने चाहिए",
+        "email_required": "ईमेल आवश्यक है",
+        "email_invalid": "अमान्य ईमेल पता",
+        "business_name_required": "व्यवसाय का नाम आवश्यक है",
+        "business_name_min": "व्यवसाय के नाम में कम से कम 3 अक्षर होने चाहिए",
+        "business_name_max": "व्यवसाय के नाम में अधिकतम 50 अक्षर होने चाहिए",
+        "business_name_letters": "व्यवसाय के नाम में केवल अक्षर होने चाहिए",
+        "business_niche_required": "व्यवसाय क्षेत्र आवश्यक है",
+        "business_niche_min": "व्यवसाय क्षेत्र में कम से कम 3 अक्षर होने चाहिए",
+        "business_niche_max": "व्यवसाय क्षेत्र में अधिकतम 50 अक्षर होने चाहिए",
+        "business_phone_required": "व्यवसाय फोन आवश्यक है",
+        "business_phone_digits": "व्यवसाय फोन में केवल अंक होने चाहिए",
+        "business_phone_length": "व्यवसाय फोन में 7 से 15 अंक होने चाहिए",
+        "address_required": "पता आवश्यक है",
+        "address_min": "पते में कम से कम 3 अक्षर होने चाहिए",
+        "city_required": "शहर आवश्यक है",
+        "state_required": "राज्य आवश्यक है",
+        "country_required": "देश आवश्यक है",
+        "zip_required": "पिन कोड आवश्यक है",
+        "zip_min": "पिन कोड में कम से कम 5 अक्षर होने चाहिए",
+        "zip_max": "पिन कोड 10 अक्षरों से अधिक नहीं होना चाहिए",
+        "password_max": "पासवर्ड 50 अक्षरों से अधिक नहीं हो सकता",
+        "password_strength": "पासवर्ड में कम से कम एक बड़ा अक्षर और एक विशेष वर्ण होना चाहिए",
+        "password_match": "पासवर्ड मेल नहीं खाते",
+        "logo_type": "लोगो पीएनजी, जेपीजी या जीआईएफ फाइल होना चाहिए",
+        "logo_size": "लोगो का आकार 2 एमबी से अधिक नहीं होना चाहिए",
+        "favicon_type": "फ़ेविकॉन पीएनजी या आईसीओ फाइल होना चाहिए",
+        "favicon_size": "फ़ेविकॉन का आकार 512 केबी से अधिक नहीं होना चाहिए"
       }
     }
   }

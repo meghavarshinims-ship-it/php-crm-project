@@ -91,11 +91,14 @@
     "options": "Options",
     "no_results_found": "Aucun résultat trouvé",
     "yes_delete": "Oui, supprimer",
-    "select_date_range": "Sélectionner la plage de dates",
-    "placeholder_employee": "Sélectionner un Employé",
+    "select_date_range": "Sélectionner une plage de dates",
+    "placeholder_employee": "Sélectionner un employé",
     "clear": "Effacer",
     "label_export": "Exporter",
-    "label_excel": "Excel"
+    "label_excel": "Excel",
+    "search_placeholder": "Rechercher...",
+    "operation_failed": "L'opération a échoué.",
+    "upload": "Télécharger"
   },
   "dashboard": {
     "title": "Tableau de Bord",
@@ -2193,6 +2196,388 @@
         "update_task": "Mettre à Jour la Tâche",
         "add_task": "Ajouter une Tâche",
         "adding": "Ajout en cours..."
+      }
+    }
+  },
+  "reseller_billing": {
+    "add_billing": "Ajouter une Facturation",
+    "edit_billing": "Modifier la Facturation",
+    "fields": {
+      "type": "Type",
+      "company": "Entreprise",
+      "billing_frequency": "Fréquence de Facturation",
+      "billing_type": "Type de Facturation",
+      "billing_month": "Mois de Facturation",
+      "billing_generation_date": "Date de Génération de Facture",
+      "cost": "Coût ($)",
+      "due_days": "Jours d'Échéance (max 365)",
+      "tax_percentage": "Pourcentage de Taxe (%)",
+      "total_cost": "Coût Total ($)",
+      "invoice_notes": "Notes de Facture"
+    },
+    "placeholders": {
+      "select_type": "Sélectionner le Type",
+      "select_company": "Sélectionner l'Entreprise",
+      "select_billing_frequency": "Sélectionner la Fréquence de Facturation",
+      "select_billing_type": "Sélectionner le Type de Facturation",
+      "select_billing_month": "Sélectionner le Mois de Facturation",
+      "select_day": "Sélectionner le Jour",
+      "enter_cost": "Entrer le Coût",
+      "enter_due_days": "Entrer les Jours d'Échéance",
+      "enter_tax_percentage": "Entrer le Pourcentage de Taxe",
+      "enter_invoice_notes": "Entrez vos Notes de Facture..."
+    },
+    "options": {
+      "company": "Entreprise",
+      "reseller": "Revendeur",
+      "per_employee": "Par Employé"
+    },
+    "validation": {
+      "company_required": "L'entreprise est obligatoire",
+      "billing_frequency_required": "La fréquence de facturation est obligatoire",
+      "billing_type_required": "Le type de facturation est obligatoire",
+      "cost_required": "Le coût est obligatoire",
+      "cost_valid_number": "Le coût doit être un nombre valide",
+      "cost_greater_than_zero": "Le coût doit être supérieur à 0",
+      "billing_day_required": "Le jour de facturation est obligatoire",
+      "billing_due_days_required": "Les jours d'échéance sont obligatoires",
+      "billing_due_days_valid_number": "Les jours d'échéance doivent être un nombre valide",
+      "billing_due_days_greater_than_zero": "Les jours d'échéance doivent être supérieurs à 0",
+      "due_days_max_365": "Les jours d'échéance ne peuvent pas dépasser 365",
+      "tax_percentage_required": "Le pourcentage de taxe est obligatoire",
+      "tax_percentage_valid_number": "Le pourcentage de taxe doit être un nombre valide",
+      "tax_percentage_max_100": "Le pourcentage de taxe ne peut pas dépasser 100%",
+      "billing_month_required": "Le mois de facturation est obligatoire"
+    },
+    "messages": {
+      "failed_to_load": "Échec du chargement des données du formulaire",
+      "updated_successfully": "Facturation mise à jour avec succès",
+      "created_successfully": "Facturation créée avec succès",
+      "failed_to_save": "Échec de l'enregistrement de la facturation. Veuillez réessayer.",
+      "deleted_successfully": "Facturation supprimée avec succès",
+      "failed_to_create": "Échec de la création de la facturation. Veuillez réessayer.",
+      "failed_to_update": "Échec de la mise à jour de la facturation. Veuillez réessayer.",
+      "failed_to_delete": "Échec de la suppression de la facturation. Veuillez réessayer.",
+      "invoice_stopped_successfully": "Génération de factures arrêtée avec succès",
+      "invoice_resumed_successfully": "Génération de factures démarrée avec succès",
+      "failed_to_stop_invoice": "Échec de l'arrêt de la génération de factures. Veuillez réessayer.",
+      "failed_to_resume_invoice": "Échec de la reprise de la génération de factures. Veuillez réessayer."
+    },
+    "cost_per": "Coût par {{frequency}}",
+    "total_employees": "Total des Employés",
+    "no_company_available": "Aucune entreprise disponible"
+  },
+  "payment": {
+    "loading": "Chargement...",
+    "not_found": "Page non trouvée.",
+    "success_title": "Paiement Réussi !",
+    "company": "Entreprise :",
+    "billing_details": "Détails de Facturation",
+    "billing_type": "Type de Facturation",
+    "frequency": "Fréquence",
+    "amount": "Montant",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "tax": "Taxe",
+    "grand_total": "Total Général",
+    "note": "Ceci est une confirmation de votre paiement. Veuillez conserver cet enregistrement pour votre référence.",
+    "add_payment_for": "Ajouter un Paiement pour {{clientName}}",
+    "fields": {
+      "payment_date": "Date de Paiement",
+      "payment_mode": "Mode de Paiement",
+      "transaction_id": "ID de Transaction",
+      "amount_paid": "Montant Payé",
+      "invoice_status": "Statut de la Facture",
+      "notes": "Notes / Commentaires"
+    },
+    "placeholders": {
+      "select_payment_date": "Sélectionner la Date de Paiement",
+      "select_payment_mode": "Sélectionner le Mode de Paiement",
+      "enter_transaction_id": "Entrer l'ID de Transaction",
+      "enter_amount_paid": "Entrer le montant payé",
+      "select_invoice_status": "Sélectionner le Statut de la Facture",
+      "enter_notes": "Entrez des remarques ou des commentaires..."
+    },
+    "payment_modes": {
+      "cash": "Espèces",
+      "bank_transfer": "Virement Bancaire",
+      "upi": "UPI",
+      "cheque": "Chèque"
+    },
+    "invoice_statuses": {
+      "paid": "Payé",
+      "partially_paid": "Partiellement Payé"
+    },
+    "validation": {
+      "payment_date_required": "La date de paiement est obligatoire",
+      "payment_mode_required": "Le mode de paiement est obligatoire",
+      "transaction_id_required": "L'ID de transaction est obligatoire",
+      "amount_required": "Le montant payé est obligatoire",
+      "amount_greater_than_zero": "Le montant doit être supérieur à 0",
+      "amount_cannot_exceed": "Le montant ne peut pas être supérieur à ${{amount}}",
+      "invoice_status_required": "Le statut de la facture est obligatoire"
+    }
+  },
+  "invoiceSummary": {
+    "totalInvoices": "Total des Factures",
+    "totalPaid": "Total Payé",
+    "totalUnpaid": "Total Impayé",
+    "dueInNext7Days": "Échéance dans les 7 Prochains Jours",
+    "lastUpdate": "Dernière mise à jour"
+  },
+  "company": {
+    "createSuccess": "Entreprise créée avec succès",
+    "createError": "Échec de la création de l'entreprise. Veuillez réessayer.",
+    "updateSuccess": "Entreprise mise à jour avec succès",
+    "updateError": "Échec de la mise à jour de l'entreprise. Veuillez réessayer.",
+    "deleteSuccess": "Entreprise supprimée avec succès",
+    "deleteError": "Échec de la suppression de l'entreprise. Veuillez réessayer.",
+    "title": "Entreprises",
+    "errors": {
+      "load_failed": "Échec du chargement des données de l'entreprise. Veuillez réessayer plus tard."
+    },
+    "empty": "Aucune entreprise trouvée.",
+    "actions": {
+      "add": "Ajouter une Entreprise"
+    },
+    "columns": {
+      "company_name": "Nom de l'Entreprise",
+      "reseller_name": "Nom du Revendeur",
+      "company_email": "E-mail de l'Entreprise",
+      "contact_person": "Personne de Contact",
+      "mobile_number": "Numéro de Mobile",
+      "user_count": "Nombre d'Utilisateurs",
+      "status": "Statut",
+      "action": "Action"
+    },
+    "delete": {
+      "title": "Êtes-vous sûr ?",
+      "description": "Vous voulez supprimer cette entreprise. Cette action ne peut pas être annulée."
+    },
+    "form": {
+      "title_add": "Ajouter une Entreprise",
+      "title_edit": "Modifier l'Entreprise",
+      "logo_alt": "Logo de l'Entreprise",
+      "logo_label": "Logo de l'Entreprise",
+      "logo_help": "Prend en charge PNG, JPG, GIF de moins de 2 Mo.",
+      "favicon_alt": "Favicon de l'Entreprise",
+      "favicon_label": "Favicon de l'Entreprise",
+      "favicon_help": "Prend en charge PNG, JPG, GIF de moins de 512 Ko.",
+      "reseller_label": "Nom du Revendeur",
+      "reseller_placeholder": "Sélectionner le Revendeur",
+      "reseller_search": "Rechercher un Revendeur...",
+      "reseller_loading": "Chargement des revendeurs...",
+      "reseller_error": "Échec du chargement des revendeurs",
+      "reseller_empty": "Aucun revendeur disponible",
+      "fields": {
+        "name": {
+          "label": "Nom de l'Entreprise",
+          "placeholder": "Entrer le Nom de l'Entreprise"
+        },
+        "email": {
+          "label": "E-mail de l'Entreprise",
+          "placeholder": "Entrer l'E-mail de l'Entreprise"
+        },
+        "contact_person": {
+          "label": "Personne de Contact",
+          "placeholder": "Entrer la Personne de Contact"
+        },
+        "phone": {
+          "label": "Numéro de Téléphone",
+          "placeholder": "Entrer le Numéro de Contact"
+        },
+        "address": {
+          "label": "Adresse de l'Entreprise",
+          "placeholder": "Entrer l'Adresse de l'Entreprise"
+        },
+        "industry": {
+          "label": "Industrie",
+          "placeholder": "Sélectionner l'Industrie",
+          "general": "Général",
+          "home_builder": "Constructeur de Maisons"
+        },
+        "password": {
+          "label": "Mot de Passe",
+          "placeholder": "Entrer le Mot de Passe"
+        },
+        "confirm_password": {
+          "label": "Confirmer le Mot de Passe",
+          "placeholder": "Confirmer le Mot de Passe"
+        }
+      },
+      "validation": {
+        "name_required": "Le nom de l'entreprise est obligatoire",
+        "name_min": "Le nom de l'entreprise doit contenir au moins 3 caractères",
+        "name_max": "Le nom de l'entreprise doit contenir au maximum 50 caractères",
+        "email_required": "L'adresse e-mail de l'entreprise est obligatoire",
+        "email_invalid": "L'adresse e-mail de l'entreprise n'est pas valide",
+        "phone_required": "Le numéro de téléphone est obligatoire",
+        "phone_length": "Le numéro de téléphone doit contenir entre 7 et 15 chiffres",
+        "address_required": "L'adresse de l'entreprise est obligatoire",
+        "address_min": "L'adresse de l'entreprise doit contenir au moins 3 caractères",
+        "password_max": "Le mot de passe ne peut pas dépasser 50 caractères",
+        "password_strength": "Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule et un caractère spécial",
+        "password_match": "Les mots de passe ne correspondent pas",
+        "contact_required": "La personne de contact est obligatoire",
+        "contact_min": "La personne de contact doit contenir au moins 3 caractères",
+        "contact_max": "La personne de contact doit contenir au maximum 50 caractères",
+        "logo_type": "Le logo doit être un fichier PNG, JPG ou GIF",
+        "logo_size": "La taille du logo ne doit pas dépasser 2 Mo",
+        "favicon_type": "Le favicon doit être un fichier PNG ou ICO",
+        "favicon_size": "La taille du favicon ne doit pas dépasser 512 Ko"
+      }
+    }
+  },
+  "reseller": {
+    "title": "Revendeurs",
+    "errors": { 
+      "load_failed": "Échec du chargement des données du revendeur. Veuillez réessayer plus tard." 
+    },
+    "empty": "Aucun enregistrement de revendeur trouvé.",
+    "actions": { 
+      "add": "Ajouter un Revendeur" 
+    },
+    "columns": {
+      "name": "Nom du Revendeur",
+      "contact_person": "Personne de Contact",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "created_at": "Créé le",
+      "action": "Action"
+    },
+    "delete": {
+      "title": "Supprimer le Revendeur",
+      "description": "Êtes-vous sûr de vouloir supprimer {{name}} ? Cette action ne peut pas être annulée."
+    },
+    "deactivate": {
+      "title": "Désactiver le Revendeur",
+      "description": "Êtes-vous sûr de vouloir désactiver {{name}} ?",
+      "loading": "Désactivation...",
+      "action": "Désactiver"
+    },
+    "toast": {
+      "create_success": "Revendeur créé avec succès",
+      "create_error": "Échec de la création du revendeur.",
+      "update_success": "Revendeur mis à jour avec succès",
+      "update_error": "Échec de la mise à jour du revendeur.",
+      "delete_success": "Revendeur supprimé avec succès",
+      "delete_error": "Échec de la suppression du revendeur."
+    },
+    "form": {
+      "title_add": "Ajouter un Revendeur",
+      "title_edit": "Modifier le Revendeur",
+      "logo_alt": "Logo du Revendeur",
+      "logo_label": "Logo du Revendeur",
+      "logo_help": "Nous prenons en charge PNG, JPG, GIF de moins de 2 Mo.",
+      "favicon_alt": "Favicon du Revendeur",
+      "favicon_label": "Favicon du Revendeur",
+      "favicon_help": "Nous prenons en charge PNG, JPG de moins de 512 Ko.",
+      "sections": {
+        "business_details": "Détails de l'Entreprise"
+      },
+      "fields": {
+        "name": { 
+          "label": "Nom du Revendeur", 
+          "placeholder": "Entrer le Nom du Revendeur" 
+        },
+        "contact_person": { 
+          "label": "Personne de Contact", 
+          "placeholder": "Entrer la Personne de Contact" 
+        },
+        "phone": { 
+          "label": "Numéro de Téléphone", 
+          "placeholder": "Entrer le Numéro de Contact" 
+        },
+        "email": { 
+          "label": "E-mail", 
+          "placeholder": "Entrer l'Adresse E-mail" 
+        },
+        "password": { 
+          "label": "Mot de Passe", 
+          "placeholder": "Entrer le Mot de Passe" 
+        },
+        "confirm_password": { 
+          "label": "Confirmer le Mot de Passe", 
+          "placeholder": "Confirmer le Mot de Passe" 
+        },
+        "business_name": { 
+          "label": "Nom de l'Entreprise", 
+          "placeholder": "Entrer le Nom de l'Entreprise" 
+        },
+        "business_niche": { 
+          "label": "Niche de l'Entreprise", 
+          "placeholder": "Entrer la Niche de l'Entreprise" 
+        },
+        "business_phone": { 
+          "label": "Téléphone de l'Entreprise", 
+          "placeholder": "Entrer le Téléphone de l'Entreprise" 
+        },
+        "address": { 
+          "label": "Adresse", 
+          "placeholder": "Entrer l'Adresse" 
+        },
+        "country": {
+          "label": "Pays",
+          "placeholder": "Sélectionner le Pays",
+          "search": "Rechercher un Pays...",
+          "empty": "Aucun pays disponible"
+        },
+        "state": {
+          "label": "État",
+          "placeholder": "Sélectionner l'État",
+          "search": "Rechercher un État...",
+          "empty": "Aucun état disponible"
+        },
+        "city": {
+          "label": "Ville",
+          "placeholder": "Sélectionner la Ville",
+          "search": "Rechercher une ville...",
+          "empty": "Aucune ville disponible"
+        },
+        "zip": { 
+          "label": "Code Postal", 
+          "placeholder": "Entrer le Code Postal" 
+        }
+      },
+      "validation": {
+        "name_required": "Le nom du revendeur est obligatoire",
+        "name_min": "Le nom du revendeur doit contenir au moins 3 caractères",
+        "name_max": "Le nom du revendeur doit contenir au maximum 50 caractères",
+        "name_letters": "Le nom du revendeur ne doit contenir que des lettres",
+        "contact_required": "La personne de contact est obligatoire",
+        "contact_min": "La personne de contact doit contenir au moins 3 caractères",
+        "contact_max": "La personne de contact doit contenir au maximum 50 caractères",
+        "contact_letters": "Le nom de la personne de contact ne doit contenir que des lettres",
+        "phone_required": "Le numéro de téléphone est obligatoire",
+        "phone_digits": "Le numéro de téléphone ne doit contenir que des chiffres",
+        "phone_length": "Le numéro de téléphone doit contenir entre 7 et 15 chiffres",
+        "email_required": "L'e-mail est obligatoire",
+        "email_invalid": "Adresse e-mail non valide",
+        "business_name_required": "Le nom de l'entreprise est obligatoire",
+        "business_name_min": "Le nom de l'entreprise doit contenir au moins 3 caractères",
+        "business_name_max": "Le nom de l'entreprise doit contenir au maximum 50 caractères",
+        "business_name_letters": "Le nom de l'entreprise ne doit contenir que des lettres",
+        "business_niche_required": "La niche de l'entreprise est obligatoire",
+        "business_niche_min": "La niche de l'entreprise doit contenir au moins 3 caractères",
+        "business_niche_max": "La niche de l'entreprise doit contenir au maximum 50 caractères",
+        "business_phone_required": "Le téléphone de l'entreprise est obligatoire",
+        "business_phone_digits": "Le téléphone de l'entreprise ne doit contenir que des chiffres",
+        "business_phone_length": "Le téléphone de l'entreprise doit contenir entre 7 et 15 chiffres",
+        "address_required": "L'adresse est obligatoire",
+        "address_min": "L'adresse doit contenir au moins 3 caractères",
+        "city_required": "La ville est obligatoire",
+        "state_required": "L'état est obligatoire",
+        "country_required": "Le pays est obligatoire",
+        "zip_required": "Le code postal est obligatoire",
+        "zip_min": "Le code postal doit contenir au moins 5 caractères",
+        "zip_max": "Le code postal ne doit pas dépasser 10 caractères",
+        "password_max": "Le mot de passe ne peut pas dépasser 50 caractères",
+        "password_strength": "Le mot de passe doit contenir au moins une lettre majuscule et un caractère spécial",
+        "password_match": "Les mots de passe ne correspondent pas",
+        "logo_type": "Le logo doit être un fichier PNG, JPG ou GIF",
+        "logo_size": "La taille du logo ne doit pas dépasser 2 Mo",
+        "favicon_type": "Le favicon doit être un fichier PNG ou ICO",
+        "favicon_size": "La taille du favicon ne doit pas dépasser 512 Ko"
       }
     }
   }
