@@ -5,16 +5,17 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import { useParams } from '@tanstack/react-router'
 import AddContact from './addNewContact'
 import { usePermissionStore } from '@/stores/permissionStore'
-
+import { useTranslation } from "react-i18next"
 
 function Index(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   const industryType = usePermissionStore((state) => state.industryType)
+  const { t } = useTranslation()
 
   return (
     <EmployeesProvider>
       <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
-        <p className="text-lg font-semibold">Add New {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'}</p>
+        <p className="text-lg font-semibold"> {industryType === 'homeBuilder' ? t("contact.add_contact_form.add_new_buyer_title")  : t("contact.add_contact_form.add_new_contact_title")}</p>
       </PageHeader>
 
       <Main className="pt-6 px-4 py-4 bg-white">

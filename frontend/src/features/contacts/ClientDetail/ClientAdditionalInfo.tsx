@@ -68,6 +68,7 @@ import EmptyNoTask from "@/assets/Contact/3notask.svg"
 import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 import { useSearch } from "@tanstack/react-router";
 import { GroupedListRenderer } from "@/features/opportunities/common/GroupedListRenderer"
+import { useTranslation } from "react-i18next"
 import axios from "axios"
 
 // Import TanStack Query hooks
@@ -851,6 +852,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    const { t } = useTranslation();
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -867,7 +869,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between">
                                 <div className="flex items-center gap-1">
-                                    <span>From: </span>
+                                    <span>{t("contact.details.sms.from")}: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig?.['whatsapp_from_number'] : (twilioConfig?.TWILIO_FROM ? twilioConfig.TWILIO_FROM.replace(/\D/g, "") : "")}</span>
                                 </div>
                             </button>
@@ -889,7 +891,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
-                                    <span>To: </span>
+                                    <span>{t("contact.details.sms.to")}: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? sanitizedPhone : (plusPhone || contactData?.phone_no || "")}</span>
                                 </div>
                             </button>
@@ -915,7 +917,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <EmptyCardState
                             imageSrc={EmptyNoText}
                             title="No messages yet."
-                            description="Start a new chat to stay connected."
+                            description={t("contact.details.sms.empty_message")}
                         />
                     ) :
                     (
@@ -936,7 +938,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
-                                        Please add a phone number to send messages.
+                                        {t("contact.details.sms.phone_no_miss")}
                                     </div>
                                 ) :
                                     (
@@ -1033,14 +1035,14 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
-                                        Please add a phone number to send messages.
+                                        {t("contact.details.sms.phone_no_miss")}
                                     </div>
                                 ) :
                                     (
                                         <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
-                                                <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                                <p className="font-semibold text-xs">{t("contact.details.whatsapp_messanger.template_miss_msg")}</p>
+                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">{t("contact.details.whatsapp_messanger.use_template")}</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -1048,7 +1050,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            Connect WhatsApp
+                                            {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                                         </Button>
                                     </div>
                                 ))}
@@ -1204,19 +1206,19 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0)
-
+    const { t } = useTranslation();
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
                 <div>
-                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
                     {!showCreationModel && (
                         <div className="text-center">
                             <EmptyCardState
                                 imageSrc={EmptyNoEmail}
-                                title="Inbox is clear"
-                                description="No new mail right now check back later."
-                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                title={t("contact.details.email_tab.no_inbox")}
+                                description={t("contact.details.email_tab.no_inbox_description")}
+                                primaryButton={{ label: t("contact.details.email_tab.compose_button"), onClick: () => setShowCreationModel(!showCreationModel) }}
                             />
                         </div>
                     )}
@@ -1227,7 +1229,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
 
             <GroupedListRenderer
                 data={groupedEmails}
@@ -1324,7 +1326,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
         if (contentElement.current) {
             contentElement.current.innerHTML = content
         }
-    }, [content]);   
+    }, [content]);
     return (
         <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
             <div className="flex flex-col sm:flex-row justify-between gap-4 w-full">
@@ -1700,7 +1702,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
                 <TabsList className="grid grid-cols-12 gap-2 w-full bg-white border">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -1868,7 +1870,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const handleSelectWhatsApp = () => {
         setShowWhatsAppChat(true);
     };
-
+    const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
             text: "Dial Now",
@@ -1904,12 +1906,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const rightButton = rightButtonConfig[activeTab];
 
     const tabs: { value: TabKey; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
-        { value: "call", label: "Call", icon: <Phone className="w-5 h-5" /> },
-        { value: "chat", label: "Text", icon: <MessageSquareMore className="w-5 h-5" /> },
-        { value: "email", label: "Email", icon: <Mail className="w-5 h-5" /> },
-        { value: "notes", label: "Notes", icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: "Task", icon: "/images/ClientInfoIcons/task.svg", isImage: true },
-        { value: "document", label: "Document", icon: "/images/clientdetail/folder.svg", isImage: true },
+        { value: "call", label: t("contact.details.tabs.call"), icon: <Phone className="w-5 h-5" /> },
+        { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
+        { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
+        { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
+        { value: "task", label: t("contact.details.tabs.task"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 
     const refreshData = () => {
@@ -2020,7 +2022,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat" ? "justify-between" : "justify-between")}>
                     {activeTab === "chat" ? (
-                        <span className="text-black text-lg font-medium">{!showWhatsAppChat ? "Text" : "WhatsApp"}</span>
+                        <span className="text-black text-lg font-medium">{!showWhatsAppChat ? t("contact.details.sms.title") : t("contact.details.whatsapp_messanger.title")}</span>
                     ) : (
                         <div className="flex items-center justify-between">
                             <Button
@@ -2035,7 +2037,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <Input
                                     type="text"
                                     className="w-full placeholder:p-0 pl-[30px] "
-                                    placeholder="Search"
+                                    placeholder={t("contact.details.calls.search")}
                                     value={searchValues[activeTab] || ""}
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
@@ -2119,7 +2121,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             setSelectedNoteId(null);
                                         }}
                                     >
-                                        <img src={clearSvg} alt="" /> Discard
+                                        <img src={clearSvg} alt="" /> {t("contact.details.email_box.discard")}
                                     </Button>
                                 )
                             ) : (
@@ -2147,7 +2149,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     rightButton.icon
                                                 )}
                                                 {contactData?.dnd_call || contactData?.dnd_all ? 'DND' :
-                                                    !twilioStatus ? 'Connect Twillio' : (!contactData?.phone_no) ? 'No Number' : rightButton.text}
+                                                    !twilioStatus ? t("contact.details.calls.connect_twilio") : (!contactData?.phone_no) ? t("contact.details.calls.no_number") : rightButton.text}
                                             </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="w-auto p-0" side="bottom" align="end">
@@ -2209,10 +2211,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoCall}
-                                        title="No calls found."
-                                        description="Log or schedule a call to track your interactions."
+                                        title={t("contact.details.calls.no_call_found")}
+                                        description={t("contact.details.calls.message")}
                                         primaryButton={{
-                                            label: "Dial Now",
+                                            label: t("contact.details.calls.dial_button"),
                                             onClick: () => {
                                                 setSelectedNoteId(null);
                                                 setShowCreationModel(!showCreationModel);
@@ -2285,10 +2287,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoNote}
-                                        title="No notes yet"
-                                        description="Add a note to capture your thoughts or updates."
+
+                                        title={t("contact.details.client_notes_tab.no_notes_title")}
+                                        description={t("contact.details.client_notes_tab.no_notes_description")}
                                         primaryButton={{
-                                            label: "Add Note",
+                                            label: t("contact.details.client_notes_tab.add_notes_title"),
                                             onClick: () => {
                                                 setSelectedNoteId(null);
                                                 setShowCreationModel(!showCreationModel);
@@ -2339,10 +2342,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 emptyAllMessage={!showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoTask}
-                                        title="You're all caught up. No tasks waiting for action."
-                                        description="Stay on top add your next task to keep the flow going."
+                                        title={t("contact.details.task_tab.no_task_title")}
+                                        description={t("contact.details.task_tab.no_task_description")}
                                         primaryButton={{
-                                            label: "Add Task",
+                                            label: t("contact.details.task_tab.add_task_button"),
                                             onClick: () => setShowCreationModel(true)
                                         }}
                                     />
@@ -2385,10 +2388,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoFile}
-                                        title="No files found"
-                                        description="Upload a file to get started"
+                                        title={t("contact.details.docs_tab.no_file_title")}
+                                        description={t("contact.details.docs_tab.no_file_description")}
                                         primaryButton={{
-                                            label: "Upload",
+                                            label: t("contact.details.docs_tab.upload"),
                                             onClick: () => setShowCreationModel(!showCreationModel)
                                         }}
                                     />

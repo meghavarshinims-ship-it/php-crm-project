@@ -86,7 +86,7 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
                   No match found.
                 </p> :
                 (<>
-                  <p className="text-center text-muted-foreground">Add new tag</p>{t("report.header_contact_opportunity")}
+                  <p className="text-center text-muted-foreground">{t("contact.header_add_contact")}</p>
                   <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button>
                 </>)
               }

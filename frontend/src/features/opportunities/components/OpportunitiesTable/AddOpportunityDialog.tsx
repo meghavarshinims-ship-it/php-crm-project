@@ -44,6 +44,8 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useTranslation } from "react-i18next";
+
 
 type Pipeline = {
   id: number
@@ -140,48 +142,6 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  // const [formData, setFormData] = useState({
-  //   contact_name: '',
-  //   email: '',
-  //   phone_no: '',
-  //   opportunity_name: '',
-  //   pipline_id: '',
-  //   contact_id: '',
-  //   opportunity_stage_id: '',
-  //   opportunity_status_id: '',
-  //   opportunity_value: '',
-  //   owner_id: '',
-  //   follower_id: '',
-  //   followers: [] as number[],
-  //   business_name: '',
-  //   opportunity_source: '',
-  //   tags: [] as number[],
-  //   industry_type_id: '',
-  //   source_id: '',
-  // })
-
-  // const resetForm = () => {
-  //   setFormData({
-  //     contact_name: '',
-  //     email: '',
-  //     phone_no: '',
-  //     opportunity_name: '',
-  //     pipline_id: '',
-  //     contact_id: '',
-  //     opportunity_stage_id: '',
-  //     opportunity_status_id: '',
-  //     opportunity_value: '',
-  //     owner_id: '',
-  //     follower_id: '',
-  //     followers: [],
-  //     business_name: '',
-  //     opportunity_source: '',
-  //     tags: [] as number[],
-  //     industry_type_id: '',
-  //     source_id: '',
-  //   })
-  //   setErrors({})
-  // }
 
   const form = useForm({
     defaultValues: {
@@ -225,11 +185,14 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
+  const { t } = useTranslation();
+
   // const [sources, setSources] = useState<any[]>([])
   // const [employees, setEmployees] = useState<any[]>([])
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
+  const [openSelect, setOpenSelect] = useState<string | null>(null);
   // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
   //   (state) => state.isAnyThingChangedInOpportunities
   // )
@@ -243,6 +206,7 @@ export function AddOpportunityDialog({
   )
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
+
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -463,7 +427,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setValue('opportunity_stage_id', stageId)
     }
-    ; (async function () {
+    (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
@@ -471,6 +435,7 @@ export function AddOpportunityDialog({
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
 
@@ -517,7 +482,7 @@ export function AddOpportunityDialog({
             <div className='px-6 pt-6 pb-2'>
               <DialogHeader className='items-start'>
                 <DialogTitle className='text-base font-semibold sm:text-lg md:text-xl lg:text-2xl'>
-                  Add Opportunity
+                  {t("opportunity.header_opportunity")}
                 </DialogTitle>
               </DialogHeader>
             </div>
@@ -534,14 +499,15 @@ export function AddOpportunityDialog({
                 <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
                   {industryType === 'homeBuilder'
                     ? 'Buyer Details'
-                    : 'Contact Details'}
+                    : t("opportunity.add_opportunity.header_contact_details")}
+
                 </h3>
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                   <div className='space-y-2'>
                     <ContactSearch
                       label={
                         <Label className='mb-2'>
-                          Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
+                          {t("opportunity.add_opportunity.label_primary")} {industryType === t("opportunity.add_opportunity.label_homeBuilder") ? t("opportunity.add_opportunity.label_buyer") : t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")}
                           <span className='text-red-500 translate-x-[-6px]'>*</span>
                         </Label>
                       }
@@ -649,10 +615,10 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                    <Label> {t("opportunity.add_opportunity.label_primary_email")} <span className="text-red-500 ml-[-5px]">*</span></Label>
                     {/* <Label>Primary Email</Label> */}
                     <Input
-                      placeholder='Enter Primary Email'
+                      placeholder={t("opportunity.add_opportunity.placeholder_primary_email")}
                       value={formData.email}
                       // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
@@ -666,19 +632,19 @@ export function AddOpportunityDialog({
                     )}
                   </div>
                   <div className='space-y-2'>
-                    <Label>Primary Phone No</Label>
+                    <Label>{t("opportunity.add_opportunity.label_primary_phone_no")}</Label>
                     <PhoneInput
                       country='in'
-                      placeholder='Enter Primary Phone No'
+                      placeholder={t("opportunity.add_opportunity. placeholder_primary_phone_no")}
                       enableSearch
                       value={formData.phone_no}
                       onChange={(val) => handlePhoneChange(val)}
-                      inputClass='flex items-center border-2 border-gray-400 ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      inputClass='bg-white border-2 border-gray-400 flex focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-within:ring-1 form-control items-center overflow-hidden ring-gray-400 rounded-md'
                       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                       dropdownClass='overflow-auto top-8'
                       containerClass='flex-1'
                       buttonStyle={{ border: 'none', background: 'transparent' }}
-                      // disabled={true}
+                    // disabled={true}
                     />
                     {errors.phone_no && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -692,15 +658,15 @@ export function AddOpportunityDialog({
 
               <section className='py-6'>
                 <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-                  Opportunity Details
+                  {t("opportunity.add_opportunity.header_opportunity_details")}
                 </h3>
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                   <div className='space-y-2'>
                     <Label>
-                      Opportunity Name<span className='text-red-500 translate-x-[-6px]'>*</span>
+                      {t("opportunity.add_opportunity.opportunity_name")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                     </Label>
                     <Input
-                      placeholder='Enter Opportunity Name'
+                      placeholder={t("opportunity.add_opportunity.placeholder_opportunity_name")}
                       value={formData.opportunity_name}
                       onChange={(e) =>
                         handleChange('opportunity_name', e.target.value)
@@ -717,7 +683,7 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2 text-wrap'>
                     <Label>
-                      Pipeline<span className='text-red-500 translate-x-[-6px]'>*</span>
+                      {t("opportunity.add_opportunity.label_pipeline")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                     </Label>
                     <Select
                       onValueChange={(val) => {
@@ -732,7 +698,7 @@ export function AddOpportunityDialog({
                       value={formData?.pipline_id?.toString() || ''}
                     >
                       <SelectTrigger className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}>
-                        <SelectValue placeholder='Select Pipeline' />
+                        <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_pipeline")} />
                       </SelectTrigger>
                       <SelectContent >
                         <SelectGroup>
@@ -748,7 +714,7 @@ export function AddOpportunityDialog({
                             ))
                           ) : (
                             <div className='text-muted-foreground px-4 py-2 text-sm'>
-                              No data found
+                              {t("opportunity.add_opportunity.no_data_found")}
                             </div>
                           )}
                         </SelectGroup>
@@ -765,7 +731,7 @@ export function AddOpportunityDialog({
                   <div className='space-y-2'>
                     <>
                       <Label>
-                        Stage<span className='text-red-500 translate-x-[-6px]'>*</span>
+                        {t("opportunity.add_opportunity.label_stage")} <span className='text-red-500 translate-x-[-6px]'>*</span>
                       </Label>
                       <Select
                         onValueChange={(val) =>
@@ -774,13 +740,13 @@ export function AddOpportunityDialog({
                         value={formData.opportunity_stage_id || ''}
                       >
                         <SelectTrigger className={`w-full ${errors.opportunity_stage_id ? 'border-destructive' : ''}`}>
-                          <SelectValue placeholder='Select Stage' />
+                          <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_stage")} />
                         </SelectTrigger>
                         <SelectContent>
                           {isStagesLoading ? (
                             <div className='text-muted-foreground flex items-center justify-center px-4 py-2 text-sm'>
                               <div className='mr-2 h-5 w-5 animate-spin rounded-full border-b-2 border-gray-900'></div>
-                              Loading stages...
+                              {t("opportunity.add_opportunity.load_stage")}
                             </div>
                           ) : stages.length > 0 ? (
                             stages.map((stage) => (
@@ -793,7 +759,7 @@ export function AddOpportunityDialog({
                             ))
                           ) : (
                             <div className='text-muted-foreground px-4 py-2 text-sm'>
-                              No data found
+                              {t("opportunity.add_opportunity.no_data_found")}
                             </div>
                           )}
                         </SelectContent>
@@ -808,7 +774,7 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label>Status</Label>
+                    <Label>  {t("opportunity.add_opportunity.label_status")} </Label>
                     <Select
                       value={selectedStatus}
                       onValueChange={(val) => {
@@ -831,7 +797,8 @@ export function AddOpportunityDialog({
                           ))
                         ) : (
                           <div className='text-muted-foreground px-4 py-2 text-sm'>
-                            No data found
+                            {t("opportunity.add_opportunity.no_data_found")}
+
                           </div>
                         )}
                       </SelectContent>
@@ -839,11 +806,11 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label>Opportunity Amount</Label>
+                    <Label>  {t("opportunity.add_opportunity.label_opportunity_amount")} </Label>
                     <Input
                       type='number'
                       step='0.01'
-                      placeholder='Enter Opportunity Amount'
+                      placeholder={t("opportunity.add_opportunity.placeholder_opportunity_amount")}
                       value={formData.opportunity_value}
                       // onChange={(e) => handleChange("opportunity_value", e.target.value)}
                       onChange={(e) => {
@@ -860,7 +827,7 @@ export function AddOpportunityDialog({
                     <TeamMemberSearch
                       label={
                         <Label>
-                          Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
+                          {t("opportunity.add_opportunity.label_owner")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                         </Label>
                       }
                       value={formData.owner_id}
@@ -868,7 +835,7 @@ export function AddOpportunityDialog({
                         handleChange('owner_id', value)
                       }}
                       errorMessage={!formData.owner_id ? errors.owner_id : ''}
-                      placeholder='Select Owner'
+                      placeholder={t("opportunity.add_opportunity.placeholder_owner")}
                     />
                     {/* {errors.owner_id && (
                     <p className='text-destructive flex items-center gap-1 text-sm'>
@@ -880,20 +847,20 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2'>
                     <TeamMemberMultiSelect
-                      label="Followers"
+                      label={t("opportunity.add_opportunity.label_followers")}
                       value={formData.followers ?? []}
                       onValueChange={(val) => {
                         handleChange('followers', val)
                       }}
                       className="bg-white"
-                      placeholder='Select Followers'
+                      placeholder={t("opportunity.add_opportunity.placeholder_followers")}
                     />
                   </div>
 
-                  <div className='space-y-2'>
-                    <Label>Business Name</Label>
+                  <div className='space-y-2' style={{ marginTop: "5px" }}>
+                    <Label>{t("opportunity.add_opportunity.label_business_name")}</Label>
                     <Input
-                      placeholder='Enter Business Name'
+                      placeholder={t("opportunity.add_opportunity.placeholder_business_name")}
                       value={formData.business_name}
                       onChange={(e) =>
                         handleChange('business_name', e.target.value)
@@ -901,11 +868,11 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className='space-y-2' style={{ marginTop: "0px" }} >
                     <SourceSearch
                       label={
-                        <Label className='mb-2'>
-                          Source
+                        <Label className='mb-0'>
+                          {t("opportunity.add_opportunity.label_source")}
                         </Label>
                       }
                       value={formData.source_id}
@@ -916,7 +883,7 @@ export function AddOpportunityDialog({
                     />
                   </div>
 
-                  <div className='space-y-2'>
+                  <div className="space-y-2 z-10 tag-multi-select-dropdown">
                     <TagMultiSelectField
                       form={form}
                       tags={tags as any}
@@ -926,28 +893,27 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label>Industry Type</Label>
+                    <Label> {t("opportunity.add_opportunity.label_industry_type")}</Label>
+
                     <Select
-                      onValueChange={(val) =>
-                        handleChange('industry_type_id', val)
-                      }
+                      open={openSelect === "industry"}
+                      onOpenChange={(isOpen) => setOpenSelect(isOpen ? "industry" : null)}
+                      onValueChange={(val) => handleChange("industry_type_id", val)}
                     >
                       <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Select Industry Type' />
+                        <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_industry_type")} />
                       </SelectTrigger>
+
                       <SelectContent>
                         {industryTypes.length > 0 ? (
                           industryTypes.map((industry) => (
-                            <SelectItem
-                              key={industry.id}
-                              value={industry.id.toString()}
-                            >
+                            <SelectItem key={industry.id} value={industry.id.toString()}>
                               {industry.name}
                             </SelectItem>
                           ))
                         ) : (
                           <div className='text-muted-foreground px-4 py-2 text-sm'>
-                            No industry type found
+                            {t("opportunity.add_opportunity.industry_not_found")}
                           </div>
                         )}
                       </SelectContent>
@@ -965,14 +931,14 @@ export function AddOpportunityDialog({
                   className=''
                   onClick={resetForm}
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </Button>
               </DialogClose>
               <Button
                 className=' bg-[var(--crm-btn-color)]'
                 onClick={handleSubmit}
               >
-                Submit
+                {t("common.submit")}
               </Button>
             </div>
           </div>

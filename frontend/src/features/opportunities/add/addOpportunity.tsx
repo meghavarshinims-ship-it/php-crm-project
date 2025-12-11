@@ -359,6 +359,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         await fetchStagesForPipeline(selectedPipeline)
         setValue('pipline_id', selectedPipeline.toString())
       }
+      setValue('opportunity_status_id', '1')
     })()
   }, [stageId, pipeline])
 
@@ -642,7 +643,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   />
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2' style={{ marginTop: "5px" }}>
                   <Label>Business Name</Label>
                   <Input
                     placeholder='Enter Business Name'

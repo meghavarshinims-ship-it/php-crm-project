@@ -27,7 +27,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ data }) => {
     navigate({ to: `/${identifier}/media-storage/${storage}/${id}` })
   }
 
-  if(breadcrumbs?.length === 0) {
+  if(breadcrumbs?.length < 2) {
     return <></>
   }
 

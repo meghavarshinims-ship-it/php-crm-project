@@ -4,7 +4,6 @@ import {
   Download,
   FileText,
   Link,
-  Maximize2,
   X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
@@ -36,21 +35,12 @@ export function FilePreviewModal({
   const { mutateAsync: downloadFile } = useDownloadFile()
   //const { storage } = useStorageParam()
 
-
   const handleDownload = () => {
-    toast.success(`Downloading ${file.name}...`, { duration: 1000 })
+   
     downloadFile({
       id: file.id,
       name: file.name,
     })
-      .then(() => {
-        toast.success(`File ${file.name} downloaded.`, { duration: 2000 })
-      })
-      .catch((_) => {
-        toast.error(`Error while downloading a file ${file.name}`, {
-          duration: 2000,
-        })
-      })
       .finally(() => {
         onClose()
       })
@@ -227,10 +217,10 @@ export function FilePreviewModal({
               <Calendar className='h-4 w-4' />
               <span>{formattedDate}</span>
             </div>
-            <div className='flex items-center gap-2'>
+            {/*<div className='flex items-center gap-2'>
               <Maximize2 className='h-4 w-4' />
               <span>{file.dimensions || 'N/A'}</span>
-            </div>
+            </div>*/}
             <div className='flex items-center gap-2'>
               <FileText className='h-4 w-4' />
               <span>{file.size}</span>

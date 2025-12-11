@@ -74,24 +74,13 @@ export const getContactsByPage = async (
 };
 
 export const getContactsMetaData = async (params?: any) => {
-  const queryParams = new URLSearchParams();
+  const queryParams = new URLSearchParams(params || {});
+  const url = `/contacts?${queryParams.toString()}`;
 
-  if (params) {
-    Object.keys(params).forEach(key => {
-      if (params[key] !== undefined) {
-        queryParams.append(key, params[key]);
-      }
-    });
-  }
-
-  const url = params && Object.keys(params).length > 0
-    ? `/contacts?${queryParams.toString()}`
-    : '/contacts';
-
-  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  const { data } = await axios.get(url);
   return {
     meta: data.meta,
-    links: data.links,
+    links: data.links
   };
 };
 

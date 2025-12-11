@@ -5,9 +5,10 @@ import { format } from "date-fns"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
+import { CalendarIcon } from "@radix-ui/react-icons"
 
 interface DatePickerDOBProps {
-  value: string | null
+  value: Date | string | null
   onChange: (value: string | null) => void
   placeholder?: string
   label?: string
@@ -72,18 +73,27 @@ export function DatePickerDOB({
 
   return (
     <div className="w-full space-y-1">
-      {label && <label className="text-sm font-medium">{label}</label>}
+      {label && <label className="block mb-2 text-sm font-semibold"><span>{label}</span></label>}
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Input
-            value={formattedDate}
-            placeholder={placeholder}
-            readOnly
-            onClick={() => setOpen(true)}
-            className="w-full text-left placeholder:text-muted-foreground text-muted-foreground"
-          />
+          <div className="relative w-full">
+            <Input
+              value={formattedDate}
+              placeholder={placeholder}
+              readOnly
+              onClick={() => setOpen(true)}
+              className="w-full text-left placeholder:text-muted-foreground text-muted-foreground pr-10"
+            />
+
+            {/* Calendar Icon */}
+            <CalendarIcon
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500 cursor-pointer"
+              onClick={() => setOpen(true)}
+            />
+          </div>
         </PopoverTrigger>
+
 
         <PopoverContent className="w-auto p-2" align="start">
           {/* Dropdowns for year and month */}

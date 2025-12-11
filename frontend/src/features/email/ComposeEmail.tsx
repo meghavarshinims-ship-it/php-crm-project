@@ -6,13 +6,18 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next"
 
 
 interface ComposeEmailProps {
   onClose?: () => void;
 }
+
+const ALLOWED_EXTENSIONS = [
+  'pdf', 'docx', 'xlsx', 'pptx',
+  'txt', 'csv',
+  'jpg', 'jpeg', 'png', 'gif', 'webp'
+]
 
 const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
@@ -124,13 +129,39 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setAttachedFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  return (
-    <div className="mx-auto p-4 border rounded-lg shadow-sm bg-white 
-     relative flex flex-col max-h-[85vh] overflow-auto">
+  const handleAttachmentFiles = (updater: File[] | ((prev: File[]) => File[])) => {
+    setAttachedFiles((prev) => {
+      const incomingFiles =
+        typeof updater === 'function' ? updater(prev) : updater
 
+      const validFiles: File[] = []
+      const invalidFiles: string[] = []
+
+      incomingFiles.forEach((file) => {
+        const ext = file.name.split('.').pop()?.toLowerCase()
+        if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
+          validFiles.push(file)
+        } else {
+          invalidFiles.push(file.name)
+        }
+      })
+
+      if (invalidFiles.length) {
+        toast.error(
+          `Invalid file type:\n${invalidFiles.join(', ')}`,
+          { duration: 2000 }
+        )
+      }
+
+      return [...prev, ...validFiles]
+    })
+  }
+
+  return (
+    <div className="mx-auto border border-l-transparent border-t-transparent shadow-sm bg-white relative flex flex-col h-full max-h-[calc(100vh-75px)] overflow-auto">
       <button
         onClick={onClose}
-        className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 font-bold text-lg"
+        className="absolute top-2 right-[15px] text-gray-400 hover:text-gray-800 font-medium text-md"
         aria-label="Close"
         disabled={isSending}
       >
@@ -256,7 +287,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
 
 
-      <TextEditorToolbar targetRef={textRef} setFile={setAttachedFiles} />
+      <TextEditorToolbar targetRef={textRef} setFile={handleAttachmentFiles} />
 
       {attachedFiles.length > 0 && (
         <div className="px-4 py-2 border-b space-y-1">
@@ -276,7 +307,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       )}
 
       {/* --- Footer Buttons --- */}
-      <div className="border-t px-4 py-2 mt-auto">
+      <div className="border-t px-4 py-3 mt-auto">
         <div className="flex justify-end items-center space-x-4">
           {/* <Button
             variant={"ghost"}
