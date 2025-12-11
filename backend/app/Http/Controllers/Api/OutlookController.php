@@ -100,6 +100,13 @@ class OutlookController extends Controller
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
+        $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
+        ->orderBy('connection_order','desc')->first();
+        if($email_account_exist==true){
+            return response()->json([
+                'message' => 'Account already exists'
+            ], 422);
+        }
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
         if ($employee && $employee->work_email !== $outlookEmail) {
@@ -138,14 +145,18 @@ class OutlookController extends Controller
         }
         // 6️⃣ Save tenant-specific integration
         $account_exist = Integration::on('tenant')->where(function ($q) {
-                $q->where('provider', 'outlook')
-                ->orWhere('provider', 'gmail');
+                $q->where('provider', 'like','outlook%')
+                ->orWhere('provider', 'like','gmail%');
             })->orderBy('connection_order','desc')->first();
+           
         if(!empty($account_exist)){
             try{
                 $connection_order = $account_exist->connection_order+1;
-                $integration = Integration::on('tenant')->create([
-                    'value' => json_encode([
+                $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
+                ->orderBy('connection_order','desc')->first();
+                if($email_account_exist==false){
+                    $integration = Integration::on('tenant')->create([
+                        'value' => json_encode([
                         'email'            => $outlookEmail,
                         'access_token'     => $tokenResponse['access_token'],
                         'refresh_token'    => $tokenResponse['refresh_token'],
@@ -159,7 +170,13 @@ class OutlookController extends Controller
                     'key'       => 'config',
                     'connection_order' => $connection_order,
                     'master_id' => $employeeId
-                ]);
+                    ]);
+                }else{
+                    return response()->json([
+                        'message' => 'Account already exists'
+                    ], 422);
+                }
+                
             }catch(\Exception $e){
                 dd($e->getMessage());
             }
