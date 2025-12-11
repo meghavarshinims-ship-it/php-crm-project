@@ -283,7 +283,7 @@ class OutlookController extends Controller
             
             
             $userResponse = Http::withToken($accessToken)
-    ->get('https://graph.microsoft.com/v1.0/me');
+            ->get('https://graph.microsoft.com/v1.0/me');
             $mailUserId = null;
             if ($userResponse->successful()) {
                 $userData = $userResponse->json();
