@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label"
 import { createTag } from "@/api/contact"
 import { MultiSelectField } from "@/features/contacts/form/Multiselect"
 import { Contact } from "@/types/contact"
+import { useTranslation } from "react-i18next";
+
 
 export function TagMultiSelectField({
     form,
@@ -31,6 +33,8 @@ export function TagMultiSelectField({
     const [openDialog, setOpenDialog] = useState(false)
     const [newTag, setNewTag] = useState("")
     const [error, setError] = useState("")
+    const { t } = useTranslation();
+
     const [localTags, setLocalTags] = useState(tags)
     useEffect(() => {
         setLocalTags(tags)
@@ -54,7 +58,7 @@ export function TagMultiSelectField({
 
     const handleAddTag = async () => {
         if (!newTag.trim()) {
-            setError("Tag name is required")
+            setError(t("contact.tags_required"))
             return
         }
 
@@ -96,8 +100,8 @@ export function TagMultiSelectField({
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>Add New Tag</DialogTitle>
-                        <DialogDescription>Create and save a new tag</DialogDescription>
+                        <DialogTitle>{t("contact.add_new_tag")}</DialogTitle>
+                        <DialogDescription>{t("contact.create_and_save")}</DialogDescription>
                     </DialogHeader>
 
                     <div className="grid gap-4 py-4">
@@ -105,7 +109,7 @@ export function TagMultiSelectField({
                             className="translate-y-2">Tag Name<span className='text-red-500'>*</span></Label>
                         <Input
                             id="newTag"
-                            placeholder="Enter tag name"
+                            placeholder={t("contact.enter_tag_name")}
                             value={newTag}
                             onChange={(e) => {
                                 setNewTag(e.target.value)
@@ -122,13 +126,13 @@ export function TagMultiSelectField({
 
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
+                            <Button variant="outline">{t("contact.cancel")} </Button>
                         </DialogClose>
                         <Button
                             onClick={handleAddTag}
                             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                         >
-                            Add
+                          {t("contact.add_tag")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

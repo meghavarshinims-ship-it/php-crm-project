@@ -8,6 +8,8 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
 
 const formatSourceName = (sourceArray: any[]) => {
     return sourceArray.map((item) => ({
@@ -28,6 +30,8 @@ export function SourceSelect({
     const [open, setOpen] = useState(false);
     const [localSources, setLocalSources] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
+            const { t } = useTranslation();
+
 
     useEffect(() => {
         if (sources && sources.length > 0) {
@@ -103,7 +107,7 @@ const selectedLabels = allSelected
                         className="w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]"
                     >
                         <span className="truncate text-sm">
-                            {selectedLabels || "Select Sources"}
+                            {selectedLabels || t("report.select_sources")}
                         </span>
                         {/* Chevron icon */}
                         <ChevronDown
@@ -116,7 +120,7 @@ const selectedLabels = allSelected
                 <PopoverContent className="w-[220px] p-2" align="start">
                     {/* 🔍 Search Field */}
                     <Input
-                        placeholder="Search source..."
+                        placeholder={t("report.placeholder_search_sources")}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none"
@@ -160,7 +164,7 @@ const selectedLabels = allSelected
                             ))
                         ) : (
                             <p className="text-sm text-muted-foreground text-center py-3">
-                                No sources found
+                               {t("report.no_sources_found")}
                             </p>
                         )}
                     </div>

@@ -287,17 +287,20 @@ export default function AddSequence({
   });
 
   const fetchTemplates = async () => {
-    try {
-      setLoadingTemplates(true);
-      const templatesList = await getEmailTemplates();
-      console.log("templatesList=====", templatesList)
-      setTemplates(templatesList);
-    } catch (error) {
-      console.error("❌ Error fetching templates:", error);
-    } finally {
-      setLoadingTemplates(false);
-    }
-  };
+  try {
+    setLoadingTemplates(true);
+
+    const templatesList = await getEmailTemplates();
+    console.log("templatesList=====", templatesList);
+
+    setTemplates(templatesList.data ?? []);  // <-- FIX
+  } catch (error) {
+    console.error("❌ Error fetching templates:", error);
+  } finally {
+    setLoadingTemplates(false);
+  }
+};
+
 
 
 
@@ -587,9 +590,10 @@ export default function AddSequence({
 
 
 
-  const filteredTemplates = templates.filter((tpl) =>
-    tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((tpl) =>
+  tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
+);
+
   useEffect(() => {
     if (!templateData && textRef.current) {
       textRef.current.innerHTML =

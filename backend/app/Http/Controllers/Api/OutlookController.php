@@ -100,6 +100,13 @@ class OutlookController extends Controller
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
+        $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
+        ->orderBy('connection_order','desc')->first();
+        if($email_account_exist==true){
+            return response()->json([
+                'message' => 'Account already exists'
+            ], 422);
+        }
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
         if ($employee && $employee->work_email !== $outlookEmail) {
@@ -137,15 +144,16 @@ class OutlookController extends Controller
             ], 422);
         }
         // 6️⃣ Save tenant-specific integration
-        $account_exist = Integration::on('tenant')->where(function ($q) {
-                $q->where('provider', 'outlook')
-                ->orWhere('provider', 'gmail');
-            })->orderBy('connection_order','desc')->first();
+        $account_exist = Integration::on('tenant')->where('account_identifier', 'email')->orderBy('connection_order','desc')->first();
+           
         if(!empty($account_exist)){
             try{
                 $connection_order = $account_exist->connection_order+1;
-                $integration = Integration::on('tenant')->create([
-                    'value' => json_encode([
+                $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
+                ->orderBy('connection_order','desc')->first();
+                if($email_account_exist==false){
+                    $integration = Integration::on('tenant')->create([
+                        'value' => json_encode([
                         'email'            => $outlookEmail,
                         'access_token'     => $tokenResponse['access_token'],
                         'refresh_token'    => $tokenResponse['refresh_token'],
@@ -153,13 +161,20 @@ class OutlookController extends Controller
                         'subscription_id'  => $subscription['id'] ?? null,
                         'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                     ]),
+                    'account_identifier'=> 'email',
                     'connected_at' => now(),
                     'provider'  => 'outlook-'. $connection_order,
                     'connected_account'  => $outlookEmail,
                     'key'       => 'config',
                     'connection_order' => $connection_order,
                     'master_id' => $employeeId
-                ]);
+                    ]);
+                }else{
+                    return response()->json([
+                        'message' => 'Account already exists'
+                    ], 422);
+                }
+                
             }catch(\Exception $e){
                 dd($e->getMessage());
             }
@@ -180,7 +195,8 @@ class OutlookController extends Controller
                     'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                 ]),
                 'connected_at' => now(),
-                'connected_account'  => $outlookEmail
+                'connected_account'  => $outlookEmail,
+                'account_identifier'=> 'email'
             ]
         );
         }
@@ -219,16 +235,17 @@ class OutlookController extends Controller
 
     public function webhook(Request $request)
     {
+       
         // 1️⃣ Microsoft validation handshake
         if ($request->has('validationToken')) {
             return response($request->get('validationToken'), 200)
                 ->header('Content-Type', 'text/plain');
         }
-
+        
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
             
-            
+            logger("request-outlook-subscriptionId",[$notification['subscriptionId']]);
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -240,10 +257,11 @@ class OutlookController extends Controller
             DB::reconnect('tenant');
 
             $integration = Integration::on('tenant')
-                ->where('provider', 'outlook')
+                ->where('provider', 'like', 'outlook%')
+                ->where('value', 'like', '%"subscription_id":"'.$notification['subscriptionId'].'"%')
                 ->where('master_id', $employeeId)
                 ->first();
-
+            
             if (!$integration) continue;
 
             $config      = json_decode($integration->value, true);
@@ -253,7 +271,7 @@ class OutlookController extends Controller
             $messageId = basename($notification['resource']);
             $response  = Http::withToken($accessToken)
                 ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
-
+             
             // 🔄 Refresh token if expired
             if ($response->status() === 401) {
                 $accessToken = EmailLog::refreshAccessToken($integration);
@@ -262,6 +280,8 @@ class OutlookController extends Controller
             }
 
             $message = $response->json();
+            
+            
             $userResponse = Http::withToken($accessToken)
     ->get('https://graph.microsoft.com/v1.0/me');
             $mailUserId = null;
@@ -311,7 +331,7 @@ class OutlookController extends Controller
                 $contactId = $contact?->id;
             }
 
-            logger("hi from outlook webhook", [$mailUserId]);
+            
             
             $rawBody = $message['body']['content'] ?? '';
             $parts = $this->splitOutlookReply($rawBody);

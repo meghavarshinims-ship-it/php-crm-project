@@ -695,6 +695,11 @@ export const EmailCard: React.FC<EmailThreadConfig & {
   const [showSummary, setShowSummary] = useState(false);
   const [copied, setCopied] = useState(false);
   const [color, setColor] = useState("#e7edfaff");
+  const [aiClassification, setAIClassification] = useState("");
+  const [aiScenario, setAIScenario] = useState("");
+  const [aiAction, setAIAction] = useState("");
+  const [aiConfidence, setAIConfidence] = useState("");
+  const [aiReplySubject, setAIReplySubject] = useState("");
 
   const getHealthColor = (scoreValue: number) => {
     if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";
@@ -721,8 +726,17 @@ export const EmailCard: React.FC<EmailThreadConfig & {
           setAISummary(summary.executive_summary || "No summary available");
           const s = summary?.health_score || 0;
           setColor(getHealthColor(s));
-          setLeadHealth(summary.lead_health || "No lead health available");
+          setLeadHealth(
+            summary.scenario_name
+              ? summary.scenario_name
+              : summary.lead_health || "No lead health available"
+          );
           setAIDraftText(summary.body || "");
+          setAIClassification(summary.classification || "");
+          setAIScenario(summary.scenario_name || "");
+          setAIAction(summary.action || "");
+          setAIConfidence(summary.confidence || "");
+          setAIReplySubject(summary.reply_subject || "");
         }
       } catch (err) {
         if (isMounted) {
@@ -952,6 +966,34 @@ export const EmailCard: React.FC<EmailThreadConfig & {
                     </span>
                   )}
                 </p>
+
+                <div className="flex flex-wrap gap-2 text-xs text-gray-600 mb-2">
+                  {aiClassification && (
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                      Classification: {aiClassification}
+                    </span>
+                  )}
+                  {aiScenario && (
+                    <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700">
+                      Scenario: {aiScenario}
+                    </span>
+                  )}
+                  {aiAction && (
+                    <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                      Action: {aiAction}
+                    </span>
+                  )}
+                  {aiConfidence && (
+                    <span className="px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-900">
+                      Confidence: {aiConfidence}
+                    </span>
+                  )}
+                </div>
+                {aiReplySubject && (
+                  <p className="text-xs text-gray-500 mb-2">
+                    Suggested subject: <strong>{aiReplySubject}</strong>
+                  </p>
+                )}
 
                 {showDraft && (
                   <div className="relative mt-3 border border-blue-100 rounded-md bg-white p-3">

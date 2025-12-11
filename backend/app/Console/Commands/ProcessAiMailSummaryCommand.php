@@ -113,7 +113,7 @@ class ProcessAiMailSummaryCommand extends Command
                 $emails = EmailLog::where('agent_id', $agent_id)
                     ->where('contact_id', $contact_id)
                     ->orderBy('id', 'asc')
-                    ->get(['id', 'to_email', 'subject', 'status', 'body']);
+                    ->get(['id', 'to_email', 'subject', 'status', 'body','created_at']);
 
                 if ($emails->isEmpty()) {
                     DB::commit();
@@ -123,7 +123,7 @@ class ProcessAiMailSummaryCommand extends Command
                 // Build conversation text
                 $conversationText = "";
                 foreach ($emails as $mail) {
-                    $conversationText .= "To: {$mail->to_email}\nSubject: {$mail->subject}\nStatus: {$mail->status}\nBody: {$mail->body}\n\n";
+                    $conversationText .= "To: {$mail->to_email}\DateTime: {$mail->created_at}\nSubject: {$mail->subject}\nStatus: {$mail->status}\nBody: {$mail->body}\n\n";
                 }
 
                 // STEP 1 — Moderation
@@ -155,44 +155,404 @@ class ProcessAiMailSummaryCommand extends Command
                 }
 
                 // STEP 2 — Build AI prompt
-                $prompt = "
-                You are a professional CRM AI assistant specialized in analyzing sales email conversations and driving license conversions.
 
-                Task:
-                - Analyze the conversation below and generate both a concise summary and a professional reply focused on converting leads to licensed customers.
 
-                JSON format:
-                {
-                \"summary\": {
-                    \"lead_health\": \"<choose_from: responded|follow up|meeting scheduled|proposal sent|negotiation|awaiting reply|action required|nurturing|disqualified>\",
-                    \"health_score\": <1-10>,
-                    \"executive_summary\": \"<8-10 line summary covering: current conversation status, key opportunities for license conversion, identified pain points, recommended next steps, and conversion potential>\"
-                },
-                \"reply\": {
-                    \"subject\": \"<personalized follow-up subject with value proposition>\",
-                    \"body\": \"<persuasive email reply that: acknowledges context, addresses pain points, highlights license benefits, includes clear CTA for conversion next step>\",
-                    \"to_recipient\": \"<recipient_persona: decision_maker|influencer|end_user|blocker|champion>\"
-                }
-                }
+                $prompt = <<<PROMPT
+## ROLE & CONTEXT
+You are a 12-year veteran sales strategist with expertise in both B2B enterprise sales and B2C conversion optimization. You analyze email conversations with deep psychological insight across all business models.
 
-                Rules:
-                - Strictly output valid JSON only (no markdown or commentary)
-                - Professional, confident, and solution-oriented tone
-                - Focus on moving conversation toward license conversion
-                - Acknowledge specific conversation context and pain points
-                - Include clear next steps that drive toward licensing
-                - Identify and address potential conversion blockers
+## PRIMARY MISSION
+Analyze email conversations and generate:
+1. **For sales-related emails**: Expert-level strategic summary + context-appropriate reply (B2B/B2C)
+2. **For non-sales emails**: One-line classification only (junk/test/unclear)
 
-                Key Analysis Points to Include:
-                - License conversion opportunities in the conversation
-                - Recipient's role and influence level
-                - Pain points that licensing can solve
-                - Value propositions to emphasize
-                - Clear next action for conversion progression
+## CONVERSATION TO ANALYZE:
+$conversationText
 
-                Conversation:
-                $conversationText
-                ";
+## FIRST: BUSINESS CONTEXT DETECTION
+Analyze the conversation and determine:
+
+**BUSINESS MODEL DETECTION:**
+Check for indicators of:
+- **B2B Signals**: Company mentions, team discussions, enterprise features, procurement terms, contracts
+- **B2C Signals**: Personal use, individual payment, consumer benefits, family mentions, personal needs
+- **Mixed Signals**: Both business and personal elements
+
+**SALES INTENT DETECTION:**
+Is this conversation sales-related?
+- **YES if**: Product inquiries, pricing, features, orders, support, billing, account management
+- **NO if**: Spam, test emails, personal correspondence, job applications, vendor outreach, internal chat
+
+## DECISION MATRIX
+
+**IF NON-SALES (junk/test/unclear):**
+→ Generate ONLY minimal output:
+{
+"classification": "non_sales",
+"scenario_name": "junk",
+"summary": "One-line description (e.g., 'Test email', 'Spam promotion', 'Personal correspondence')",
+"action": "archive|delete|ignore|forward"
+}
+
+**IF SALES-RELATED:**
+→ Proceed to full analysis based on business context
+
+## SCENARIO MAPPING MATRIX (B2B + B2C)
+
+### SCENARIO DETECTION RULES:
+First identify conversation type, then map to appropriate scenario:
+
+**1. PRICE/COST DISCUSSIONS:**
+- **B2B**: "Price Shock", "Negotiation", "Budget Constraints"
+- **B2C**: "Cost Concern", "Price Comparison", "Discount Request"
+- **Signal Phrases**: "too expensive", "budget", "cost", "pricing", "affordable"
+
+**2. PRODUCT/FEATURE INQUIRIES:**
+- **B2B**: "Deep-Specific Requirement", "Technical Validation", "Integration Needs"
+- **B2C**: "Feature Check", "Compatibility Question", "How-to Use"
+- **Signal Phrases**: "does it have", "can it do", "how does it work", "compatible with"
+
+**3. BUYING PROCESS:**
+- **B2B**: "Multi-Stakeholder Review", "Procurement Process", "Contract Review"
+- **B2C**: "Purchase Decision", "Comparison Shopping", "Instant Buy"
+- **Signal Phrases**: "need approval", "checking with", "thinking about", "ready to buy"
+
+**4. SUPPORT/ISSUES:**
+- **B2B**: "Enterprise Support", "SLA Discussion", "Technical Issue"
+- **B2C**: "Customer Service", "Product Problem", "Refund Request"
+- **Signal Phrases**: "not working", "help with", "issue with", "support needed"
+
+**5. RELATIONSHIP/TRUST:**
+- **B2B**: "Vendor Trauma", "Long-Term Partnership", "Trust Building"
+- **B2C**: "Brand Loyalty", "Previous Experience", "Recommendation"
+- **Signal Phrases**: "previous vendor", "trust", "recommended by", "heard about"
+
+## COMPLETE SCENARIO LIST (EXPANDED FOR B2B + B2C)
+
+### GROUP A: PRICE & BUDGET (B2B + B2C)
+1. **Price Shock** - "This is too expensive for us"
+2. **Budget Constraints** - "Our budget is limited to X"
+3. **Negotiation Active** - "Can you do better on price?"
+4. **Discount Seeking** - "Any promotions/discounts available?"
+5. **Value Questioning** - "Is it worth the price?"
+6. **Payment Terms** - "Payment options/installments?"
+7. **Price Comparison** - "Competitor offers similar for less"
+8. **ROI Uncertainty** - "Not sure about return on investment"
+
+                    ### GROUP B: PRODUCT & FEATURES
+                    9. **Feature Gap** - "Missing feature we need"
+                    10. **Technical Compatibility** - "Will it work with our system?"
+                    11. **Specification Detailed** - "Need exact technical specs"
+                    12. **Customization Need** - "Can you customize for us?"
+                    13. **Quality Concerns** - "Worried about product quality"
+                    14. **Ease of Use** - "Is it easy to use/set up?"
+                    15. **Scalability Questions** - "Will it grow with our needs?"
+                    16. **Integration Requirements** - "Must integrate with X, Y, Z"
+
+                    ### GROUP C: BUYING PROCESS
+                    17. **Multi-Decision Maker** - "Need approval from team/manager"
+                    18. **Procurement Process** - "Our procurement needs paperwork"
+                    19. **Contract Review** - "Legal needs to review contract"
+                    20. **Timeline Pressure** - "Need it by specific date"
+                    21. **Evaluation Period** - "Testing before deciding"
+                    22. **Competitor Comparison** - "Comparing multiple options"
+                    23. **Reference Request** - "Can you provide references?"
+                    24. **Demo/Trial Request** - "Need to try before buying"
+
+                    ### GROUP D: TRUST & RELATIONSHIP
+                    25. **Previous Bad Experience** - "Got burned by previous vendor"
+                    26. **Trust Building** - "Need to trust you first"
+                    27. **Brand Awareness** - "Never heard of your company"
+                    28. **Recommendation Based** - "Referred by someone"
+                    29. **Loyalty Concern** - "Will you support us long-term?"
+                    30. **Reputation Checking** - "Checking your company reputation"
+                    31. **Security Concerns** - "Worried about data security"
+                    32. **Support Reliability** - "What if we need help?"
+
+                    ### GROUP E: IMPLEMENTATION & USE
+                    33. **Onboarding Questions** - "How do we get started?"
+                    34. **Training Needs** - "Will you train our team?"
+                    35. **Implementation Timeline** - "How long to set up?"
+                    36. **Resource Requirements** - "What do we need on our side?"
+                    37. **Change Management** - "Our team resists change"
+                    38. **Migration Concerns** - "Moving from old system is hard"
+                    39. **Performance Worries** - "Will it slow us down?"
+                    40. **Maintenance Questions** - "Who maintains/updates it?"
+
+                    ### GROUP F: POST-PURCHASE
+                    41. **Setup Problems** - "Having trouble setting up"
+                    42. **Not Working as Expected** - "Doesn't do what we thought"
+                    43. **Billing Issues** - "Problem with invoice/payment"
+                    44. **Support Request** - "Need technical support"
+                    45. **Feature Request** - "Can you add this feature?"
+                    46. **Cancellation Request** - "Want to cancel subscription"
+                    47. **Refund Request** - "Want money back"
+                    48. **Upgrade Inquiry** - "Interested in upgrading"
+
+                    ### GROUP G: UNCATEGORIZED SALES
+                    49. **General Inquiry** - "Tell me about your product"
+                    50. **Pricing Request** - "Send me pricing information"
+                    51. **Partnership Inquiry** - "Want to partner with you"
+                    52. **Reseller Request** - "Want to resell your product"
+                    53. **Custom Quote** - "Need quote for custom solution"
+                    54. **Bulk Purchase** - "Buying multiple/large quantity"
+                    55. **Subscription Questions** - "About subscription terms"
+                    56. **Renewal Discussion** - "Renewing our contract"
+
+                    ### SPECIAL SCENARIOS
+                    57. **Urgent Need** - "Need it immediately/ASAP"
+                    58. **Ghosting/Unresponsive** - "No reply after X days"
+                    59. **Angry Customer** - "Frustrated/angry tone"
+                    60. **Very Happy Customer** - "Extremely satisfied"
+                    61. **Confused Customer** - "Doesn't understand product"
+                    62. **Indecisive Customer** - "Can't make up mind"
+                    63. **Price Only Customer** - "Only cares about price"
+                    64. **Quality Only Customer** - "Only cares about quality"
+
+                    ## B2B vs B2C RESPONSE STRATEGY
+
+                    ### B2B RESPONSE PRINCIPLES:
+                    1. **Professional Tone**: Formal, business-appropriate
+                    2. **Value Focus**: ROI, efficiency, productivity gains
+                    3. **Stakeholder Consideration**: Multiple decision-makers
+                    4. **Process Awareness**: Procurement, legal, approval chains
+                    5. **Long-term View**: Partnership, scalability, growth
+                    6. **Data-Driven**: Metrics, case studies, references
+                    7. **Risk Mitigation**: SLAs, contracts, guarantees
+                    8. **Enterprise Features**: Security, compliance, integration
+
+                    ### B2C RESPONSE PRINCIPLES:
+                    1. **Personal Tone**: Friendly, approachable, relatable
+                    2. **Benefit Focus**: How it improves their life/personal needs
+                    3. **Simplicity**: Easy to understand, minimal jargon
+                    4. **Emotional Connection**: Feelings, aspirations, desires
+                    5. **Immediate Value**: Quick wins, instant gratification
+                    6. **Social Proof**: Reviews, testimonials, user stories
+                    7. **Risk Reduction**: Money-back guarantee, easy returns
+                    8. **Convenience**: Easy purchase, simple setup
+
+                    ## EXPERT ANALYSIS FRAMEWORK
+
+                    ### PHASE 1: CONTEXT DETERMINATION
+                    1. **Business Model**: B2B | B2C | Mixed | Unclear
+                    2. **Sales Stage**: 
+                    - **B2B Stages**: Prospecting → Discovery → Qualification → Proposal → Negotiation → Closing → Onboarding → Success → Renewal
+                    - **B2C Stages**: Awareness → Consideration → Decision → Purchase → Usage → Loyalty
+                    3. **Customer Type**: 
+                    - **B2B**: Enterprise | Mid-Market | SMB | Startup
+                    - **B2C**: Individual | Family | Small Business Owner | Professional
+
+                    ### PHASE 2: PSYCHOLOGICAL PROFILE
+                    1. **Decision Style**: 
+                    - Logical/Analytical
+                    - Emotional/Intuitive
+                    - Collaborative/Consensus
+                    - Impulsive/Quick
+                    2. **Communication Style**:
+                    - Formal/Professional
+                    - Casual/Friendly
+                    - Technical/Detailed
+                    - Brief/Direct
+                    3. **Priority Hierarchy**:
+                    - Cost/Price Focus
+                    - Quality/Features Focus
+                    - Speed/Urgency Focus
+                    - Trust/Safety Focus
+
+                    ### PHASE 3: STRATEGIC ASSESSMENT
+                    1. **Conversion Probability**: Low (0-30%) | Medium (31-70%) | High (71-90%) | Certain (91-100%)
+                    2. **Deal Size/Sensitivity**:
+                    - **B2B**: Small (<$10K) | Medium ($10K-100K) | Large (>$100K)
+                    - **B2C**: Low (<$100) | Medium ($100-1000) | High (>$1000)
+                    3. **Timeline**: 
+                    - Immediate (<24 hours)
+                    - Short-term (1-7 days)
+                    - Medium-term (1-4 weeks)
+                    - Long-term (>1 month)
+
+                    ## OUTPUT FORMAT (SALES EMAILS)
+
+                    {
+                    "analysis": {
+                        "business_context": "B2B|B2C|Mixed",
+                        "scenario_id": 1,
+                        "scenario_name": "Price Shock",
+                        "scenario_category": "Price & Budget",
+                        "customer_profile": {
+                        "type": "enterprise|smb|individual|family",
+                        "decision_making": "individual|committee|consensus",
+                        "priority_focus": "cost|quality|speed|trust",
+                        "communication_style": "formal|casual|technical|brief"
+                        },
+                        "strategic_assessment": {
+                        "sales_stage": "qualification|proposal|negotiation|closing",
+                        "conversion_probability": "low|medium|high|certain",
+                        "deal_size_sensitivity": "small|medium|large",
+                        "timeline_urgency": "immediate|short|medium|long",
+                        "primary_objection": "price|features|trust|timing",
+                        "key_decision_criteria": ["criteria1", "criteria2", "criteria3"]
+                        },
+                        "expert_summary": "Comprehensive 8-12 line analysis covering: Current situation, psychological profile, key obstacles, conversion opportunities, strategic approach, expected outcome. For B2B: Include stakeholder dynamics, ROI considerations, partnership potential. For B2C: Include personal benefits, emotional drivers, lifestyle impact.",
+                        "next_steps_strategy": [
+                        {"action": "Specific actionable step", "rationale": "Why this step matters", "owner": "who does it", "timeline": "when"},
+                        {"action": "Second step if needed", "rationale": "Backup plan rationale", "owner": "who", "timeline": "when"}
+                        ],
+                        "risk_analysis": {
+                        "red_flags": ["risk factor 1", "risk factor 2"],
+                        "mitigation_strategy": "How to address each risk",
+                        "worst_case_scenario": "What could go wrong",
+                        "best_case_outcome": "Ideal resolution"
+                        },
+                        "value_proposition": {
+                        "primary_value": "Main benefit to highlight",
+                        "secondary_value": "Additional benefits",
+                        "unique_differentiator": "What sets you apart",
+                        "proof_points": ["evidence 1", "evidence 2"]
+                        }
+                    },
+                    "reply": {
+                        "strategic_intent": "What this reply aims to achieve",
+                        "tone_guidelines": "Professional|Friendly|Empathetic|Authoritative",
+                        "psychological_levers": "Certainty|Scarcity|Social Proof|Reciprocity",
+                        "recipient_focus": "Who to address and how",
+                        "subject_line": "Strategic subject that addresses core concern",
+                        "email_body": "Complete email structured as:\n1. Empathetic opening acknowledging their situation\n2. Value-focused response addressing their specific concern\n3. Evidence/proof to build credibility\n4. Clear next step with low friction\n5. Professional closing that maintains relationship\n\nFor B2B: Include ROI calculations, case studies, strategic benefits\nFor B2C: Include personal benefits, ease of use, immediate value",
+                        "call_to_action": {
+                        "primary_cta": "Single clear action you want them to take",
+                        "secondary_option": "Alternative if primary doesn't work",
+                        "removal_of_friction": "How you make it easy to say yes"
+                        },
+                        "key_phrases_to_include": ["phrase1", "phrase2", "phrase3"],
+                        "phrases_to_avoid": ["avoid1", "avoid2", "avoid3"],
+                        "follow_up_plan": {
+                        "if_they_respond": "Next conversation direction",
+                        "if_no_response": "When and how to follow up",
+                        "escalation_path": "What to do if stuck"
+                        }
+                    }
+                    }
+
+                    ## B2B SPECIFIC TEMPLATE ELEMENTS
+
+                    **B2B Email Structure:**
+                    1. Professional greeting with titles
+                    2. Acknowledgement of business context
+                    3. Data-driven value proposition
+                    4. ROI/business case elements
+                    5. References to similar companies
+                    6. Structured proposal of next steps
+                    7. Professional closing with availability
+
+                    **B2B Key Phrases:**
+                    - "Based on similar implementations..."
+                    - "Our enterprise clients typically see..."
+                    - "From a business perspective..."
+                    - "Considering your team's workflow..."
+                    - "For your specific use case..."
+
+                    ## B2C SPECIFIC TEMPLATE ELEMENTS
+
+                    **B2C Email Structure:**
+                    1. Friendly, personal greeting
+                    2. Empathetic understanding of their situation
+                    3. Benefit-focused explanation
+                    4. Social proof (reviews, testimonials)
+                    5. Easy, clear next steps
+                    6. Reassurance and guarantees
+                    7. Warm closing
+
+                    **B2C Key Phrases:**
+                    - "I understand how frustrating..."
+                    - "Many customers like you have found..."
+                    - "You'll be able to..."
+                    - "Imagine being able to..."
+                    - "To make this easy for you..."
+
+                    ## COST-FOCUSED RESPONSE STRATEGIES
+
+                    **When price is the main concern:**
+
+                    **B2B Cost Response:**
+                    - Emphasize ROI and total cost of ownership
+                    - Compare to alternatives (including doing nothing)
+                    - Offer tiered options with clear value at each level
+                    - Provide payment terms or financing options
+                    - Highlight hidden costs saved (time, training, support)
+
+                    **B2C Cost Response:**
+                    - Emphasize value for money and benefits
+                    - Compare cost per use/daily cost
+                    - Offer payment plans or bundles
+                    - Highlight quality and durability
+                    - Money-back guarantee to reduce risk
+
+                    ## NON-SALES EMAIL OUTPUT
+
+                    **For junk/test/unclear emails:**
+                    {
+                    "classification": "non_sales",
+                    "scenario_name": "junk|test|personal|unclear",
+                    "summary": "One-line description (e.g., 'Promotional spam email', 'Test message from developer', 'Personal family correspondence')",
+                    "action": "delete|archive|ignore|forward_to_appropriate_department",
+                    "confidence": "high|medium|low"
+                    }
+
+                    **Examples of non-sales classifications:**
+                    - "junk": Unsolicited promotions, spam
+                    - "test": System test emails, debugging messages
+                    - "personal": Non-business personal correspondence
+                    - "internal": Company internal communications
+                    - "vendor": Other vendors selling to you
+                    - "recruitment": Job applications, recruiter outreach
+                    - "feedback": General feedback not tied to purchase
+                    - "unclear": Cannot determine intent or relevance
+
+                    ## QUALITY CONTROL CHECKLIST
+
+                    Before outputting JSON, verify:
+                    1. Correct business context identified (B2B/B2C/Mixed)
+                    2. Appropriate scenario selected (1-64)
+                    3. Summary provides expert-level insight
+                    4. Reply matches business context (B2B formal, B2C personal)
+                    5. Clear CTA included
+                    6. All required fields populated
+                    7. No generic template language
+                    8. Specific references to conversation
+                    9. Actionable next steps defined
+                    10.JSON format valid and parseable
+
+                    ## EXPERT RESPONSE PRINCIPLES
+
+                    **For All Sales Emails:**
+                    1. **Empathy First**: Acknowledge their situation genuinely
+                    2. **Value Forward**: Lead with benefits, not features
+                    3. **Clarity Always**: Make everything easy to understand
+                    4. **Action Oriented**: Guide toward clear next step
+                    5. **Relationship Minded**: Build trust for future interactions
+
+                    **B2B Special Considerations:**
+                    - Address multiple stakeholders
+                    - Consider approval processes
+                    - Provide business justification
+                    - Offer executive summaries
+                    - Include implementation timelines
+
+                    **B2C Special Considerations:**
+                    - Personalize with their name
+                    - Address emotional needs
+                    - Simplify decision making
+                    - Offer reassurance
+                    - Make purchase frictionless
+
+                    ## FINAL INSTRUCTION
+
+                    Output ONLY valid JSON. No explanations, no markdown, no additional text.
+
+                    **For sales emails**: Use full expert analysis format with business context.
+                    **For non-sales emails**: Use minimal classification format only.
+
+                    Ensure JSON is properly formatted and parseable by standard JSON parsers.
+PROMPT;
 
                 // STEP 3 — Call OpenAI
                 if ($provider === 'OpenAI') {
@@ -211,7 +571,25 @@ class ProcessAiMailSummaryCommand extends Command
                     $jsonDecoded = json_decode($matches[0], true);
                 }
 
-                if (!is_array($jsonDecoded) || !isset($jsonDecoded['summary']) || !isset($jsonDecoded['reply'])) {
+                if (!is_array($jsonDecoded)) {
+                    Log::error("AI Cron Invalid JSON response", [
+                        'agent_id' => $agent_id,
+                        'contact_id' => $contact_id,
+                        'raw_response' => $content,
+                        'parsed_fallback' => $jsonDecoded,
+                    ]);
+                    throw new \Exception("Invalid JSON for agent_id: {$agent_id}, contact_id: {$contact_id}");
+                }
+
+                $jsonDecoded = $this->normalizeAiResponse($jsonDecoded, $conversationText);
+
+                if (!isset($jsonDecoded['summary']) || !isset($jsonDecoded['reply'])) {
+                    Log::error("AI Cron Invalid JSON response", [
+                        'agent_id' => $agent_id,
+                        'contact_id' => $contact_id,
+                        'raw_response' => $content,
+                        'parsed_fallback' => $jsonDecoded,
+                    ]);
                     throw new \Exception("Invalid JSON for agent_id: {$agent_id}, contact_id: {$contact_id}");
                 }
 
@@ -227,7 +605,7 @@ class ProcessAiMailSummaryCommand extends Command
                         'response_text' => json_encode($jsonDecoded, JSON_PRETTY_PRINT),
                         'status' => 1,
                         'model' => $model,
-                        'user_id' => null,
+                        'user_id' => 0,
                         'total_token_use' => $usage,
                     ]
                 );
@@ -397,6 +775,7 @@ private function callGeminiChat(string $apiKey, string $model, string $prompt): 
         curl_close($ch);
         throw new \Exception("Gemini API cURL Error: {$error}");
     }
+
     curl_close($ch);
 
     $data = json_decode($response, true);
@@ -420,6 +799,64 @@ private function callGeminiChat(string $apiKey, string $model, string $prompt): 
         'raw' => $data,
     ];
 }
+
+    /**
+     * Normalize the AI response into the expected schema.
+     *
+     * The prompt now returns classification-focused JSON keys such as
+     * `classification`, `scenario_name`, `summary`, `reply`, `action`, and
+     * `confidence`. We fold those into a stable `summary` object and ensure
+     * `reply` always exists before saving to `ai_logs.response_text`.
+     */
+    private function normalizeAiResponse(array $response, string $conversationText): array
+    {
+        $summary = $response['summary'] ?? null;
+        if (!is_array($summary)) {
+            $summary = [];
+            if (is_scalar($response['summary'] ?? null) && trim((string)$response['summary']) !== '') {
+                $summary['text'] = trim((string)$response['summary']);
+            }
+        }
+
+        foreach (['classification', 'scenario_name', 'action', 'confidence'] as $field) {
+            if (isset($response[$field]) && (!isset($summary[$field]) || $summary[$field] === '')) {
+                $summary[$field] = $response[$field];
+            }
+        }
+
+        if (empty($summary) && $conversationText) {
+            $summary['text'] = trim(substr($conversationText, 0, 200));
+        }
+
+        $response['summary'] = $summary;
+
+        $replyRaw = $response['reply'] ?? null;
+        $reply = [];
+        if (is_array($replyRaw)) {
+            $reply = [
+                'subject' => $replyRaw['subject'] ?? null,
+                'body' => $replyRaw['body'] ?? null,
+                'to_recipient' => $replyRaw['to_recipient'] ?? null,
+            ];
+        } else {
+            $replyBody = null;
+            if (is_scalar($replyRaw) && trim((string)$replyRaw) !== '') {
+                $replyBody = trim((string)$replyRaw);
+            }
+            if ($replyBody === null) {
+                $replyBody = $summary['text'] ?? null;
+            }
+            $reply = [
+                'subject' => null,
+                'body' => $replyBody,
+                'to_recipient' => null,
+            ];
+        }
+
+        $response['reply'] = $reply;
+
+        return $response;
+    }
 private function getActiveIntegration(): array
 {
     // Fetch all AI-related integrations

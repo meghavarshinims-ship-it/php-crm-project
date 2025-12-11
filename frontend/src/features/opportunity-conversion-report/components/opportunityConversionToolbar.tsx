@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, Search, ChevronDown, FileDown, XCircle } from "lucide-react";
+import { CalendarIcon, Search, ChevronDown, XCircle, FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import axios from "axios";
 import { MultiSelectStatus } from "./statusOption";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
+import { useTranslation } from "react-i18next";
+
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -41,6 +43,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         from: undefined,
         to: undefined,
     });
+const { t } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -273,7 +276,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                                     dateRange.to!,
                                     "dd MMM yyyy"
                                 )}`
-                                : "Select date range"}
+                                : t("common.select_date_range")}
                         </Button>
                     </PopoverTrigger>
 
@@ -283,9 +286,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                 // ✅ controls visible view
-                            onMonthChange={setVisibleMonth}      // ✅ allow navigation
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>
@@ -295,7 +299,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select Employee"
+                        placeholder={t("common.placeholder_employee")}
                     />
                 </div>
 
@@ -319,7 +323,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                     >
                         <Search className="w-4 h-4" />
-                        {loading ? "Searching..." : "Search"}
+                        {loading ? t("common.searching") :t("common.search")}
                     </Button>
 
                     {hasActiveFilters && filtersApplied && (
@@ -329,7 +333,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
-                            Clear
+                           { t("common.clear")}
                         </Button>
                     )}
                 </div>
@@ -343,8 +347,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     onClick={() => setExportMenuOpen((prev) => !prev)}
 
                 >
-                    <FileDown className="w-4 h-4" />
-                    {exporting ? "Exporting..." : "Export"}
+                    <FileUp  className="w-4 h-4"/>
+                    {exporting ?   t("common.exporting") :   t("common.label_export")}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
@@ -354,7 +358,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
                             onClick={handleExport}
                         >
-                            Excel
+                           {t("common.label_excel")}
                         </div>
                     </div>
                 )}

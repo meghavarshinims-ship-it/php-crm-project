@@ -256,7 +256,7 @@ const AddBillingForm: React.FC = () => {
 
 
   const watchBillingFrequency = form.watch("billing_frequency")
-  const watchType = form.watch("type")
+  // const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")
   const watchCost = form.watch("cost")
   const watchTax = form.watch("tax_percentage")
