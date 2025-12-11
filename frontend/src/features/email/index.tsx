@@ -32,6 +32,7 @@ import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './Emai
 import { useTranslation } from "react-i18next"
 
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
+import AccountSwitcherEnhanced from './AccountSwitcher'
 
 
 
@@ -141,7 +142,7 @@ function ChatMessages({ activeChat, smsData }: any) {
 // }
 
 const Email: FC = () => {
-        const { t } = useTranslation();
+  const { t } = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -354,7 +355,16 @@ const Email: FC = () => {
 
   return (
     <>
-      <PageHeader>{t("inbox.label_inbox")}</PageHeader>
+      <PageHeader>
+        <div className='flex items-center gap-3'>
+          <AccountSwitcherEnhanced
+            onAddAccount={(provider) => console.log("Add:", provider)}
+            onAccountChange={(acc) => console.log("Switched to:", acc)}
+            onSignOutAll={() => console.log("Logout all")}
+          />
+          {t("inbox.label_inbox")}
+        </div>
+      </PageHeader>
       <Main className='py-0'>
         <div className='flex flex-col h-full'>
           <Tabs
@@ -389,7 +399,7 @@ const Email: FC = () => {
                           </span>
                         )}
                       </div>
-                   {t("inbox.email")}
+                      {t("inbox.email")}
                     </TabsTrigger>
                     <TabsTrigger
                       value='chat'
@@ -403,7 +413,7 @@ const Email: FC = () => {
                           </span>
                         )}
                       </div>
-                          {t("inbox.chat")}
+                      {t("inbox.chat")}
                     </TabsTrigger>
                   </TabsList>
 
@@ -544,7 +554,7 @@ const Email: FC = () => {
                               </span>
                             )}
                           </div>
-                               {t("inbox.email")}
+                          {t("inbox.email")}
                         </TabsTrigger>
                         <TabsTrigger
                           value='chat'
@@ -558,7 +568,7 @@ const Email: FC = () => {
                               </span>
                             )}
                           </div>
-                               {t("inbox.chat")}
+                          {t("inbox.chat")}
                         </TabsTrigger>
                       </TabsList>
                     </div>
@@ -567,7 +577,7 @@ const Email: FC = () => {
                       <div className="relative"> {/* <-- make parent relative */}
                         <input
                           type="text"
-                          placeholder= {t("inbox.placeholder_chat")}
+                          placeholder={t("inbox.placeholder_chat")}
                           className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                         />
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
