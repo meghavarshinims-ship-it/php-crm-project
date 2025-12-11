@@ -12,6 +12,8 @@ import Pagination from "@/components/pagination/pagination";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
 import SpinnerRow from "@/components/ui/spinloader";
+import { useTranslation } from "react-i18next"
+
 
 export const getSortIcon = (sort: any) => {
     if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
@@ -40,6 +42,8 @@ const SalesMonthTable: React.FC = () => {
 
     // SORTING STATE
     const [sorting, setSorting] = useState<SortingState>([]);
+                    const { t } = useTranslation();
+
 
     const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
@@ -50,13 +54,13 @@ const SalesMonthTable: React.FC = () => {
         setLastPage(lastPageNo);
     };
 
-    const columns: ColumnDef<SalesPerformanceRow>[] = [
-        { accessorKey: "Salesperson", header: "Employee" },
-        { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
-        { accessorKey: "Deals_Won", header: "Deals Won" },
-        { accessorKey: "Total_Value", header: "Total Value" },
-        { accessorKey: "Average_Deal_Size", header: "Average Deal Size" },
-        { accessorKey: "Win_Rate", header: "Win Rate (%)" },
+    const columns: ColumnDef<SalesPerformanceRow>[] = [ 
+        { accessorKey: "Salesperson", header: t("report.label_employee")} ,
+        { accessorKey: "Total_Opportunities", header:  t("report.total_opportunities")} ,
+        { accessorKey: "Deals_Won", header:  t("report.deals_won")} ,
+        { accessorKey: "Total_Value", header:  t("report.total_value")} ,
+        { accessorKey: "Average_Deal_Size", header:  t("report.average_deal_size")} ,
+        { accessorKey: "Win_Rate", header:  t("report.win_rate")} ,
 
     ];
 
@@ -123,7 +127,7 @@ const SalesMonthTable: React.FC = () => {
                             {!loading && data.length === 0 && (
                                 <tr>
                                     <td colSpan={columns.length} className="text-center py-6 text-gray-500">
-                                        {searchTriggered ? "No data available" : "Click the filters above to view data."}
+                                        {searchTriggered ? t("report.no_data_available") : t("report.click_the_filter")}
                                     </td>
                                 </tr>
                             )}
