@@ -83,7 +83,6 @@
     "slNo": "N°",
     "title": "Titre",
     "file": "Fichier",
-    
     "category": "Catégorie",
     "sortOrder": "Ordre de tri",
     "saving": "Enregistrement...",
@@ -98,7 +97,6 @@
     "label_export": "Exporter",
     "label_excel": "Excel"
   },
-  
   "dashboard": {
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
@@ -206,7 +204,7 @@
     "apply": "Appliquer",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Acheteur",
-     "primary_contact": "Contact principal",
+    "primary_contact": "Contact principal",
     "profile_picture": "Photo de profil",
     "upload": "Télécharger",
     "remove": "Supprimer",
@@ -249,7 +247,7 @@
     "placeholder_contact_number": "Entrer le numéro de contact",
     "cancel": "Annuler",
     "submit": "Soumettre",
- "header_add_contact": "Ajouter une nouvelle étiquette",
+    "header_add_contact": "Ajouter une nouvelle étiquette",
     "created_tag": "Étiquette créée avec succès",
     "select_tags": "Sélectionner des étiquettes",
     "add_new_tag": "Ajouter une nouvelle étiquette",
@@ -257,7 +255,7 @@
     "tag_name": "Nom de l'étiquette",
     "placeholder_tag_name": "Entrer le nom de l'étiquette",
     "add_tag": "Ajouter",
-      "tags_required": "Le nom de l'étiquette est requis",
+    "tags_required": "Le nom de l'étiquette est requis",
     "enter_tag_name": "Entrer le nom de l'étiquette",
     "add_new_source": "Ajouter une nouvelle source",
     "create_new_source": "Créer une nouvelle source",
@@ -266,7 +264,6 @@
     "add": "Ajouter",
     "select_source": "Sélectionner la source",
     "search_placeholder": "Rechercher des sources...",
-
     "delete_confirmation": {
       "title": "Supprimer le contact",
       "msg": "Êtes-vous sûr de vouloir supprimer ce contact ?",
@@ -478,8 +475,7 @@
       "validation_first_name": "Le prénom est requis",
       "validation_first_name_pattern": "Le prénom ne peut contenir que des lettres et des espaces",
       "last_name": "Nom",
-          "placeholder_owner": "Sélectionner le propriétaire",
-
+      "placeholder_owner": "Sélectionner le propriétaire",
       "placeholder_last_name": "Entrez le nom",
       "validation_last_name": "Le nom est requis",
       "validation_last_name_pattern": "Le nom ne peut contenir que des lettres et des espaces",
@@ -574,7 +570,6 @@
         "deleting_single_contacts": "Suppression du contact"
       }
     }
-
   },
   "employee": {
     "title": "Employé",
@@ -650,187 +645,187 @@
     }
   },
   "calendar": {
-      "title": "Calendrier",
-      "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
-      "add_schedule": "Ajouter un horaire",
-      "edit_schedule": "Modifier l'horaire",
-      "choose_calendar": "Choisir le calendrier",
-      "select_calendar": "Sélectionner le calendrier",
-      "calendar": "Calendrier",
-      "title_label": "Titre",
-      "enter_title": "Entrez le titre",
-      "add_guest": "Ajouter un invité",
-      "invite": "Inviter",
-      "guests": "Invités",
-      "add_external_users": "Ajouter des utilisateurs externes",
-      "email_address": "Adresse e-mail",
-      "enter_email": "Entrez l'e-mail (séparé par des virgules)",
-      "location": "Lieu",
-      "choose_location": "Choisir le lieu",
-      "online": "En ligne",
-      "in_person": "En personne",
-      "default_calendar": "Calendrier par défaut",
-      "start_time": "Heure de début",
-      "select_start_time": "Sélectionner l'heure de début",
-      "select_end_time": "Sélectionner l'heure de fin",
-      "end_time": "Heure de fin",
-      "meeting_link": "Lien de réunion",
-      "enter_meeting_link": "Entrez le lien de réunion",
-      "address": "Adresse",
-      "enter_address": "Entrez l'adresse",
-      "description": "Description",
-      "add_description": "Ajouter une description",
-      "date_time": "Date et heure",
-      "select_date_time": "Sélectionner la date et l'heure",
-      "reminder": "Rappel",
-      "select_reminder": "Sélectionner le rappel",
-      "at_time_of_event": "Au moment de l'événement",
-      "five_minutes_before": "5 minutes avant",
-      "ten_minutes_before": "10 minutes avant",
-      "fifteen_minutes_before": "15 minutes avant",
-      "thirty_minutes_before": "30 minutes avant",
-      "one_hour_before": "1 heure avant",
-      "two_hours_before": "2 heures avant",
-      "one_day_before": "1 jour avant",
-      "two_days_before": "2 jours avant",
-      "color": "Couleur",
-      "save": "Enregistrer",
-      "cancel": "Annuler",
-      "update": "Mettre à jour",
-      "create_appointment_success": "Rendez-vous créé avec succès",
-      "update_appointment_success": "Rendez-vous mis à jour avec succès",
-      "appointment_upate_error": "Échec de la mise à jour du rendez-vous",
-      "appointment_create_error": "Échec de la création du rendez-vous",
-      "unable_to_fetch_contact": "Impossible de récupérer les données du contact",
-      "add_participants": "Ajouter des participants qui ne sont pas dans les contacts",
-      "reminder_minutes": "{{count}} minute",
-      "reminder_minutes_plural": "{{count}} minutes",
-      "reminder_hours": "{{count}} heure",
-      "reminder_hours_plural": "{{count}} heures",
-      "reminder_days": "{{count}} jour",
-      "reminder_days_plural": "{{count}} jours",
-      "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
-      "copy_link": "Copier le lien",
-      "before": "avant",
-      "no_appointment_found": "Aucun rendez-vous trouvé",
-      "delete_appointment_confirmation": "Êtes-vous sûr de vouloir supprimer ce rendez-vous ? Cette action est irréversible.",
-      "time": "Heure",
-      "meeting_details": "Détails de la réunion",
-      "copy_success": "Copié avec succès",
-      "copy_error": "Échec de la copie du lien",
-      "delete_appointment": "Supprimer le rendez-vous",
-      "delete_success": "Rendez-vous supprimé avec succès",
-      "delete_error": "Échec de la suppression du rendez-vous",
-      "search_placeholder": "Rechercher",
-      "status": "Statut",
-      "all": "Tous",
-      "active": "Actif",
-      "inactive": "Inactif",
-      "type": "Type",
-      "personal": "Personnel",
-      "event": "Événement",
-      "select_team_member": "Sélectionner un membre de l'équipe",
-      "search_team_members": "Rechercher des membres de l'équipe...",
-      "no_team_member_found": "Aucun membre de l'équipe trouvé.",
-      "clear_filter": "Effacer le filtre",
-      "calendar_name": "Nom du calendrier",
-      "duration": "Durée",
-      "date_updated": "Date de mise à jour",
-      "action": "Action",
-      "share": "Partager",
-      "to": "À",
-      "select_unit": "Sélectionner l'unité",
-      "duplicate": "Dupliquer",
-      "archive": "Archiver",
-      "unarchive": "Désarchiver",
-      "deactivate": "Désactiver",
-      "activate": "Activer",
-      "delete": "Supprimer",
-      "no_data_found": "Aucune donnée trouvée",
-      "confirm_share": "Confirmer le partage",
-      "share_success": "Partagé avec succès",
-      "share_error": "Échec du partage du calendrier",
-      "back": "Retour",
-      "calendar_created_success": "Calendrier créé avec succès !",
-      "calendar_creation_failed": "Échec de la création du calendrier !",
-      "create_calendar": "Créer un calendrier",
-      "add_calendar": "Ajouter un calendrier",
-      "enter_calendar_name": "Entrez le nom du calendrier",
-      "calendar_type": "Type de calendrier",
-      "select_type": "Sélectionner le type",
-      "enter_description": "Entrez la description",
-      "custom_url": "URL personnalisée",
-      "enter_url": "Entrez l'URL",
-      "enter_duration": "Entrez la durée",
-      "minutes": "Minutes",
-      "hours": "Heures",
-      "booking_availability": "Disponibilité de réservation",
-      "submit": "Soumettre",
-      "availability": "Disponibilité",
-      "calendar_logo": "Logo du calendrier",
-      "remove": "Supprimer",
-      "upload": "Télécharger",
-      "meeting_color": "Couleur de la réunion",
-      "please_upload_logo": "Veuillez télécharger le logo",
-      "calendar_updated_success": "Calendrier mis à jour avec succès !",
-      "update_failed": "Échec de la mise à jour du calendrier",
-      "my_availability": "Ma disponibilité",
-      "unavailable": "Indisponible",
-      "pick_date_time": "Choisissez une date et une heure pour le rendez-vous",
-      "next": "Suivant",
-      "enter_details": "Entrez les détails",
-      "first_name_required": "Prénom*",
-      "enter_first_name": "Entrez le prénom",
-      "last_name": "Nom de famille",
-      "enter_last_name": "Entrez le nom de famille",
-      "phone_required": "Téléphone*",
-      "enter_phone": "Entrez le numéro de téléphone",
-      "email_required": "E-mail*",
-      "additional_info": "Informations supplémentaires",
-      "consent_text": "Je confirme que je souhaite recevoir du contenu de cette entreprise en utilisant les coordonnées que je fournis.",
-      "schedule_meeting": "Planifier la réunion",
-      "appointment_scheduled_success": "Rendez-vous planifié avec succès !",
-      "schedule_failed": "Échec de la planification du rendez-vous. Veuillez réessayer.",
-      "slot_interval": "Intervalle de créneau",
-      "save_availability": "Enregistrer la disponibilité",
-      "update_availability_failed": "Échec de la mise à jour de la disponibilité",
-      "calendar_added_success": "Calendrier ajouté avec succès",
-      "calendar_deleted_success": "Calendrier supprimé avec succès",
-      "delete_calendar_failed": "Échec de la suppression du calendrier",
-      "calendar_duplicated_success": "Calendrier dupliqué avec succès",
-      "duplicate_calendar_failed": "Échec de la duplication du calendrier",
-      "calendar_archived_success": "Calendrier archivé avec succès",
-      "archive_calendar_failed": "Échec de l'archivage du calendrier",
-      "calendar_status_updated": "Statut du calendrier mis à jour",
-      "update_calendar_status_failed": "Échec de la mise à jour du statut du calendrier",
-      "validation": {
-        "calendar_name_required": "Le nom du calendrier est requis",
-        "calendar_name_min": "Le nom du calendrier doit contenir au moins 3 caractères",
-        "calendar_name_max": "Le nom du calendrier ne doit pas dépasser 50 caractères",
-        "team_member_required": "Le membre de l'équipe est requis",
-        "description_required": "La description est requise",
-        "description_min": "La description doit contenir au moins 10 caractères",
-        "description_max": "La description ne doit pas dépasser 500 caractères",
-        "meeting_duration_required": "La durée de la réunion est requise",
-        "meeting_duration_invalid": "La durée doit être un nombre valide entre 1 et 480",
-        "duration_type_required": "Le type de durée est requis",
-        "days_required": "Au moins un jour doit être sélectionné",
-        "weekday_required": "Au moins un jour de la semaine doit être sélectionné",
-        "start_time_required": "L'heure de début est requise",
-        "invalid_time_format": "Format d'heure invalide",
-        "end_time_required": "L'heure de fin est requise",
-        "end_time_after_start": "L'heure de fin doit être après l'heure de début",
-        "calendar_type_required": "Le type de calendrier est requis",
-        "overlap_error": "Les horaires ne peuvent pas se chevaucher le même jour",
-        "timezone_required": "Le fuseau horaire est requis",
-        "at_least_one_day_available": "Au moins un jour doit être disponible avec des horaires",
-        "slot_interval_required": "L'intervalle de créneau est requis",
-        "positive_number": "Doit être un nombre supérieur à zéro",
-        "slot_interval_type_required": "Sélectionnez le type d'intervalle de créneau",
-        "custom_url_required": "L'URL personnalisée est requise",
-        "meeting_color_required": "Veuillez sélectionner une couleur de réunion"
-      }
-    },
+    "title": "Calendrier",
+    "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
+    "add_schedule": "Ajouter un horaire",
+    "edit_schedule": "Modifier l'horaire",
+    "choose_calendar": "Choisir le calendrier",
+    "select_calendar": "Sélectionner le calendrier",
+    "calendar": "Calendrier",
+    "title_label": "Titre",
+    "enter_title": "Entrez le titre",
+    "add_guest": "Ajouter un invité",
+    "invite": "Inviter",
+    "guests": "Invités",
+    "add_external_users": "Ajouter des utilisateurs externes",
+    "email_address": "Adresse e-mail",
+    "enter_email": "Entrez l'e-mail (séparé par des virgules)",
+    "location": "Lieu",
+    "choose_location": "Choisir le lieu",
+    "online": "En ligne",
+    "in_person": "En personne",
+    "default_calendar": "Calendrier par défaut",
+    "start_time": "Heure de début",
+    "select_start_time": "Sélectionner l'heure de début",
+    "select_end_time": "Sélectionner l'heure de fin",
+    "end_time": "Heure de fin",
+    "meeting_link": "Lien de réunion",
+    "enter_meeting_link": "Entrez le lien de réunion",
+    "address": "Adresse",
+    "enter_address": "Entrez l'adresse",
+    "description": "Description",
+    "add_description": "Ajouter une description",
+    "date_time": "Date et heure",
+    "select_date_time": "Sélectionner la date et l'heure",
+    "reminder": "Rappel",
+    "select_reminder": "Sélectionner le rappel",
+    "at_time_of_event": "Au moment de l'événement",
+    "five_minutes_before": "5 minutes avant",
+    "ten_minutes_before": "10 minutes avant",
+    "fifteen_minutes_before": "15 minutes avant",
+    "thirty_minutes_before": "30 minutes avant",
+    "one_hour_before": "1 heure avant",
+    "two_hours_before": "2 heures avant",
+    "one_day_before": "1 jour avant",
+    "two_days_before": "2 jours avant",
+    "color": "Couleur",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "update": "Mettre à jour",
+    "create_appointment_success": "Rendez-vous créé avec succès",
+    "update_appointment_success": "Rendez-vous mis à jour avec succès",
+    "appointment_upate_error": "Échec de la mise à jour du rendez-vous",
+    "appointment_create_error": "Échec de la création du rendez-vous",
+    "unable_to_fetch_contact": "Impossible de récupérer les données du contact",
+    "add_participants": "Ajouter des participants qui ne sont pas dans les contacts",
+    "reminder_minutes": "{{count}} minute",
+    "reminder_minutes_plural": "{{count}} minutes",
+    "reminder_hours": "{{count}} heure",
+    "reminder_hours_plural": "{{count}} heures",
+    "reminder_days": "{{count}} jour",
+    "reminder_days_plural": "{{count}} jours",
+    "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
+    "copy_link": "Copier le lien",
+    "before": "avant",
+    "no_appointment_found": "Aucun rendez-vous trouvé",
+    "delete_appointment_confirmation": "Êtes-vous sûr de vouloir supprimer ce rendez-vous ? Cette action est irréversible.",
+    "time": "Heure",
+    "meeting_details": "Détails de la réunion",
+    "copy_success": "Copié avec succès",
+    "copy_error": "Échec de la copie du lien",
+    "delete_appointment": "Supprimer le rendez-vous",
+    "delete_success": "Rendez-vous supprimé avec succès",
+    "delete_error": "Échec de la suppression du rendez-vous",
+    "search_placeholder": "Rechercher",
+    "status": "Statut",
+    "all": "Tous",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "type": "Type",
+    "personal": "Personnel",
+    "event": "Événement",
+    "select_team_member": "Sélectionner un membre de l'équipe",
+    "search_team_members": "Rechercher des membres de l'équipe...",
+    "no_team_member_found": "Aucun membre de l'équipe trouvé.",
+    "clear_filter": "Effacer le filtre",
+    "calendar_name": "Nom du calendrier",
+    "duration": "Durée",
+    "date_updated": "Date de mise à jour",
+    "action": "Action",
+    "share": "Partager",
+    "to": "À",
+    "select_unit": "Sélectionner l'unité",
+    "duplicate": "Dupliquer",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "delete": "Supprimer",
+    "no_data_found": "Aucune donnée trouvée",
+    "confirm_share": "Confirmer le partage",
+    "share_success": "Partagé avec succès",
+    "share_error": "Échec du partage du calendrier",
+    "back": "Retour",
+    "calendar_created_success": "Calendrier créé avec succès !",
+    "calendar_creation_failed": "Échec de la création du calendrier !",
+    "create_calendar": "Créer un calendrier",
+    "add_calendar": "Ajouter un calendrier",
+    "enter_calendar_name": "Entrez le nom du calendrier",
+    "calendar_type": "Type de calendrier",
+    "select_type": "Sélectionner le type",
+    "enter_description": "Entrez la description",
+    "custom_url": "URL personnalisée",
+    "enter_url": "Entrez l'URL",
+    "enter_duration": "Entrez la durée",
+    "minutes": "Minutes",
+    "hours": "Heures",
+    "booking_availability": "Disponibilité de réservation",
+    "submit": "Soumettre",
+    "availability": "Disponibilité",
+    "calendar_logo": "Logo du calendrier",
+    "remove": "Supprimer",
+    "upload": "Télécharger",
+    "meeting_color": "Couleur de la réunion",
+    "please_upload_logo": "Veuillez télécharger le logo",
+    "calendar_updated_success": "Calendrier mis à jour avec succès !",
+    "update_failed": "Échec de la mise à jour du calendrier",
+    "my_availability": "Ma disponibilité",
+    "unavailable": "Indisponible",
+    "pick_date_time": "Choisissez une date et une heure pour le rendez-vous",
+    "next": "Suivant",
+    "enter_details": "Entrez les détails",
+    "first_name_required": "Prénom*",
+    "enter_first_name": "Entrez le prénom",
+    "last_name": "Nom de famille",
+    "enter_last_name": "Entrez le nom de famille",
+    "phone_required": "Téléphone*",
+    "enter_phone": "Entrez le numéro de téléphone",
+    "email_required": "E-mail*",
+    "additional_info": "Informations supplémentaires",
+    "consent_text": "Je confirme que je souhaite recevoir du contenu de cette entreprise en utilisant les coordonnées que je fournis.",
+    "schedule_meeting": "Planifier la réunion",
+    "appointment_scheduled_success": "Rendez-vous planifié avec succès !",
+    "schedule_failed": "Échec de la planification du rendez-vous. Veuillez réessayer.",
+    "slot_interval": "Intervalle de créneau",
+    "save_availability": "Enregistrer la disponibilité",
+    "update_availability_failed": "Échec de la mise à jour de la disponibilité",
+    "calendar_added_success": "Calendrier ajouté avec succès",
+    "calendar_deleted_success": "Calendrier supprimé avec succès",
+    "delete_calendar_failed": "Échec de la suppression du calendrier",
+    "calendar_duplicated_success": "Calendrier dupliqué avec succès",
+    "duplicate_calendar_failed": "Échec de la duplication du calendrier",
+    "calendar_archived_success": "Calendrier archivé avec succès",
+    "archive_calendar_failed": "Échec de l'archivage du calendrier",
+    "calendar_status_updated": "Statut du calendrier mis à jour",
+    "update_calendar_status_failed": "Échec de la mise à jour du statut du calendrier",
+    "validation": {
+      "calendar_name_required": "Le nom du calendrier est requis",
+      "calendar_name_min": "Le nom du calendrier doit contenir au moins 3 caractères",
+      "calendar_name_max": "Le nom du calendrier ne doit pas dépasser 50 caractères",
+      "team_member_required": "Le membre de l'équipe est requis",
+      "description_required": "La description est requise",
+      "description_min": "La description doit contenir au moins 10 caractères",
+      "description_max": "La description ne doit pas dépasser 500 caractères",
+      "meeting_duration_required": "La durée de la réunion est requise",
+      "meeting_duration_invalid": "La durée doit être un nombre valide entre 1 et 480",
+      "duration_type_required": "Le type de durée est requis",
+      "days_required": "Au moins un jour doit être sélectionné",
+      "weekday_required": "Au moins un jour de la semaine doit être sélectionné",
+      "start_time_required": "L'heure de début est requise",
+      "invalid_time_format": "Format d'heure invalide",
+      "end_time_required": "L'heure de fin est requise",
+      "end_time_after_start": "L'heure de fin doit être après l'heure de début",
+      "calendar_type_required": "Le type de calendrier est requis",
+      "overlap_error": "Les horaires ne peuvent pas se chevaucher le même jour",
+      "timezone_required": "Le fuseau horaire est requis",
+      "at_least_one_day_available": "Au moins un jour doit être disponible avec des horaires",
+      "slot_interval_required": "L'intervalle de créneau est requis",
+      "positive_number": "Doit être un nombre supérieur à zéro",
+      "slot_interval_type_required": "Sélectionnez le type d'intervalle de créneau",
+      "custom_url_required": "L'URL personnalisée est requise",
+      "meeting_color_required": "Veuillez sélectionner une couleur de réunion"
+    }
+  },
   "days": {
     "mon": "lun",
     "tue": "mar",
@@ -1280,7 +1275,6 @@
     "checking": "Vérification...",
     "view_details": "Voir les détails",
     "something_went_wrong": "Une erreur s'est produite",
-
     "whatsapp": {
       "name": "WhatsApp",
       "description": "Connectez votre compte WhatsApp Business pour envoyer et recevoir des messages via votre CRM.",
@@ -1318,13 +1312,11 @@
       "timezone": "Fuseau horaire",
       "waba_label": "WABA"
     },
-
     "facebook": {
       "name": "Facebook",
       "description": "Connectez Facebook à Arches CRM pour synchroniser vos pages et vos prospects.",
       "title": "Facebook"
     },
-
     "twilio": {
       "name": "Twilio",
       "description": "Intégrez Twilio pour envoyer des SMS et utiliser les fonctionnalités vocales.",
@@ -1353,7 +1345,6 @@
       "enter_twilio_api_secret": "Entrez le secret API Twilio",
       "enter_twilio_app_sid": "Entrez l’App SID Twilio"
     },
-
     "openai": {
       "name": "OpenAI",
       "description": "Intégrez les modèles d’IA puissants d’OpenAI pour la génération et l’analyse de texte.",
@@ -1372,7 +1363,6 @@
       "confirm_delete_config": "Êtes-vous sûr de vouloir supprimer cette configuration ? Cette action est irréversible.",
       "gemini_connected_warning": "Gemini est déjà connecté. Veuillez le déconnecter avant d’activer OpenAI."
     },
-
     "gemini": {
       "name": "Gemini",
       "description": "Connectez Gemini de Google pour le traitement avancé du langage.",
@@ -1391,7 +1381,6 @@
       "openai_connected_warning": "OpenAI est déjà connecté. Déconnectez-le avant d’activer Gemini.",
       "disabled_openai_connected": "Désactivé (OpenAI connecté)"
     },
-
     "sendgrid": {
       "name": "SendGrid",
       "description": "Intégrez SendGrid pour l’envoi fiable d’e-mails et l’analyse.",
@@ -1413,7 +1402,6 @@
       "config_deleted": "Configuration SendGrid supprimée !",
       "delete_failed": "Échec de la suppression de la configuration"
     },
-
     "stripe": {
       "name": "Stripe",
       "description": "Connectez Stripe pour un traitement sécurisé des paiements.",
@@ -1431,7 +1419,6 @@
       "config_deleted": "Configuration Stripe supprimée !",
       "delete_failed": "Échec de la suppression de la configuration Stripe"
     },
-
     "gmail_outlook": {
       "name": "Gmail/Outlook",
       "description": "Connectez vos comptes e-mail pour une communication fluide.",
@@ -1449,7 +1436,6 @@
       "outlook_connection_failed": "Échec de la connexion Outlook",
       "outlook_title": "Outlook"
     },
-
     "linqhive": {
       "name": "Linqhive",
       "description": "Connectez Linqhive pour une intégration avancée des données.",
@@ -1466,7 +1452,6 @@
       "personal_profile": "Profil personnel",
       "business_profile": "Profil professionnel"
     },
-
     "common": {
       "something_went_wrong": "Une erreur s'est produite",
       "invalid_date": "Date invalide",
@@ -1505,7 +1490,6 @@
     "home_design": "Plan de Maison",
     "gallery": "Galerie",
     "edit_home_design": "Modifier le Plan de Maison",
-
     "labels": {
       "home_design_name": "Nom du Plan de Maison",
       "design_code": "Kode",
@@ -1526,7 +1510,6 @@
       "created": "créé",
       "updated": "mis à jour"
     },
-
     "placeholders": {
       "name": "Entrer le Nom du Plan",
       "design_code": "Entrer le Kode",
@@ -1538,21 +1521,18 @@
       "plan_description": "Entrer la Description...",
       "video_url": "Entrer le Lien Vidéo",
       "virtual_walkthrough": "Entrer le Lien de Visite Virtuelle",
-
       "select_status_id": "Choisir le Statut",
       "select_home_design_story_id": "Choisir l’Étage",
       "select_home_design_series_id": "Choisir la Série",
       "select_communities": "Choisir les Communautés",
       "select_brochure_id": "Choisir la Brochoure"
     },
-
     "filters": {
       "clear_filters": "Effacer les Filtres",
       "beds": "Chambres",
       "baths": "Salles de Bain",
       "square_feet": "Pieds Carrés"
     },
-
     "beds": {
       "label": "Chambres",
       "less_than_3": "<3 Chambres",
@@ -1562,7 +1542,6 @@
       "4_5": "4.5 Chambres",
       "5_plus": "5+ Chambres"
     },
-
     "baths": {
       "label": "Salles de Bain",
       "less_than_3": "<3 Salles de Bain",
@@ -1572,13 +1551,11 @@
       "4_5": "4.5 Salles de Bain",
       "5_plus": "5+ Salles de Bain"
     },
-
     "squareFeet": {
       "label": "Pieds Carrés",
       "less_than_3000": "<3000",
       "5500_plus": "5500+"
     },
-
     "actions": {
       "cancel": "Annuler",
       "delete": "Supprimer",
@@ -1591,7 +1568,6 @@
       "export_home_designs": "Exporter les Plans",
       "close": "Fermer"
     },
-
     "export": {
       "title": "Exporter les Plans de Maison",
       "description": "Exporter les Plans en Tabliéro ou Dokiman Imprimé",
@@ -1599,7 +1575,6 @@
       "csv": "Exporter en Tabliéro",
       "pdf": "Exporter en Dokiman Imprimé"
     },
-
     "toasts": {
       "failed_load_static": "Impossible de charger les données statiques",
       "failed_load_data": "Impossible de charger les données du plan",
@@ -1611,55 +1586,39 @@
       "export_success": "Plans exportés en {{type}}",
       "export_failed": "Échec de l’export en {{type}}"
     },
-
     "dialogs": {
       "delete_video_title": "Supprimer la Vidéo ?",
       "delete_video_msg": "Voulez-vous vraiment supprimer cette vidéo ? Cette action est irréversible."
     },
-
     "errors": {
       "name_required": "Le nom du plan est requis",
       "name_max": "Le nom doit contenir moins de 50 caractères",
       "name_regex": "Le nom ne peut contenir que lettres, chiffres, espaces, traits d’union et apostrophes",
       "no_spaces": "Le nom ne peut pas être vide",
       "name_min": "Le nom doit contenir au moins 3 caractères",
-
       "status_required": "Le statut est requis",
-
       "square_invalid": "La surface doit être un nombre valide",
       "square_range": "La surface doit être entre 0 et 99999.99",
-
       "bedrooms_invalid": "Les chambres doivent être un nombre valide",
       "bedroom_range": "Les chambres doivent être entre 0 et 99.5",
-
       "bathrooms_invalid": "Les salles de bain doivent être un nombre valide",
       "bathroom_range": "Les salles de bain doivent être entre 0 et 99.5",
-
       "garage_invalid": "La capacité du garage doit être un nombre valide",
       "garage_range": "La capacité doit être entre 0 et 99",
-
       "exterior_invalid": "Le nombre d’extérieurs doit être valide",
-
       "story_required": "L’étage est requis",
       "series_required": "La série est requise",
-
       "description_spaces": "La description ne peut pas contenir seulement des espaces",
-
       "url_invalid": "Entrer un lien valide",
       "url_spaces": "Le lien ne peut pas être vide",
-
       "video_invalid": "Entrer un lien vidéo valide",
       "video_spaces": "Le lien vidéo ne peut pas être vide",
-
       "community_required": "Au moins une communauté doit être sélectionnée",
-
       "file_type_pdf": "Seuls les dokimans imprimés sont autorisés",
       "file_size": "La taille doit être inférieure à 10 méga-octets",
-
       "invalid_id": "Identifiant de plan invalide"
     }
   },
-
   "qmi": {
     "title": "Brochoure Kouéméi",
     "not_available": "Non Disponible",
@@ -1680,13 +1639,11 @@
     "choose_community": "Choisir une communauté",
     "all_communities": "Toutes les Communautés",
     "invalid_email_format": "Veuillez entrer des adresses valides, séparées par des virgules",
-
     "filters": {
       "community": "Nom de la Communauté",
       "home_design": "Plan de Maison",
       "status": "Statut"
     },
-
     "mail_dialog": {
       "email_required": "L’adresse est requise",
       "invalid_email_format": "Format d’adresse invalide",
@@ -1698,27 +1655,22 @@
       "email_sent_success": "Message envoyé avec succès",
       "email_send_failed": "Échec de l’envoi",
       "email_send_error": "Erreur lors de l’envoi. Réessayez.",
-
       "title_combined_pdf": "Envoyer la Liste Kouéméi en Dokiman Imprimé",
       "title_multiple_lots": "Envoyer les Détails Kouéméi pour {{count}} Parcelle(s)",
       "title_single_lot": "Envoyer les Détails Kouéméi pour la Parcelle {{lot_number}}",
-
       "sending": "Envoi...",
       "send_pdf": "Envoyer le Dokiman Imprimé",
       "send_to_lots": "Envoyer à {{count}} Parcelle(s)",
       "send_email": "Envoyer le Message",
-
       "to_email": "Adresse de Destination",
       "email_count": "{{count}} adresse",
       "email_count_plural": "{{count}} adresses",
       "email_placeholder": "adresse1@exemple.fr, adresse2@exemple.fr",
       "multiple_emails_hint": "Séparer plusieurs adresses par des virgules",
-
       "subject": "Sujet",
       "message": "Message",
       "reset": "Réinitialiser"
     },
-
     "property_pdf": {
       "price": "Prix",
       "lot_number": "Numéro de Parcelle",
@@ -1735,22 +1687,18 @@
       "website": "skad-solusyon.fr",
       "disclaimer": "*Informations fiables mais non garanties. L’acheteur doit vérifier toutes les informations."
     },
-
     "placeholders": {
       "community": "Choisir la communauté",
       "home_design": "Choisir le plan",
       "status": "Choisir le statut"
     },
-
     "all_home_designs": "Tous les Plans de Maison",
     "all_statuses": "Tous les Statuts",
-
     "actions": {
       "clear_filters": "Effacer les Filtres",
       "send_mail": "Envoyer le Message",
       "export_qmi": "Exporter la Liste Kouéméi"
     },
-
     "errors": {
       "dropdown_fetch_failed": "Impossible de charger les filtres"
     }
@@ -1788,7 +1736,6 @@
     "deleteSuccess": "{{label}} supprimé avec succès",
     "deleteFailed": "Échec de la suppression"
   },
-
   "community": {
     "title": "Communauté",
     "communityName": "Nom de la Communauté",
@@ -1803,7 +1750,6 @@
     "exportSuccess": "Communauté exportée en {{type}}",
     "exportFailed": "Échec de l’export en {{type}}",
     "preparingExport": "Préparation de l’export...",
-
     "form": {
       "aboutCommunity": "À propos de cette Communauté",
       "communityName": "Nom de la Communauté",
@@ -1815,14 +1761,12 @@
       "searchAgents": "Chercher des Agents...",
       "contactNumber": "Numéro de Contact",
       "enterContactNumber": "Entrer le Numéro",
-
       "status": "Statut",
       "locationInfo": "Informations de Localisation",
       "address": "Adresse",
       "maxCharacters": "Maximum {{count}} caractères",
       "maxCharactersRange": "Maximum {{min}}–{{max}} caractères",
       "enterAddress": "Entrer l’Adresse",
-
       "country": "Pays",
       "selectCountry": "Choisir le Pays",
       "state": "État",
@@ -1831,63 +1775,47 @@
       "selectCity": "Choisir la Ville",
       "zipCode": "Kode Postal",
       "enterZipCode": "Entrer le Kode Postal",
-
       "nearbyLandmarks": "Lieux Proches",
       "enterNearbyLandmarks": "Entrer les Lieux Proches",
-
       "latitude": "Latityoud",
       "latitudeExample": "ex. 40.7608",
       "longitude": "Longityoud",
       "longitudeExample": "ex. 111.8910",
-
       "communityNeighborhoods": "Quartiers de la Communauté",
       "amenities": "Équipements",
       "enterAmenities": "Entrer les Équipements (séparés par des virgules)",
-
       "educationZone": "Zone Éducative",
       "enterEducationZone": "Entrer la Zone Éducative",
-
       "hospital": "Hôpital",
       "enterHospital": "Entrer l’Hôpital",
-
       "supermarket": "Supermarché",
       "enterSupermarket": "Entrer le Supermarché",
-
       "parks": "Parcs",
       "enterParks": "Entrer les Parcs",
-
       "salesMarketing": "Vente et Promotion",
       "homeDesigns": "Plans de Maison",
       "nearbyCommunities": "Communautés Proches",
-
       "communityUrl": "Lien de la Communauté",
       "enterSlug": "Entrer le Kode",
       "communityWebsiteUrl": "Lien Internet de la Communauté",
       "enterCommunityWebsiteUrl": "Entrer le Lien Internet",
-
       "uploadVideo": "Importer une Vidéo",
       "deleteVideo": "Supprimer la Vidéo ?",
       "confirmDeleteVideo": "Voulez-vous vraiment supprimer cette vidéo ? Cette action est irréversible.",
-
       "description": "Description",
       "enterDescription": "Entrer la Description",
-
       "updating": "Mise à Jour...",
       "updatingCommunity": "Modifier la Communauté"
     },
-
     "fileManagement": {
       "addNewFile": "Ajouter un Nouveau Fichier",
       "confirmDeleteFile": "Voulez-vous vraiment supprimer ce fichier ? Action irréversible.",
       "fileDeleted": "Fichier supprimé avec succès",
       "deleteFailed": "Échec de la suppression du fichier",
-
       "title": "Titre",
       "enterTitle": "Entrer le Titre",
-
       "category": "Catégorie",
       "selectCategory": "Choisir la Catégorie",
-
       "online": "En Ligne",
       "currentFile": "Fichier Actuel",
       "uploadNewFile": "Importer un Nouveau Fichier",
@@ -1897,7 +1825,6 @@
       "filesUploaded": "Fichier(s) importé(s) avec succès",
       "sortOrder": "Ordre de Tri"
     },
-
     "lot": {
       "lots": "Parcelles",
       "selectHomeDesign": "Choisir un Plan de Maison",
@@ -1907,20 +1834,15 @@
       "modelHome": "Maison Modèle",
       "addLot": "Ajouter une Parcelle",
       "createLots": "Créer des Parcelles",
-
       "enterLotNumberForLot": "Entrer un numéro pour la parcelle {{lot}}",
       "enterLotNumbersForLots": "Entrer des numéros pour les parcelles {{lots}}",
-
       "lotNumberAlreadyUsed": "Numéro déjà utilisé à la position {{position}}",
       "duplicateLotNumbers": "Numéros dupliqués trouvés aux parcelles {{positions}}",
-
       "lotCreatedSuccessfully": "Parcelle créée avec succès",
       "failedToUpdateLot": "Échec de la mise à jour de la parcelle",
-
       "lotNo": "Numéro de Parcelle",
       "sqFeet": "Pieds Carrés",
       "lotStatus": "Statut de la Parcelle",
-
       "lotItem": {
         "lotPlaceholder": "Parcelle #",
         "selectHomeDesign": "Choisir le Plan",
@@ -1931,7 +1853,6 @@
       }
     }
   },
-
   "lot": {
     "table": {
       "lotNo": "Parcelle",
@@ -1947,7 +1868,6 @@
       "confirmDeleteLot": "Voulez-vous supprimer cette parcelle ? Action irréversible."
     }
   },
-
   "validation": {
     "titleRequired": "Le titre est requis",
     "titleMinLength": "Le titre doit contenir au moins 2 caractères",
@@ -1959,38 +1879,37 @@
     "phoneRequired": "Le numéro de téléphone est requis"
   },
   "email_template": {
-  "header_email": "Modèles d'Email",
-  "header_add_folder": "Ajouter un Dossier",
-  "header_add_new_folder": "Ajouter un Nouveau Dossier",
-  "label_folder": "Nom du Dossier",
-  "placeholder_folder": "Entrez le nom du dossier",
-  "button_cancel": "Annuler",
-  "button_save": "Enregistrer",
-  "label_title": "Titre",
-  "label_updated_on": "Mis à jour le",
-  "label_updated_by": "Mis à jour par",
-  "label_actions": "Action",
-  "label_rename": "Renommer",
-  "button_delete": "Supprimer",
-  "placeholder_template": "Sélectionner une option de modèle",
-  "new_template": "Nouveau modèle",
-  "choose_a_template": "Choisir un modèle",
-  "new_email_template": "Nouveau modèle d'email",
-  "template_name": "Nom du modèle",
-  "placeholder_template_name": "Entrez le nom du modèle",
-  "folder": "Dossier",
-  "loading_folders": "Chargement des dossiers...",
-  "no_folders_found": "Aucun dossier trouvé",
-  "subject": "Sujet",
-  "placeholder_email": "Entrez le sujet de l'email",
-  "main_content": "Contenu principal",
-  "placeholder_email_desc": "Entrez la description",
-  "loading_templates_available": "Aucun modèle disponible",
-  "loading_templates": "Chargement des modèles...",
-  "preview": "Aperçu",
-  "close": "Fermer"
-},
-
+    "header_email": "Modèles d'Email",
+    "header_add_folder": "Ajouter un Dossier",
+    "header_add_new_folder": "Ajouter un Nouveau Dossier",
+    "label_folder": "Nom du Dossier",
+    "placeholder_folder": "Entrez le nom du dossier",
+    "button_cancel": "Annuler",
+    "button_save": "Enregistrer",
+    "label_title": "Titre",
+    "label_updated_on": "Mis à jour le",
+    "label_updated_by": "Mis à jour par",
+    "label_actions": "Action",
+    "label_rename": "Renommer",
+    "button_delete": "Supprimer",
+    "placeholder_template": "Sélectionner une option de modèle",
+    "new_template": "Nouveau modèle",
+    "choose_a_template": "Choisir un modèle",
+    "new_email_template": "Nouveau modèle d'email",
+    "template_name": "Nom du modèle",
+    "placeholder_template_name": "Entrez le nom du modèle",
+    "folder": "Dossier",
+    "loading_folders": "Chargement des dossiers...",
+    "no_folders_found": "Aucun dossier trouvé",
+    "subject": "Sujet",
+    "placeholder_email": "Entrez le sujet de l'email",
+    "main_content": "Contenu principal",
+    "placeholder_email_desc": "Entrez la description",
+    "loading_templates_available": "Aucun modèle disponible",
+    "loading_templates": "Chargement des modèles...",
+    "preview": "Aperçu",
+    "close": "Fermer"
+  },
   "inbox": {
     "label_inbox": "Boîte de réception",
     "label_chat_text_box": "Boîte de texte de chat",
@@ -2042,33 +1961,33 @@
     "no_data_available": "Aucune donnée disponible",
     "use_filter": "Utilisez les filtres ci-dessus pour obtenir des résultats",
     "sales_by_month_report": "Rapport des Ventes par Mois",
-"label_employee": "Employé",
-"total_opportunities": "Total des Opportunités",
-"total_value": "Valeur Totale",
-"average_deal_size": "Taille Moyenne des Affaires",
-"win_rate": "Taux de Réussite (%)",
-"click_the_filter": "Cliquez sur les filtres ci-dessus pour voir les données.",
-"header_lost_deals_report": "Rapport des Affaires Perdues",
-"value": "Valeur",
-"stage": "Étape",
-"lost_date": "Date de Perte",
-"owner": "Propriétaire",
-"opportunity": "Opportunité",
-"downloaded": "Téléchargé",
-"export_failed": "Exportation échouée",
-"header_contact_opportunity": "Rapport de Conversion Contact vers Opportunité",
-"contact_name": "Nom du Contact",
-"contact_date": "Date du Contact",
-"status": "Statut",
-"conversion_status": "Statut de Conversion",
-"clear_all": "Tout Effacer",
-"select_all": "Tout Sélectionner",
-"clear_selection": "Effacer la Sélection",
-"converted": "Converti",
-"not_converted": "Non Converti",
-"no_status_found": "Aucun statut trouvé",
-"placeholder_select_status": "Sélectionner le Statut",
-"all": "Tout"
+    "label_employee": "Employé",
+    "total_opportunities": "Total des Opportunités",
+    "total_value": "Valeur Totale",
+    "average_deal_size": "Taille Moyenne des Affaires",
+    "win_rate": "Taux de Réussite (%)",
+    "click_the_filter": "Cliquez sur les filtres ci-dessus pour voir les données.",
+    "header_lost_deals_report": "Rapport des Affaires Perdues",
+    "value": "Valeur",
+    "stage": "Étape",
+    "lost_date": "Date de Perte",
+    "owner": "Propriétaire",
+    "opportunity": "Opportunité",
+    "downloaded": "Téléchargé",
+    "export_failed": "Exportation échouée",
+    "header_contact_opportunity": "Rapport de Conversion Contact vers Opportunité",
+    "contact_name": "Nom du Contact",
+    "contact_date": "Date du Contact",
+    "status": "Statut",
+    "conversion_status": "Statut de Conversion",
+    "clear_all": "Tout Effacer",
+    "select_all": "Tout Sélectionner",
+    "clear_selection": "Effacer la Sélection",
+    "converted": "Converti",
+    "not_converted": "Non Converti",
+    "no_status_found": "Aucun statut trouvé",
+    "placeholder_select_status": "Sélectionner le Statut",
+    "all": "Tout"
   },
   "assets": {
     "header_assets": "Actifs",
@@ -2077,18 +1996,13 @@
     "connect_google_drive": "Connecter Google Drive",
     "filesentry": "FilesEntry",
     "google_drive": "Google Drive",
-      "create_folder": "Créer un Dossier",
-  "folder_name": "Nom du Dossier",
-  "button_create": "Créer",
-  "placeholder_folder_name": "Entrez le nom du dossier"
-  
-    
+    "create_folder": "Créer un Dossier",
+    "folder_name": "Nom du Dossier",
+    "button_create": "Créer",
+    "placeholder_folder_name": "Entrez le nom du dossier"
   },
-  
-
   "opportunity": {
     "header_opportunity": "Opportunité",
-    
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",
       "label_primary": "Principal",
@@ -2100,7 +2014,6 @@
       "placeholder_primary_email": "Entrez l'Email Principal",
       "label_primary_phone_no": "Numéro de Téléphone Principal",
       "placeholder_primary_phone_no": "Entrez le Numéro de Téléphone Principal",
-      
       "header_opportunity_details": "Détails de l'Opportunité",
       "opportunity_name": "Nom de l'Opportunité",
       "placeholder_opportunity_name": "Entrez le Nom de l'Opportunité",
@@ -2137,7 +2050,6 @@
       "add_stage": "Ajouter une Étape",
       "initial_stage": "Étape Initiale"
     },
-    
     "edit_opportunity": {
       "edit_opportunity_header": "Modifier l'Opportunité",
       "header_contact_details": "Détails du Contact",
@@ -2150,7 +2062,6 @@
       "placeholder_primary_phone_no": "Entrez le Numéro de Téléphone Principal",
       "additional_contacts": "Contacts Supplémentaires (Max:10)",
       "no_data_found": "Aucune donnée trouvée",
-      
       "header_opportunity_details": "Détails de l'Opportunité",
       "opportunity_name": "Nom de l'Opportunité",
       "pipeline": "Pipeline",
@@ -2203,22 +2114,80 @@
       "add_notes": "Ajouter des Notes",
       "no_tasks": "Aucune tâche disponible",
       "add_task": "Ajouter une Tâche",
-      
-  "opportunity_name_required": "Le nom de l'opportunité est requis",
-  "stage_required": "L'étape est requise",
-  "valid_stage": "Veuillez sélectionner une étape valide",
-  "placeholder_followers": "Sélectionnez les abonnés",
-  "placeholder_business": "Entrez le nom de l'entreprise",
-  "drag_file": "Glissez vos fichiers pour commencer le téléchargement",
-  "or": "OU",
-  "browse_files": "Parcourir les fichiers",
-  "only_support": "Prend en charge uniquement les fichiers .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv et .zip",
-  "maximum": "Maximum",
-  "files": "fichiers",
-  " mb_per_file": " Mo par fichier",
-  "placeholder_opportunity_name": "Entrez le nom de l'opportunité"
+      "opportunity_name_required": "Le nom de l'opportunité est requis",
+      "stage_required": "L'étape est requise",
+      "valid_stage": "Veuillez sélectionner une étape valide",
+      "placeholder_followers": "Sélectionnez les abonnés",
+      "placeholder_business": "Entrez le nom de l'entreprise",
+      "drag_file": "Glissez vos fichiers pour commencer le téléchargement",
+      "or": "OU",
+      "browse_files": "Parcourir les fichiers",
+      "only_support": "Prend en charge uniquement les fichiers .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv et .zip",
+      "maximum": "Maximum",
+      "files": "fichiers",
+      " mb_per_file": " Mo par fichier",
+      "placeholder_opportunity_name": "Entrez le nom de l'opportunité"
+    },
+    "calls_opportunity": {
+      "no_calls_found": "Aucun appel trouvé.",
+      "log_schedule": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
+      "connect_twilio": "Connecter Twilio"
+    },
+    "text": {
+      "no_message": "Aucun message pour l'instant.",
+      "start_new_chat": "Démarrez une nouvelle conversation pour rester connecté.",
+      "from": "De",
+      "to": "À"
+    },
+    "email": {
+      "clear_inbox": "Boîte de réception vide",
+      "no_email_message": "Pas de nouveau courrier pour l'instant - revenez plus tard",
+      "compose": "Rédiger",
+      "new_message": "Nouveau message",
+      "cc": "Cc",
+      "bcc": "Cci",
+      "subject": "Objet",
+      "body_text": "Corps du texte",
+      "sending": "Envoi en cours...",
+      "send": "Envoyer",
+      "smart_assist": "Assistance Intelligente",
+      "notes": {
+        "no_notes": "Aucune note pour l'instant",
+        "notes_desc": "Ajoutez une note pour capturer vos pensées ou mises à jour.",
+        "add_note": "Ajouter une Note",
+        "discard": "Abandonner"
+      },
+      "opportunity_tab": {
+        "opportunity_details": "Détails de l'Opportunité",
+        "manage_appointment": "Gérer le Rendez-vous",
+        "tasks": "Tâches",
+        "notes": "Notes",
+        "calls": "Appels",
+        "text": "Texte",
+        "email": "E-mail"
+      },
+      "tasks": {
+        "assigned_to": "Assigné à",
+        "start_time": "Heure de Début",
+        "end_time": "Heure de Fin",
+        "status": "Statut",
+        "select_status": "Sélectionner un Statut",
+        "todo": "À Faire",
+        "in_progress": "En Cours",
+        "done": "Terminé",
+        "priority": "Priorité",
+        "select_priority": "Sélectionner une Priorité",
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "title": "Titre",
+        "placeholder_title": "Entrez un titre...",
+        "description": "Description",
+        "placeholder_description": "Entrez une description",
+        "update_task": "Mettre à Jour la Tâche",
+        "add_task": "Ajouter une Tâche",
+        "adding": "Ajout en cours..."
+      }
     }
   }
 }
-  
-
