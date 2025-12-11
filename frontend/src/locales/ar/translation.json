@@ -147,7 +147,6 @@
     "deleting": "جارٍ الحذف...",
     "cancel": "إلغاء"
   },
-  
   "dashboard": {
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
@@ -254,7 +253,7 @@
     "apply": "تطبيق",
     "contacts_page_title": "جهة اتصال",
     "buyer_page_title": "المشتري",
-     "primary_contact": "جهة الاتصال الأساسية",
+    "primary_contact": "جهة الاتصال الأساسية",
     "profile_picture": "صورة الملف الشخصي",
     "upload": "رفع",
     "remove": "إزالة",
@@ -306,7 +305,7 @@
     "tag_name": "اسم العلامة",
     "placeholder_tag_name": "أدخل اسم العلامة",
     "add_tag": "إضافة",
-     "tags_required": "اسم العلامة مطلوب",
+    "tags_required": "اسم العلامة مطلوب",
     "enter_tag_name": "أدخل اسم العلامة",
     "add_new_source": "إضافة مصدر جديد",
     "create_new_source": "إنشاء مصدر جديد",
@@ -315,7 +314,6 @@
     "add": "إضافة",
     "select_source": "اختر المصدر",
     "search_placeholder": "البحث في المصادر...",
-
     "delete_confirmation": {
       "title": "حذف جهة الاتصال",
       "msg": "هل أنت متأكد أنك تريد حذف جهة الاتصال هذه؟",
@@ -531,8 +529,7 @@
       "validation_last_name": "اسم العائلة مطلوب",
       "validation_last_name_pattern": "يمكن أن يحتوي اسم العائلة على أحرف ومسافات فقط",
       "email": "البريد الإلكتروني",
-          "placeholder_owner": "اختر المالك",
-
+      "placeholder_owner": "اختر المالك",
       "validation_email": "البريد الإلكتروني مطلوب",
       "validation_email_pattern": "يرجى إدخال بريد إلكتروني صالح",
       "placeholder_email": "أدخل البريد الإلكتروني",
@@ -698,186 +695,186 @@
     }
   },
   "calendar": {
-      "title": "التقويم",
-      "no_calendar_appointments_found": "لا توجد مواعيد في التقويم.",
-      "add_schedule": "إضافة جدول",
-      "edit_schedule": "تعديل الجدول",
-      "choose_calendar": "اختر التقويم",
-      "select_calendar": "تحديد التقويم",
-      "calendar": "التقويم",
-      "title_label": "العنوان",
-      "enter_title": "أدخل العنوان",
-      "add_guest": "إضافة ضيف",
-      "invite": "دعوة",
-      "guests": "الضيوف",
-      "add_external_users": "إضافة مستخدمين خارجيين",
-      "email_address": "عنوان البريد",
-      "enter_email": "أدخل البريد (مفصول بفواصل)",
-      "location": "الموقع",
-      "choose_location": "اختر الموقع",
-      "online": "عبر الإنترنت",
-      "in_person": "حضوري",
-      "default_calendar": "التقويم الافتراضي",
-      "start_time": "وقت البدء",
-      "select_start_time": "اختر وقت البدء",
-      "select_end_time": "اختر وقت الانتهاء",
-      "end_time": "وقت الانتهاء",
-      "meeting_link": "رابط الاجتماع",
-      "enter_meeting_link": "أدخل رابط الاجتماع",
-      "address": "العنوان",
-      "enter_address": "أدخل العنوان",
-      "description": "الوصف",
-      "add_description": "إضافة وصف",
-      "date_time": "التاريخ والوقت",
-      "select_date_time": "اختر التاريخ والوقت",
-      "reminder": "تذكير",
-      "select_reminder": "اختر وقت التذكير",
-      "at_time_of_event": "وقت الحدث",
-      "five_minutes_before": "قبل ٥ دقائق",
-      "ten_minutes_before": "قبل ١٠ دقائق",
-      "fifteen_minutes_before": "قبل ١٥ دقيقة",
-      "thirty_minutes_before": "قبل ٣٠ دقيقة",
-      "one_hour_before": "قبل ساعة",
-      "two_hours_before": "قبل ساعتين",
-      "one_day_before": "قبل يوم",
-      "two_days_before": "قبل يومين",
-      "color": "اللون",
-      "save": "حفظ",
-      "cancel": "إلغاء",
-      "update": "تحديث",
-      "create_appointment_success": "تم إنشاء الموعد بنجاح",
-      "update_appointment_success": "تم تحديث الموعد بنجاح",
-      "appointment_upate_error": "فشل تحديث الموعد",
-      "appointment_create_error": "فشل إنشاء الموعد",
-      "unable_to_fetch_contact": "تعذر جلب بيانات جهة الاتصال",
-      "add_participants": "إضافة مشاركين ليسوا في جهات الاتصال",
-      "reminder_minutes": "{{count}} دقيقة",
-      "reminder_minutes_plural": "{{count}} دقائق",
-      "reminder_hours": "{{count}} ساعة",
-      "reminder_hours_plural": "{{count}} ساعات",
-      "reminder_days": "{{count}} يوم",
-      "reminder_days_plural": "{{count}} أيام",
-      "failed_to_fetch_appointment_details": "فشل في جلب تفاصيل الموعد",
-      "copy_link": "نسخ الرابط",
-      "before": "قبل",
-      "no_appointment_found": "لا يوجد أي موعد",
-      "delete_appointment_confirmation": "هل أنت متأكد أنك تريد حذف هذا الموعد؟ هذا الإجراء لا يمكن التراجع عنه.",
-      "time": "الوقت",
-      "meeting_details": "تفاصيل الاجتماع",
-      "copy_success": "تم النسخ بنجاح",
-      "copy_error": "فشل نسخ الرابط",
-      "delete_appointment": "حذف الموعد",
-      "delete_success": "تم حذف الموعد بنجاح",
-      "delete_error": "فشل حذف الموعد",
-      "search_placeholder": "بحث",
-      "status": "الحالة",
-      "all": "الكل",
-      "active": "نشط",
-      "inactive": "غير نشط",
-      "type": "النوع",
-      "personal": "شخصي",
-      "event": "حدث",
-      "select_team_member": "اختر عضو الفريق",
-      "search_team_members": "بحث عن أعضاء الفريق...",
-      "no_team_member_found": "لا يوجد عضو فريق.",
-      "clear_filter": "مسح التصفية",
-      "calendar_name": "اسم التقويم",
-      "duration": "المدة",
-      "date_updated": "تاريخ التحديث",
-      "action": "إجراء",
-      "share": "مشاركة",
-      "to": "إلى",
-      "select_unit": "اختر الوحدة",
-      "duplicate": "نسخ مكرر",
-      "archive": "أرشفة",
-      "unarchive": "إلغاء الأرشفة",
-      "deactivate": "تعطيل",
-      "activate": "تفعيل",
-      "delete": "حذف",
-      "no_data_found": "لا توجد بيانات",
-      "confirm_share": "تأكيد المشاركة",
-      "share_success": "تمت المشاركة بنجاح",
-      "share_error": "فشل في مشاركة التقويم",
-      "back": "رجوع",
-      "calendar_created_success": "تم إنشاء التقويم بنجاح!",
-      "calendar_creation_failed": "فشل إنشاء التقويم!",
-      "create_calendar": "إنشاء تقويم",
-      "add_calendar": "إضافة تقويم",
-      "enter_calendar_name": "أدخل اسم التقويم",
-      "calendar_type": "نوع التقويم",
-      "select_type": "اختر النوع",
-      "enter_description": "أدخل الوصف",
-      "custom_url": "رابط مخصص",
-      "enter_url": "أدخل الرابط",
-      "enter_duration": "أدخل المدة",
-      "minutes": "دقائق",
-      "hours": "ساعات",
-      "booking_availability": "إتاحة الحجز",
-      "submit": "إرسال",
-      "availability": "التوفر",
-      "calendar_logo": "شعار التقويم",
-      "remove": "إزالة",
-      "upload": "رفع",
-      "meeting_color": "لون الاجتماع",
-      "please_upload_logo": "يرجى رفع الشعار",
-      "calendar_updated_success": "تم تحديث التقويم بنجاح!",
-      "update_failed": "فشل تحديث التقويم",
-      "my_availability": "توفرّي",
-      "unavailable": "غير متاح",
-      "pick_date_time": "اختر تاريخًا ووقتًا للموعد",
-      "next": "التالي",
-      "enter_details": "أدخل التفاصيل",
-      "first_name_required": "الاسم الأول*",
-      "enter_first_name": "أدخل الاسم الأول",
-      "last_name": "اسم العائلة",
-      "enter_last_name": "أدخل اسم العائلة",
-      "phone_required": "رقم الهاتف*",
-      "enter_phone": "أدخل رقم الهاتف",
-      "email_required": "البريد الإلكتروني*",
-      "additional_info": "معلومات إضافية",
-      "consent_text": "أؤكد أنني أرغب في تلقي محتوى من هذه الشركة باستخدام أي وسيلة اتصال أقدمها.",
-      "schedule_meeting": "جدولة الاجتماع",
-      "appointment_scheduled_success": "تمت جدولة الموعد بنجاح!",
-      "schedule_failed": "فشل في جدولة الموعد. يرجى المحاولة مرة أخرى.",
-      "slot_interval": "فاصل الوقت",
-      "save_availability": "حفظ التوفر",
-      "update_availability_failed": "فشل في تحديث التوفر",
-      "calendar_added_success": "تمت إضافة التقويم بنجاح",
-      "calendar_deleted_success": "تم حذف التقويم بنجاح",
-      "delete_calendar_failed": "فشل حذف التقويم",
-      "calendar_duplicated_success": "تم نسخ التقويم بنجاح",
-      "duplicate_calendar_failed": "فشل نسخ التقويم",
-      "calendar_archived_success": "تمت أرشفة التقويم بنجاح",
-      "archive_calendar_failed": "فشل أرشفة التقويم",
-      "calendar_status_updated": "تم تحديث حالة التقويم",
-      "update_calendar_status_failed": "فشل تحديث حالة التقويم",
-      "validation": {
-        "calendar_name_required": "اسم التقويم مطلوب",
-        "calendar_name_min": "يجب أن يحتوي اسم التقويم على ٣ أحرف على الأقل",
-        "calendar_name_max": "يجب ألا يزيد اسم التقويم عن ٥٠ حرفًا",
-        "team_member_required": "عضو الفريق مطلوب",
-        "description_required": "الوصف مطلوب",
-        "description_min": "يجب أن يحتوي الوصف على ١٠ أحرف على الأقل",
-        "description_max": "يجب ألا يزيد الوصف عن ٥٠٠ حرف",
-        "meeting_duration_required": "مدة الاجتماع مطلوبة",
-        "meeting_duration_invalid": "يجب أن تكون المدة رقمًا صالحًا بين ١ و٤٨٠",
-        "duration_type_required": "نوع المدة مطلوب",
-        "days_required": "يجب اختيار يوم واحد على الأقل",
-        "weekday_required": "يجب اختيار يوم عمل واحد على الأقل",
-        "start_time_required": "وقت البدء مطلوب",
-        "invalid_time_format": "صيغة الوقت غير صحيحة",
-        "end_time_required": "وقت الانتهاء مطلوب",
-        "end_time_after_start": "يجب أن يكون وقت الانتهاء بعد وقت البدء",
-        "calendar_type_required": "نوع التقويم مطلوب",
-        "overlap_error": "لا يمكن أن تتداخل الأوقات في اليوم نفسه",
-        "timezone_required": "المنطقة الزمنية مطلوبة",
-        "at_least_one_day_available": "يجب أن يكون هناك يوم واحد على الأقل متاحًا بوقت",
-        "slot_interval_required": "فاصل الوقت مطلوب",
-        "positive_number": "يجب أن يكون رقمًا أكبر من صفر",
-        "slot_interval_type_required": "اختر نوع فاصل الوقت",
-        "custom_url_required": "الرابط المخصص مطلوب",
-        "meeting_color_required": "يرجى اختيار لون الاجتماع"
-      }
+    "title": "التقويم",
+    "no_calendar_appointments_found": "لا توجد مواعيد في التقويم.",
+    "add_schedule": "إضافة جدول",
+    "edit_schedule": "تعديل الجدول",
+    "choose_calendar": "اختر التقويم",
+    "select_calendar": "تحديد التقويم",
+    "calendar": "التقويم",
+    "title_label": "العنوان",
+    "enter_title": "أدخل العنوان",
+    "add_guest": "إضافة ضيف",
+    "invite": "دعوة",
+    "guests": "الضيوف",
+    "add_external_users": "إضافة مستخدمين خارجيين",
+    "email_address": "عنوان البريد",
+    "enter_email": "أدخل البريد (مفصول بفواصل)",
+    "location": "الموقع",
+    "choose_location": "اختر الموقع",
+    "online": "عبر الإنترنت",
+    "in_person": "حضوري",
+    "default_calendar": "التقويم الافتراضي",
+    "start_time": "وقت البدء",
+    "select_start_time": "اختر وقت البدء",
+    "select_end_time": "اختر وقت الانتهاء",
+    "end_time": "وقت الانتهاء",
+    "meeting_link": "رابط الاجتماع",
+    "enter_meeting_link": "أدخل رابط الاجتماع",
+    "address": "العنوان",
+    "enter_address": "أدخل العنوان",
+    "description": "الوصف",
+    "add_description": "إضافة وصف",
+    "date_time": "التاريخ والوقت",
+    "select_date_time": "اختر التاريخ والوقت",
+    "reminder": "تذكير",
+    "select_reminder": "اختر وقت التذكير",
+    "at_time_of_event": "وقت الحدث",
+    "five_minutes_before": "قبل ٥ دقائق",
+    "ten_minutes_before": "قبل ١٠ دقائق",
+    "fifteen_minutes_before": "قبل ١٥ دقيقة",
+    "thirty_minutes_before": "قبل ٣٠ دقيقة",
+    "one_hour_before": "قبل ساعة",
+    "two_hours_before": "قبل ساعتين",
+    "one_day_before": "قبل يوم",
+    "two_days_before": "قبل يومين",
+    "color": "اللون",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "update": "تحديث",
+    "create_appointment_success": "تم إنشاء الموعد بنجاح",
+    "update_appointment_success": "تم تحديث الموعد بنجاح",
+    "appointment_upate_error": "فشل تحديث الموعد",
+    "appointment_create_error": "فشل إنشاء الموعد",
+    "unable_to_fetch_contact": "تعذر جلب بيانات جهة الاتصال",
+    "add_participants": "إضافة مشاركين ليسوا في جهات الاتصال",
+    "reminder_minutes": "{{count}} دقيقة",
+    "reminder_minutes_plural": "{{count}} دقائق",
+    "reminder_hours": "{{count}} ساعة",
+    "reminder_hours_plural": "{{count}} ساعات",
+    "reminder_days": "{{count}} يوم",
+    "reminder_days_plural": "{{count}} أيام",
+    "failed_to_fetch_appointment_details": "فشل في جلب تفاصيل الموعد",
+    "copy_link": "نسخ الرابط",
+    "before": "قبل",
+    "no_appointment_found": "لا يوجد أي موعد",
+    "delete_appointment_confirmation": "هل أنت متأكد أنك تريد حذف هذا الموعد؟ هذا الإجراء لا يمكن التراجع عنه.",
+    "time": "الوقت",
+    "meeting_details": "تفاصيل الاجتماع",
+    "copy_success": "تم النسخ بنجاح",
+    "copy_error": "فشل نسخ الرابط",
+    "delete_appointment": "حذف الموعد",
+    "delete_success": "تم حذف الموعد بنجاح",
+    "delete_error": "فشل حذف الموعد",
+    "search_placeholder": "بحث",
+    "status": "الحالة",
+    "all": "الكل",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "type": "النوع",
+    "personal": "شخصي",
+    "event": "حدث",
+    "select_team_member": "اختر عضو الفريق",
+    "search_team_members": "بحث عن أعضاء الفريق...",
+    "no_team_member_found": "لا يوجد عضو فريق.",
+    "clear_filter": "مسح التصفية",
+    "calendar_name": "اسم التقويم",
+    "duration": "المدة",
+    "date_updated": "تاريخ التحديث",
+    "action": "إجراء",
+    "share": "مشاركة",
+    "to": "إلى",
+    "select_unit": "اختر الوحدة",
+    "duplicate": "نسخ مكرر",
+    "archive": "أرشفة",
+    "unarchive": "إلغاء الأرشفة",
+    "deactivate": "تعطيل",
+    "activate": "تفعيل",
+    "delete": "حذف",
+    "no_data_found": "لا توجد بيانات",
+    "confirm_share": "تأكيد المشاركة",
+    "share_success": "تمت المشاركة بنجاح",
+    "share_error": "فشل في مشاركة التقويم",
+    "back": "رجوع",
+    "calendar_created_success": "تم إنشاء التقويم بنجاح!",
+    "calendar_creation_failed": "فشل إنشاء التقويم!",
+    "create_calendar": "إنشاء تقويم",
+    "add_calendar": "إضافة تقويم",
+    "enter_calendar_name": "أدخل اسم التقويم",
+    "calendar_type": "نوع التقويم",
+    "select_type": "اختر النوع",
+    "enter_description": "أدخل الوصف",
+    "custom_url": "رابط مخصص",
+    "enter_url": "أدخل الرابط",
+    "enter_duration": "أدخل المدة",
+    "minutes": "دقائق",
+    "hours": "ساعات",
+    "booking_availability": "إتاحة الحجز",
+    "submit": "إرسال",
+    "availability": "التوفر",
+    "calendar_logo": "شعار التقويم",
+    "remove": "إزالة",
+    "upload": "رفع",
+    "meeting_color": "لون الاجتماع",
+    "please_upload_logo": "يرجى رفع الشعار",
+    "calendar_updated_success": "تم تحديث التقويم بنجاح!",
+    "update_failed": "فشل تحديث التقويم",
+    "my_availability": "توفرّي",
+    "unavailable": "غير متاح",
+    "pick_date_time": "اختر تاريخًا ووقتًا للموعد",
+    "next": "التالي",
+    "enter_details": "أدخل التفاصيل",
+    "first_name_required": "الاسم الأول*",
+    "enter_first_name": "أدخل الاسم الأول",
+    "last_name": "اسم العائلة",
+    "enter_last_name": "أدخل اسم العائلة",
+    "phone_required": "رقم الهاتف*",
+    "enter_phone": "أدخل رقم الهاتف",
+    "email_required": "البريد الإلكتروني*",
+    "additional_info": "معلومات إضافية",
+    "consent_text": "أؤكد أنني أرغب في تلقي محتوى من هذه الشركة باستخدام أي وسيلة اتصال أقدمها.",
+    "schedule_meeting": "جدولة الاجتماع",
+    "appointment_scheduled_success": "تمت جدولة الموعد بنجاح!",
+    "schedule_failed": "فشل في جدولة الموعد. يرجى المحاولة مرة أخرى.",
+    "slot_interval": "فاصل الوقت",
+    "save_availability": "حفظ التوفر",
+    "update_availability_failed": "فشل في تحديث التوفر",
+    "calendar_added_success": "تمت إضافة التقويم بنجاح",
+    "calendar_deleted_success": "تم حذف التقويم بنجاح",
+    "delete_calendar_failed": "فشل حذف التقويم",
+    "calendar_duplicated_success": "تم نسخ التقويم بنجاح",
+    "duplicate_calendar_failed": "فشل نسخ التقويم",
+    "calendar_archived_success": "تمت أرشفة التقويم بنجاح",
+    "archive_calendar_failed": "فشل أرشفة التقويم",
+    "calendar_status_updated": "تم تحديث حالة التقويم",
+    "update_calendar_status_failed": "فشل تحديث حالة التقويم",
+    "validation": {
+      "calendar_name_required": "اسم التقويم مطلوب",
+      "calendar_name_min": "يجب أن يحتوي اسم التقويم على ٣ أحرف على الأقل",
+      "calendar_name_max": "يجب ألا يزيد اسم التقويم عن ٥٠ حرفًا",
+      "team_member_required": "عضو الفريق مطلوب",
+      "description_required": "الوصف مطلوب",
+      "description_min": "يجب أن يحتوي الوصف على ١٠ أحرف على الأقل",
+      "description_max": "يجب ألا يزيد الوصف عن ٥٠٠ حرف",
+      "meeting_duration_required": "مدة الاجتماع مطلوبة",
+      "meeting_duration_invalid": "يجب أن تكون المدة رقمًا صالحًا بين ١ و٤٨٠",
+      "duration_type_required": "نوع المدة مطلوب",
+      "days_required": "يجب اختيار يوم واحد على الأقل",
+      "weekday_required": "يجب اختيار يوم عمل واحد على الأقل",
+      "start_time_required": "وقت البدء مطلوب",
+      "invalid_time_format": "صيغة الوقت غير صحيحة",
+      "end_time_required": "وقت الانتهاء مطلوب",
+      "end_time_after_start": "يجب أن يكون وقت الانتهاء بعد وقت البدء",
+      "calendar_type_required": "نوع التقويم مطلوب",
+      "overlap_error": "لا يمكن أن تتداخل الأوقات في اليوم نفسه",
+      "timezone_required": "المنطقة الزمنية مطلوبة",
+      "at_least_one_day_available": "يجب أن يكون هناك يوم واحد على الأقل متاحًا بوقت",
+      "slot_interval_required": "فاصل الوقت مطلوب",
+      "positive_number": "يجب أن يكون رقمًا أكبر من صفر",
+      "slot_interval_type_required": "اختر نوع فاصل الوقت",
+      "custom_url_required": "الرابط المخصص مطلوب",
+      "meeting_color_required": "يرجى اختيار لون الاجتماع"
+    }
   },
   "days": {
     "mon": "الإثنين",
@@ -1141,7 +1138,6 @@
     "sequence_require": "التسلسل مطلوب!",
     "save_workflow_fail": "فشل في حفظ سير العمل!"
   },
-
   "invoice": {
     "title": "الفاتورة",
     "no_invoice_found": "لم يتم العثور على فواتير",
@@ -1259,7 +1255,7 @@
       "billing_month_required": "شهر الفوترة مطلوب"
     }
   },
-   "route_planner": {
+  "route_planner": {
     "search_placeholder": "ابحث عن جهة اتصال أو شركة...",
     "re_optimize": "إعادة التحسين",
     "smart_schedule": "الجدولة الذكية",
@@ -1357,7 +1353,6 @@
     "checking": "جارٍ الفحص...",
     "view_details": "عرض التفاصيل",
     "something_went_wrong": "حدث خطأ ما",
-
     "whatsapp": {
       "name": "واتساب",
       "description": "قم بربط حساب واتساب للأعمال لإرسال واستقبال الرسائل من خلال نظام إدارة علاقات العملاء.",
@@ -1395,13 +1390,11 @@
       "timezone": "المنطقة الزمنية",
       "waba_label": "حساب واتساب للأعمال"
     },
-
     "facebook": {
       "name": "فيسبوك",
       "description": "اربط حساب فيسبوك مع نظام إدارة علاقات العملاء لمزامنة الصفحات والمتابعة الفعّالة للعملاء.",
       "title": "فيسبوك"
     },
-
     "twilio": {
       "name": "تويليو",
       "description": "دمج تويليو لإرسال الرسائل النصية وإجراء المكالمات الصوتية.",
@@ -1430,7 +1423,6 @@
       "enter_twilio_api_secret": "أدخل السر",
       "enter_twilio_app_sid": "أدخل معرف التطبيق"
     },
-
     "openai": {
       "name": "أوبن أي آي",
       "description": "دمج أوبن أي آي لتوليد النصوص والتحليلات المتقدمة.",
@@ -1449,7 +1441,6 @@
       "confirm_delete_config": "هل أنت متأكد أنك تريد حذف إعدادات أوبن أي آي؟ لا يمكن التراجع عن هذا الإجراء.",
       "gemini_connected_warning": "تم ربط جيميني بالفعل. يرجى فصله أولاً لتمكين أوبن أي آي."
     },
-
     "gemini": {
       "name": "جيميني",
       "description": "اربط جيميني من جوجل لمعالجة اللغة المتقدمة.",
@@ -1468,7 +1459,6 @@
       "openai_connected_warning": "أوبن أي آي متصل بالفعل. يجب فصله أولاً لتمكين جيميني.",
       "disabled_openai_connected": "معطّل (بسبب اتصال أوبن أي آي)"
     },
-
     "sendgrid": {
       "name": "سيندغريد",
       "description": "دمج سيندغريد لإرسال البريد الإلكتروني وتحليل الأداء.",
@@ -1490,7 +1480,6 @@
       "config_deleted": "تم حذف إعدادات سيندغريد!",
       "delete_failed": "فشل في حذف الإعدادات"
     },
-
     "stripe": {
       "name": "سترايب",
       "description": "اربط سترايب لمعالجة المدفوعات بأمان.",
@@ -1508,7 +1497,6 @@
       "config_deleted": "تم حذف إعدادات سترايب!",
       "delete_failed": "فشل في حذف إعدادات سترايب"
     },
-
     "gmail_outlook": {
       "name": "جيميل / أوتلوك",
       "description": "ربط حسابات البريد الإلكتروني لضمان تواصل سلس.",
@@ -1526,7 +1514,6 @@
       "outlook_connection_failed": "فشل الاتصال بأوتلوك",
       "outlook_title": "أوتلوك"
     },
-
     "linqhive": {
       "name": "لينكهايف",
       "description": "دمج لينكهايف لتكامل البيانات المتقدم.",
@@ -1543,7 +1530,6 @@
       "personal_profile": "الملف الشخصي",
       "business_profile": "ملف الشركة"
     },
-
     "common": {
       "something_went_wrong": "حدث خطأ ما",
       "invalid_date": "تاريخ غير صالح",
@@ -1582,7 +1568,6 @@
     "home_design": "تصميم المنزل",
     "gallery": "المعرض",
     "edit_home_design": "تعديل تصميم المنزل",
-
     "labels": {
       "home_design_name": "اسم تصميم المنزل",
       "design_code": "المعرّف",
@@ -1603,7 +1588,6 @@
       "created": "تم الإنشاء",
       "updated": "تم التحديث"
     },
-
     "placeholders": {
       "name": "أدخل اسم تصميم المنزل",
       "design_code": "أدخل المعرّف",
@@ -1621,14 +1605,12 @@
       "select_communities": "اختر المجتمعات",
       "select_brochure_id": "اختر الكتيب"
     },
-
     "filters": {
       "clear_filters": "مسح الفلاتر",
       "beds": "غرف النوم",
       "baths": "الحمّامات",
       "square_feet": "قدم مربع"
     },
-
     "beds": {
       "label": "غرف النوم",
       "less_than_3": "أقل من ٣ غرف",
@@ -1638,7 +1620,6 @@
       "4_5": "٤.٥ غرف",
       "5_plus": "٥ غرف فأكثر"
     },
-
     "baths": {
       "label": "الحمّامات",
       "less_than_3": "أقل من ٣ حمّامات",
@@ -1648,13 +1629,11 @@
       "4_5": "٤.٥ حمّامات",
       "5_plus": "٥ حمّامات فأكثر"
     },
-
     "squareFeet": {
       "label": "قدم مربع",
       "less_than_3000": "أقل من ٣٠٠٠",
       "5500_plus": "٥٥٠٠ فأكثر"
     },
-
     "actions": {
       "cancel": "إلغاء",
       "delete": "حذف",
@@ -1667,7 +1646,6 @@
       "export_home_designs": "تصدير تصاميم المنازل",
       "close": "إغلاق"
     },
-
     "export": {
       "title": "تصدير تصاميم المنازل",
       "description": "تصدير تصاميم المنازل إلى سي إس في أو بي دي إف",
@@ -1675,7 +1653,6 @@
       "csv": "تصدير كـ سي إس في",
       "pdf": "تصدير كـ بي دي إف"
     },
-
     "toasts": {
       "failed_load_static": "فشل تحميل البيانات الثابتة",
       "failed_load_data": "فشل تحميل بيانات تصميم المنزل",
@@ -1687,12 +1664,10 @@
       "export_success": "تم تصدير تصاميم المنازل كـ {{type}}",
       "export_failed": "فشل تصدير {{type}}"
     },
-
     "dialogs": {
       "delete_video_title": "حذف الفيديو؟",
       "delete_video_msg": "هل أنت متأكد أنك تريد حذف هذا الفيديو؟ لا يمكن التراجع عن هذا الإجراء."
     },
-
     "errors": {
       "name_required": "اسم تصميم المنزل مطلوب",
       "name_max": "يجب أن يكون الاسم أقل من ٥٠ حرفًا",
@@ -1741,15 +1716,12 @@
     "dropdown_error": "حدث خطأ أثناء جلب بيانات القوائم:",
     "choose_community": "اختر المجتمع",
     "all_communities": "كل المجتمعات",
-
     "invalid_email_format": "يرجى إدخال عناوين بريد إلكتروني صحيحة. افصل بين العناوين باستخدام الفواصل.",
-
     "filters": {
       "community": "اسم المجتمع",
       "home_design": "تصميم المنزل",
       "status": "الحالة"
     },
-
     "mail_dialog": {
       "email_required": "البريد الإلكتروني مطلوب",
       "invalid_email_format": "صيغة البريد الإلكتروني غير صحيحة",
@@ -1761,27 +1733,22 @@
       "email_sent_success": "تم إرسال البريد بنجاح!",
       "email_send_failed": "فشل إرسال البريد",
       "email_send_error": "تعذر إرسال البريد. يرجى المحاولة مرة أخرى.",
-
       "title_combined_pdf": "إرسال قائمة كيو إم آي كملف بي دي إف",
       "title_multiple_lots": "إرسال تفاصيل كيو إم آي لعدد {{count}} من القطع المحددة",
       "title_single_lot": "إرسال تفاصيل كيو إم آي للقطعة رقم {{lot_number}}",
-
       "sending": "جارٍ الإرسال...",
       "send_pdf": "إرسال ملف بي دي إف",
       "send_to_lots": "إرسال إلى {{count}} قطعة",
       "send_email": "إرسال بريد",
-
       "to_email": "إلى البريد الإلكتروني",
       "email_count": "{{count}} بريد",
       "email_count_plural": "{{count}} بريدًا",
       "email_placeholder": "example@domain.com ، example2@domain.com",
       "multiple_emails_hint": "افصل بين عناوين البريد باستخدام الفواصل",
-
       "subject": "العنوان",
       "message": "الرسالة",
       "reset": "إعادة تعيين"
     },
-
     "property_pdf": {
       "price": "السعر",
       "lot_number": "رقم القطعة",
@@ -1798,22 +1765,18 @@
       "website": "موقع إس كيه إيه دي",
       "disclaimer": "المعلومات موثوقة ولكن غير مضمونة. يجب على المشتري التحقق من جميع المعلومات."
     },
-
     "placeholders": {
       "community": "اختر المجتمع",
       "home_design": "اختر تصميم المنزل",
       "status": "اختر الحالة"
     },
-
     "all_home_designs": "كل تصاميم المنازل",
     "all_statuses": "كل الحالات",
-
     "actions": {
       "clear_filters": "مسح المرشحات",
       "send_mail": "إرسال بريد",
       "export_qmi": "تصدير قائمة كيو إم آي"
     },
-
     "errors": {
       "dropdown_fetch_failed": "فشل تحميل مرشحات القوائم"
     }
@@ -1851,7 +1814,6 @@
     "deleteSuccess": "تم حذف {{label}} بنجاح",
     "deleteFailed": "فشل في عملية الحذف"
   },
-
   "community": {
     "title": "المجتمع",
     "communityName": "اسم المجتمع",
@@ -1866,7 +1828,6 @@
     "exportSuccess": "تم تصدير المجتمع بصيغة {{type}}",
     "exportFailed": "فشل تصدير {{type}}",
     "preparingExport": "جارٍ تجهيز التصدير...",
-
     "form": {
       "aboutCommunity": "عن هذا المجتمع",
       "communityName": "اسم المجتمع",
@@ -1924,7 +1885,6 @@
       "updating": "جارٍ التحديث...",
       "updatingCommunity": "تعديل المجتمع"
     },
-
     "fileManagement": {
       "addNewFile": "إضافة ملف جديد",
       "confirmDeleteFile": "هل تريد حذف هذا الملف؟ لا يمكن التراجع عن هذا الإجراء.",
@@ -1943,7 +1903,6 @@
       "filesUploaded": "تم رفع الملف/الملفات بنجاح",
       "sortOrder": "ترتيب الفرز"
     },
-
     "lot": {
       "lots": "القطع",
       "selectHomeDesign": "اختر تصميم المنزل",
@@ -1985,246 +1944,245 @@
       "confirmDeleteLot": "هل تريد حذف هذه القطعة؟ لا يمكن التراجع عن هذا الإجراء."
     },
     "homeDesign": {
-    "sections": {
-      "general_information": "معلومات عامة",
-      "attributes": "سمات تصميم المنزل",
-      "sales_marketing": "المبيعات والتسويق"
-    },
-    "title": "تصميم المنزل",
-    "search_placeholder": "ابحث عن تصاميم المنازل",
-    "fetch_design_failed": "خطأ عند جلب التصاميم:",
-    "fetch_home_design_failed": "فشل في تحميل تصاميم المنازل",
-    "status": "الحالة",
-    "add_home_design": "إضافة تصميم منزل",
-    "export_home_designs": "تصدير تصاميم المنازل",
-    "clear_filters": "مسح الفلاتر",
-    "home_design": "تصميم المنزل",
-    "gallery": "المعرض",
-    "edit_home_design": "تعديل تصميم المنزل",
-    "labels": {
-      "home_design_name": "اسم تصميم المنزل",
-      "design_code": "المعرف المختصر",
+      "sections": {
+        "general_information": "معلومات عامة",
+        "attributes": "سمات تصميم المنزل",
+        "sales_marketing": "المبيعات والتسويق"
+      },
+      "title": "تصميم المنزل",
+      "search_placeholder": "ابحث عن تصاميم المنازل",
+      "fetch_design_failed": "خطأ عند جلب التصاميم:",
+      "fetch_home_design_failed": "فشل في تحميل تصاميم المنازل",
       "status": "الحالة",
-      "square_footage": "المساحة (قدم مربع)",
-      "number_of_bedrooms": "غرف النوم",
-      "number_of_bathrooms": "الحمامات",
-      "garage_capacity": "سعة المرأب",
-      "no_of_exteriors": "عدد الواجهات الخارجية",
-      "stories": "عدد الطوابق",
-      "series": "السلسلة",
-      "communities_available_in": "المجتمعات المتاحة فيها",
-      "video_url": "رابط الفيديو",
-      "virtual_walkthrough": "رابط الجولة الافتراضية",
-      "brochure_upload": "رفع الكتيب (صيغة بي دي إف فقط)",
-      "description": "الوصف",
-      "description_hint": " (الحد الأقصى ١٥٠٠–٢٠٠٠ حرف)",
-      "created": "تم الإنشاء",
-      "updated": "تم التحديث"
-    },
-    "placeholders": {
-      "name": "أدخل اسم تصميم المنزل",
-      "design_code": "أدخل المعرف المختصر",
-      "square_footage": "أدخل المساحة بالقدم المربع",
-      "number_of_bedrooms": "أدخل عدد غرف النوم",
-      "number_of_bathrooms": "أدخل عدد الحمامات",
-      "garage_capacity": "أدخل سعة المرأب",
-      "no_of_exteriors": "أدخل عدد الواجهات الخارجية",
-      "plan_description": "أدخل الوصف...",
-      "video_url": "أدخل رابط الفيديو",
-      "virtual_walkthrough": "أدخل رابط الجولة الافتراضية",
-      "select_status_id": "اختر الحالة",
-      "select_home_design_story_id": "اختر الطابق",
-      "select_home_design_series_id": "اختر السلسلة",
-      "select_communities": "اختر المجتمعات",
-      "select_brochure_id": "اختر الكتيب"
-    },
-    "filters": {
-      "clear_filters": "مسح الفلاتر",
-      "beds": "غرف النوم",
-      "baths": "الحمامات",
-      "square_feet": "المساحة (قدم مربع)"
-    },
-    "beds": {
-      "label": "غرف النوم",
-      "less_than_3": "أقل من ٣ غرف",
-      "3": "٣ غرف",
-      "3_5": "٣٫٥ غرف",
-      "4": "٤ غرف",
-      "4_5": "٤٫٥ غرف",
-      "5_plus": "٥+ غرف"
-    },
-    "baths": {
-      "label": "الحمامات",
-      "less_than_3": "أقل من ٣ حمامات",
-      "3": "٣ حمامات",
-      "3_5": "٣٫٥ حمامات",
-      "4": "٤ حمامات",
-      "4_5": "٤٫٥ حمامات",
-      "5_plus": "٥+ حمامات"
-    },
-    "squareFeet": {
-      "label": "قدم مربع",
-      "less_than_3000": "أقل من ٣٠٠٠ قدم مربع",
-      "5500_plus": "٥٥٠٠+ قدم مربع"
-    },
-    "actions": {
-      "cancel": "إلغاء",
-      "delete": "حذف",
-      "deleting": "جارٍ الحذف...",
-      "submit": "إرسال",
-      "submitting": "جارٍ الإرسال...",
-      "update": "تحديث",
-      "updating": "جارٍ التحديث...",
       "add_home_design": "إضافة تصميم منزل",
       "export_home_designs": "تصدير تصاميم المنازل",
-      "close": "إغلاق"
-    },
-    "export": {
-      "title": "تصدير تصاميم المنازل",
-      "description": "تصدير تصاميم المنازل بصيغة سي إس في أو بي دي إف",
-      "preparing": "جارٍ تجهيز التصدير...",
-      "csv": "تصدير بصيغة سي إس في",
-      "pdf": "تصدير بصيغة بي دي إف"
-    },
-    "toasts": {
-      "failed_load_static": "فشل في تحميل البيانات الثابتة",
-      "failed_load_data": "فشل في تحميل بيانات تصميم المنزل",
-      "fix_validation": "يرجى تصحيح أخطاء التحقق",
-      "saved_successfully": "تم {{action}} تصميم المنزل بنجاح",
-      "failed_save": "فشل في {{action}} تصميم المنزل",
-      "video_deleted": "تم حذف الفيديو بنجاح",
-      "video_delete_failed": "فشل حذف الفيديو",
-      "export_success": "تم تصدير تصاميم المنازل بصيغة {{type}}",
-      "export_failed": "فشل في تصدير {{type}}"
-    },
-    "dialogs": {
-      "delete_video_title": "حذف الفيديو؟",
-      "delete_video_msg": "هل أنت متأكد أنك تريد حذف هذا الفيديو؟ لا يمكن التراجع عن هذا الإجراء."
-    },
-    "errors": {
-      "name_required": "اسم تصميم المنزل مطلوب",
-      "name_max": "يجب أن يكون اسم تصميم المنزل أقل من ٥٠ حرفًا",
-      "name_regex": "يجب أن يحتوي اسم تصميم المنزل على أحرف وأرقام ومسافات وواصلات وأقواس اقتباس فقط",
-      "no_spaces": "لا يمكن أن يكون اسم تصميم المنزل فارغًا أو مجرد مسافات",
-      "name_min": "يجب أن يكون اسم تصميم المنزل ٣ أحرف على الأقل",
-      "status_required": "الحالة مطلوبة",
-      "square_invalid": "يجب أن تكون المساحة قيمة رقمية صالحة",
-      "square_range": "يجب أن تكون المساحة بين ٠ و ٩٩٩٩٩٫٩٩",
-      "bedrooms_invalid": "يجب أن يكون عدد غرف النوم قيمة رقمية صالحة",
-      "bedroom_range": "يجب أن يكون عدد غرف النوم بين ٠ و ٩٩٫٥",
-      "bathrooms_invalid": "يجب أن يكون عدد الحمامات قيمة رقمية صالحة",
-      "bathroom_range": "يجب أن يكون عدد الحمامات بين ٠ و ٩٩٫٥",
-      "garage_invalid": "يجب أن تكون سعة المرأب قيمة رقمية صالحة",
-      "garage_range": "يجب أن تكون سعة المرأب بين ٠ و ٩٩",
-      "exterior_invalid": "يجب أن يكون عدد الواجهات الخارجية قيمة رقمية صالحة",
-      "story_required": "عدد الطوابق مطلوب",
-      "series_required": "السلسلة مطلوبة",
-      "description_spaces": "لا يمكن أن يكون الوصف مجرد مسافات",
-      "url_invalid": "أدخل رابطًا صالحًا",
-      "url_spaces": "لا يمكن أن يكون الرابط مجرد مسافات",
-      "video_invalid": "أدخل رابط فيديو صالحًا",
-      "video_spaces": "لا يمكن أن يكون رابط الفيديو مجرّد مسافات",
-      "community_required": "يجب اختيار مجتمع واحد على الأقل",
-      "file_type_pdf": "مسموح فقط بملفات بصيغة بي دي إف",
-      "file_size": "يجب أن يكون حجم الملف أقل من ١٠ ميغابايت",
-      "invalid_id": "معرف تصميم المنزل غير صالح"
-    }
-  },
-  "qmi": {
-    "title": "كتيب كيو-إم-آي",
-    "not_available": "غير متاح",
-    "available": "متاح",
-    "fetch_error": "خطأ عند جلب بيانات كيو-إم-آي",
-    "no_data": "لم يتم العثور على قطع كيو-إم-آي",
-    "no_rows_selected": "يرجى اختيار قطعة كيو-إم-آي واحدة على الأقل للتنزيل",
-    "download_success": "تم تنزيل ملف البي دي إف بنجاح.",
-    "download_error": "فشل في تنزيل ملف البي دي إف",
-    "no_rows_selected_qmi": "يرجى اختيار قطعة كيو-إم-آي واحدة على الأقل",
-    "export_qmi_lots": "تنزيل القطع المختارة من كيو-إم-آي",
-    "download_pdf_email": "تنزيل {{selectedRowsCount}} قطعة مختارة بصيغة بي دي إف أو الإرسال عبر البريد الإلكتروني",
-    "preparing_your_request": "جارٍ تجهيز التنزيل...",
-    "send_email": "إرسال بريد إلكتروني",
-    "download_pdf": "تنزيل بي دي إف",
-    "lots_seleced": "{{selectedRowsCount}} قطعة مختارة",
-    "dropdown_error": "خطأ عند جلب بيانات القوائم المنسدلة:",
-    "choose_community": "اختر المجتمع",
-    "all_communities": "جميع المجتمعات",
-    "invalid_email_format": "يرجى إدخال عناوين بريد إلكتروني صحيحة، افصل بين العناوين بفواصل.",
-    "filters": {
-      "community": "اسم المجتمع",
-      "home_design": "تصميم المنزل",
-      "status": "الحالة"
-    },
-    "mail_dialog": {
-      "email_required": "البريد الإلكتروني مطلوب",
-      "invalid_email_format": "تنسيق البريد الإلكتروني غير صالح",
-      "subject_required": "الموضوع مطلوب",
-      "subject_max_length": "يجب أن يكون الموضوع ٥٠ حرفًا أو أقل",
-      "message_required": "الوصف مطلوب",
-      "message_max_length": "يجب أن يكون الوصف ٣٥٠ حرفًا أو أقل",
-      "sending_email": "جارٍ إرسال البريد...",
-      "email_sent_success": "تم إرسال البريد بنجاح!",
-      "email_send_failed": "فشل في إرسال البريد",
-      "email_send_error": "فشل في إرسال البريد. الرجاء المحاولة مرة أخرى.",
-      "title_combined_pdf": "إرسال قائمة كيو-إم-آي بصيغة بي دي إف",
-      "title_multiple_lots": "إرسال تفاصيل {{count}} قطعة(قطع) مختارة من كيو-إم-آي",
-      "title_single_lot": "إرسال تفاصيل القطعة رقم {{lot_number}} من كيو-إم-آي",
-      "sending": "جارٍ الإرسال...",
-      "send_pdf": "إرسال ملف بي دي إف",
-      "send_to_lots": "إرسال إلى {{count}} قطعة(قطع)",
-      "send_email": "إرسال بريد إلكتروني",
-      "to_email": "إلى البريد الإلكتروني",
-      "email_count": "{{count}} بريد إلكتروني",
-      "email_count_plural": "{{count}} رسائل بريد إلكتروني",
-      "email_placeholder": "مثال: email1@domain.com, email2@domain.com",
-      "multiple_emails_hint": "افصل بين عدة عناوين بريدية بفواصل",
-      "subject": "الموضوع",
-      "message": "الرسالة",
-      "reset": "إعادة تعيين"
-    },
-    "property_pdf": {
-      "price": "السعر",
-      "lot_number": "رقم القطعة",
-      "total_sq_ft": "المساحة الكلية (قدم مربع)",
-      "finished_sq_ft": "المساحة المنجزة (قدم مربع)",
-      "style": "النمط",
-      "garages": "المرائب",
-      "home_design": "تصميم المنزل",
-      "bed_bath": "غرف/حمامات",
-      "status": "الحالة",
-      "mls": "رقم سجل العقار",
-      "floor_plans": "مخططات الطوابق",
-      "company_name": "شركة إس كاد لتقنية المعلومات",
-      "website": "skaditsolutions.com",
-      "disclaimer": "*المعلومات موثوقة لكنها غير مضمونة. على المشتري التحقق من جميع المعلومات."
-    },
-    "placeholders": {
-      "community": "اختر المجتمع",
-      "home_design": "اختر تصميم المنزل",
-      "status": "اختر الحالة"
-    },
-    "all_home_designs": "جميع تصاميم المنازل",
-    "all_statuses": "جميع الحالات",
-    "actions": {
       "clear_filters": "مسح الفلاتر",
-      "send_mail": "إرسال بريد",
-      "export_qmi": "تصدير قائمة كيو-إم-آي"
+      "home_design": "تصميم المنزل",
+      "gallery": "المعرض",
+      "edit_home_design": "تعديل تصميم المنزل",
+      "labels": {
+        "home_design_name": "اسم تصميم المنزل",
+        "design_code": "المعرف المختصر",
+        "status": "الحالة",
+        "square_footage": "المساحة (قدم مربع)",
+        "number_of_bedrooms": "غرف النوم",
+        "number_of_bathrooms": "الحمامات",
+        "garage_capacity": "سعة المرأب",
+        "no_of_exteriors": "عدد الواجهات الخارجية",
+        "stories": "عدد الطوابق",
+        "series": "السلسلة",
+        "communities_available_in": "المجتمعات المتاحة فيها",
+        "video_url": "رابط الفيديو",
+        "virtual_walkthrough": "رابط الجولة الافتراضية",
+        "brochure_upload": "رفع الكتيب (صيغة بي دي إف فقط)",
+        "description": "الوصف",
+        "description_hint": " (الحد الأقصى ١٥٠٠–٢٠٠٠ حرف)",
+        "created": "تم الإنشاء",
+        "updated": "تم التحديث"
+      },
+      "placeholders": {
+        "name": "أدخل اسم تصميم المنزل",
+        "design_code": "أدخل المعرف المختصر",
+        "square_footage": "أدخل المساحة بالقدم المربع",
+        "number_of_bedrooms": "أدخل عدد غرف النوم",
+        "number_of_bathrooms": "أدخل عدد الحمامات",
+        "garage_capacity": "أدخل سعة المرأب",
+        "no_of_exteriors": "أدخل عدد الواجهات الخارجية",
+        "plan_description": "أدخل الوصف...",
+        "video_url": "أدخل رابط الفيديو",
+        "virtual_walkthrough": "أدخل رابط الجولة الافتراضية",
+        "select_status_id": "اختر الحالة",
+        "select_home_design_story_id": "اختر الطابق",
+        "select_home_design_series_id": "اختر السلسلة",
+        "select_communities": "اختر المجتمعات",
+        "select_brochure_id": "اختر الكتيب"
+      },
+      "filters": {
+        "clear_filters": "مسح الفلاتر",
+        "beds": "غرف النوم",
+        "baths": "الحمامات",
+        "square_feet": "المساحة (قدم مربع)"
+      },
+      "beds": {
+        "label": "غرف النوم",
+        "less_than_3": "أقل من ٣ غرف",
+        "3": "٣ غرف",
+        "3_5": "٣٫٥ غرف",
+        "4": "٤ غرف",
+        "4_5": "٤٫٥ غرف",
+        "5_plus": "٥+ غرف"
+      },
+      "baths": {
+        "label": "الحمامات",
+        "less_than_3": "أقل من ٣ حمامات",
+        "3": "٣ حمامات",
+        "3_5": "٣٫٥ حمامات",
+        "4": "٤ حمامات",
+        "4_5": "٤٫٥ حمامات",
+        "5_plus": "٥+ حمامات"
+      },
+      "squareFeet": {
+        "label": "قدم مربع",
+        "less_than_3000": "أقل من ٣٠٠٠ قدم مربع",
+        "5500_plus": "٥٥٠٠+ قدم مربع"
+      },
+      "actions": {
+        "cancel": "إلغاء",
+        "delete": "حذف",
+        "deleting": "جارٍ الحذف...",
+        "submit": "إرسال",
+        "submitting": "جارٍ الإرسال...",
+        "update": "تحديث",
+        "updating": "جارٍ التحديث...",
+        "add_home_design": "إضافة تصميم منزل",
+        "export_home_designs": "تصدير تصاميم المنازل",
+        "close": "إغلاق"
+      },
+      "export": {
+        "title": "تصدير تصاميم المنازل",
+        "description": "تصدير تصاميم المنازل بصيغة سي إس في أو بي دي إف",
+        "preparing": "جارٍ تجهيز التصدير...",
+        "csv": "تصدير بصيغة سي إس في",
+        "pdf": "تصدير بصيغة بي دي إف"
+      },
+      "toasts": {
+        "failed_load_static": "فشل في تحميل البيانات الثابتة",
+        "failed_load_data": "فشل في تحميل بيانات تصميم المنزل",
+        "fix_validation": "يرجى تصحيح أخطاء التحقق",
+        "saved_successfully": "تم {{action}} تصميم المنزل بنجاح",
+        "failed_save": "فشل في {{action}} تصميم المنزل",
+        "video_deleted": "تم حذف الفيديو بنجاح",
+        "video_delete_failed": "فشل حذف الفيديو",
+        "export_success": "تم تصدير تصاميم المنازل بصيغة {{type}}",
+        "export_failed": "فشل في تصدير {{type}}"
+      },
+      "dialogs": {
+        "delete_video_title": "حذف الفيديو؟",
+        "delete_video_msg": "هل أنت متأكد أنك تريد حذف هذا الفيديو؟ لا يمكن التراجع عن هذا الإجراء."
+      },
+      "errors": {
+        "name_required": "اسم تصميم المنزل مطلوب",
+        "name_max": "يجب أن يكون اسم تصميم المنزل أقل من ٥٠ حرفًا",
+        "name_regex": "يجب أن يحتوي اسم تصميم المنزل على أحرف وأرقام ومسافات وواصلات وأقواس اقتباس فقط",
+        "no_spaces": "لا يمكن أن يكون اسم تصميم المنزل فارغًا أو مجرد مسافات",
+        "name_min": "يجب أن يكون اسم تصميم المنزل ٣ أحرف على الأقل",
+        "status_required": "الحالة مطلوبة",
+        "square_invalid": "يجب أن تكون المساحة قيمة رقمية صالحة",
+        "square_range": "يجب أن تكون المساحة بين ٠ و ٩٩٩٩٩٫٩٩",
+        "bedrooms_invalid": "يجب أن يكون عدد غرف النوم قيمة رقمية صالحة",
+        "bedroom_range": "يجب أن يكون عدد غرف النوم بين ٠ و ٩٩٫٥",
+        "bathrooms_invalid": "يجب أن يكون عدد الحمامات قيمة رقمية صالحة",
+        "bathroom_range": "يجب أن يكون عدد الحمامات بين ٠ و ٩٩٫٥",
+        "garage_invalid": "يجب أن تكون سعة المرأب قيمة رقمية صالحة",
+        "garage_range": "يجب أن تكون سعة المرأب بين ٠ و ٩٩",
+        "exterior_invalid": "يجب أن يكون عدد الواجهات الخارجية قيمة رقمية صالحة",
+        "story_required": "عدد الطوابق مطلوب",
+        "series_required": "السلسلة مطلوبة",
+        "description_spaces": "لا يمكن أن يكون الوصف مجرد مسافات",
+        "url_invalid": "أدخل رابطًا صالحًا",
+        "url_spaces": "لا يمكن أن يكون الرابط مجرد مسافات",
+        "video_invalid": "أدخل رابط فيديو صالحًا",
+        "video_spaces": "لا يمكن أن يكون رابط الفيديو مجرّد مسافات",
+        "community_required": "يجب اختيار مجتمع واحد على الأقل",
+        "file_type_pdf": "مسموح فقط بملفات بصيغة بي دي إف",
+        "file_size": "يجب أن يكون حجم الملف أقل من ١٠ ميغابايت",
+        "invalid_id": "معرف تصميم المنزل غير صالح"
+      }
     },
-    "errors": {
-      "dropdown_fetch_failed": "فشل في تحميل فلاتر القوائم المنسدلة"
+    "qmi": {
+      "title": "كتيب كيو-إم-آي",
+      "not_available": "غير متاح",
+      "available": "متاح",
+      "fetch_error": "خطأ عند جلب بيانات كيو-إم-آي",
+      "no_data": "لم يتم العثور على قطع كيو-إم-آي",
+      "no_rows_selected": "يرجى اختيار قطعة كيو-إم-آي واحدة على الأقل للتنزيل",
+      "download_success": "تم تنزيل ملف البي دي إف بنجاح.",
+      "download_error": "فشل في تنزيل ملف البي دي إف",
+      "no_rows_selected_qmi": "يرجى اختيار قطعة كيو-إم-آي واحدة على الأقل",
+      "export_qmi_lots": "تنزيل القطع المختارة من كيو-إم-آي",
+      "download_pdf_email": "تنزيل {{selectedRowsCount}} قطعة مختارة بصيغة بي دي إف أو الإرسال عبر البريد الإلكتروني",
+      "preparing_your_request": "جارٍ تجهيز التنزيل...",
+      "send_email": "إرسال بريد إلكتروني",
+      "download_pdf": "تنزيل بي دي إف",
+      "lots_seleced": "{{selectedRowsCount}} قطعة مختارة",
+      "dropdown_error": "خطأ عند جلب بيانات القوائم المنسدلة:",
+      "choose_community": "اختر المجتمع",
+      "all_communities": "جميع المجتمعات",
+      "invalid_email_format": "يرجى إدخال عناوين بريد إلكتروني صحيحة، افصل بين العناوين بفواصل.",
+      "filters": {
+        "community": "اسم المجتمع",
+        "home_design": "تصميم المنزل",
+        "status": "الحالة"
+      },
+      "mail_dialog": {
+        "email_required": "البريد الإلكتروني مطلوب",
+        "invalid_email_format": "تنسيق البريد الإلكتروني غير صالح",
+        "subject_required": "الموضوع مطلوب",
+        "subject_max_length": "يجب أن يكون الموضوع ٥٠ حرفًا أو أقل",
+        "message_required": "الوصف مطلوب",
+        "message_max_length": "يجب أن يكون الوصف ٣٥٠ حرفًا أو أقل",
+        "sending_email": "جارٍ إرسال البريد...",
+        "email_sent_success": "تم إرسال البريد بنجاح!",
+        "email_send_failed": "فشل في إرسال البريد",
+        "email_send_error": "فشل في إرسال البريد. الرجاء المحاولة مرة أخرى.",
+        "title_combined_pdf": "إرسال قائمة كيو-إم-آي بصيغة بي دي إف",
+        "title_multiple_lots": "إرسال تفاصيل {{count}} قطعة(قطع) مختارة من كيو-إم-آي",
+        "title_single_lot": "إرسال تفاصيل القطعة رقم {{lot_number}} من كيو-إم-آي",
+        "sending": "جارٍ الإرسال...",
+        "send_pdf": "إرسال ملف بي دي إف",
+        "send_to_lots": "إرسال إلى {{count}} قطعة(قطع)",
+        "send_email": "إرسال بريد إلكتروني",
+        "to_email": "إلى البريد الإلكتروني",
+        "email_count": "{{count}} بريد إلكتروني",
+        "email_count_plural": "{{count}} رسائل بريد إلكتروني",
+        "email_placeholder": "مثال: email1@domain.com, email2@domain.com",
+        "multiple_emails_hint": "افصل بين عدة عناوين بريدية بفواصل",
+        "subject": "الموضوع",
+        "message": "الرسالة",
+        "reset": "إعادة تعيين"
+      },
+      "property_pdf": {
+        "price": "السعر",
+        "lot_number": "رقم القطعة",
+        "total_sq_ft": "المساحة الكلية (قدم مربع)",
+        "finished_sq_ft": "المساحة المنجزة (قدم مربع)",
+        "style": "النمط",
+        "garages": "المرائب",
+        "home_design": "تصميم المنزل",
+        "bed_bath": "غرف/حمامات",
+        "status": "الحالة",
+        "mls": "رقم سجل العقار",
+        "floor_plans": "مخططات الطوابق",
+        "company_name": "شركة إس كاد لتقنية المعلومات",
+        "website": "skaditsolutions.com",
+        "disclaimer": "*المعلومات موثوقة لكنها غير مضمونة. على المشتري التحقق من جميع المعلومات."
+      },
+      "placeholders": {
+        "community": "اختر المجتمع",
+        "home_design": "اختر تصميم المنزل",
+        "status": "اختر الحالة"
+      },
+      "all_home_designs": "جميع تصاميم المنازل",
+      "all_statuses": "جميع الحالات",
+      "actions": {
+        "clear_filters": "مسح الفلاتر",
+        "send_mail": "إرسال بريد",
+        "export_qmi": "تصدير قائمة كيو-إم-آي"
+      },
+      "errors": {
+        "dropdown_fetch_failed": "فشل في تحميل فلاتر القوائم المنسدلة"
+      }
+    },
+    "validation": {
+      "titleRequired": "العنوان مطلوب",
+      "titleMinLength": "يجب أن يكون العنوان طويلاً بمقدار حرفين على الأقل",
+      "titleMaxLength": "الحد الأقصى ٥٠ حرفًا للعنوان",
+      "categoryRequired": "الفئة مطلوبة",
+      "uploadAtLeastOneFile": "يرجى رفع ملف واحد على الأقل",
+      "sortOrderWholeNumber": "يجب أن يكون ترتيب الفرز رقماً صحيحاً",
+      "sortOrderMinValue": "يجب أن تكون قيمة ترتيب الفرز ١ أو أكثر",
+      "phoneRequired": "رقم الهاتف مطلوب"
     }
-  },
-  
-  "validation": {
-    "titleRequired": "العنوان مطلوب",
-    "titleMinLength": "يجب أن يكون العنوان طويلاً بمقدار حرفين على الأقل",
-    "titleMaxLength": "الحد الأقصى ٥٠ حرفًا للعنوان",
-    "categoryRequired": "الفئة مطلوبة",
-    "uploadAtLeastOneFile": "يرجى رفع ملف واحد على الأقل",
-    "sortOrderWholeNumber": "يجب أن يكون ترتيب الفرز رقماً صحيحاً",
-    "sortOrderMinValue": "يجب أن تكون قيمة ترتيب الفرز ١ أو أكثر",
-    "phoneRequired": "رقم الهاتف مطلوب"
-  }
   },
   "email_template": {
     "header_email": "قوالب البريد الإلكتروني",
@@ -2258,7 +2216,6 @@
     "preview": "معاينة",
     "close": "إغلاق"
   },
-
   "inbox": {
     "label_inbox": "صندوق الوارد",
     "label_chat_text_box": "مربع نص الدردشة",
@@ -2345,15 +2302,13 @@
     "connect_google_drive": "اتصل بـ Google Drive",
     "filesentry": "FilesEntry",
     "google_drive": "Google Drive",
-     "create_folder": "إنشاء مجلد",
+    "create_folder": "إنشاء مجلد",
     "folder_name": "اسم المجلد",
     "button_create": "إنشاء",
     "placeholder_folder_name": "أدخل اسم المجلد"
   },
-
   "opportunity": {
     "header_opportunity": "الفرصة",
-    
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -2365,7 +2320,6 @@
       "placeholder_primary_email": "أدخل البريد الإلكتروني الأساسي",
       "label_primary_phone_no": "رقم الهاتف الأساسي",
       "placeholder_primary_phone_no": "أدخل رقم الهاتف الأساسي",
-      
       "header_opportunity_details": "تفاصيل الفرصة",
       "opportunity_name": "اسم الفرصة",
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
@@ -2402,7 +2356,6 @@
       "add_stage": "إضافة مرحلة",
       "initial_stage": "المرحلة الأولية"
     },
-    
     "edit_opportunity": {
       "edit_opportunity_header": "تعديل الفرصة",
       "header_contact_details": "تفاصيل الاتصال",
@@ -2415,7 +2368,6 @@
       "placeholder_primary_phone_no": "أدخل رقم الهاتف الأساسي",
       "additional_contacts": "جهات اتصال إضافية (الحد الأقصى: 10)",
       "no_data_found": "لم يتم العثور على بيانات",
-      
       "header_opportunity_details": "تفاصيل الفرصة",
       "opportunity_name": "اسم الفرصة",
       "pipeline": "مسار المبيعات",
@@ -2468,7 +2420,6 @@
       "add_notes": "إضافة ملاحظات",
       "no_tasks": "لا توجد مهام متاحة",
       "add_task": "إضافة مهمة",
-      
       "opportunity_name_required": "اسم الفرصة مطلوب",
       "stage_required": "المرحلة مطلوبة",
       "valid_stage": "الرجاء اختيار مرحلة صالحة",
@@ -2482,8 +2433,67 @@
       "files": "ملفات",
       " mb_per_file": " ميجابايت لكل ملف",
       "placeholder_opportunity_name": "أدخل اسم الفرصة"
-
+    },
+    "calls_opportunity": {
+      "no_calls_found": "لم يتم العثور على مكالمات.",
+      "log_schedule": "سجل أو حدد موعد مكالمة لتتبع تفاعلاتك.",
+      "connect_twilio": "الاتصال بـ Twilio"
+    },
+    "text": {
+      "no_message": "لا توجد رسائل بعد.",
+      "start_new_chat": "ابدأ محادثة جديدة للبقاء على اتصال.",
+      "from": "من",
+      "to": "إلى"
+    },
+    "email": {
+      "clear_inbox": "صندوق الوارد فارغ",
+      "no_email_message": "لا توجد بريد جديد الآن - تحقق مرة أخرى لاحقًا",
+      "compose": "إنشاء",
+      "new_message": "رسالة جديدة",
+      "cc": "نسخة",
+      "bcc": "نسخة مخفية",
+      "subject": "الموضوع",
+      "body_text": "نص الرسالة",
+      "sending": "جاري الإرسال...",
+      "send": "إرسال",
+      "smart_assist": "المساعدة الذكية",
+      "notes": {
+        "no_notes": "لا توجد ملاحظات بعد",
+        "notes_desc": "أضف ملاحظة لتسجيل أفكارك أو تحديثاتك.",
+        "add_note": "إضافة ملاحظة",
+        "discard": "تجاهل"
+      },
+      "opportunity_tab": {
+        "opportunity_details": "تفاصيل الفرصة",
+        "manage_appointment": "إدارة الموعد",
+        "tasks": "المهام",
+        "notes": "الملاحظات",
+        "calls": "المكالمات",
+        "text": "نص",
+        "email": "البريد الإلكتروني"
+      },
+      "tasks": {
+        "assigned_to": "مُعيّن إلى",
+        "start_time": "وقت البدء",
+        "end_time": "وقت الانتهاء",
+        "status": "الحالة",
+        "select_status": "اختر الحالة",
+        "todo": "للقيام",
+        "in_progress": "قيد التنفيذ",
+        "done": "منجز",
+        "priority": "الأولوية",
+        "select_priority": "اختر الأولوية",
+        "low": "منخفض",
+        "medium": "متوسط",
+        "high": "عالي",
+        "title": "العنوان",
+        "placeholder_title": "أدخل العنوان...",
+        "description": "الوصف",
+        "placeholder_description": "أدخل الوصف",
+        "update_task": "تحديث المهمة",
+        "add_task": "إضافة مهمة",
+        "adding": "جاري الإضافة..."
+      }
     }
   }
-
 }
