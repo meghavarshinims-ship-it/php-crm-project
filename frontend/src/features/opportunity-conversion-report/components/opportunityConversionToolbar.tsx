@@ -283,9 +283,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                 // ✅ controls visible view
-                            onMonthChange={setVisibleMonth}      // ✅ allow navigation
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>

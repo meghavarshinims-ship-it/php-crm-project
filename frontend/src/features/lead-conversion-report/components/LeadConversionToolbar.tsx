@@ -210,16 +210,16 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
-                        <Calendar
-                            mode="range"
-                            numberOfMonths={2}
-                            selected={dateRange}
-                            onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                
-                            onMonthChange={setVisibleMonth}     
-                            initialFocus
-
-                        />
+                       <Calendar
+                                                   mode="range"
+                                                   numberOfMonths={2}
+                                                   selected={dateRange}
+                                                   onSelect={(value) => setDateRange(value || undefined)}
+                                                   month={visibleMonth}
+                                                   onMonthChange={setVisibleMonth}
+                                                   initialFocus
+                                                   showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                                               />
                     </PopoverContent>
                 </Popover>
 

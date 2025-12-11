@@ -21,8 +21,8 @@ interface LostDealsTableToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
-    setLoading:(status: boolean) => void;
-    loading?:boolean
+    setLoading: (status: boolean) => void;
+    loading?: boolean
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
@@ -30,11 +30,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     onSearchTriggered,
     page,
     perPage,
-     sort_by,
+    sort_by,
     sort_order,
     setLoading,
     loading
-    
+
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -49,7 +49,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
-      const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -161,7 +161,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Load Default Filters **/
     useEffect(() => {
         const loadDefaults = async () => {
-             const today = new Date();
+            const today = new Date();
             const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
             setDateRange({ from: firstDay, to: lastDay });
@@ -180,11 +180,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         loadDefaults();
     }, []);
 
-   useEffect(() => {
-      if (initialLoaded) {
-          handleSearch();
-      }
-  }, [initialLoaded, sort_by, sort_order, page]); 
+    useEffect(() => {
+        if (initialLoaded) {
+            handleSearch();
+        }
+    }, [initialLoaded, sort_by, sort_order, page]);
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
@@ -207,14 +207,16 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                     <PopoverContent className="w-full">
                         <Calendar
-                           mode="range"
+                            mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)}
                             month={visibleMonth}
                             onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
+
                     </PopoverContent>
                 </Popover>
 
