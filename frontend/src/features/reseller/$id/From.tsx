@@ -5,6 +5,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle, Eye, EyeOff, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
+import { TFunction } from 'i18next'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -66,133 +68,127 @@ const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
 const nameRegex = /^[A-Za-z\s]+$/
 const phoneRegex = /^[0-9]+$/
 
-export const resellerSchema = z
-  .object({
-    name: z
-      .string()
-      .nonempty('Reseller name is required')
-      .min(3, 'Reseller name must be at least 3 characters')
-      .max(50, 'Reseller name must be at most 50 characters')
-      .refine((val) => nameRegex.test(val), {
-        message: 'Reseller name must contain only letters',
-      }),
-    contact_person: z
-      .string()
-      .nonempty('Contact person is required')
-      .min(3, 'Contact person must be at least 3 characters')
-      .max(50, 'Contact person must be at most 50 characters')
-      .refine((val) => nameRegex.test(val), {
-        message: 'Contact person name must contain only letters',
-      }),
-    phone_number: z
-      .string()
-      .nonempty('Phone number is required')
-      .transform((val) => val.replace(/\D/g, ''))
-      .refine((val) => phoneRegex.test(val), {
-        message: 'Phone number must contain only digits',
-      })
-      .refine((val) => val.length >= 7 && val.length <= 15, {
-        message: 'Phone number must be between 7 and 15 digits',
-      }),
-    email: z
-      .string()
-      .nonempty('Email is required')
-      .email('Invalid email address'),
-    business_name: z
-      .string()
-      .nonempty('Business name is required')
-      .min(3, 'Business name must be at least 3 characters')
-      .max(50, 'Business name must be at most 50 characters')
-      .refine((val) => nameRegex.test(val), {
-        message: 'Business name must contain only letters',
-      }),
-    business_niche: z
-      .string()
-      .nonempty('Business niche is required')
-      .min(3, 'Business niche must be at least 3 characters')
-      .max(50, 'Business niche must be at most 50 characters'),
-    business_phone: z
-    .string()
-    .nonempty('Business phone is required')
-    .transform((val) => val.replace(/\D/g, ''))
-    .refine((val) => phoneRegex.test(val), {
-      message: 'Business phone must contain only digits',
-    })
-    .refine((val) => val.length >= 7 && val.length <= 15, {
-      message: 'Business phone must be between 7 and 15 digits',
-    }),
-    address: z.string().nonempty('Address is required').min(3, 'Address must be at least 3 characters'),
-    city_id: z
-    .string()
-    .nonempty('City is required'),
-    state_id: z
-    .string()
-    .nonempty('State is required'),
-    country_id: z
-      .string()
-      .nonempty('Country is required'),
-    zip: z
-    .string()
-    .min(5, 'ZIP code must be at least 5 characters')
-    .max(10, 'ZIP code must not exceed 10 characters')
-    .nonempty('ZIP code is required'),
-    password: z
-    .string()
-    .max(50, "Password cannot exceed 50 characters")
-    .optional()
-    .refine(
-      (val) => !val || passwordRegex.test(val),
-      'Password must contain at least one uppercase letter and one special character'
-    ),
-    confirmPassword: z.string().optional(),
-    reseller_logo: z
-    .any()
-    .optional()
-    .refine(
-      (file) => {
-        if (!file || typeof file === "string") return true;
+export const createResellerSchema = (t: TFunction) =>
+  z
+    .object({
+      name: z
+        .string()
+        .nonempty(t("reseller.form.validation.name_required", { defaultValue: "Reseller name is required" }))
+        .min(3, t("reseller.form.validation.name_min", { defaultValue: "Reseller name must be at least 3 characters" }))
+        .max(50, t("reseller.form.validation.name_max", { defaultValue: "Reseller name must be at most 50 characters" }))
+        .refine((val) => nameRegex.test(val), {
+          message: t("reseller.form.validation.name_letters", { defaultValue: "Reseller name must contain only letters" }),
+        }),
+      contact_person: z
+        .string()
+        .nonempty(t("reseller.form.validation.contact_required", { defaultValue: "Contact person is required" }))
+        .min(3, t("reseller.form.validation.contact_min", { defaultValue: "Contact person must be at least 3 characters" }))
+        .max(50, t("reseller.form.validation.contact_max", { defaultValue: "Contact person must be at most 50 characters" }))
+        .refine((val) => nameRegex.test(val), {
+          message: t("reseller.form.validation.contact_letters", { defaultValue: "Contact person name must contain only letters" }),
+        }),
+      phone_number: z
+        .string()
+        .nonempty(t("reseller.form.validation.phone_required", { defaultValue: "Phone number is required" }))
+        .transform((val) => val.replace(/\D/g, ''))
+        .refine((val) => phoneRegex.test(val), {
+          message: t("reseller.form.validation.phone_digits", { defaultValue: "Phone number must contain only digits" }),
+        })
+        .refine((val) => val.length >= 7 && val.length <= 15, {
+          message: t("reseller.form.validation.phone_length", { defaultValue: "Phone number must be between 7 and 15 digits" }),
+        }),
+      email: z
+        .string()
+        .nonempty(t("reseller.form.validation.email_required", { defaultValue: "Email is required" }))
+        .email(t("reseller.form.validation.email_invalid", { defaultValue: "Invalid email address" })),
+      business_name: z
+        .string()
+        .nonempty(t("reseller.form.validation.business_name_required", { defaultValue: "Business name is required" }))
+        .min(3, t("reseller.form.validation.business_name_min", { defaultValue: "Business name must be at least 3 characters" }))
+        .max(50, t("reseller.form.validation.business_name_max", { defaultValue: "Business name must be at most 50 characters" }))
+        .refine((val) => nameRegex.test(val), {
+          message: t("reseller.form.validation.business_name_letters", { defaultValue: "Business name must contain only letters" }),
+        }),
+      business_niche: z
+        .string()
+        .nonempty(t("reseller.form.validation.business_niche_required", { defaultValue: "Business niche is required" }))
+        .min(3, t("reseller.form.validation.business_niche_min", { defaultValue: "Business niche must be at least 3 characters" }))
+        .max(50, t("reseller.form.validation.business_niche_max", { defaultValue: "Business niche must be at most 50 characters" })),
+      business_phone: z
+        .string()
+        .nonempty(t("reseller.form.validation.business_phone_required", { defaultValue: "Business phone is required" }))
+        .transform((val) => val.replace(/\D/g, ''))
+        .refine((val) => phoneRegex.test(val), {
+          message: t("reseller.form.validation.business_phone_digits", { defaultValue: "Business phone must contain only digits" }),
+        })
+        .refine((val) => val.length >= 7 && val.length <= 15, {
+          message: t("reseller.form.validation.business_phone_length", { defaultValue: "Business phone must be between 7 and 15 digits" }),
+        }),
+      address: z
+        .string()
+        .nonempty(t("reseller.form.validation.address_required", { defaultValue: "Address is required" }))
+        .min(3, t("reseller.form.validation.address_min", { defaultValue: "Address must be at least 3 characters" })),
+      city_id: z.string().nonempty(t("reseller.form.validation.city_required", { defaultValue: "City is required" })),
+      state_id: z.string().nonempty(t("reseller.form.validation.state_required", { defaultValue: "State is required" })),
+      country_id: z.string().nonempty(t("reseller.form.validation.country_required", { defaultValue: "Country is required" })),
+      zip: z
+        .string()
+        .min(5, t("reseller.form.validation.zip_min", { defaultValue: "ZIP code must be at least 5 characters" }))
+        .max(10, t("reseller.form.validation.zip_max", { defaultValue: "ZIP code must not exceed 10 characters" }))
+        .nonempty(t("reseller.form.validation.zip_required", { defaultValue: "ZIP code is required" })),
+      password: z
+        .string()
+        .max(50, t("reseller.form.validation.password_max", { defaultValue: "Password cannot exceed 50 characters" }))
+        .optional()
+        .refine(
+          (val) => !val || passwordRegex.test(val),
+          t("reseller.form.validation.password_strength", { defaultValue: "Password must contain at least one uppercase letter and one special character" })
+        ),
+      confirmPassword: z.string().optional(),
+      reseller_logo: z
+        .any()
+        .optional()
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true;
 
-        const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/gif"];
-        return allowedTypes.includes(file.type);
-      },
-      { message: "Logo must be a PNG, JPG, or GIF file" }
-    )
-    .refine(
-      (file) => {
-        if (!file || typeof file === "string") return true;
-        return file.size <= 2 * 1024 * 1024; // 2MB
-      },
-      { message: "Logo size must not exceed 2MB" }
-    ),
-      favicon: z.any()
-      .optional()
-      .refine(
-        (file) => {
-          if (!file || typeof file === "string") return true; // allow URL
-        const allowedTypes = [
-          "image/png",
-          "image/jpeg",
-          "image/jpg",
-          "image/x-icon",
-          "image/vnd.microsoft.icon"
-        ];
-          return allowedTypes.includes(file.type);
-        },
-        { message: "Favicon must be a PNG or ICO file" }
-      )
-      .refine(
-        (file) => {
-          if (!file || typeof file === "string") return true;
-          return file.size <= 512 * 1024; // 512KB max
-        },
-        { message: "Favicon size must not exceed 512KB" }
-      ),
-  })
-  .refine((data) => !data.password || data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
-type ResellerFormValues = z.infer<typeof resellerSchema>
+            const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/gif"];
+            return allowedTypes.includes(file.type);
+          },
+          { message: t("reseller.form.validation.logo_type", { defaultValue: "Logo must be a PNG, JPG, or GIF file" }) }
+        )
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true;
+            return file.size <= 2 * 1024 * 1024; // 2MB
+          },
+          { message: t("reseller.form.validation.logo_size", { defaultValue: "Logo size must not exceed 2MB" }) }
+        ),
+      favicon: z
+        .any()
+        .optional()
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true; // allow URL
+            const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/x-icon", "image/vnd.microsoft.icon"];
+            return allowedTypes.includes(file.type);
+          },
+          { message: t("reseller.form.validation.favicon_type", { defaultValue: "Favicon must be a PNG or ICO file" }) }
+        )
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true;
+            return file.size <= 512 * 1024; // 512KB max
+          },
+          { message: t("reseller.form.validation.favicon_size", { defaultValue: "Favicon size must not exceed 512KB" }) }
+        ),
+    })
+    .refine((data) => !data.password || data.password === data.confirmPassword, {
+      message: t("reseller.form.validation.password_match", { defaultValue: "Passwords do not match" }),
+      path: ['confirmPassword'],
+    })
+
+type ResellerFormValues = z.infer<ReturnType<typeof createResellerSchema>>
 
 export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
   const isLetter = /^[A-Za-z0-9]$/.test(e.key);
@@ -220,9 +216,10 @@ const AddResellerForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
   const resellerId = id && id !== 'add' ? Number(id) : null
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
   const form = useForm<ResellerFormValues>({
-    resolver: zodResolver(resellerSchema),
+    resolver: zodResolver(createResellerSchema(t)),
     defaultValues: {
       name: '',
       contact_person: '',
@@ -437,7 +434,10 @@ const AddResellerForm: React.FC = () => {
         })
         return
       }
-      toast.error(response?.message || 'Operation failed.', { duration: 3000 })
+      toast.error(
+        response?.message || t("common.operation_failed", { defaultValue: "Operation failed." }),
+        { duration: 3000 }
+      )
     }
   }
 
@@ -451,7 +451,9 @@ const AddResellerForm: React.FC = () => {
     <>
       <PageHeader showBackButton backTo={`/${identifier}/reseller`}>
         <p className='text-lg font-semibold'>
-          {resellerId ? 'Edit Reseller' : 'Add Reseller'}
+          {resellerId
+            ? t("reseller.form.title_edit", { defaultValue: "Edit Reseller" })
+            : t("reseller.form.title_add", { defaultValue: "Add Reseller" })}
         </p>
       </PageHeader>
 
@@ -492,12 +494,16 @@ const AddResellerForm: React.FC = () => {
                       <FormItem className="flex items-center gap-4">
                         {/* Image Preview */}
                         <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
+                          <img
+                            src={imageSrc}
+                            alt={t("reseller.form.logo_alt", { defaultValue: "Reseller Logo" })}
+                            className="object-cover w-full h-full"
+                          />
                         </div>
 
                         <div className="flex flex-col w-full">
                           <FormLabel className="text-sm font-medium text-gray-800">
-                            Reseller Logo
+                            {t("reseller.form.logo_label", { defaultValue: "Reseller Logo" })}
                           </FormLabel>
 
                           {/* Upload + Remove */}
@@ -505,7 +511,7 @@ const AddResellerForm: React.FC = () => {
                             {/* Upload Button */}
                             <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
                               <Upload className="h-4 w-4" />
-                              Upload
+                              {t("common.upload", { defaultValue: "Upload" })}
                               <input
                                 type="file"
                                 accept="image/*"
@@ -526,7 +532,7 @@ const AddResellerForm: React.FC = () => {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
-                            We support PNG, JPG, GIF under 2MB.
+                            {t("reseller.form.logo_help", { defaultValue: "We support PNG, JPG, GIF under 2MB." })}
                           </p>
                         </div>
                       </FormItem>
@@ -571,12 +577,16 @@ const AddResellerForm: React.FC = () => {
                       <FormItem className="flex items-center gap-4">
                         {/* Image Preview */}
                         <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
+                          <img
+                            src={imageSrc}
+                            alt={t("reseller.form.favicon_alt", { defaultValue: "Reseller Favicon" })}
+                            className="object-cover w-full h-full"
+                          />
                         </div>
 
                         <div className="flex flex-col w-full">
                           <FormLabel className="text-sm font-medium text-gray-800">
-                            Reseller Favicon
+                            {t("reseller.form.favicon_label", { defaultValue: "Reseller Favicon" })}
                           </FormLabel>
 
                           {/* Upload + Remove */}
@@ -584,7 +594,7 @@ const AddResellerForm: React.FC = () => {
                             {/* Upload Button */}
                             <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
                               <Upload className="h-4 w-4" />
-                              Upload
+                              {t("common.upload", { defaultValue: "Upload" })}
                               <input
                                 type="file"
                                 accept="image/*"
@@ -605,7 +615,7 @@ const AddResellerForm: React.FC = () => {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
-                            We support PNG, JPG under 512KB.
+                            {t("reseller.form.favicon_help", { defaultValue: "We support PNG, JPG under 512KB." })}
                           </p>
                         </div>
                       </FormItem>
@@ -630,10 +640,14 @@ const AddResellerForm: React.FC = () => {
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
-                        Reseller Name <span className='text-red-500'>*</span>
+                        {t("reseller.form.fields.name.label", { defaultValue: "Reseller Name" })} <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter Reseller Name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input
+                          placeholder={t("reseller.form.fields.name.placeholder", { defaultValue: "Enter Reseller Name" })}
+                          {...field}
+                          onKeyDown={allowLettersOnly(field.value)}
+                        />
                       </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -656,10 +670,14 @@ const AddResellerForm: React.FC = () => {
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
-                        Contact Person <span className='text-red-500'>*</span>
+                        {t("reseller.form.fields.contact_person.label", { defaultValue: "Contact Person" })} <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter Contact Person' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input
+                          placeholder={t("reseller.form.fields.contact_person.placeholder", { defaultValue: "Enter Contact Person" })}
+                          {...field}
+                          onKeyDown={allowLettersOnly(field.value)}
+                        />
                       </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -687,11 +705,11 @@ const AddResellerForm: React.FC = () => {
                           control={form.control as any}
                           label={
                             <span className="gap-1">
-                              Phone Number{' '}
+                              {t("reseller.form.fields.phone.label", { defaultValue: "Phone Number" })}{' '}
                               <span className='text-red-500'>*</span>
                             </span>
                           }
-                          placeholder='Enter Contact Number'
+                          placeholder={t("reseller.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" })}
                         />
                       </FormControl>
                       {fieldError && (
@@ -715,12 +733,12 @@ const AddResellerForm: React.FC = () => {
                     return(
                     <FormItem>
                       <FormLabel className="gap-1">
-                        Email <span className='text-red-500'>*</span>
+                        {t("reseller.form.fields.email.label", { defaultValue: "Email" })} <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
                           type='email'
-                          placeholder='Enter Email Address'
+                          placeholder={t("reseller.form.fields.email.placeholder", { defaultValue: "Enter Email Address" })}
                           {...field}
                           disabled={!!resellerId}
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
@@ -750,13 +768,13 @@ const AddResellerForm: React.FC = () => {
                         return (
                           <FormItem>
                             <FormLabel className="gap-1">
-                              Password <span className='text-red-500'>*</span>
+                              {t("reseller.form.fields.password.label", { defaultValue: "Password" })} <span className='text-red-500'>*</span>
                             </FormLabel>
                             <FormControl>
                               <div className='relative'>
                                 <Input
                                   type={showPassword ? 'text' : 'password'}
-                                  placeholder='Enter Password'
+                                  placeholder={t("reseller.form.fields.password.placeholder", { defaultValue: "Enter Password" })}
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
                                   className="pr-10"
@@ -799,7 +817,7 @@ const AddResellerForm: React.FC = () => {
                         return (
                           <FormItem>
                             <FormLabel className="gap-1">
-                              Confirm Password{' '}
+                              {t("reseller.form.fields.confirm_password.label", { defaultValue: "Confirm Password" })}{' '}
                               <span className='text-red-500'>*</span>
                             </FormLabel>
                             <FormControl>
@@ -808,7 +826,7 @@ const AddResellerForm: React.FC = () => {
                                   type={
                                     showConfirmPassword ? 'text' : 'password'
                                   }
-                                  placeholder='Confirm Password'
+                                  placeholder={t("reseller.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })}
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
                                   className="pr-10"
@@ -844,7 +862,9 @@ const AddResellerForm: React.FC = () => {
 
 
               <div className='col-span-12'>
-                <h3 className='font-bold mb-3'>Business Details</h3>
+                <h3 className='font-bold mb-3'>
+                  {t("reseller.form.sections.business_details", { defaultValue: "Business Details" })}
+                </h3>
               <Separator/>
                           
               </div>
@@ -856,9 +876,15 @@ const AddResellerForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                       <FormItem>
-                        <FormLabel className="gap-1">Business Name <span className='text-red-500'>*</span></FormLabel>
+                        <FormLabel className="gap-1">
+                          {t("reseller.form.fields.business_name.label", { defaultValue: "Business Name" })} <span className='text-red-500'>*</span>
+                        </FormLabel>
                         <FormControl>
-                          <Input placeholder='Enter Business Name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                          <Input
+                            placeholder={t("reseller.form.fields.business_name.placeholder", { defaultValue: "Enter Business Name" })}
+                            {...field}
+                            onKeyDown={allowLettersOnly(field.value)}
+                          />
                         </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -878,9 +904,15 @@ const AddResellerForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                       <FormItem>
-                        <FormLabel className="gap-1">Business Niche <span className='text-red-500'>*</span></FormLabel>
+                        <FormLabel className="gap-1">
+                          {t("reseller.form.fields.business_niche.label", { defaultValue: "Business Niche" })} <span className='text-red-500'>*</span>
+                        </FormLabel>
                         <FormControl>
-                          <Input placeholder='Enter Business Niche' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                          <Input
+                            placeholder={t("reseller.form.fields.business_niche.placeholder", { defaultValue: "Enter Business Niche" })}
+                            {...field}
+                            onKeyDown={allowLettersOnly(field.value)}
+                          />
                         </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -906,10 +938,10 @@ const AddResellerForm: React.FC = () => {
                             control={form.control as any}
                           label={
                             <span className="gap-1">
-                              Business Phone <span className='text-red-500'>*</span>
+                              {t("reseller.form.fields.business_phone.label", { defaultValue: "Business Phone" })} <span className='text-red-500'>*</span>
                             </span>
                           }
-                          placeholder='Enter Business Phone'
+                          placeholder={t("reseller.form.fields.business_phone.placeholder", { defaultValue: "Enter Business Phone" })}
                         />
                       </FormControl>
                        {fieldError && (
@@ -930,9 +962,15 @@ const AddResellerForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                       <FormItem>
-                        <FormLabel className="gap-1">Address <span className='text-red-500'>*</span></FormLabel>
+                        <FormLabel className="gap-1">
+                          {t("reseller.form.fields.address.label", { defaultValue: "Address" })} <span className='text-red-500'>*</span>
+                        </FormLabel>
                         <FormControl>
-                          <Input placeholder='Enter Address' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                          <Input
+                            placeholder={t("reseller.form.fields.address.placeholder", { defaultValue: "Enter Address" })}
+                            {...field}
+                            onKeyDown={preventLeadingSpace(field.value)}
+                          />
                         </FormControl>
                        {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -961,7 +999,7 @@ const AddResellerForm: React.FC = () => {
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
-                          Country <span className="text-red-500">*</span>
+                          {t("reseller.form.fields.country.label", { defaultValue: "Country" })} <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
                           <Select value={field.value || ""} onValueChange={(value) => {
@@ -978,7 +1016,7 @@ const AddResellerForm: React.FC = () => {
                               }
                             }}>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select Country" />
+                              <SelectValue placeholder={t("reseller.form.fields.country.placeholder", { defaultValue: "Select Country" })} />
                             </SelectTrigger>
 
                             <SelectContent className="max-h-80 overflow-y-auto">
@@ -988,7 +1026,7 @@ const AddResellerForm: React.FC = () => {
                                   <input
                                     ref={countrySearchRef}
                                     type="text"
-                                    placeholder="Search Country..."
+                                    placeholder={t("reseller.form.fields.country.search", { defaultValue: "Search Country..." })}
                                     className="w-full px-2 py-1 border rounded"
                                     value={countrySearch}
                                     onChange={(e) => setCountrySearch(e.target.value)}
@@ -1004,7 +1042,9 @@ const AddResellerForm: React.FC = () => {
                                     </SelectItem>
                                   ))
                                 : (
-                                  <SelectItem value="na" disabled>No countries available</SelectItem>
+                                  <SelectItem value="na" disabled>
+                                    {t("reseller.form.fields.country.empty", { defaultValue: "No countries available" })}
+                                  </SelectItem>
                                 )}
                             </SelectContent>
                           </Select>
@@ -1036,7 +1076,7 @@ const AddResellerForm: React.FC = () => {
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
-                          State <span className="text-red-500">*</span>
+                          {t("reseller.form.fields.state.label", { defaultValue: "State" })} <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
                           <Select value={field.value || ""} onValueChange={(value) => {
@@ -1053,7 +1093,7 @@ const AddResellerForm: React.FC = () => {
                               }
                             }}>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select State" />
+                              <SelectValue placeholder={t("reseller.form.fields.state.placeholder", { defaultValue: "Select State" })} />
                             </SelectTrigger>
 
                             <SelectContent className="max-h-80 overflow-y-auto">
@@ -1063,7 +1103,7 @@ const AddResellerForm: React.FC = () => {
                                   <input
                                     ref={stateSearchRef}
                                     type="text"
-                                    placeholder="Search State..."
+                                    placeholder={t("reseller.form.fields.state.search", { defaultValue: "Search State..." })}
                                     className="w-full px-2 py-1 border rounded"
                                     value={stateSearch}
                                     onChange={(e) => setStateSearch(e.target.value)}
@@ -1079,7 +1119,9 @@ const AddResellerForm: React.FC = () => {
                                     </SelectItem>
                                   ))
                                 : (
-                                    <SelectItem value="na" disabled>No states available</SelectItem>
+                                <SelectItem value="na" disabled>
+                                  {t("reseller.form.fields.state.empty", { defaultValue: "No states available" })}
+                                </SelectItem>
                                   )}
                             </SelectContent>
                           </Select>
@@ -1112,7 +1154,7 @@ const AddResellerForm: React.FC = () => {
                     return (
                       <FormItem>
                         <FormLabel className="gap-1">
-                          City <span className="text-red-500">*</span>
+                          {t("reseller.form.fields.city.label", { defaultValue: "City" })} <span className="text-red-500">*</span>
                         </FormLabel>
                         <FormControl>
                           <Select value={field.value || ""} onValueChange={(value) => {
@@ -1129,7 +1171,7 @@ const AddResellerForm: React.FC = () => {
                               }
                             }}>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select City" />
+                              <SelectValue placeholder={t("reseller.form.fields.city.placeholder", { defaultValue: "Select City" })} />
                             </SelectTrigger>
 
                             <SelectContent className="max-h-80 overflow-y-auto">
@@ -1139,7 +1181,7 @@ const AddResellerForm: React.FC = () => {
                                   <input
                                     ref={citySearchRef}
                                     type="text"
-                                    placeholder="Search city..."
+                                    placeholder={t("reseller.form.fields.city.search", { defaultValue: "Search city..." })}
                                     className="w-full px-2 py-1 border rounded"
                                     value={citySearch}
                                     onChange={(e) => setCitySearch(e.target.value)}
@@ -1155,7 +1197,9 @@ const AddResellerForm: React.FC = () => {
                                     </SelectItem>
                                   ))
                                 : (
-                                    <SelectItem value="na" disabled>No cities available</SelectItem>
+                                <SelectItem value="na" disabled>
+                                  {t("reseller.form.fields.city.empty", { defaultValue: "No cities available" })}
+                                </SelectItem>
                                   )}
                             </SelectContent>
                           </Select>
@@ -1180,9 +1224,15 @@ const AddResellerForm: React.FC = () => {
                     const fieldError = formState.errors[field.name];
                     return (
                       <FormItem>
-                        <FormLabel className="gap-1">Zip Code<span className='text-red-500'>*</span></FormLabel>
+                        <FormLabel className="gap-1">
+                          {t("reseller.form.fields.zip.label", { defaultValue: "Zip Code" })}<span className='text-red-500'>*</span>
+                        </FormLabel>
                         <FormControl>
-                          <Input placeholder='Enter Zip Code' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                          <Input
+                            placeholder={t("reseller.form.fields.zip.placeholder", { defaultValue: "Enter Zip Code" })}
+                            {...field}
+                            onKeyDown={preventLeadingSpace(field.value)}
+                          />
                         </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -1202,16 +1252,16 @@ const AddResellerForm: React.FC = () => {
                   variant='outline'
                   onClick={() => navigate({ to: `/${identifier}/reseller` })}
                 >
-                  Cancel
+                  {t("common.cancel", { defaultValue: "Cancel" })}
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting
                     ? resellerId
-                      ? "Updating..."
-                      : "Submitting..."
+                      ? t("common.updating", { defaultValue: "Updating..." })
+                      : t("common.submitting", { defaultValue: "Submitting..." })
                     : resellerId
-                    ? "Update"
-                    : "Submit"}
+                    ? t("common.update", { defaultValue: "Update" })
+                    : t("common.submit", { defaultValue: "Submit" })}
                 </Button>
               </div>
             </form>

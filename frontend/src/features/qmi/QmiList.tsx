@@ -11,7 +11,6 @@ import Pagination from '@/components/pagination/pagination'
 import { useTranslation } from 'react-i18next'
 
 function QmiTableSkeleton() {
-  const { t } = useTranslation()
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="p-0">

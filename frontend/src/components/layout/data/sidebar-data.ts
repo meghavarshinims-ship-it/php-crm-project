@@ -93,17 +93,17 @@ export function getSidebarData(identifier: any): SidebarData {
         title: '',
         items: [
           {
-            title: 'Client Settings',
+            title: t("menu.client_settings"),
             icon: SettingsIcon, // you can replace with a settings or folder icon
             items: [
               {
-                title: 'Companies',
+                title: t("menu.companies"),
                 url: `/${identifier}/company`,
                 icon: ManageHomeDesignIcon,
                 permission: 'company.view',
               },
               {
-                title: 'Reseller',
+                title: t("menu.reseller"),
                 url: `/${identifier}/reseller`,
                 icon: BusinessProfileIcon,
                 permission: 'reseller.view',
@@ -111,14 +111,14 @@ export function getSidebarData(identifier: any): SidebarData {
             ],
           },
           {
-            title: 'Billing',
+            title: t("menu.reseller_billing"),
             url: `/${identifier}/billing`,
             icon: DollorIcon,
             permission: 'billing.view',
             badge: 'Beta',
           },
           {
-            title: 'Invoice',
+            title: t("menu.reseller_invoice"),
             url: `/${identifier}/invoice`,
             icon: SurveyLinkIcon,
             permission: 'invoice.view',

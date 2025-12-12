@@ -29,7 +29,10 @@ import EmptyNoText from "@/assets/Contact/6notext.svg"
 import EmptyNoEmail from "@/assets/Contact/1email.png"
 import { useNotifications } from '@/hooks/use-notifications'
 import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
+import { useTranslation } from "react-i18next"
+
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
+import AccountSwitcherEnhanced from './AccountSwitcher'
 
 
 
@@ -139,6 +142,8 @@ function ChatMessages({ activeChat, smsData }: any) {
 // }
 
 const Email: FC = () => {
+  const { t } = useTranslation();
+
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null)
@@ -351,7 +356,16 @@ const Email: FC = () => {
 
   return (
     <>
-      <PageHeader>Inbox</PageHeader>
+      <PageHeader>
+        <div className='flex items-center gap-3'>
+          <AccountSwitcherEnhanced
+            onAddAccount={(provider) => console.log("Add:", provider)}
+            onAccountChange={(acc) => console.log("Switched to:", acc)}
+            onSignOutAll={() => console.log("Logout all")}
+          />
+          {t("inbox.label_inbox")}
+        </div>
+      </PageHeader>
       <Main className='py-0'>
         <div className='flex flex-col h-full'>
           <Tabs
@@ -386,7 +400,7 @@ const Email: FC = () => {
                           </span>
                         )}
                       </div>
-                      Email
+                      {t("inbox.email")}
                     </TabsTrigger>
                     <TabsTrigger
                       value='chat'
@@ -400,7 +414,7 @@ const Email: FC = () => {
                           </span>
                         )}
                       </div>
-                      Chat
+                      {t("inbox.chat")}
                     </TabsTrigger>
                   </TabsList>
 
@@ -512,8 +526,9 @@ const Email: FC = () => {
                       <div className='h-full text-base text-gray-400'>
                         <EmptyCardState
                           imageSrc={EmptyNoEmail}
-                          title="Please select an email to view"
-                          description="No email selected to view"
+                          title={t("inbox.empty_card_title")}
+                          description={t("inbox.empty_card_desc")}
+                          primaryButton={{ label: t("inbox.compose"), onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
@@ -540,7 +555,7 @@ const Email: FC = () => {
                               </span>
                             )}
                           </div>
-                          Email
+                          {t("inbox.email")}
                         </TabsTrigger>
                         <TabsTrigger
                           value='chat'
@@ -554,7 +569,7 @@ const Email: FC = () => {
                               </span>
                             )}
                           </div>
-                          Chat
+                          {t("inbox.chat")}
                         </TabsTrigger>
                       </TabsList>
                     </div>
@@ -563,15 +578,15 @@ const Email: FC = () => {
                       <div className="relative"> {/* <-- make parent relative */}
                         <input
                           type="text"
-                          placeholder="Search or start new chat"
-                          className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          placeholder={t("inbox.placeholder_chat")}
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                         />
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
                     <div className='max-h-[calc(100vh-230px)] flex-1 overflow-y-auto'>
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
-                        <h4 className="text-sm font-funnel text-gray-600">All Chats</h4>
+                        <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
                       {isLoadingChats ? (
                         <ChatListSkeleton />
@@ -661,7 +676,7 @@ const Email: FC = () => {
                           {/* Right side — From / To details */}
                           <div className="flex items-center gap-4 text-sm text-gray-600">
                             <div className="flex flex-col items-start">
-                              <span className="font-medium text-gray-500">To:</span>
+                              <span className="font-medium text-gray-500">{t("inbox.to")}:</span>
                               <span className="font-semibold text-gray-800">
                                 {activeChat?.to}
                               </span>
@@ -697,8 +712,8 @@ const Email: FC = () => {
                       <div className='h-full text-base text-gray-400'>
                         <EmptyCardState
                           imageSrc={EmptyNoText}
-                          title="No messages yet."
-                          description="Start a new chat to stay connected."
+                          title={t("inbox.no_message")}
+                          description={t("inbox.send_message_with_chat")}
                         />
                         {/* Select a chat to view its content */}
                       </div>

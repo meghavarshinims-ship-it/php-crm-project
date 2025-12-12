@@ -35,9 +35,12 @@ class ContactsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
+        $data = $request->all();
+        $data['view'] = 'list';
+        
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $roleSlug = $user?->role?->slug;
-        $data = Contact::applyFilters($request->all())
+        $data = Contact::applyFilters($data)
         ->when($roleSlug == "general_user", function ($query) use ($user) {
             //$query->where("agent_id", $user->id);
         })
@@ -57,7 +60,7 @@ class ContactsController extends Controller
             }
            
             // Load previous page using the cursor
-            $prevPage = Contact::applyFilters($request->all())
+            $prevPage = Contact::applyFilters($data)
                 ->when($roleSlug == "general_user", function ($query) use ($user) {
                     //$query->where("agent_id", $user->id);
                 })
@@ -75,11 +78,12 @@ class ContactsController extends Controller
 
         // Reverse the order → 1, 2 (ascending)
         //$pages = array_reverse($pages);
-
         return response()->json([
             'code'    => 200,
             'message' => "Contacts retrived successfully",
-            'data' => ContactResource::collection($data->items()),
+            'data' => collect($data->items())->map(function ($contact) {
+                return new ContactResource($contact, 'list');
+            }),
             'meta' => [
                 'per_page' => $data->perPage(),
                 'next_cursor' => optional($data->nextCursor())->encode(),
@@ -298,6 +302,6 @@ class ContactsController extends Controller
             'current_page' => $request->get('page', 1),
             'limit' => $request->get('limit', 20)
         ];
-        return apiResponse(200, "Contact emails retrieved successfully", $contacts);
+
     }
 }

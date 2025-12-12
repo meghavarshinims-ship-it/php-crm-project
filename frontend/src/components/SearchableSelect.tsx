@@ -14,6 +14,8 @@ import {
 import { useEffect, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
 import { Checkbox } from "./ui/checkbox"
+import { useTranslation } from "react-i18next";
+
 
 type SearchableSelectProps = {
   tagsData: any
@@ -22,6 +24,7 @@ type SearchableSelectProps = {
 export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   const [typedValue, seTypedValue] = useState("")
   const [open, setOpen] = useState(false)
+                const { t } = useTranslation();
 
   const setTag = useContactStore((state) => state.setTag)
   const setSelectedTags = useContactStore((state) => state.setSelectedTags)
@@ -83,7 +86,7 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
                   No match found.
                 </p> :
                 (<>
-                  <p className="text-center text-muted-foreground">Add new tag</p>
+                  <p className="text-center text-muted-foreground">{t("contact.header_add_contact")}</p>
                   <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button>
                 </>)
               }

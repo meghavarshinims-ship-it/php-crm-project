@@ -28,7 +28,7 @@ export interface ContactFormValues {
     secondaryContactNo: string;
     secondaryEmail: string;
     relationship: string;
-    estimatedMoveInDate: Date | null;
+    estimated_move_in: Date | null;
     aboutClient: string;
     specialInstruction: string;
     totalFamilyMembers: string;

@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
 class ContactResource extends JsonResource
 {
     
@@ -23,21 +23,22 @@ class ContactResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        
-        if($this->view =='list'){
-            
+        $lang = auth()->user()->preferred_language ?? 'en';
+         if($this->view =='list'){
+            $agent =new EmployeeResource($this->agent);
+            $agent = !empty($agent->first_name)?$agent->first_name:'';
+            $owner = new EmployeeResource($this->owner);
+            $owner = !empty($owner->first_name)?$owner->first_name:'';
             return [
             "id" => $this->id,
-            "first_name" => $this->first_name.'1',
-            "last_name" => $this->last_name ?? '',
+            "first_name" => DynamicTranslator::auto_translate($this->first_name,$lang),
+            "last_name" => $this->last_name!=null?DynamicTranslator::auto_translate($this->last_name,$lang) : '',
             "gender" => $this->gender,
-            "nick_name" => $this->nick_name,
+            "nick_name" => $this->nick_name!=null?DynamicTranslator::auto_translate($this->nick_name,$lang) : '',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
-              "agent" => new EmployeeResource(
-                $this->agent
-            ),
+              "agent" => DynamicTranslator::auto_translate($agent,$lang),
              'tags' => TagResource::collection(
                 $this->tags
             ),
@@ -58,21 +59,16 @@ class ContactResource extends JsonResource
             "formatted_updated_at" => $this->updated_at 
                 ? refactorDateTimezone($this->updated_at, 'M d, Y') 
                 : null,
-                  "owner" => new EmployeeResource(
-                $this->owner
-            ),
+                  "owner" => DynamicTranslator::auto_translate($owner,$lang),
             ];
             
         } else {
-            
-   
-            
-        return [
+            return [
             "id" => $this->id,
-            "first_name" => $this->first_name,
-            "last_name" => $this->last_name ?? '',
+            "first_name" => $this->first_name!=null?$this->first_name:'',
+            "last_name" => $this->last_name!=null?$this->last_name:'',
             "gender" => $this->gender,
-            "nick_name" => $this->nick_name,
+            "nick_name" => $this->nick_name!=null?$this->nick_name:'',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,

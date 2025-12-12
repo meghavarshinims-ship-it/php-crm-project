@@ -1115,6 +1115,7 @@ Route::prefix('v1')->group(function () {
 
         // Outlook endpoints
         //----------------------------------
+        Route::get('/connected-account', [EmailLogController::class, 'getConnectedAccount']);
         Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
         Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
         Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);
@@ -1226,7 +1227,7 @@ Route::prefix('facebook')->group(function () {
     // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
     // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-
+Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);

@@ -97,6 +97,11 @@ export const getTrigarByModule = async (selectedmodule:any) => {
     return data.data;
 };
 
+export const getConnectedAccounts = async () => {
+    const { data } = await axios.get(`connected-account`);
+    return data.data;
+};
+
 
 
 

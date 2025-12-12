@@ -1150,10 +1150,10 @@ export default function AddScheduleModal({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="0">{t('calendar.at_time_of_event')}</SelectItem>
-                  <SelectItem value="5">{t('calendar.5_minutes_before')}</SelectItem>
-                  <SelectItem value="10">{t('calendar.10_minutes_before')}</SelectItem>
-                  <SelectItem value="15">{t('calendar.15_minutes_before')}</SelectItem>
-                  <SelectItem value="30">{t('calendar.30_minutes_before')}</SelectItem>
+                  <SelectItem value="5">{t('calendar.five_minutes_before')}</SelectItem>
+                  <SelectItem value="10">{t('calendar.ten_minutes_before')}</SelectItem>
+                  <SelectItem value="15">{t('calendar.fifteen_minutes_before')}</SelectItem>
+                  <SelectItem value="30">{t('calendar.thirty_minutes_before')}</SelectItem>
                   <SelectItem value="60">{t('calendar.one_hour_before')}</SelectItem>
                   <SelectItem value="120">{t('calendar.two_hours_before')}</SelectItem>
                   <SelectItem value="1440">{t('calendar.one_day_before')}</SelectItem>

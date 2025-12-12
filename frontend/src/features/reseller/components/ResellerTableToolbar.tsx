@@ -1,4 +1,5 @@
 import React from "react"
+import { useTranslation } from "react-i18next"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -22,6 +23,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
   onAddReseller,
   searchQuery,
 }) => {
+  const { t } = useTranslation()
   return (
     <div className="flex w-full items-center justify-between bg-white px-0 py-4">
       {/* Search Field */}
@@ -29,7 +31,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
           type="text"
-          placeholder="Search..."
+          placeholder={t("common.search_placeholder", { defaultValue: "Search..." })}
           value={searchQuery}
           onChange={onSearch}
           className="pl-8"
@@ -50,7 +52,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" align="center">
-              <p>Add Reseller</p>
+              <p>{t("reseller.actions.add", { defaultValue: "Add Reseller" })}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

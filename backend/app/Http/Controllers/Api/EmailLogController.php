@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Notification;
 use Illuminate\Support\Str;
-
+use DB;
 class EmailLogController extends Controller
 {
     /**
@@ -41,9 +41,9 @@ class EmailLogController extends Controller
     public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
-
+        
         $user = $request->user();
 
         $emailLogs = EmailLog::applyFilters($request->all())
@@ -135,6 +135,7 @@ class EmailLogController extends Controller
      */
     public function compose(EmailLogRequest $request)
     {
+        
         try {
             Log::info('Composing email via Gmail API', [
                 'contact_id' => $request->contact_id,
@@ -267,7 +268,7 @@ class EmailLogController extends Controller
     {
         // create model first so we can reference relations when creating notification
         $emailLogModel = EmailLog::createFromRequest($request);
-
+        
         // Create notification for agent about the sent email
         /*try {
             $contact = $emailLogModel->contact;
@@ -571,6 +572,43 @@ class EmailLogController extends Controller
             ]);
 
             return apiResponse(500, "Failed to update favorite status: " . $e->getMessage());
+        }
+    }
+
+    public function getConnectedAccount()
+    {
+        try {
+            $master_id = auth()->user()->id;
+            $integration = Integration::on('tenant')
+            ->where('account_identifier','email')
+            ->where('master_id',$master_id)
+            ->orderBy('connection_order', 'asc')
+            ->get();
+            $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture")->where('id', $master_id)->first();
+            $email_account = [];
+            foreach ($integration as $key => $value) {
+                $email_account[] = [
+                    'id' => $value->id,
+                    'name' => $employee->full_name,
+                    "image"=> $employee->profile_picture,
+                    'provider' => $value->provider,
+                    'connection_order' => $value->connection_order,
+                    'connected_at' => $value->connected_at,
+                    'connected_account' => $value->connected_account,
+                    'account_identifier' => $value->account_identifier,
+                ];
+            }
+            return response()->json([
+                'code'    => 200,
+                'message' => "Email Lists retrieved successfully",
+                'data' => $email_account          
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+            'code'    => 500,
+            'message' => "Failed to retrieve email lists: " . $e->getMessage(),
+            'data' => null           
+        ]);
         }
     }
 }
