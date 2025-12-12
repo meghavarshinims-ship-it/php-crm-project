@@ -16,6 +16,7 @@ use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Pipline;
 use Illuminate\Support\Facades\Password; // ADD THIS
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 class EmployeeService
 {
     /**
@@ -244,7 +245,20 @@ public function createEmployee(Request $request)
         // Generate password reset token and URL
         $resetUrl = null;
         if (!empty($employee->work_email)) {
-            $token = Password::broker('employees')->createToken($employee);
+            // Generate plain token
+            $token = Str::random(64);
+            
+            // Store hashed token in password_resets table using Laravel's Password facade
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $employee->work_email],
+                [
+                    'email' => $employee->work_email,
+                    'token' => Hash::make($token),
+                    'created_at' => now()
+                ]
+            );
+            
+            // Use plain token in URL (NOT hashed)
             $frontendUrl = env('FRONTEND_URL');
             $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
         }
