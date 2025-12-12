@@ -736,7 +736,15 @@ function AddContact(): React.ReactElement {
     })
   }, [])
 
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  
+  // Re-validate form when language changes to update error messages
+  useEffect(() => {
+    if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
+      form.trigger() // Re-validate all fields to update error messages
+    }
+  }, [i18n.language, form])
+  
   return (
     <>
       {isSubmitting && (
