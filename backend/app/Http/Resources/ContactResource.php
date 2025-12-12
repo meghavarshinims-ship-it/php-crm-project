@@ -25,18 +25,20 @@ class ContactResource extends JsonResource
     {
         $lang = auth()->user()->preferred_language ?? 'en';
          if($this->view =='list'){
+            $agent =new EmployeeResource($this->agent);
+            $agent = !empty($agent->first_name)?$agent->first_name:'';
+            $owner = new EmployeeResource($this->owner);
+            $owner = !empty($owner->first_name)?$owner->first_name:'';
             return [
             "id" => $this->id,
             "first_name" => DynamicTranslator::auto_translate($this->first_name,$lang),
-            "last_name" => DynamicTranslator::auto_translate($this->last_name,$lang) ?? '',
+            "last_name" => $this->last_name!=null?DynamicTranslator::auto_translate($this->last_name,$lang) : '',
             "gender" => $this->gender,
-            "nick_name" => DynamicTranslator::auto_translate($this->nick_name,$lang),
+            "nick_name" => $this->nick_name!=null?DynamicTranslator::auto_translate($this->nick_name,$lang) : '',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
-              "agent" => new EmployeeResource(
-                DynamicTranslator::auto_translate($this->agent,$lang)
-            ),
+              "agent" => DynamicTranslator::auto_translate($agent,$lang),
              'tags' => TagResource::collection(
                 $this->tags
             ),
@@ -57,18 +59,16 @@ class ContactResource extends JsonResource
             "formatted_updated_at" => $this->updated_at 
                 ? refactorDateTimezone($this->updated_at, 'M d, Y') 
                 : null,
-                  "owner" => new EmployeeResource(
-                DynamicTranslator::auto_translate($this->owner,$lang)
-            ),
+                  "owner" => DynamicTranslator::auto_translate($owner,$lang),
             ];
             
         } else {
             return [
             "id" => $this->id,
-            "first_name" => $this->first_name!=null?DynamicTranslator::auto_translate($this->first_name,$lang):'',
-            "last_name" => $this->last_name!=null?DynamicTranslator::auto_translate($this->last_name,$lang):'',
+            "first_name" => $this->first_name!=null?$this->first_name:'',
+            "last_name" => $this->last_name!=null?$this->last_name:'',
             "gender" => $this->gender,
-            "nick_name" => $this->nick_name!=null?DynamicTranslator::auto_translate($this->nick_name,$lang):'',
+            "nick_name" => $this->nick_name!=null?$this->nick_name:'',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
@@ -128,18 +128,18 @@ class ContactResource extends JsonResource
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a'),$lang) 
+                ? refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a') 
                 : null,
             "formatted_agent_assign_date" => $this->agent_assign_date 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->agent_assign_date, 'M d, Y'),$lang) 
+                ? refactorDateTimezone($this->agent_assign_date, 'M d, Y') 
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a'),$lang) 
+                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
                 : null,
 
             "formatted_updated_at" => $this->updated_at 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->updated_at, 'M d, Y'),$lang) 
+                ? refactorDateTimezone($this->updated_at, 'M d, Y') 
                 : null,
             "phone_number_country_code" => $this->phone_number_country_code,
             "home_phone_number_country_code" => $this->home_phone_number_country_code,

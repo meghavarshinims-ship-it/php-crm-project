@@ -1,27 +1,26 @@
 import { Card } from "@/components/ui/card"
 import { DollarSign, Wallet, CircleDollarSign, ArrowLeft } from "lucide-react"
-//import { InvoiceSummaryProps } from "../api/invoice";
-
+import { useTranslation } from "react-i18next"
 
 interface InvoiceSummaryProps {
   summary?: {
     over_total?: number | string;
-    over_total_date:string | null
+    over_total_date: string | null
     over_paid_amount?: number | string;
-    over_paid_amount_date?:string | null
+    over_paid_amount_date?: string | null
     un_paid_amount?: number | string;
     un_paid_date?: string | null
     due_in_7_days?: number | string;
-    due_in_7_days_date?:string | null
+    due_in_7_days_date?: string | null
   };
 }
 
 const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
-
+  const { t } = useTranslation()
 
   const stats = [
     {
-      title: "Total Invoices",
+      title: t("invoiceSummary.totalInvoices"),
       value: `$${summary?.over_total ?? 0}`,
       icon: (
         <div className="flex items-center">
@@ -33,7 +32,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
       lastUpdate: summary?.over_total_date ?? '-',
     },
     {
-      title: "Total Paid",
+      title: t("invoiceSummary.totalPaid"),
       value: `$${summary?.over_paid_amount ?? 0}`,
       icon: (
         <div className="flex items-center">
@@ -45,18 +44,18 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
       lastUpdate: summary?.over_paid_amount_date ?? '-',
     },
     {
-      title: "Total Unpaid",
+      title: t("invoiceSummary.totalUnpaid"),
       value: `$${summary?.un_paid_amount ?? 0}`,
       icon: <Wallet className="w-5 h-5 text-amber-500" />,
       color: "text-amber-500",
-       lastUpdate: summary?.un_paid_date ?? '-',
+      lastUpdate: summary?.un_paid_date ?? '-',
     },
     {
-      title: "Due in Next 7 Days",
-       value: `$${summary?.due_in_7_days ?? 0}`,
+      title: t("invoiceSummary.dueInNext7Days"),
+      value: `$${summary?.due_in_7_days ?? 0}`,
       icon: <CircleDollarSign className="w-5 h-5 text-red-500" />,
       color: "text-red-500",
-     lastUpdate: summary?.due_in_7_days_date ?? '-',
+      lastUpdate: summary?.due_in_7_days_date ?? '-',
     },
   ]
 
@@ -77,7 +76,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
                 {item.value}
               </p>
               <p className="text-xs text-gray-500 mt-2 font-semibold">
-                Last update: {item.lastUpdate}
+                {t("invoiceSummary.lastUpdate")}: {item.lastUpdate}
               </p>
             </div>
           ))}

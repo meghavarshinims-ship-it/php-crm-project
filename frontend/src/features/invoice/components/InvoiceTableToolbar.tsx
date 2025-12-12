@@ -1,22 +1,19 @@
 import React, { useState } from "react"
-import { Search,
-  // Filter, 
-// CloudUpload 
-} from "lucide-react"
+import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "react-i18next"
 
 interface InvoiceFilterBarProps {
   onStatusChange?: (status: string) => void
   onSearch?: (query: string) => void
-
-  
 }
 
 const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
   onStatusChange,
   onSearch,
 }) => {
+  const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -32,14 +29,15 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
   }
 
   const tabs = [
-    { key: "all", label: "All" },
-    { key: "paid", label: "Paid" },
-    { key: "unpaid", label: "Unpaid" },
-    { key: "overdue", label: "Overdue" },
+    { key: "all", label: t("invoice.invoice_filter.all") },
+    { key: "paid", label: t("invoice.invoice_filter.paid") },
+    { key: "unpaid", label: t("invoice.invoice_filter.unpaid") },
+    { key: "overdue", label: t("invoice.invoice_filter.overdue") },
   ]
 
   return (
     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white border rounded-t-lg rounded-b-none p-3 shadow-sm">
+      
       {/* Left side - Status Tabs */}
       <div className="flex flex-wrap items-center gap-2">
         {tabs.map((tab) => (
@@ -58,27 +56,18 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
         ))}
       </div>
 
-      {/* Right side - Search + Filter */}
+      {/* Right side - Search */}
       <div className="flex items-center gap-2 w-full md:w-auto">
         <div className="relative flex-1 md:w-[240px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search..."
+            placeholder={t("invoice.invoice_filter.search_placeholder")}
             value={searchQuery}
             onChange={handleSearchChange}
             className="pl-9 h-[38px] rounded-md"
           />
         </div>
-          {/* <Button variant="outline" size="sm" className="flex items-center gap-1 h-[38px] bg-gray-50 text-gray-700 hover:bg-gray-100">
-            <CloudUpload className="w-4 h-4" /> Export
-          </Button> */}
-       {/* <Button
-          variant="outline"
-          className="flex items-center gap-2 h-9 px-3 text-sm font-medium h-[38px]"
-        >
-          <Filter className="w-4 h-4" /> Filter
-        </Button> */}
       </div>
     </div>
   )
