@@ -326,7 +326,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         $contact_det['created_at'] = Carbon::now('UTC');
         $contact_det['updated_at'] = Carbon::now('UTC');
         
-        $contact_det['full_name'] = $contact_det['first_name'] . ' ' . $contact_det['last_name'];
+        $contact_det['full_name'] = !empty($contact_det['last_name'])?($contact_det['first_name'] . ' ' . $contact_det['last_name']):$contact_det['first_name'];
         $contact = self::create($contact_det);
 
         if ($request->profile_picture) {
