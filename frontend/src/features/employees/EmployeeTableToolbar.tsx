@@ -132,13 +132,13 @@ const EmployeeTableToolbar = React.memo(() => {
                                     setOpenImportExport(true)
                                 }}
                                 className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                                aria-label="Import employees"
-                            >
+                                aria-label={t("employee.import_employees")}
+                            >   
                                 <Download className="w-4 h-4" />
                             </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" align="center">
-                            <p>Import Employees</p>
+                            <p>{t('employee.import_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
                     
@@ -168,24 +168,6 @@ const EmployeeTableToolbar = React.memo(() => {
                         </TooltipTrigger>
                         <TooltipContent side="top" align="center">
                             <p>{t('employee.export_employees')}</p>
-                        </TooltipContent>
-                    </Tooltip>
-
-
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <button
-                                onClick={() => {
-                                    setOpenImportExport(true)
-                                }}
-                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                                aria-label={t("employee.import_employees")}
-                            >   
-                                <Download className="w-4 h-4" />
-                            </button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="center">
-                            <p>{t('employee.import_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

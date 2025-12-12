@@ -595,6 +595,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     step='0.01'
                     placeholder='Enter Opportunity Amount'
                     value={formData.opportunity_value}
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
                     onChange={(e) => {
                       const val = e.target.value
                       handleChange(

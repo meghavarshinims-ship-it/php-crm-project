@@ -807,6 +807,11 @@ export function AddOpportunityDialog({
                       placeholder='Enter Opportunity Amount'
                       value={formData.opportunity_value}
                       // onChange={(e) => handleChange("opportunity_value", e.target.value)}
+                      onKeyDown={(e) => {
+                        if (["e", "E", "+", "-"].includes(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                       onChange={(e) => {
                         const val = e.target.value
                         handleChange(

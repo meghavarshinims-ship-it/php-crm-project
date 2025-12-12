@@ -174,7 +174,7 @@ type TabKey =
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
-  { value: 'calls', label: 'Calls' },
+  { value: 'calls', label: 'Call' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
   { value: 'notes', label: 'Notes' },
@@ -2710,7 +2710,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
           {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
-        <div className='grid translate-y-[-10px] grid-cols-2 gap-4 p-2'>
+        <div className='grid translate-y-[-10px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -2856,7 +2856,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             Opportunity Details
           </h3>
         </div>
-        <div className='grid translate-y-[-25px] grid-cols-2 gap-4 p-2'>
+        <div className='grid translate-y-[-25px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -3221,6 +3221,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 {data?.created_at_formatted_date || 'N/A'}
               </span>
             </p>
+            <p>
+              Updated On:{' '}
+              <span className='text-black'>
+                {data?.updated_at_formatted_date || 'N/A'}
+              </span>
+            </p>
           </div>
           <div className='mt-4 flex gap-4 sm:mt-0'>
             <Button className='' variant='outline' onClick={(e) => {
@@ -3458,12 +3464,12 @@ const EditOpportunities = ({ }) => {
         }}
         value={editOpportunityActiveTab}
       >
-        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
+        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
           {tabs.map(({ value, label }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className='group col-span-4 flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-[#64748B] transition-all data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
+              className='group flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-[#64748B] transition-all xl:col-span-4 xl:data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
               disabled={loading}
             >
               <span className='text-[10px]'>{label}</span>
