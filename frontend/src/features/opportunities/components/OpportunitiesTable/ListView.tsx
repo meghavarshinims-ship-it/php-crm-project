@@ -349,7 +349,19 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                                     />
                                 </div>
                             ) : (
-                                <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
+                                <>
+                                <div className="common-table-row-cursor-removed">
+                                    <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
+                                </div>
+                                
+                                <style>
+                                {`
+                                    .common-table-row-cursor-removed tr {
+                                        cursor: default !important;
+                                    }
+                                `}
+                                </style>
+                                </>
                             )}
                         </CardContent>
                     </Card>
