@@ -101,7 +101,8 @@ class OutlookController extends Controller
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
-        ->orderBy('connection_order','desc')->first();
+        ->orderBy('connection_order','desc')->exists();
+        
         if($email_account_exist==true){
             return response()->json([
                 'message' => 'Account already exists'
