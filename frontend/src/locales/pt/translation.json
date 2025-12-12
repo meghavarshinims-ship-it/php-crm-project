@@ -1161,6 +1161,15 @@
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",
+     "delete_pipeline": "Excluir pipeline",
+  "alert_pipeline": "Tem certeza de que deseja excluir o pipeline?",
+  "sucess_pipeline": "Pipeline excluído com sucesso",
+  "fail_pipeline": "Falha ao excluir o pipeline",
+    "share_pipeline": "Compartilhar pipeline",
+  "search_users": "Buscar usuários",
+  "save_changes": "Salvar alterações",
+    "header_add_opportunity": "Adicionar oportunidade",
+
     "add_opportunity": {
       "header_contact_details": "Detalhes do Contato",
       "label_primary": "Principal",
@@ -1206,7 +1215,16 @@
       "stage": "Estágio",
       "placeholder_stage_name": "Digite o Nome do Estágio",
       "add_stage": "Adicionar Estágio",
-      "initial_stage": "Estágio Inicial"
+      "initial_stage": "Estágio Inicial",
+      "contact_required": "O nome do contato principal é obrigatório",
+  "email_required": "O e-mail principal é obrigatório",
+  "opportunity_required": "O nome da oportunidade é obrigatório",
+  "stage_required": "O nome da etapa é obrigatório",
+  "owner_required": "O nome do proprietário é obrigatório",
+  "pipeline_required": "O nome do pipeline é obrigatório",
+  "contact_select": "Selecionar contato",
+  "search_placeholder": "Pesquisar contatos...",
+  "select_tags": "Selecionar etiquetas"
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Editar Oportunidade",
@@ -2244,7 +2262,15 @@
     "apply_changes": "Aplicar Alterações",
     "prompt_apply_changes": "Tem certeza de que deseja aplicar as alterações à sua conta da empresa?",
     "email_required": "Por favor, insira um endereço de e-mail válido",
-  "body_text": "Texto do corpo"
+  "body_text": "Texto do corpo",
+  "upload": "Carregar",
+  "remove": "Remover",
+  "notification": "Notificação",
+  "mark_as_read": "Marcar todas como lidas",
+  "all": "Todas",
+  "unread": "Não lidas",
+  "unread_notifcation": "Nenhuma notificação não lida",
+  "no_notification": "Nenhuma notificação ainda"
 
   },
   "reseller_billing": {
