@@ -48,7 +48,7 @@ class OutlookController extends Controller
     {
         $code  = $request->get('code');
         $state = json_decode(base64_decode($request->get('state')), true);
-
+        $connection_order = 0;
         if (!$code || !$state) {
             return response()->json(['message' => 'Missing code or state'], 400);
         }
@@ -201,9 +201,12 @@ class OutlookController extends Controller
         );
         }
         // 7️⃣ Redirect to frontend
-        
-        $url = $reseller_url . "/$tenantIdentifier/integrations";
-        return redirect($url);
+        if($connection_order>0){
+            $url = $reseller_url . "/$tenantIdentifier/email";
+        }else{
+            $url = $reseller_url . "/$tenantIdentifier/integrations";
+        }
+         return redirect($url);
     }
     public function splitOutlookReply($htmlBody)
     {

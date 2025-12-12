@@ -23,6 +23,7 @@ class ContactResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        
         $lang = auth()->user()->preferred_language ?? 'en';
          if($this->view =='list'){
             $agent =new EmployeeResource($this->agent);
@@ -38,11 +39,11 @@ class ContactResource extends JsonResource
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
-              "agent" => DynamicTranslator::auto_translate($agent,$lang),
-             'tags' => TagResource::collection(
+            "agent" => DynamicTranslator::auto_translate($agent,$lang),
+            'tags' => TagResource::collection(
                 $this->tags
             ),
-                  "created_at" => $this->created_at,
+            "created_at" => $this->created_at ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') : null,
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
