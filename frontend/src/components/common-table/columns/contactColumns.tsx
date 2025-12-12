@@ -11,6 +11,7 @@ import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { useTranslation } from "react-i18next";
+import { formatPhoneNumber } from '@/utils/numberFormat'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -67,30 +68,31 @@ export const getContactColumns = ({
       header: () => {
         const { t } = useTranslation();
         return (
-        <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
-          <Checkbox
-            checked={allSelected}
-            onClick={(e) => e.stopPropagation()}
-            onCheckedChange={toggleSelectAll}
-            className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
-          />
-          <div
-            className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
-            onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
-          >
-            {t("contact.name")}
-            {getSortIcon(
-              sorting.sortBy === 'first_name' ? sorting.sortOrder : undefined
-            )}
+          <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
+            <Checkbox
+              checked={allSelected}
+              onClick={(e) => e.stopPropagation()}
+              onCheckedChange={toggleSelectAll}
+              className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
+            />
+            <div
+              className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
+              onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
+            >
+              {t("contact.name")}
+              {getSortIcon(
+                sorting.sortBy === 'first_name' ? sorting.sortOrder : undefined
+              )}
+            </div>
           </div>
-        </div>
-      )},
+        )
+      },
       cell: ({ row }) => {
         const contact = row.original
 
         const paletteIndex = contact.id % avatarPalette.length;
         const color = avatarPalette[paletteIndex];
-        
+
         return (
           <div className="flex items-center gap-3 ml-2 min-w-[250px] w-max pr-2">
             <Checkbox
@@ -124,28 +126,33 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'phone',
-      header: () =>{
+      header: () => {
         const { t } = useTranslation();
         return (
-        <div
-          className="font-bold text-black cursor-pointer"
-        >
-          <div className="flex items-center gap-1">
-            {t("contact.phone_no")}
+          <div
+            className="font-bold text-black cursor-pointer"
+          >
+            <div className="flex items-center gap-1">
+              {t("contact.phone_no")}
+            </div>
           </div>
-        </div>
-      )
+        )
       }
-        ,
-      cell: ({ row }) => (
-        <div className="font-medium text-xs text-[#64676E]">+{row.original.phone}</div>
-      ),
+      ,
+      cell: ({ row }) => {
+        const phoneNumber = row.original.phone.split(' ').join('');
+        return (
+          <div className="font-medium text-xs text-[#64676E]">
+            {formatPhoneNumber("+" + phoneNumber)}
+          </div>
+        )
+      }
     },
     {
       accessorKey: 'tags',
-      header: () => { 
+      header: () => {
         const { t } = useTranslation();
-        return (<div className="font-bold text-black">{ t("contact.tags") }</div>)
+        return (<div className="font-bold text-black">{t("contact.tags")}</div>)
       },
       cell: ({ row }) => {
         const tags = row.original.tags
@@ -183,55 +190,56 @@ export const getContactColumns = ({
         )
       },
     },
-    
+
     {
       accessorKey: 'assigned agent',
       header: () => {
         const { t } = useTranslation();
         return (
-        <div
-          className="font-bold text-black cursor-pointer"
-        >
-          <div className="flex items-center gap-1">
-            { t("contact.created_by") }
+          <div
+            className="font-bold text-black cursor-pointer"
+          >
+            <div className="flex items-center gap-1">
+              {t("contact.created_by")}
+            </div>
           </div>
-        </div>
-      )},
+        )
+      },
       cell: ({ row }) => {
         const agent = row.original.agent;
-        
+
         return (
-        <div className="flex items-center gap-2">
-          <Avatar className="w-5 h-5">
-            {agent.avatar ? (
-              <AvatarImage src={agent.avatar} />
-            ) : (
-              <AvatarFallback>{agent.name[0]}</AvatarFallback>
-            )}
-          </Avatar>
+          <div className="flex items-center gap-2">
+            <Avatar className="w-5 h-5">
+              {agent.avatar ? (
+                <AvatarImage src={agent.avatar} />
+              ) : (
+                <AvatarFallback>{agent.name[0]}</AvatarFallback>
+              )}
+            </Avatar>
 
-          {/* Wrap ONLY the name + tooltip in its own hover group */}
-          <div className="relative inline-block">
-            <span className="text-sm cursor-pointer peer">
-              {agent.name.length > 10
-                ? `${agent.name.substring(0, 10)}...`
-                : agent.name}
-            </span>
+            {/* Wrap ONLY the name + tooltip in its own hover group */}
+            <div className="relative inline-block">
+              <span className="text-sm cursor-pointer peer">
+                {agent.name.length > 10
+                  ? `${agent.name.substring(0, 10)}...`
+                  : agent.name}
+              </span>
 
-            {/* Tooltip */}
-            <div
-              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1
+              {/* Tooltip */}
+              <div
+                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1
                         hidden peer-hover:block
                         bg-gray-800 text-white text-xs rounded px-2 py-1
                         whitespace-nowrap z-50 shadow-md
                         opacity-0 peer-hover:opacity-100
                         transition-opacity duration-200"
-            >
-              {agent.name}
+              >
+                {agent.name}
+              </div>
             </div>
           </div>
-        </div>
-      );
+        );
       },
     },
     {
@@ -239,18 +247,19 @@ export const getContactColumns = ({
       header: () => {
         const { t } = useTranslation();
         return (
-        <div
-          className="font-bold text-black cursor-pointer"
-          onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
-        >
-          <div className="flex items-center gap-1">
-            { t("contact.last_contacted") }
-            {getSortIcon(
-            sorting.sortBy === 'last_contacted_at' ? sorting.sortOrder : undefined
-          )}
+          <div
+            className="font-bold text-black cursor-pointer"
+            onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
+          >
+            <div className="flex items-center gap-1">
+              {t("contact.last_contacted")}
+              {getSortIcon(
+                sorting.sortBy === 'last_contacted_at' ? sorting.sortOrder : undefined
+              )}
+            </div>
           </div>
-        </div>
-      )},
+        )
+      },
       cell: ({ row }) => (
         <div className="font-medium text-xs text-[#64676E]">{row.original.lastContacted}</div>
       ),
@@ -260,16 +269,17 @@ export const getContactColumns = ({
       header: () => {
         const { t } = useTranslation();
         return (
-        <div
-          className="font-bold text-black cursor-pointer flex items-center gap-1"
-          onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
-        >
-          { t("contact.date") }
-          {getSortIcon(
-            sorting.sortBy === 'created_at' ? sorting.sortOrder : undefined
-          )}
-        </div>
-      )},
+          <div
+            className="font-bold text-black cursor-pointer flex items-center gap-1"
+            onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
+          >
+            {t("contact.date")}
+            {getSortIcon(
+              sorting.sortBy === 'created_at' ? sorting.sortOrder : undefined
+            )}
+          </div>
+        )
+      },
       cell: ({ row }: any) => (
         <div className="font-medium text-xs text-[#64676E]">{row.original.date}</div>
       ),
@@ -278,7 +288,7 @@ export const getContactColumns = ({
       accessorKey: 'actions',
       header: () => {
         const { t } = useTranslation();
-        return (<div className="font-bold text-black">{ t("contact.action") }</div>)
+        return (<div className="font-bold text-black">{t("contact.action")}</div>)
       },
       enableSorting: false,
       enableHiding: false,

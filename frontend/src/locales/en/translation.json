@@ -161,7 +161,7 @@
     "totalRevenue": "Total Revenue",
     "salesPipeline": "Sales Pipeline",
     "openTasks": "Open Tasks",
-    "leadSource": "Lead Source",
+    "leadSource": "Lead Source of Won",
     "recentActivity": "Recent Activity",
     "noTasksFound": "No Tasks found",
     "piplinepercentage": "no change vs previous month",
@@ -228,7 +228,8 @@
     "companies": "Companies",
     "reseller" : "Reseller",
     "reseller_billing" : "Billing",
-    "reseller_invoice" : "Invoice"
+    "reseller_invoice" : "Invoice",
+    "beta": "Beta"
   },
   "contact": {
     "last_contacted": "Last Contacted",
@@ -336,6 +337,10 @@
       "deleting_single_contacts": "Deleting contact",
       "cancelButton": "Cancel",
       "deleteButton": "Delete"
+
+ 
+      
+    
     },
     "details": {
       "page_title": "Contact Details",
@@ -1540,7 +1545,7 @@
       "delete_failed": "Failed to delete Stripe config"
     },
     "gmail_outlook": {
-      "name": "Gmail/Outlook",
+      "name": "Gmail",
       "description": "Connect your email accounts for seamless communication.",
       "connect_title": "Connect Email",
       "connected": "Email connected successfully!",
@@ -2137,6 +2142,18 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
+    "delete_pipeline":" Delete Pipeline",
+    "alert_pipeline":" Are you sure you want to delete the pipeline",
+    "sucess_pipeline":"Pipeline deleted successfully",
+    "fail_pipeline":"  Failed to delete pipeline",
+    "share_pipeline":"Share Pipeline",
+    "search_users":"select search users",
+    "save_changes":"save changes",
+    "header_add_opportunity":"Add Opportunity",
+    
+
+
+     
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2182,7 +2199,18 @@
       "stage": "Stage",
       "placeholder_stage_name": "Enter Stage Name",
       "add_stage": "Add Stage",
-      "initial_stage": "Initial Stage"
+      "initial_stage": "Initial Stage",
+            "contact_required":"Primary contact name is required",
+      "email_required":"Primary email is required.",
+      "opportunity_required":"      Opportunity name is required",
+      "stage_required":"Stage name is required",
+      "owner_required":"  Owner name is required.",
+      "pipeline_required":"Pipeline name is required",
+      "contact_select":" Select Contact",
+      "search_placeholder":"Search contacts...",
+      "select_tags":"Select Tags"
+      
+     
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Edit Opportunity",
@@ -2290,7 +2318,12 @@
       "no_notes": "  No notes yet",
       "notes_desc": "Add a note to capture your thoughts or updates.'",
       "add_note": "Add Note",
-      "discard": "Discard"
+      "discard": "Discard",
+      "note": "Note",
+      "placeholder_note": "Enter your note here...",
+      "smart_assist": "Smart Assist",
+      "adding": "Adding...",
+      "update_note": "Update Note"
     },
     "opportunity_tab": {
       "opportunity_details": " Opportunity Details",
@@ -2321,10 +2354,99 @@
       "placeholder_description": "Enter Description",
       "update_task": "Update Task",
       "add_task": "Add Task",
-      "adding": "Adding..."
+      "adding": "Adding...",
+      "task_title": "You're all caught up. No tasks waiting for action.",
+      "task_desc": "Stay on top add your next task to keep the flow going."
+    },
+    "list_opportunity": {
+      "opportunity_source": "Opportunity Source",
+      "opportunity_amount": "Opportunity Amount",
+      "name": "Name",
+      "call": "Call",
+      "message": "Message",
+      "email": "Email",
+      "notes": "Notes",
+      "task": "Task"
+    },
+    "settings": {
+      "fields_in_table": "Fields in Table",
+      "opportunity_name": "Opportunity Name",
+      "contact": "Contact",
+      "stage": "Stage",
+      "opportunity_value": "Opportunity Value",
+      "status": "Status",
+      "opportunity_owner": "Opportunity Owner",
+      "tags": "Tags",
+      "created_on": "Created On",
+      "updated_on": "Updated On",
+      "add_fields": "Add Fields",
+      "other_details": "Other Details",
+      "industry_type": "Industry Type",
+      "last_status_change_date": "Last Status Change Date",
+      "last_stage_change_date": "Last Stage Change Date",
+      "days_since_last_stage_change_date": "Days Since Last Stage Change Date",
+      "days_since_last_status_change_date": "Days Since Last Status Change Date",
+      "days_since_last_update": "Days Since Last Update",
+      "business_name": "Business Name"
     }
   },
-  "reseller_billing": {
+  "user_profile": {
+     "header_user_profile": " User Profile",
+    "image_support": "We support PNGs and JPEGs under 2MB",
+    "first_name": "First Name",
+    "placeholder_first_name":"Enter First Name",
+    "last_name": "Last Name",
+      "placeholder_last_name":"Enter First Name",
+
+    "account_detail": "Account Detail",
+    "label_email": "Email",
+    "placeholder_email": "Enter Email",
+    "label_mobile": "Mobile Number",
+    "placeholder_mobile":" Enter Phone Number",
+    "placeholder_mobile_required": "Enter a valid 10-digit Mobile Number",
+    "label_phone": "Telephone Number",
+    "placeholder_phone": "Enter Phone Number",
+    "language_and_event_detail": "Language and Event Detail",
+    "calendar": "Calendar",
+    "placeholder_calendar":"Search or select Calendar",
+    "label_platform": "Platform Language",
+    "placeholder_language":"Search or select Language",
+    "no_results": "No results found",
+    "time_zone": "Time Zone",
+    "placeholder_timezone":"Search or select Time Zone",
+    "header_account": "Account Security",
+    "label_password": "Current password",
+    "placeholder_password": "Enter current password",
+    "label_new_password": "New Password",
+    "placeholder_new_password":"Enter new password",
+    "requirements": "8-15 characters",
+    "requirements_char":" Upper, lower & special char",
+    "label_confirm": "Confirm password",
+    "placeholder_confirm": "Confirm new password",
+    "label_signature": "Signature",
+    "enable_all": "Enable signature in all outgoing messages",
+    "include_before_quoted": "Include this signature before quoted text in replies",
+    "updating": "Updating...",
+    "confirm_update": "Confirm Update",
+    "confirmation_message": "Are you sure you want to apply changes to your company account?",
+    "cancel": "Cancel",
+    "confirm_button": "Yes, Apply",
+    "apply_changes":"Apply Changes",
+    "prompt_apply_changes":"  Are you sure you want to apply changes to your company account?",
+    "email_required":"Please enter a valid email address",
+"body_text" :"Body Text" ,
+"upload":"Upload",
+"remove": "Remove",
+"notification":"Notification",
+"mark_as_read":"  Mark all as read",
+"all":"  All",
+"  unread":"  Unread",
+"unread_notifcation":"No unread notifications",
+"no_notification":"No notifications yet"
+
+
+},
+ "reseller_billing": {
     "add_billing": "Add Billing",
     "edit_billing": "Edit Billing",
     "fields": {
@@ -2668,5 +2790,9 @@
         "favicon_size": "Favicon size must not exceed 512KB"
       }
     }
+    
+
+ 
   }
+
 }

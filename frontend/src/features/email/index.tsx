@@ -33,6 +33,7 @@ import { useTranslation } from "react-i18next"
 
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
 import AccountSwitcherEnhanced from './AccountSwitcher'
+import { toast } from '@/lib/toast-utils'
 
 
 
@@ -162,7 +163,8 @@ const Email: FC = () => {
   const [isLoadingChats, setIsLoadingChats] = useState(false)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [deleteEmailId, setDeleteEmailId] = useState<number | null>(null);
-
+  const [isLoadingEmailDetails, setIsLoadingEmailDetails] = useState(false);
+  const [activeEmailFromSwitcher, setActiveEmailFromSwitcher] = useState<string | null>(null);
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -174,6 +176,7 @@ const Email: FC = () => {
     lastMessage: string
     messages: ChatMessage[]
     loggable: any
+    type: string
   }
 
   useEffect(() => {
@@ -202,7 +205,7 @@ const Email: FC = () => {
       const fetchEmails = async () => {
         setIsLoadingEmails(true)
         try {
-          refreshEmails()
+          await refreshEmails()
         } catch (err) {
           console.error('Error fetching emails:', err)
         } finally {
@@ -219,9 +222,9 @@ const Email: FC = () => {
     setIsLoadingEmails(true)
     try {
       const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(),
-        sentEmail(),
-      ])
+        getInboxEmail(activeEmailFromSwitcher ?? undefined),
+        sentEmail(activeEmailFromSwitcher ?? undefined),
+      ]);
       setInboxEmails(inboxData)
       setSentEmails(sentData)
     } catch (err) {
@@ -230,7 +233,6 @@ const Email: FC = () => {
       setIsLoadingEmails(false)
     }
   }
-
 
   useEffect(() => {
     if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
@@ -241,7 +243,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (smsId == null) return
     let mounted = true
-    getSmsType(smsId)
+    getSmsType(smsId, activeChat?.type)
       .then((emp) => {
         if (!mounted) return
         setSmsData(Array.isArray(emp) ? emp : [emp])
@@ -322,36 +324,72 @@ const Email: FC = () => {
   const filteredInbox = filterEmails(inboxEmails)
   const filteredSent = filterEmails(sentEmails)
 
-  useEffect(() => {
-    if (activeTab === 'email' && emailSubTab === 'inbox' && filteredInbox.length > 0 && !selectedEmail && !showCompose) {
-      handleSelectEmail(filteredInbox[0]);
-    }
-  }, [filteredInbox, activeTab, emailSubTab]);
+  // useEffect(() => {
+  //   if (activeTab === 'email' && emailSubTab === 'inbox' && filteredInbox.length > 0 && !selectedEmail && !showCompose) {
+  //     handleSelectEmail(filteredInbox[0]);
+  //   }
+  // }, [filteredInbox, activeTab, emailSubTab]);
 
   const handleSelectEmail = async (email: Email | null) => {
     // 👇 Close compose when opening any email
     setShowCompose(false)
 
     if (!email) return
+
+    setIsLoadingEmailDetails(true)      // START loader
+    setSelectedEmail(null)
+
     try {
       const threadResponse = await ThreadEmail(email.id)
       // 🔹 Set the selected email with full thread data
       setSelectedEmail(threadResponse)
       if (!email.is_read) {
-        await markAsReadEmail(email.id)
+        await markAsReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
         )
       } else {
-        await markAsUnReadEmail(email.id)
+        await markAsUnReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
         )
       }
     } catch (err) {
       console.error('Failed to update read/unread state:', err)
+    } finally {
+      setIsLoadingEmailDetails(false)   // STOP loader
     }
   }
+
+  const handleAccountSwitched = async (acc: any) => {
+    try {
+      setIsLoadingEmails(true);
+      setSelectedEmail(null);
+
+      // Update global selected email
+      setActiveEmailFromSwitcher(acc.email);
+
+      toast.loading("Switching account...", { id: "switch", duration: 2000 });
+
+      // Refresh inbox & sent using selected email
+      const [inboxData, sentData] = await Promise.all([
+        getInboxEmail(acc.email),
+        sentEmail(acc.email),
+      ]);
+
+      setInboxEmails(inboxData);
+      setSentEmails(sentData);
+
+      toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 2000 });
+
+    } catch (err) {
+      console.error("Failed to refresh emails after switching account:", err);
+      toast.error("Failed to switch account", { id: "switch", duration: 2000 });
+
+    } finally {
+      setIsLoadingEmails(false);
+    }
+  };
 
   return (
     <>
@@ -359,7 +397,7 @@ const Email: FC = () => {
         <div className='flex items-center gap-3'>
           <AccountSwitcherEnhanced
             onAddAccount={(provider) => console.log("Add:", provider)}
-            onAccountChange={(acc) => console.log("Switched to:", acc)}
+            onAccountChange={(acc) => handleAccountSwitched(acc)}
             onSignOutAll={() => console.log("Logout all")}
           />
           {t("inbox.label_inbox")}
@@ -491,6 +529,9 @@ const Email: FC = () => {
                       <div className='w-full h-full'>
                         <ComposeEmail onClose={() => setShowCompose(false)} />
                       </div>
+
+                    ) : isLoadingEmailDetails ? (
+                      <EmailViewerSkeleton />
                     ) : selectedEmail ? (
                       <div className='w-full h-full'>
                         <EmailViewer
@@ -527,7 +568,6 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title={t("inbox.empty_card_title")}
                           description={t("inbox.empty_card_desc")}
-                          primaryButton={{ label: t("inbox.compose"), onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
@@ -600,7 +640,7 @@ const Email: FC = () => {
                             <Avatar className="h-12 w-12">
                               {/* {!imgError ? ( */}
                               <AvatarImage
-                                src={activeChat?.loggable?.profile}
+                                src={chat?.loggable?.profile}
                                 alt={chat.loggable?.first_name || 'User'}
                                 className='h-10 w-10 rounded-full flex items-center justify-center'
                               // onError={() => setImgError(true)} // Trigger fallback if image fails

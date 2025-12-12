@@ -6,8 +6,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { getConnectedAccounts } from "@/api/emailApi";
+import { getConnectedAccounts, activateEmail, signOutAllAccount } from "@/api/emailApi";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/lib/toast-utils";
 
 // Generate consistent random background color
 function generateColor(str: string) {
@@ -31,6 +32,7 @@ interface ApiAccount {
     provider: string;
     connection_order: number;
     connected_account: string;
+    isActive: number;
 }
 
 export interface Account {
@@ -39,6 +41,7 @@ export interface Account {
     email: string;
     image?: string | null;
     provider: "gmail" | "outlook";
+    isActive?: number;
 }
 
 interface Props {
@@ -54,7 +57,6 @@ export default function AccountSwitcherEnhanced({
 }: Props) {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [mainAccount, setMainAccount] = useState<Account | null>(null);
-    const [activeEmail, setActiveEmail] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [addMenuOpen, setAddMenuOpen] = useState(false);
 
@@ -87,11 +89,13 @@ export default function AccountSwitcherEnhanced({
                     provider: acc.provider.includes("gmail")
                         ? "gmail"
                         : "outlook", // normalize "outlook-1", "outlook-2"
+                    isActive: acc.isActive
                 }));
 
                 setAccounts(formattedAccounts);
-                setMainAccount(formattedAccounts[0]);
-                setActiveEmail(formattedAccounts[0]?.email ?? null);
+                const activeAcc = formattedAccounts.find(acc => acc.isActive === 1) ?? formattedAccounts[0];
+
+                setMainAccount(activeAcc);
             } catch (err) {
                 console.error("Error loading accounts:", err);
             } finally {
@@ -105,9 +109,43 @@ export default function AccountSwitcherEnhanced({
     // ----------------------------
     // ACCOUNT SWITCH
     // ----------------------------
-    const handleSwitch = (acc: Account) => {
-        setActiveEmail(acc.email);
-        onAccountChange?.(acc);
+    const handleSwitch = async (acc: Account) => {
+        try {
+            await activateEmail(acc.email);
+
+            // Update active state locally
+            setAccounts(prev =>
+                prev.map(a => ({
+                    ...a,
+                    isActive: a.email === acc.email ? 1 : 0,
+                }))
+            );
+
+            setMainAccount(acc);
+
+            onAccountChange?.(acc);
+        } catch (err) {
+            console.error("Failed to activate email:", err);
+        }
+    };
+
+    const handleSignOutAll = async () => {
+        try {
+            toast.loading("Signing out...", { id: "signout", duration: 2000 });
+
+            await signOutAllAccount();
+
+            toast.success("Signed out from all accounts", { id: "signout", duration: 2000 });
+
+            // Clear UI
+            setAccounts([]);
+            setMainAccount(null);
+
+            onSignOutAll?.();
+        } catch (err) {
+            console.error("Failed to sign out:", err);
+            toast.error("Sign out failed", { id: "signout", duration: 2000 });
+        }
     };
 
     // ----------------------------
@@ -156,7 +194,7 @@ export default function AccountSwitcherEnhanced({
         );
     }
 
-    const otherAccounts = accounts.slice(1);
+    const otherAccounts = accounts.filter(acc => acc.isActive !== 1);
 
     return (
         <Popover>
@@ -210,7 +248,7 @@ export default function AccountSwitcherEnhanced({
                             key={acc.id}
                             onClick={() => handleSwitch(acc)}
                             className={`flex items-center gap-3 px-4 py-2 cursor-pointer rounded
-                                ${acc.email === activeEmail ? "bg-blue-50 border-l-4 border-blue-500" : "hover:bg-gray-100"}
+                                ${acc.isActive === 1 ? "bg-blue-50 border-l-4 border-blue-500" : "hover:bg-gray-100"}
                             `}
                         >
                             <Avatar className="h-8 w-8">
@@ -263,7 +301,7 @@ export default function AccountSwitcherEnhanced({
 
                         {/* Sign out option */}
                         <div
-                            onClick={() => onSignOutAll?.()}
+                            onClick={handleSignOutAll}
                             className="cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"
                         >
                             Sign out of all accounts

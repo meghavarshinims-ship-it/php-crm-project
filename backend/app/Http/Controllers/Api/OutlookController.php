@@ -48,7 +48,7 @@ class OutlookController extends Controller
     {
         $code  = $request->get('code');
         $state = json_decode(base64_decode($request->get('state')), true);
-
+        $connection_order = 0;
         if (!$code || !$state) {
             return response()->json(['message' => 'Missing code or state'], 400);
         }
@@ -101,7 +101,8 @@ class OutlookController extends Controller
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
-        ->orderBy('connection_order','desc')->first();
+        ->orderBy('connection_order','desc')->exists();
+        
         if($email_account_exist==true){
             return response()->json([
                 'message' => 'Account already exists'
@@ -201,9 +202,12 @@ class OutlookController extends Controller
         );
         }
         // 7️⃣ Redirect to frontend
-        
-        $url = $reseller_url . "/$tenantIdentifier/integrations";
-        return redirect($url);
+        if($connection_order>0){
+            $url = $reseller_url . "/$tenantIdentifier/email";
+        }else{
+            $url = $reseller_url . "/$tenantIdentifier/integrations";
+        }
+         return redirect($url);
     }
     public function splitOutlookReply($htmlBody)
     {
