@@ -177,7 +177,9 @@
     "companies": "कंपनियाँ",
     "reseller": "रीसेलर",
     "reseller_billing": "बिलिंग",
-    "reseller_invoice": "इनवॉइस"
+    "reseller_invoice": "इनवॉइस",
+    "beta": "बीटा"
+
   },
   "contact": {
     "last_contacted": "अंतिम संपर्क",
@@ -1463,7 +1465,7 @@
       "delete_failed": "सेटिंग्स हटाने में विफल"
     },
     "gmail_outlook": {
-      "name": "जीमेल / आउटलुक",
+      "name": "जीमेल",
       "description": "निर्बाध संचार के लिए अपने ईमेल खातों को जोड़ें।",
       "connect_title": "ईमेल कनेक्ट करें",
       "connected": "ईमेल सफलतापूर्वक कनेक्ट हुआ!",

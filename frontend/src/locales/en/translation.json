@@ -228,7 +228,8 @@
     "companies": "Companies",
     "reseller" : "Reseller",
     "reseller_billing" : "Billing",
-    "reseller_invoice" : "Invoice"
+    "reseller_invoice" : "Invoice",
+    "beta": "Beta"
   },
   "contact": {
     "last_contacted": "Last Contacted",
@@ -1540,7 +1541,7 @@
       "delete_failed": "Failed to delete Stripe config"
     },
     "gmail_outlook": {
-      "name": "Gmail/Outlook",
+      "name": "Gmail",
       "description": "Connect your email accounts for seamless communication.",
       "connect_title": "Connect Email",
       "connected": "Email connected successfully!",

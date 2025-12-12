@@ -177,7 +177,9 @@
     "companies": "Entreprises",
     "reseller": "Revendeur",
     "reseller_billing": "Facturation",
-    "reseller_invoice": "Facture"
+    "reseller_invoice": "Facture",
+    "beta": "Bêta"
+
   },
   "contact": {
     "last_contacted": "Dernier contact",
@@ -1429,7 +1431,7 @@
       "delete_failed": "Échec de la suppression de la configuration Stripe"
     },
     "gmail_outlook": {
-      "name": "Gmail/Outlook",
+      "name": "Gmail",
       "description": "Connectez vos comptes e-mail pour une communication fluide.",
       "connect_title": "Connecter un e-mail",
       "connected": "E-mail connecté avec succès !",

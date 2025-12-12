@@ -227,7 +227,9 @@
     "companies": "الشركات",
     "reseller": "الموزّع",
     "reseller_billing": "الفوترة",
-    "reseller_invoice": "الفاتورة"
+    "reseller_invoice": "الفاتورة",
+    "beta": "تجريبي"
+
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -1517,7 +1519,7 @@
       "delete_failed": "فشل في حذف إعدادات سترايب"
     },
     "gmail_outlook": {
-      "name": "جيميل / أوتلوك",
+      "name": "جي ميل",
       "description": "ربط حسابات البريد الإلكتروني لضمان تواصل سلس.",
       "connect_title": "ربط البريد الإلكتروني",
       "connected": "تم ربط البريد الإلكتروني بنجاح!",
