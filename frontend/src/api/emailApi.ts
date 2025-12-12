@@ -132,3 +132,8 @@ export const signOutAllAccount = async () => {
   const { data } = await axios.post("/sign-out-all-account");
   return data;
 };
+
+export const addAccountRedirect = async (endpoint: string) => {
+  const { data } = await axios.get(endpoint);
+  return data;
+};
