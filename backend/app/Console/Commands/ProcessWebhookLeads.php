@@ -7,7 +7,7 @@ use App\Services\TenantService;
 use App\Models\Company;
 class ProcessWebhookLeads extends Command
 {
-    protected $signature = 'leads:process {--tenant= : Specific tenant ID}';
+    protected $signature = 'webhookleads:process {--tenant= : Specific tenant ID}';
     protected $description = 'Process unprocessed webhook leads';
 
     public function handle(LeadProcessingService $service)

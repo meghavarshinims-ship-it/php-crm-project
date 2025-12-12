@@ -18,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import axios from "axios";
 import { format } from "date-fns";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
+import { useTranslation } from "react-i18next";
+
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contact_id: number, refreshData: () => void, opportunityId: number, noteId?: number }) => {
@@ -162,10 +164,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             </div>
         );
     }
+     const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-3">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg">{t("opportunity.notes.note")}</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -175,7 +178,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter your note here..."
+                    data-placeholder={t("opportunity.notes.placeholder_note")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -204,7 +207,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.notes.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
                     disabled={loading || !bodyText}
@@ -213,10 +216,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? "Updating..." : "Adding..."}
+                            {noteId ?t("common.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
-                        noteId ? "Update Note" : "Add Note"
+                        noteId ? t("common.update_note") : t("opportunity.notes.add_note")
                     )}
                 </Button>
             </div>
@@ -501,11 +504,12 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             </div>
         );
     }
+ const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">Assigned To<span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.assigned_to")}<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
                     onValueChange={(value) => {
@@ -540,7 +544,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 {/* Start Time */}
                 <TimePicker
-                    label="Start Time"
+                    label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
@@ -563,7 +567,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 {/* End Time */}
                 <TimePicker
-                    label="End Time"
+                    label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
                     disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
@@ -606,7 +610,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="mb-2 font-medium text-sm rounded-lg">Status</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.status")}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -615,12 +619,12 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Status" />
+                                <SelectValue placeholder={t("opportunity.tasks.select_status")} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="todo">To Do</SelectItem>
-                                <SelectItem value="in_progress">In Progress</SelectItem>
-                                <SelectItem value="done">Done</SelectItem>
+                                <SelectItem value="todo">{t("opportunity.tasks.todo")}</SelectItem>
+                                <SelectItem value="in_progress">{t("opportunity.tasks.in_progress")}</SelectItem>
+                                <SelectItem value="done">{t("opportunity.tasks.done")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -628,7 +632,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="mb-2 font-medium text-sm rounded-lg">Priority</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.priority")}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -637,23 +641,23 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Priority" />
+                                <SelectValue placeholder={t("opportunity.tasks.select_priority")} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="low">Low</SelectItem>
-                                <SelectItem value="medium">Medium</SelectItem>
-                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="low">{t("opportunity.tasks.low")}</SelectItem>
+                                <SelectItem value="medium">{t("opportunity.tasks.medium")}</SelectItem>
+                                <SelectItem value="high">{t("opportunity.tasks.high")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                 </div>
             </div>
             <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">Title<span className="text-red-500">*</span></p>
-                <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
+                <Input placeholder={t("opportunity.tasks.placeholder_title")} value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-medium text-sm rounded-lg translate-y-1">Description<span className="text-red-500">*</span></p>
+                <p className="font-medium text-sm rounded-lg translate-y-1">{t("opportunity.tasks.description")}<span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -664,7 +668,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter Description"
+                    data-placeholder={t("opportunity.tasks.placeholder_description")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -701,10 +705,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                {editMode ? "Updating..." : "Adding..."}
+                                {editMode ? t("common.updating") : t("opportunity.tasks.adding")}
                             </>
                         ) : (
-                            editMode ? "Update Task" : "Add Task"
+                            editMode ? t("opportunity.tasks.update_task") : t("opportunity.tasks.add_task")
                         )}
                     </Button>
                 </div>
@@ -918,21 +922,22 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         }
     }, [profileData?.toEmail])
 
+            const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
+            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">{t("opportunity.email.new_message")}</p>
             <div className="flex items-center gap-3 border-b-2 py-2">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                 <div className="w-1/6 flex items-start gap-5">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>{t("opportunity.email.cc")}</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>{t("opportunity.email.bcc")}</p>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
             {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
-            <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            <Input placeholder={t("opportunity.email.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div
                     ref={textRef}
@@ -942,7 +947,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Body Text"
+                    data-placeholder={t("opportunity.email.body_text")} 
                 // onPaste={(e) => {
                 //     e.preventDefault();
                 //     const text = e.clipboardData.getData("text/plain"); // get only plain text
@@ -977,7 +982,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             </div>
 
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 {/* <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
@@ -1002,10 +1007,10 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Sending...
+                            {t("opportunity.email.sending")} 
                         </>
                     ) : (
-                        'Send'
+                         t("opportunity.email.send")
                     )}
                 </Button>
             </div>

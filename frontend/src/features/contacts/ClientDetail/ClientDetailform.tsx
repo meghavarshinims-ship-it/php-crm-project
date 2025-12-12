@@ -176,7 +176,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
             employerName: '', job_title: '', gender: '', business_name: '', industry: '',
             linkedin_url: '', facebook_url: '', instagram_url: '', secondaryName: '',
-            secondaryContactNo: '', secondaryEmail: '', relationship: '', estimatedMoveInDate: null,
+            secondaryContactNo: '', secondaryEmail: '', relationship: '', estimated_move_in: null,
             aboutClient: '', specialInstruction: '', totalFamilyMembers: '', knowAboutUs: '',
             businessName: '', first_contact_date: null, second_contact_date: null, country: '',
             state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
@@ -215,16 +215,16 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         value: String(c.id)
     }));
 
-    
 
-const fetchTags = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['tags'] });
-};
 
-const tagOptions: SelectOption[] = tags.map((t: any) => ({
-    label: t.name,
-    value: String(t.id)
-}));
+    const fetchTags = async () => {
+        await queryClient.invalidateQueries({ queryKey: ['tags'] });
+    };
+
+    const tagOptions: SelectOption[] = tags.map((t: any) => ({
+        label: t.name,
+        value: String(t.id)
+    }));
 
 
     const relationshipOptions: SelectOption[] = relationships.map((rel: string) => ({
@@ -287,7 +287,6 @@ const tagOptions: SelectOption[] = tags.map((t: any) => ({
             const profileUrl = contact?.profile || "";
             setProfileData({ name: fullName, profileUrl });
         }
-
         // Populate all form fields
         form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
         form.setValue('first_name', contact.first_name || '');
@@ -310,7 +309,10 @@ const tagOptions: SelectOption[] = tags.map((t: any) => ({
         form.setValue('linkedin_url', contact.linkedin_url || '');
         form.setValue('facebook_url', contact.facebook_url || '');
         form.setValue('instagram_url', contact.instagram_url || '');
-        form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
+        form.setValue(
+            "estimated_move_in",
+            contact.estimated_move_in ? contact.estimated_move_in.split("T")[0] : null
+        );
         form.setValue('aboutClient', contact.description || '');
         form.setValue('specialInstruction', contact.special_instruction || '');
         form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
@@ -504,6 +506,14 @@ const tagOptions: SelectOption[] = tags.map((t: any) => ({
             first_contact_date: data.first_contact_date
                 ? new Date(data.first_contact_date).toISOString().split('T')[0]
                 : null,
+            employer_name: data.employerName || '',
+            description: data.aboutClient || '',
+            special_instruction: data.specialInstruction || '',
+            no_of_people: data.totalFamilyMembers || '',
+            intend_to_buy: data.intendToBuy || '',
+            no_of_children: data.howManyChildren || '',
+
+
         };
 
         // Add source if exists
@@ -862,7 +872,7 @@ const tagOptions: SelectOption[] = tags.map((t: any) => ({
                                     /> */}
                                     <DatePickerDOBForm
                                         control={form.control}
-                                        name="estimatedMoveInDate"
+                                        name="estimated_move_in"
                                         label="Estimated Move in Date"
                                         placeholder="Select Estimated Move in Date"
                                     />

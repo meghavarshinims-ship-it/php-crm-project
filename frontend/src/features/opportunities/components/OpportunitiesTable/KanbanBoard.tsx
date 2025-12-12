@@ -32,6 +32,8 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { buildApiParams } from "./FiltersPanel"
+import { useTranslation } from "react-i18next"
+
 
 type Deal = {
     id: string
@@ -135,6 +137,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
             });
         }
     };
+     const { t } = useTranslation();
 
     return (
         <div
@@ -169,7 +172,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessName} alt="" />
                             <p className="text-xs text-gray-500">
-                                {deal?.business ? "Business Name: " : "Name: "}
+                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}
                                 <span className="text-black font-semibold">
                                     {deal?.business || deal?.name || "N/A"}
                                 </span>
@@ -179,14 +182,14 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Source: <span className="text-black font-semibold">{deal.source || "N/A"}</span>
+                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || "N/A"}</span>
                             </p>
                         </div>
 
                         <div className="flex items-center gap-2">
                             <img src={OpportunityAmount} alt="amt" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Amount: <span className="font-semibold text-black">$ {formatAmount(Number(deal?.value?.split("$")[1] ?? 0))}</span>
+                                {t("opportunity.list_opportunity.opportunity_amount")}: <span className="font-semibold text-black">$ {formatAmount(Number(deal?.value?.split("$")[1] ?? 0))}</span>
                             </p>
                         </div>
 
@@ -214,7 +217,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Call</p>
+                                            <p>    {t("opportunity.list_opportunity.call")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -229,7 +232,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Message</p>
+                                            <p> {t("opportunity.list_opportunity.message")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -244,7 +247,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Email</p>
+                                            <p>{t("opportunity.list_opportunity.email")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -259,7 +262,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Notes</p>
+                                            <p>{t("opportunity.list_opportunity.notes")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -274,7 +277,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Task</p>
+                                            <p>{t("opportunity.list_opportunity.task")}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 </div>

@@ -19,6 +19,8 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent,
   AlertDialogFooter, AlertDialogCancel, AlertDialogAction 
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next"
+
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -78,6 +80,8 @@ const MyProfile = () => {
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
+        const { t } = useTranslation();
+
     
 
 
@@ -519,7 +523,7 @@ const MyProfile = () => {
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setEmail(value);
-        setEmailError(validateEmail(value) ? "" : "Please enter a valid email address");
+        setEmailError(validateEmail(value) ? "" : t("user_profile.email_required"));
     };
 
 
@@ -673,7 +677,7 @@ const MyProfile = () => {
                     <div className="flex flex-col space-y-3 ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
-                                Upload <Upload className="h-4 w-4" />
+                              {t("user_profile.upload")} <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
                   
@@ -685,7 +689,7 @@ const MyProfile = () => {
                             }
                             className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
                             >
-                            Remove <Trash2 className="h-4 w-4 ml-1" />
+                            {t("user_profile.remove")}<Trash2 className="h-4 w-4 ml-1" />
                             </Button>
                         </AlertDialogTrigger>
 
@@ -711,7 +715,7 @@ const MyProfile = () => {
                         </AlertDialog>
 
                         </div>
-                        <p className="text-xs text-[#64748B] ">We support PNGs and JPEGs under 2MB</p>
+                        <p className="text-xs text-[#64748B] ">{t("user_profile.image_support")}</p>   
                     </div>
                 </div>
 
@@ -721,10 +725,10 @@ const MyProfile = () => {
                         <label
                             className={'block text-sm font-medium mb-1 '}
                         >
-                            First Name<span className='text-destructive'>*</span>
+                           {t("user_profile.first_name")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
-                            placeholder="Enter First name"
+                            placeholder= {t("user_profile.placeholder_first_name")}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
@@ -755,10 +759,10 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Last Name<span className='text-destructive'>*</span>
+                            {t("user_profile.last_name")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
-                            placeholder="Enter Last name"
+                            placeholder= {t("user_profile.placeholder_last_name")}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5 
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={lastName}
@@ -787,7 +791,7 @@ const MyProfile = () => {
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
 
                 {/* Accordion: Account Details */}
-                <h2 className='block text-md  font-medium text-[#030712]'>Account Detail</h2>
+                <h2 className='block text-md  font-medium text-[#030712]'> {t("user_profile.account_detail")}</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
                     {/* Email */}
@@ -797,11 +801,11 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Email<span className='text-destructive'>*</span>
+                             {t("user_profile.label_email")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
                             type="email"
-                            placeholder="Enter Email"
+                            placeholder= {t("user_profile.placeholder_email")}
                             value={email}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
@@ -816,7 +820,7 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Mobile Number
+                             {t("user_profile.label_mobile")}
                         </label>
                         <div>
                             <PhoneInput
@@ -833,14 +837,14 @@ const MyProfile = () => {
                                 containerStyle={{ width: '100%' }}
                                 inputProps={{
                                     name: 'work_phone',
-                                    placeholder: 'Enter Phone Number',
+                                    placeholder: t("user_profile.placeholder_mobile"),
                                     autoFocus: false,
                                 }}
                                 enableSearch                               
                             />
                         </div>
                         {phoneError && (
-                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
+                            <p className="text-red-500  text-sm mt-1">{t("user_profile.placeholder_mobile_required")}</p>
                         )}
                     </div>
 
@@ -849,7 +853,7 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Telephone Number
+                           {t("user_profile.label_phone")}
                         </label>
                         {/* <Input
                             type="tel"
@@ -880,7 +884,7 @@ const MyProfile = () => {
                             containerStyle={{ width: '100%' }}
                             inputProps={{
                                 name: 'work_phone',
-                                placeholder: 'Enter Phone Number',
+                                placeholder:   t("user_profile.placeholder_phone"),
                                 autoFocus: false,
                             }}
                             enableSearch
@@ -892,19 +896,19 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Language and Date */}
-                <h2 className='block text-md font-medium  text-[#030712]'>Language and Event Detail</h2>
+                <h2 className='block text-md font-medium  text-[#030712]'>  {t("user_profile.language_and_event_detail")}</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
                     <div className="relative mb-3" ref={calendarDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Calendar
+                              {t("user_profile.calendar")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder="Search or select Calendar"
+                                placeholder= {t("user_profile.placeholder_calendar")}
                                 value={selectedCalendarName}
                                 onChange={(e) => handleCalendarSearch(e.target.value)}
                                 onFocus={handleCalendarFocus}
@@ -946,7 +950,7 @@ const MyProfile = () => {
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                        <div className="px-3 py-2 text-gray-400">{t("user_profile.no_results")}</div>
                                     )}
                                 </div>
                             )}
@@ -958,12 +962,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Platform Language
+                          {t("user_profile.label_platform")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder="Search or select Language"
+                                placeholder= {t("user_profile.placeholder_language")}
                                 value={selectedLanguageName}
                                 onChange={(e) => handleLanguageSearch(e.target.value)}
                                 onFocus={handleLanguageFocus}
@@ -1005,7 +1009,7 @@ const MyProfile = () => {
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                        <div className="px-3 py-2 text-gray-400">{t("user_profile.no_results")}</div>
                                     )}
                                 </div>
                             )}
@@ -1017,12 +1021,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Time Zone
+                          {t("user_profile.time_zone")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder={time ? time : 'Search or select Time Zone'}
+                                placeholder={time ? time :  t("user_profile.placeholder_timezone")}
                                 value={selectedTimeZoneName}
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
@@ -1061,7 +1065,7 @@ const MyProfile = () => {
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                        <div className="px-3 py-2 text-gray-400">{t("user_profile.no_results")}</div>
                                     )}
                                 </div>
                             )}
@@ -1070,7 +1074,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Password */}
-                <h2 className='block text-base font-medium  text-[#030712]'>Account Security</h2>
+                <h2 className='block text-base font-medium  text-[#030712]'>{t("user_profile.header_account")}</h2>
                 <Separator className="my-4" />
                 <div className="mt-4">
                     {/* Password fields in a grid */}
@@ -1080,13 +1084,13 @@ const MyProfile = () => {
                             <label
                                 className={`block text-sm font-medium mb-1 `}
                             >
-                                Current password
+                               {t("user_profile.label_password")}
                             </label>
                             <div className="relative overflow-visible">
                                 <Input
                                     type={showPassword ? "text" : "password"}
                                     onChange={(e) => setIsChangingPassword(e.target.value)}
-                                    placeholder="Enter current password"
+                                    placeholder= {t("user_profile.placeholder_password")}
                                     name="current-password"
                                     autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-md border pr-10 py-4.5
@@ -1116,12 +1120,12 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                                New Password
+                               {t("user_profile.placeholder_password")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
                                     type={showNewPassword ? 'text' : 'password'}
-                                    placeholder='Enter new password'
+                                    placeholder= {t("user_profile.placeholder_new_password")}
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
                                     className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
@@ -1163,11 +1167,11 @@ const MyProfile = () => {
                                 <div className="mt-2 space-y-1">
                                     <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
-                                        8-15 characters
+                                     {t("user_profile.requirements")}
                                     </div>
                                     <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
-                                        Upper, lower & special char
+                                   {t("user_profile.requirements_char")}
                                     </div>
                                 </div>
                             )}
@@ -1186,12 +1190,12 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                                Confirm password
+                               {t("user_profile.label_confirm")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
                                     type={showConfirmPassword ? 'text' : 'password'}
-                                    placeholder='Confirm new password'
+                                    placeholder= {t("user_profile.placeholder_confirm")}
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
                                     className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
@@ -1239,7 +1243,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Signature */}
-                <h2 className='block text-md font-medium  text-[#030712] '>Signature</h2>
+                <h2 className='block text-md font-medium  text-[#030712] '> {t("user_profile.label_signature")}</h2>
                 <Separator className="my-6" />
                 <div className="mt-4 space-y-4 ">
                     <div className="flex items-center space-x-3">
@@ -1251,7 +1255,7 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs  text-[#030712]">Enable signature in all outgoing messages</span>
+                        <span className="text-xs  text-[#030712]"> {t("user_profile.enable_all")}</span>
                     </div>
                     <div
                         className="border border-gray-300
@@ -1279,7 +1283,7 @@ const MyProfile = () => {
                             //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
                             className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                             suppressContentEditableWarning
-                            data-placeholder="Body Text"
+                            data-placeholder={t("user_profile.body_text")}
                             // onPaste={(e) => {
                             //     e.preventDefault();
                             //     const text = e.clipboardData.getData("text/plain"); // get only plain text
@@ -1323,7 +1327,7 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs  text-[#030712]">Include this signature before quoted text in replies</span>
+                        <span className="text-xs  text-[#030712]">{t("user_profile.include_before_quoted")}</span>
                     </div>
                 </div>
             </div>
@@ -1334,25 +1338,25 @@ const MyProfile = () => {
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Updating...
+                           {t("common.updating")}
                         </>
                     ) : (
-                        'Apply Changes'
+                        t("user_profile.apply_changes")
                     )}
                 </Button>
             </div>
             <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
                     <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
-                            <DialogTitle>Confirm Update</DialogTitle>
+                            <DialogTitle>{t("user_profile.label_signature")}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to apply changes to your company account?
+                                {t("user_profile.prompt_apply_changes")}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
                             <DialogClose asChild>
                                 <Button variant="outline" disabled={loading}>
-                                    Cancel
+                                     {t("common.cancel")}
                                 </Button>
                             </DialogClose>
                             <Button
@@ -1363,7 +1367,7 @@ const MyProfile = () => {
                                 }}
                                 disabled={loading}
                             >
-                                {loading ? "Updating..." : "Yes, Apply"}
+                                {loading ? t("common.updating") : t("user_profile.confirm_button")}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

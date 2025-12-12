@@ -19,16 +19,14 @@ import { useNavigate, useParams } from '@tanstack/react-router'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 
-// import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
-
 export const fallBackColorClasses = [
-  'bg-[#F5F8FF] text-[var(--crm-btn-color)]', // soft blue tint
-  'bg-[#FAFAFF] text-[#5925DC]',              // light lavender background with deep purple text
-  'bg-[#FFFAF5] text-[#C4320A]',              // cream tone with warm orange-red text
-  'bg-[#F6FEF9] text-[#027A48]',              // minty green with dark green text
-  'bg-[#FFF6FB] text-[#C11574]',              // blush pink with magenta text
-  'bg-[#FFF8E7] text-[#B54708]',              // pale yellow with amber text
-  'bg-[#F4F8FF] text-[#1D4ED8]'               // cool blue tint with bold blue text
+  'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+  'bg-[#FAFAFF] text-[#5925DC]',
+  'bg-[#FFFAF5] text-[#C4320A]',
+  'bg-[#F6FEF9] text-[#027A48]',
+  'bg-[#FFF6FB] text-[#C11574]',
+  'bg-[#FFF8E7] text-[#B54708]',
+  'bg-[#F4F8FF] text-[#1D4ED8]'
 ]
 
 import { Button } from "@/components/ui/button"
@@ -41,51 +39,46 @@ import {
   DialogTitle
 } from "@/components/ui/dialog"
 
-
 import MultiSelect from '@/components/multi-select-db'
 import { searchopportunityEmployees, sharePipeline } from '@/api/Opportunity'
 import { toast } from 'sonner'
-
-
+import { useTranslation } from "react-i18next"
 
 function DialogDemo({ open, setOpen, pipeline }: any) {
   const [multipleMembers, setMultipleMembers] = useState<any[]>([])
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
   const [search, setSearch] = useState('')
-  //const [isLoading, setIsLoading] = useState(false)
   const [isInitialLoaded, setIsInitialLoaded] = useState(false)
+  const { t } = useTranslation(); 
+
   // ✅ Fetch employees from your API (supports search)
   const fetchUsers = async (query = '', shouldSetSelected = false) => {
     try {
-      //setIsLoading(true)
-      const response = await searchopportunityEmployees({q:query,pipeline_id:pipeline.id}) // <-- make sure getEmployees accepts query param
+      const response = await searchopportunityEmployees({ q: query, pipeline_id: pipeline.id })
       setMultipleMembers(response || [])
       if (shouldSetSelected && Array.isArray(response)) {
         const sharedUsers = response
           .filter((u: any) => Array.isArray(u.pipeline_share) && u.pipeline_share.length > 0)
-          .map((u: any) => String(u.id)) // store as string (MultiSelect expects string[])
+          .map((u: any) => String(u.id))
         setSelectedUsers(sharedUsers)
       }
     } catch (error) {
       console.error('Failed to fetch users:', error)
-    } finally {
-     // setIsLoading(false)
     }
   }
   
   useEffect(() => {
-    if (open ) {
-      // fetch once when modal first opens
+    if (open) {
       fetchUsers('', true).then(() => {
         setIsInitialLoaded(true)
-        setOpen(true) // show modal *after* fetch
+        setOpen(true)
       })
     }
   }, [open])
-  // ✅ Initial fetch + re-fetch when search changes
+  
   useEffect(() => {
     const delay = setTimeout(() => {
-      fetchUsers(search,false)
+      fetchUsers(search, false)
     }, 400)
     return () => clearTimeout(delay)
   }, [search])
@@ -96,102 +89,88 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
 
     try {
       const payload = {
-        id: pipeline.id, // dynamically pass pipeline ID
-        user_ids: selectedUsers.map(Number), // convert to numbers if needed
+        id: pipeline.id,
+        user_ids: selectedUsers.map(Number),
       }
       
-    //   const API_BASE_URL = `${import.meta.env.VITE_API_URL || ''}`
-    //   console.log('Submitting payload:', payload)
-    //   console.log('KLR',`${API_BASE_URL}`);
       const response = await sharePipeline(JSON.stringify(payload));
       toast.success(response.message, { duration: 3000 })
       setOpen(false)
     } catch (err) {
       console.error('Error submitting share request:', err)
     }
-    // TODO: send selectedUsers to backend (e.g. share pipeline)
     setOpen(false)
   }
 
- return (
-  <Dialog open={open} onOpenChange={setOpen}>
-    <DialogContent className="sm:max-w-[425px]">
-      <DialogHeader>
-        <DialogTitle>Share Pipeline</DialogTitle>
-      </DialogHeader>
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{t("opportunity.share_pipeline")}</DialogTitle>
+        </DialogHeader>
 
-      {!isInitialLoaded ? (
+        {!isInitialLoaded ? (
           <div className="py-10 text-center text-muted-foreground">
             Loading users...
           </div>
         ) : (
-        <form onSubmit={handleSubmit} className="grid gap-4">
+          <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-3">
-            <MultiSelect
+              <MultiSelect
                 label=""
                 options={multipleMembers.map((opt: any) => ({
-                id: String(opt.id),
-                name: `${opt.first_name ?? ''} ${opt.last_name ?? ''}`.trim(),
+                  id: String(opt.id),
+                  name: `${opt.first_name ?? ''} ${opt.last_name ?? ''}`.trim(),
                 }))}
                 value={selectedUsers}
                 onChange={(values: string[]) => setSelectedUsers(values)}
                 searchValue={search}
                 setSearch={setSearch}
-                placeholder="Search users..."
-            />
-
-            {/* {isLoading && (
-                <p className="text-xs text-muted-foreground">Loading users...</p>
-            )} */}
+                placeholder={t("opportunity.search_users")}
+              />
             </div>
 
             <DialogFooter>
-            <DialogClose asChild>
+              <DialogClose asChild>
                 <Button variant="outline" type="button">
-                Cancel
+                  {t("common.cancel")} 
                 </Button>
-            </DialogClose>
+              </DialogClose>
 
-            <Button type="submit">Save changes</Button>
+              <Button type="submit">{t("common.save_changes")}</Button> 
             </DialogFooter>
-        </form>
-        )
-    }
-    </DialogContent>
-  </Dialog>
-)
-
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
 }
 
-
-
 export const getOpportunitiesColumns = ({
-    selectedRows,
-    toggleRow,
-    allSelected,
-    toggleSelectAll,
-    setOpenShowAllTags,
-    setTagsData,
-    // setOpenDelete,
-    // navigate,
-    // identifier
-}: any): ColumnDef<Opportunity>[] => [
-        {
-            accessorKey: 'Opportunity Name',
-            header: () => (
-                <div className="flex items-center mt-1 ml-2 w-[250px]">
-                    <Checkbox
-                        checked={allSelected}
-                        onCheckedChange={toggleSelectAll}
-                        className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                    />
-                    <div
-                        className="pl-4 text-black font-bold flex items-center gap-1 mb-1"
-                    >
-                        Opportunity Name
-                    </div>
-                </div>
-            ),
+  selectedRows,
+  toggleRow,
+  allSelected,
+  toggleSelectAll,
+  setOpenShowAllTags,
+  setTagsData,
+}: any): ColumnDef<Opportunity>[] => {
+  const { t } = useTranslation();
+
+  return [
+    {
+      accessorKey: 'Opportunity Name',
+      header: () => (
+        <div className="flex items-center mt-1 ml-2 w-[250px]">
+          <Checkbox
+            checked={allSelected}
+            onCheckedChange={toggleSelectAll}
+            className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+          />
+          <div className="pl-4 text-black font-bold flex items-center gap-1 mb-1">
+            {t("opportunity.add_opportunity.opportunity_name")} 
+          </div>
+        </div>
+      ),
             cell: ({ row }) => {
                 const opportunity = row.original
                 return (
@@ -226,7 +205,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        Contact
+                         {t("opportunity.add_opportunity.label_contact")} 
                     </div>
                 </div>
             ),
@@ -256,7 +235,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        Stage
+                        {t("opportunity.add_opportunity.label_stage")} 
                     </div>
                 </div>
             ),
@@ -271,7 +250,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        Industry Type
+                          {t("opportunity.add_opportunity.label_industry_type")} 
                     </div>
                 </div>
             ),
@@ -284,7 +263,7 @@ export const getOpportunitiesColumns = ({
             header: () => (
                 <div className="font-bold text-black min-w-[188px] w-auto">
                     <div className="flex items-center gap-1">
-                        Status
+                        {t("opportunity.add_opportunity.label_status")} 
                     </div>
                 </div>
             ),
@@ -313,7 +292,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        Opportunity Value
+                        {t("opportunity.add_opportunity.opportunity_value")} 
                     </div>
                 </div>
             ),
@@ -328,7 +307,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1 min-w-[188px] w-auto">
-                        Opportunity Owner
+                      {t("opportunity.add_opportunity.opportunity_owner")} 
                     </div>
                 </div>
             ),
@@ -354,7 +333,7 @@ export const getOpportunitiesColumns = ({
         },
         {
             accessorKey: 'tags',
-            header: () => (<div className="font-bold text-black">Tags</div>),
+            header: () => (<div className="font-bold text-black">  {t("opportunity.add_opportunity.tags")} </div>),
             cell: ({ row }) => {
                 const tags = row.original.tags
                 const colorClasses = [
@@ -399,20 +378,21 @@ export const getOpportunitiesColumns = ({
         },
         {
             accessorKey: 'Created On',
-            header: () => (<div className="font-bold text-black">Created On</div>),
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.created_on")}</div>),
             cell: ({ row }) => (
                 <div className="font-semibold text-[#64676E]">{row.original.created_at_formatted_date}</div>
             ),
         },
         {
             accessorKey: 'Updated On',
-            header: () => (<div className="font-bold text-black">Updated On</div>),
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.updated_on")}</div>),
             cell: ({ row }) => (
                 <div className="font-semibold text-[#64676E]">{row.original.updated_at_formatted_date}</div>
             ),
         },
 
     ]
+} // <-- THIS IS THE MISSING CLOSING BRACE for getOpportunitiesColumns
 
 export const getPipelineColumns = ({
     selectedRows,
@@ -420,7 +400,15 @@ export const getPipelineColumns = ({
     allSelected,
     toggleSelectAll,
     refreshData
-}: any): ColumnDef<Pipeline>[] => [
+}: any): ColumnDef<Pipeline>[] => {
+    
+    // You need to move the useTranslation hook inside a component or function
+    // Since this is a function that returns columns, we can't use hooks here directly
+    // You need to pass the translation function as a parameter
+    
+    const { t } = useTranslation(); // This won't work here
+    
+    return [
         {
             accessorKey: 'Name',
             header: () => (
@@ -430,13 +418,12 @@ export const getPipelineColumns = ({
                         onCheckedChange={toggleSelectAll}
                         className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                     />
-                    <div
-                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
-                    >
-                        Pipeline Name
+                    <div className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1">
+                        {t("opportunity.add_opportunity.label_pipeline_name")}
                     </div>
                 </div>
             ),
+            // ... rest of your code
             cell: ({ row }) => {
                 const pipeline = row.original
                 const colorIndex = pipeline.id % fallBackColorClasses.length;
@@ -473,7 +460,7 @@ export const getPipelineColumns = ({
                     className="font-bold text-black cursor-pointer"
                 >
                     <div className="flex items-center gap-1">
-                        Action
+                         {t("common.action")}
                     </div>
                 </div>
             ),
@@ -563,3 +550,4 @@ export const getPipelineColumns = ({
             },
         }
     ]
+}

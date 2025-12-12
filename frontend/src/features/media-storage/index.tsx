@@ -3,9 +3,12 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import { MediaStorageProvider } from './context/media-storage-context'
 import MediaStorage from './media-storage'
+import { useTranslation } from "react-i18next"
+
 
 export default function MediaStorageLayout() {
   const { identifier,folderId } = useParams({ strict: false })
+                const { t } = useTranslation();
 
   const backUrl = !folderId || folderId === "home"
   ? `/${identifier}/`
@@ -16,7 +19,7 @@ export default function MediaStorageLayout() {
       showBackButton
       backTo={backUrl}
       >
-       Assets
+      {t("assets.header_assets")}
       </PageHeader>
       <Main className=' bg-white pt-3 pl-3'>
         <MediaStorage />

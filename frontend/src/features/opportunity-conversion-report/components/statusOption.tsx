@@ -5,25 +5,28 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-
-const STATUS_OPTIONS = [
-  { label: "Converted", value: "Converted" },
-  { label: "Not Converted", value: "Not Converted" },
-]
+import { useTranslation } from "react-i18next"
 
 export function MultiSelectStatus({
   value = [],
   onChange,
-  placeholder = "Select Status",
+  // placeholder = "Select Status",
   className,
 }: {
   value: string[]
   onChange: (val: string[]) => void
-  placeholder?: string
+  // placeholder?: string
   className?: string
 }) {
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
+  const { t } = useTranslation();
+  
+  // Define STATUS_OPTIONS inside the component using useMemo
+  const STATUS_OPTIONS = useMemo(() => [
+    { label: t("report.converted"), value: "Converted" },
+    { label: t("report.not_converted"), value: "Not Converted" },
+  ], [t])
 
   // Filter search
   const filteredOptions = useMemo(() => {
@@ -31,7 +34,7 @@ export function MultiSelectStatus({
     return STATUS_OPTIONS.filter((o) =>
       o.label.toLowerCase().includes(searchTerm.toLowerCase())
     )
-  }, [searchTerm])
+  }, [searchTerm, STATUS_OPTIONS])
 
   const allSelected = value.length === STATUS_OPTIONS.length
 
@@ -48,7 +51,12 @@ export function MultiSelectStatus({
     else onChange(STATUS_OPTIONS.map((o) => o.value))
   }
 
-  const selectedLabels =allSelected?"All":value.join(", ")
+const selectedLabels = allSelected
+  ? t("report.all")
+  : STATUS_OPTIONS
+      .filter((o) => value.includes(o.value))
+      .map((o) => o.label)   // label already has t()
+      .join(", ");
 
   return (
     <div className="space-y-2">
@@ -62,17 +70,16 @@ export function MultiSelectStatus({
             )}
           >
             <span className="truncate">
-              {selectedLabels || placeholder}
+               {selectedLabels || t("report.placeholder_select_status") }
             </span>
             <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
           </Button>
         </PopoverTrigger>
 
         <PopoverContent className="w-[220px] p-2" align="start">
-
-          {/* Search box (optional) */}
+          {/* Search box */}
           <Input
-            placeholder="Search..."
+            placeholder={t("common.search")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="mb-2 h-[35px] text-sm shadow-none"
@@ -85,7 +92,7 @@ export function MultiSelectStatus({
           >
             <Checkbox checked={allSelected} />
             <span className="text-sm font-medium text-blue-600">
-              {allSelected ? "Clear All" : "Select All"}
+              {allSelected ?t("report.clear_all") : t("report.select_all")}
             </span>
           </div>
 

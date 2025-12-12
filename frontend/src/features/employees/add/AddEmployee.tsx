@@ -49,8 +49,10 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const countrySearchRef = useRef<HTMLInputElement | null>(null)
   const stateSearchRef = useRef<HTMLInputElement | null>(null)
   const citySearchRef = useRef<HTMLInputElement | null>(null)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+
 
   // Form data
   const [formData, setFormData] = useState<any>({
@@ -142,6 +144,14 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   // Validator hook (returns errors, validateForm, handleChange)
   const { errors, validateForm, handleChange, clearError } =
     useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  // Re-validate form when language changes to update error messages
+  useEffect(() => {
+    if (errors && Object.keys(errors).length > 0) {
+      // Re-validate to update error messages with new language
+      validateForm()
+    }
+  }, [i18n.language])
 
   // Filtered lists for rendering
   const filteredCountries = countries.filter((c) =>

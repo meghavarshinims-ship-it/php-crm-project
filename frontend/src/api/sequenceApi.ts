@@ -63,14 +63,16 @@ export const getEmailTemplates = async (
   searchQuery = ""
 ): Promise<any> => {
   const { data } = await axios.get("/email-templates", {
-    params: { page, search: searchQuery },
+    params: {
+      page,
+      search: searchQuery,
+      limit: 1000,   // ⭐ added limit here
+    },
   });
 
-  console.log("Fetched email templates:", data);
-
-  // ✅ Return only the actual list (the `data` array inside)
-  return data.data;
+  return data;
 };
+
 
 export const getTempletById = async (TempletId?: number) => {
   if (!TempletId) return; // optional safety
