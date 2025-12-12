@@ -2113,7 +2113,15 @@
 
   "opportunity": {
     "header_opportunity": "अवसर",
-    
+    "delete_pipeline": "पाइपलाइन हटाएं",
+  "alert_pipeline": "क्या आप वाकई इस पाइपलाइन को हटाना चाहते हैं?",
+  "sucess_pipeline": "पाइपलाइन सफलतापूर्वक हटाई गई",
+  "fail_pipeline": "पाइपलाइन हटाने में विफल",
+     "share_pipeline": "पाइपलाइन साझा करें",
+  "search_users": "उपयोगकर्ताओं की खोज करें",
+  "save_changes": "परिवर्तन सहेजें",
+    "header_add_opportunity": "अवसर जोड़ें",
+
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
       "label_primary": "प्राथमिक",
@@ -2160,7 +2168,16 @@
       "stage": "चरण",
       "placeholder_stage_name": "चरण नाम दर्ज करें",
       "add_stage": "चरण जोड़ें",
-      "initial_stage": "प्रारंभिक चरण"
+      "initial_stage": "प्रारंभिक चरण",
+      "contact_required": "प्राथमिक संपर्क नाम आवश्यक है",
+  "email_required": "प्राथमिक ईमेल आवश्यक है",
+  "opportunity_required": "अवसर का नाम आवश्यक है",
+  "stage_required": "चरण का नाम आवश्यक है",
+  "owner_required": "स्वामी का नाम आवश्यक है",
+  "pipeline_required": "पाइपलाइन का नाम आवश्यक है",
+   "contact_select": "संपर्क चुनें",
+  "search_placeholder": "संपर्क खोजें...",
+    "select_tags": "टैग चुनें"
     },
     
     "edit_opportunity": {
@@ -2304,7 +2321,8 @@
         "add_task": "कार्य जोड़ें",
         "adding": "जोड़ा जा रहा है...",
         "task_title": "आप सभी कार्य पूर्ण कर चुके हैं। कोई कार्य कार्रवाई की प्रतीक्षा में नहीं है।",
-  "task_desc": "शीर्ष पर बने रहें, प्रवाह को जारी रखने के लिए अपना अगला कार्य जोड़ें।",
+  "task_desc": "शीर्ष पर बने रहें, प्रवाह को जारी रखने के लिए अपना अगला कार्य जोड़ें।"
+      },
   "list_opportunity": {
     "opportunity_source": "अवसर स्रोत",
     "opportunity_amount": "अवसर राशि",
@@ -2338,8 +2356,7 @@
 
        
       }
-    }
-  },
+    },
   "reseller_billing": {
     "add_billing": "बिलिंग जोड़ें",
     "edit_billing": "बिलिंग संपादित करें",
@@ -2767,7 +2784,15 @@
     "apply_changes": "परिवर्तन लागू करें",
     "prompt_apply_changes": "क्या आप वाकई अपने कंपनी खाते में परिवर्तन लागू करना चाहते हैं?",
      "email_required": "कृपया एक मान्य ईमेल पता दर्ज करें",
-  "body_text": "मुख्य पाठ"
+  "body_text": "मुख्य पाठ",
+   "upload": "अपलोड करें",
+  "remove": "हटाएं",
+  "notification": "सूचना",
+  "mark_as_read": "सभी को पढ़ा हुआ चिह्नित करें",
+  "all": "सभी",
+  "unread": "अपठित",
+  "unread_notifcation": "कोई अपठित सूचनाएं नहीं",
+  "no_notification": "अभी तक कोई सूचना नहीं"
   }
 
 }

@@ -137,7 +137,7 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
                 </Button>
               </DialogClose>
 
-              <Button type="submit">{t("common.save_changes")}</Button> 
+              <Button type="submit">{t("opportunity.save_changes")}</Button> 
             </DialogFooter>
           </form>
         )}

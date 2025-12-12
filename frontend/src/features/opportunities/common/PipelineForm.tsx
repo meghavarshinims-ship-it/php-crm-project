@@ -51,9 +51,36 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
     const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
     const [checkingName, setCheckingName] = useState(false);
-            const { t } = useTranslation();
+          const { t, i18n } = useTranslation();
 
+useEffect(() => {
+        // Re-validate form when language changes to update error messages
+        if (nameError || Object.keys(stageErrors).length > 0) {
+            validateForm();
+        }
+    }, [i18n.language]); // Trigger when language changes
+        const validateForm = () => {
+        let hasError = false;
+        const newNameError = !pipelineName.trim() ? t("opportunity.add_opportunity.pipeline_required") : null;
+        const newStageErrors: Record<number, string> = {};
 
+        if (newNameError) {
+            setNameError(newNameError);
+            hasError = true;
+        } else {
+            setNameError(null);
+        }
+
+        stages.forEach(stage => {
+            if (!stage.name.trim()) {
+                newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
+                hasError = true;
+            }
+        });
+
+        setStageErrors(newStageErrors);
+        return !hasError;
+    };
     const validatePipelineName = async (name: string) => {
         if (isEdit) {
             return true;
@@ -235,7 +262,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         // Validate pipeline name
         if (!pipelineName.trim()) {
-            setNameError("Pipeline name is required.");
+            setNameError( t("opportunity.add_opportunity.pipeline_required"));
             hasError = true;
         } else {
             setNameError(null);
@@ -252,7 +279,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         const newStageErrors: Record<number, string> = {};
         stages.forEach(stage => {
             if (!stage.name.trim()) {
-                newStageErrors[stage.id] = "Stage name is required.";
+                newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                 hasError = true;
             }
         });

@@ -1162,6 +1162,16 @@
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
+
+      "delete_pipeline": "Eliminar pipeline",
+  "alert_pipeline": "¿Estás seguro de que quieres eliminar el pipeline?",
+  "sucess_pipeline": "Pipeline eliminado correctamente",
+  "fail_pipeline": "Error al eliminar el pipeline",
+   "share_pipeline": "Compartir pipeline",
+  "search_users": "Buscar usuarios",
+  "save_changes": "Guardar cambios",
+  "header_add_opportunity": "Agregar oportunidad",
+
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1207,7 +1217,16 @@
       "stage": "Etapa",
       "placeholder_stage_name": "Ingrese el Nombre de la Etapa",
       "add_stage": "Agregar Etapa",
-      "initial_stage": "Etapa Inicial"
+      "initial_stage": "Etapa Inicial",
+       "contact_required": "Se requiere el nombre del contacto principal",
+  "email_required": "Se requiere el correo electrónico principal",
+  "opportunity_required": "Se requiere el nombre de la oportunidad",
+  "stage_required": "Se requiere el nombre de la etapa",
+  "owner_required": "Se requiere el nombre del propietario",
+  "pipeline_required": "Se requiere el nombre del pipeline",
+   "contact_select": "Seleccionar contacto",
+  "search_placeholder": "Buscar contactos...",
+   "select_tags": "Seleccionar etiquetas"
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Editar Oportunidad",
@@ -1346,7 +1365,8 @@
           "add_task": "Añadir Tarea",
           "adding": "Añadiendo...",
           "task_title": "Estás al día. No hay tareas esperando acción.",
-  "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo.",
+  "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+        },
   "list_opportunity": {
     "opportunity_source": "Fuente de la Oportunidad",
     "opportunity_amount": "Monto de la Oportunidad",
@@ -1380,8 +1400,7 @@
   }
         }
       }
-    }
-  },
+    },
   "invoice": {
     "title": "Factura",
     "no_invoice_found": "No se encontró ninguna factura",
@@ -2244,7 +2263,16 @@
     "apply_changes": "Aplicar Cambios",
     "prompt_apply_changes": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
     "email_required": "Por favor, ingrese una dirección de correo electrónico válida",
-  "body_text": "Texto del cuerpo"
+  "body_text": "Texto del cuerpo",
+  "upload": "Subir",
+  "remove": "Eliminar",
+  "notification": "Notificación",
+  "mark_as_read": "Marcar todo como leído",
+  "all": "Todo",
+  "unread": "No leído",
+  "unread_notifcation": "No hay notificaciones no leídas",
+  "no_notification": "Aún no hay notificaciones"
+
 
   
   },
