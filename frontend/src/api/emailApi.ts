@@ -1,26 +1,42 @@
 import axios from 'axios'
 
-export const getInboxEmail = async () => {
-  const { data } = await axios.get(`inbox`);
+export const getInboxEmail = async (fromEmail?: string) => {
+  const { data } = await axios.get(`inbox`, {
+    params: fromEmail ? { from_email_address: fromEmail } : {},
+  });
+
   return data.data;
 };
 
 
 
-export const sentEmail = async () => {
-  const { data } = await axios.get(`sent`);
-  return data.data;
-};
-export const readmail = async () => {
-  const { data } = await axios.get(`read`);
-  
-  return data.data;
-};
-export const unreadEmail = async () => {
-  const { data } = await axios.get(`unread`);
+export const sentEmail = async (fromEmail?: string) => {
+  const { data } = await axios.get(`sent`, {
+    params: fromEmail ? { from_email_address: fromEmail } : {},
+  });
+
   return data.data;
 };
 
+export const readmail = async (fromEmail?: string) => {
+  const { data } = await axios.get(`read`, {
+    params: fromEmail
+      ? { from_email_address: fromEmail }
+      : {},
+  });
+
+  return data.data;
+};
+
+export const unreadEmail = async (fromEmail?: string) => {
+  const { data } = await axios.get(`unread`, {
+    params: fromEmail
+      ? { from_email_address: fromEmail }
+      : {},
+  });
+
+  return data.data;
+};
 
 
 
@@ -33,7 +49,7 @@ export const fetchContactEmails = async ({
   search?: string;
   page?: number;
 }) => {
-  const  data  = await axios.get("/contacts-emails", {
+  const data = await axios.get("/contacts-emails", {
     params: {
       limit,
       search,
@@ -44,15 +60,18 @@ export const fetchContactEmails = async ({
   return data?.data;
 };
 
-export const markAsReadEmail = async (email_log_id?: number) => {
-  if (!email_log_id) return; // optional safety
-  const { data } = await axios.patch(`mark-read/${email_log_id}`);
+export const markAsReadEmail = async (email_log_id?: number, fromEmail?: string) => {
+  const { data } = await axios.patch(`mark-read/${email_log_id}`, null, {
+    params: fromEmail ? { from_email_address: fromEmail } : {},
+  });
   return data.data;
 };
 
-export const markAsUnReadEmail = async (email_log_id?: number) => {
-  if (!email_log_id) return; // optional safety
-  const { data } = await axios.patch(`mark-unread/${email_log_id}`);
+
+export const markAsUnReadEmail = async (email_log_id?: number, fromEmail?: string) => {
+  const { data } = await axios.patch(`mark-unread/${email_log_id}`, null, {
+    params: fromEmail ? { from_email_address: fromEmail } : {},
+  });
   return data.data;
 };
 
@@ -61,7 +80,7 @@ export const toggleFavorite = async (emailId: number) => {
   return data.data;
 };
 
-export const ThreadEmail = async (email_log_id:number) => {
+export const ThreadEmail = async (email_log_id: number) => {
   const { data } = await axios.get(`/thread/${email_log_id}`);
   return data.data;
 };
@@ -77,8 +96,8 @@ export const composeEmail = async (formData: FormData) => {
 
 // Chat Api
 export const getListMessage = async (): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`);
-    return data.data;
+  const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`);
+  return data.data;
 };
 
 export const getSmsType = async (id: number, type: string | any) => {
@@ -88,23 +107,23 @@ export const getSmsType = async (id: number, type: string | any) => {
 
 
 export const getTrigarModule = async () => {
-    const { data } = await axios.get(`/email-sequences/get-sequence-model`);
-    return data.data;
+  const { data } = await axios.get(`/email-sequences/get-sequence-model`);
+  return data.data;
 };
 
-export const getTrigarByModule = async (selectedmodule:any) => {
-    const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`);
-    return data.data;
+export const getTrigarByModule = async (selectedmodule: any) => {
+  const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`);
+  return data.data;
 };
 
 export const getConnectedAccounts = async () => {
-    const { data } = await axios.get(`connected-account`);
-    return data.data;
+  const { data } = await axios.get(`connected-account`);
+  return data.data;
 };
 
-
-
-
-
-
-
+export const activateEmail = async (email_id: string) => {
+  const { data } = await axios.post(`/activate-email`, null, {
+    params: { email_id },
+  });
+  return data;
+};

@@ -2330,6 +2330,15 @@
   },
   "opportunity": {
     "header_opportunity": "الفرصة",
+    "delete_pipeline": "حذف خط الأنابيب",
+  "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
+  "sucess_pipeline": "تم حذف خط الأنابيب بنجاح",
+  "fail_pipeline": "فشل حذف خط الأنابيب",
+   "share_pipeline": "مشاركة خط الأنابيب",
+  "search_users": "ابحث عن المستخدمين",
+  "save_changes": "حفظ التغييرات",
+    "header_add_opportunity": "إضافة فرصة",
+
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -2375,7 +2384,16 @@
       "stage": "المرحلة",
       "placeholder_stage_name": "أدخل اسم المرحلة",
       "add_stage": "إضافة مرحلة",
-      "initial_stage": "المرحلة الأولية"
+      "initial_stage": "المرحلة الأولية",
+        "contact_required": "اسم جهة الاتصال الأساسية مطلوب",
+  "email_required": "البريد الإلكتروني الأساسي مطلوب",
+  "opportunity_required": "اسم الفرصة مطلوب",
+  "stage_required": "اسم المرحلة مطلوب",
+  "owner_required": "اسم المالك مطلوب",
+  "pipeline_required": "اسم خط الأنابيب مطلوب", "contact_select": "اختر جهة اتصال",
+  "search_placeholder": "بحث في جهات الاتصال...",
+    "select_tags": "اختر العلامات"
+
     },
     "edit_opportunity": {
       "edit_opportunity_header": "تعديل الفرصة",
@@ -2594,7 +2612,15 @@
     "apply_changes": "تطبيق التغييرات",
     "prompt_apply_changes": "هل أنت متأكد من أنك تريد تطبيق التغييرات على حساب شركتك؟",
     "email_required": "الرجاء إدخال عنوان بريد إلكتروني صالح",
-  "body_text": "نص الرسالة"
+  "body_text": "نص الرسالة",
+  "upload": "رفع",
+  "remove": "إزالة",
+  "notification": "إشعار",
+  "mark_as_read": "تعيين الكافة كمقروءة",
+  "all": "الكل",
+  "unread": "غير مقروء",
+  "unread_notifcation": "لا توجد إشعارات غير مقروءة",
+  "no_notification": "لا توجد إشعارات حتى الآن"
 
   
 

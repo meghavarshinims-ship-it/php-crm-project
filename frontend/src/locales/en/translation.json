@@ -337,6 +337,10 @@
       "deleting_single_contacts": "Deleting contact",
       "cancelButton": "Cancel",
       "deleteButton": "Delete"
+
+ 
+      
+    
     },
     "details": {
       "page_title": "Contact Details",
@@ -2138,6 +2142,18 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
+    "delete_pipeline":" Delete Pipeline",
+    "alert_pipeline":" Are you sure you want to delete the pipeline",
+    "sucess_pipeline":"Pipeline deleted successfully",
+    "fail_pipeline":"  Failed to delete pipeline",
+    "share_pipeline":"Share Pipeline",
+    "search_users":"select search users",
+    "save_changes":"save changes",
+    "header_add_opportunity":"Add Opportunity",
+    
+
+
+     
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2183,7 +2199,18 @@
       "stage": "Stage",
       "placeholder_stage_name": "Enter Stage Name",
       "add_stage": "Add Stage",
-      "initial_stage": "Initial Stage"
+      "initial_stage": "Initial Stage",
+            "contact_required":"Primary contact name is required",
+      "email_required":"Primary email is required.",
+      "opportunity_required":"      Opportunity name is required",
+      "stage_required":"Stage name is required",
+      "owner_required":"  Owner name is required.",
+      "pipeline_required":"Pipeline name is required",
+      "contact_select":" Select Contact",
+      "search_placeholder":"Search contacts...",
+      "select_tags":"Select Tags"
+      
+     
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Edit Opportunity",
@@ -2369,7 +2396,7 @@
     "first_name": "First Name",
     "placeholder_first_name":"Enter First Name",
     "last_name": "Last Name",
-        "placeholder_last_name":"Enter First Name",
+      "placeholder_last_name":"Enter First Name",
 
     "account_detail": "Account Detail",
     "label_email": "Email",

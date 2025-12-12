@@ -243,25 +243,25 @@ export function AddOpportunityDialog({
     let error = ''
 
     if (field === 'contact_id') {
-      if (!value.trim()) error = 'Primary contact name is required.'
+      if (!value.trim()) error = t("opportunity.add_opportunity.contact_required")
     }
 
     if (field === 'email') {
       if (!value.trim()) {
-        error = 'Primary email is required.'
+        error = t("opportunity.add_opportunity.email_required")
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         error = 'Enter a valid email.'
       }
     }
 
     if (field === 'opportunity_stage_id') {
-      if (!value.trim()) error = 'Stage name is required.'
+      if (!value.trim()) error = t("opportunity.add_opportunity.stage_required")
     }
     if (field === 'pipline_id') {
-      if (!String(value).trim()) error = 'Pipeline name is required.'
+      if (!String(value).trim()) error = t("opportunity.add_opportunity.pipeline_required")
     }
     if (field === 'owner_id') {
-      if (!value.trim()) error = 'Owner name is required.'
+      if (!value.trim()) error =  t("opportunity.add_opportunity.owner_required")
     }
 
     // if (field === "phone_no") {
@@ -274,7 +274,7 @@ export function AddOpportunityDialog({
     // }
 
     if (field === 'opportunity_name') {
-      if (!value.trim()) error = 'Opportunity name is required.'
+      if (!value.trim()) error = t("opportunity.add_opportunity.opportunity_required")
     }
     // if (field === "contact_id") {
     //     if (!value.trim()) error = "contact name is required."
@@ -783,7 +783,7 @@ export function AddOpportunityDialog({
                       }}
                     >
                       <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Select Status' />
+                        <SelectValue placeholder= {t("opportunity.add_opportunity.placeholder_status")}  />
                       </SelectTrigger>
                       <SelectContent>
                         {statuses.length > 0 ? (
@@ -813,6 +813,11 @@ export function AddOpportunityDialog({
                       placeholder={t("opportunity.add_opportunity.placeholder_opportunity_amount")}
                       value={formData.opportunity_value}
                       // onChange={(e) => handleChange("opportunity_value", e.target.value)}
+                      onKeyDown={(e) => {
+                        if (["e", "E", "+", "-"].includes(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
                       onChange={(e) => {
                         const val = e.target.value
                         handleChange(

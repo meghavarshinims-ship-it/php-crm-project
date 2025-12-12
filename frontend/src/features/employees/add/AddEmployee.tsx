@@ -494,6 +494,19 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         <AddEmployeeSkeleton />
     ) : (
     <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
+      {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
+      <input
+        type="text"
+        name="fake-username"
+        autoComplete="username"
+        className="hidden"
+      />
+      <input
+        type="password"
+        name="fake-password"
+        autoComplete="new-password"
+        className="hidden"
+      />
       <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           {t('employee.login_details')}
@@ -509,6 +522,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
               onChange={(e) => handleChange('username', e.target.value)}
               aria-invalid={!!errors.username}
               aria-describedby='username-error'
+              name='login_username'
+              autoComplete="off"
             />
             <div className="h-[24px]">
               {errors.username && (
@@ -551,6 +566,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 aria-invalid={!!errors.password}
                 aria-describedby='password-error'
                 required={type !== 'edit'}
+                name="login_password"
                 autoComplete='off'
               />
 
