@@ -2014,6 +2014,14 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunité",
+     "delete_pipeline": "Supprimer le pipeline",
+  "alert_pipeline": "Êtes-vous sûr de vouloir supprimer le pipeline ?",
+  "sucess_pipeline": "Pipeline supprimé avec succès",
+  "fail_pipeline": "Échec de la suppression du pipeline",
+   "share_pipeline": "Partager le pipeline",
+  "search_users": "Rechercher des utilisateurs",
+  "save_changes": "Enregistrer les modifications",
+  "header_add_opportunity": "Ajouter une opportunité",
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",
       "label_primary": "Principal",
@@ -2059,7 +2067,16 @@
       "stage": "Étape",
       "placeholder_stage_name": "Entrez le Nom de l'Étape",
       "add_stage": "Ajouter une Étape",
-      "initial_stage": "Étape Initiale"
+      "initial_stage": "Étape Initiale",
+      "contact_required": "Le nom du contact principal est requis",
+  "email_required": "L'e-mail principal est requis",
+  "opportunity_required": "Le nom de l'opportunité est requis",
+  "stage_required": "Le nom de l'étape est requis",
+  "owner_required": "Le nom du propriétaire est requis",
+  "pipeline_required": "Le nom du pipeline est requis",
+   "contact_select": "Sélectionner un contact",
+  "search_placeholder": "Rechercher des contacts...",
+  "select_tags": "Sélectionner des étiquettes"
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Modifier l'Opportunité",
@@ -2278,7 +2295,15 @@
     "apply_changes": "Appliquer les modifications",
     "prompt_apply_changes": "Êtes-vous sûr de vouloir appliquer les modifications à votre compte entreprise ?",
     "email_required": "Veuillez entrer une adresse e-mail valide",
-  "body_text": "Texte du corps"
+  "body_text": "Texte du corps",
+   "upload": "Télécharger",
+  "remove": "Supprimer",
+  "notification": "Notification",
+  "mark_as_read": "Tout marquer comme lu",
+  "all": "Tout",
+  "unread": "Non lu",
+  "unread_notifcation": "Aucune notification non lue",
+  "no_notification": "Aucune notification pour l'instant"
 
   },
    "reseller_billing": {
