@@ -101,8 +101,8 @@ export const getListMessage = async (): Promise<any> => {
 };
 
 export const getSmsType = async (id: number, type: string | any) => {
-    const { data } = await axios.get(`/smsthread/${id}?type=${type}`);
-    return data.data;
+  const { data } = await axios.get(`/smsthread/${id}?type=${type}`);
+  return data.data;
 };
 
 
@@ -125,5 +125,10 @@ export const activateEmail = async (email_id: string) => {
   const { data } = await axios.post(`/activate-email`, null, {
     params: { email_id },
   });
+  return data;
+};
+
+export const signOutAllAccount = async () => {
+  const { data } = await axios.post("/sign-out-all-account");
   return data;
 };
