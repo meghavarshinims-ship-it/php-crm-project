@@ -161,7 +161,7 @@
     "totalRevenue": "إجمالي الإيرادات",
     "salesPipeline": "خط المبيعات",
     "openTasks": "المهام المفتوحة",
-    "leadSource": "مصدر العملاء",
+    "leadSource": "مصدر الريادة للمكسب",
     "piplinepercentage": "لا يوجد تغيير مقارنة بالشهر السابق",
     "previousMonth": "مقارنة بالشهر السابق",
     "noChange": "لا يوجد تغيير",
@@ -227,7 +227,9 @@
     "companies": "الشركات",
     "reseller": "الموزّع",
     "reseller_billing": "الفوترة",
-    "reseller_invoice": "الفاتورة"
+    "reseller_invoice": "الفاتورة",
+    "beta": "تجريبي"
+
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -1517,7 +1519,7 @@
       "delete_failed": "فشل في حذف إعدادات سترايب"
     },
     "gmail_outlook": {
-      "name": "جيميل / أوتلوك",
+      "name": "جي ميل",
       "description": "ربط حسابات البريد الإلكتروني لضمان تواصل سلس.",
       "connect_title": "ربط البريد الإلكتروني",
       "connected": "تم ربط البريد الإلكتروني بنجاح!",
@@ -2511,9 +2513,91 @@
         "placeholder_description": "أدخل الوصف",
         "update_task": "تحديث المهمة",
         "add_task": "إضافة مهمة",
-        "adding": "جاري الإضافة..."
+        "adding": "جاري الإضافة...",
+        "task_title": "لقد انتهيت من كل شيء. لا توجد مهام تنتظر اتخاذ إجراء.",
+  "task_desc": "حافظ على تقدمك، أضف مهمتك التالية لمواصلة التدفق.",
+  "list_opportunity": {
+    "opportunity_source": "مصدر الفرصة",
+    "opportunity_amount": "مبلغ الفرصة",
+    "name": "الاسم",
+    "call": "مكالمة",
+    "message": "رسالة",
+    "email": "البريد الإلكتروني",
+    "notes": "الملاحظات",
+    "task": "مهمة"
+  },
+  "settings": {
+    "fields_in_table": "الحقول في الجدول",
+    "opportunity_name": "اسم الفرصة",
+    "contact": "جهة الاتصال",
+    "stage": "المرحلة",
+    "opportunity_value": "قيمة الفرصة",
+    "status": "الحالة",
+    "opportunity_owner": "مالك الفرصة",
+    "tags": "الوسوم",
+    "created_on": "تاريخ الإنشاء",
+    "updated_on": "تاريخ التحديث",
+    "add_fields": "إضافة حقول",
+    "other_details": "تفاصيل أخرى",
+    "industry_type": "نوع الصناعة",
+    "last_status_change_date": "تاريخ آخر تغيير للحالة",
+    "last_stage_change_date": "تاريخ آخر تغيير للمرحلة",
+    "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
+    "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
+    "days_since_last_update": "الأيام منذ آخر تحديث",
+    "business_name": "اسم الشركة"
+  }
       }
     }
+  },
+
+  "user_profile": {
+    "header_user_profile": "ملف المستخدم",
+    "image_support": "ندعم ملفات PNG و JPEG بحجم أقل من 2 ميجابايت",
+    "first_name": "الاسم الأول",
+    "placeholder_first_name": "أدخل الاسم الأول",
+    "last_name": "اسم العائلة",
+    "placeholder_last_name": "أدخل اسم العائلة",
+    "account_detail": "تفاصيل الحساب",
+    "label_email": "البريد الإلكتروني",
+    "placeholder_email": "أدخل البريد الإلكتروني",
+    "label_mobile": "رقم الهاتف المحمول",
+    "placeholder_mobile": "أدخل رقم الهاتف",
+    "placeholder_mobile_required": "أدخل رقم هاتف محمول صالح مكون من 10 أرقام",
+    "label_phone": "رقم الهاتف",
+    "placeholder_phone": "أدخل رقم الهاتف",
+    "language_and_event_detail": "تفاصيل اللغة والفعالية",
+    "calendar": "التقويم",
+    "placeholder_calendar": "ابحث أو اختر تقويمًا",
+    "label_platform": "لغة المنصة",
+    "placeholder_language": "ابحث أو اختر لغة",
+    "no_results": "لم يتم العثور على نتائج",
+    "time_zone": "المنطقة الزمنية",
+    "placeholder_timezone": "ابحث أو اختر منطقة زمنية",
+    "header_account": "أمان الحساب",
+    "label_password": "كلمة المرور الحالية",
+    "placeholder_password": "أدخل كلمة المرور الحالية",
+    "label_new_password": "كلمة المرور الجديدة",
+    "placeholder_new_password": "أدخل كلمة المرور الجديدة",
+    "requirements": "8-15 حرفًا",
+    "requirements_char": "أحرف كبيرة وصغيرة وخاصة",
+    "label_confirm": "تأكيد كلمة المرور",
+    "placeholder_confirm": "تأكيد كلمة المرور الجديدة",
+    "label_signature": "التوقيع",
+    "enable_all": "تمكين التوقيع في جميع الرسائل الصادرة",
+    "include_before_quoted": "تضمين هذا التوقيع قبل النص المقتبس في الردود",
+    "updating": "جاري التحديث...",
+    "confirm_update": "تأكيد التحديث",
+    "confirmation_message": "هل أنت متأكد من أنك تريد تطبيق التغييرات على حساب شركتك؟",
+    "cancel": "إلغاء",
+    "confirm_button": "نعم، طبق",
+    "apply_changes": "تطبيق التغييرات",
+    "prompt_apply_changes": "هل أنت متأكد من أنك تريد تطبيق التغييرات على حساب شركتك؟",
+    "email_required": "الرجاء إدخال عنوان بريد إلكتروني صالح",
+  "body_text": "نص الرسالة"
+
+  
+
   },
   "reseller_billing": {
     "add_billing": "إضافة فاتورة",
@@ -2866,4 +2950,5 @@
       }
     }
   }
+
 }

@@ -12,6 +12,8 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useTranslation } from "react-i18next"
+
 
 const defaultFields = [
     "Opportunity Name",
@@ -79,7 +81,7 @@ function SortableList({
         const newItems = [...items];
         const [moved] = newItems.splice(draggingIndex, 1);
         newItems.splice(index, 0, moved);
-
+ const { t } = useTranslation();
         setDraggingIndex(index);
         onReorder(newItems);
     };
@@ -87,6 +89,7 @@ function SortableList({
     const handleDragEnd = () => {
         setDraggingIndex(null);
     };
+    
 
     return (
         <div className="space-y-3">
@@ -296,6 +299,7 @@ export function ManageFieldsPanel({
             setIsOpen(false);
         }
     };
+     const { t } = useTranslation();
 
     return (
         <>
@@ -337,6 +341,7 @@ export function ManageFieldsPanel({
                                     .sort((a, b) => a.order - b.order)
                                     .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
                             } else {
+                                
                                 return [
                                     "Opportunity Name",
                                     "Contact",
@@ -369,7 +374,7 @@ export function ManageFieldsPanel({
                 <div className="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-200px)]">
                     {/* Fields in Table */}
                     <div className="space-y-3">
-                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">Fields in Table</h3>
+                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("report.header_lost_deals_report")} </h3>
                         <SortableList
                             items={selectedFields}
                             onReorder={handleReorder}

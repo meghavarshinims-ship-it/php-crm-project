@@ -3571,8 +3571,8 @@ const EditOpportunities = ({ }) => {
                   !showCreationModel && (
                     <EmptyCardState
                       imageSrc={EmptyNoTask}
-                      title="You're all caught up. No tasks waiting for action."
-                      description="Stay on top add your next task to keep the flow going."
+                      title= {t("opportunity.tasks.task_title")}
+                      description={t("opportunity.tasks.task_desc")}
                     // primaryButton={{
                     //   label: 'Add Task',
                     //   onClick: () => setShowCreationModel(!showCreationModel),
