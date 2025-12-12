@@ -43,14 +43,14 @@ class EmailLogController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
-        
         $user = $request->user();
-
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)   // filter by provider from route
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->where("agent_id", $user->id)
-            // ->whereNull('parent_id')
+            ->when($from_email_address, function ($query) use ($from_email_address) {
+                $query->where("connected_email", $from_email_address);
+            })
             ->orderBy('received_at', 'desc')
             ->paginateData($limit);
 
@@ -65,7 +65,7 @@ class EmailLogController extends Controller
     public function sent(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
 
         $user = $request->user();
@@ -74,6 +74,9 @@ class EmailLogController extends Controller
             ->where('provider', $provider)
             ->where('status', EmailLog::STATUS_SENT)
             ->where("agent_id", $user->id)
+            ->when($from_email_address, function ($query) use ($from_email_address) {
+                $query->where("connected_email", $from_email_address);
+            })
             // ->whereNull('parent_id')
             ->orderBy('sent_at', 'desc')
             ->paginateData($limit);
@@ -89,7 +92,7 @@ class EmailLogController extends Controller
     public function read(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
 
         $user = $request->user();
@@ -98,6 +101,9 @@ class EmailLogController extends Controller
             ->where('provider', $provider)
             ->where('is_read', 1)
             ->where("agent_id", $user->id)
+            ->when($from_email_address, function ($query) use ($from_email_address) {
+                $query->where("connected_email", $from_email_address);
+            })
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
@@ -113,15 +119,18 @@ class EmailLogController extends Controller
     public function unread(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
 
         $user = $request->user();
-
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('is_read', 0)
             ->where("agent_id", $user->id)
+            ->when($from_email_address, function ($query) use ($from_email_address) {
+                $query->where("connected_email", $from_email_address);
+            })
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
@@ -587,6 +596,18 @@ class EmailLogController extends Controller
             $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture","active_gmail")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
+                $active_email = '';
+                if(empty($employee->active_gmail)){
+                    $connected_integration = Integration::on('tenant')
+                    ->where('account_identifier','email')
+                    ->where('master_id',$master_id)
+                    ->whereNotNull('connected_account')
+                    ->orderBy('id', 'asc')
+                    ->first();
+                    $active_email = $connected_integration->connected_account;
+                }else{
+                    $active_email = $employee->active_gmail;
+                }
                 $email_account[] = [
                     'id' => $value->id,
                     'name' => $employee->full_name,
@@ -596,7 +617,7 @@ class EmailLogController extends Controller
                     'connected_at' => $value->connected_at,
                     'connected_account' => $value->connected_account,
                     'account_identifier' => $value->account_identifier,
-                    "isActive" => $value->connected_account == $employee->active_gmail ? 1 : 0
+                    "isActive" => $value->connected_account == $active_email ? 1 : 0
                 ];
             }
             return response()->json([
