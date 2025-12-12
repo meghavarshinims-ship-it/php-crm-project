@@ -164,7 +164,7 @@ export default function ContactTable() {
 
     // ✅ Single source of truth: React Query for data fetching
     const { data: contactsData, isLoading: isContactsLoading } = useQuery({
-        queryKey: ["contacts", "data", cursor, filters],
+        queryKey: ["contacts", "data", cursor],
         queryFn: async () => {
             const params = buildParams(filters, cursor);
             const res = await getContacts(params);
