@@ -176,6 +176,7 @@ const Email: FC = () => {
     lastMessage: string
     messages: ChatMessage[]
     loggable: any
+    type: string
   }
 
   useEffect(() => {
@@ -242,7 +243,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (smsId == null) return
     let mounted = true
-    getSmsType(smsId)
+    getSmsType(smsId, activeChat?.type)
       .then((emp) => {
         if (!mounted) return
         setSmsData(Array.isArray(emp) ? emp : [emp])
@@ -639,7 +640,7 @@ const Email: FC = () => {
                             <Avatar className="h-12 w-12">
                               {/* {!imgError ? ( */}
                               <AvatarImage
-                                src={activeChat?.loggable?.profile}
+                                src={chat?.loggable?.profile}
                                 alt={chat.loggable?.first_name || 'User'}
                                 className='h-10 w-10 rounded-full flex items-center justify-center'
                               // onError={() => setImgError(true)} // Trigger fallback if image fails

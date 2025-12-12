@@ -100,9 +100,9 @@ export const getListMessage = async (): Promise<any> => {
   return data.data;
 };
 
-export const getSmsType = async (id: number) => {
-  const { data } = await axios.get(`/smsthread/${id}?type=WHATSAPP`);
-  return data.data;
+export const getSmsType = async (id: number, type: string | any) => {
+    const { data } = await axios.get(`/smsthread/${id}?type=${type}`);
+    return data.data;
 };
 
 
