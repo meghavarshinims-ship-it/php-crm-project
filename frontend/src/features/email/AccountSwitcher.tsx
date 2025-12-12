@@ -162,19 +162,8 @@ export default function AccountSwitcherEnhanced({
         return () => document.removeEventListener("mousedown", onDocClick);
     }, [addMenuOpen]);
 
-    const OUTLOOK_OAUTH_URL =
-        "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=771eedb1-ea75-41cd-a7a5-62e0b0c26c2d&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%2Fcrm%2Fbackend%2Fpublic%2Fapi%2Foutlook%2Fcallback&response_mode=query&scope=offline_access+Mail.Read+Mail.Send+User.Read+Mail.ReadWrite+Mail.ReadWrite.Shared&state=eyJ0ZW5hbnRfaWQiOiJhcmNoZXNjcm0iLCJlbXBsb3llZV9pZCI6MX0%3D&prompt=select_account";
-
     const chooseProvider = (provider: "gmail" | "outlook") => {
         setAddMenuOpen(false);
-
-        if (provider === "outlook") {
-            // Open OAuth page
-            window.open(OUTLOOK_OAUTH_URL, "_blank");
-            return;
-        }
-
-        // Gmail logic remains same
         onAddAccount?.(provider);
     };
 
