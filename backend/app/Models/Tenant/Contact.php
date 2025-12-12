@@ -322,7 +322,7 @@ class Contact extends Model implements HasMedia, AuditableContract
     public static function createFromRequest(ContactRequest $request)
     {
         $contact_det = $request->getContactPayload();
-        $contact_det['full_name'] = $contact_det['first_name'] . ' ' . $contact_det['last_name'];
+        $contact_det['full_name'] = !empty($contact_det['last_name'])?($contact_det['first_name'] . ' ' . $contact_det['last_name']):$contact_det['first_name'];
         $contact = self::create($contact_det);
 
         if ($request->profile_picture) {
