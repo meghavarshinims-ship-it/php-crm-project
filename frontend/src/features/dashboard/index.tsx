@@ -834,7 +834,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
                       </div>
                     ) :
-                    <LineChart data={revenueChart.data} margin={{ top: 0, right: 10, bottom: 0, left: 0 }}>
+                    <LineChart data={revenueChart.data} margin={{ top: 20, right: 10, bottom: 0, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis
                         dataKey="month"
@@ -860,7 +860,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         dataKey="value"
                         stroke="#4F46E5"
                         strokeWidth={2}
-                        dot={false}
+                        dot={true}
                         activeDot={{
                           r: 4,
                           fill: "#4F46E5",

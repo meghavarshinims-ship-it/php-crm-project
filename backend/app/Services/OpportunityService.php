@@ -296,6 +296,18 @@ class OpportunityService
                 'value' => $revenueByMonth->get($month, 0),
             ]);
 
+             $currentMonthNum = Carbon::now()->month;
+    
+            $chartData = $chartData->map(function ($item, $index) use ($currentMonthNum) {
+            $monthPosition = $index + 1; // 1 = Jan, 12 = Dec
+
+          
+            if ($monthPosition > $currentMonthNum) {
+                $item['value'] = null; // 🚀 stop line after current month
+            }
+            return $item;
+        });
+
             return response()->json([
                 'data' => $chartData,
                 'total_revenue' => number_format($chartData->sum('value')),
