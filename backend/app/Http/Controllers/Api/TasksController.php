@@ -156,7 +156,7 @@ class TasksController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Task $task)
+   public function destroy(Task $task)
     {
         try {
             // Delete related calendar appointment (if exists)

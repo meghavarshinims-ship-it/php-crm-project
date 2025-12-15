@@ -277,9 +277,9 @@ class EmailIntegrationController extends Controller
             // Store Gmail integration data for this employee
             $this->storeGmailIntegrationForEmployee($employeeId, $employeeData,$userProfile['email'],'email',$providerName);
 
-            Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+           /* Integration::where('provider', Integration::PROVIDER_OUTLOOK)
                 ->where('master_id', $employeeId)
-                ->delete();
+                ->delete();*/
 
             Log::info('Gmail integration successful for employee', [
                 'employee_id' => $employeeId,
