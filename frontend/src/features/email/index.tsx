@@ -370,7 +370,8 @@ const Email: FC = () => {
       // Update global selected email
       setActiveEmailFromSwitcher(acc.email);
 
-      toast.loading("Switching account...", { id: "switch", duration: 2000 });
+      toast.loading("Switching account...", { id: "switch" });
+      toast.dismiss("switch");
 
       // Refresh inbox & sent using selected email
       const [inboxData, sentData] = await Promise.all([
@@ -394,17 +395,38 @@ const Email: FC = () => {
 
   const handleAddAccount = async (provider: "gmail" | "outlook") => {
     try {
-      toast.loading(`Connecting to ${provider}...`, { id: "auth", duration: 3000 });
+      toast.loading(`Connecting to ${provider}...`, {
+        id: "auth",
+        duration: 3000,
+      });
 
-      const endpoint = provider === "gmail" ? "/gmail/auth-url" : "/outlook/auth-url";
+      const endpoint =
+        provider === "gmail" ? "/gmail/auth-url" : "/outlook/auth-url";
 
-      const { url } = await addAccountRedirect(endpoint);
+      const response = await addAccountRedirect(endpoint);
 
-      window.open(url, "_blank");
-      toast.success(`Redirecting to ${provider} authentication`, { id: "auth", duration: 2000 });
+      // Gmail response: { code, message, data: { url, ... } }
+      const authUrl =
+        provider === "gmail"
+          ? response?.data?.url
+          : response?.url; // keep outlook backward-compatible
+
+      if (!authUrl) {
+        throw new Error("Auth URL not found in response");
+      }
+
+      window.open(authUrl, "_blank");
+
+      toast.success(`Redirecting to ${provider} authentication`, {
+        id: "auth",
+        duration: 2000,
+      });
     } catch (err) {
       console.error(`Failed to initiate ${provider} auth:`, err);
-      toast.error(`Failed to connect to ${provider}`, { id: "auth", duration: 3000 });
+      toast.error(`Failed to connect to ${provider}`, {
+        id: "auth",
+        duration: 3000,
+      });
     }
   };
 

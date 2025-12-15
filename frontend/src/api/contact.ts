@@ -129,8 +129,13 @@ export const getRegions = async () => {
   return data.data
 }
 
-export const getTags = async () => {
-  const { data } = await axios.get(`/tags`)
+export const getTags = async (params?: any) => {
+  const { data } = await axios.get(`/tags`, { params })
+  return data.data
+}
+
+export const getTagById = async (id: number) => {
+  const { data } = await axios.get(`/tags/${id}`)
   return data.data
 }
 

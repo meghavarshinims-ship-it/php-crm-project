@@ -47,7 +47,7 @@ export function RenameDialog({
 
   const validateFileName = (name: string): boolean => {
     // Allow only alphanumeric characters and spaces
-    const regex = /^[a-zA-Z0-9\s]+$/
+    const regex = /^[a-zA-Z0-9()\s]+$/
     
     if (!name.trim()) {
       setError(isFolder ? 'Folder name is required' : 'File name is required')

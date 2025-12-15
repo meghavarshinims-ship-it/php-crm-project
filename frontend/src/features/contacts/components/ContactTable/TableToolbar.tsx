@@ -96,8 +96,9 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         if (mode === 'export') {
             handleExport('csv')
         } else {
-            setOpenImportExport(true)
+            // setOpenImportExport(true)
             setMode(mode)
+            navigate({ to: `/${identifier}/contacts/upload` })
         }
     }
     const clearAllFiltersObj = {
@@ -199,14 +200,14 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     const { t } = useTranslation();
     return (
         <div className='pt-1'>
-           
+
             <div className="flex justify-start items-start lg:justify-between lg:items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className='flex gap-3 flex-wrap'>
                     <div className="relative mr-3 md:mr-0">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                         <Input
                             type="text"
-                            placeholder={ t("contact.search") }
+                            placeholder={t("contact.search")}
                             value={searchInput}
                             // onChange={e => setSearchInput(e.target.value)}
                             onChange={(e) => setSearchInput(e.target.value)}
@@ -223,7 +224,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
                             {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                            <MultiSelectDropdown label={ t("contact.tags") } options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                            <MultiSelectDropdown label={t("contact.tags")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                             {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                             {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                             <Button
@@ -232,7 +233,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                 onClick={() => { setClearAllFilters(true) }}
                             >
                                 <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
-                                { t("contact.clear_filter") }
+                                {t("contact.clear_filter")}
                             </Button>
 
                         </div>
@@ -268,7 +269,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{ t("contact.add_contact") }</p>
+                                        <p>{t("contact.add_contact")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -283,7 +284,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>{ t("contact.add_tags") }</p>
+                                    <p>{t("contact.add_tags")}</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -305,7 +306,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>{ t("contact.remove_tags") }</p>
+                                    <p>{t("contact.remove_tags")}</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -321,7 +322,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{ t("contact.delete_confirmation.title") }</p>
+                                        <p>{t("contact.delete_confirmation.title")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -336,7 +337,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>{ t("contact.import") }</p>
+                                    <p>{t("contact.import")}</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -351,7 +352,22 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>{ t("contact.export") }</p>
+                                    <p>{t("contact.export")}</p>
+                                </TooltipContent>
+                            </Tooltip>
+
+                            {/* Bulk Actions */}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => navigate({ to: `/${identifier}/contacts/bulk-actions` })}>
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M8.01562 15.784H5.21429C3.43908 15.784 2 14.5585 2 12.7614C2 10.9644 3.43908 9.50762 5.21429 9.50762C5.335 9.50762 5.45417 9.51436 5.57143 9.52748V9.50762H5.61564C5.58646 9.27074 5.57143 9.02942 5.57143 8.78455C5.57143 5.58983 8.1298 3 11.2857 3C13.4228 3 15.2859 4.1876 16.2661 5.94642C16.5056 5.91075 16.7507 5.89227 17 5.89227C19.7614 5.89227 22 8.15838 22 10.9538C22 13.5036 20.1374 15.3819 17.7143 15.7328H15.125M11.6429 9.86915V21M11.6429 21L9.10937 18.5008M11.6429 21L14.1094 18.5008" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
+
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t("contact.bulk_actions")}</p>
                                 </TooltipContent>
                             </Tooltip>
                         </div>

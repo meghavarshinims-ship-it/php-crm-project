@@ -70,9 +70,18 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     const loadFromEmail = async () => {
       try {
         const accounts = await getConnectedAccounts();
-        if (accounts?.length > 0) {
-          setFromEmail(accounts[0].connected_account); // first account email
-        }
+
+        if (!accounts || accounts.length === 0) return;
+
+        // 🔥 Pick active account first, fallback to first item
+        const activeAccount =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0];
+
+        setFromEmail(activeAccount.connected_account);
+
+        console.log("Connected accounts:", accounts);
+        console.log("Active from email:", activeAccount.connected_account);
+
       } catch (err) {
         console.error("Failed to load connected accounts:", err);
       }

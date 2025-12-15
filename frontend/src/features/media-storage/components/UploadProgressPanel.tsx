@@ -5,6 +5,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+  import { useEffect } from "react";
 
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,16 +18,22 @@ export function UploadProgressPanel({
   onClose: () => void;
 }) {
   const entries = Object.entries(progress);
-  if (entries.length === 0) return null;
-
+  
   const totalFiles = entries.length;
   const completedFiles = entries.filter(([, pct]) => (Number(pct) || 0) >= 100).length;
 
-  // Show last 5 files at the bottom
-  //const recentEntries = entries.slice(-5);
-
-  // Check if all files are completed
   const allCompleted = completedFiles === totalFiles;
+
+  useEffect(() => {
+    if (allCompleted && totalFiles > 0) {
+      const timer = setTimeout(() => {
+        onClose();
+      }, 5000); // Auto close after 5 seconds
+      return () => clearTimeout(timer);
+    }
+  }, [allCompleted, totalFiles, onClose]);
+
+  if (entries.length === 0) return null;
 
   return (
     <div className="fixed bottom-4 right-4 w-80 z-50">
@@ -70,7 +77,7 @@ export function UploadProgressPanel({
                           {fileName}
                         </span>
                         <span className="text-sm font-medium text-gray-700">
-                          {safePct}%
+                          {safePct >= 100 ? "Completed" : `${safePct}%`}
                         </span>
                       </div>
 

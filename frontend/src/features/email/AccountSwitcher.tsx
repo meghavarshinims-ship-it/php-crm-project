@@ -59,7 +59,7 @@ export default function AccountSwitcherEnhanced({
     const [mainAccount, setMainAccount] = useState<Account | null>(null);
     const [loading, setLoading] = useState(true);
     const [addMenuOpen, setAddMenuOpen] = useState(false);
-
+    const [open, setOpen] = useState(false);
     const addMenuRef = useRef<HTMLDivElement | null>(null);
 
     // ----------------------------
@@ -110,22 +110,25 @@ export default function AccountSwitcherEnhanced({
     // ACCOUNT SWITCH
     // ----------------------------
     const handleSwitch = async (acc: Account) => {
+        setOpen(false); // close instantly
+
+        setMainAccount(acc);
+
+        setAccounts(prev =>
+            prev.map(a => ({
+                ...a,
+                isActive: a.email === acc.email ? 1 : 0,
+            }))
+        );
+
+        onAccountChange?.(acc);
+
         try {
+            // run API in background
             await activateEmail(acc.email);
-
-            // Update active state locally
-            setAccounts(prev =>
-                prev.map(a => ({
-                    ...a,
-                    isActive: a.email === acc.email ? 1 : 0,
-                }))
-            );
-
-            setMainAccount(acc);
-
-            onAccountChange?.(acc);
         } catch (err) {
             console.error("Failed to activate email:", err);
+            toast.error("Failed to activate email");
         }
     };
 
@@ -186,7 +189,7 @@ export default function AccountSwitcherEnhanced({
     const otherAccounts = accounts.filter(acc => acc.isActive !== 1);
 
     return (
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <button className="flex items-center gap-2 p-1 rounded-full hover:bg-gray-200 transition">
                     <Avatar className="h-7 w-7">
