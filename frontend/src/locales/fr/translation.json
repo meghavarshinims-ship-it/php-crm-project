@@ -2687,5 +2687,12 @@
         "favicon_size": "La taille du favicon ne doit pas dépasser 512 Ko"
       }
     }
+  },
+   "pagination": {
+    "go_back": "Retour",
+    "next": "Suivant",
+    "showing": "Affichage",
+    "results": "résultats",
+    "no_results": "Aucun résultat"
   }
 }

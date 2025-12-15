@@ -2620,5 +2620,12 @@
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
-}
+},
+"pagination": {
+    "go_back": "Regresar",
+    "next": "Siguiente",
+    "showing": "Mostrando",
+    "results": "resultados",
+    "no_results": "Sin resultados"
+  }
 }

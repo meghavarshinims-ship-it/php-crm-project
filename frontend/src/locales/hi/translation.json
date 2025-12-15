@@ -2793,6 +2793,24 @@
   "unread": "अपठित",
   "unread_notifcation": "कोई अपठित सूचनाएं नहीं",
   "no_notification": "अभी तक कोई सूचना नहीं"
+  },
+  "pagination": {
+    "go_back": "वापस जाएं",
+    "next": "अगला",
+    "showing": "दिखा रहा है",
+    "results": "परिणाम",
+    "no_results": "कोई परिणाम नहीं"
+  },
+   "filter": {
+    "owner": "स्वामी",
+    "followers": "अनुयायी",
+    "status": "स्थिति",
+    "opportunity_source": "अवसर स्रोत",
+    "no_results": "कोई परिणाम नहीं",
+    "opportunity_value": "अवसर मूल्य",
+    "filters": "फ़िल्टर्स",
+    "apply": "लागू करें",
+    "reset": "रीसेट करें"
   }
 
 }
