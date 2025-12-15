@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react'
-import { useParams } from '@tanstack/react-router'
+import { useParams, useNavigate } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
@@ -124,6 +124,32 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const { mutateAsync: setStorageProvider, isPending: updatingStorageProvider } = useSetStorageProvider()
   const { mutateAsync: disconnectProvider, isPending: disconnecting } = useDisconnectProvider(handleChangeDrive)
   const chunkUpload = useChunkUploadMutation(setUploadProgress);
+
+  const navigate = useNavigate()
+  const { identifier } = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
+  })
+
+  // Sync URL with actual storage provider
+  useEffect(() => {
+    // Don't redirect while updating provider to avoid race conditions
+    if (updatingStorageProvider) return
+    
+    if (driveStatus.data?.provider && !driveStatus.isLoading) {
+      const actualProvider = driveStatus.data.provider.toLowerCase().replace(/_/g, '-')
+      const currentUrlProvider = storage?.toLowerCase()
+
+
+      // Always redirect to match actual provider (including 'none')
+      if (actualProvider !== currentUrlProvider) {
+
+        navigate({
+          to: `/${identifier}/media-storage/${actualProvider}/${'home'}`,
+          replace: true,
+        })
+      }
+    }
+  }, [driveStatus.data?.provider, driveStatus.isLoading, updatingStorageProvider, storage, identifier, navigate])
 
 
   useEffect(() => {

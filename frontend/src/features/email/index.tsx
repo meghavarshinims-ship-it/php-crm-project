@@ -9,6 +9,7 @@ import {
   getSmsType,
   getListMessage,
   fetchContactEmails,
+  addAccountRedirect,
 } from '@/api/emailApi'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { PageHeader } from '@/components/ui/page-header'
@@ -176,6 +177,7 @@ const Email: FC = () => {
     lastMessage: string
     messages: ChatMessage[]
     loggable: any
+    type: string
   }
 
   useEffect(() => {
@@ -242,7 +244,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (smsId == null) return
     let mounted = true
-    getSmsType(smsId)
+    getSmsType(smsId, activeChat?.type)
       .then((emp) => {
         if (!mounted) return
         setSmsData(Array.isArray(emp) ? emp : [emp])
@@ -390,12 +392,28 @@ const Email: FC = () => {
     }
   };
 
+  const handleAddAccount = async (provider: "gmail" | "outlook") => {
+    try {
+      toast.loading(`Connecting to ${provider}...`, { id: "auth", duration: 3000 });
+
+      const endpoint = provider === "gmail" ? "/gmail/auth-url" : "/outlook/auth-url";
+
+      const { url } = await addAccountRedirect(endpoint);
+
+      window.open(url, "_blank");
+      toast.success(`Redirecting to ${provider} authentication`, { id: "auth", duration: 2000 });
+    } catch (err) {
+      console.error(`Failed to initiate ${provider} auth:`, err);
+      toast.error(`Failed to connect to ${provider}`, { id: "auth", duration: 3000 });
+    }
+  };
+
   return (
     <>
       <PageHeader>
         <div className='flex items-center gap-3'>
           <AccountSwitcherEnhanced
-            onAddAccount={(provider) => console.log("Add:", provider)}
+            onAddAccount={handleAddAccount}
             onAccountChange={(acc) => handleAccountSwitched(acc)}
             onSignOutAll={() => console.log("Logout all")}
           />
@@ -639,7 +657,7 @@ const Email: FC = () => {
                             <Avatar className="h-12 w-12">
                               {/* {!imgError ? ( */}
                               <AvatarImage
-                                src={activeChat?.loggable?.profile}
+                                src={chat?.loggable?.profile}
                                 alt={chat.loggable?.first_name || 'User'}
                                 className='h-10 w-10 rounded-full flex items-center justify-center'
                               // onError={() => setImgError(true)} // Trigger fallback if image fails

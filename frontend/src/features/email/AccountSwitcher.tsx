@@ -6,8 +6,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { getConnectedAccounts, activateEmail } from "@/api/emailApi";
+import { getConnectedAccounts, activateEmail, signOutAllAccount } from "@/api/emailApi";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/lib/toast-utils";
 
 // Generate consistent random background color
 function generateColor(str: string) {
@@ -56,7 +57,6 @@ export default function AccountSwitcherEnhanced({
 }: Props) {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [mainAccount, setMainAccount] = useState<Account | null>(null);
-    const [activeEmail, setActiveEmail] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [addMenuOpen, setAddMenuOpen] = useState(false);
 
@@ -96,7 +96,6 @@ export default function AccountSwitcherEnhanced({
                 const activeAcc = formattedAccounts.find(acc => acc.isActive === 1) ?? formattedAccounts[0];
 
                 setMainAccount(activeAcc);
-                setActiveEmail(activeAcc.email);
             } catch (err) {
                 console.error("Error loading accounts:", err);
             } finally {
@@ -123,11 +122,29 @@ export default function AccountSwitcherEnhanced({
             );
 
             setMainAccount(acc);
-            setActiveEmail(acc.email);
 
             onAccountChange?.(acc);
         } catch (err) {
             console.error("Failed to activate email:", err);
+        }
+    };
+
+    const handleSignOutAll = async () => {
+        try {
+            toast.loading("Signing out...", { id: "signout", duration: 2000 });
+
+            await signOutAllAccount();
+
+            toast.success("Signed out from all accounts", { id: "signout", duration: 2000 });
+
+            // Clear UI
+            setAccounts([]);
+            setMainAccount(null);
+
+            onSignOutAll?.();
+        } catch (err) {
+            console.error("Failed to sign out:", err);
+            toast.error("Sign out failed", { id: "signout", duration: 2000 });
         }
     };
 
@@ -145,19 +162,8 @@ export default function AccountSwitcherEnhanced({
         return () => document.removeEventListener("mousedown", onDocClick);
     }, [addMenuOpen]);
 
-    const OUTLOOK_OAUTH_URL =
-        "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=771eedb1-ea75-41cd-a7a5-62e0b0c26c2d&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%2Fcrm%2Fbackend%2Fpublic%2Fapi%2Foutlook%2Fcallback&response_mode=query&scope=offline_access+Mail.Read+Mail.Send+User.Read+Mail.ReadWrite+Mail.ReadWrite.Shared&state=eyJ0ZW5hbnRfaWQiOiJhcmNoZXNjcm0iLCJlbXBsb3llZV9pZCI6MX0%3D&prompt=select_account";
-
     const chooseProvider = (provider: "gmail" | "outlook") => {
         setAddMenuOpen(false);
-
-        if (provider === "outlook") {
-            // Open OAuth page
-            window.open(OUTLOOK_OAUTH_URL, "_blank");
-            return;
-        }
-
-        // Gmail logic remains same
         onAddAccount?.(provider);
     };
 
@@ -284,7 +290,7 @@ export default function AccountSwitcherEnhanced({
 
                         {/* Sign out option */}
                         <div
-                            onClick={() => onSignOutAll?.()}
+                            onClick={handleSignOutAll}
                             className="cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"
                         >
                             Sign out of all accounts

@@ -53,9 +53,9 @@ const handleResetFilter = (setAdvancedFilters: any) => {
   handleSearchContact('')
 }
 
-const checkAnyFieldFilled = (obj: Record<string, any>) => {
-  return Object.values(obj).some((value) => value !== "")
-}
+// const checkAnyFieldFilled = (obj: Record<string, any>) => {
+//   return Object.values(obj).some((value) => value !== "")
+// }
 
 export function FilterBlock() {
   const [isOpen, setIsOpen] = useState(false)
@@ -170,7 +170,7 @@ export function FilterBlock() {
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
           <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
-          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[36px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button>
+          {/* <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[36px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button> */}
         </div>
       </div>
     </>

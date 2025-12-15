@@ -557,6 +557,15 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
   const [currentMonth, setCurrentMonth] = useState<Date>(
     initialDate ? new Date(initialDate) : new Date(today.getFullYear(), today.getMonth(), 1)
   )
+    useEffect(() => {
+    if (taskReq.start_date) {
+        const parsed = new Date(taskReq.start_date);
+        if (!isNaN(parsed.getTime())) {
+        setDate(parsed);
+        setCurrentMonth(parsed);
+        }
+    }
+    }, [taskReq.start_date]);
 
   const { t } = useTranslation()
 
@@ -660,6 +669,9 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
             //   disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
               month={currentMonth}
               onMonthChange={handleMonthChangeFromCalendar}
+                modifiersClassNames={{
+                    today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
+                }}
             />
           </PopoverContent>
         </Popover>
@@ -687,7 +699,7 @@ export function TimePicker({
     const [selectedMinute, setSelectedMinute] = useState("00")
     const popoverRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
-    const isInitialMount = useRef(true)
+    const isInitialMount = useRef<string | null>(null);
 
     // Close popover when clicking outside
     useEffect(() => {
@@ -718,18 +730,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
-        const timeString = `${selectedHour}:${selectedMinute}`
+        const timeString = `${selectedHour}:${selectedMinute}`;
 
-        if (timeString === "00:00") {
-            return
+        if (isInitialMount.current !== null && isInitialMount.current !== timeString) {
+            onChange?.(timeString);
         }
 
-        if (isInitialMount.current) {
-            isInitialMount.current = false
-            return
-        }
-        onChange?.(timeString)
-    }, [selectedHour, selectedMinute])
+        isInitialMount.current = timeString;
+    }, [selectedHour, selectedMinute]);
+
+
 
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
@@ -921,6 +931,7 @@ const TaskModel = ({
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
+    const filledEditDefaults = useRef(false);
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -945,8 +956,8 @@ const TaskModel = ({
 
 
     useEffect(() => {
-        if (editMode && taskData) {
-
+        if (editMode && taskData &&  !filledEditDefaults.current) {
+            filledEditDefaults.current = true;
             // Convert backend ISO → MM/dd/yyyy
             const formattedStart = taskData.start_date
                 ? format(new Date(taskData.start_date), "MM/dd/yyyy")
@@ -1000,6 +1011,17 @@ const TaskModel = ({
         if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
         if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
 
+        const startTime = extractTime(taskReq.slot.start_time);
+        const endTime   = extractTime(taskReq.slot.end_time);
+            if (startTime && endTime) {
+            const [sh, sm] = startTime.split(":").map(Number);
+            const [eh, em] = endTime.split(":").map(Number);
+            const startTotal = sh * 60 + sm;
+            const endTotal   = eh * 60 + em;
+            if (endTotal <= startTotal) {
+                return toast.error("End time must be greater than start time", { duration: 3000 });
+            }
+        }
         setLoading(true)
         try {
             const note = textRef.current?.innerHTML || ''
@@ -1224,37 +1246,32 @@ const TaskModel = ({
                     label={t("contact.details.task_tab.start_time")}
                     value={taskReq.slot.start_time}
                     onChange={(time) => {
-                        const [h, m] = time.split(":").map(Number);
-                        const start = new Date();
-                        start.setHours(h, m);
+                    const [h, m] = time.split(":").map(Number);
+                    const start = new Date();
+                    start.setHours(h, m);
+                    const end = new Date(start.getTime() + 30 * 60000);
+                    const endTime = `${end.getHours().toString().padStart(2,"0")}:${end.getMinutes().toString().padStart(2,"0")}`;
+                    setTaskReq(prev => ({
+                        ...prev,
+                        slot: { start_time: time, end_time: endTime }
+                    }));
+                }}
 
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
-                        setTaskReq(prev => ({
-                            ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
-                    }}
                 />
 
                 <TimePicker
                     label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
-                    onChange={(time) =>
-                        setTaskReq(prev => ({
-                            ...prev,
-                            slot: {
-                                ...prev.slot,
-                                end_time: time,
-                            }
-                        }))
-                    }
-                    disabled={!taskReq.slot.start_time}
+                    // onChange={(time) =>
+                    //     setTaskReq(prev => ({
+                    //         ...prev,
+                    //         slot: {
+                    //             ...prev.slot,
+                    //             end_time: time,
+                    //         }
+                    //     }))
+                    // }
+                    disabled={true}
                 // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>

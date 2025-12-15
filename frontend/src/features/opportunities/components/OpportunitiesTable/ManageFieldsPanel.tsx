@@ -81,7 +81,6 @@ function SortableList({
         const newItems = [...items];
         const [moved] = newItems.splice(draggingIndex, 1);
         newItems.splice(index, 0, moved);
- const { t } = useTranslation();
         setDraggingIndex(index);
         onReorder(newItems);
     };

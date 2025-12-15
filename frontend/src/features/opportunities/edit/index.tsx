@@ -12,7 +12,7 @@ function Index({ component, title }: { component: React.ReactElement, title: str
     return (
         <EmployeesProvider>
             <PageHeader showBackButton backTo={`/${identifier}/opportunities/`} onclick={() => setEditOpportunityActiveTab('opportunity details')}>
-                <p className="text-lg font-semibold">{title}</p>
+                <p className="text-xs lg:text-lg font-semibold">{title}</p>
             </PageHeader>
 
             <Main className="bg-white">

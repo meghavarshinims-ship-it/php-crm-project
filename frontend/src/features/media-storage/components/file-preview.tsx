@@ -154,7 +154,7 @@ export function FilePreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0'>
+      <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0 max-h-[calc(100vh-100px)] overflow-auto'>
         {/* Header */}
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 p-6 pb-4'>
           <h2 className='text-xl font-semibold text-gray-900'>{file.name}</h2>
@@ -169,8 +169,8 @@ export function FilePreviewModal({
         </DialogHeader>
 
         {/* Preview */}
-       <div className='px-6 pb-4'>
-  <div className='relative overflow-hidden rounded-lg bg-gray-50'>
+       <div className='px-3 sm:px-6 pb-4 h-full overflow-hidden'>
+  <div className='relative overflow-hidden rounded-lg bg-gray-50 h-full'>
 
     {isError ? (
       <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
@@ -182,30 +182,23 @@ export function FilePreviewModal({
           src={imageSrc}
           alt={file.name}
           onError={() => setError(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-auto m-auto object-cover"
         />
       ) : (
        
-        <div className="h-40 w-40 p-2 flex items-center justify-center mx-auto">
+        <div className="h-50 w-50 p-2 flex items-center justify-center mx-auto">
           <img
             src={imageSrc}
             alt={file.name}
             onError={() => setError(true)}
-            className="max-h-full max-w-full object-contain"
+            className="w-30 object-cover"
           />
         </div>
       )
 
     )}
 
-    {/* Play icon for videos */}
-    {!isError && file.type === 'Video' && (
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="rounded-full bg-[#F0F1FE] p-2">
-          <Play className="h-6 w-6 text-white" />
-        </div>
-      </div>
-    )}
+
   </div>
 </div>
 
