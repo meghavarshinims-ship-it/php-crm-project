@@ -584,15 +584,20 @@ class EmailLogController extends Controller
         }
     }
 
-    public function getConnectedAccount()
+    public function getConnectedAccount(Request $request)
     {
         try {
             $master_id = auth()->user()->id;
+            $provider = isset($request->provider)??'';
             $integration = Integration::on('tenant')
             ->where('account_identifier','email')
             ->where('master_id',$master_id)
+            ->when($provider, function ($query) use ($provider) {
+                $query->where("provider", "like",$provider."%");
+            })
             ->orderBy('connection_order', 'asc')
             ->get();
+            
             $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture","active_gmail")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
@@ -633,6 +638,8 @@ class EmailLogController extends Controller
         ]);
         }
     }
+
+    
     public function signOutAllAccount(Request $request)
     {
         try {
