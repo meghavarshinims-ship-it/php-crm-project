@@ -240,6 +240,11 @@ protected function getFolderBreadcrumbs($drive, $folderId)
             foreach ($files as $file) {
                 $mimeType = $file->getMimeType();
                 $shortType = explode('/', $mimeType)[1] ?? null;
+
+                 if( $shortType=='x-zip-compressed'){
+                    $shortType ='zip';
+                }
+                
                 $formatted[] = [
                     'id' => $file->getId(),
                     'name' => $file->getName(),
@@ -869,7 +874,10 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         else $totalFiles++;
 
         $mimeType = $file->getMimeType();
-                $shortType = explode('/', $mimeType)[1] ?? null;
+        $shortType = explode('/', $mimeType)[1] ?? null;
+         if( $shortType=='x-zip-compressed'){
+                    $shortType ='zip';
+                }
 
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
@@ -884,6 +892,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
             'webContentLink'=> $file->getWebContentLink(),
             'thumbnailLink' => $file->getThumbnailLink(),
             'is_folder'     => $isFolder,
+            'fromType'      => 'GDRIVE',
         ];
     }
 
