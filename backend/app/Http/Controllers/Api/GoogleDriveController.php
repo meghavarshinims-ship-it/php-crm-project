@@ -530,84 +530,86 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         'paths' => $uploadedLocal
     ]);
 }
- public function chunkUpload(Request $request)
-{
-    $request->validate([
-        "chunk"        => "required|file",
-        "file_name"    => "required|string",
-        "chunk_index"  => "required|integer",
-        "total_chunks" => "required|integer",
-        "total_size"   => "required|integer",
-        "parent_id"    => "nullable|string",
-    ]);
-
-    $status = $this->resolver->status();
-
-    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-        return response()->json([
-            'error' => 'Chunk upload only supports Google Drive'
-        ], 400);
-    }
-
-    [$client, $drive] = $this->googleClientFromTenant();
-  //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
-
-    $fileName    = $request->file_name;
-    $chunk       = $request->file("chunk");
-    $chunkIndex  = intval($request->chunk_index);
-    $totalChunks = intval($request->total_chunks);
-    $totalSize   = intval($request->total_size);
-    $parentId    = $request->parent_id ?: "root";
-
-    $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId);
-
-    // --- Step 1: Start session ---
-    if ($chunkIndex === 0) {
-        $existsQuery = sprintf(
-            "name = '%s' and '%s' in parents and trashed = false",
-            addslashes($fileName),
-            $parentId
-        );
-
-        $existing = $drive->files->listFiles([
-            'q' => $existsQuery,
-            'fields' => 'files(id, name)',
-            'pageSize' => 1
+    public function chunkUpload(Request $request)
+    {
+        $request->validate([
+            "chunk"        => "required|file",
+            "file_name"    => "required|string",
+            "chunk_index"  => "required|integer",
+            "total_chunks" => "required|integer",
+            "total_size"   => "required|integer",
+            "parent_id"    => "nullable|string",
+            "mime_type"    => "nullable|string"
         ]);
 
-        $uploadName = count($existing->getFiles()) > 0
-            ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
-            : $fileName;
+        $status = $this->resolver->status();
 
-        $fileMetadata = [
-            'name' => $uploadName,
-            'parents' => [$parentId]
-        ];
-
-        $http = new \GuzzleHttp\Client();
-        $accessToken = $client->getAccessToken()['access_token'];
-
-        $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $accessToken,
-                'Content-Type' => 'application/json; charset=UTF-8',
-                'X-Upload-Content-Type' => $chunk->getMimeType(),
-                'X-Upload-Content-Length' => $totalSize,
-            ],
-            'json' => $fileMetadata,
-        ]);
-
-        $sessionUrl = $response->getHeader('Location')[0] ?? null;
-
-        if (!$sessionUrl) {
-            return response()->json(['error' => 'No session URL returned'], 500);
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json([
+                'error' => 'Chunk upload only supports Google Drive'
+            ], 400);
         }
 
-        cache()->put($sessionKey, [
-            "session_url" => $sessionUrl,
-            "bytes_uploaded" => 0,
-            "upload_name" => $uploadName
-        ], 3600);
+        [$client, $drive] = $this->googleClientFromTenant();
+      //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
+
+        $fileName    = $request->file_name;
+        $chunk       = $request->file("chunk");
+        $chunkIndex  = intval($request->chunk_index);
+        $totalChunks = intval($request->total_chunks);
+        $totalSize   = intval($request->total_size);
+        $parentId    = $request->parent_id ?: "root";
+        $mimeType    = $request->input('mime_type', $chunk->getMimeType());
+
+        $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId . auth()->id());
+
+        // --- Step 1: Start session ---
+        if ($chunkIndex === 0) {
+            $existsQuery = sprintf(
+                "name = '%s' and '%s' in parents and trashed = false",
+                addslashes($fileName),
+                $parentId
+            );
+
+            $existing = $drive->files->listFiles([
+                'q' => $existsQuery,
+                'fields' => 'files(id, name)',
+                'pageSize' => 1
+            ]);
+
+            $uploadName = count($existing->getFiles()) > 0
+                ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
+                : $fileName;
+
+            $fileMetadata = [
+                'name' => $uploadName,
+                'parents' => [$parentId]
+            ];
+
+            $http = new \GuzzleHttp\Client();
+            $accessToken = $client->getAccessToken()['access_token'];
+
+            $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $accessToken,
+                    'Content-Type' => 'application/json; charset=UTF-8',
+                    'X-Upload-Content-Type' => $mimeType,
+                    'X-Upload-Content-Length' => $totalSize,
+                ],
+                'json' => $fileMetadata,
+            ]);
+
+            $sessionUrl = $response->getHeader('Location')[0] ?? null;
+
+            if (!$sessionUrl) {
+                return response()->json(['error' => 'No session URL returned'], 500);
+            }
+
+            cache()->put($sessionKey, [
+                "session_url" => $sessionUrl,
+                "bytes_uploaded" => 0,
+                "upload_name" => $uploadName
+            ], 3600);
 
      /*   return response()->json([
             'message' => 'Resumable upload started',
