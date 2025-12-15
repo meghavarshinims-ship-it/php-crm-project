@@ -198,6 +198,7 @@
     "remove_tags": "Supprimer des étiquettes",
     "import": "Importer des contacts",
     "export": "Exporter des contacts",
+    "bulk_actions": "Actions en masse",
     "filters": "Filtres",
     "advanced_filters": "Filtre avancé",
     "first_name": "Prénom",
