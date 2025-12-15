@@ -103,10 +103,10 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const response = await fetch('https://ipapi.co/json/')
+        const response = await fetch('https://ipinfo.io/json')
         const data = await response.json()
-        if (data.country_code) {
-          const detectedCountry = data.country_code.toLowerCase()
+        if (data.country) {
+          const detectedCountry = data.country.toLowerCase()
           setDefaultCountry(detectedCountry)
           if (data.country_calling_code) {
             setPhoneCountryCode(data.country_calling_code.replace('+', ''))
@@ -531,7 +531,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           name: "phone",
                           required: true,
                           autoFocus: false,
-                          className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                          className: "w-full h-[40px] px-12 py-2 text-sm bg-white text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         }}
                         containerClass="w-full"
                         inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"

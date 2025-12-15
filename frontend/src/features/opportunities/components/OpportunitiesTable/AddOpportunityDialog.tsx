@@ -91,12 +91,31 @@ export function CustomPhoneInput({
   error,
   readOnly = false,
 }: CustomPhoneInputProps) {
+
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [])
+
   return (
     <div className='space-y-2'>
       <Label>{label}</Label>
       <div className=''>
         <PhoneInput
-          country='in'
+          country={defaultCountry}
           placeholder={placeholder}
           enableSearch
           value={value}
@@ -204,6 +223,7 @@ export function AddOpportunityDialog({
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
 
@@ -261,7 +281,7 @@ export function AddOpportunityDialog({
       if (!String(value).trim()) error = t("opportunity.add_opportunity.pipeline_required")
     }
     if (field === 'owner_id') {
-      if (!value.trim()) error =  t("opportunity.add_opportunity.owner_required")
+      if (!value.trim()) error = t("opportunity.add_opportunity.owner_required")
     }
 
     // if (field === "phone_no") {
@@ -410,7 +430,19 @@ export function AddOpportunityDialog({
         // safeFetch(getSources, setSources),
       ])
     }
-
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
     loadData()
   }, [])
 
@@ -634,7 +666,7 @@ export function AddOpportunityDialog({
                   <div className='space-y-2'>
                     <Label>{t("opportunity.add_opportunity.label_primary_phone_no")}</Label>
                     <PhoneInput
-                      country='in'
+                      country={defaultCountry}
                       placeholder={t("opportunity.add_opportunity. placeholder_primary_phone_no")}
                       enableSearch
                       value={formData.phone_no}
@@ -783,7 +815,7 @@ export function AddOpportunityDialog({
                       }}
                     >
                       <SelectTrigger className='w-full'>
-                        <SelectValue placeholder= {t("opportunity.add_opportunity.placeholder_status")}  />
+                        <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_status")} />
                       </SelectTrigger>
                       <SelectContent>
                         {statuses.length > 0 ? (
