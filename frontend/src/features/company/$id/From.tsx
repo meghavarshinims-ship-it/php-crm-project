@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { AlertCircle, Eye, EyeOff, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
+import { TFunction } from "i18next"
+import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -51,85 +53,104 @@ export function AddCompanySkeleton() {
 
 const passwordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*])/; 
 
-export const companySchema = z
-  .object({
-    name: z.string().nonempty("Company name is required").min(3, 'Company name must be at least 3 characters').max(50, "Company name must be at most 50 characters"),
-    email: z.string().email("Company email address is required").email("Company email address is invalid"),
-    phone: z
-      .string()
-      .nonempty("Phone number is required")
-      .transform((val) => val.replace(/\D/g, ""))
-      .refine((val) => val.length >= 7 && val.length <= 15, {
-        message: "Phone number must be between 7 and 15 digits",
-      }),
-    address: z.string().nonempty("Company address is required").min(3, 'Company address must be at least 3 characters'),
-    password: z
-    .string()
-    .max(50, "Password cannot exceed 50 characters")
-    .optional()
-    .refine(
-      (val) => !val || passwordRegex.test(val),
-      "Password must contain at least one uppercase letter, one lowercase letter, and one special character"
-    ),
-    confirmPassword: z.string().optional(),
-    reseller: z.string().optional(),
-    reseller_id: z.number().optional(),
-    crm_type: z.string().optional(),
-    contact_person: z.string().nonempty("Contact person is required").min(3, 'Contact person must be at least 3 characters').max(50, "Contact person must be at most 50 characters"),
-    status: z.string().optional(),
-    timezone_id: z.number().optional(),
-    
-    logo: z.any()
-    .optional()
-    .refine(
-      (file) => {
-        if (!file || typeof file === "string") return true; // allow existing URL in edit mode
+export const createCompanySchema = (t: TFunction) =>
+  z
+    .object({
+      name: z
+        .string()
+        .nonempty(t("company.form.validation.name_required", { defaultValue: "Company name is required" }))
+        .min(3, t("company.form.validation.name_min", { defaultValue: "Company name must be at least 3 characters" }))
+        .max(50, t("company.form.validation.name_max", { defaultValue: "Company name must be at most 50 characters" })),
+      email: z
+        .string()
+        .email(t("company.form.validation.email_required", { defaultValue: "Company email address is required" }))
+        .email(t("company.form.validation.email_invalid", { defaultValue: "Company email address is invalid" })),
+      phone: z
+        .string()
+        .nonempty(t("company.form.validation.phone_required", { defaultValue: "Phone number is required" }))
+        .transform((val) => val.replace(/\D/g, ""))
+        .refine(
+          (val) => val.length >= 7 && val.length <= 15,
+          {
+            message: t("company.form.validation.phone_length", {
+              defaultValue: "Phone number must be between 7 and 15 digits",
+            }),
+          }
+        ),
+      address: z
+        .string()
+        .nonempty(t("company.form.validation.address_required", { defaultValue: "Company address is required" }))
+        .min(3, t("company.form.validation.address_min", { defaultValue: "Company address must be at least 3 characters" })),
+      password: z
+        .string()
+        .max(50, t("company.form.validation.password_max", { defaultValue: "Password cannot exceed 50 characters" }))
+        .optional()
+        .refine(
+          (val) => !val || passwordRegex.test(val),
+          t("company.form.validation.password_strength", {
+            defaultValue:
+              "Password must contain at least one uppercase letter, one lowercase letter, and one special character",
+          })
+        ),
+      confirmPassword: z.string().optional(),
+      reseller: z.string().optional(),
+      reseller_id: z.number().optional(),
+      crm_type: z.string().optional(),
+      contact_person: z
+        .string()
+        .nonempty(t("company.form.validation.contact_required", { defaultValue: "Contact person is required" }))
+        .min(3, t("company.form.validation.contact_min", { defaultValue: "Contact person must be at least 3 characters" }))
+        .max(50, t("company.form.validation.contact_max", { defaultValue: "Contact person must be at most 50 characters" })),
+      status: z.string().optional(),
+      timezone_id: z.number().optional(),
 
-        const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/gif"];
-        return allowedTypes.includes(file.type);
-      },
-      { message: "Logo must be a PNG, JPG, or GIF file" }
-    )
+      logo: z
+        .any()
+        .optional()
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true
+
+            const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/gif"]
+            return allowedTypes.includes(file.type)
+          },
+          { message: t("company.form.validation.logo_type", { defaultValue: "Logo must be a PNG, JPG, or GIF file" }) }
+        )
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true
+            return file.size <= 2 * 1024 * 1024
+          },
+          { message: t("company.form.validation.logo_size", { defaultValue: "Logo size must not exceed 2MB" }) }
+        ),
+      favicon: z
+        .any()
+        .optional()
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true
+            const allowedTypes = ["image/png", "image/jpeg", "image/jpg", "image/x-icon", "image/vnd.microsoft.icon"]
+            return allowedTypes.includes(file.type)
+          },
+          { message: t("company.form.validation.favicon_type", { defaultValue: "Favicon must be a PNG or ICO file" }) }
+        )
+        .refine(
+          (file) => {
+            if (!file || typeof file === "string") return true
+            return file.size <= 512 * 1024
+          },
+          { message: t("company.form.validation.favicon_size", { defaultValue: "Favicon size must not exceed 512KB" }) }
+        ),
+    })
     .refine(
-      (file) => {
-        if (!file || typeof file === "string") return true; // allow URL
-        return file.size <= 2 * 1024 * 1024; // 2MB
-      },
-      { message: "Logo size must not exceed 2MB" }
-    ),
-    favicon: z.any()
-      .optional()
-      .refine(
-        (file) => {
-          if (!file || typeof file === "string") return true; // allow URL
-        const allowedTypes = [
-          "image/png",
-          "image/jpeg",
-          "image/jpg",
-          "image/x-icon",
-          "image/vnd.microsoft.icon"
-        ];
-          return allowedTypes.includes(file.type);
-        },
-        { message: "Favicon must be a PNG or ICO file" }
-      )
-      .refine(
-        (file) => {
-          if (!file || typeof file === "string") return true;
-          return file.size <= 512 * 1024; // 512KB max
-        },
-        { message: "Favicon size must not exceed 512KB" }
-      ),
-  
-  })
-  .refine(
-    (data) => !data.password || data.password === data.confirmPassword,
-    {
-      message: "Passwords do not match",
-      path: ["confirmPassword"],
-    }
-  )
-type CompanyFormValues = z.infer<typeof companySchema>
+      (data) => !data.password || data.password === data.confirmPassword,
+      {
+        message: t("company.form.validation.password_match", { defaultValue: "Passwords do not match" }),
+        path: ["confirmPassword"],
+      }
+    )
+
+type CompanyFormValues = z.infer<ReturnType<typeof createCompanySchema>>
 
 export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
   const isLetter = /^[A-Za-z0-9]$/.test(e.key);
@@ -155,13 +176,14 @@ const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
   const isEditMode = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const { company } = useAuth()
   const { data: existingCompany, isLoading: loadingCompany } = useCompany(Number(id))
   const createCompanyMutation = useCreateCompany()
   const updateCompanyMutation = useUpdateCompany()
 
   const form = useForm<CompanyFormValues>({
-    resolver: zodResolver(companySchema),
+    resolver: zodResolver(createCompanySchema(t)),
     defaultValues: {
       name: "",
       email: "",
@@ -257,14 +279,18 @@ const AddCompanyForm: React.FC = () => {
       });
       return;
     }
-    toast.error(response?.message || "Operation failed.", { duration: 3000 });
+    toast.error(response?.message || t("common.operation_failed", { defaultValue: "Operation failed." }), { duration: 3000 });
   }
 };
 
   return (
     <>
       <PageHeader showBackButton backTo={`/${identifier}/company`}>
-        <p className="text-lg font-semibold">{isEditMode ? "Edit Company" : "Add Company"}</p>
+        <p className="text-lg font-semibold">
+          {isEditMode
+            ? t("company.form.title_edit", { defaultValue: "Edit Company" })
+            : t("company.form.title_add", { defaultValue: "Add Company" })}
+        </p>
       </PageHeader>
 
       <Main className="rounded-xl bg-white px-4 py-6">
@@ -301,12 +327,16 @@ const AddCompanyForm: React.FC = () => {
                       <FormItem className="flex items-center gap-4">
                         {/* Image Preview */}
                         <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                          <img src={imageSrc} alt="Company Logo" className="object-cover w-full h-full" />
+                          <img
+                            src={imageSrc}
+                            alt={t("company.form.logo_alt", { defaultValue: "Company Logo" })}
+                            className="object-cover w-full h-full"
+                          />
                         </div>
 
                         <div className="flex flex-col w-full">
                           <FormLabel className="text-sm font-medium text-gray-800">
-                            Company Logo
+                            {t("company.form.logo_label", { defaultValue: "Company Logo" })}
                           </FormLabel>
 
                           {/* Upload + Remove */}
@@ -314,7 +344,7 @@ const AddCompanyForm: React.FC = () => {
                             {/* Upload Button */}
                             <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
                               <Upload className="h-4 w-4" />
-                              Upload
+                              {t("common.upload", { defaultValue: "Upload" })}
                               <input
                                 type="file"
                                 accept="image/*"
@@ -335,7 +365,7 @@ const AddCompanyForm: React.FC = () => {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
-                            Support PNG, JPG, GIF under 2MB.
+                            {t("company.form.logo_help", { defaultValue: "Support PNG, JPG, GIF under 2MB." })}
                           </p>
                         </div>
                       </FormItem>
@@ -379,12 +409,16 @@ const AddCompanyForm: React.FC = () => {
                       <FormItem className="flex items-center gap-4">
                         {/* Image Preview */}
                         <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                          <img src={imageSrc} alt="Company Logo" className="object-cover w-full h-full" />
+                          <img
+                            src={imageSrc}
+                            alt={t("company.form.favicon_alt", { defaultValue: "Company Favicon" })}
+                            className="object-cover w-full h-full"
+                          />
                         </div>
 
                         <div className="flex flex-col w-full">
                           <FormLabel className="text-sm font-medium text-gray-800">
-                            Company Favicon
+                            {t("company.form.favicon_label", { defaultValue: "Company Favicon" })}
                           </FormLabel>
 
                           {/* Upload + Remove */}
@@ -392,7 +426,7 @@ const AddCompanyForm: React.FC = () => {
                             {/* Upload Button */}
                             <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
                               <Upload className="h-4 w-4" />
-                              Upload
+                              {t("common.upload", { defaultValue: "Upload" })}
                               <input
                                 type="file"
                                 accept="image/*"
@@ -413,7 +447,9 @@ const AddCompanyForm: React.FC = () => {
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
-                            Support PNG, JPG, GIF under 512KB.
+                            {t("company.form.favicon_help", {
+                              defaultValue: "Support PNG, JPG, GIF under 512KB.",
+                            })}
                           </p>
                         </div>
                       </FormItem>
@@ -449,11 +485,15 @@ const AddCompanyForm: React.FC = () => {
 
                       return (
                         <FormItem>
-                          <FormLabel>Reseller Name</FormLabel>
+                          <FormLabel>
+                            {t("company.form.reseller_label", { defaultValue: "Reseller Name" })}
+                          </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange} disabled={isLoading || isError}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Reseller" />
+                                <SelectValue
+                                  placeholder={t("company.form.reseller_placeholder", { defaultValue: "Select Reseller" })}
+                                />
                               </SelectTrigger>
 
                               <SelectContent className="max-h-80 overflow-y-auto">
@@ -462,15 +502,23 @@ const AddCompanyForm: React.FC = () => {
                                   <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
                                     <input
                                       type="text"
-                                      placeholder="Search Reseller..."
+                                      placeholder={t("company.form.reseller_search", { defaultValue: "Search Reseller..." })}
                                       className="w-full px-2 py-1 border rounded"
                                       value={searchTerm}
                                       onChange={(e) => setSearchTerm(e.target.value)}
                                     />
                                   </div>
                                 )}
-                                {isLoading && <SelectItem value="loading" disabled>Loading resellers...</SelectItem>}
-                                {isError && <SelectItem value="error" disabled>Failed to load resellers</SelectItem>}
+                                {isLoading && (
+                                  <SelectItem value="loading" disabled>
+                                    {t("company.form.reseller_loading", { defaultValue: "Loading resellers..." })}
+                                  </SelectItem>
+                                )}
+                                {isError && (
+                                  <SelectItem value="error" disabled>
+                                    {t("company.form.reseller_error", { defaultValue: "Failed to load resellers" })}
+                                  </SelectItem>
+                                )}
                                 
                                 {!isLoading && !isError && filteredResellers.length > 0
                                   ? filteredResellers.map((r) => (
@@ -479,7 +527,9 @@ const AddCompanyForm: React.FC = () => {
                                       </SelectItem>
                                     ))
                                   : !isLoading && !isError && (
-                                      <SelectItem value="na" disabled>No resellers available</SelectItem>
+                                      <SelectItem value="na" disabled>
+                                        {t("company.form.reseller_empty", { defaultValue: "No resellers available" })}
+                                      </SelectItem>
                                     )}
                               </SelectContent>
                             </Select>
@@ -501,8 +551,16 @@ const AddCompanyForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                     <FormItem>
-                      <FormLabel className="gap-1">Company Name <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter Company Name" {...field} onKeyDown={allowLettersOnly(field.value)}/></FormControl>
+                      <FormLabel className="gap-1">
+                        {t("company.form.fields.name.label", { defaultValue: "Company Name" })} <span className="text-red-500">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t("company.form.fields.name.placeholder", { defaultValue: "Enter Company Name" })}
+                          {...field}
+                          onKeyDown={allowLettersOnly(field.value)}
+                        />
+                      </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
                           <AlertCircle className="h-4 w-4 flex-shrink-0" />
@@ -523,9 +581,19 @@ const AddCompanyForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                     <FormItem>
-                      <FormLabel className="gap-1">Company Email <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input type="email" placeholder="Enter Company Email" {...field} disabled={!!isEditMode}
-                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
+                      <FormLabel className="gap-1">
+                        {t("company.form.fields.email.label", { defaultValue: "Company Email" })} <span className="text-red-500">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder={t("company.form.fields.email.placeholder", { defaultValue: "Enter Company Email" })}
+                          {...field}
+                          disabled={!!isEditMode}
+                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
+                          onKeyDown={preventLeadingSpace(field.value)}
+                        />
+                      </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
                           <AlertCircle className="h-4 w-4 flex-shrink-0" />
@@ -548,9 +616,17 @@ const AddCompanyForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                     <FormItem>
-                      <FormLabel className="gap-1">Contact Person <span className="text-red-500">*</span></FormLabel>
+                      <FormLabel className="gap-1">
+                        {t("company.form.fields.contact_person.label", { defaultValue: "Contact Person" })} <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter Contact Person" {...field} onKeyDown={allowLettersOnly(field.value)} />
+                        <Input
+                          placeholder={t("company.form.fields.contact_person.placeholder", {
+                            defaultValue: "Enter Contact Person",
+                          })}
+                          {...field}
+                          onKeyDown={allowLettersOnly(field.value)}
+                        />
                       </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
@@ -575,8 +651,13 @@ const AddCompanyForm: React.FC = () => {
                         <PhoneInputField
                           {...(field as any)}
                           control={form.control as any}
-                          label={<span className="gap-1">Phone Number <span className="text-red-500">*</span></span>}
-                          placeholder="Enter Contact Number"
+                          label={
+                            <span className="gap-1">
+                              {t("company.form.fields.phone.label", { defaultValue: "Phone Number" })}{" "}
+                              <span className="text-red-500">*</span>
+                            </span>
+                          }
+                          placeholder={t("company.form.fields.phone.placeholder", { defaultValue: "Enter Contact Number" })}
                         />
                       </FormControl>
                       {fieldError && (
@@ -599,8 +680,18 @@ const AddCompanyForm: React.FC = () => {
                     const fieldError = formState.errors[field.name]
                     return (
                     <FormItem>
-                      <FormLabel className="gap-1">Company Address <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter Company Address" {...field} onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
+                      <FormLabel className="gap-1">
+                        {t("company.form.fields.address.label", { defaultValue: "Company Address" })} <span className="text-red-500">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={t("company.form.fields.address.placeholder", {
+                            defaultValue: "Enter Company Address",
+                          })}
+                          {...field}
+                          onKeyDown={preventLeadingSpace(field.value)}
+                        />
+                      </FormControl>
                       {fieldError && (
                         <div className="flex items-center gap-1 text-red-500">
                           <AlertCircle className="h-4 w-4 flex-shrink-0" />
@@ -620,15 +711,25 @@ const AddCompanyForm: React.FC = () => {
                   name="crm_type"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Industry</FormLabel>
+                      <FormLabel>
+                        {t("company.form.fields.industry.label", { defaultValue: "Industry" })}
+                      </FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select Industry" />
+                            <SelectValue
+                              placeholder={t("company.form.fields.industry.placeholder", {
+                                defaultValue: "Select Industry",
+                              })}
+                            />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="default">General</SelectItem>
-                            <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                            <SelectItem value="default">
+                              {t("company.form.fields.industry.general", { defaultValue: "General" })}
+                            </SelectItem>
+                            <SelectItem value="homeBuilder">
+                              {t("company.form.fields.industry.home_builder", { defaultValue: "Home Builder" })}
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -648,10 +749,18 @@ const AddCompanyForm: React.FC = () => {
                         const fieldError = formState.errors[field.name]
                         return (
                         <FormItem>
-                          <FormLabel className="gap-1">Password <span className="text-red-500">*</span></FormLabel>
+                          <FormLabel className="gap-1">
+                            {t("company.form.fields.password.label", { defaultValue: "Password" })} <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input className="pr-10" type={showPassword ? "text" : "password"} placeholder="Enter Password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                              <Input
+                                className="pr-10"
+                                type={showPassword ? "text" : "password"}
+                                placeholder={t("company.form.fields.password.placeholder", { defaultValue: "Enter Password" })}
+                                {...field}
+                                onKeyDown={preventLeadingSpace(field.value)}
+                              />
                               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>
@@ -676,10 +785,18 @@ const AddCompanyForm: React.FC = () => {
                         const fieldError = formState.errors[field.name]
                         return (
                         <FormItem>
-                          <FormLabel className="gap-1">Confirm Password <span className="text-red-500">*</span></FormLabel>
+                          <FormLabel className="gap-1">
+                            {t("company.form.fields.confirm_password.label", { defaultValue: "Confirm Password" })} <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input className="pr-10" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                              <Input
+                                className="pr-10"
+                                type={showConfirmPassword ? "text" : "password"}
+                                placeholder={t("company.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })}
+                                {...field}
+                                onKeyDown={preventLeadingSpace(field.value)}
+                              />
                               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>
@@ -701,7 +818,7 @@ const AddCompanyForm: React.FC = () => {
               {/* Buttons */}
               <div className="col-span-12 mt-4 flex justify-end gap-3">
                 <Button type="reset" variant="outline" onClick={() => navigate({ to: `/${identifier}/company` })}>
-                  Cancel
+                  {t("common.cancel", { defaultValue: "Cancel" })}
                 </Button>
                 <Button
                   type="submit"
@@ -712,8 +829,12 @@ const AddCompanyForm: React.FC = () => {
                   }
                 >
                   {isEditMode
-                    ? updateCompanyMutation.isPending ? "Updating..." : "Update"
-                    : createCompanyMutation.isPending ? "Submitting..." : "Submit"}
+                    ? updateCompanyMutation.isPending
+                      ? t("common.updating", { defaultValue: "Updating..." })
+                      : t("common.update", { defaultValue: "Update" })
+                    : createCompanyMutation.isPending
+                      ? t("common.submitting", { defaultValue: "Submitting..." })
+                      : t("common.submit", { defaultValue: "Submit" })}
                 </Button>
               </div>
             </form>

@@ -42,20 +42,52 @@ export function RenameDialog({
 
 
   const { name, ext } = splitNameAndExt(currentFileName)
-const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+  const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+  const [error, setError] = useState('')
 
-   const handleSave = async () => {
-    if (!fileName.trim()) return
+  const validateFileName = (name: string): boolean => {
+    // Allow only alphanumeric characters and spaces
+    const regex = /^[a-zA-Z0-9()\s]+$/
+    
+    if (!name.trim()) {
+      setError(isFolder ? 'Folder name is required' : 'File name is required')
+      return false
+    }
+    
+    if (!regex.test(name)) {
+      setError(isFolder 
+        ? 'Folder name can only contain letters, numbers, and spaces'
+        : 'File name can only contain letters, numbers, and spaces'
+      )
+      return false
+    }
+    
+    setError('')
+    return true
+  }
+
+  const handleFileNameChange = (value: string) => {
+    setFileName(value)
+    if (value.trim()) {
+      validateFileName(value)
+    } else {
+      setError('')
+    }
+  }
+
+  const handleSave = async () => {
+    if (!validateFileName(fileName)) return
 
     const finalName = isFolder ? fileName.trim() : fileName.trim() + ext
 
     await onRename(finalName)
+    setError('')
     onOpenChange(false)
-  //  setFileName('')
   }
 
   const handleCancel = () => {
     setFileName(isFolder ? currentFileName : name)
+    setError('')
     onOpenChange(false)
   }
 
@@ -91,14 +123,17 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
             <Input
               id='fileName'
               value={fileName}
-              onChange={(e) => setFileName(e.target.value)}
-              className='text-primary-700'
+              onChange={(e) => handleFileNameChange(e.target.value)}
+              className={`text-primary-700 ${error ? 'border-red-500' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleSave()
                 }
               }}
             />
+            {error && (
+              <p className='text-red-500 text-xs mt-1'>{error}</p>
+            )}
           </div>
 
           <div className='flex justify-end gap-3 pt-4'>

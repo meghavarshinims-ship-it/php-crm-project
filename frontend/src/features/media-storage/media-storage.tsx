@@ -103,7 +103,7 @@ export default function MediaStorage() {
     handleSort,
     viewMode,
     handleChangeViewMode,
-    driveStatus: { data: storage, isLoading, ...storageStatus },
+    driveStatus: { data: storage, isLoading },
     files,
     folders,
     isLoading: loadingCreation ,
@@ -126,21 +126,6 @@ export default function MediaStorage() {
 
 
 
-
-  
-
- 
-
-  if (storageStatus.isError) {
-    return (
-      <div className='flex h-full w-full items-center justify-center'>
-        <p className='text-center text-gray-500'>
-          Failed to load storage drives. Please try again later.
-        </p>
-      </div>
-    )
-  }
-
   if (storage?.provider === STORAGE_PROVIDERS.NONE) {
     return ( <>
      <div className='min-h-screen bg-white p-4 md:p-6'>
@@ -156,24 +141,6 @@ export default function MediaStorage() {
     </>)
   }
 
-  /*if (!Array.isArray(files.data?.data)) {
-    return (
-      <div className='flex-col items-center justify-center'>
-        <NoFilesIcon width={300} />
-        <p className='text-center text-gray-500'>No files found.</p>
-      </div>
-    )
-  }*/
-
-  if (files.isError) {
-    return (
-      <div className='flex h-full w-full items-center justify-center'>
-        <p className='text-center text-gray-500'>
-          Failed to load files. Please try again later.
-        </p>
-      </div>
-    )
-  }
 
   const folderInfo = folders.data?.folders?.map((folder) => ({
      id: String(folder.path ?? folder.id),

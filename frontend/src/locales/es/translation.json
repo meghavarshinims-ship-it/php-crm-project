@@ -89,7 +89,16 @@
     "online": "En línea",
     "offline": "Fuera de línea",
     "options": "Opciones",
-    "no_results_found": "No se encontraron resultados"
+    "no_results_found": "No se encontraron resultados",
+    "yes_delete": "Sí, eliminar",
+    "select_date_range": "Seleccionar rango de fechas",
+    "placeholder_employee": "Seleccionar empleado",
+    "clear": "Limpiar",
+    "label_export": "Exportar",
+    "label_excel": "Excel",
+    "search_placeholder": "Buscar...",
+    "operation_failed": "La operación falló.",
+    "upload": "Subir"
   },
   "dashboard": {
     "title": "Panel de Control",
@@ -101,7 +110,7 @@
     "totalRevenue": "Ingresos Totales",
     "salesPipeline": "Pipeline de Ventas",
     "openTasks": "Tareas Abiertas",
-    "leadSource": "Fuente de Prospectos",
+    "leadSource": "Fuente del cliente potencial ganado",
     "recentActivity": "Actividad Reciente",
     "noTasksFound": "No se encontraron tareas",
     "noDataFound": "No se encontraron datos",
@@ -162,7 +171,14 @@
     "home_designs": "Diseños de casas",
     "qni": "Folleto QMI",
     "builder_options": "Opciones del constructor",
-    "route_planner": "Planificador de rutas"
+    "route_planner": "Planificador de rutas",
+    "client_settings": "Configuración del Cliente",
+    "invoice": "Factura",
+    "companies": "Empresas",
+    "reseller": "Distribuidor",
+    "reseller_billing": "Facturación",
+    "reseller_invoice": "Factura",
+    "beta": "Beta"
   },
   "contact": {
     "last_contacted": "Último contacto",
@@ -300,7 +316,7 @@
       "realtor_contact_details": "Detalles del Contacto",
       "realtor_update_but": "Actualizar",
       "doc_uploaded": "100% cargado",
-"doc_error": "Error",
+      "doc_error": "Error",
       "tabs": {
         "call": "Llamada",
         "text": "Mensaje",
@@ -504,7 +520,6 @@
         "deleting_single_contacts": "Eliminando contacto"
       }
     }
-
   },
   "employee": {
     "title": "Empleado",
@@ -580,187 +595,187 @@
     }
   },
   "calendar": {
-      "title": "Calendario",
-      "no_calendar_appointments_found": "No se encontraron citas en el calendario.",
-      "add_schedule": "Agregar horario",
-      "edit_schedule": "Editar horario",
-      "choose_calendar": "Elegir calendario",
-      "select_calendar": "Seleccionar calendario",
-      "calendar": "Calendario",
-      "title_label": "Título",
-      "enter_title": "Ingrese el título",
-      "add_guest": "Agregar invitado",
-      "invite": "Invitar",
-      "guests": "Invitados",
-      "add_external_users": "Agregar usuarios externos",
-      "email_address": "Dirección de correo",
-      "enter_email": "Ingrese el correo (separado por comas)",
-      "location": "Ubicación",
-      "choose_location": "Elegir ubicación",
-      "online": "En línea",
-      "in_person": "Presencial",
-      "default_calendar": "Calendario predeterminado",
-      "start_time": "Hora de inicio",
-      "select_start_time": "Seleccionar hora de inicio",
-      "select_end_time": "Seleccionar hora de finalización",
-      "end_time": "Hora de finalización",
-      "meeting_link": "Enlace de reunión",
-      "enter_meeting_link": "Ingrese el enlace de reunión",
-      "address": "Dirección",
-      "enter_address": "Ingrese la dirección",
-      "description": "Descripción",
-      "add_description": "Agregar descripción",
-      "date_time": "Fecha y hora",
-      "select_date_time": "Seleccionar fecha y hora",
-      "reminder": "Recordatorio",
-      "select_reminder": "Seleccionar recordatorio",
-      "at_time_of_event": "A la hora del evento",
-      "five_minutes_before": "5 minutos antes",
-      "ten_minutes_before": "10 minutos antes",
-      "fifteen_minutes_before": "15 minutos antes",
-      "thirty_minutes_before": "30 minutos antes",
-      "one_hour_before": "1 hora antes",
-      "two_hours_before": "2 horas antes",
-      "one_day_before": "1 día antes",
-      "two_days_before": "2 días antes",
-      "color": "Color",
-      "save": "Guardar",
-      "cancel": "Cancelar",
-      "update": "Actualizar",
-      "create_appointment_success": "Cita creada exitosamente",
-      "update_appointment_success": "Cita actualizada exitosamente",
-      "appointment_upate_error": "Error al actualizar la cita",
-      "appointment_create_error": "Error al crear la cita",
-      "unable_to_fetch_contact": "No se pudo obtener los datos del contacto",
-      "add_participants": "Agregar participantes que no están en contactos",
-      "reminder_minutes": "{{count}} minuto",
-      "reminder_minutes_plural": "{{count}} minutos",
-      "reminder_hours": "{{count}} hora",
-      "reminder_hours_plural": "{{count}} horas",
-      "reminder_days": "{{count}} día",
-      "reminder_days_plural": "{{count}} días",
-      "failed_to_fetch_appointment_details": "Error al obtener detalles de la cita",
-      "copy_link": "Copiar enlace",
-      "before": "antes",
-      "no_appointment_found": "No se encontró ninguna cita",
-      "delete_appointment_confirmation": "¿Está seguro de que desea eliminar esta cita? Esta acción no se puede deshacer.",
-      "time": "Hora",
-      "meeting_details": "Detalles de la reunión",
-      "copy_success": "Copiado exitosamente",
-      "copy_error": "Error al copiar el enlace",
-      "delete_appointment": "Eliminar cita",
-      "delete_success": "Cita eliminada exitosamente",
-      "delete_error": "Error al eliminar la cita",
-      "search_placeholder": "Buscar",
-      "status": "Estado",
-      "all": "Todos",
-      "active": "Activo",
-      "inactive": "Inactivo",
-      "type": "Tipo",
-      "personal": "Personal",
-      "event": "Evento",
-      "select_team_member": "Seleccionar miembro del equipo",
-      "search_team_members": "Buscar miembros del equipo...",
-      "no_team_member_found": "No se encontró ningún miembro del equipo.",
-      "clear_filter": "Limpiar filtro",
-      "calendar_name": "Nombre del calendario",
-      "duration": "Duración",
-      "date_updated": "Fecha de actualización",
-      "action": "Acción",
-      "share": "Compartir",
-      "to": "Para",
-      "select_unit": "Seleccionar unidad",
-      "duplicate": "Duplicar",
-      "archive": "Archivar",
-      "unarchive": "Desarchivar",
-      "deactivate": "Desactivar",
-      "activate": "Activar",
-      "delete": "Eliminar",
-      "no_data_found": "No se encontraron datos",
-      "confirm_share": "Confirmar compartir",
-      "share_success": "Compartido exitosamente",
-      "share_error": "Error al compartir el calendario",
-      "back": "Atrás",
-      "calendar_created_success": "¡Calendario creado exitosamente!",
-      "calendar_creation_failed": "¡Error al crear el calendario!",
-      "create_calendar": "Crear calendario",
-      "add_calendar": "Agregar calendario",
-      "enter_calendar_name": "Ingrese el nombre del calendario",
-      "calendar_type": "Tipo de calendario",
-      "select_type": "Seleccionar tipo",
-      "enter_description": "Ingrese la descripción",
-      "custom_url": "URL personalizada",
-      "enter_url": "Ingrese la URL",
-      "enter_duration": "Ingrese la duración",
-      "minutes": "Minutos",
-      "hours": "Horas",
-      "booking_availability": "Disponibilidad de reserva",
-      "submit": "Enviar",
-      "availability": "Disponibilidad",
-      "calendar_logo": "Logo del calendario",
-      "remove": "Eliminar",
-      "upload": "Subir",
-      "meeting_color": "Color de la reunión",
-      "please_upload_logo": "Por favor suba el logo",
-      "calendar_updated_success": "¡Calendario actualizado exitosamente!",
-      "update_failed": "Error al actualizar el calendario",
-      "my_availability": "Mi disponibilidad",
-      "unavailable": "No disponible",
-      "pick_date_time": "Elija una fecha y hora para la cita",
-      "next": "Siguiente",
-      "enter_details": "Ingrese los detalles",
-      "first_name_required": "Nombre*",
-      "enter_first_name": "Ingrese el nombre",
-      "last_name": "Apellido",
-      "enter_last_name": "Ingrese el apellido",
-      "phone_required": "Teléfono*",
-      "enter_phone": "Ingrese el número de teléfono",
-      "email_required": "Correo electrónico*",
-      "additional_info": "Información adicional",
-      "consent_text": "Confirmo que deseo recibir contenido de esta empresa utilizando la información de contacto que proporciono.",
-      "schedule_meeting": "Programar reunión",
-      "appointment_scheduled_success": "¡Cita programada exitosamente!",
-      "schedule_failed": "Error al programar la cita. Por favor intente nuevamente.",
-      "slot_interval": "Intervalo de espacio",
-      "save_availability": "Guardar disponibilidad",
-      "update_availability_failed": "Error al actualizar la disponibilidad",
-      "calendar_added_success": "Calendario agregado exitosamente",
-      "calendar_deleted_success": "Calendario eliminado exitosamente",
-      "delete_calendar_failed": "Error al eliminar el calendario",
-      "calendar_duplicated_success": "Calendario duplicado exitosamente",
-      "duplicate_calendar_failed": "Error al duplicar el calendario",
-      "calendar_archived_success": "Calendario archivado exitosamente",
-      "archive_calendar_failed": "Error al archivar el calendario",
-      "calendar_status_updated": "Estado del calendario actualizado",
-      "update_calendar_status_failed": "Error al actualizar el estado del calendario",
-      "validation": {
-        "calendar_name_required": "El nombre del calendario es requerido",
-        "calendar_name_min": "El nombre del calendario debe tener al menos 3 caracteres",
-        "calendar_name_max": "El nombre del calendario no debe exceder los 50 caracteres",
-        "team_member_required": "El miembro del equipo es requerido",
-        "description_required": "La descripción es requerida",
-        "description_min": "La descripción debe tener al menos 10 caracteres",
-        "description_max": "La descripción no debe exceder los 500 caracteres",
-        "meeting_duration_required": "La duración de la reunión es requerida",
-        "meeting_duration_invalid": "La duración debe ser un número válido entre 1 y 480",
-        "duration_type_required": "El tipo de duración es requerido",
-        "days_required": "Debe seleccionar al menos un día",
-        "weekday_required": "Debe seleccionar al menos un día de la semana",
-        "start_time_required": "La hora de inicio es requerida",
-        "invalid_time_format": "Formato de hora inválido",
-        "end_time_required": "La hora de finalización es requerida",
-        "end_time_after_start": "La hora de finalización debe ser después de la hora de inicio",
-        "calendar_type_required": "El tipo de calendario es requerido",
-        "overlap_error": "Los horarios no pueden superponerse en el mismo día",
-        "timezone_required": "La zona horaria es requerida",
-        "at_least_one_day_available": "Debe haber al menos un día disponible con horarios",
-        "slot_interval_required": "El intervalo de espacio es requerido",
-        "positive_number": "Debe ser un número mayor que cero",
-        "slot_interval_type_required": "Seleccione el tipo de intervalo de espacio",
-        "custom_url_required": "La URL personalizada es requerida",
-        "meeting_color_required": "Por favor seleccione un color de reunión"
-      }
-    },
+    "title": "Calendario",
+    "no_calendar_appointments_found": "No se encontraron citas en el calendario.",
+    "add_schedule": "Agregar horario",
+    "edit_schedule": "Editar horario",
+    "choose_calendar": "Elegir calendario",
+    "select_calendar": "Seleccionar calendario",
+    "calendar": "Calendario",
+    "title_label": "Título",
+    "enter_title": "Ingrese el título",
+    "add_guest": "Agregar invitado",
+    "invite": "Invitar",
+    "guests": "Invitados",
+    "add_external_users": "Agregar usuarios externos",
+    "email_address": "Dirección de correo",
+    "enter_email": "Ingrese el correo (separado por comas)",
+    "location": "Ubicación",
+    "choose_location": "Elegir ubicación",
+    "online": "En línea",
+    "in_person": "Presencial",
+    "default_calendar": "Calendario predeterminado",
+    "start_time": "Hora de inicio",
+    "select_start_time": "Seleccionar hora de inicio",
+    "select_end_time": "Seleccionar hora de finalización",
+    "end_time": "Hora de finalización",
+    "meeting_link": "Enlace de reunión",
+    "enter_meeting_link": "Ingrese el enlace de reunión",
+    "address": "Dirección",
+    "enter_address": "Ingrese la dirección",
+    "description": "Descripción",
+    "add_description": "Agregar descripción",
+    "date_time": "Fecha y hora",
+    "select_date_time": "Seleccionar fecha y hora",
+    "reminder": "Recordatorio",
+    "select_reminder": "Seleccionar recordatorio",
+    "at_time_of_event": "A la hora del evento",
+    "five_minutes_before": "5 minutos antes",
+    "ten_minutes_before": "10 minutos antes",
+    "fifteen_minutes_before": "15 minutos antes",
+    "thirty_minutes_before": "30 minutos antes",
+    "one_hour_before": "1 hora antes",
+    "two_hours_before": "2 horas antes",
+    "one_day_before": "1 día antes",
+    "two_days_before": "2 días antes",
+    "color": "Color",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "update": "Actualizar",
+    "create_appointment_success": "Cita creada exitosamente",
+    "update_appointment_success": "Cita actualizada exitosamente",
+    "appointment_upate_error": "Error al actualizar la cita",
+    "appointment_create_error": "Error al crear la cita",
+    "unable_to_fetch_contact": "No se pudo obtener los datos del contacto",
+    "add_participants": "Agregar participantes que no están en contactos",
+    "reminder_minutes": "{{count}} minuto",
+    "reminder_minutes_plural": "{{count}} minutos",
+    "reminder_hours": "{{count}} hora",
+    "reminder_hours_plural": "{{count}} horas",
+    "reminder_days": "{{count}} día",
+    "reminder_days_plural": "{{count}} días",
+    "failed_to_fetch_appointment_details": "Error al obtener detalles de la cita",
+    "copy_link": "Copiar enlace",
+    "before": "antes",
+    "no_appointment_found": "No se encontró ninguna cita",
+    "delete_appointment_confirmation": "¿Está seguro de que desea eliminar esta cita? Esta acción no se puede deshacer.",
+    "time": "Hora",
+    "meeting_details": "Detalles de la reunión",
+    "copy_success": "Copiado exitosamente",
+    "copy_error": "Error al copiar el enlace",
+    "delete_appointment": "Eliminar cita",
+    "delete_success": "Cita eliminada exitosamente",
+    "delete_error": "Error al eliminar la cita",
+    "search_placeholder": "Buscar",
+    "status": "Estado",
+    "all": "Todos",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "type": "Tipo",
+    "personal": "Personal",
+    "event": "Evento",
+    "select_team_member": "Seleccionar miembro del equipo",
+    "search_team_members": "Buscar miembros del equipo...",
+    "no_team_member_found": "No se encontró ningún miembro del equipo.",
+    "clear_filter": "Limpiar filtro",
+    "calendar_name": "Nombre del calendario",
+    "duration": "Duración",
+    "date_updated": "Fecha de actualización",
+    "action": "Acción",
+    "share": "Compartir",
+    "to": "Para",
+    "select_unit": "Seleccionar unidad",
+    "duplicate": "Duplicar",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "deactivate": "Desactivar",
+    "activate": "Activar",
+    "delete": "Eliminar",
+    "no_data_found": "No se encontraron datos",
+    "confirm_share": "Confirmar compartir",
+    "share_success": "Compartido exitosamente",
+    "share_error": "Error al compartir el calendario",
+    "back": "Atrás",
+    "calendar_created_success": "¡Calendario creado exitosamente!",
+    "calendar_creation_failed": "¡Error al crear el calendario!",
+    "create_calendar": "Crear calendario",
+    "add_calendar": "Agregar calendario",
+    "enter_calendar_name": "Ingrese el nombre del calendario",
+    "calendar_type": "Tipo de calendario",
+    "select_type": "Seleccionar tipo",
+    "enter_description": "Ingrese la descripción",
+    "custom_url": "URL personalizada",
+    "enter_url": "Ingrese la URL",
+    "enter_duration": "Ingrese la duración",
+    "minutes": "Minutos",
+    "hours": "Horas",
+    "booking_availability": "Disponibilidad de reserva",
+    "submit": "Enviar",
+    "availability": "Disponibilidad",
+    "calendar_logo": "Logo del calendario",
+    "remove": "Eliminar",
+    "upload": "Subir",
+    "meeting_color": "Color de la reunión",
+    "please_upload_logo": "Por favor suba el logo",
+    "calendar_updated_success": "¡Calendario actualizado exitosamente!",
+    "update_failed": "Error al actualizar el calendario",
+    "my_availability": "Mi disponibilidad",
+    "unavailable": "No disponible",
+    "pick_date_time": "Elija una fecha y hora para la cita",
+    "next": "Siguiente",
+    "enter_details": "Ingrese los detalles",
+    "first_name_required": "Nombre*",
+    "enter_first_name": "Ingrese el nombre",
+    "last_name": "Apellido",
+    "enter_last_name": "Ingrese el apellido",
+    "phone_required": "Teléfono*",
+    "enter_phone": "Ingrese el número de teléfono",
+    "email_required": "Correo electrónico*",
+    "additional_info": "Información adicional",
+    "consent_text": "Confirmo que deseo recibir contenido de esta empresa utilizando la información de contacto que proporciono.",
+    "schedule_meeting": "Programar reunión",
+    "appointment_scheduled_success": "¡Cita programada exitosamente!",
+    "schedule_failed": "Error al programar la cita. Por favor intente nuevamente.",
+    "slot_interval": "Intervalo de espacio",
+    "save_availability": "Guardar disponibilidad",
+    "update_availability_failed": "Error al actualizar la disponibilidad",
+    "calendar_added_success": "Calendario agregado exitosamente",
+    "calendar_deleted_success": "Calendario eliminado exitosamente",
+    "delete_calendar_failed": "Error al eliminar el calendario",
+    "calendar_duplicated_success": "Calendario duplicado exitosamente",
+    "duplicate_calendar_failed": "Error al duplicar el calendario",
+    "calendar_archived_success": "Calendario archivado exitosamente",
+    "archive_calendar_failed": "Error al archivar el calendario",
+    "calendar_status_updated": "Estado del calendario actualizado",
+    "update_calendar_status_failed": "Error al actualizar el estado del calendario",
+    "validation": {
+      "calendar_name_required": "El nombre del calendario es requerido",
+      "calendar_name_min": "El nombre del calendario debe tener al menos 3 caracteres",
+      "calendar_name_max": "El nombre del calendario no debe exceder los 50 caracteres",
+      "team_member_required": "El miembro del equipo es requerido",
+      "description_required": "La descripción es requerida",
+      "description_min": "La descripción debe tener al menos 10 caracteres",
+      "description_max": "La descripción no debe exceder los 500 caracteres",
+      "meeting_duration_required": "La duración de la reunión es requerida",
+      "meeting_duration_invalid": "La duración debe ser un número válido entre 1 y 480",
+      "duration_type_required": "El tipo de duración es requerido",
+      "days_required": "Debe seleccionar al menos un día",
+      "weekday_required": "Debe seleccionar al menos un día de la semana",
+      "start_time_required": "La hora de inicio es requerida",
+      "invalid_time_format": "Formato de hora inválido",
+      "end_time_required": "La hora de finalización es requerida",
+      "end_time_after_start": "La hora de finalización debe ser después de la hora de inicio",
+      "calendar_type_required": "El tipo de calendario es requerido",
+      "overlap_error": "Los horarios no pueden superponerse en el mismo día",
+      "timezone_required": "La zona horaria es requerida",
+      "at_least_one_day_available": "Debe haber al menos un día disponible con horarios",
+      "slot_interval_required": "El intervalo de espacio es requerido",
+      "positive_number": "Debe ser un número mayor que cero",
+      "slot_interval_type_required": "Seleccione el tipo de intervalo de espacio",
+      "custom_url_required": "La URL personalizada es requerida",
+      "meeting_color_required": "Por favor seleccione un color de reunión"
+    }
+  },
   "days": {
     "mon": "lun",
     "tue": "mar",
@@ -860,7 +875,7 @@
     "require_phone": "El número de teléfono es obligatorio",
     "company_profile_update": "Perfil de la empresa actualizado",
     "fail_company_profile_update": "Error al actualizar el perfil de la empresa",
-     "details": {
+    "details": {
       "page_title": "Detalles del contacto",
       "invalid_contact": "ID de contacto no válido"
     }
@@ -1142,14 +1157,22 @@
     "filesentry": "FilesEntry",
     "google_drive": "Google Drive",
     "create_folder": "Crear Carpeta",
-  "folder_name": "Nombre de la Carpeta",
-  "button_create": "Crear",
-  "placeholder_folder_name": "Ingrese el nombre de la carpeta"
+    "folder_name": "Nombre de la Carpeta",
+    "button_create": "Crear",
+    "placeholder_folder_name": "Ingrese el nombre de la carpeta"
   },
-  
   "opportunity": {
     "header_opportunity": "Oportunidad",
-    
+
+      "delete_pipeline": "Eliminar pipeline",
+  "alert_pipeline": "¿Estás seguro de que quieres eliminar el pipeline?",
+  "sucess_pipeline": "Pipeline eliminado correctamente",
+  "fail_pipeline": "Error al eliminar el pipeline",
+   "share_pipeline": "Compartir pipeline",
+  "search_users": "Buscar usuarios",
+  "save_changes": "Guardar cambios",
+  "header_add_opportunity": "Agregar oportunidad",
+
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1161,7 +1184,6 @@
       "placeholder_primary_email": "Ingrese el Correo Electrónico Principal",
       "label_primary_phone_no": "Número de Teléfono Principal",
       "placeholder_primary_phone_no": "Ingrese el Número de Teléfono Principal",
-      
       "header_opportunity_details": "Detalles de la Oportunidad",
       "opportunity_name": "Nombre de la Oportunidad",
       "placeholder_opportunity_name": "Ingrese el Nombre de la Oportunidad",
@@ -1196,9 +1218,17 @@
       "stage": "Etapa",
       "placeholder_stage_name": "Ingrese el Nombre de la Etapa",
       "add_stage": "Agregar Etapa",
-      "initial_stage": "Etapa Inicial"
+      "initial_stage": "Etapa Inicial",
+       "contact_required": "Se requiere el nombre del contacto principal",
+  "email_required": "Se requiere el correo electrónico principal",
+  "opportunity_required": "Se requiere el nombre de la oportunidad",
+  "stage_required": "Se requiere el nombre de la etapa",
+  "owner_required": "Se requiere el nombre del propietario",
+  "pipeline_required": "Se requiere el nombre del pipeline",
+   "contact_select": "Seleccionar contacto",
+  "search_placeholder": "Buscar contactos...",
+   "select_tags": "Seleccionar etiquetas"
     },
-    
     "edit_opportunity": {
       "edit_opportunity_header": "Editar Oportunidad",
       "header_contact_details": "Detalles de Contacto",
@@ -1211,7 +1241,6 @@
       "placeholder_primary_phone_no": "Ingrese el Número de Teléfono Principal",
       "additional_contacts": "Contactos Adicionales (Máx:10)",
       "no_data_found": "No se encontraron datos",
-      
       "header_opportunity_details": "Detalles de la Oportunidad",
       "opportunity_name": "Nombre de la Oportunidad",
       "pipeline": "Pipeline",
@@ -1264,24 +1293,115 @@
       "add_notes": "Agregar Notas",
       "no_tasks": "No hay tareas disponibles",
       "add_task": "Agregar Tarea",
-  "opportunity_name_required": "El nombre de la oportunidad es obligatorio",
-  "stage_required": "La etapa es obligatoria",
-  "valid_stage": "Por favor seleccione una etapa válida",
-  "placeholder_followers": "Seleccione seguidores",
-  "placeholder_business": "Ingrese el nombre de la empresa",
-  "drag_file": "Arrastre sus archivos para comenzar a cargar",
-  "or": "O",
-  "browse_files": "Examinar archivos",
-  "only_support": "Solo admite archivos .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv y .zip",
-  "maximum": "Máximo",
-  "files": "archivos",
-  " mb_per_file": " MB por archivo",
-  "placeholder_opportunity_name": "Ingrese el nombre de la oportunidad"
-
-    }
-  
-  
-},
+      "opportunity_name_required": "El nombre de la oportunidad es obligatorio",
+      "stage_required": "La etapa es obligatoria",
+      "valid_stage": "Por favor seleccione una etapa válida",
+      "placeholder_followers": "Seleccione seguidores",
+      "placeholder_business": "Ingrese el nombre de la empresa",
+      "drag_file": "Arrastre sus archivos para comenzar a cargar",
+      "or": "O",
+      "browse_files": "Examinar archivos",
+      "only_support": "Solo admite archivos .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv y .zip",
+      "maximum": "Máximo",
+      "files": "archivos",
+      " mb_per_file": " MB por archivo",
+      "placeholder_opportunity_name": "Ingrese el nombre de la oportunidad",
+      "calls_opportunity": {
+        "no_calls_found": "No se encontraron llamadas.",
+        "log_schedule": "Registre o programe una llamada para realizar un seguimiento de sus interacciones.",
+        "connect_twilio": "Conectar Twilio"
+      },
+      "text": {
+        "no_message": "No hay mensajes aún.",
+        "start_new_chat": "Inicie un nuevo chat para mantenerse conectado.",
+        "from": "De",
+        "to": "Para"
+      },
+      "email": {
+        "clear_inbox": "Bandeja de entrada vacía",
+        "no_email_message": "No hay correo nuevo en este momento - vuelva más tarde",
+        "compose": "Redactar",
+        "new_message": "Nuevo mensaje",
+        "cc": "Cc",
+        "bcc": "Cco",
+        "subject": "Asunto",
+        "body_text": "Texto del cuerpo",
+        "sending": "Enviando...",
+        "send": "Enviar",
+        "smart_assist": "Asistencia Inteligente",
+        "notes": {
+          "no_notes": "Aún no hay notas",
+          "notes_desc": "Añade una nota para capturar tus pensamientos o actualizaciones.",
+          "add_note": "Añadir Nota",
+          "discard": "Descartar"
+        },
+        "opportunity_tab": {
+          "opportunity_details": "Detalles de la Oportunidad",
+          "manage_appointment": "Gestionar Cita",
+          "tasks": "Tareas",
+          "notes": "Notas",
+          "calls": "Llamadas",
+          "text": "Texto",
+          "email": "Correo Electrónico"
+        },
+        "tasks": {
+          "assigned_to": "Asignado A",
+          "start_time": "Hora de Inicio",
+          "end_time": "Hora de Finalización",
+          "status": "Estado",
+          "select_status": "Seleccionar Estado",
+          "todo": "Por Hacer",
+          "in_progress": "En Progreso",
+          "done": "Hecho",
+          "priority": "Prioridad",
+          "select_priority": "Seleccionar Prioridad",
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta",
+          "title": "Título",
+          "placeholder_title": "Ingresar Título...",
+          "description": "Descripción",
+          "placeholder_description": "Ingresar Descripción",
+          "update_task": "Actualizar Tarea",
+          "add_task": "Añadir Tarea",
+          "adding": "Añadiendo...",
+          "task_title": "Estás al día. No hay tareas esperando acción.",
+  "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+        },
+  "list_opportunity": {
+    "opportunity_source": "Fuente de la Oportunidad",
+    "opportunity_amount": "Monto de la Oportunidad",
+    "name": "Nombre",
+    "call": "Llamar",
+    "message": "Mensaje",
+    "email": "Correo Electrónico",
+    "notes": "Notas",
+    "task": "Tarea"
+  },
+  "settings": {
+    "fields_in_table": "Campos en la Tabla",
+    "opportunity_name": "Nombre de la Oportunidad",
+    "contact": "Contacto",
+    "stage": "Etapa",
+    "opportunity_value": "Valor de la Oportunidad",
+    "status": "Estado",
+    "opportunity_owner": "Propietario de la Oportunidad",
+    "tags": "Etiquetas",
+    "created_on": "Creado el",
+    "updated_on": "Actualizado el",
+    "add_fields": "Agregar Campos",
+    "other_details": "Otros Detalles",
+    "industry_type": "Tipo de Industria",
+    "last_status_change_date": "Fecha del Último Cambio de Estado",
+    "last_stage_change_date": "Fecha del Último Cambio de Etapa",
+    "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
+    "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
+    "days_since_last_update": "Días Desde la Última Actualización",
+    "business_name": "Nombre del Negocio"
+  }
+        }
+      }
+    },
   "invoice": {
     "title": "Factura",
     "no_invoice_found": "No se encontró ninguna factura",
@@ -1497,7 +1617,6 @@
     "checking": "Verificando...",
     "view_details": "Ver detalles",
     "something_went_wrong": "Algo salió mal",
-
     "whatsapp": {
       "name": "WhatsApp",
       "description": "Conecta tu cuenta de WhatsApp Business para enviar y recibir mensajes a través del CRM.",
@@ -1535,13 +1654,11 @@
       "timezone": "Zona horaria",
       "waba_label": "WABA"
     },
-
     "facebook": {
       "name": "Facebook",
       "description": "Conecta tu Facebook con Arches CRM para sincronizar páginas y gestionar leads fácilmente.",
       "title": "Facebook"
     },
-
     "twilio": {
       "name": "Twilio",
       "description": "Integra Twilio para funciones de SMS y comunicación por voz.",
@@ -1570,7 +1687,6 @@
       "enter_twilio_api_secret": "Ingrese el secreto API",
       "enter_twilio_app_sid": "Ingrese el App SID"
     },
-
     "openai": {
       "name": "OpenAI",
       "description": "Integra modelos avanzados de IA de OpenAI para generación y análisis de texto.",
@@ -1589,7 +1705,6 @@
       "confirm_delete_config": "¿Seguro que deseas eliminar esta configuración? Esta acción no se puede deshacer.",
       "gemini_connected_warning": "Gemini ya está conectado. Desconéctalo primero para habilitar OpenAI."
     },
-
     "gemini": {
       "name": "Gemini",
       "description": "Conecta Gemini de Google para capacidades avanzadas de procesamiento de lenguaje.",
@@ -1608,7 +1723,6 @@
       "openai_connected_warning": "OpenAI ya está conectado. Desconéctalo primero para habilitar Gemini.",
       "disabled_openai_connected": "Deshabilitado (OpenAI conectado)"
     },
-
     "sendgrid": {
       "name": "SendGrid",
       "description": "Integra SendGrid para envío confiable de correos electrónicos y análisis.",
@@ -1630,7 +1744,6 @@
       "config_deleted": "¡Configuración de SendGrid eliminada!",
       "delete_failed": "Error al eliminar configuración"
     },
-
     "stripe": {
       "name": "Stripe",
       "description": "Conecta Stripe para procesar pagos de manera segura.",
@@ -1648,9 +1761,8 @@
       "config_deleted": "¡Configuración de Stripe eliminada!",
       "delete_failed": "Error al eliminar configuración de Stripe"
     },
-
     "gmail_outlook": {
-      "name": "Gmail/Outlook",
+      "name": "Gmail",
       "description": "Conecta tus cuentas de correo para comunicación fluida.",
       "connect_title": "Conectar correo",
       "connected": "Correo conectado correctamente",
@@ -1666,7 +1778,6 @@
       "outlook_connection_failed": "Error de conexión con Outlook",
       "outlook_title": "Outlook"
     },
-
     "linqhive": {
       "name": "Linqhive",
       "description": "Conecta Linqhive para integración avanzada de datos.",
@@ -1683,7 +1794,6 @@
       "personal_profile": "Perfil personal",
       "business_profile": "Perfil empresarial"
     },
-
     "common": {
       "something_went_wrong": "Algo salió mal",
       "invalid_date": "Fecha no válida",
@@ -1722,7 +1832,6 @@
     "home_design": "Diseño de Casa",
     "gallery": "Galería",
     "edit_home_design": "Editar Diseño de Casa",
-
     "labels": {
       "home_design_name": "Nombre del Diseño de Casa",
       "design_code": "Código Deslizante",
@@ -1743,7 +1852,6 @@
       "created": "creado",
       "updated": "actualizado"
     },
-
     "placeholders": {
       "name": "Ingrese el nombre del diseño de casa",
       "design_code": "Ingrese el código deslizante",
@@ -1761,14 +1869,12 @@
       "select_communities": "Seleccione comunidades",
       "select_brochure_id": "Seleccione folleto"
     },
-
     "filters": {
       "clear_filters": "Limpiar Filtros",
       "beds": "Dormitorios",
       "baths": "Baños",
       "square_feet": "Metraje"
     },
-
     "beds": {
       "label": "Dormitorios",
       "less_than_3": "Menos de 3 Dormitorios",
@@ -1778,7 +1884,6 @@
       "4_5": "4.5 Dormitorios",
       "5_plus": "5 o más Dormitorios"
     },
-
     "baths": {
       "label": "Baños",
       "less_than_3": "Menos de 3 Baños",
@@ -1788,13 +1893,11 @@
       "4_5": "4.5 Baños",
       "5_plus": "5 o más Baños"
     },
-
     "squareFeet": {
       "label": "Metraje",
       "less_than_3000": "Menos de 3000",
       "5500_plus": "5500 o más"
     },
-
     "actions": {
       "cancel": "Cancelar",
       "delete": "Eliminar",
@@ -1807,7 +1910,6 @@
       "export_home_designs": "Exportar Diseños de Casa",
       "close": "Cerrar"
     },
-
     "export": {
       "title": "Exportar Diseños de Casa",
       "description": "Exportar Diseños de Casa a documento de tabla o documento portáti",
@@ -1815,7 +1917,6 @@
       "csv": "Exportar como documento de tabla",
       "pdf": "Exportar como documento portáti"
     },
-
     "toasts": {
       "failed_load_static": "No se pudieron cargar los datos estáticos",
       "failed_load_data": "No se pudieron cargar los datos del diseño de casa",
@@ -1827,12 +1928,10 @@
       "export_success": "Diseños de casa exportados como {{type}}",
       "export_failed": "No se pudo exportar {{type}}"
     },
-
     "dialogs": {
       "delete_video_title": "¿Eliminar Video?",
       "delete_video_msg": "¿Está seguro de que desea eliminar este video? Esta acción no se puede deshacer."
     },
-
     "errors": {
       "name_required": "El nombre del diseño de casa es obligatorio",
       "name_max": "El nombre del diseño de casa debe tener menos de 50 caracteres",
@@ -1882,13 +1981,11 @@
     "choose_community": "Elegir comunidad",
     "all_communities": "Todas las Comunidades",
     "invalid_email_format": "Ingrese correos válidos, separados por comas.",
-
     "filters": {
       "community": "Nombre de la Comunidad",
       "home_design": "Diseño de Casa",
       "status": "Estado"
     },
-
     "mail_dialog": {
       "email_required": "El correo es obligatorio",
       "invalid_email_format": "Formato de correo inválido",
@@ -1916,7 +2013,6 @@
       "message": "Mensaje",
       "reset": "Reiniciar"
     },
-
     "property_pdf": {
       "price": "Precio",
       "lot_number": "Número del Lote",
@@ -1933,27 +2029,22 @@
       "website": "s-k-a-d-s-o-l-u-c-i-o-n-e-s punto com",
       "disclaimer": "*La información es confiable pero no garantizada. El comprador debe verificar todo."
     },
-
     "placeholders": {
       "community": "Elegir comunidad",
       "home_design": "Elegir diseño",
       "status": "Elegir estado"
     },
-
     "all_home_designs": "Todos los Diseños de Casa",
     "all_statuses": "Todos los Estados",
-
     "actions": {
       "clear_filters": "Limpiar Filtros",
       "send_mail": "Enviar Correo",
       "export_qmi": "Exportar Lista Q-M-I"
     },
-
     "errors": {
       "dropdown_fetch_failed": "No se pudieron cargar los filtros"
     }
   },
-
   "builderOptions": {
     "title": "Opciones del Constructor",
     "tabs": {
@@ -1969,21 +2060,17 @@
     "deleteConfirmation": "¿Seguro que desea eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
     "typeSelectAtLeastOne": "Tipo (seleccione al menos uno)",
     "saveChanges": "Guardar Cambios",
-
     "tableHeaders": {
       "modules": "Módulos"
     },
-
     "galleryTypes": {
       "community": "Comunidad",
       "homeDesign": "Diseños de Casa",
       "modelHome": "Casas Modelo"
     },
-
     "errors": {
       "selectAtLeastOneType": "Seleccione al menos un tipo."
     },
-
     "createSuccess": "{{label}} creado exitosamente",
     "createFailed": "No se pudo crear",
     "updateSuccess": "{{label}} actualizado exitosamente",
@@ -1991,7 +2078,6 @@
     "deleteSuccess": "{{label}} eliminado exitosamente",
     "deleteFailed": "No se pudo eliminar"
   },
-
   "community": {
     "title": "Comunidad",
     "communityName": "Nombre de la Comunidad",
@@ -2006,7 +2092,6 @@
     "exportSuccess": "Comunidad exportada como {{type}}",
     "exportFailed": "No se pudo exportar {{type}}",
     "preparingExport": "Preparando exportación...",
-
     "form": {
       "aboutCommunity": "Acerca de esta Comunidad",
       "communityName": "Nombre de la Comunidad",
@@ -2064,7 +2149,6 @@
       "updating": "Actualizando...",
       "updatingCommunity": "Editar Comunidad"
     },
-
     "fileManagement": {
       "addNewFile": "Agregar Nuevo Archivo",
       "confirmDeleteFile": "¿Desea eliminar este archivo? No se puede deshacer.",
@@ -2083,7 +2167,6 @@
       "filesUploaded": "Archivo(s) subido(s) exitosamente",
       "sortOrder": "Orden"
     },
-
     "lot": {
       "lots": "Lotes",
       "selectHomeDesign": "Seleccione Diseño de Casa",
@@ -2102,7 +2185,6 @@
       "lotNo": "Número de Lote",
       "sqFeet": "Metraje",
       "lotStatus": "Estado del Lote",
-
       "lotItem": {
         "lotPlaceholder": "Lote #",
         "selectHomeDesign": "Seleccione diseño",
@@ -2113,7 +2195,6 @@
       }
     }
   },
-
   "lot": {
     "table": {
       "lotNo": "Número de Lote",
@@ -2124,13 +2205,11 @@
       "sqFeet": "Metraje",
       "actions": "Acciones"
     },
-
     "deleteDialog": {
       "confirmDelete": "¿Está seguro?",
       "confirmDeleteLot": "¿Desea eliminar este lote? No se puede deshacer."
     }
   },
-
   "validation": {
     "titleRequired": "El título es obligatorio",
     "titleMinLength": "El título debe tener al menos 2 caracteres",
@@ -2140,5 +2219,407 @@
     "sortOrderWholeNumber": "El orden debe ser un número entero",
     "sortOrderMinValue": "El orden debe ser al menos 1",
     "phoneRequired": "El número telefónico es obligatorio"
-  }
+  },
+
+  "user_profile": {
+    "header_user_profile": "Perfil de Usuario",
+    "image_support": "Admitimos PNG y JPEG de menos de 2 MB",
+    "first_name": "Nombre",
+    "placeholder_first_name": "Ingrese el nombre",
+    "last_name": "Apellido",
+    "placeholder_last_name": "Ingrese el apellido",
+    "account_detail": "Detalles de la Cuenta",
+    "label_email": "Correo Electrónico",
+    "placeholder_email": "Ingrese el correo electrónico",
+    "label_mobile": "Número de Móvil",
+    "placeholder_mobile": "Ingrese el número de teléfono",
+    "placeholder_mobile_required": "Ingrese un número de móvil válido de 10 dígitos",
+    "label_phone": "Número de Teléfono",
+    "placeholder_phone": "Ingrese el número de teléfono",
+    "language_and_event_detail": "Detalles de Idioma y Evento",
+    "calendar": "Calendario",
+    "placeholder_calendar": "Buscar o seleccionar calendario",
+    "label_platform": "Idioma de la Plataforma",
+    "placeholder_language": "Buscar o seleccionar idioma",
+    "no_results": "No se encontraron resultados",
+    "time_zone": "Zona Horaria",
+    "placeholder_timezone": "Buscar o seleccionar zona horaria",
+    "header_account": "Seguridad de la Cuenta",
+    "label_password": "Contraseña actual",
+    "placeholder_password": "Ingrese la contraseña actual",
+    "label_new_password": "Nueva Contraseña",
+    "placeholder_new_password": "Ingrese la nueva contraseña",
+    "requirements": "8-15 caracteres",
+    "requirements_char": "Mayúsculas, minúsculas y caracteres especiales",
+    "label_confirm": "Confirmar contraseña",
+    "placeholder_confirm": "Confirmar nueva contraseña",
+    "label_signature": "Firma",
+    "enable_all": "Habilitar firma en todos los mensajes salientes",
+    "include_before_quoted": "Incluir esta firma antes del texto citado en las respuestas",
+    "updating": "Actualizando...",
+    "confirm_update": "Confirmar actualización",
+    "confirmation_message": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
+    "cancel": "Cancelar",
+    "confirm_button": "Sí, Aplicar",
+    "apply_changes": "Aplicar Cambios",
+    "prompt_apply_changes": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
+    "email_required": "Por favor, ingrese una dirección de correo electrónico válida",
+  "body_text": "Texto del cuerpo",
+  "upload": "Subir",
+  "remove": "Eliminar",
+  "notification": "Notificación",
+  "mark_as_read": "Marcar todo como leído",
+  "all": "Todo",
+  "unread": "No leído",
+  "unread_notifcation": "No hay notificaciones no leídas",
+  "no_notification": "Aún no hay notificaciones"
+
+
+  
+  },
+  "reseller_billing": {
+    "add_billing": "Agregar Facturación",
+    "edit_billing": "Editar Facturación",
+    "fields": {
+      "type": "Tipo",
+      "company": "Empresa",
+      "billing_frequency": "Frecuencia de Facturación",
+      "billing_type": "Tipo de Facturación",
+      "billing_month": "Mes de Facturación",
+      "billing_generation_date": "Fecha de Generación de Factura",
+      "cost": "Costo ($)",
+      "due_days": "Días de Vencimiento (máx 365)",
+      "tax_percentage": "Porcentaje de Impuesto (%)",
+      "total_cost": "Costo Total ($)",
+      "invoice_notes": "Notas de Factura"
+    },
+    "placeholders": {
+      "select_type": "Seleccionar Tipo",
+      "select_company": "Seleccionar Empresa",
+      "select_billing_frequency": "Seleccionar Frecuencia de Facturación",
+      "select_billing_type": "Seleccionar Tipo de Facturación",
+      "select_billing_month": "Seleccionar Mes de Facturación",
+      "select_day": "Seleccionar Día",
+      "enter_cost": "Ingresar Costo",
+      "enter_due_days": "Ingresar Días de Vencimiento",
+      "enter_tax_percentage": "Ingresar Porcentaje de Impuesto",
+      "enter_invoice_notes": "Ingrese sus Notas de Factura..."
+    },
+    "options": {
+      "company": "Empresa",
+      "reseller": "Revendedor",
+      "per_employee": "Por Empleado"
+    },
+    "validation": {
+      "company_required": "La empresa es obligatoria",
+      "billing_frequency_required": "La frecuencia de facturación es obligatoria",
+      "billing_type_required": "El tipo de facturación es obligatorio",
+      "cost_required": "El costo es obligatorio",
+      "cost_valid_number": "El costo debe ser un número válido",
+      "cost_greater_than_zero": "El costo debe ser mayor que 0",
+      "billing_day_required": "El día de facturación es obligatorio",
+      "billing_due_days_required": "Los días de vencimiento son obligatorios",
+      "billing_due_days_valid_number": "Los días de vencimiento deben ser un número válido",
+      "billing_due_days_greater_than_zero": "Los días de vencimiento deben ser mayores que 0",
+      "due_days_max_365": "Los días de vencimiento no pueden exceder 365",
+      "tax_percentage_required": "El porcentaje de impuesto es obligatorio",
+      "tax_percentage_valid_number": "El porcentaje de impuesto debe ser un número válido",
+      "tax_percentage_max_100": "El porcentaje de impuesto no puede exceder el 100%",
+      "billing_month_required": "El mes de facturación es obligatorio"
+    },
+    "messages": {
+      "failed_to_load": "Error al cargar los datos del formulario",
+      "updated_successfully": "Facturación actualizada exitosamente",
+      "created_successfully": "Facturación creada exitosamente",
+      "failed_to_save": "Error al guardar la facturación. Por favor, inténtelo de nuevo.",
+      "deleted_successfully": "Facturación eliminada exitosamente",
+      "failed_to_create": "Error al crear la facturación. Por favor, inténtelo de nuevo.",
+      "failed_to_update": "Error al actualizar la facturación. Por favor, inténtelo de nuevo.",
+      "failed_to_delete": "Error al eliminar la facturación. Por favor, inténtelo de nuevo.",
+      "invoice_stopped_successfully": "Generación de facturas detenida exitosamente",
+      "invoice_resumed_successfully": "Generación de facturas iniciada exitosamente",
+      "failed_to_stop_invoice": "Error al detener la generación de facturas. Por favor, inténtelo de nuevo.",
+      "failed_to_resume_invoice": "Error al reanudar la generación de facturas. Por favor, inténtelo de nuevo."
+    },
+    "cost_per": "Costo por {{frequency}}",
+    "total_employees": "Total de Empleados",
+    "no_company_available": "No hay empresa disponible"
+  },
+  "payment": {
+    "loading": "Cargando...",
+    "not_found": "Página no encontrada.",
+    "success_title": "¡Pago Exitoso!",
+    "company": "Empresa:",
+    "billing_details": "Detalles de Facturación",
+    "billing_type": "Tipo de Facturación",
+    "frequency": "Frecuencia",
+    "amount": "Monto",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "tax": "Impuesto",
+    "grand_total": "Total General",
+    "note": "Esta es una confirmación de su pago. Por favor, conserve este registro para su referencia.",
+    "add_payment_for": "Agregar Pago para {{clientName}}",
+    "fields": {
+      "payment_date": "Fecha de Pago",
+      "payment_mode": "Modo de Pago",
+      "transaction_id": "ID de Transacción",
+      "amount_paid": "Monto Pagado",
+      "invoice_status": "Estado de Factura",
+      "notes": "Notas / Comentarios"
+    },
+    "placeholders": {
+      "select_payment_date": "Seleccionar Fecha de Pago",
+      "select_payment_mode": "Seleccionar Modo de Pago",
+      "enter_transaction_id": "Ingresar ID de Transacción",
+      "enter_amount_paid": "Ingresar monto pagado",
+      "select_invoice_status": "Seleccionar Estado de Factura",
+      "enter_notes": "Ingrese cualquier observación o comentario..."
+    },
+    "payment_modes": {
+      "cash": "Efectivo",
+      "bank_transfer": "Transferencia Bancaria",
+      "upi": "UPI",
+      "cheque": "Cheque"
+    },
+    "invoice_statuses": {
+      "paid": "Pagado",
+      "partially_paid": "Parcialmente Pagado"
+    },
+    "validation": {
+      "payment_date_required": "La fecha de pago es obligatoria",
+      "payment_mode_required": "El modo de pago es obligatorio",
+      "transaction_id_required": "El ID de transacción es obligatorio",
+      "amount_required": "El monto pagado es obligatorio",
+      "amount_greater_than_zero": "El monto debe ser mayor que 0",
+      "amount_cannot_exceed": "El monto no puede ser mayor que ${{amount}}",
+      "invoice_status_required": "El estado de factura es obligatorio"
+    }
+  },
+  "invoiceSummary": {
+    "totalInvoices": "Total de Facturas",
+    "totalPaid": "Total Pagado",
+    "totalUnpaid": "Total Pendiente",
+    "dueInNext7Days": "Vence en los Próximos 7 Días",
+    "lastUpdate": "Última actualización"
+  },
+  "company": {
+    "createSuccess": "Empresa creada exitosamente",
+    "createError": "Error al crear la empresa. Por favor, inténtelo de nuevo.",
+    "updateSuccess": "Empresa actualizada exitosamente",
+    "updateError": "Error al actualizar la empresa. Por favor, inténtelo de nuevo.",
+    "deleteSuccess": "Empresa eliminada exitosamente",
+    "deleteError": "Error al eliminar la empresa. Por favor, inténtelo de nuevo.",
+    "title": "Empresas",
+    "errors": {
+      "load_failed": "Error al cargar los datos de la empresa. Por favor, inténtelo más tarde."
+    },
+    "empty": "No se encontraron empresas.",
+    "actions": {
+      "add": "Agregar Empresa"
+    },
+    "columns": {
+      "company_name": "Nombre de la Empresa",
+      "reseller_name": "Nombre del Revendedor",
+      "company_email": "Correo de la Empresa",
+      "contact_person": "Persona de Contacto",
+      "mobile_number": "Número de Móvil",
+      "user_count": "Cantidad de Usuarios",
+      "status": "Estado",
+      "action": "Acción"
+    },
+    "delete": {
+      "title": "¿Está seguro?",
+      "description": "Desea eliminar esta empresa. Esta acción no se puede deshacer."
+    },
+    "form": {
+      "title_add": "Agregar Empresa",
+      "title_edit": "Editar Empresa",
+      "logo_alt": "Logo de la Empresa",
+      "logo_label": "Logo de la Empresa",
+      "logo_help": "Compatible con PNG, JPG, GIF de menos de 2MB.",
+      "favicon_alt": "Favicon de la Empresa",
+      "favicon_label": "Favicon de la Empresa",
+      "favicon_help": "Compatible con PNG, JPG, GIF de menos de 512KB.",
+      "reseller_label": "Nombre del Revendedor",
+      "reseller_placeholder": "Seleccionar Revendedor",
+      "reseller_search": "Buscar Revendedor...",
+      "reseller_loading": "Cargando revendedores...",
+      "reseller_error": "Error al cargar revendedores",
+      "reseller_empty": "No hay revendedores disponibles",
+      "fields": {
+        "name": {
+          "label": "Nombre de la Empresa",
+          "placeholder": "Ingresar Nombre de la Empresa"
+        },
+        "email": {
+          "label": "Correo de la Empresa",
+          "placeholder": "Ingresar Correo de la Empresa"
+        },
+        "contact_person": {
+          "label": "Persona de Contacto",
+          "placeholder": "Ingresar Persona de Contacto"
+        },
+        "phone": {
+          "label": "Número de Teléfono",
+          "placeholder": "Ingresar Número de Contacto"
+        },
+        "address": {
+          "label": "Dirección de la Empresa",
+          "placeholder": "Ingresar Dirección de la Empresa"
+        },
+        "industry": {
+          "label": "Industria",
+          "placeholder": "Seleccionar Industria",
+          "general": "General",
+          "home_builder": "Constructor de Viviendas"
+        },
+        "password": {
+          "label": "Contraseña",
+          "placeholder": "Ingresar Contraseña"
+        },
+        "confirm_password": {
+          "label": "Confirmar Contraseña",
+          "placeholder": "Confirmar Contraseña"
+        }
+      },
+      "validation": {
+        "name_required": "El nombre de la empresa es obligatorio",
+        "name_min": "El nombre de la empresa debe tener al menos 3 caracteres",
+        "name_max": "El nombre de la empresa debe tener como máximo 50 caracteres",
+        "email_required": "El correo de la empresa es obligatorio",
+        "email_invalid": "El correo de la empresa no es válido",
+        "phone_required": "El número de teléfono es obligatorio",
+        "phone_length": "El número de teléfono debe tener entre 7 y 15 dígitos",
+        "address_required": "La dirección de la empresa es obligatoria",
+        "address_min": "La dirección de la empresa debe tener al menos 3 caracteres",
+        "password_max": "La contraseña no puede exceder 50 caracteres",
+        "password_strength": "La contraseña debe contener al menos una letra mayúscula, una letra minúscula y un carácter especial",
+        "password_match": "Las contraseñas no coinciden",
+        "contact_required": "La persona de contacto es obligatoria",
+        "contact_min": "La persona de contacto debe tener al menos 3 caracteres",
+        "contact_max": "La persona de contacto debe tener como máximo 50 caracteres",
+        "logo_type": "El logo debe ser un archivo PNG, JPG o GIF",
+        "logo_size": "El tamaño del logo no debe exceder 2MB",
+        "favicon_type": "El favicon debe ser un archivo PNG o ICO",
+        "favicon_size": "El tamaño del favicon no debe exceder 512KB"
+      }
+    }
+  },
+  "reseller": {
+    "title": "Revendedores",
+    "errors": { "load_failed": "Error al cargar los datos del revendedor. Por favor, inténtelo más tarde." },
+    "empty": "No se encontraron registros de revendedores.",
+    "actions": { "add": "Agregar Revendedor" },
+    "columns": {
+      "name": "Nombre del Revendedor",
+      "contact_person": "Persona de Contacto",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "created_at": "Creado el",
+      "action": "Acción"
+    },
+    "delete": {
+      "title": "Eliminar Revendedor",
+      "description": "¿Está seguro de que desea eliminar a {{name}}? Esta acción no se puede deshacer."
+    },
+    "deactivate": {
+      "title": "Desactivar Revendedor",
+      "description": "¿Está seguro de que desea desactivar a {{name}}?",
+      "loading": "Desactivando...",
+      "action": "Desactivar"
+    },
+    "toast": {
+      "create_success": "Revendedor creado exitosamente",
+      "create_error": "Error al crear el revendedor.",
+      "update_success": "Revendedor actualizado exitosamente",
+      "update_error": "Error al actualizar el revendedor.",
+      "delete_success": "Revendedor eliminado exitosamente",
+      "delete_error": "Error al eliminar el revendedor."
+    },
+    "form": {
+      "title_add": "Agregar Revendedor",
+      "title_edit": "Editar Revendedor",
+      "logo_alt": "Logo del Revendedor",
+      "logo_label": "Logo del Revendedor",
+      "logo_help": "Compatible con PNG, JPG, GIF de menos de 2MB.",
+      "favicon_alt": "Favicon del Revendedor",
+      "favicon_label": "Favicon del Revendedor",
+      "favicon_help": "Compatible con PNG, JPG de menos de 512KB.",
+      "sections": {
+        "business_details": "Detalles del Negocio"
+      },
+      "fields": {
+        "name": { "label": "Nombre del Revendedor", "placeholder": "Ingresar Nombre del Revendedor" },
+        "contact_person": { "label": "Persona de Contacto", "placeholder": "Ingresar Persona de Contacto" },
+        "phone": { "label": "Número de Teléfono", "placeholder": "Ingresar Número de Contacto" },
+        "email": { "label": "Correo", "placeholder": "Ingresar Dirección de Correo" },
+        "password": { "label": "Contraseña", "placeholder": "Ingresar Contraseña" },
+        "confirm_password": { "label": "Confirmar Contraseña", "placeholder": "Confirmar Contraseña" },
+        "business_name": { "label": "Nombre del Negocio", "placeholder": "Ingresar Nombre del Negocio" },
+        "business_niche": { "label": "Nicho de Negocio", "placeholder": "Ingresar Nicho de Negocio" },
+        "business_phone": { "label": "Teléfono del Negocio", "placeholder": "Ingresar Teléfono del Negocio" },
+        "address": { "label": "Dirección", "placeholder": "Ingresar Dirección" },
+        "country": {
+          "label": "País",
+          "placeholder": "Seleccionar País",
+          "search": "Buscar País...",
+          "empty": "No hay países disponibles"
+        },
+        "state": {
+          "label": "Estado",
+          "placeholder": "Seleccionar Estado",
+          "search": "Buscar Estado...",
+          "empty": "No hay estados disponibles"
+        },
+        "city": {
+          "label": "Ciudad",
+          "placeholder": "Seleccionar Ciudad",
+          "search": "Buscar ciudad...",
+          "empty": "No hay ciudades disponibles"
+        },
+        "zip": { "label": "Código Postal", "placeholder": "Ingresar Código Postal" }
+      },
+      "validation": {
+        "name_required": "El nombre del revendedor es obligatorio",
+        "name_min": "El nombre del revendedor debe tener al menos 3 caracteres",
+        "name_max": "El nombre del revendedor debe tener como máximo 50 caracteres",
+        "name_letters": "El nombre del revendedor debe contener solo letras",
+        "contact_required": "La persona de contacto es obligatoria",
+        "contact_min": "La persona de contacto debe tener al menos 3 caracteres",
+        "contact_max": "La persona de contacto debe tener como máximo 50 caracteres",
+        "contact_letters": "El nombre de la persona de contacto debe contener solo letras",
+        "phone_required": "El número de teléfono es obligatorio",
+        "phone_digits": "El número de teléfono debe contener solo dígitos",
+        "phone_length": "El número de teléfono debe tener entre 7 y 15 dígitos",
+        "email_required": "El correo es obligatorio",
+        "email_invalid": "Dirección de correo no válida",
+        "business_name_required": "El nombre del negocio es obligatorio",
+        "business_name_min": "El nombre del negocio debe tener al menos 3 caracteres",
+        "business_name_max": "El nombre del negocio debe tener como máximo 50 caracteres",
+        "business_name_letters": "El nombre del negocio debe contener solo letras",
+        "business_niche_required": "El nicho de negocio es obligatorio",
+        "business_niche_min": "El nicho de negocio debe tener al menos 3 caracteres",
+        "business_niche_max": "El nicho de negocio debe tener como máximo 50 caracteres",
+        "business_phone_required": "El teléfono del negocio es obligatorio",
+        "business_phone_digits": "El teléfono del negocio debe contener solo dígitos",
+        "business_phone_length": "El teléfono del negocio debe tener entre 7 y 15 dígitos",
+        "address_required": "La dirección es obligatoria",
+        "address_min": "La dirección debe tener al menos 3 caracteres",
+        "city_required": "La ciudad es obligatoria",
+        "state_required": "El estado es obligatorio",
+        "country_required": "El país es obligatorio",
+        "zip_required": "El código postal es obligatorio",
+        "zip_min": "El código postal debe tener al menos 5 caracteres",
+        "zip_max": "El código postal no debe exceder 10 caracteres",
+        "password_max": "La contraseña no puede exceder 50 caracteres",
+        "password_strength": "La contraseña debe contener al menos una letra mayúscula y un carácter especial",
+        "password_match": "Las contraseñas no coinciden",
+        "logo_type": "El logo debe ser un archivo PNG, JPG o GIF",
+        "logo_size": "El tamaño del logo no debe exceder 2MB",
+        "favicon_type": "El favicon debe ser un archivo PNG o ICO",
+        "favicon_size": "El tamaño del favicon no debe exceder 512KB"
+      }
+    }
+}
 }

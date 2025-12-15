@@ -1,48 +1,56 @@
-import { useQuery,useMutation, useQueryClient} from "@tanstack/react-query"
-import { InvoiceListResponse,createPayment, downloadInvoicePDFApi, getInvoiceDetails, getInvoices } from "../api/invoice"
-import { toast } from "@/lib/toast-utils"
-
-
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { 
+  InvoiceListResponse,
+  createPayment,
+  downloadInvoicePDFApi,
+  getInvoiceDetails,
+  getInvoices 
+} from "../api/invoice";
+import { toast } from "@/lib/toast-utils";
+import { useTranslation } from "react-i18next";
 
 export const useInvoice = (
   page: number,
   searchQuery: string,
   tab: string,
-  company_id?: number // <-- new optional param
+  company_id?: number
 ) => {
   return useQuery<InvoiceListResponse>({
     queryKey: ["invoices", page, searchQuery, tab, company_id],
     queryFn: () => getInvoices(page, searchQuery, tab, company_id),
-  })
-}
+  });
+};
 
-export const useCreatePayment= () => {
+export const useCreatePayment = () => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (payload: Record<string, any>) => createPayment(payload),
 
     onSuccess: () => {
-      // ✅ Refresh invoice list after creating
       queryClient.invalidateQueries({ queryKey: ["invoices"] });
 
-       toast.success("Payment created successfully!",{duration:3000});
-     
+      toast.success(t("invoice.payment_created"), { duration: 3000 });
     },
 
     onError: (error: any) => {
-       toast.error(error?.response?.data?.message ?? "Failed to create invoice",{duration:3000});
-     
+      toast.error(
+        error?.response?.data?.message ?? t("invoice.payment_failed"),
+        { duration: 3000 }
+      );
     },
   });
 };
+
 export const useInvoiceDetails = (company_id?: number) => {
   return useQuery({
-    queryKey: ['invoice-details', company_id],
+    queryKey: ["invoice-details", company_id],
     queryFn: () => getInvoiceDetails(company_id),
-    enabled: !!company_id, 
-  })
-}
+    enabled: !!company_id,
+  });
+};
+
 export const useDownloadInvoicePDF = () => {
   return useMutation({
     mutationFn: async (id: number) => {

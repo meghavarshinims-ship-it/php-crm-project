@@ -1,4 +1,4 @@
-import { useEffect, useState,useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import * as z from 'zod'
 import { useForm, Controller, FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -45,7 +45,7 @@ import { getCommunities } from '@/api/Dropdown'
 
 interface FormProps {
   id: string
-    initialFile?: File
+  initialFile?: File
 
 }
 
@@ -77,12 +77,29 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
 }) => {
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [])
   return (
     <PhoneInput
-      country='in'
+      country={defaultCountry}
       value={value}
-       onChange={(_val, data, _event, formattedValue) => {
-      
+      onChange={(_val, data, _event, formattedValue) => {
+
         onChange(formattedValue)
         if (onCountryCodeChange) {
           onCountryCodeChange((data as any)?.dialCode || '')
@@ -185,26 +202,26 @@ const schema = z.object({
       },
       { message: "Video must be 40 MB or less" }
     ),
-    
-    video_url: z.string().optional(),
 
-startPrice: z
-  .string()
-  .trim()
-  .min(1, 'Price is required')
-  .regex(
-    /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
-    'Price must be a positive number with up to 2 decimal places'
-  )
-  .refine((val) => {
-    const num = Number(val);
-    return !isNaN(num) && num > 0;
-  }, {
-    message: 'Price must be greater than zero',
-  })
-  .refine((val) => val.length <= 20, {
-    message: 'Price cannot exceed 20 digits',
-  }),
+  video_url: z.string().optional(),
+
+  startPrice: z
+    .string()
+    .trim()
+    .min(1, 'Price is required')
+    .regex(
+      /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
+      'Price must be a positive number with up to 2 decimal places'
+    )
+    .refine((val) => {
+      const num = Number(val);
+      return !isNaN(num) && num > 0;
+    }, {
+      message: 'Price must be greater than zero',
+    })
+    .refine((val) => val.length <= 20, {
+      message: 'Price cannot exceed 20 digits',
+    }),
 
   status_c: z.number().optional(),
   address: z.string().optional(),
@@ -234,7 +251,7 @@ startPrice: z
     .refine(
       (val) => !val || /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val.trim()),
       'Enter a valid URL'
-  ),
+    ),
   description: z.string().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
@@ -283,15 +300,15 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       phone_number_country_code: '91',
       sales_agent_id: '',
       video: initialFile || null,
-      video_url:'',
+      video_url: '',
       video_id: null,
 
-        amenities: '',
+      amenities: '',
       educationZone: '',
       hospital: '',
       supermarket: '',
       parks: '',
-      
+
     },
   })
   const {
@@ -299,7 +316,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors , isSubmitting},
+    formState: { errors, isSubmitting },
   } = form
 
   const navigate = useNavigate()
@@ -337,12 +354,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
   const [prefilledFile, setPrefilledFile] = useState<{ name: string; size: number } | null>(
-  initialFile ? { name: initialFile.name, size: initialFile.size } : null
-)
+    initialFile ? { name: initialFile.name, size: initialFile.size } : null
+  )
 
 
   useEffect(() => {
-    if (watchedName !=null) {
+    if (watchedName != null) {
       const newCode = generateSeoUrl(watchedName.trim())
       setValue('slugCode', newCode, { shouldValidate: true })
     }
@@ -369,14 +386,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [ homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
-         
+        const [homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
+
           getAllCommunityHomeDesigns(),
           getCountries(),
           getCommunities()
         ])
 
-  
+
 
         setCommunityHomeDesign(homeDesignRes)
 
@@ -402,7 +419,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         }
       } catch (error) {
         console.error('Error loading initial data:', error)
-      //  toast.error('Failed to load initial data.')
+        //  toast.error('Failed to load initial data.')
       }
     }
 
@@ -450,7 +467,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-   
+
 
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
@@ -460,7 +477,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         )
       }
 
-       if (Array.isArray(res.otherCommunities) && res.otherCommunities.length > 0) {
+      if (Array.isArray(res.otherCommunities) && res.otherCommunities.length > 0) {
         setValue(
           'otherCommunities',
           res.otherCommunities.map((d: any) => String(d.id))
@@ -509,7 +526,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
     const fetchStates = async () => {
 
-     
+
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({
@@ -580,23 +597,23 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   )
 
 
-    const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = async () => {
     try {
       setLoading(true)
-      await deleteVideo(video_id as number) 
-       setValue('video_id', null)
-       toast.success('Video deleted Successfully', { duration: 3000 })
+      await deleteVideo(video_id as number)
+      setValue('video_id', null)
+      toast.success('Video deleted Successfully', { duration: 3000 })
     } catch (error) {
       console.error("Error deleting video:", error)
       toast.success('Video delete failed', { duration: 3000 })
     } finally {
       setLoading(false)
-       setOpen(false)
+      setOpen(false)
     }
   }
 
 
-  const onSubmit =  async (data: any) => {
+  const onSubmit = async (data: any) => {
     const formData = new FormData()
 
     formData.append('name', data.communityName)
@@ -615,11 +632,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     formData.append('status_c', data.status_c)
     formData.append('page_url', data.communityWebsite)
 
-        if (data.amenities) formData.append('community_amenities', data.amenities)
-      if (data.educationZone) formData.append('nearest_school', data.educationZone)
-      if (data.hospital) formData.append('hospitals', data.hospital)
-      if (data.supermarket) formData.append('nearest_supermarket', data.supermarket)
-      if (data.parks) formData.append('parks', data.parks)
+    if (data.amenities) formData.append('community_amenities', data.amenities)
+    if (data.educationZone) formData.append('nearest_school', data.educationZone)
+    if (data.hospital) formData.append('hospitals', data.hospital)
+    if (data.supermarket) formData.append('nearest_supermarket', data.supermarket)
+    if (data.parks) formData.append('parks', data.parks)
 
     if (data.sales_agent_id && data.sales_agent_id != 'null') {
       formData.append('sales_agent_id', data.sales_agent_id)
@@ -643,9 +660,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       formData.append('model_homes[]', '')
     }
 
-      if (data.video instanceof File) {
-    formData.append('video', data.video)
-  }
+    if (data.video instanceof File) {
+      formData.append('video', data.video)
+    }
 
     if (communityId) formData.append('_method', 'PUT')
 
@@ -697,7 +714,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         {/* Basic Information */}
         <div className='space-y-6'>
-       <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
             {t('community.form.aboutCommunity')}
           </h3>
           <Separator className='mb-5' />
@@ -711,7 +728,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder={t('community.form.enterCommunityName')}
                 {...register('communityName')}
                 className={` w-full ${getErrorClass(errors, "communityName")}`}
-                // onChange={preventLeadingSpace}
+              // onChange={preventLeadingSpace}
               />
               {errors.communityName && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -760,16 +777,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 </SelectTrigger>
                 <SelectContent>
                   <div className='p-2'>
-                  <input
-                    placeholder={t('community.form.searchAgents')}
+                    <input
+                      placeholder={t('community.form.searchAgents')}
                       value={searchAgent}
                       onChange={(e) => {
                         setAgentSearch(e.target.value)
                         setSearchAgentChanged(true)
                       }}
-                    className='w-full rounded border p-1 text-sm'
-                  />
-                    
+                      className='w-full rounded border p-1 text-sm'
+                    />
+
                   </div>
                   {agents.length > 1 ? (
                     agents.map((option) => (
@@ -789,34 +806,34 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               </Select>
             </div>
 
-       
 
-           <div className='space-y-2'>
-                <Label>{t('community.form.contactNumber')}</Label>
 
-                <Controller
-                  name="phoneNumber"
-                  control={form.control}
-                  rules={{ required: t('validation.phoneRequired') }}
-                  render={({ field, fieldState: { error } }) => (
-                    <div>
-                      <PhoneInputField
-                        {...field}
-                        onCountryCodeChange={(code) =>
-                          form.setValue('phone_number_country_code', code)
-                        }
-                        placeholder={t('community.form.enterContactNumber')}
-                        required
-                      />
-                      {error && (
-                        <p className="text-destructive mt-1 text-xs">{error.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
+            <div className='space-y-2'>
+              <Label>{t('community.form.contactNumber')}</Label>
+
+              <Controller
+                name="phoneNumber"
+                control={form.control}
+                rules={{ required: t('validation.phoneRequired') }}
+                render={({ field, fieldState: { error } }) => (
+                  <div>
+                    <PhoneInputField
+                      {...field}
+                      onCountryCodeChange={(code) =>
+                        form.setValue('phone_number_country_code', code)
+                      }
+                      placeholder={t('community.form.enterContactNumber')}
+                      required
+                    />
+                    {error && (
+                      <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                    )}
+                  </div>
+                )}
+              />
             </div>
 
-           
+
 
 
 
@@ -860,20 +877,20 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               )}
             />
 
-           
+
 
           </div>
-   
-        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+
+          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
             {t('community.form.locationInfo')}
           </h3>
           <Separator className='mb-5' />
-     
+
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
 
-      
-             <div className='space-y-2'>
-             <Label>
+
+            <div className='space-y-2'>
+              <Label>
                 <span>{t('community.form.address')}</span>
                 <span className="text-xs text-gray-500">
                   ({t('community.form.maxCharacters', { count: 500 })})
@@ -1017,7 +1034,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 {...register('zip_code')}
                 className=' w-full'
                 maxLength={10}
-               onKeyDown={(e) => {
+                onKeyDown={(e) => {
                   if (
                     !/[a-zA-Z0-9]/.test(e.key) &&
                     !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)
@@ -1043,7 +1060,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-              <div className='space-y-2'>
+            <div className='space-y-2'>
               <Label>{t('community.form.latitude')}</Label>
               <Input
                 type='number'
@@ -1059,7 +1076,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-             <div className='space-y-2'>
+            <div className='space-y-2'>
               <Label>{t('community.form.longitude')}</Label>
               <Input
                 type='number'
@@ -1081,74 +1098,74 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
 
-           <div className='space-y-6'>
-          <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
-           {t('community.form.communityNeighborhoods')}
-          </h3>
-          <Separator />
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-            <div className='space-y-2'>
-              <Label>{t('community.form.amenities')}</Label>
-              <Input
-                type='text'
-                placeholder={t('community.form.enterAmenities')}
-                {...register('amenities')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>{t('community.form.educationZone')}</Label>
-              <Input
-                type='text'
-                placeholder={t('community.form.enterEducationZone')}
-                {...register('educationZone')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>{t('community.form.hospital')}</Label>
-              <Input
-                type='text'
-                placeholder={t('community.form.enterHospital')}
-                {...register('hospital')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>{t('community.form.supermarket')}</Label>
-              <Input
-                type='text'
-                placeholder={t('community.form.enterSupermarket')}
-                {...register('supermarket')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>{t('community.form.parks')}</Label>
-              <Input
+          <div className='space-y-6'>
+            <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
+              {t('community.form.communityNeighborhoods')}
+            </h3>
+            <Separator />
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+              <div className='space-y-2'>
+                <Label>{t('community.form.amenities')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterAmenities')}
+                  {...register('amenities')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.educationZone')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterEducationZone')}
+                  {...register('educationZone')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.hospital')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterHospital')}
+                  {...register('hospital')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.supermarket')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterSupermarket')}
+                  {...register('supermarket')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.parks')}</Label>
+                <Input
 
-                placeholder={t('community.form.enterParks')}
-                {...register('parks')}
-                className=' w-full'
-              />
+                  placeholder={t('community.form.enterParks')}
+                  {...register('parks')}
+                  className=' w-full'
+                />
+              </div>
             </div>
           </div>
-        </div>
 
 
 
 
-         <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
-         {t('community.form.salesMarketing')}
-        </h3>
-        <Separator />
+          <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
+            {t('community.form.salesMarketing')}
+          </h3>
+          <Separator />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-          
 
-           
+
+
             <div className='space-y-2'>
-        
+
               <Controller
                 control={form.control}
                 name='homeDesign'
@@ -1164,8 +1181,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-             <div className='space-y-2'>
-        
+            <div className='space-y-2'>
+
               <Controller
                 control={form.control}
                 name='otherCommunities'
@@ -1190,16 +1207,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 readOnly
               />
             </div>
-        
 
-         
+
+
             <div className='space-y-2'>
               <Label>{t('community.form.communityWebsiteUrl')}</Label>
               <Input
                 placeholder={t('community.form.enterCommunityWebsiteUrl')}
                 {...register('communityWebsite')}
                 className={` w-full ${getErrorClass(errors, "communityWebsite")}`}
-                
+
               />
               {errors.communityWebsite && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1208,102 +1225,102 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               )}
             </div>
 
-             <div className='space-y-2'>
+            <div className='space-y-2'>
               <Label>{t('community.form.uploadVideo')}</Label>
 
-<Controller
-  name="video"
-  control={form.control}
-  render={({ field, fieldState }) => {
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!e.target.files || e.target.files.length === 0) return
-      const selectedFile = e.target.files[0]
+              <Controller
+                name="video"
+                control={form.control}
+                render={({ field, fieldState }) => {
+                  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                    if (!e.target.files || e.target.files.length === 0) return
+                    const selectedFile = e.target.files[0]
 
-      field.onChange(selectedFile)
-      setPrefilledFile(null) // remove prefilled
-    }
+                    field.onChange(selectedFile)
+                    setPrefilledFile(null) // remove prefilled
+                  }
 
-    const handleRemove = () => {
-      field.onChange(null)
-      setPrefilledFile(null)
-      if (videoInputRef.current) videoInputRef.current.value = ""
-    }
+                  const handleRemove = () => {
+                    field.onChange(null)
+                    setPrefilledFile(null)
+                    if (videoInputRef.current) videoInputRef.current.value = ""
+                  }
 
-    const displayFile = field.value || prefilledFile
+                  const displayFile = field.value || prefilledFile
 
-    return (
-      <div>
-        <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
+                  return (
+                    <div>
+                      <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
-        {displayFile && (
-          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-            <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
-              {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
-            </span>
-            <X
-                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
-                  onClick={handleRemove}
-                />
-          </div>
-        )}
+                      {displayFile && (
+                        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                            {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
+                          </span>
+                          <X
+                            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                            onClick={handleRemove}
+                          />
+                        </div>
+                      )}
 
 
-       {video_id && (
-        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
-            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-            {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
-            </a>
-          </span>
+                      {video_id && (
+                        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+                              {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
+                            </a>
+                          </span>
 
-          {/* Delete icon */}
-          <X
-            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
-            onClick={() => setOpen(true)}
-          />
-        </div>
-      )}
+                          {/* Delete icon */}
+                          <X
+                            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                            onClick={() => setOpen(true)}
+                          />
+                        </div>
+                      )}
 
-      {/* ShadCN confirmation dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('community.form.deleteVideo')}</DialogTitle>
-          </DialogHeader>
+                      {/* ShadCN confirmation dialog */}
+                      <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>{t('community.form.deleteVideo')}</DialogTitle>
+                          </DialogHeader>
 
-          <p className="text-sm text-muted-foreground">
-            {t('community.form.confirmDeleteVideo')}
-          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {t('community.form.confirmDeleteVideo')}
+                          </p>
 
-          <DialogFooter className="mt-4">
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
-              {loading ? t('common.deleting') : t('common.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+                          <DialogFooter className="mt-4">
+                            <Button variant="outline" onClick={() => setOpen(false)}>
+                              {t('common.cancel')}
+                            </Button>
+                            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
+                              {loading ? t('common.deleting') : t('common.delete')}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
 
-        {fieldState.error && (
-          <p className="text-sm text-red-500">{fieldState.error.message}</p>
-        )}
-      </div>
-    )
-  }}
-/>
-              
+                      {fieldState.error && (
+                        <p className="text-sm text-red-500">{fieldState.error.message}</p>
+                      )}
+                    </div>
+                  )
+                }}
+              />
 
-          
+
+
             </div>
-          
+
           </div>
 
 
         </div>
 
-  
+
 
 
         {/* Description */}
@@ -1332,16 +1349,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           >
             {t('common.cancel')}
           </Button>
-           <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
-            >
-              {(isSubmitting)
-                ? (communityId ? t('common.updating') : t('common.submitting'))
-                : (communityId ? t('common.update') : t('common.submit'))}
-            </Button>
-                
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
+          >
+            {(isSubmitting)
+              ? (communityId ? t('common.updating') : t('common.submitting'))
+              : (communityId ? t('common.update') : t('common.submit'))}
+          </Button>
+
         </div>
       </form>
     </div>

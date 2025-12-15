@@ -1126,6 +1126,8 @@ Route::prefix('v1')->group(function () {
         // Outlook endpoints
         //----------------------------------
         Route::get('/connected-account', [EmailLogController::class, 'getConnectedAccount']);
+        Route::post('/sign-out-all-account', [EmailLogController::class,'signOutAllAccount']);
+        Route::post('/activate-email', [EmailLogController::class,'activateEmail']);
         Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
         Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
         Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);

@@ -128,6 +128,7 @@ export const BusinessProfile = () => {
     y: 25,
   })
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null)
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -712,6 +713,19 @@ const getCroppedImg = (
         setSelectedStateName(res?.state?.name);
       }
     });
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
   }, []);
 
 
@@ -967,7 +981,7 @@ const getCroppedImg = (
               </Label>
               <div>
                 <PhoneInput
-                  country={'in'}
+                  country={defaultCountry}
                   value={selectedPhone}
                   onChange={(_, __, ___, formattedValue) => {
                     setSelectedPhone(formattedValue)
@@ -1392,7 +1406,7 @@ const getCroppedImg = (
               </Label>
               <div>
                 <PhoneInput
-                  country={'in'}
+                  country={defaultCountry}
                   value={selectedWorkPhone}
                   onChange={(_, __, ___, formattedValue) => {
                     setSelectedWorkPhone(formattedValue)

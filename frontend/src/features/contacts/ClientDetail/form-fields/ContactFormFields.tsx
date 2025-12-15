@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -15,6 +15,7 @@ import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
 import { Label } from '@radix-ui/react-label';
+import { getUserLocation } from '@/api/Employee';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -88,6 +89,41 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     placeholder,
     onCountryCodeChange,
 }) => {
+    const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+
+    // Detect user's country from IP first
+    useEffect(() => {
+        const detectUserCountry = async () => {
+            try {
+                const resp = await fetch('https://ipinfo.io/json')
+                const data = await resp.json()
+                if (data?.country) {
+                    const detected = String(data.country).toLowerCase()
+                    setDefaultCountry(detected || 'in')
+                    if (data?.country_calling_code) {
+                        const dial = String(data.country_calling_code).replace('+', '')
+                        onCountryCodeChange?.(dial)
+                    }
+                }
+            } catch {
+                console.warn('IP-based detection failed, falling back to server location')
+            }
+        }
+        detectUserCountry()
+    }, [onCountryCodeChange])
+
+    // Fallback: getUserLocation from backend if available
+    useEffect(() => {
+        getUserLocation().then((res) => {
+            if (res?.country?.phone_code) {
+                onCountryCodeChange?.(String(res.country.phone_code))
+            }
+            if (res?.country?.iso2) {
+                setDefaultCountry(res.country.iso2.toLowerCase())
+            }
+        })
+    }, [onCountryCodeChange])
     return (
         <FormField
             control={control}
@@ -100,7 +136,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <PhoneInput
-                                country="in"
+                                country={defaultCountry}
                                 enableSearch
                                 inputProps={{
                                     name,
