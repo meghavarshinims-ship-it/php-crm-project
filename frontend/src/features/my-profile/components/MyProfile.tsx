@@ -1,4 +1,4 @@
-import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile,deleteProfilePictureApi } from '@/api/profile';
+import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile, deleteProfilePictureApi } from '@/api/profile';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,9 +14,10 @@ import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
 import { getUserLocation } from '@/api/Employee';
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, 
-  AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogCancel, AlertDialogAction 
+import {
+    AlertDialog, AlertDialogTrigger, AlertDialogContent,
+    AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
+    AlertDialogFooter, AlertDialogCancel, AlertDialogAction
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next"
@@ -59,7 +60,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time,setTime] = useState('');
+    const [time, setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -80,9 +81,11 @@ const MyProfile = () => {
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
-        const { t } = useTranslation();
+    const { t } = useTranslation();
+    const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
-    
+
+
 
 
 
@@ -115,6 +118,22 @@ const MyProfile = () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [isTimezoneDropdownOpen, isLanguageDropdownOpen, isCalendarDropdownOpen]);
+
+    useEffect(() => {
+        const detectUserCountry = async () => {
+            try {
+                const resp = await fetch('https://ipinfo.io/json')
+                const data = await resp.json()
+                if (data?.country) {
+                    const detected = String(data.country).toLowerCase()
+                    setDefaultCountry(detected || 'in')
+                }
+            } catch {
+                console.warn('IP-based detection failed, falling back to server location')
+            }
+        }
+        detectUserCountry()
+    }, [])
 
     const handleTimezoneSearch = (value: any) => {
         setSelectedTimeZoneName(value);
@@ -331,7 +350,7 @@ const MyProfile = () => {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
-       // const isLastNameValid = validateField("lastName", lastName);
+        // const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid) {
             toast.error("First name and last name are required", { duration: 3000 });
             return;
@@ -615,8 +634,8 @@ const MyProfile = () => {
         setErrors(newErrors);
     };
 
-    useEffect(()=>{
-        getUserLocation().then ((res)=>{
+    useEffect(() => {
+        getUserLocation().then((res) => {
             setTime(res.timezone.name)
         })
     })
@@ -629,18 +648,18 @@ const MyProfile = () => {
 
 
     const deleteProfilePicture = async (employeeId?: number) => {
-    try {
-        await deleteProfilePictureApi(employeeId);
-        setSelectedImage(null);
-        setShowFallback(true);
-           if (fileInputRef.current) {
-      fileInputRef.current.value = ""
-    }
-        toast.success("Profile removed successfully", { duration: 3000});
+        try {
+            await deleteProfilePictureApi(employeeId);
+            setSelectedImage(null);
+            setShowFallback(true);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = ""
+            }
+            toast.success("Profile removed successfully", { duration: 3000 });
 
-    } catch (error: any) {
-         toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000});
-    }
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000 });
+        }
     };
 
 
@@ -677,45 +696,45 @@ const MyProfile = () => {
                     <div className="flex flex-col space-y-3 ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
                             <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
-                              {t("user_profile.upload")} <Upload className="h-4 w-4" />
+                                {t("user_profile.upload")} <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                  
-                  
-                                          <AlertDialog>  <AlertDialogTrigger asChild>
-                            <Button
-                            disabled={
-                                (!selectedImage?.preview && !profileData?.company?.logo)
-                            }
-                            className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
-                            >
-                            {t("user_profile.remove")}<Trash2 className="h-4 w-4 ml-1" />
-                            </Button>
-                        </AlertDialogTrigger>
 
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Remove Profile Picture?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action will permanently remove the profile picture. 
-                                Are you sure you want to continue?
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
 
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                                onClick={() => deleteProfilePicture(profileData?.id)}   
-                                className="bg-red-600 hover:bg-red-700 text-white"
-                            >
-                                Yes, Remove
-                            </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                        </AlertDialog>
+                            <AlertDialog>  <AlertDialogTrigger asChild>
+                                <Button
+                                    disabled={
+                                        (!selectedImage?.preview && !profileData?.company?.logo)
+                                    }
+                                    className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
+                                >
+                                    {t("user_profile.remove")}<Trash2 className="h-4 w-4 ml-1" />
+                                </Button>
+                            </AlertDialogTrigger>
+
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Remove Profile Picture?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action will permanently remove the profile picture.
+                                            Are you sure you want to continue?
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction
+                                            onClick={() => deleteProfilePicture(profileData?.id)}
+                                            className="bg-red-600 hover:bg-red-700 text-white"
+                                        >
+                                            Yes, Remove
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
 
                         </div>
-                        <p className="text-xs text-[#64748B] ">{t("user_profile.image_support")}</p>   
+                        <p className="text-xs text-[#64748B] ">{t("user_profile.image_support")}</p>
                     </div>
                 </div>
 
@@ -725,10 +744,10 @@ const MyProfile = () => {
                         <label
                             className={'block text-sm font-medium mb-1 '}
                         >
-                           {t("user_profile.first_name")}<span className='text-destructive'>*</span>
+                            {t("user_profile.first_name")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
-                            placeholder= {t("user_profile.placeholder_first_name")}
+                            placeholder={t("user_profile.placeholder_first_name")}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
@@ -746,7 +765,7 @@ const MyProfile = () => {
                                 validateFieldName("firstName", firstName);
                                 // setIsFocusedFname(false);
                             }}
-                            // onFocus={() => setIsFocusedFname(true)}
+                        // onFocus={() => setIsFocusedFname(true)}
                         />
 
                         {errors.firstName && (
@@ -762,7 +781,7 @@ const MyProfile = () => {
                             {t("user_profile.last_name")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
-                            placeholder= {t("user_profile.placeholder_last_name")}
+                            placeholder={t("user_profile.placeholder_last_name")}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5 
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={lastName}
@@ -777,9 +796,9 @@ const MyProfile = () => {
                             }}
                             onBlur={() => {
                                 validateFieldName("lastName", lastName);
-                               
+
                             }}
-                            
+
 
                         />
                         {errors.lastName && (
@@ -801,16 +820,16 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                             {t("user_profile.label_email")}<span className='text-destructive'>*</span>
+                            {t("user_profile.label_email")}<span className='text-destructive'>*</span>
                         </label>
                         <Input
                             type="email"
-                            placeholder= {t("user_profile.placeholder_email")}
+                            placeholder={t("user_profile.placeholder_email")}
                             value={email}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                                         !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
-                            
+
                         />
                         {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
                     </div>
@@ -820,11 +839,11 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                             {t("user_profile.label_mobile")}
+                            {t("user_profile.label_mobile")}
                         </label>
                         <div>
                             <PhoneInput
-                                country={'in'}
+                                country={defaultCountry}
                                 value={phone}
                                 onChange={(_, __, ___, formattedValue) => {
                                     setPhone(formattedValue)
@@ -840,7 +859,7 @@ const MyProfile = () => {
                                     placeholder: t("user_profile.placeholder_mobile"),
                                     autoFocus: false,
                                 }}
-                                enableSearch                               
+                                enableSearch
                             />
                         </div>
                         {phoneError && (
@@ -853,7 +872,7 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                           {t("user_profile.label_phone")}
+                            {t("user_profile.label_phone")}
                         </label>
                         {/* <Input
                             type="tel"
@@ -871,7 +890,7 @@ const MyProfile = () => {
                         /> */}
 
                         <PhoneInput
-                            country={'in'}
+                            country={defaultCountry}
                             value={telephone}
                             onChange={(_, __, ___, formattedValue) => {
                                 settelePhone(formattedValue)
@@ -884,7 +903,7 @@ const MyProfile = () => {
                             containerStyle={{ width: '100%' }}
                             inputProps={{
                                 name: 'work_phone',
-                                placeholder:   t("user_profile.placeholder_phone"),
+                                placeholder: t("user_profile.placeholder_phone"),
                                 autoFocus: false,
                             }}
                             enableSearch
@@ -903,12 +922,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                              {t("user_profile.calendar")}
+                            {t("user_profile.calendar")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder= {t("user_profile.placeholder_calendar")}
+                                placeholder={t("user_profile.placeholder_calendar")}
                                 value={selectedCalendarName}
                                 onChange={(e) => handleCalendarSearch(e.target.value)}
                                 onFocus={handleCalendarFocus}
@@ -962,12 +981,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                          {t("user_profile.label_platform")}
+                            {t("user_profile.label_platform")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder= {t("user_profile.placeholder_language")}
+                                placeholder={t("user_profile.placeholder_language")}
                                 value={selectedLanguageName}
                                 onChange={(e) => handleLanguageSearch(e.target.value)}
                                 onFocus={handleLanguageFocus}
@@ -1021,12 +1040,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                          {t("user_profile.time_zone")}
+                            {t("user_profile.time_zone")}
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder={time ? time :  t("user_profile.placeholder_timezone")}
+                                placeholder={time ? time : t("user_profile.placeholder_timezone")}
                                 value={selectedTimeZoneName}
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
@@ -1084,18 +1103,18 @@ const MyProfile = () => {
                             <label
                                 className={`block text-sm font-medium mb-1 `}
                             >
-                               {t("user_profile.label_password")}
+                                {t("user_profile.label_password")}
                             </label>
                             <div className="relative overflow-visible">
                                 <Input
                                     type={showPassword ? "text" : "password"}
                                     onChange={(e) => setIsChangingPassword(e.target.value)}
-                                    placeholder= {t("user_profile.placeholder_password")}
+                                    placeholder={t("user_profile.placeholder_password")}
                                     name="current-password"
                                     autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-md border pr-10 py-4.5
                                                 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                 
+
                                 />
                                 {errors.currentPassword && (
                                     <p className="text-red-500 text-xs mt-1 ">{errors.currentPassword}</p>
@@ -1107,7 +1126,7 @@ const MyProfile = () => {
                                 >
                                     {showPassword ? (
                                         <Eye className="w-4 h-4 text-[#64748B]" />
-                                        
+
                                     ) : (
                                         <EyeOff className="w-4 h-4 text-[#64748B]" />
                                     )}
@@ -1120,16 +1139,16 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                               {t("user_profile.placeholder_password")}
+                                {t("user_profile.placeholder_password")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
                                     type={showNewPassword ? 'text' : 'password'}
-                                    placeholder= {t("user_profile.placeholder_new_password")}
+                                    placeholder={t("user_profile.placeholder_new_password")}
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
                                     className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
-                                   
+
                                 />
                                 <button
                                     type='button'
@@ -1167,11 +1186,11 @@ const MyProfile = () => {
                                 <div className="mt-2 space-y-1">
                                     <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
-                                     {t("user_profile.requirements")}
+                                        {t("user_profile.requirements")}
                                     </div>
                                     <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
-                                   {t("user_profile.requirements_char")}
+                                        {t("user_profile.requirements_char")}
                                     </div>
                                 </div>
                             )}
@@ -1190,16 +1209,16 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                               {t("user_profile.label_confirm")}
+                                {t("user_profile.label_confirm")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
                                     type={showConfirmPassword ? 'text' : 'password'}
-                                    placeholder= {t("user_profile.placeholder_confirm")}
+                                    placeholder={t("user_profile.placeholder_confirm")}
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
                                     className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
-                                  
+
                                 />
                                 <button
                                     type='button'
@@ -1207,7 +1226,7 @@ const MyProfile = () => {
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
                                     {showConfirmPassword ? (
-                                        <Eye className='h-4 w-4 text-[#64748B]' />                                        
+                                        <Eye className='h-4 w-4 text-[#64748B]' />
                                     ) : (
                                         <EyeOff className='h-4 w-4 text-[#64748B]' />
                                     )}
@@ -1273,7 +1292,7 @@ const MyProfile = () => {
 
                         <TextEditorToolbar targetRef={textRef} /> */}
 
-                         {/* Attachments Preview */}
+                        {/* Attachments Preview */}
                         <div
                             ref={textRef}
                             contentEditable
@@ -1284,37 +1303,37 @@ const MyProfile = () => {
                             className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                             suppressContentEditableWarning
                             data-placeholder={t("user_profile.body_text")}
-                            // onPaste={(e) => {
-                            //     e.preventDefault();
-                            //     const text = e.clipboardData.getData("text/plain"); // get only plain text
-                            //     document.execCommand("insertText", false, text);
-                            // }}
+                        // onPaste={(e) => {
+                        //     e.preventDefault();
+                        //     const text = e.clipboardData.getData("text/plain"); // get only plain text
+                        //     document.execCommand("insertText", false, text);
+                        // }}
                         ></div>
-                         <div className="mt-2 flex flex-wrap gap-2">
+                        <div className="mt-2 flex flex-wrap gap-2">
                             {attachedFileData.map((file, index) => (
-                            <div
-                                key={index}
-                                className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
-                            >
-                                <span className="truncate max-w-[150px]">{file.name}</span>
-                                <span className="text-gray-500 text-xs">
-                                ({Math.round(file.size / 1024)} KB)
-                                </span>
-                                <button
-                                onClick={() =>
-                                    setAttachedFileData((prev) =>
-                                    prev.filter((_, i) => i !== index)
-                                    )
-                                }
-                                className="ml-1 text-gray-500 hover:text-red-500"
+                                <div
+                                    key={index}
+                                    className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                                 >
-                                ✕
-                                </button>
-                            </div>
+                                    <span className="truncate max-w-[150px]">{file.name}</span>
+                                    <span className="text-gray-500 text-xs">
+                                        ({Math.round(file.size / 1024)} KB)
+                                    </span>
+                                    <button
+                                        onClick={() =>
+                                            setAttachedFileData((prev) =>
+                                                prev.filter((_, i) => i !== index)
+                                            )
+                                        }
+                                        className="ml-1 text-gray-500 hover:text-red-500"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
                             ))}
                         </div>
                         {/* <TextEditorToolbar targetRef={textRef} /> */}
-                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData}/>
+                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                     </div>
 
 
@@ -1338,7 +1357,7 @@ const MyProfile = () => {
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                           {t("common.updating")}
+                            {t("common.updating")}
                         </>
                     ) : (
                         t("user_profile.apply_changes")
@@ -1346,32 +1365,32 @@ const MyProfile = () => {
                 </Button>
             </div>
             <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
-                    <DialogContent className="sm:max-w-[425px]">
-                        <DialogHeader>
-                            <DialogTitle>{t("user_profile.label_signature")}</DialogTitle>
-                            <DialogDescription>
-                                {t("user_profile.prompt_apply_changes")}
-                            </DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="outline" disabled={loading}>
-                                     {t("common.cancel")}
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                variant="destructive"
-                                onClick={() => {
-                                    handleUpdateProfile();
-                                    setConfirmDialog(false);
-                                }}
-                                disabled={loading}
-                            >
-                                {loading ? t("common.updating") : t("user_profile.confirm_button")}
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>{t("user_profile.label_signature")}</DialogTitle>
+                        <DialogDescription>
+                            {t("user_profile.prompt_apply_changes")}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline" disabled={loading}>
+                                {t("common.cancel")}
                             </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                        </DialogClose>
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                handleUpdateProfile();
+                                setConfirmDialog(false);
+                            }}
+                            disabled={loading}
+                        >
+                            {loading ? t("common.updating") : t("user_profile.confirm_button")}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     );
 };

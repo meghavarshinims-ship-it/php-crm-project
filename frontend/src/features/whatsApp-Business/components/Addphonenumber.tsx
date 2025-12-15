@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { addWhatsappPhoneNumber } from "@/api/whatsappphone";
 import WarningIcon from "@/assets/whatsappNumber/alert-triangle.svg";
@@ -46,6 +46,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
     const [phoneNumber, setPhoneNumber] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
     // const formatPhoneNumber = (value: string): string => {
     //     const cleaned = value.replace(/\D/g, '');
@@ -142,6 +143,22 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
         }
     };
 
+    useEffect(() => {
+        const detectUserCountry = async () => {
+            try {
+                const resp = await fetch('https://ipinfo.io/json')
+                const data = await resp.json()
+                if (data?.country) {
+                    const detected = String(data.country).toLowerCase()
+                    setDefaultCountry(detected || 'in')
+                }
+            } catch {
+                console.warn('IP-based detection failed, falling back to server location')
+            }
+        }
+        detectUserCountry()
+    }, [])
+
 
     return (
         <Dialog open={open}
@@ -201,7 +218,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                         </label>
                         <div className="flex items-center gap-2 relative">
                             <PhoneInput
-                                country="us"
+                                country={defaultCountry}
                                 value={phoneNumber}
                                 onChange={setPhoneNumber}
                                 // inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}

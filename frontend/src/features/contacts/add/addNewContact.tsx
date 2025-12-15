@@ -56,7 +56,7 @@ interface PhoneInputFieldProps {
   required?: boolean
 }
 
-const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
+export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   name,
   label,
   placeholder,
@@ -71,10 +71,10 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipapi.co/json/')
+        const resp = await fetch('https://ipinfo.io/json')
         const data = await resp.json()
-        if (data?.country_code) {
-          const detected = String(data.country_code).toLowerCase()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
           setDefaultCountry(detected || 'in')
           if (data?.country_calling_code) {
             const dial = String(data.country_calling_code).replace('+', '')

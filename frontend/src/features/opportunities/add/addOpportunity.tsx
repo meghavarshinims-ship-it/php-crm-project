@@ -101,6 +101,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [tags, setTags] = useState<Tag[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
@@ -347,6 +349,19 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       fetchStagesForPipeline(selectedPipeline)
       setValue('pipline_id', selectedPipeline)
     }
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
   }, [])
 
   useEffect(() => {
@@ -438,7 +453,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <div className='space-y-2'>
                   <Label>{t("opportunity.add_opportunity.label_primary_phone_no")}</Label>
                   <PhoneInput
-                    country='in'
+                    country={defaultCountry}
                     placeholder={t("opportunity.add_opportunity. placeholder_primary_phone_no")}
                     enableSearch
                     value={formData.phone_no}
