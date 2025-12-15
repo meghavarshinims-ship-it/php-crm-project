@@ -113,7 +113,6 @@ class ContactsController extends Controller
     public function store(ContactRequest $request)
     {
         $contact = Contact::createFromRequest($request);
-
         $contact = new ContactResource($contact);
         // Contact Created email
         try {

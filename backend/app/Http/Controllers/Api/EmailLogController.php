@@ -588,7 +588,8 @@ class EmailLogController extends Controller
     {
         try {
             $master_id = auth()->user()->id;
-            $provider = isset($request->provider)??'';
+            $provider = isset($request->provider)? $request->provider:'';
+           
             $integration = Integration::on('tenant')
             ->where('account_identifier','email')
             ->where('master_id',$master_id)
@@ -665,6 +666,7 @@ class EmailLogController extends Controller
         ]);
         }
     }
+
     public function signOutAllAccount(Request $request)
     {
         try {
