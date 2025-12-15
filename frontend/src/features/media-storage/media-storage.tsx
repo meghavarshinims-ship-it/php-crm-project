@@ -103,7 +103,7 @@ export default function MediaStorage() {
     handleSort,
     viewMode,
     handleChangeViewMode,
-    driveStatus: { data: storage, isLoading, ...storageStatus },
+    driveStatus: { data: storage, isLoading },
     files,
     folders,
     isLoading: loadingCreation ,

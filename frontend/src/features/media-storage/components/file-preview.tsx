@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
 //import useStorageParam from '../hooks/useStorageParam'
 import { fileIcons } from '../types'
-import { Video, File, FileAudio, Play, FileImage} from 'lucide-react'
+import { Video, File, FileAudio, FileImage} from 'lucide-react'
 import { useState } from 'react'
 import { FileItem } from '../types'
 
