@@ -25,7 +25,7 @@ export const useFileUpload = () => {
 
     const mutation = useMutation({
         mutationFn: (file: File) =>
-            uploadFile(file, (progress: number) => {
+            uploadFile(file, undefined, (progress: number) => {
                 setUploadProgress(progress);
             }),
         onSuccess: () => {
@@ -164,7 +164,7 @@ export const useDownloadTemplate = () => {
     return useMutation({
         mutationFn: async () => {
             const response = await downloadTemplate();
-            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const url = window.URL.createObjectURL(response.data);
             const link = document.createElement('a');
             link.href = url;
             link.setAttribute('download', 'contacts_template.csv');

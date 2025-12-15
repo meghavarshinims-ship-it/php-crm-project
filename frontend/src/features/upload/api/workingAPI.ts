@@ -1,5 +1,6 @@
 import { FileUploadResponse } from "@/lib/api";
 import axios from "axios";
+import { ImportRequest } from '../types/upload.types';
 
 const generateUploadSessionId = () => crypto.randomUUID();
 
@@ -66,12 +67,12 @@ export const uploadFile = async (
     };
 };
 
-export const uploadFieldMapping = async (upload_id: number, mapping: any) => {
+export const uploadFieldMapping = async (upload_id: number, mapping: Record<string, string>) => {
     const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, mapping);
     return res.data;
 };
 
-export const startImport = async (request: any) => {
+export const startImport = async (request: ImportRequest) => {
     const res = await axios.post('/contacts/import', request);
     return res.data;
 };
@@ -101,7 +102,14 @@ export const validateMappings = async (fileId: string, mappings: Record<string, 
     return res.data;
 };
 
-export const getBulkActions = async (params?: any) => {
+export const getBulkActions = async (params?: {
+    page?: number;
+    per_page?: number;
+    status?: string;
+    action?: string;
+    date_from?: string;
+    date_to?: string;
+}) => {
     const res = await axios.get('/contacts/bulk-actions', { params });
     return res.data;
 };

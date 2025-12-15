@@ -1,6 +1,11 @@
 import { CheckCircle, FileText } from 'lucide-react';
 import React from 'react';
-import { UploadProgress } from '../types/types_constants';
+
+interface UploadProgress {
+    stage: 'uploading' | 'parsing' | 'mapping' | 'importing' | 'complete';
+    percentage: number;
+    message: string;
+}
 
 const ImportProgressStep: React.FC<{
     progress: UploadProgress;
