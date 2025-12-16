@@ -390,8 +390,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   <ContactSearch
                     label={
                       <Label className='mb-2'>
-                        {t("opportunity.add_opportunity.label_primary")}{industryType === t("opportunity.add_opportunity.label_homeBuilder") ? t("opportunity.add_opportunity.label_buyer") : t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")}
-                        <span className='text-red-500 translate-x-[-6px]'>*</span>
+                        {t("opportunity.add_opportunity.label_primary")} {industryType === t("opportunity.add_opportunity.label_homeBuilder") ? t("opportunity.add_opportunity.label_buyer") : t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")}
                         <span className='text-red-500 translate-x-[-6px]'>*</span>
                       </Label>
                     }

@@ -34,7 +34,7 @@ import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
 //import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
 // import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
-import uploadIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
+import uploadIcon from '@/assets/Contact/uploadFolderInFormIconNew.svg'
 import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
@@ -1992,7 +1992,7 @@ const DatePickerInput = ({
                   </Button>
                 </FormControl>
               </PopoverTrigger>
-              <PopoverContent className='w-auto p-0' align='start'>
+              <PopoverContent className='w-auto p-0 z-[9]' align='start'>
                 <Calendar
                   mode='single'
                   selected={dateValue}
@@ -2810,7 +2810,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm'>
+            <Label className='mb-0.5 text-sm'>
             {t("opportunity.edit_opportunity.additional_contacts")}
             </Label>
             <Popover>
@@ -2818,7 +2818,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full justify-between bg-white border border-gray-300'
+                  className='w-full justify-between bg-white border border-gray-300 h-[35px]'
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
@@ -3113,7 +3113,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={field.value || ''}
                   onValueChange={field.onChange}
                   label={
-                    <Label className='mb-2'>
+                    <Label className='mb-0'>
                      {t("opportunity.edit_opportunity.opportunity_source")}
                     </Label>
                   }
@@ -3489,7 +3489,7 @@ const EditOpportunities = ({ }) => {
           ))}
         </TabsList>
         <div
-          className='space-y-4 overflow-y-auto pr-1'
+          className='space-y-4  pr-1'
           style={{
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
