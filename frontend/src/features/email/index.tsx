@@ -471,7 +471,7 @@ const Email: FC = () => {
               <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
-                  <div className='flex w-[25vw] flex-col border-r border-gray-200 bg-white'>
+                  <div className='flex w-[482px] flex-col border-r border-gray-200 bg-white'>
                     <div className='p-3'>
                       <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#f1f1f1] p-2'>
                         <TabsTrigger
@@ -515,7 +515,7 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
-                    <div className='max-h-[calc(100vh-230px)] flex-1 overflow-y-auto'>
+                    <div className='max-h-[calc(100vh-230px)] w-[452px] flex-1 overflow-y-auto'>
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
@@ -582,7 +582,7 @@ const Email: FC = () => {
                       )))}
                     </div>
                   </div>
-                  <div className='flex-col w-full'>
+                  <div className='flex-col w-full max-h-[calc(100vh-210px)]'>
                     <ChatSection
                       isWhatsApp={isWhatsApp}
                       initialMessages={messageLogsData || []}

@@ -88,7 +88,7 @@ export default function AccountList({
                             onClick={() => onActivate?.(acc)}
                             className="flex items-center justify-between px-4 py-2 cursor-pointer hover:bg-gray-100"
                         >
-                            <div className="flex items-center gap-3 overflow-hidden">
+                            <div className="flex items-center gap-3 overflow-hidden w-full">
                                 <Avatar className="h-8 w-8">
                                     {acc.image ? (
                                         <AvatarImage src={acc.image} />
@@ -110,7 +110,7 @@ export default function AccountList({
                                         e.stopPropagation();
                                         onDisconnect?.(acc);
                                     }}
-                                    className="text-xs text-red-600 hover:underline"
+                                    className="text-xs text-red-600 hover:underline ml-auto"
                                 >
                                     Disconnect
                                 </button>
