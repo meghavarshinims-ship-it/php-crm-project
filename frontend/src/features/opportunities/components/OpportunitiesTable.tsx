@@ -127,7 +127,7 @@ export default function OpportunitiesTable() {
     useEffect(() => {
         if (pipelineData && pipelineData.length > 0) {
             setPipelineData(pipelineData);
-            if (!selectedPipeline) {
+            if (!selectedPipeline || pipelineData.find((ele: any) => ele.id === Number(selectedPipeline || 0)) === undefined) {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }

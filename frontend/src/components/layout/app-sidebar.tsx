@@ -26,7 +26,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 }
 
 export const useGetLogo = () => {
-  
+
   const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
@@ -50,7 +50,7 @@ export default function BusinessLogo({
   businessLogo?: string;
   state: "collapsed" | "expanded";
 }) {
-  
+
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -110,18 +110,17 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { state } = useSidebar()
   const subdomain = useSubdomain();
   const [businessLogo, setBusinessLogo] = useState<any>('');
-   
+
   const { company } = useAuth()
 
   useEffect(() => {
 
     const fetchBusinessLogo = async () => {
-        if (company?.crm_type == "admin") {
-      setBusinessLogo(fallbackLogo);
-      return;
-    }
-
-
+      if (company?.crm_type == "admin") {
+        setBusinessLogo(fallbackLogo);
+        return;
+      }
+      document.title = company?.name || 'Arches CRM';
       try {
         const res = await getBusinessLogo();
         if (res?.logo) {
@@ -132,7 +131,6 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
             const company = await getDomainLogoBySubdomain(subdomain || '');
             setBusinessLogo(company?.logo || fallbackLogo);
             setFavicon(company?.fav_icon ? company.fav_icon : fallbackLogo);
-            document.title = company?.company_name || "Arches CRM";
           } catch (_) {
             setBusinessLogo(fallbackLogo);
           }
@@ -140,10 +138,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
       } catch (_) {
         setBusinessLogo(fallbackLogo);
       }
-      if(fallbackLogo ==''){
-         setBusinessLogo(fallbackLogo);
+      if (fallbackLogo == '') {
+        setBusinessLogo(fallbackLogo);
       }
-       
+
     };
 
     fetchBusinessLogo();

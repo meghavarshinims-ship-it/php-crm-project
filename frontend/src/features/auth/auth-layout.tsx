@@ -31,7 +31,7 @@ export default function AuthLayout({ children }: Props) {
         if (data?.fav_icon) {
           link.href = data.fav_icon;
         }
-        if (data?.company_name) { 
+        if (data?.company_name) {
           document.title = data?.company_name;
         } else {
           document.title = "Arches CRM";
