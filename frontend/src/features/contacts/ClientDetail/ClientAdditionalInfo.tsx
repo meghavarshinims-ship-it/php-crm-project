@@ -543,7 +543,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
     );
 }
 
-interface Message {
+export interface Message {
     id: number;
     sender: 'me' | 'other';
     name: string;

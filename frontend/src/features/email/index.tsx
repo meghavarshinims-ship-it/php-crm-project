@@ -1,5 +1,5 @@
 import { FC, useState, useEffect, useRef } from 'react'
-import { Mail, MessageCircle, Search } from 'lucide-react'
+import { Loader2, Mail, MessageCircle, Search, Smile } from 'lucide-react'
 import {
   getInboxEmail,
   sentEmail,
@@ -35,6 +35,16 @@ import { useTranslation } from "react-i18next"
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
 import AccountSwitcherEnhanced from './AccountSwitcher'
 import { toast } from '@/lib/toast-utils'
+import { useCanSendCustomMessage, useInvalidateContactQueries, useSendMessage } from '@/hooks/queries/useContactQueries'
+import MediaPreview from '../contacts/ClientDetail/dialogs/MediaPreview'
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from '@/components/ui/button'
+import { useConnectionStatusStore } from '@/stores/connectionStatus'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { useContactStore } from '@/stores/contactStore'
+import { Message } from '../contacts/ClientDetail/ClientAdditionalInfo'
+import StartWithTemplateModal from '../contacts/ClientDetail/dialogs/StartWithTemplateModal'
+import { WhatsAppTemplatePopup } from '../contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
 
 
 
@@ -166,6 +176,236 @@ const Email: FC = () => {
   const [deleteEmailId, setDeleteEmailId] = useState<number | null>(null);
   const [isLoadingEmailDetails, setIsLoadingEmailDetails] = useState(false);
   const [activeEmailFromSwitcher, setActiveEmailFromSwitcher] = useState<string | null>(null);
+  const [contactId, setContactId] = useState<number>(1);
+  const [contactData, setContactData] = useState<any>(null);  
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
+  const [messages, setMessages] = useState<any[]>([]);
+  const [input, setInput] = useState('');
+  // const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
+  // const [toPopOverOpen, setToPopOverOpen] = useState(false)
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false)
+  const [loading, setIsLoading] = useState(false);
+  const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
+  // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
+  const [attachments, setAttachments] = useState<File[]>([])
+
+  const sanitizedPhone = contactData?.phone_no?.replace(/\D/g, "") ?? "";
+  const plusPhone = sanitizedPhone ? `+${sanitizedPhone}` : "";
+
+  const whatsAppStatus = useConnectionStatusStore((state) => state.whatsAppConnectionStatus)
+  const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus)
+  // const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
+  // const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
+
+  // const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : ["Please configure Twilio"]
+  // const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : ["Please configure WhatsApp"]
+
+  const emojis = [
+    "😀", "😃", "😄", "😁", "😅", "😂", "🤣", "😊", "😍", "🥰",
+    "😘", "😎", "🤩", "🤔", "😏", "🙄", "😢", "😭", "😡", "🤯",
+    "👍", "👎", "👏", "🙌", "🤝", "🙏", "👌", "✌️", "🤞", "👊",
+    "❤️", "💔", "💕", "💖", "💯", "🔥", "⭐", "🌟", "⚡", "🌈",
+    "🎉", "🥳", "🍀", "☀️", "🌙", "🌍", "📞", "💬", "✅", "❌"
+  ];
+
+  // Use TanStack Query mutations
+  const { mutate: sendMessageMutation } = useSendMessage();
+  const invalidateContactQueries = useInvalidateContactQueries();
+
+  const handleEmojiClick = (emoji: string) => {
+    setInput(input + emoji);
+  };
+  const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
+  const selectedWhatsAppTemplate = useContactStore((state) => state.selectedWhatsAppTemplate)
+  const setSelectedWhatsAppTemplate = useContactStore((state) => state.setSelectedWhatsAppTemplate)
+
+  // Modal states
+  const [openStartWithTemplateModal, setOpenStartWithTemplateModal] = useState(false)
+  const [openStartWithTemplate, setOpenStartWithTemplate] = useState(false)
+  const [templateList, setTemplateList] = useState([])
+  const [templateSend, setTemplateSend] = useState(false)
+
+  const createMessageFromTemplate = (templateData: any, messageId: number): any => {
+    const displayText = templateData.preview_text || templateData.body || "Template message";
+    return {
+      id: messageId,
+      sender: 'me',
+      name: 'You',
+      text: displayText,
+      time: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      status: 'sending',
+      isTemplate: true,
+      templateData: templateData,
+      headerImage: templateData.header?.image ? `data:${templateData.header.image.mimeType};base64,${templateData.header.image.data}` : undefined
+    };
+  };
+  const isPayloadValid = (payload: any) => {
+    return (
+      payload.type?.trim() !== "" &&
+      payload.contact_id !== null &&
+      payload.contact_id !== undefined &&
+      payload.contact_id !== 0 &&
+      payload.phone_no !== null &&
+      (payload.message?.trim() !== "" || payload.template_data || payload.attachments.length > 0)
+    )
+  }
+
+  const prepareTemplatePayload = (templateData: any) => {
+    const payload: any = {
+      type: "WHATSAPP",
+      contact_id: contactId,
+      phone_no: contactData?.phone_no?.replace(/\D/g, ""),
+      template_id: templateData.id,
+      message: templateData.preview_text
+    };
+    return payload;
+  };
+  const updateMessageStatus = (messageId: number, status: Message['status']) => {
+    setMessages((prev) => {
+      return prev.map((group) => ({
+        ...group,
+        messages: group.messages.map((msg: Message) =>
+          msg.id === messageId ? { ...msg, status } : msg
+        )
+      }));
+    });
+  };
+
+  const addMessageToChat = (newMessage: Message) => {
+    setMessages((prev) => {
+      const today = new Date().toDateString();
+      const existingDateGroup = prev.find((group) =>
+        new Date(group.date).toDateString() === today
+      );
+
+      if (existingDateGroup) {
+        return prev.map((group) =>
+          new Date(group.date).toDateString() === today
+            ? { ...group, messages: [...group.messages, newMessage] }
+            : group
+        );
+      } else {
+        return [...prev, {
+          date: new Date(),
+          messages: [newMessage]
+        }];
+      }
+    });
+  };
+  const handleTemplateSend = async () => {
+    if (!selectedWhatsAppTemplate) {
+      toast.error('Please select a template first!', { duration: 3000 });
+      return;
+    }
+
+    const messageId = Date.now();
+    const templateMessage = createMessageFromTemplate(selectedWhatsAppTemplate, messageId);
+    const templatePayload = prepareTemplatePayload(selectedWhatsAppTemplate);
+
+    addMessageToChat(templateMessage);
+    setIsLoading(true);
+
+    try {
+      if (!isPayloadValid(templatePayload)) {
+        console.error('Invalid template payload:', templatePayload);
+        throw new Error('Invalid template payload');
+      }
+
+      await sendMessageMutation(templatePayload);
+
+      updateMessageStatus(messageId, 'sent');
+      setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
+
+      invalidateContactQueries(contactId);
+      toast.success('Template message sent successfully!', { duration: 3000 });
+
+      setSelectedWhatsAppTemplate(null as any);
+      setOpenStartWithTemplate(false);
+      setOpenStartWithTemplateModal(false);
+
+    } catch (error: any) {
+      console.error('Error sending template:', error);
+      updateMessageStatus(messageId, 'failed');
+      let errorMsg = 'Failed to send template message!';
+      if (error?.response?.data?.message) {
+        errorMsg = error.response.data.message;
+      } else if (error?.message) {
+        errorMsg = error.message;
+      }
+      toast.error(errorMsg, { duration: 3000 });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // const handleSend = async (number: string, inputValue?: any) => {
+  //   const text = inputValue || input;
+  //   if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
+
+  //   const messageId = Date.now();
+  //   const type = isWhatsApp ? "WHATSAPP" : "SMS";
+
+  //   const formData = new FormData();
+  //   formData.append("type", type);
+  //   formData.append("contact_id", contactId.toString());
+  //   formData.append("phone_no", number);
+  //   formData.append("message", text.trim());
+
+  //   if (attachments.length > 0 && type === "WHATSAPP") {
+  //     for (let i = 0; i < attachments.length; i++) {
+  //       formData.append("attachments[]", attachments[i]);
+  //     }
+  //   }
+
+  //   if (isPayloadValid({ type, contact_id: contactId, phone_no: number, message: text.trim(), attachments })) {
+  //     const newMessage: Message = {
+  //       id: messageId,
+  //       sender: "me",
+  //       name: "You",
+  //       text: text.trim(),
+  //       time: new Date().toLocaleTimeString([], {
+  //         hour: "2-digit",
+  //         minute: "2-digit",
+  //       }),
+  //       status: "sending",
+  //     };
+
+  //     addMessageToChat(newMessage);
+  //     setIsLoading(true);
+
+  //     try {
+  //       await sendMessageMutation(formData);
+  //       updateMessageStatus(messageId, "sent");
+  //       setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
+
+  //       invalidateContactQueries(contactId);
+  //       toast.success("Message sent successfully!", { duration: 3000 });
+  //     } catch (error: any) {
+  //       console.error("Error sending message:", error);
+  //       updateMessageStatus(messageId, "failed");
+
+  //       let errorMsg = "Failed to send message!";
+  //       if (error?.response?.data?.message) {
+  //         errorMsg = error.response.data.message;
+  //       } else if (error?.message) {
+  //         errorMsg = error.message;
+  //       }
+
+  //       toast.error(errorMsg, { duration: 3000 });
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+
+  //     setInput("");
+  //   } else {
+  //     toast.error("Please check your message details!", { duration: 3000 });
+  //   }
+  // };
+
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -178,7 +418,9 @@ const Email: FC = () => {
     messages: ChatMessage[]
     loggable: any
     type: string
+    loggable_id: number
   }
+  const isWhatsApp = activeChat?.type === 'WHATSAPP'
 
   useEffect(() => {
     if (activeChat?.id != null) {
@@ -187,6 +429,8 @@ const Email: FC = () => {
           ? activeChat.id
           : Number(activeChat.id)
       setSmsId(Number.isNaN(id) ? null : id)
+      setContactId(activeChat.loggable_id)
+      setContactData(activeChat.loggable)
     } else {
       setSmsId(null)
     }
@@ -258,7 +502,7 @@ const Email: FC = () => {
     }
   }, [smsId])
 
-  const handleSend = () => {
+  const handleSend = (number?: any) => {
     if (!activeChat || !message.trim()) return
     const newMsg: ChatMessage = { text: message.trim(), fromMe: true }
     setchatDetails((prev: any) =>
@@ -767,7 +1011,7 @@ const Email: FC = () => {
                         </div>
 
                         {/* Input Box - Fixed at bottom */}
-                        <div className='sticky bottom-0 z-10 flex shrink-0 items-center gap-2 border-t bg-white p-4'>
+                        {/* <div className='sticky bottom-0 z-10 flex shrink-0 items-center gap-2 border-t bg-white p-4'>
                           <input
                             type='text'
                             placeholder='Type a message...'
@@ -784,7 +1028,107 @@ const Email: FC = () => {
                           >
                             ➤
                           </button>
-                        </div>
+                        </div> */}
+                        {attachmentFileTrigger ? (
+                          <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
+                        ) :
+                          <>
+                            {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
+                              contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                                twilioStatus ?
+                                  (!contactData?.phone_no) ? (
+                                    <div className='text-center text-sm text-gray-500'>
+                                      {t("contact.details.sms.phone_no_miss")}
+                                    </div>
+                                  ) :
+                                    (
+                                      <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                        <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                                          <PopoverTrigger asChild>
+                                            <div data-popover-trigger>
+                                              <Button variant="ghost" size="icon">
+                                                <Smile className="w-5 h-5" />
+                                              </Button>
+                                            </div>
+                                          </PopoverTrigger>
+                                          <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
+                                            <div className="grid grid-cols-5 gap-2 p-2">
+                                              {emojis.map(emoji => (
+                                                <Button
+                                                  key={emoji}
+                                                  className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                                  variant="ghost"
+                                                  onClick={() => {
+                                                    handleEmojiClick(emoji);
+                                                  }}
+                                                >
+                                                  {emoji}
+                                                </Button>
+                                              ))}
+                                            </div>
+                                          </PopoverContent>
+                                        </Popover>
+                                        <input
+                                          type='text'
+                                          placeholder='Type a message...'
+                                          className='flex-1 rounded-full border bg-gray-100 border-gray-300 px-4 py-2 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none'
+                                          value={message}
+                                          onChange={(e) => setMessage(e.target.value)}
+                                          onKeyPress={(e) =>
+                                            e.key === 'Enter' && handleSend()
+                                          }
+                                        />
+
+                                        <button onClick={() => handleSend(plusPhone)} disabled={input === ''}>
+                                          {loading ? (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                          ) : (
+                                            <>
+                                              {input.trim() === '' ? (
+                                                <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                              ) : (
+                                                <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                              )}
+                                            </>
+                                          )}
+                                        </button>
+                                      </div>
+                                    ) : (
+                                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                      <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                      >
+                                        Connect Twillio
+                                      </Button>
+                                    </div>
+                                  )
+                            ) : (
+                              contactData?.dnd_whatsapp === 1 ? (
+                                <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                                : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
+                                  (!contactData?.phone_no) ? (
+                                    <div className='text-center text-sm text-gray-500'>
+                                      {t("contact.details.sms.phone_no_miss")}
+                                    </div>
+                                  ) :
+                                    (
+                                      <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                        <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
+                                          <p className="font-semibold text-xs">{t("contact.details.whatsapp_messanger.template_miss_msg")}</p>
+                                          <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">{t("contact.details.whatsapp_messanger.use_template")}</p>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                      <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                      >
+                                        {t("contact.details.whatsapp_messanger.connect_whatsapp")}
+                                      </Button>
+                                    </div>
+                                  ))}
+                          </>
+                        }
                       </div>
                     ) : (
                       <div className='h-full text-base text-gray-400'>
@@ -803,6 +1147,20 @@ const Email: FC = () => {
           </Tabs>
         </div>
       </Main>
+      <StartWithTemplateModal
+        open={openStartWithTemplateModal}
+        setOpen={setOpenStartWithTemplateModal}
+        setOpenTemplateEdit={setOpenStartWithTemplate}
+        setTemplateList={setTemplateList}
+        templateList={templateList}
+      />
+      <WhatsAppTemplatePopup
+        open={openStartWithTemplate}
+        setOpen={setOpenStartWithTemplate}
+        setTemplateList={setTemplateList}
+        templateList={templateList}
+        setTemplateSend={setTemplateSend}
+      />
     </>
   )
 }
