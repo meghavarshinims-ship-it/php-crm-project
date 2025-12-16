@@ -19,6 +19,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 import { EmptyCardState } from './EmptyCard/EmptyState'
 import showEmptyIcon from "@/assets/Contact/tableListEmpty.svg"
 import { useQueryClient, useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 export function ContactTableSkeleton() {
     return (
@@ -115,7 +116,7 @@ export default function ContactTable() {
         JSON.stringify(advancedFilter || {}),
         [advancedFilter]
     );
-
+   const { i18n } = useTranslation();
     // ✅ Simplified filters object with stable reference
     const filters = useMemo(() => ({
         search: searchedValue,
@@ -164,9 +165,10 @@ export default function ContactTable() {
 
     // ✅ Single source of truth: React Query for data fetching
     const { data: contactsData, isLoading: isContactsLoading } = useQuery({
-        queryKey: ["contacts", "data", cursor, filters],
+        queryKey: ["contacts", "data", cursor, filters, i18n.language],
         queryFn: async () => {
             const params = buildParams(filters, cursor);
+            params.lang = i18n.language; 
             const res = await getContacts(params);
             const transformed = transformContactData(res as unknown as RawContact[]);
             return transformed;

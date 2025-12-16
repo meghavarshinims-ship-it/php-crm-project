@@ -102,7 +102,7 @@ export const getEmployeesDefaultCalendar = async (id: any) => {
 
 export const getEmployeesByPage = async (
   page: number,
-  params?: { q?: string; is_active?: number }
+  params?: { q?: string; is_active?: number; lang?: string}
 ): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
@@ -114,7 +114,9 @@ export const getEmployeesByPage = async (
   if (params?.is_active !== undefined) {
     queryParams.append('is_active', params.is_active.toString());
   }
-
+  if (params?.lang) {
+    queryParams.append('lang', params.lang);
+  }
   const { data } = await axios.get(`/employees?${queryParams.toString()}`);
   return data.data;
 };
