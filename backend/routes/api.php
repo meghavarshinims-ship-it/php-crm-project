@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
 use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
+use App\Http\Controllers\Api\ContactUploadController;
 use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
@@ -131,6 +132,8 @@ Route::get('/fetch-leads', function () {
 
 
 Route::prefix('v1')->group(function () {
+
+    
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
@@ -729,6 +732,13 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
 
+         Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
+        Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
+       // Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'getMappingArray']);
+        Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
+        Route::get('/contact-uploads/{upload_id}/logs', [ContactUploadController::class, 'getUploadLogs']);
+        Route::get('/contact-download-logs/{upload_id}', [ContactUploadController::class, 'downloadCsv']);
+
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
 
@@ -1116,6 +1126,8 @@ Route::prefix('v1')->group(function () {
         // Outlook endpoints
         //----------------------------------
         Route::get('/connected-account', [EmailLogController::class, 'getConnectedAccount']);
+        Route::post('/sign-out-all-account', [EmailLogController::class,'signOutAllAccount']);
+        Route::post('/activate-email', [EmailLogController::class,'activateEmail']);
         Route::get('/outlook/auth-url', [OutlookController::class, 'getAuthUrl']);
         Route::get('/outlook/integration', [OutlookController::class, 'getOutlookIntegration']);
         Route::delete('/outlook/integration', [OutlookController::class, 'deleteOutlookIntegration']);

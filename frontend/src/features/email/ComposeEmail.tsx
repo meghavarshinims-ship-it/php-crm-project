@@ -1,7 +1,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
-import { composeEmail, fetchContactEmails } from "@/api/emailApi";
+import { composeEmail, fetchContactEmails, getConnectedAccounts } from "@/api/emailApi";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -30,12 +31,12 @@ const ALLOWED_EXTENSIONS = [
 const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [bodyText, setBodyText] = useState("");
-          const { t } = useTranslation();
+  const { t } = useTranslation();
 
   const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
   const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
   const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
-
+  const [fromEmail, setFromEmail] = useState<string>("");
   const [subject, setSubject] = useState("");
 
   const [showCcBcc, setShowCcBcc] = useState<{ cc: boolean; bcc: boolean }>({
@@ -45,7 +46,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
   const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
   const [isSending, setIsSending] = useState(false);
-
+  const [fromEmailLoading, setFromEmailLoading] = useState(true);
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,6 +65,34 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       }
     };
     loadContacts();
+  }, []);
+
+  useEffect(() => {
+    const loadFromEmail = async () => {
+      try {
+        setFromEmailLoading(true);
+
+        const accounts = await getConnectedAccounts();
+
+        if (!accounts || accounts.length === 0) return;
+
+        // 🔥 Pick active account first, fallback to first item
+        const activeAccount =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0];
+
+        setFromEmail(activeAccount.connected_account);
+
+        console.log("Connected accounts:", accounts);
+        console.log("Active from email:", activeAccount.connected_account);
+
+      } catch (err) {
+        console.error("Failed to load connected accounts:", err);
+      } finally {
+        setFromEmailLoading(false);
+      }
+    };
+
+    loadFromEmail();
   }, []);
 
   const resetForm = () => {
@@ -114,6 +143,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
     formData.append("subject", subject);
     formData.append("body", body);
+    formData.append("from_email_address", fromEmail);
 
     attachedFiles.forEach((file) => {
       formData.append("attachments[]", file);
@@ -228,8 +258,25 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-       {t("inbox.new_inbox_message")}
+        {t("inbox.new_inbox_message")}
       </div>
+
+      <div className="flex items-center gap-2 px-4 py-2">
+        <span className="font-small text-gray-400 whitespace-nowrap">
+          From:
+        </span>
+
+        {fromEmailLoading ? (
+          <Skeleton className="bg-[#e5e7eb] h-4 w-[180px] rounded-md" />
+        ) : (
+          <span className="font-small text-gray-400 whitespace-nowrap">
+            {fromEmail}
+          </span>
+        )}
+      </div>
+
+      <hr className="border-gray-300" />
+
       <div className="px-4 py-2">
         <div className="flex items-center gap-2">
           {/* Label */}
@@ -255,7 +302,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               className="text-xs font-medium text-gray-600 px-2 py-1 hover:underline"
               disabled={isSending}
             >
-            {t("inbox.cc")}
+              {t("inbox.cc")}
             </button>
 
             <button
@@ -361,7 +408,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
                 className="text-red-500 hover:text-red-700"
                 disabled={isSending}
               >
-               {t("inbox.remove_button")}
+                {t("inbox.remove_button")}
               </button>
             </div>
           ))}
@@ -394,7 +441,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
             {isSending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-               {t("inbox.sending")}
+                {t("inbox.sending")}
               </>
             ) : (
               t("inbox.sending")

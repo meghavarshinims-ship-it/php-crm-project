@@ -49,8 +49,10 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const countrySearchRef = useRef<HTMLInputElement | null>(null)
   const stateSearchRef = useRef<HTMLInputElement | null>(null)
   const citySearchRef = useRef<HTMLInputElement | null>(null)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+
 
   // Form data
   const [formData, setFormData] = useState<any>({
@@ -125,7 +127,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
   const [showPassword, setShowPassword] = useState(false)
   const [passwordTouched, setPasswordTouched] = useState(false)
-  const [defaultCountry] = useState<string>('in')
 
   const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
   const [userTimezone] = useState('');
@@ -138,10 +139,20 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [phoneIsoMobile, setPhoneIsoMobile] = useState("in");
   const [phoneIsoWork, setPhoneIsoWork] = useState("in");
   const [lastCountry, setLastCountry] = useState<string | null>(null);
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
 
   // Validator hook (returns errors, validateForm, handleChange)
   const { errors, validateForm, handleChange, clearError } =
     useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork, phoneIsoMobile, phoneIsoWork)
+
+  // Re-validate form when language changes to update error messages
+  useEffect(() => {
+    if (errors && Object.keys(errors).length > 0) {
+      // Re-validate to update error messages with new language
+      validateForm()
+    }
+  }, [i18n.language])
 
   // Filtered lists for rendering
   const filteredCountries = countries.filter((c) =>
@@ -229,7 +240,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       setCities([])
       return
     };
-    
+
     (async () => {
       try {
         const st = await getStatesByCountry(Number(selectedCountryId))
@@ -250,7 +261,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       setCities([])
       return
     };
-    
+
     (async () => {
       try {
         const ct = await getCitiesByState(Number(selectedStateId))
@@ -337,8 +348,8 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     fetchCountries()
 
     // timezones + roles
-    getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */})
-    getAllRoleId().then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */});
+    getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */ })
+    getAllRoleId().then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
 
     // allocated phones
     (async () => {
@@ -351,8 +362,25 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     })()
   }, [])
 
+  // Detect user's country from IP first
   useEffect(() => {
-    // try detect user location
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [])
+
+  // Fallback: getUserLocation from backend if available
+  useEffect(() => {
     getUserLocation().then((res: any) => {
       if (!res) return
       setUserCountry(res?.country?.name || '')
@@ -362,7 +390,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         setPhoneCountryCodeWork(String(res.country.phone_code))
         setPhoneCountryCodeEmergency(String(res.country.phone_code))
       }
-    }).catch(() => {})
+    }).catch(() => { })
   }, [])
 
   const resetForm = () => {
@@ -480,342 +508,665 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   if (loadingStatic) return <AddEmployeeSkeleton />
   return (
     <>
-    {( !employeeId && isLoading) ? (
+      {(!employeeId && isLoading) ? (
         <AddEmployeeSkeleton />
-    ) : (
-    <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
-      <section className='px-2 mb-1'>
-        <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          {t('employee.login_details')}
-        </h2>
-        <div className='grid gap-6 md:grid-cols-2'>
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.username')}<span className='text-destructive -ml-1.5'>*</span>
-            </Label>
-            <Input
-              placeholder={t('employee.enter_username')}
-              value={formData.username}
-              onChange={(e) => handleChange('username', e.target.value)}
-              aria-invalid={!!errors.username}
-              aria-describedby='username-error'
-            />
-            <div className="h-[24px]">
-              {errors.username && (
-                <p
-                  id='username-error'
-                  className='text-destructive mt-1 flex items-center gap-1 text-xs'
-                >
-                  <AlertCircle className='h-4 w-4' />
-                  {errors.username}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className='space-y-2'>
-            <div className='flex items-center gap-1'>
-              <Label>
-                {t('employee.password')}
-                {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
-              </Label>
-            </div>
-
-            <div className='relative'>
-              <Input
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('employee.enter_password')}
-                value={formData.password}
-                onChange={(e) => {
-                  const val = e.target.value
-
-                  // Prevent space typing
-                  if (val.includes(' ')) return
-
-                  handleChange('password', val)
-                  setPasswordTouched(true)
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === ' ') e.preventDefault() // block spacebar
-                }}
-                aria-invalid={!!errors.password}
-                aria-describedby='password-error'
-                required={type !== 'edit'}
-                autoComplete='off'
-              />
-
-              <button
-                type='button'
-                onClick={() => setShowPassword((prev) => !prev)}
-                className='absolute top-1/2 right-3 -translate-y-1/2 transform'
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeIcon className='h-4 w-4 text-[#64748B]' /> : <EyeOffIcon className='h-4 w-4 text-[#64748B]'/>}
-              </button>
-            </div>
-
-            {/*  Only show error when touched or in add mode */}
-            <div className="h-[24px]">
-            {((type !== 'edit') || passwordTouched) && errors.password && (
-              <p
-                id='password-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.password}
-              </p>
-            )}
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <section className='px-2 mb-1'>
-        <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          {t('employee.personal_details')}
-        </h2>
-        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
-          <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
-            <div className='relative h-16 w-16'>
-              <Avatar className='h-16 w-16 rounded-full border bg-[#FFCC8A]'>
-                <AvatarImage
-                  src={formData.profile_picture || '/images/formAvatar.png'}
-                  alt='Profile'
-                />
-              </Avatar>
-              <button
-                type='button'
-                onClick={() => fileInputRef.current?.click()}
-                className='absolute right-0 bottom-0 rounded-full bg-white p-1 shadow'
-              >
-                <Pencil className='h-4 w-4 text-gray-600' />
-                {formData.profile_picture && !removeProfile && (
-                  <button
-                    type='button'
-                    onClick={() => {
-                      setRemoveProfile(true)
-                      setProfileFile(null)
-                      setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
-                      if (fileInputRef.current) fileInputRef.current.value = ''
-                    }}
-                    className='absolute top-0 right-0 rounded-full bg-white p-1 shadow'
-                  >
-                    <X className='h-4 w-4 text-red-600' />
-                  </button>
-                )}
-              </button>
-            </div>
-
-            <div className='text-center md:text-left overflow-hidden'>
-              <p className='text-sm font-medium truncate'>
-                {formData.first_name || formData.last_name
-                  ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
-                  : t('employee.first_name')}
-              </p>
-              <p className='text-muted-foreground text-xs'>
-                {formData.work_email ||
-                  formData.personal_email ||
-                  t('employee.email_address')}
-              </p>
-              <p className="text-xs text-gray-500 mt-4 w-full">{t('common.supported_file_types_png_jpg')}</p>
-            </div>
-            <input
-              ref={fileInputRef}
-              type='file'
-              accept='image/jpeg,image/png'
-              onChange={handleFileUpload}
-              className='hidden'
-            />
-          </div>
-
-          {personalDetailsFields.map(({ label, field, required }) => (
-            <div key={field} className={`space-y-2`}>
-              <Label>
-                {label}
-                {required && <span className='text-destructive -ml-1.5'>*</span>}
-              </Label>
-              {field === 'mobile_no' || field === 'work_phone_no' ? (
-                <PhoneInput
-                  country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
-                  value={formData[field] || ''}
-                  onChange={(phone: string, data: any) => {
-                    const newCountry = data?.countryCode;
-
-                    const isCountryChanged =
-                      newCountry && lastCountry && newCountry !== lastCountry;
-
-                    // -----------------------------------
-                    // 1️⃣ If country changed → clear error
-                    // -----------------------------------
-                    if (isCountryChanged) {
-                      clearError(field);   // remove red error
-                    }
-
-                    // Update last country
-                    if (newCountry) {
-                      setLastCountry(newCountry);
-                    }
-
-                    // -----------------------------------
-                    // 2️⃣ Update dialCode / ISO first
-                    // -----------------------------------
-                    if (data && typeof data === "object") {
-                      if ("dialCode" in data) {
-                        if (field === "mobile_no") setPhoneCountryCodeMobile(data.dialCode);
-                        else setPhoneCountryCodeWork(data.dialCode);
-                      }
-
-                      if ("countryCode" in data) {
-                        if (field === "mobile_no") setPhoneIsoMobile(data.countryCode);
-                        else setPhoneIsoWork(data.countryCode);
-                      }
-                    }
-
-                    // -----------------------------------
-                    // 3️⃣ Only validate when phone number actually changes
-                    // -----------------------------------
-                    if (!isCountryChanged) {
-                      handleChange(field, phone); // Validate ONLY on typing
-                    } else {
-                      // If only country changed, update value without validating
-                      setFormData((prev: any) => ({ ...prev, [field]: phone }));
-                    }
-                  }}
-                  inputProps={{
-                    name: field,
-                    required,
-                    autoFocus: false,
-                  }}
-                  containerClass='w-full'
-                  inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
-                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                  dropdownClass='overflow-auto top-8'
-                  enableSearch={true}
-                />
-              ) : (
+      ) : (
+        <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
+          {/* ---- Autofill Trap Fields (Chrome will autofill these instead) ---- */}
+          <input
+            type="text"
+            name="fake-username"
+            autoComplete="username"
+            className="hidden"
+          />
+          <input
+            type="password"
+            name="fake-password"
+            autoComplete="new-password"
+            className="hidden"
+          />
+          <section className='px-2 mb-1'>
+            <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
+              {t('employee.login_details')}
+            </h2>
+            <div className='grid gap-6 md:grid-cols-2'>
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.username')}<span className='text-destructive -ml-1.5'>*</span>
+                </Label>
                 <Input
-                  placeholder={`${t('common.enter')} ${label}`}
-                  value={formData[field as keyof typeof formData] || ''}
-                  onChange={(e) => handleChange(field, e.target.value)}
-                  disabled={field === 'employee_id' && type === 'edit'}
-                  aria-invalid={!!errors[field]}
-                  aria-describedby={`${field}-error`}
-                //  maxLength={50}
-                // minLength={5}
+                  placeholder={t('employee.enter_username')}
+                  value={formData.username}
+                  onChange={(e) => handleChange('username', e.target.value)}
+                  aria-invalid={!!errors.username}
+                  aria-describedby='username-error'
+                  name='login_username'
+                  autoComplete="off"
                 />
-              )}
-              <div className="h-[24px]">
-              {errors[field] && (
-                <p
-                  id={`${field}-error`}
-                  className='text-destructive mt-1 flex items-center gap-1 text-xs'
-                >
-                  <AlertCircle className='h-4 w-4' />
-                  {errors[field]}
-                </p>
-              )}
-              </div>
-            </div>
-          ))}
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.country')}<span className='text-destructive'></span>
-            </Label>
-            <Select
-              value={formData.country}
-              open={countrySelectOpen}
-              onOpenChange={(open) => {
-                setCountrySelectOpen(open)
-                if (!open) setCountrySearchTerm('')
-                if (open) setTimeout(() => countrySearchRef.current?.focus(), 30)
-              }}
-              onValueChange={(val) => handleCountrySelect(val)}
-            >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={
-                  userCountry ? (
-                    <span className="text-black">{userCountry}</span>
-                  ) : (
-                    t('common.select_country')
-                  )
-                }
-                />
-              </SelectTrigger>
-              <SelectContent side='bottom'>
-                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
-                  <input
-                    ref={countrySearchRef}
-                    className='w-full rounded border p-1 text-sm'
-                    placeholder={t('common.searching')}
-                    value={countrySearchTerm}
-                    onChange={(e) => { e.stopPropagation(); setCountrySearchTerm(e.target.value) }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setCountrySelectOpen(false) }}
-                  />
-                </div>
-                {/* 👇 Scrollable wrapper for country list */}
-                <div className="max-h-64 overflow-y-auto">
-                  {filteredCountries.length > 0 ? (
-                    filteredCountries.map((c) => (
-                      <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                        {c.label}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className="text-muted-foreground px-4 py-2 text-sm">
-                      {t('common.no_data_found')}
-                    </div>
+                <div className="h-[24px]">
+                  {errors.username && (
+                    <p
+                      id='username-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.username}
+                    </p>
                   )}
                 </div>
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.country && (
-              <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                <AlertCircle className='h-4 w-4' />
-                {errors.country}
-              </p>
-            )}
-            </div>
-          </div>
+              </div>
 
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.state')}<span className='text-destructive'></span>
-            </Label>
-            <Select
-              value={formData.state}
-              open={stateSelectOpen}
-              onOpenChange={(open) => {
-                setStateSelectOpen(open)
-                if (!open) setStateSearchTerm('')
-                if (open) setTimeout(() => stateSearchRef.current?.focus(), 30)
-              }}
-              onValueChange={(val) => handleStateSelect(val)}
-            >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={t('employee.select_state')} />
-              </SelectTrigger>
-              <SelectContent side='bottom'>
-                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
-                  <input
-                    ref={stateSearchRef}
-                    className='w-full rounded border p-1 text-sm'
-                    placeholder={t('common.searching')}
-                    value={stateSearchTerm}
-                    onChange={(e) => { e.stopPropagation(); setStateSearchTerm(e.target.value) }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setStateSelectOpen(false) }}
+              <div className='space-y-2'>
+                <div className='flex items-center gap-1'>
+                  <Label>
+                    {t('employee.password')}
+                    {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
+                  </Label>
+                </div>
+
+                <div className='relative'>
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder={t('employee.enter_password')}
+                    value={formData.password}
+                    onChange={(e) => {
+                      const val = e.target.value
+
+                      // Prevent space typing
+                      if (val.includes(' ')) return
+
+                      handleChange('password', val)
+                      setPasswordTouched(true)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ') e.preventDefault() // block spacebar
+                    }}
+                    aria-invalid={!!errors.password}
+                    aria-describedby='password-error'
+                    required={type !== 'edit'}
+                    name="login_password"
+                    autoComplete='off'
+                  />
+
+                  <button
+                    type='button'
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className='absolute top-1/2 right-3 -translate-y-1/2 transform'
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeIcon className='h-4 w-4 text-[#64748B]' /> : <EyeOffIcon className='h-4 w-4 text-[#64748B]' />}
+                  </button>
+                </div>
+
+                {/*  Only show error when touched or in add mode */}
+                <div className="h-[24px]">
+                  {((type !== 'edit') || passwordTouched) && errors.password && (
+                    <p
+                      id='password-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.password}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <section className='px-2 mb-1'>
+            <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
+              {t('employee.personal_details')}
+            </h2>
+            <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+              <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
+                <div className='relative h-16 w-16'>
+                  <Avatar className='h-16 w-16 rounded-full border bg-[#FFCC8A]'>
+                    <AvatarImage
+                      src={formData.profile_picture || '/images/formAvatar.png'}
+                      alt='Profile'
+                    />
+                  </Avatar>
+                  <button
+                    type='button'
+                    onClick={() => fileInputRef.current?.click()}
+                    className='absolute right-0 bottom-0 rounded-full bg-white p-1 shadow'
+                  >
+                    <Pencil className='h-4 w-4 text-gray-600' />
+                    {formData.profile_picture && !removeProfile && (
+                      <button
+                        type='button'
+                        onClick={() => {
+                          setRemoveProfile(true)
+                          setProfileFile(null)
+                          setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
+                          if (fileInputRef.current) fileInputRef.current.value = ''
+                        }}
+                        className='absolute top-0 right-0 rounded-full bg-white p-1 shadow'
+                      >
+                        <X className='h-4 w-4 text-red-600' />
+                      </button>
+                    )}
+                  </button>
+                </div>
+
+                <div className='text-center md:text-left overflow-hidden'>
+                  <p className='text-sm font-medium truncate'>
+                    {formData.first_name || formData.last_name
+                      ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
+                      : t('employee.first_name')}
+                  </p>
+                  <p className='text-muted-foreground text-xs'>
+                    {formData.work_email ||
+                      formData.personal_email ||
+                      t('employee.email_address')}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-4 w-full">{t('common.supported_file_types_png_jpg')}</p>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type='file'
+                  accept='image/jpeg,image/png'
+                  onChange={handleFileUpload}
+                  className='hidden'
+                />
+              </div>
+
+              {personalDetailsFields.map(({ label, field, required }) => (
+                <div key={field} className={`space-y-2`}>
+                  <Label>
+                    {label}
+                    {required && <span className='text-destructive -ml-1.5'>*</span>}
+                  </Label>
+                  {field === 'mobile_no' || field === 'work_phone_no' ? (
+                    <PhoneInput
+                      country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
+                      value={formData[field] || ''}
+                      onChange={(phone: string, data: any) => {
+                        const newCountry = data?.countryCode;
+
+                        const isCountryChanged =
+                          newCountry && lastCountry && newCountry !== lastCountry;
+
+                        // -----------------------------------
+                        // 1️⃣ If country changed → clear error
+                        // -----------------------------------
+                        if (isCountryChanged) {
+                          clearError(field);   // remove red error
+                        }
+
+                        // Update last country
+                        if (newCountry) {
+                          setLastCountry(newCountry);
+                        }
+
+                        // -----------------------------------
+                        // 2️⃣ Update dialCode / ISO first
+                        // -----------------------------------
+                        if (data && typeof data === "object") {
+                          if ("dialCode" in data) {
+                            if (field === "mobile_no") setPhoneCountryCodeMobile(data.dialCode);
+                            else setPhoneCountryCodeWork(data.dialCode);
+                          }
+
+                          if ("countryCode" in data) {
+                            if (field === "mobile_no") setPhoneIsoMobile(data.countryCode);
+                            else setPhoneIsoWork(data.countryCode);
+                          }
+                        }
+
+                        // -----------------------------------
+                        // 3️⃣ Only validate when phone number actually changes
+                        // -----------------------------------
+                        if (!isCountryChanged) {
+                          handleChange(field, phone); // Validate ONLY on typing
+                        } else {
+                          // If only country changed, update value without validating
+                          setFormData((prev: any) => ({ ...prev, [field]: phone }));
+                        }
+                      }}
+                      inputProps={{
+                        name: field,
+                        required,
+                        autoFocus: false,
+                      }}
+                      containerClass='w-full'
+                      inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                      buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                      dropdownClass='overflow-auto top-8'
+                      enableSearch={true}
+                    />
+                  ) : (
+                    <Input
+                      placeholder={`${t('common.enter')} ${label}`}
+                      value={formData[field as keyof typeof formData] || ''}
+                      onChange={(e) => handleChange(field, e.target.value)}
+                      disabled={field === 'employee_id' && type === 'edit'}
+                      aria-invalid={!!errors[field]}
+                      aria-describedby={`${field}-error`}
+                    //  maxLength={50}
+                    // minLength={5}
+                    />
+                  )}
+                  <div className="h-[24px]">
+                    {errors[field] && (
+                      <p
+                        id={`${field}-error`}
+                        className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                      >
+                        <AlertCircle className='h-4 w-4' />
+                        {errors[field]}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.country')}<span className='text-destructive'></span>
+                </Label>
+                <Select
+                  value={formData.country}
+                  open={countrySelectOpen}
+                  onOpenChange={(open) => {
+                    setCountrySelectOpen(open)
+                    if (!open) setCountrySearchTerm('')
+                    if (open) setTimeout(() => countrySearchRef.current?.focus(), 30)
+                  }}
+                  onValueChange={(val) => handleCountrySelect(val)}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={
+                      userCountry ? (
+                        <span className="text-black">{userCountry}</span>
+                      ) : (
+                        t('common.select_country')
+                      )
+                    }
+                    />
+                  </SelectTrigger>
+                  <SelectContent side='bottom'>
+                    <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <input
+                        ref={countrySearchRef}
+                        className='w-full rounded border p-1 text-sm'
+                        placeholder={t('common.searching')}
+                        value={countrySearchTerm}
+                        onChange={(e) => { e.stopPropagation(); setCountrySearchTerm(e.target.value) }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setCountrySelectOpen(false) }}
+                      />
+                    </div>
+                    {/* 👇 Scrollable wrapper for country list */}
+                    <div className="max-h-64 overflow-y-auto">
+                      {filteredCountries.length > 0 ? (
+                        filteredCountries.map((c) => (
+                          <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                            {c.label}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="text-muted-foreground px-4 py-2 text-sm">
+                          {t('common.no_data_found')}
+                        </div>
+                      )}
+                    </div>
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.country && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.country}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.state')}<span className='text-destructive'></span>
+                </Label>
+                <Select
+                  value={formData.state}
+                  open={stateSelectOpen}
+                  onOpenChange={(open) => {
+                    setStateSelectOpen(open)
+                    if (!open) setStateSearchTerm('')
+                    if (open) setTimeout(() => stateSearchRef.current?.focus(), 30)
+                  }}
+                  onValueChange={(val) => handleStateSelect(val)}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={t('employee.select_state')} />
+                  </SelectTrigger>
+                  <SelectContent side='bottom'>
+                    <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <input
+                        ref={stateSearchRef}
+                        className='w-full rounded border p-1 text-sm'
+                        placeholder={t('common.searching')}
+                        value={stateSearchTerm}
+                        onChange={(e) => { e.stopPropagation(); setStateSearchTerm(e.target.value) }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setStateSelectOpen(false) }}
+                      />
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {states.length === 0 ? (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>{t('common.no_data_found')}</div>
+                      ) : filteredStates.length > 0 ? (
+                        filteredStates.map((s) => (
+                          <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                            {s.label}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>
+                          {t('common.no_data_found')}
+                        </div>
+                      )}
+                    </div>
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.state && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.state}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.city')}<span className='text-destructive'></span>
+                </Label>
+                <Select
+                  value={formData.city}
+                  open={citySelectOpen}
+                  onOpenChange={(open) => {
+                    setCitySelectOpen(open)
+                    if (!open) setCitySearchTerm('')
+                    if (open) setTimeout(() => citySearchRef.current?.focus(), 30)
+                  }}
+                  onValueChange={(val) => handleCitySelect(val)}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={t('employee.select_city')} />
+                  </SelectTrigger>
+                  <SelectContent side='bottom'>
+                    <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <input
+                        ref={citySearchRef}
+                        className='w-full rounded border p-1 text-sm'
+                        placeholder={t('common.searching')}
+                        value={citySearchTerm}
+                        onChange={(e) => { e.stopPropagation(); setCitySearchTerm(e.target.value) }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setCitySelectOpen(false) }}
+                      />
+                    </div>
+                    <div className="max-h-64 overflow-y-auto">
+                      {cities.length === 0 ? (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>No data found</div>
+                      ) : filteredCities.length > 0 ? (
+                        filteredCities.map((c) => (
+                          <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                            {c.label}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>
+                          {t('common.no_data_found')}
+                        </div>
+                      )}
+                    </div>
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.city && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.city}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.address')}<span className='text-destructive'></span>
+                </Label>
+                <Textarea
+                  placeholder={t('employee.enter_address')}
+                  value={formData.address}
+                  onChange={(e) => handleChange('address', e.target.value)}
+                  className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
+                  aria-invalid={!!errors.address}
+                  aria-describedby='address-error'
+                  maxLength={300}
+                />
+                <div className="h-[24px]">
+                  {errors.address && (
+                    <p
+                      id='address-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.address}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('employee.timezone')}</Label>
+                <Select
+                  value={formData.timezone_id}
+                  open={timezoneSelectOpen}
+                  onOpenChange={(open) => {
+                    setTimezoneSelectOpen(open)
+                    if (!open) {
+                      setTimezoneSearchTerm('') // Clear search when dropdown closes
+                    }
+                  }}
+                  onValueChange={(val) => {
+                    handleChange('timezone_id', val)
+                    setTimezoneSearchTerm('')
+                    setTimezoneSelectOpen(false)
+                  }}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={
+                      userTimezone ? (
+                        <span className="text-black">{userTimezone}</span>
+                      ) : (
+                        t('employee.select_timezone')
+                      )
+                    } />
+                  </SelectTrigger>
+                  <SelectContent side='bottom'>
+                    <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <input
+                        className='w-full rounded border p-1 text-sm'
+                        placeholder={t('common.searching')}
+                        value={timezoneSearchTerm}
+                        onChange={(e) => {
+                          e.stopPropagation()
+                          setTimezoneSearchTerm(e.target.value)
+                        }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                          e.stopPropagation()
+                          if (e.key === 'Escape') {
+                            setTimezoneSelectOpen(false)
+                          }
+                        }}
+                        onFocus={(e) => e.stopPropagation()}
+                        autoFocus={false}
+                      />
+                    </div>
+                    {/* Scrollable List */}
+                    <div className='max-h-64 overflow-y-auto'>
+                      {filteredUserTimezone.length > 0 ? (
+                        filteredUserTimezone.map((time) => (
+                          <SelectItem key={time.id} value={time.id.toString()} className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
+                            {time.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className='text-muted-foreground px-4 py-2 text-sm'>
+                          {t('common.no_data_found')}
+                        </div>
+                      )}
+                    </div>
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.timezone && (
+                    <p
+                      id='timezone-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.timezone}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {companyData?.crm_type === "homeBuilder" &&
+                <div className='space-y-2'>
+                  <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
+                  <Checkbox
+                    id="salesAgentCheckbox"
+                    className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+                    checked={formData.is_sales_agent === "1"}
+                    onCheckedChange={(checked) =>
+                      handleChange('is_sales_agent', checked ? "1" : "0")
+                    }
                   />
                 </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {states.length === 0 ? (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>{t('common.no_data_found')}</div>
-                  ) : filteredStates.length > 0 ? (
-                      filteredStates.map((s) => (
-                        <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                          {s.label}
+              }
+            </div>
+          </section>
+
+          <section className='px-2 mb-1'>
+            <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
+              {t('employee.work_details')}
+            </h2>
+            <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.job_title')}<span className='text-destructive'></span>
+                </Label>
+                <Input
+                  placeholder={t('employee.enter_job_title')}
+                  value={formData.job_title}
+                  onChange={(e) => handleChange('job_title', e.target.value)}
+                  aria-invalid={!!errors.job_title}
+                  aria-describedby='job_title-error'
+                />
+                <div className="h-[24px]">
+                  {errors.job_title && (
+                    <p
+                      id='job_title-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.job_title}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
+                <Select
+                  value={formData.role_id}
+                  onValueChange={(val) => handleChange('role_id', val)}
+                // required
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={t('employee.select_role')} />
+                  </SelectTrigger>
+                  <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
+                    {selectedRoleId.map((role) => (
+                      <SelectItem key={role.id} value={role.id.toString()} className='cursor-pointer'>
+                        {role.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.role_id && (
+                    <p
+                      id='job_title-error'
+                      className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                    >
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.role_id}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className='space-y-2'>
+                <Label>
+                  {t('employee.allocated_phone')}<span className='text-destructive'></span>
+                </Label>
+                <Select
+                  value={formData.phone_no}
+                  open={phoneSelectOpen}
+                  onOpenChange={(open) => {
+                    setPhoneSelectOpen(open)
+                    if (!open) {
+                      setPhoneSearchTerm('') // Clear search when dropdown closes
+                    }
+                  }}
+                  onValueChange={(val) => {
+                    handleChange('phone_no', val)
+                    setSelectedPhoneId(val)
+                    setPhoneSearchTerm('')
+                    setPhoneSelectOpen(false)
+                  }}
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder={
+                      userPhoneNo ? (
+                        <span className="text-black">{userPhoneNo}</span>
+                      ) : (
+                        t('employee.select_phone')
+                      )
+                    }
+                    />
+                  </SelectTrigger>
+                  <SelectContent side='bottom' >
+                    <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <input
+                        className='w-full rounded border p-1 text-sm'
+                        placeholder={t('common.search')}
+                        value={phoneSearchTerm}
+                        onChange={(e) => {
+                          e.stopPropagation()
+                          setPhoneSearchTerm(e.target.value)
+                          fetchPhoneOptionsbySearch(e.target.value)
+                        }}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                          e.stopPropagation()
+                          if (e.key === 'Escape') {
+                            setPhoneSelectOpen(false)
+                          }
+                        }}
+                        onFocus={(e) => e.stopPropagation()}
+                        autoFocus={false}
+                      />
+                    </div>
+                    {filteredPhones.length > 0 ? (
+                      filteredPhones.map((c) => (
+                        <SelectItem key={c.value} value={c.value} className='cursor-pointer'>
+                          {c.label}
                         </SelectItem>
                       ))
                     ) : (
@@ -823,347 +1174,40 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                         {t('common.no_data_found')}
                       </div>
                     )}
-                </div>
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.state && (
-              <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                <AlertCircle className='h-4 w-4' />
-                {errors.state}
-              </p>
-            )}
-            </div>
-          </div>
-
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.city')}<span className='text-destructive'></span>
-            </Label>
-            <Select
-              value={formData.city}
-              open={citySelectOpen}
-              onOpenChange={(open) => {
-                setCitySelectOpen(open)
-                if (!open) setCitySearchTerm('')
-                if (open) setTimeout(() => citySearchRef.current?.focus(), 30)
-              }}
-              onValueChange={(val) => handleCitySelect(val)}
-            >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={t('employee.select_city')} />
-              </SelectTrigger>
-              <SelectContent side='bottom'>
-                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
-                  <input
-                    ref={citySearchRef}
-                    className='w-full rounded border p-1 text-sm'
-                    placeholder={t('common.searching')}
-                    value={citySearchTerm}
-                    onChange={(e) => { e.stopPropagation(); setCitySearchTerm(e.target.value) }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') setCitySelectOpen(false) }}
-                  />
-                </div>
-                <div className="max-h-64 overflow-y-auto">
-                  {cities.length === 0 ? (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>No data found</div>
-                  ) : filteredCities.length > 0 ? (
-                    filteredCities.map((c) => (
-                      <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                        {c.label}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      {t('common.no_data_found')}
-                    </div>
+                  </SelectContent>
+                </Select>
+                <div className="h-[24px]">
+                  {errors.phoneNo && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.phoneNo}
+                    </p>
                   )}
                 </div>
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.city && (
-              <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                <AlertCircle className='h-4 w-4' />
-                {errors.city}
-              </p>
-            )}
+              </div>
             </div>
-          </div>
+          </section>
 
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.address')}<span className='text-destructive'></span>
-            </Label>
-            <Textarea
-              placeholder={t('employee.enter_address')}
-              value={formData.address}
-              onChange={(e) => handleChange('address', e.target.value)}
-              className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
-              aria-invalid={!!errors.address}
-              aria-describedby='address-error'
-              maxLength={300}
-            />
-            <div className="h-[24px]">
-            {errors.address && (
-              <p
-                id='address-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.address}
-              </p>
-            )}
-            </div>
-          </div>
-          <div className='space-y-2'>
-            <Label>{t('employee.timezone')}</Label>
-            <Select
-              value={formData.timezone_id}
-              open={timezoneSelectOpen}
-              onOpenChange={(open) => {
-                setTimezoneSelectOpen(open)
-                if (!open) {
-                  setTimezoneSearchTerm('') // Clear search when dropdown closes
-                }
-              }}
-              onValueChange={(val) => {
-                handleChange('timezone_id', val)
-                setTimezoneSearchTerm('')
-                setTimezoneSelectOpen(false)
-              }}
+          <div className='flex justify-end gap-4 px-2'>
+            <Button
+              type='button'
+              variant='outline'
+              className='px-6'
+              onClick={resetForm}
+              disabled={loading}
             >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={
-                  userTimezone ? (
-                    <span className="text-black">{userTimezone}</span>
-                  ) : (
-                    t('employee.select_timezone')
-                  )
-                } />
-              </SelectTrigger>
-              <SelectContent side='bottom'>
-                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
-                  <input
-                    className='w-full rounded border p-1 text-sm'
-                    placeholder={t('common.searching')}
-                    value={timezoneSearchTerm}
-                    onChange={(e) => {
-                      e.stopPropagation()
-                      setTimezoneSearchTerm(e.target.value)
-                    }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => {
-                      e.stopPropagation()
-                      if (e.key === 'Escape') {
-                        setTimezoneSelectOpen(false)
-                      }
-                    }}
-                    onFocus={(e) => e.stopPropagation()}
-                    autoFocus={false}
-                  />
-                </div>
-                {/* Scrollable List */}
-                <div className='max-h-64 overflow-y-auto'>
-                  {filteredUserTimezone.length > 0 ? (
-                    filteredUserTimezone.map((time) => (
-                      <SelectItem key={time.id} value={time.id.toString()} className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
-                        {time.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      {t('common.no_data_found')}
-                    </div>
-                  )}
-                </div>
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.timezone && (
-              <p
-                id='timezone-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.timezone}
-              </p>
-            )}
-            </div>
-          </div>
-          {companyData?.crm_type === "homeBuilder" &&
-            <div className='space-y-2'>
-              <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
-              <Checkbox
-                id="salesAgentCheckbox"
-                className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-                checked={formData.is_sales_agent === "1"}
-                onCheckedChange={(checked) =>
-                  handleChange('is_sales_agent', checked ? "1" : "0")
-                }
-              />
-            </div>
-          }
-        </div>
-      </section>
-
-      <section className='px-2 mb-1'>
-        <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          {t('employee.work_details')}
-        </h2>
-        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.job_title')}<span className='text-destructive'></span>
-            </Label>
-            <Input
-              placeholder={t('employee.enter_job_title')}
-              value={formData.job_title}
-              onChange={(e) => handleChange('job_title', e.target.value)}
-              aria-invalid={!!errors.job_title}
-              aria-describedby='job_title-error'
-            />
-            <div className="h-[24px]">
-            {errors.job_title && (
-              <p
-                id='job_title-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.job_title}
-              </p>
-            )}
-            </div>
-          </div>
-          <div className='space-y-2'>
-            <Label>{t('employee.role')}<span className='text-destructive -ml-1.5'>*</span></Label>
-            <Select
-              value={formData.role_id}
-              onValueChange={(val) => handleChange('role_id', val)}
-            // required
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type='submit'
+              className='rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
+              disabled={loading}
             >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={t('employee.select_role')} />
-              </SelectTrigger>
-              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
-                {selectedRoleId.map((role) => (
-                  <SelectItem key={role.id} value={role.id.toString()} className='cursor-pointer'>
-                    {role.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.role_id && (
-              <p
-                id='job_title-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.role_id}
-              </p>
-            )}
-            </div>
+              {submitButtonLabel}
+            </Button>
           </div>
-
-          <div className='space-y-2'>
-            <Label>
-              {t('employee.allocated_phone')}<span className='text-destructive'></span>
-            </Label>
-            <Select
-              value={formData.phone_no}
-              open={phoneSelectOpen}
-              onOpenChange={(open) => {
-                setPhoneSelectOpen(open)
-                if (!open) {
-                  setPhoneSearchTerm('') // Clear search when dropdown closes
-                }
-              }}
-              onValueChange={(val) => {
-                handleChange('phone_no', val)
-                setSelectedPhoneId(val)
-                setPhoneSearchTerm('')
-                setPhoneSelectOpen(false)
-              }}
-            >
-              <SelectTrigger className='w-full'>
-                <SelectValue placeholder={
-                  userPhoneNo ? (
-                    <span className="text-black">{userPhoneNo}</span>
-                  ) : (
-                    t('employee.select_phone')
-                  )
-                }
-                />
-              </SelectTrigger>
-              <SelectContent side='bottom' >
-                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
-                  <input
-                    className='w-full rounded border p-1 text-sm'
-                    placeholder={t('common.search')}
-                    value={phoneSearchTerm}
-                    onChange={(e) => {
-                      e.stopPropagation()
-                      setPhoneSearchTerm(e.target.value)
-                      fetchPhoneOptionsbySearch(e.target.value)
-                    }}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => {
-                      e.stopPropagation()
-                      if (e.key === 'Escape') {
-                        setPhoneSelectOpen(false)
-                      }
-                    }}
-                    onFocus={(e) => e.stopPropagation()}
-                    autoFocus={false}
-                  />
-                </div>
-                {filteredPhones.length > 0 ? (
-                  filteredPhones.map((c) => (
-                    <SelectItem key={c.value} value={c.value} className='cursor-pointer'>
-                      {c.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    {t('common.no_data_found')}
-                  </div>
-                )}
-              </SelectContent>
-            </Select>
-            <div className="h-[24px]">
-            {errors.phoneNo && (
-              <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                <AlertCircle className='h-4 w-4' />
-                {errors.phoneNo}
-              </p>
-            )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className='flex justify-end gap-4 px-2'>
-        <Button
-          type='button'
-          variant='outline'
-          className='px-6'
-          onClick={resetForm}
-          disabled={loading}
-        >
-          {t('common.cancel')}
-        </Button>
-        <Button
-          type='submit'
-          className='rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
-          disabled={loading}
-        >
-          {submitButtonLabel}
-        </Button>
-      </div>
-    </form>
-    )}
+        </form>
+      )}
     </>
   )
 }

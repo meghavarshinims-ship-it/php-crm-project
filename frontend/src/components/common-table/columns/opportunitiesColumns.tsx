@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { PencilLine, Share2, Trash2 } from 'lucide-react'
+import { Badge } from "@/components/ui/badge"
 import React, { useEffect,useState } from 'react'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 import {
@@ -10,6 +11,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { cn } from "@/lib/utils"
 
 // import EditIcon from '@/assets/Employee/EditIcon.svg'
 // import SharePipline from '@/assets/Employee/SharePipline.svg'
@@ -135,7 +137,7 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
                 </Button>
               </DialogClose>
 
-              <Button type="submit">{t("common.save_changes")}</Button> 
+              <Button type="submit">{t("opportunity.save_changes")}</Button> 
             </DialogFooter>
           </form>
         )}
@@ -203,7 +205,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                         {t("opportunity.add_opportunity.label_contact")} 
+                         {t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")} 
                     </div>
                 </div>
             ),
@@ -259,17 +261,29 @@ export const getOpportunitiesColumns = ({
         {
             accessorKey: 'Status',
             header: () => (
-                <div
-                    className="font-bold text-black min-w-[188px] w-auto"
-                >
+                <div className="font-bold text-black min-w-[188px] w-auto">
                     <div className="flex items-center gap-1">
                         {t("opportunity.add_opportunity.label_status")} 
                     </div>
                 </div>
             ),
-            cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E] min-w-[188px] w-auto">{row.original.opportunityStatus?.status || 'Open'}</div>
-            ),
+            cell: ({ row }) => {
+                const status = row.original.opportunityStatus?.status || "Open";
+
+                return (
+                    <Badge
+                        className={cn(
+                        "rounded-md text-[10px] px-2 py-1 min-w-fit",
+                        status === "Open" && "bg-blue-100 text-blue-700",
+                        status === "Lost" && "bg-red-100 text-red-700",
+                        status === "Abandon" && "bg-yellow-100 text-yellow-700",
+                        status === "Won" && "bg-green-100 text-green-700"
+                        )}
+                    >
+                        {status}
+                    </Badge>
+                );
+            },
         },
         {
             accessorKey: 'Opportunity Value',
@@ -415,7 +429,7 @@ export const getPipelineColumns = ({
                 const colorIndex = pipeline.id % fallBackColorClasses.length;
 
                 return (
-                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                    <div className="flex items-center gap-3 ml-2 w-[240px] md:w-[400px] lg:w-[520px]">
                         <Checkbox
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
@@ -487,7 +501,7 @@ export const getPipelineColumns = ({
                         // }} />
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <PencilLine className="w-5 h-5 text-muted-foreground" onClick={() => { 
+                                <PencilLine className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={() => { 
                                     setSelectedPipeline(pipeline.id)
                                     navigate({to: `/${identifier}/opportunities/edit/pipeline`});
                                 }}/>
@@ -514,7 +528,7 @@ export const getPipelineColumns = ({
                             // <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Share2 className="w-5 h-5 text-muted-foreground" onClick={()=>{openShareDialog(setOpen)}}/>
+                                    <Share2 className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={()=>{openShareDialog(setOpen)}}/>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>Share</p>

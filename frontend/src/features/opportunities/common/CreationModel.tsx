@@ -164,10 +164,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             </div>
         );
     }
+     const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-3">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg">{t("opportunity.notes.note")}</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -177,7 +178,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter your note here..."
+                    data-placeholder={t("opportunity.notes.placeholder_note")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -206,7 +207,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.notes.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
                     disabled={loading || !bodyText}
@@ -215,10 +216,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? "Updating..." : "Adding..."}
+                            {noteId ?t("common.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
-                        noteId ? "Update Note" : "Add Note"
+                        noteId ? t("common.update_note") : t("opportunity.notes.add_note")
                     )}
                 </Button>
             </div>

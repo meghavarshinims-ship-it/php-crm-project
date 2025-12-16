@@ -110,7 +110,7 @@
     "totalRevenue": "Ingresos Totales",
     "salesPipeline": "Pipeline de Ventas",
     "openTasks": "Tareas Abiertas",
-    "leadSource": "Fuente de Prospectos",
+    "leadSource": "Fuente del cliente potencial ganado",
     "recentActivity": "Actividad Reciente",
     "noTasksFound": "No se encontraron tareas",
     "noDataFound": "No se encontraron datos",
@@ -177,7 +177,8 @@
     "companies": "Empresas",
     "reseller": "Distribuidor",
     "reseller_billing": "Facturación",
-    "reseller_invoice": "Factura"
+    "reseller_invoice": "Factura",
+    "beta": "Beta"
   },
   "contact": {
     "last_contacted": "Último contacto",
@@ -196,6 +197,7 @@
     "remove_tags": "Eliminar etiquetas",
     "import": "Importar contactos",
     "export": "Exportar contactos",
+    "bulk_actions": "Acciones en masa",
     "filters": "Filtros",
     "advanced_filters": "Filtro avanzado",
     "first_name": "Nombre",
@@ -1161,6 +1163,16 @@
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
+
+      "delete_pipeline": "Eliminar pipeline",
+  "alert_pipeline": "¿Estás seguro de que quieres eliminar el pipeline?",
+  "sucess_pipeline": "Pipeline eliminado correctamente",
+  "fail_pipeline": "Error al eliminar el pipeline",
+   "share_pipeline": "Compartir pipeline",
+  "search_users": "Buscar usuarios",
+  "save_changes": "Guardar cambios",
+  "header_add_opportunity": "Agregar oportunidad",
+
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1206,7 +1218,16 @@
       "stage": "Etapa",
       "placeholder_stage_name": "Ingrese el Nombre de la Etapa",
       "add_stage": "Agregar Etapa",
-      "initial_stage": "Etapa Inicial"
+      "initial_stage": "Etapa Inicial",
+       "contact_required": "Se requiere el nombre del contacto principal",
+  "email_required": "Se requiere el correo electrónico principal",
+  "opportunity_required": "Se requiere el nombre de la oportunidad",
+  "stage_required": "Se requiere el nombre de la etapa",
+  "owner_required": "Se requiere el nombre del propietario",
+  "pipeline_required": "Se requiere el nombre del pipeline",
+   "contact_select": "Seleccionar contacto",
+  "search_placeholder": "Buscar contactos...",
+   "select_tags": "Seleccionar etiquetas"
     },
     "edit_opportunity": {
       "edit_opportunity_header": "Editar Oportunidad",
@@ -1343,11 +1364,44 @@
           "placeholder_description": "Ingresar Descripción",
           "update_task": "Actualizar Tarea",
           "add_task": "Añadir Tarea",
-          "adding": "Añadiendo..."
+          "adding": "Añadiendo...",
+          "task_title": "Estás al día. No hay tareas esperando acción.",
+  "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+        },
+  "list_opportunity": {
+    "opportunity_source": "Fuente de la Oportunidad",
+    "opportunity_amount": "Monto de la Oportunidad",
+    "name": "Nombre",
+    "call": "Llamar",
+    "message": "Mensaje",
+    "email": "Correo Electrónico",
+    "notes": "Notas",
+    "task": "Tarea"
+  },
+  "settings": {
+    "fields_in_table": "Campos en la Tabla",
+    "opportunity_name": "Nombre de la Oportunidad",
+    "contact": "Contacto",
+    "stage": "Etapa",
+    "opportunity_value": "Valor de la Oportunidad",
+    "status": "Estado",
+    "opportunity_owner": "Propietario de la Oportunidad",
+    "tags": "Etiquetas",
+    "created_on": "Creado el",
+    "updated_on": "Actualizado el",
+    "add_fields": "Agregar Campos",
+    "other_details": "Otros Detalles",
+    "industry_type": "Tipo de Industria",
+    "last_status_change_date": "Fecha del Último Cambio de Estado",
+    "last_stage_change_date": "Fecha del Último Cambio de Etapa",
+    "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
+    "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
+    "days_since_last_update": "Días Desde la Última Actualización",
+    "business_name": "Nombre del Negocio"
+  }
         }
       }
-    }
-  },
+    },
   "invoice": {
     "title": "Factura",
     "no_invoice_found": "No se encontró ninguna factura",
@@ -1708,7 +1762,7 @@
       "delete_failed": "Error al eliminar configuración de Stripe"
     },
     "gmail_outlook": {
-      "name": "Gmail/Outlook",
+      "name": "Gmail",
       "description": "Conecta tus cuentas de correo para comunicación fluida.",
       "connect_title": "Conectar correo",
       "connected": "Correo conectado correctamente",
@@ -2166,6 +2220,63 @@
     "sortOrderMinValue": "El orden debe ser al menos 1",
     "phoneRequired": "El número telefónico es obligatorio"
   },
+
+  "user_profile": {
+    "header_user_profile": "Perfil de Usuario",
+    "image_support": "Admitimos PNG y JPEG de menos de 2 MB",
+    "first_name": "Nombre",
+    "placeholder_first_name": "Ingrese el nombre",
+    "last_name": "Apellido",
+    "placeholder_last_name": "Ingrese el apellido",
+    "account_detail": "Detalles de la Cuenta",
+    "label_email": "Correo Electrónico",
+    "placeholder_email": "Ingrese el correo electrónico",
+    "label_mobile": "Número de Móvil",
+    "placeholder_mobile": "Ingrese el número de teléfono",
+    "placeholder_mobile_required": "Ingrese un número de móvil válido de 10 dígitos",
+    "label_phone": "Número de Teléfono",
+    "placeholder_phone": "Ingrese el número de teléfono",
+    "language_and_event_detail": "Detalles de Idioma y Evento",
+    "calendar": "Calendario",
+    "placeholder_calendar": "Buscar o seleccionar calendario",
+    "label_platform": "Idioma de la Plataforma",
+    "placeholder_language": "Buscar o seleccionar idioma",
+    "no_results": "No se encontraron resultados",
+    "time_zone": "Zona Horaria",
+    "placeholder_timezone": "Buscar o seleccionar zona horaria",
+    "header_account": "Seguridad de la Cuenta",
+    "label_password": "Contraseña actual",
+    "placeholder_password": "Ingrese la contraseña actual",
+    "label_new_password": "Nueva Contraseña",
+    "placeholder_new_password": "Ingrese la nueva contraseña",
+    "requirements": "8-15 caracteres",
+    "requirements_char": "Mayúsculas, minúsculas y caracteres especiales",
+    "label_confirm": "Confirmar contraseña",
+    "placeholder_confirm": "Confirmar nueva contraseña",
+    "label_signature": "Firma",
+    "enable_all": "Habilitar firma en todos los mensajes salientes",
+    "include_before_quoted": "Incluir esta firma antes del texto citado en las respuestas",
+    "updating": "Actualizando...",
+    "confirm_update": "Confirmar actualización",
+    "confirmation_message": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
+    "cancel": "Cancelar",
+    "confirm_button": "Sí, Aplicar",
+    "apply_changes": "Aplicar Cambios",
+    "prompt_apply_changes": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
+    "email_required": "Por favor, ingrese una dirección de correo electrónico válida",
+  "body_text": "Texto del cuerpo",
+  "upload": "Subir",
+  "remove": "Eliminar",
+  "notification": "Notificación",
+  "mark_as_read": "Marcar todo como leído",
+  "all": "Todo",
+  "unread": "No leído",
+  "unread_notifcation": "No hay notificaciones no leídas",
+  "no_notification": "Aún no hay notificaciones"
+
+
+  
+  },
   "reseller_billing": {
     "add_billing": "Agregar Facturación",
     "edit_billing": "Editar Facturación",
@@ -2510,5 +2621,5 @@
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
-  }
+}
 }

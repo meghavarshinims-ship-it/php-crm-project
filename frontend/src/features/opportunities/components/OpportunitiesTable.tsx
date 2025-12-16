@@ -204,7 +204,7 @@ export default function OpportunitiesTable() {
 
     return (
         <>
-            <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3 pr-3 sticky top-[63px] z-30 bg-white'>
+            <div className='flex flex-col lg:flex-row justify-between items-end border-b border-gray-200 mb-4 pb-3 lg:pb-0 pl-3 pr-3 sticky top-[63px] z-30 bg-white gap-2 sm:gap-0'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
 
                 {
@@ -254,29 +254,29 @@ export default function OpportunitiesTable() {
                                         <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
                                             <div className="flex flex-col gap-2">
                                                 <div
-                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                     onClick={() => { handleDirectExport() }}
                                                 >
-                                                    <Upload className="w-5 h-5 text-black" />
-                                                    <span className="text-md font-bold text-muted-foreground text-start">Export</span>
+                                                    <Upload className="w-5 h-5 text-muted-foreground" />
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">Export</span>
                                                 </div>
                                             </div>
                                             <div className="flex flex-col gap-2">
                                                 <div
-                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                     onClick={() => { handleImportExport("import") }}
                                                 >
-                                                    <Download className="w-5 h-5 text-black" />
-                                                    <span className="text-md font-bold text-muted-foreground text-start">Import</span>
+                                                    <Download className="w-5 h-5 text-muted-foreground" />
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">Import</span>
                                                 </div>
                                             </div>
                                             <div className='flex flex-col gap-2'>
                                                 <div
-                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                     onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
                                                 >
-                                                    <CirclePlus className="h-5 w-5" />
-                                                    <span className="text-md font-bold text-muted-foreground text-start">Add New</span>
+                                                    <CirclePlus className="h-5 w-5 text-muted-foreground" />
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">Add New</span>
                                                 </div>
                                             </div>
                                         </PopoverContent>
@@ -284,7 +284,7 @@ export default function OpportunitiesTable() {
                                 </div>
                             </>
                         ) : (
-                            <div className="flex items-center gap-3 h-[-webkit-fill-available]">
+                            <div className="flex items-center gap-1.5 sm:gap-3 h-[-webkit-fill-available]">
                                 <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>

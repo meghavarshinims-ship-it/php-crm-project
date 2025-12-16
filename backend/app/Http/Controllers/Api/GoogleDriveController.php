@@ -240,6 +240,11 @@ protected function getFolderBreadcrumbs($drive, $folderId)
             foreach ($files as $file) {
                 $mimeType = $file->getMimeType();
                 $shortType = explode('/', $mimeType)[1] ?? null;
+
+                 if( $shortType=='x-zip-compressed'){
+                    $shortType ='zip';
+                }
+                
                 $formatted[] = [
                     'id' => $file->getId(),
                     'name' => $file->getName(),
@@ -530,84 +535,86 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         'paths' => $uploadedLocal
     ]);
 }
- public function chunkUpload(Request $request)
-{
-    $request->validate([
-        "chunk"        => "required|file",
-        "file_name"    => "required|string",
-        "chunk_index"  => "required|integer",
-        "total_chunks" => "required|integer",
-        "total_size"   => "required|integer",
-        "parent_id"    => "nullable|string",
-    ]);
-
-    $status = $this->resolver->status();
-
-    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-        return response()->json([
-            'error' => 'Chunk upload only supports Google Drive'
-        ], 400);
-    }
-
-    [$client, $drive] = $this->googleClientFromTenant();
-  //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
-
-    $fileName    = $request->file_name;
-    $chunk       = $request->file("chunk");
-    $chunkIndex  = intval($request->chunk_index);
-    $totalChunks = intval($request->total_chunks);
-    $totalSize   = intval($request->total_size);
-    $parentId    = $request->parent_id ?: "root";
-
-    $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId);
-
-    // --- Step 1: Start session ---
-    if ($chunkIndex === 0) {
-        $existsQuery = sprintf(
-            "name = '%s' and '%s' in parents and trashed = false",
-            addslashes($fileName),
-            $parentId
-        );
-
-        $existing = $drive->files->listFiles([
-            'q' => $existsQuery,
-            'fields' => 'files(id, name)',
-            'pageSize' => 1
+    public function chunkUpload(Request $request)
+    {
+        $request->validate([
+            "chunk"        => "required|file",
+            "file_name"    => "required|string",
+            "chunk_index"  => "required|integer",
+            "total_chunks" => "required|integer",
+            "total_size"   => "required|integer",
+            "parent_id"    => "nullable|string",
+            "mime_type"    => "nullable|string"
         ]);
 
-        $uploadName = count($existing->getFiles()) > 0
-            ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
-            : $fileName;
+        $status = $this->resolver->status();
 
-        $fileMetadata = [
-            'name' => $uploadName,
-            'parents' => [$parentId]
-        ];
-
-        $http = new \GuzzleHttp\Client();
-        $accessToken = $client->getAccessToken()['access_token'];
-
-        $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $accessToken,
-                'Content-Type' => 'application/json; charset=UTF-8',
-                'X-Upload-Content-Type' => $chunk->getMimeType(),
-                'X-Upload-Content-Length' => $totalSize,
-            ],
-            'json' => $fileMetadata,
-        ]);
-
-        $sessionUrl = $response->getHeader('Location')[0] ?? null;
-
-        if (!$sessionUrl) {
-            return response()->json(['error' => 'No session URL returned'], 500);
+        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+            return response()->json([
+                'error' => 'Chunk upload only supports Google Drive'
+            ], 400);
         }
 
-        cache()->put($sessionKey, [
-            "session_url" => $sessionUrl,
-            "bytes_uploaded" => 0,
-            "upload_name" => $uploadName
-        ], 3600);
+        [$client, $drive] = $this->googleClientFromTenant();
+      //  $client->fetchAccessTokenWithAssertion(); // refresh token if needed
+
+        $fileName    = $request->file_name;
+        $chunk       = $request->file("chunk");
+        $chunkIndex  = intval($request->chunk_index);
+        $totalChunks = intval($request->total_chunks);
+        $totalSize   = intval($request->total_size);
+        $parentId    = $request->parent_id ?: "root";
+        $mimeType    = $request->input('mime_type', $chunk->getMimeType());
+
+        $sessionKey = "gd_chunk_session_" . md5($fileName . $parentId . auth()->id());
+
+        // --- Step 1: Start session ---
+        if ($chunkIndex === 0) {
+            $existsQuery = sprintf(
+                "name = '%s' and '%s' in parents and trashed = false",
+                addslashes($fileName),
+                $parentId
+            );
+
+            $existing = $drive->files->listFiles([
+                'q' => $existsQuery,
+                'fields' => 'files(id, name)',
+                'pageSize' => 1
+            ]);
+
+            $uploadName = count($existing->getFiles()) > 0
+                ? $this->generateUniqueNameForDrive($drive, $parentId, $fileName, false)
+                : $fileName;
+
+            $fileMetadata = [
+                'name' => $uploadName,
+                'parents' => [$parentId]
+            ];
+
+            $http = new \GuzzleHttp\Client();
+            $accessToken = $client->getAccessToken()['access_token'];
+
+            $response = $http->request('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', [
+                'headers' => [
+                    'Authorization' => 'Bearer ' . $accessToken,
+                    'Content-Type' => 'application/json; charset=UTF-8',
+                    'X-Upload-Content-Type' => $mimeType,
+                    'X-Upload-Content-Length' => $totalSize,
+                ],
+                'json' => $fileMetadata,
+            ]);
+
+            $sessionUrl = $response->getHeader('Location')[0] ?? null;
+
+            if (!$sessionUrl) {
+                return response()->json(['error' => 'No session URL returned'], 500);
+            }
+
+            cache()->put($sessionKey, [
+                "session_url" => $sessionUrl,
+                "bytes_uploaded" => 0,
+                "upload_name" => $uploadName
+            ], 3600);
 
      /*   return response()->json([
             'message' => 'Resumable upload started',
@@ -816,12 +823,12 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
     // Inputs
     $pageSize = (int) $request->input('per_page', 50);
-    $page = (int) $request->input('page', 1);
+    $pageToken = $request->input('pageToken');
     $search = trim($request->input('search', ''));
-    $sortBy = $request->input('sort_by', 'name');       // name|date|size
-    $sortDirection = strtolower($request->input('sort_direction', 'asc')); // asc|desc
+    $sortBy = $request->input('sort_by', 'name');      
+    $sortDirection = strtolower($request->input('sort_direction', 'asc'));
 
-    // Build query
+    // Build query (trashed items only)
     $query = "trashed = true";
 
     if ($search !== '') {
@@ -829,15 +836,31 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         $query .= " and name contains '{$search}'";
     }
 
-    // Fetch all trashed items once (Google pagination is slow)
-    $params = [
-        'q' => $query,
-        'pageSize' => 1000,
-        'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+    // Field mapping
+    $sortMap = [
+        'name' => 'name',
+        'date' => 'modifiedTime',
+        'size' => 'quotaBytesUsed',
     ];
 
+    $orderBy = ($sortMap[$sortBy] ?? 'name') . " $sortDirection";
+
+    // Google Drive list parameters
+    $params = [
+        'q' => $query,
+        'pageSize' => $pageSize,
+        'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+        'orderBy' => $orderBy,
+    ];
+
+    if ($pageToken) {
+        $params['pageToken'] = $pageToken;
+    }
+
+    // Execute query
     $result = $drive->files->listFiles($params);
     $files = iterator_to_array($result->getFiles());
+    $nextPageToken = $result->getNextPageToken();
 
     // Format items
     $formatted = [];
@@ -850,7 +873,13 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         if ($isFolder) $totalFolders++;
         else $totalFiles++;
 
-        $item = [
+        $mimeType = $file->getMimeType();
+        $shortType = explode('/', $mimeType)[1] ?? null;
+         if( $shortType=='x-zip-compressed'){
+                    $shortType ='zip';
+                }
+
+        $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),
             'name'          => $file->getName(),
@@ -858,58 +887,23 @@ protected function getFolderBreadcrumbs($drive, $folderId)
             'size_formatted'=> $this->formatFileSize($file->getSize()),
             'timestamp'     => $file->getModifiedTime(),
             'date_formatted'=> $this->formatDate($file->getModifiedTime()),
-            'mimetype'      => $file->getMimeType(),
+            'mimetype'      =>  $shortType,
             'webViewLink'   => $file->getWebViewLink(),
             'webContentLink'=> $file->getWebContentLink(),
             'thumbnailLink' => $file->getThumbnailLink(),
             'is_folder'     => $isFolder,
+            'fromType'      => 'GDRIVE',
         ];
-
-        // Count children inside a trashed folder
-        if ($isFolder) {
-            try {
-                $countQuery = "'{$file->getId()}' in parents and trashed = true";
-                $countRes = $drive->files->listFiles([
-                    'q' => $countQuery,
-                    'fields' => 'files(id)',
-                    'pageSize' => 1000
-                ]);
-
-                $assetCount = count(iterator_to_array($countRes->getFiles()));
-            } catch (\Exception $e) {
-                $assetCount = 0;
-            }
-
-            $item['asset_count'] = $assetCount;
-            $item['assets_text'] = sprintf('%02d Assets', $assetCount);
-        }
-
-        $formatted[] = $item;
     }
 
-    // Sorting
-    $this->applySorting($formatted, $sortBy, $sortDirection);
-
-    // Manual Pagination
-    $total = count($formatted);
-    $lastPage = max(1, (int) ceil($total / $pageSize));
-
-    $paginated = array_slice($formatted, ($page - 1) * $pageSize, $pageSize);
-
-    // Meta structure (same as listFiles)
-    $meta = [
-        'total' => $total,              // overall total
-        'total_files' => $totalFiles,
-        'total_folders' => $totalFolders,
-        'per_page' => $pageSize,
-        'current_page' => $page,
-        'last_page' => $lastPage,
-        'next_page_token' => $result->getNextPageToken(),
-    ];
-
     return response()->json([
-        'data' => $paginated,
-        'meta' => $meta,
+        'data' => $formatted,
+        'nextPageToken' => $nextPageToken,
+        'meta' => [
+            'per_page' => $pageSize,
+            'total_files' => $totalFiles,
+            'total_folders' => $totalFolders,
+        ],
         'current_folder' => 'trash'
     ]);
 }

@@ -22,6 +22,9 @@ import {
 } from '@/components/ui/popover'
 import AddScheduleModal from './AddScheduleModal'
 import { useTranslation } from 'react-i18next'
+import LocationIconScheduleIcon from "@/assets/LocationIconSchedule.svg";
+import MeetingLinkVideoIcon from "@/assets/video-on.svg"
+import MeetingIcon from './MeetingIcon'
 
 interface MonthViewProps {
   date: Date
@@ -53,6 +56,11 @@ export default function MonthView({ date }: MonthViewProps) {
   const parseTime = (timeStr: string) => {
     const time = parse(timeStr, 'HH:mm', new Date())
     return format(time, 'h:mm a')
+  }
+
+  const meetingIcons: Record<string, string> = {
+    in_person: LocationIconScheduleIcon,
+    video: MeetingLinkVideoIcon,
   }
 
   if (isLoading) {
@@ -137,25 +145,33 @@ export default function MonthView({ date }: MonthViewProps) {
                     <div className="space-y-0.5 md:space-y-1">
                       {visibleEvents.map((event) => {
                         const colors = getEventColors(event.appointment_color || "#4DB251")
+
+                        const meetingType =
+                          event.meta.meeting_location === "Online" ? "online" : "in-person"
+
                         return (
                           <div
                             key={event.id}
-                            className="flex cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95 transition-all duration-150 hover:scale-[1.02] hover:shadow-md"
+                            className="flex items-center truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition-all hover:scale-[1.02] hover:shadow-md"
                             style={{
                               background: colors.bg,
                               border: `1px solid ${colors.border}`,
                               color: colors.text,
                             }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedEventId(event.id)
-                              setOpenViewDialog(true)
-                            }}
                           >
+                            {/* 🎯 Icon follows appointment_color */}
+                            <MeetingIcon
+                              type={meetingType}
+                              color={event.appointment_color ?? "#4DB251"}
+                            />
+
                             <div className="flex-1 truncate font-semibold">
                               {event.title}
                             </div>
-                            <div className='font-medium'>{parseTime(event.start_time)}</div>
+
+                            <div className="font-medium ml-1">
+                              {parseTime(event.start_time)}
+                            </div>
                           </div>
                         )
                       })}

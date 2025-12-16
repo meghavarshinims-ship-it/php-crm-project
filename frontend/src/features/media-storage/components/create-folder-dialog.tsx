@@ -28,17 +28,47 @@ export function CreateFolderDialog({
   isLoading = false,
 }: CreateFolderDialogProps) {
   const [folderName, setFolderName] = useState('')
+  const [error, setError] = useState('')
+
+  const validateFolderName = (name: string): boolean => {
+    // Allow only alphanumeric characters and spaces
+    const regex = /^[a-zA-Z0-9\s]+$/
+    
+    if (!name.trim()) {
+      setError('Folder name is required')
+      return false
+    }
+    
+    if (!regex.test(name)) {
+      setError('Folder name can only contain letters, numbers, and spaces')
+      return false
+    }
+    
+    setError('')
+    return true
+  }
+
+  const handleFolderNameChange = (value: string) => {
+    setFolderName(value)
+    if (value.trim()) {
+      validateFolderName(value)
+    } else {
+      setError('')
+    }
+  }
 
   const handleCreate = async () => {
-    if (folderName.trim()) {
+    if (validateFolderName(folderName)) {
       await onCreateFolder(folderName.trim())
       setFolderName('')
+      setError('')
       onOpenChange(false)
     }
   }
 
   const handleCancel = () => {
     setFolderName('')
+    setError('')
     onOpenChange(false)
   }
   const { t } = useTranslation();
@@ -71,15 +101,18 @@ export function CreateFolderDialog({
             <Input
               id='folderName'
               value={folderName}
-              onChange={(e) => setFolderName(e.target.value)}
+              onChange={(e) => handleFolderNameChange(e.target.value)}
               placeholder={t("assets.placeholder_folder_name")}
-              className='border-gray-200'
+              className={`border-gray-200 ${error ? 'border-red-500' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleCreate()
                 }
               }}
             />
+            {error && (
+              <p className='text-red-500 text-xs mt-1'>{error}</p>
+            )}
           </div>
 
           <div className='flex justify-end gap-3 pt-4'>

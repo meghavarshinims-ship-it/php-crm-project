@@ -157,7 +157,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 } else if (preg_match('/^gmail(?:-\d+)?$/', $checkIntegration->provider)) {
                     $gmailIntegration = Integration::where('account_identifier', 'email')
                     ->where('connected_account', $request->from_email_address)
-                    ->where('key', 'access_token')
+                    //->where('key', 'access_token')
                     ->where('master_id', $user?->id)
                     ->first();
                     $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
@@ -597,14 +597,24 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     /**
      * Refresh Gmail Access Token
      */
-    private static function refreshGmailToken($user)
+    private static function refreshGmailToken($user, $from_email_address='')
     {
         try {
             // Get refresh token integration
-            $refreshTokenIntegration = Integration::where('provider', 'gmail')
+            // Get refresh token integration
+            if(isset($from_email_address) && !empty($from_email_address)){
+                $refreshTokenIntegration = Integration::where('connected_account', $from_email_address)
                 ->where('key', 'refresh_token')
                 ->where('master_id', $user?->id)
                 ->first();
+                
+            }else{
+                 $refreshTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'refresh_token')
+                ->where('master_id', $user?->id)
+                ->first();
+            }
+           
     
             // Fixed: Check if refresh token is missing or empty
             if (!$refreshTokenIntegration || !$refreshTokenIntegration->value) {
@@ -1248,7 +1258,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             ])->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
     
             if ($response->status() === 401) {
-                $accessToken = self::refreshGmailToken($user);
+                $accessToken = self::refreshGmailToken($user,$request->from_email_address);
     
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $accessToken,

@@ -28,6 +28,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Input } from "@/components/ui/input"
 
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
@@ -226,12 +227,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchPipelines ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            <input
+                            <Input
                             type="text"
                             placeholder="Search pipelines"
                             value={searchPipelines}
                             onChange={handlePipeline}
-                            className={`pl-10 pr-4 py-2 border rounded-md w-88 outline-none transition-all
+                            className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-88 outline-none transition-all
                                 ${searchPipelines
                                 ? "border-blue-400 text-dark font-normal"
                                 : "border-gray-300 text-gray-900 font-normal"}`}
@@ -268,12 +269,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            <input
+                            <Input
                                 type="text"
-                                placeholder="Search"
+                                placeholder="Search opportunity"
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-124 outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}

@@ -48,7 +48,7 @@ class OutlookController extends Controller
     {
         $code  = $request->get('code');
         $state = json_decode(base64_decode($request->get('state')), true);
-
+        $connection_order = 0;
         if (!$code || !$state) {
             return response()->json(['message' => 'Missing code or state'], 400);
         }
@@ -101,7 +101,8 @@ class OutlookController extends Controller
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
-        ->orderBy('connection_order','desc')->first();
+        ->orderBy('connection_order','desc')->exists();
+        
         if($email_account_exist==true){
             return response()->json([
                 'message' => 'Account already exists'
@@ -109,22 +110,22 @@ class OutlookController extends Controller
         }
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
-        if ($employee && $employee->work_email !== $outlookEmail) {
-            $frontendUrl = $reseller_url;
-            $integration = Integration::on('tenant')
-            ->where(function ($q) {
-                $q->where('provider', 'outlook')
-                ->orWhere('provider', 'gmail');
-            })
-            ->where('connection_order', 0)
-            ->exists();
-            if($integration==false){
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
-                '&gmail_email=' . urlencode($outlookEmail) .
-                '&work_email=' . urlencode($employee->work_email));
-            }
+        // if ($employee && $employee->work_email !== $outlookEmail) {
+        //     $frontendUrl = $reseller_url;
+        //     $integration = Integration::on('tenant')
+        //     ->where(function ($q) {
+        //         $q->where('provider', 'outlook')
+        //         ->orWhere('provider', 'gmail');
+        //     })
+        //     ->where('connection_order', 0)
+        //     ->exists();
+        //     if($integration==false){
+        //         return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
+        //         '&gmail_email=' . urlencode($outlookEmail) .
+        //         '&work_email=' . urlencode($employee->work_email));
+        //     }
             
-        }
+        // }
         // 5️⃣ Always create a new subscription (unique per tenant)
         $resource = "/me/mailFolders('inbox')/messages";
         $subscription = Http::withToken($accessToken)
@@ -201,9 +202,12 @@ class OutlookController extends Controller
         );
         }
         // 7️⃣ Redirect to frontend
-        
-        $url = $reseller_url . "/$tenantIdentifier/integrations";
-        return redirect($url);
+        if($connection_order>0){
+            $url = $reseller_url . "/$tenantIdentifier/email";
+        }else{
+            $url = $reseller_url . "/$tenantIdentifier/integrations";
+        }
+         return redirect($url);
     }
     public function splitOutlookReply($htmlBody)
     {

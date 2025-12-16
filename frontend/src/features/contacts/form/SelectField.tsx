@@ -27,6 +27,7 @@ interface Props {
   placeholder: any
   options: Option[]
   form: UseFormReturn<Contact>
+  className?: string
   onValueChange?: (val: string) => void
   //   disabled?: boolean;
   rules?: any

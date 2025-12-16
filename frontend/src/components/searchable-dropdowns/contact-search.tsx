@@ -8,6 +8,8 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from "react-i18next"
+
 
 type Props = {
   value: string
@@ -144,6 +146,7 @@ export const ContactSearch = ({
       throw error
     }
   }
+    const { t } = useTranslation();
 
   return (
     <div>
@@ -157,8 +160,8 @@ export const ContactSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Contact'}
-        searchPlaceholder='Search contacts...'
+        placeholder={t("opportunity.add_opportunity.contact_select")}
+        searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
         emptyMessage='No contacts found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {

@@ -46,7 +46,13 @@ class MessageService
 
         $sid   = $value->TWILIO_SID ?? null;
         $token = $value->TWILIO_TOKEN ?? null;
-        $from  = $value->TWILIO_FROM ?? null;
+        // $from  = $value->TWILIO_FROM ?? null;
+
+        if (!is_null(auth()->user()->phone_no)) {
+            $from  = auth()->user()->phone_no;
+        }else{
+           $from  = $value->TWILIO_FROM ?? null;
+        }
 
         if (!$sid || !$token || !$from) {
             throw new \Exception("Twilio credentials missing in DB integration!");

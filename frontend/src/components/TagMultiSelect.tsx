@@ -86,7 +86,7 @@ export function TagMultiSelectField({
                 <MultiSelectField
                     name="tags"
                     label="Tags"
-                    placeholder="Select Tags"
+                    placeholder={t("opportunity.add_opportunity.select_tags")}
                     options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
                     form={form}
                     openDropdown={openDropdown}

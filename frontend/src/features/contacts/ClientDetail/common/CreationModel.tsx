@@ -38,6 +38,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { contactKeys } from "@/hooks/queries/useContactQueries";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useTranslation } from "react-i18next"
+import { getConnectedAccounts } from "@/api/emailApi";
+import { Skeleton } from "@/components/ui/skeleton";
 function resetObj(prev: any) {
     return {
         contact_id: 0,
@@ -119,6 +121,8 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
     const textRef = useRef<HTMLDivElement | null>(null);
+    const [fromEmailLoading, setFromEmailLoading] = useState(true);
+    const [fromEmail, setFromEmail] = useState<string>("");
     const [requestEmailObj, setRequestEmailObj] = useState<RequestMailPayload>({
         contact_id: 0,
         to_email: "",
@@ -256,11 +260,52 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         }
     }, [profileData.emails])
 
+    useEffect(() => {
+        const loadFromEmail = async () => {
+            try {
+                setFromEmailLoading(true);
+
+                const accounts = await getConnectedAccounts();
+
+                if (!accounts || accounts.length === 0) return;
+
+                // 🔥 Pick active account first, fallback to first item
+                const activeAccount =
+                    accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0];
+
+                setFromEmail(activeAccount.connected_account);
+
+                console.log("Connected accounts:", accounts);
+                console.log("Active from email:", activeAccount.connected_account);
+
+            } catch (err) {
+                console.error("Failed to load connected accounts:", err);
+            } finally {
+                setFromEmailLoading(false);
+            }
+        };
+
+        loadFromEmail();
+    }, []);
+
     const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
-            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">{t("contact.details.email_box.new_message")}</p>
-            <div className="flex items-center gap-3 border-b-2 py-2">
+            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-md">{t("contact.details.email_box.new_message")}</p>
+            <div className="flex items-center gap-2">
+                <span className="font-small text-gray-500 whitespace-nowrap">
+                    From:
+                </span>
+
+                {fromEmailLoading ? (
+                    <Skeleton className="bg-[#e5e7eb] h-4 w-[180px] rounded-md" />
+                ) : (
+                    <span className="font-small text-gray-500 whitespace-nowrap">
+                        {fromEmail}
+                    </span>
+                )}
+            </div>
+            <div className="flex items-center gap-3 border-b-2 pb-2">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                 <div className="w-1/6 flex items-start gap-5">
@@ -548,124 +593,136 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
     }
 }
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
-  const today = new Date()
-  const [open, setOpen] = useState(false)
+    const today = new Date()
+    const [open, setOpen] = useState(false)
 
-  const initialDate = taskReq.start_date ? new Date(taskReq.start_date) : undefined
+    const initialDate = taskReq.start_date ? new Date(taskReq.start_date) : undefined
 
-  const [date, setDate] = useState<Date | undefined>(initialDate)
-  const [currentMonth, setCurrentMonth] = useState<Date>(
-    initialDate ? new Date(initialDate) : new Date(today.getFullYear(), today.getMonth(), 1)
-  )
+    const [date, setDate] = useState<Date | undefined>(initialDate)
+    const [currentMonth, setCurrentMonth] = useState<Date>(
+        initialDate ? new Date(initialDate) : new Date(today.getFullYear(), today.getMonth(), 1)
+    )
+    useEffect(() => {
+        if (taskReq.start_date) {
+            const parsed = new Date(taskReq.start_date);
+            if (!isNaN(parsed.getTime())) {
+                setDate(parsed);
+                setCurrentMonth(parsed);
+            }
+        }
+    }, [taskReq.start_date]);
 
-  const { t } = useTranslation()
+    const { t } = useTranslation()
 
-  const formattedDate = date
-    ? format(date, "MM/dd/yyyy")
-    : t("contact.details.task_tab.start_date")
+    const formattedDate = date
+        ? format(date, "MM/dd/yyyy")
+        : t("contact.details.task_tab.start_date")
 
-  const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+    const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+    const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ]
 
-  // Handle selecting date
-  const handleSelect = (selected: Date | undefined) => {
-    setDate(selected)
+    // Handle selecting date
+    const handleSelect = (selected: Date | undefined) => {
+        setDate(selected)
 
-    if (selected) {
-      const formatted = format(selected, "MM/dd/yyyy")
+        if (selected) {
+            const formatted = format(selected, "MM/dd/yyyy")
 
-      setTaskReq((prev: any) => ({
-        ...prev,
-        start_date: formatted,
-        due_date: formatted,
-      }))
+            setTaskReq((prev: any) => ({
+                ...prev,
+                start_date: formatted,
+                due_date: formatted,
+            }))
 
-      setCurrentMonth(selected)
+            setCurrentMonth(selected)
+        }
+
+        setOpen(false)
     }
 
-    setOpen(false)
-  }
+    const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newYear = parseInt(e.target.value)
+        const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+        setCurrentMonth(newDate)
+    }
 
-  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newYear = parseInt(e.target.value)
-    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
-    setCurrentMonth(newDate)
-  }
+    const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const newMonth = parseInt(e.target.value)
+        const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+        setCurrentMonth(newDate)
+    }
 
-  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newMonth = parseInt(e.target.value)
-    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
-    setCurrentMonth(newDate)
-  }
+    const handleMonthChangeFromCalendar = (newDate: Date) => {
+        setCurrentMonth(newDate)
+    }
 
-  const handleMonthChangeFromCalendar = (newDate: Date) => {
-    setCurrentMonth(newDate)
-  }
+    return (
+        <div className="flex items-center gap-4 w-1/2">
+            <div className="w-full">
+                <p className="mb-2 font-medium text-sm">
+                    {t("contact.details.task_tab.date")}
+                    <span className="text-red-500">*</span>
+                </p>
 
-  return (
-    <div className="flex items-center gap-4 w-1/2">
-      <div className="w-full">
-        <p className="mb-2 font-medium text-sm">
-          {t("contact.details.task_tab.date")}
-          <span className="text-red-500">*</span>
-        </p>
+                <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                        <div className="relative w-full">
+                            <Input
+                                value={formattedDate}
+                                readOnly
+                                onClick={() => setOpen(true)}
+                                className="w-full cursor-pointer pr-10 text-xs text-gray-600"
+                            />
+                            <CalendarIcon
+                                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
+                                onClick={() => setOpen(true)}
+                            />
+                        </div>
+                    </PopoverTrigger>
 
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <div className="relative w-full">
-              <Input
-                value={formattedDate}
-                readOnly
-                onClick={() => setOpen(true)}
-                className="w-full cursor-pointer pr-10 text-xs text-gray-600"
-              />
-              <CalendarIcon
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 cursor-pointer"
-                onClick={() => setOpen(true)}
-              />
+                    <PopoverContent className="w-auto p-2" align="start">
+                        {/* YEAR & MONTH DROPDOWN */}
+                        <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]">
+                            <select
+                                value={currentMonth.getFullYear()}
+                                onChange={handleYearChange}
+                                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+                            >
+                                {years.map(year => (
+                                    <option key={year} value={year}>{year}</option>
+                                ))}
+                            </select>
+
+                            <select
+                                value={currentMonth.getMonth()}
+                                onChange={handleMonthChange}
+                                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
+                            >
+                                {months.map((month, index) => (
+                                    <option key={month} value={index}>{month}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <Calendar
+                            mode="single"
+                            selected={date}
+                            onSelect={handleSelect}
+                            //   disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
+                            month={currentMonth}
+                            onMonthChange={handleMonthChangeFromCalendar}
+                            modifiersClassNames={{
+                                today: "bg-[#444ce7] text-white rounded-md hover:!bg-blue-600"
+                            }}
+                        />
+                    </PopoverContent>
+                </Popover>
             </div>
-          </PopoverTrigger>
-
-          <PopoverContent className="w-auto p-2" align="start">
-            {/* YEAR & MONTH DROPDOWN */}
-            <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]">
-              <select
-                value={currentMonth.getFullYear()}
-                onChange={handleYearChange}
-                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
-              >
-                {years.map(year => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </select>
-
-              <select
-                value={currentMonth.getMonth()}
-                onChange={handleMonthChange}
-                className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
-              >
-                {months.map((month, index) => (
-                  <option key={month} value={index}>{month}</option>
-                ))}
-              </select>
-            </div>
-
-            <Calendar
-              mode="single"
-              selected={date}
-              onSelect={handleSelect}
-            //   disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
-              month={currentMonth}
-              onMonthChange={handleMonthChangeFromCalendar}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-    </div>
-  )
+        </div>
+    )
 }
 type TimePickerProps = {
     label?: string
@@ -687,7 +744,7 @@ export function TimePicker({
     const [selectedMinute, setSelectedMinute] = useState("00")
     const popoverRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
-    const isInitialMount = useRef(true)
+    const isInitialMount = useRef<string | null>(null);
 
     // Close popover when clicking outside
     useEffect(() => {
@@ -718,18 +775,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
-        const timeString = `${selectedHour}:${selectedMinute}`
+        const timeString = `${selectedHour}:${selectedMinute}`;
 
-        if (timeString === "00:00") {
-            return
+        if (isInitialMount.current !== null && isInitialMount.current !== timeString) {
+            onChange?.(timeString);
         }
 
-        if (isInitialMount.current) {
-            isInitialMount.current = false
-            return
-        }
-        onChange?.(timeString)
-    }, [selectedHour, selectedMinute])
+        isInitialMount.current = timeString;
+    }, [selectedHour, selectedMinute]);
+
+
 
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
@@ -921,6 +976,7 @@ const TaskModel = ({
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
+    const filledEditDefaults = useRef(false);
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -945,8 +1001,8 @@ const TaskModel = ({
 
 
     useEffect(() => {
-        if (editMode && taskData) {
-
+        if (editMode && taskData && !filledEditDefaults.current) {
+            filledEditDefaults.current = true;
             // Convert backend ISO → MM/dd/yyyy
             const formattedStart = taskData.start_date
                 ? format(new Date(taskData.start_date), "MM/dd/yyyy")
@@ -1000,6 +1056,17 @@ const TaskModel = ({
         if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
         if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
 
+        const startTime = extractTime(taskReq.slot.start_time);
+        const endTime = extractTime(taskReq.slot.end_time);
+        if (startTime && endTime) {
+            const [sh, sm] = startTime.split(":").map(Number);
+            const [eh, em] = endTime.split(":").map(Number);
+            const startTotal = sh * 60 + sm;
+            const endTotal = eh * 60 + em;
+            if (endTotal <= startTotal) {
+                return toast.error("End time must be greater than start time", { duration: 3000 });
+            }
+        }
         setLoading(true)
         try {
             const note = textRef.current?.innerHTML || ''
@@ -1187,7 +1254,7 @@ const TaskModel = ({
             </div>
         );
     }
-    
+
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
             <div>
@@ -1227,34 +1294,29 @@ const TaskModel = ({
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
-
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
                         setTaskReq(prev => ({
                             ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
+                            slot: { start_time: time, end_time: endTime }
+                        }));
                     }}
+
                 />
 
                 <TimePicker
                     label={t("contact.details.task_tab.end_time")}
                     value={taskReq.slot.end_time}
-                    onChange={(time) =>
-                        setTaskReq(prev => ({
-                            ...prev,
-                            slot: {
-                                ...prev.slot,
-                                end_time: time,
-                            }
-                        }))
-                    }
-                    disabled={!taskReq.slot.start_time}
+                    // onChange={(time) =>
+                    //     setTaskReq(prev => ({
+                    //         ...prev,
+                    //         slot: {
+                    //             ...prev.slot,
+                    //             end_time: time,
+                    //         }
+                    //     }))
+                    // }
+                    disabled={true}
                 // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>

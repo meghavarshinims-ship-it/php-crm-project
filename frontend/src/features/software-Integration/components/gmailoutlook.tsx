@@ -12,6 +12,9 @@ import {
 import { usePermissionStore } from "@/stores/permissionStore"
 import { Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi"
+import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
+import AccountList, { Account } from "@/features/email/AccountList"
 
 export default function EmailIntegration() {
     const { t } = useTranslation();
@@ -19,10 +22,63 @@ export default function EmailIntegration() {
     const [loading, setLoading] = useState(true)
     const [gmailConnecting, setGmailConnecting] = useState(false)
     const [gmailDisconnecting, setGmailDisconnecting] = useState(false)
-
+    const [accounts, setAccounts] = useState<Account[]>([]);
     const rawUserData = localStorage.getItem('user_data');
     const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
     const currentEmployeeId = userData.id;
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
+
+    const loadGmailAccounts = async () => {
+        try {
+            const list = await getConnectedAccountsByProvider("gmail");
+
+            if (!list || list.length === 0) {
+                setAccounts([]);
+                return;
+            }
+
+            const sorted = [...list].sort(
+                (a, b) => a.connection_order - b.connection_order
+            );
+
+            const formatted: Account[] = sorted.map((acc: any) => ({
+                id: acc.id,
+                name: acc.name,
+                email: acc.connected_account,
+                image: acc.image,
+                isActive: acc.isActive,
+            }));
+
+            setAccounts(formatted);
+        } catch (err) {
+            console.error("Failed to load Gmail accounts", err);
+        }
+    };
+
+    const confirmDisconnect = async () => {
+        if (!selectedAccount) return;
+        toast.loading("Disconnecting account...", { id: "disconnect-account" });
+        try {
+            setDisconnectLoading(true);
+
+            await disconnectSelectedAccount(selectedAccount.email);
+
+            toast.success("Account disconnected", { id: "disconnect-account" });
+
+            setConfirmOpen(false);
+            setSelectedAccount(null);
+
+            await loadGmailAccounts();
+            await checkGmailStatus();
+        } catch (err) {
+            console.error("Disconnect failed", err);
+            toast.error("Failed to disconnect account", { id: "disconnect-account" });
+        } finally {
+            setDisconnectLoading(false);
+        }
+    };
 
     // Check URL params for OAuth callback result
     useEffect(() => {
@@ -57,6 +113,7 @@ export default function EmailIntegration() {
     // Initialize - check Gmail status on load
     useEffect(() => {
         checkGmailStatus();
+        loadGmailAccounts();
     }, []);
 
     // Check Gmail integration status
@@ -85,13 +142,15 @@ export default function EmailIntegration() {
 
     // Gmail login handler - get OAuth URL and redirect
     const handleGmailLogin = async () => {
+        toast.loading("Redirecting to Gmail...", { id: "gmail-connect" });
+
         try {
             setGmailConnecting(true);
 
             // Get OAuth URL from backend
             const authData = await getGmailAuthUrl(currentEmployeeId);
 
-            toast.info(t('software_integration.common.loading'), { duration: 2000 });
+            // toast.info(t('software_integration.common.loading'), { duration: 2000 });
 
             // Redirect to Google OAuth
             window.location.href = authData.url;
@@ -109,6 +168,8 @@ export default function EmailIntegration() {
         try {
             setGmailDisconnecting(true);
             await disconnectGmail(currentEmployeeId);
+            await checkGmailStatus();
+            await loadGmailAccounts(); // ✅ refresh list
             toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
             await checkGmailStatus();
         } catch (error: any) {
@@ -278,8 +339,8 @@ export default function EmailIntegration() {
                     {permission.includes('settings.software_integration.add') &&
                         <Button
                             className={`w-fit font-medium py-2 rounded-md ${connected
-                                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                                    : 'bg-background hover:bg-blue-700 text-black hover:text-white'
+                                ? 'bg-red-600 hover:bg-red-700 text-white'
+                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
                                 }`}
                             onClick={connected ? onDisconnect : onConnect}
                             disabled={loading || connecting || disconnecting}
@@ -295,6 +356,37 @@ export default function EmailIntegration() {
                                         connected ? t('software_integration.disconnect') : t('software_integration.connect')}
                         </Button>
                     }
+
+                    <AccountList
+                        accounts={accounts}
+                        title="Gmail Accounts"
+                        onActivate={async (acc) => {
+                            toast.loading("Switching account...", { id: "activate-account" });
+                            try {
+                                await activateEmail(acc.email);
+                                toast.success("Account activated", { id: "activate-account" });
+                                await loadGmailAccounts();
+                            } catch {
+                                toast.error("Failed to activate account");
+                            }
+                        }}
+                        onDisconnect={(acc) => {
+                            setSelectedAccount(acc);
+                            setConfirmOpen(true);
+                        }}
+                    />
+
+                    <DisconnectConfirmDialog
+                        open={confirmOpen}
+                        email={selectedAccount?.email ?? null}
+                        loading={disconnectLoading}
+                        onCancel={() => {
+                            setConfirmOpen(false);
+                            setSelectedAccount(null);
+                        }}
+                        onConfirm={confirmDisconnect}
+                    />
+
 
                     {/* Token Expiry Info - Show for all connected accounts */}
                     {/* {connected && expiresAt && (
