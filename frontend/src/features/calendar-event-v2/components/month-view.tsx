@@ -22,8 +22,6 @@ import {
 } from '@/components/ui/popover'
 import AddScheduleModal from './AddScheduleModal'
 import { useTranslation } from 'react-i18next'
-import LocationIconScheduleIcon from "@/assets/LocationIconSchedule.svg";
-import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import MeetingIcon from './MeetingIcon'
 
 interface MonthViewProps {
@@ -56,11 +54,6 @@ export default function MonthView({ date }: MonthViewProps) {
   const parseTime = (timeStr: string) => {
     const time = parse(timeStr, 'HH:mm', new Date())
     return format(time, 'h:mm a')
-  }
-
-  const meetingIcons: Record<string, string> = {
-    in_person: LocationIconScheduleIcon,
-    video: MeetingLinkVideoIcon,
   }
 
   if (isLoading) {

@@ -208,9 +208,7 @@ export default function OutlookIntegration() {
         icon,
         outlookStatus,
         onConnect,
-        onDisconnect,
         connecting,
-        disconnecting,
         description,
     }: {
         title: string;

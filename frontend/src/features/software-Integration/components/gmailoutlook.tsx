@@ -31,8 +31,6 @@ export default function EmailIntegration() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
-    const hasAccounts = accounts.length > 0;
-    const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
 
     const loadGmailAccounts = async () => {
         try {
@@ -251,9 +249,7 @@ export default function EmailIntegration() {
         //webhookStatus,
         //employeeName,
         onConnect,
-        onDisconnect,
         connecting,
-        disconnecting,
         description,
     }: {
         title: string;
