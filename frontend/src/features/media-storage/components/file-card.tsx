@@ -122,7 +122,7 @@ export const FileCard = ({
     <div
       className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
       onClick={() => {
-      if (ext !== 'unknown') {
+      if (ext !== 'unknown' && ext !== 'vnd.google-apps.folder') {
         onSelect?.(file)
       }
     }}
@@ -157,11 +157,11 @@ export const FileCard = ({
               </p>
               <p className="text-xs xl:text-sm text-gray-500">
                 {file.format} • {file.size}
-              </p>
+              </p> 
             </div>
-            <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
-              {file.type}
-            </span>
+          <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
+              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? file.type : 'Folder'}
+            </span> 
           </div>
         </div>
       </div>
@@ -255,9 +255,9 @@ export const FileCard = ({
                   {loadingDelete ? (
                     <LoaderCircle className='h-4 w-4 animate-spin' />
                   ) : (
-                    <RotateCcw className='h-4 w-4 rotate-18' />
+                     <Trash2 className='h-4 w-4' />
                   )}
-                  <Trash2 className='h-4 w-4' />
+                 
                   Delete
                 </button>
               </>

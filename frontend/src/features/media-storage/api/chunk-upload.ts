@@ -43,14 +43,14 @@ export const uploadMultipleFilesInChunks = async ({
       const totalSize = file.size;
 
       // 🔥 Parallel chunk upload with concurrency limit
-      const CONCURRENT_UPLOADS = 3; // Upload 3 chunks at a time
+      const CONCURRENT_UPLOADS = 1; // Upload 1 chunk at a time (Sequential)
       const chunks: Array<{ index: number; blob: Blob }> = [];
 
       // Prepare all chunks
       for (let index = 0; index < totalChunks; index++) {
         const start = index * CHUNK_SIZE;
         const end = Math.min(start + CHUNK_SIZE, file.size);
-        chunks.push({ index, blob: file.slice(start, end) });
+        chunks.push({ index, blob: file.slice(start, end, file.type) });
       }
 
       // Upload chunks in batches
@@ -62,6 +62,7 @@ export const uploadMultipleFilesInChunks = async ({
             const fd = new FormData();
             fd.append("chunk", blob);
             fd.append("file_name", file.name);
+            fd.append("mime_type", file.type);
             fd.append("chunk_index", index.toString());
             fd.append("total_chunks", totalChunks.toString());
             fd.append("total_size", totalSize.toString());

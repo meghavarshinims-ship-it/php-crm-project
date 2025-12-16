@@ -512,7 +512,7 @@ class GmailWebhookController extends Controller
             $threadId = $message['threadId'] ?? '';
             
             foreach ($headers as $header) {
-                
+                Log::info('$header', [$header]);
                 switch ($header['name']) {
                     case 'Subject':
                         $subject = $header['value'];
@@ -546,7 +546,7 @@ class GmailWebhookController extends Controller
 
             // Check if this is a reply to our sent email (employee-specific)
             $isReply = $this->isReplyToSentEmail($subject, $inReplyTo, $references, $threadId, $employeeId);
-            Log::info('$messageIdHeader response', [$messageIdHeader]);
+            
             if ($isReply) {
                 // Log::info('Message identified as reply - storing in database', [
                 //     'employee_id' => $employeeId,
@@ -580,7 +580,8 @@ class GmailWebhookController extends Controller
                     'references' => $references,
                     'received_at' => now(),
                     'employee_id' => $employeeId,
-                    'attachments' => $attachments
+                    'attachments' => $attachments,
+                    'connected_email'=> $to
                 ]);
 
                 // Log::info('Gmail reply stored successfully', [
@@ -1035,7 +1036,8 @@ class GmailWebhookController extends Controller
                 'status' => 'received',
                 'received_at' => $replyData['received_at'],
                 'sent_at' => $replyData['received_at'], // For consistency
-                'is_read' => false
+                'is_read' => false,
+                'connected_email' => $replyData['connected_email']
             ]);
 
             // Store attachments using addMedia
@@ -1070,7 +1072,7 @@ class GmailWebhookController extends Controller
                 if (!empty($preview)) {
                     $description = $preview;
                 } elseif ($attachmentsCount > 0) {
-                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                    $description = "ðŸ“Ž {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
                 } else {
                     $description = "New email received";
                 }
