@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast-utils";
 import { disconnectSelectedAccount } from "@/api/emailApi";
 import DisconnectConfirmDialog from "./DisconnectConfirmDialog";
+import SignOutAllConfirmDialog from "./SignOutAllConfirmDialog";
 
 // Generate consistent random background color
 function generateColor(str: string) {
@@ -66,6 +67,8 @@ export default function AccountSwitcherEnhanced({
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false);
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false);
 
     // ----------------------------
     // FETCH ACCOUNTS FROM ACTUAL API
@@ -172,22 +175,27 @@ export default function AccountSwitcherEnhanced({
 
     const handleSignOutAll = async () => {
         try {
-            toast.loading("Signing out...", { id: "signout", duration: 2000 });
+            setSignOutAllLoading(true);
 
             await signOutAllAccount();
 
-            toast.success("Signed out from all accounts", { id: "signout", duration: 2000 });
+            toast.success("Signed out from all accounts", {
+                duration: 2000,
+            });
 
-            // Clear UI
             setAccounts([]);
             setMainAccount(null);
+            setSignOutAllOpen(false);
 
             onSignOutAll?.();
         } catch (err) {
             console.error("Failed to sign out:", err);
-            toast.error("Sign out failed", { id: "signout", duration: 2000 });
+            toast.error("Sign out failed");
+        } finally {
+            setSignOutAllLoading(false);
         }
     };
+
 
     // ----------------------------
     // CLOSE ADD MENU ON OUTSIDE CLICK
@@ -352,13 +360,20 @@ export default function AccountSwitcherEnhanced({
 
                         {/* Sign out option */}
                         <div
-                            onClick={handleSignOutAll}
+                            onClick={() => setSignOutAllOpen(true)}
                             className="cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"
                         >
                             Sign out of all accounts
                         </div>
                     </div>
                 </div>
+
+                <SignOutAllConfirmDialog
+                    open={signOutAllOpen}
+                    loading={signOutAllLoading}
+                    onCancel={() => setSignOutAllOpen(false)}
+                    onConfirm={handleSignOutAll}
+                />
             </PopoverContent>
         </Popover>
     );
