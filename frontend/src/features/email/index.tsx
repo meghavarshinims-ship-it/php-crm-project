@@ -36,6 +36,7 @@ import AccountSwitcherEnhanced from './AccountSwitcher'
 import { toast } from '@/lib/toast-utils'
 import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useContactQueries'
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
+import { useContactStore } from '@/stores/contactStore'
 
 
 
@@ -75,6 +76,7 @@ const Email: FC = () => {
   const [activeEmailFromSwitcher, setActiveEmailFromSwitcher] = useState<string | null>(null);
   const [contactId, setContactId] = useState<number>(1);
   const [contactData, setContactData] = useState<any>(null);
+  const setChatsLoading = useContactStore((state) => state.setChatsLoading)
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
@@ -167,31 +169,6 @@ const Email: FC = () => {
   // Email type stage
   const permission = usePermissionStore((state) => state.permissions)
 
-  // useEffect(() => {
-  //   let isMounted = true;
-
-  //   const fetchEmails = async () => {
-  //     try {
-  //       const [inboxData, sentData] = await Promise.all([
-  //         getInboxEmail(),
-  //         sentEmail(),
-  //       ]);
-  //       if (isMounted) {
-  //         setInboxEmails(inboxData);
-  //         setSentEmails(sentData);
-  //       }
-  //     } catch (err) {
-  //       console.error("Error fetching emails:", err);
-  //     }
-  //   };
-
-  //   fetchEmails();
-  //   // const intervalId = setInterval(fetchEmails, 3000);
-  //   return () => {
-  //     isMounted = false;
-  //     // clearInterval(intervalId);
-  //   };
-  // }, [activeTab === 'email']);
 
   const filterEmails = (emails: Email[]) =>
     emails.filter(
@@ -202,12 +179,6 @@ const Email: FC = () => {
 
   const filteredInbox = filterEmails(inboxEmails)
   const filteredSent = filterEmails(sentEmails)
-
-  // useEffect(() => {
-  //   if (activeTab === 'email' && emailSubTab === 'inbox' && filteredInbox.length > 0 && !selectedEmail && !showCompose) {
-  //     handleSelectEmail(filteredInbox[0]);
-  //   }
-  // }, [filteredInbox, activeTab, emailSubTab]);
 
   const handleSelectEmail = async (email: Email | null) => {
     // 👇 Close compose when opening any email
@@ -307,6 +278,10 @@ const Email: FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
+  }, [isWhatsApp, smsLoading, whatsappLoading, setChatsLoading]);
 
   return (
     <>
