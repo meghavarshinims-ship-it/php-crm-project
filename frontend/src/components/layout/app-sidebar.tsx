@@ -131,7 +131,8 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           try {
             const company = await getDomainLogoBySubdomain(subdomain || '');
             setBusinessLogo(company?.logo || fallbackLogo);
-            setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : fallbackLogo);
+            setFavicon(company?.fav_icon ? company.fav_icon : fallbackLogo);
+            document.title = company?.company_name || "Arches CRM";
           } catch (_) {
             setBusinessLogo(fallbackLogo);
           }
