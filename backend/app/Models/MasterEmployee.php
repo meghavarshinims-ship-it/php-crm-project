@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
 class MasterEmployee extends Authenticatable implements CanResetPasswordContract
 {
     use Notifiable, CanResetPassword, SoftDeletes;
@@ -56,12 +59,30 @@ class MasterEmployee extends Authenticatable implements CanResetPasswordContract
     {
         return $this->work_email;
     }
-    public function sendPasswordResetNotification($token)
+     public function sendPasswordResetNotification($token)
     {
     
-    // 👇 Replace this with your actual React frontend reset URL
-    $url = env('FRONTEND_URL').'/reset-password?token=' . $token . '&email=' . urlencode($this->work_email);
-
+    // ðŸ‘‡ Replace this with your actual React frontend reset URL
+    $baseUrl = Cache::pull(
+        'reset_url_'.$this->work_email,
+         config('app.frontend_url')
+    );
+    
+    $logoUrl = Cache::pull(
+        'reset_logo_'.$this->work_email,
+         config('app.domain')
+    );
+    $reset_url = !empty($baseUrl)?$baseUrl:env('FRONTEND_URL');
+    
+    Config::set('mail.brand.url', $reset_url);
+    Config::set('mail.brand.logo', $logoUrl); 
+    
+    // $company = \App\Models\Company::on('mysql')
+    // ->find($this->company_id);
+    Log::error('Employee Detail', [
+                    $this->company_id, $reset_url
+                ]);
+    $url = $reset_url.'/reset-password?token=' . $token . '&email=' . urlencode($this->work_email);
     $this->notify(new class($url) extends ResetPassword {
         public $url;
 
