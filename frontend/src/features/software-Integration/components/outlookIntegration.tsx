@@ -11,6 +11,9 @@ import {
 import { usePermissionStore } from "@/stores/permissionStore";
 import { Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next";
+import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi";
+import AccountList, { Account } from "@/features/email/AccountList";
+import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog";
 
 export default function OutlookIntegration() {
     const { t } = useTranslation();
@@ -19,6 +22,61 @@ export default function OutlookIntegration() {
     const [loading, setLoading] = useState(true);
     const [connecting, setConnecting] = useState(false);
     const [disconnecting, setDisconnecting] = useState(false);
+    const [accounts, setAccounts] = useState<Account[]>([]);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
+
+    const loadOutlookAccounts = async () => {
+        try {
+            const list = await getConnectedAccountsByProvider("outlook");
+
+            if (!list || list.length === 0) {
+                setAccounts([]);
+                return;
+            }
+
+            // Same logic as AccountSwitcher
+            const sorted = [...list].sort(
+                (a, b) => a.connection_order - b.connection_order
+            );
+
+            const formatted: Account[] = sorted.map((acc: any) => ({
+                id: acc.id,
+                name: acc.name,
+                email: acc.connected_account,
+                image: acc.image,
+                isActive: acc.isActive,
+            }));
+
+            setAccounts(formatted);
+        } catch (err) {
+            console.error("Failed to load Outlook accounts", err);
+        }
+    };
+
+    const confirmDisconnect = async () => {
+        if (!selectedAccount) return;
+
+        try {
+            setDisconnectLoading(true);
+
+            await disconnectSelectedAccount(selectedAccount.email);
+
+            toast.success("Account disconnected successfully");
+
+            setConfirmOpen(false);
+            setSelectedAccount(null);
+
+            await loadOutlookAccounts();
+            await checkOutlookStatus();
+        } catch (err) {
+            console.error("Disconnect failed", err);
+            toast.error("Failed to disconnect account");
+        } finally {
+            setDisconnectLoading(false);
+        }
+    };
 
 
     // Check URL params for OAuth callback result
@@ -33,6 +91,7 @@ export default function OutlookIntegration() {
         if (connected === 'connected' && email) {
             toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
             window.history.replaceState({}, document.title, window.location.pathname);
+            loadOutlookAccounts();
         } else if (error) {
             const errorMessages: Record<string, string> = {
                 'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
@@ -53,6 +112,7 @@ export default function OutlookIntegration() {
     // Initialize - check Outlook status on load
     useEffect(() => {
         checkOutlookStatus();
+        loadOutlookAccounts();
     }, []);
 
     // Check Outlook integration status
@@ -72,10 +132,12 @@ export default function OutlookIntegration() {
 
     // Outlook login handler - get OAuth URL and redirect
     const handleOutlookLogin = async () => {
+        toast.loading("Redirecting to Outlook...", { id: "outlook-connect" });
+
         try {
             setConnecting(true);
             const authData = await getOutlookAuthUrl();
-            toast.info(t('software_integration.common.loading'), { duration: 2000 });
+            // toast.info(t('software_integration.common.loading'), { duration: 2000 });
             window.location.href = authData.url;
         } catch (error: any) {
             console.error('Outlook login failed:', error);
@@ -92,6 +154,7 @@ export default function OutlookIntegration() {
             await disconnectOutlook();
             toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
             await checkOutlookStatus();
+            await loadOutlookAccounts();
         } catch (error: any) {
             console.error('Failed to disconnect Outlook:', error);
             const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.disconnect_failed');
@@ -203,8 +266,8 @@ export default function OutlookIntegration() {
                     {permission.includes('settings.software_integration.add') &&
                         <Button
                             className={`w-fit font-medium py-2 rounded-md ${outlookStatus?.id
-                                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                                    : 'bg-background hover:bg-blue-700 text-black hover:text-white'
+                                ? 'bg-red-600 hover:bg-red-700 text-white'
+                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
                                 }`}
                             onClick={outlookStatus?.id ? onDisconnect : onConnect}
                             disabled={loading || connecting || disconnecting}
@@ -220,6 +283,37 @@ export default function OutlookIntegration() {
                                         outlookStatus?.id ? t('software_integration.disconnect') : t('software_integration.connect')}
                         </Button>
                     }
+
+                    <AccountList
+                        accounts={accounts}
+                        title="Outlook Accounts"
+                        onActivate={async (acc) => {
+                            toast.loading("Redirecting to Gmail...", { id: "gmail-connect" });
+                            try {
+                                await activateEmail(acc.email);
+                                await loadOutlookAccounts();
+                                toast.success(`Switched to ${acc.email}`, { id: "gmail-connect", duration: 2000 });
+                            } catch {
+                                toast.error("Failed to activate account");
+                            }
+                        }}
+                        onDisconnect={(acc) => {
+                            setSelectedAccount(acc);
+                            setConfirmOpen(true);
+                        }}
+                    />
+
+                    <DisconnectConfirmDialog
+                        open={confirmOpen}
+                        email={selectedAccount?.email ?? null}
+                        loading={disconnectLoading}
+                        onCancel={() => {
+                            setConfirmOpen(false);
+                            setSelectedAccount(null);
+                        }}
+                        onConfirm={confirmDisconnect}
+                    />
+
                 </CardContent>
             </Card>
         );

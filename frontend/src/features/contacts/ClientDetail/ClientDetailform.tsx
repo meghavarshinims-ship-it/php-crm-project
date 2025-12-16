@@ -187,7 +187,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
             social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
-            owner_id: 0, followers: [], dob: null,
+            owner_id: 0, followers: [], dob: null, source_url:''
 
 
 
@@ -331,7 +331,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         form.setValue('comment', contact.additional_information || '');
         form.setValue('followers', contact.followers?.map((f: any) => f.id) ?? []);
         form.setValue('owner_id', contact.owner_id || '');
-
+        form.setValue('source_url', contact.source_url || '');
         // Home requirements
         if (contact.homeRequirements?.length) {
             const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
@@ -380,6 +380,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
+
     }, [contact]);
 
     // Separate effect to ensure tags update when contact.tags changes
@@ -711,6 +712,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     }
                                 }}
                             />
+                            <FormInput
+                                    control={form.control}
+                                    name="source_url"
+                                    label={"Source Url"}
+                                    placeholder={"Source Url"}
+                                    onChangeFn={() => setVerifiedPersonalEmail(false)}
+                                    externalError={verifyingPersonalEmailError}
+                                />
+
                             <TeamMemberSearch
                                 label={
                                     <Label>
