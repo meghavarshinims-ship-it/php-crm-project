@@ -137,3 +137,23 @@ export const addAccountRedirect = async (endpoint: string) => {
   const { data } = await axios.get(endpoint);
   return data;
 };
+
+export const getConnectedAccountsByProvider = async (
+  provider: "gmail" | "outlook"
+) => {
+  const { data } = await axios.get("/connected-account", {
+    params: { provider },
+  });
+  return data.data;
+};
+
+export const disconnectSelectedAccount = async (connected_account: string) => {
+  const { data } = await axios.post(
+    "/disconnect-selected-account",
+    null,
+    {
+      params: { connected_account },
+    }
+  );
+  return data;
+};

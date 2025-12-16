@@ -9,6 +9,8 @@ import { useState, useEffect, useRef } from "react";
 import { getConnectedAccounts, activateEmail, signOutAllAccount } from "@/api/emailApi";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast-utils";
+import { disconnectSelectedAccount } from "@/api/emailApi";
+import DisconnectConfirmDialog from "./DisconnectConfirmDialog";
 
 // Generate consistent random background color
 function generateColor(str: string) {
@@ -59,8 +61,11 @@ export default function AccountSwitcherEnhanced({
     const [mainAccount, setMainAccount] = useState<Account | null>(null);
     const [loading, setLoading] = useState(true);
     const [addMenuOpen, setAddMenuOpen] = useState(false);
-
+    const [open, setOpen] = useState(false);
     const addMenuRef = useRef<HTMLDivElement | null>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
 
     // ----------------------------
     // FETCH ACCOUNTS FROM ACTUAL API
@@ -110,22 +115,58 @@ export default function AccountSwitcherEnhanced({
     // ACCOUNT SWITCH
     // ----------------------------
     const handleSwitch = async (acc: Account) => {
+        setOpen(false); // close instantly
+
+        setMainAccount(acc);
+
+        setAccounts(prev =>
+            prev.map(a => ({
+                ...a,
+                isActive: a.email === acc.email ? 1 : 0,
+            }))
+        );
+
+        onAccountChange?.(acc);
+
         try {
+            // run API in background
             await activateEmail(acc.email);
-
-            // Update active state locally
-            setAccounts(prev =>
-                prev.map(a => ({
-                    ...a,
-                    isActive: a.email === acc.email ? 1 : 0,
-                }))
-            );
-
-            setMainAccount(acc);
-
-            onAccountChange?.(acc);
         } catch (err) {
             console.error("Failed to activate email:", err);
+            toast.error("Failed to activate email");
+        }
+    };
+
+    const confirmDisconnect = async () => {
+        if (!selectedAccount) return;
+
+        try {
+            setDisconnectLoading(true);
+
+            await disconnectSelectedAccount(selectedAccount.email);
+
+            toast.success("Account disconnected");
+
+            // Update UI
+            setAccounts(prev =>
+                prev.filter(acc => acc.email !== selectedAccount.email)
+            );
+
+            // If active account removed → pick another
+            if (mainAccount?.email === selectedAccount.email) {
+                const remaining = accounts.filter(
+                    acc => acc.email !== selectedAccount.email
+                );
+                setMainAccount(remaining[0] ?? null);
+            }
+
+            setConfirmOpen(false);
+            setSelectedAccount(null);
+        } catch (err) {
+            console.error("Disconnect failed", err);
+            toast.error("Failed to disconnect account");
+        } finally {
+            setDisconnectLoading(false);
         }
     };
 
@@ -186,7 +227,7 @@ export default function AccountSwitcherEnhanced({
     const otherAccounts = accounts.filter(acc => acc.isActive !== 1);
 
     return (
-        <Popover>
+        <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <button className="flex items-center gap-2 p-1 rounded-full hover:bg-gray-200 transition">
                     <Avatar className="h-7 w-7">
@@ -226,39 +267,60 @@ export default function AccountSwitcherEnhanced({
 
                 {/* OTHER ACCOUNTS */}
                 <div>
-                    <p className="px-4 pt-3 pb-1 text-sm text-gray-500">Other Accounts</p>
+                    <p className="px-4 pt-3 pb-2 text-sm text-gray-500">Other Accounts</p>
 
                     {otherAccounts.length === 0 && (
                         <p className="px-4 py-2 text-xs text-gray-400">No other accounts</p>
                     )}
 
                     {otherAccounts.map((acc) => (
-                        <div
-                            key={acc.id}
-                            onClick={() => handleSwitch(acc)}
-                            className={`flex items-center gap-3 px-4 py-2 cursor-pointer rounded
-                                ${acc.isActive === 1 ? "bg-blue-50 border-l-4 border-blue-500" : "hover:bg-gray-100"}
-                            `}
-                        >
-                            <Avatar className="h-8 w-8">
-                                {acc.image ? (
-                                    <AvatarImage src={acc.image} />
-                                ) : (
-                                    <AvatarFallback className={`${generateColor(acc.email)} text-white`}>
-                                        {acc.name.charAt(0).toUpperCase()}
-                                    </AvatarFallback>
-                                )}
-                            </Avatar>
+                        <>
+                            <div
+                                onClick={() => handleSwitch(acc)}
+                                className="flex items-center gap-3 cursor-pointer px-4"
+                            >
+                                <Avatar className="h-8 w-8">
+                                    {acc.image ? (
+                                        <AvatarImage src={acc.image} />
+                                    ) : (
+                                        <AvatarFallback className={`${generateColor(acc.email)} text-white`}>
+                                            {acc.name.charAt(0).toUpperCase()}
+                                        </AvatarFallback>
+                                    )}
+                                </Avatar>
 
-                            <div>
-                                <p className="font-medium text-gray-900">{acc.name}</p>
-                                <p className="text-xs text-gray-500">{acc.email}</p>
+                                <div className="overflow-hidden">
+                                    <p className="font-medium text-gray-900 truncate">{acc.name}</p>
+                                    <p className="text-xs text-gray-500 truncate">{acc.email}</p>
+                                </div>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation(); // IMPORTANT
+                                        setSelectedAccount(acc);
+                                        setConfirmOpen(true);
+                                    }}
+                                    className="text-xs text-red-600 hover:underline ml-auto"
+                                >
+                                    Disconnect
+                                </button>
                             </div>
-                        </div>
+
+
+                            <DisconnectConfirmDialog
+                                open={confirmOpen}
+                                email={selectedAccount?.email ?? null}
+                                loading={disconnectLoading}
+                                onCancel={() => {
+                                    setConfirmOpen(false);
+                                    setSelectedAccount(null);
+                                }}
+                                onConfirm={confirmDisconnect}
+                            />
+                        </>
                     ))}
 
                     {/* FOOTER */}
-                    <div className="px-4 py-3 border-t border-gray-200 relative">
+                    <div className="px-4 py-3 border-t border-gray-200 relative mt-3">
                         <div
                             onClick={() => setAddMenuOpen(!addMenuOpen)}
                             className="inline-flex items-center justify-between w-full cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"

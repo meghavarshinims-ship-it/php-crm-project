@@ -453,7 +453,7 @@ export function FileRow({
           />
             <button
                 onClick={() => {
-                  if (file.format?.toLowerCase() !== 'unknown') {
+                  if (file.format?.toLowerCase() !== 'unknown' && file.format?.toLowerCase() !== 'vnd.google-apps.folder') {
                   handleFilePreview(file)
                   }
                 }}
