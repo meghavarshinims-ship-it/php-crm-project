@@ -17,6 +17,7 @@ import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import AccountList, { Account } from "@/features/email/AccountList"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
+import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 
 export default function EmailIntegration() {
     const { t } = useTranslation();
@@ -31,8 +32,8 @@ export default function EmailIntegration() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
-    const hasAccounts = accounts.length > 0;
-    const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false);
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false);
 
     const loadGmailAccounts = async () => {
         try {
@@ -146,23 +147,28 @@ export default function EmailIntegration() {
 
     // Gmail login handler - get OAuth URL and redirect
     const handleGmailLogin = async () => {
-        toast.loading("Redirecting to Gmail...", { id: "gmail-connect" });
+        toast.loading("Opening Gmail login...", { id: "gmail-connect" });
 
         try {
             setGmailConnecting(true);
 
-            // Get OAuth URL from backend
             const authData = await getGmailAuthUrl(currentEmployeeId);
 
-            // toast.info(t('software_integration.common.loading'), { duration: 2000 });
+            // 🔥 OPEN IN NEW TAB
+            window.open(authData.url, "_blank", "noopener,noreferrer");
 
-            // Redirect to Google OAuth
-            window.location.href = authData.url;
-
+            toast.success("Gmail login opened in new tab", {
+                id: "gmail-connect",
+                duration: 2000,
+            });
         } catch (error: any) {
-            console.error('Gmail login failed:', error);
-            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.connection_failed');
+            console.error("Gmail login failed:", error);
+            const errorMessage =
+                error.response?.data?.message ||
+                t("software_integration.gmail_outlook.connection_failed");
+
             toast.error(errorMessage, { duration: 4000 });
+        } finally {
             setGmailConnecting(false);
         }
     };
@@ -182,6 +188,28 @@ export default function EmailIntegration() {
             toast.error(errorMessage, { duration: 3000 });
         } finally {
             setGmailDisconnecting(false);
+        }
+    };
+
+    const confirmSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true);
+
+            await disconnectGmail(currentEmployeeId); // backend signout-all
+
+            setAccounts([]);
+            await checkGmailStatus();
+
+            toast.success("Signed out from all accounts", {
+                duration: 2000,
+            });
+
+            setSignOutAllOpen(false);
+        } catch (err) {
+            console.error("Sign out all failed", err);
+            toast.error("Failed to sign out");
+        } finally {
+            setSignOutAllLoading(false);
         }
     };
 
@@ -251,9 +279,7 @@ export default function EmailIntegration() {
         //webhookStatus,
         //employeeName,
         onConnect,
-        onDisconnect,
         connecting,
-        disconnecting,
         description,
     }: {
         title: string;
@@ -385,6 +411,9 @@ export default function EmailIntegration() {
                                             onAddAccount={() => {
                                                 handleGmailLogin();
                                             }}
+                                            onSignOutAll={() => {
+                                                setSignOutAllOpen(true);
+                                            }}
                                         />
                                     )}
                                 </PopoverContent>
@@ -436,6 +465,12 @@ export default function EmailIntegration() {
                         onConfirm={confirmDisconnect}
                     />
 
+                    <SignOutAllConfirmDialog
+                        open={signOutAllOpen}
+                        loading={signOutAllLoading}
+                        onCancel={() => setSignOutAllOpen(false)}
+                        onConfirm={confirmSignOutAll}
+                    />
 
                     {/* Token Expiry Info - Show for all connected accounts */}
                     {/* {connected && expiresAt && (

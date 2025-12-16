@@ -285,7 +285,7 @@ export default function AccountSwitcherEnhanced({
                         <>
                             <div
                                 onClick={() => handleSwitch(acc)}
-                                className="flex items-center gap-3 cursor-pointer px-4"
+                                className="flex items-center gap-3 cursor-pointer px-4 mb-3"
                             >
                                 <Avatar className="h-8 w-8">
                                     {acc.image ? (
@@ -328,7 +328,7 @@ export default function AccountSwitcherEnhanced({
                     ))}
 
                     {/* FOOTER */}
-                    <div className="px-4 py-3 border-t border-gray-200 relative mt-3">
+                    <div className="px-4 py-3 border-t border-gray-200 relative">
                         <div
                             onClick={() => setAddMenuOpen(!addMenuOpen)}
                             className="inline-flex items-center justify-between w-full cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"

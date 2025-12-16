@@ -156,17 +156,21 @@ export default function OutlookIntegration() {
 
     // Outlook login handler - get OAuth URL and redirect
     const handleOutlookLogin = async () => {
-        toast.loading("Redirecting to Outlook...", { id: "outlook-connect" });
+        toast.loading("Opening Outlook login...", { id: "outlook-connect" });
 
         try {
             setConnecting(true);
             const authData = await getOutlookAuthUrl();
-            // toast.info(t('software_integration.common.loading'), { duration: 2000 });
-            window.location.href = authData.url;
+
+            window.open(authData.url, "_blank", "noopener,noreferrer");
+
+            toast.success("Outlook login opened in new tab", {
+                id: "outlook-connect",
+                duration: 2000,
+            });
         } catch (error: any) {
-            console.error('Outlook login failed:', error);
-            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.connection_failed');
-            toast.error(errorMessage, { duration: 4000 });
+            toast.error("Outlook login failed");
+        } finally {
             setConnecting(false);
         }
     };
@@ -208,9 +212,7 @@ export default function OutlookIntegration() {
         icon,
         outlookStatus,
         onConnect,
-        onDisconnect,
         connecting,
-        disconnecting,
         description,
     }: {
         title: string;
