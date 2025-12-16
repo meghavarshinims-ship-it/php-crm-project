@@ -123,19 +123,19 @@ export default function Header({
             <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
               {getDisplayMonthLabel()}
             </div>
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={handleToday}
+              className='border-1 ml-2 border-gray-300 text-gray-600 px-2 text-xs md:px-4 md:text-sm h-[36px]'
+            >
+              {t('common.today')}
+            </Button>
           </div>
         </div>
 
 
         <div className='flex items-center gap-1 md:gap-3'>
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={handleToday}
-            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm h-[36px]'
-          >
-            {t('common.today')}
-          </Button>
           <div className="flex items-center">
             <Select
               value={view}
@@ -157,10 +157,10 @@ export default function Header({
             onClick={onAddSchedule}
           >
             <span className='hidden sm:inline'>
-              <Plus /> 
+              <Plus />
             </span>
             <span className='hidden sm:inline'>
-             {t('calendar.add_schedule')}
+              {t('calendar.add_schedule')}
             </span>
             <span className='sm:hidden'>+</span>
           </Button>
