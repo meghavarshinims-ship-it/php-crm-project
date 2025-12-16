@@ -60,6 +60,7 @@ class ContactResource extends JsonResource
                   "owner" => new EmployeeResource(
                 DynamicTranslator::auto_translate($this->owner,$lang)
             ),
+            "source_url" => $this->utm_url
             ];
             
         } else {
@@ -208,7 +209,8 @@ class ContactResource extends JsonResource
             ),
             "homeDesigns" => HomeDesignResource::collection(
                 $this->homeDesigns
-            )
+            ),
+            "source_url" => $this->utm_url
             
             
         ];

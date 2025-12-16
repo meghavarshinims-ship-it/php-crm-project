@@ -302,6 +302,7 @@ function AddContact(): React.ReactElement {
       contactSource: '',
       source_id: '',
       source: '',
+      source_url: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -1000,6 +1001,26 @@ function AddContact(): React.ReactElement {
                       }}
                     />
                   )}
+                />
+                <InputField
+                  name='source_url'
+                  label="Source Url"
+                  placeholder="Source Url"
+                  type="url"
+                  form={form}
+                  // rules={{
+                  //   validate: {
+                  //     isValidUrl: (value: string) => {
+                  //       if (!value) return true; // allow empty if not required
+                  //       try {
+                  //         new URL(value);
+                  //         return true;
+                  //       } catch {
+                  //         return 'Please enter a valid URL.';
+                  //       }
+                  //     }
+                  //   }
+                  // }}
                 />
 
 

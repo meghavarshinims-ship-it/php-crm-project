@@ -81,17 +81,18 @@ class OutlookLeadService implements LeadServiceInterface
                             'note'         => $leadData['message'], 
                             'agent_id'     => $this->employeeId, 
                         ]);
-                        $this->createAuditLog($note, 'created', [], $note->toArray());
-                        auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
-                        // if($leadData['utm']){
-                        //     $noteText = "\n\n---\nUTM DATA\n" . json_encode($leadData['utm']);
-                        //     Note::create([
-                        //         'contact_id'   => $contact->id,
-                        //         'note'         => $noteText, 
-                        //         'agent_id'     => $this->employeeId, 
-                        //     ]);
-                        //     auditRelationChange($contact, 'created', 'notes', null, 'UTM Note Added', false);
-                        // }
+                        //$this->createAuditLog($note, 'created', [], $note->toArray());
+                        //auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
+                        if($leadData['comments']){
+                            //$noteText = "\n\n---\nUTM DATA\n" . json_encode($leadData['utm']);
+                            $utm_note =Note::create([
+                                'contact_id'   => $contact->id,
+                                'note'         => $leadData['comments'], 
+                                'agent_id'     => $this->employeeId, 
+                            ]);
+                            $this->createAuditLog($utm_note, 'created', [], $utm_note->toArray());
+                            auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
+                        }
                         // Mark email as read to avoid processing again
                         if ($this->markAsRead) {
                             $this->markEmailAsRead($message['id']);
@@ -151,6 +152,7 @@ class OutlookLeadService implements LeadServiceInterface
                 'source_id' => $message['id'],
                 'agent_id' => $this->employeeId,
                 'utm' => $extractedData['utm'] ?? null,
+                'comments' => $extractedData['comments'] ?? null,
                 'raw_data' => [
                     'received_date' => $message['receivedDateTime'] ?? '',
                     'body_preview' => substr($body, 0, 500),
@@ -170,7 +172,7 @@ class OutlookLeadService implements LeadServiceInterface
     private function extractAllDataFromBody($body, $subject = '')
     {
         //$content = $body . ' ' . $subject; // Combine body and subject for better extraction
-        $content = $body;
+        $content = $body;$this->htmlToText($body);
         return [
             'name' => $this->extractName($content),
             'email' => $this->extractEmail($content),
@@ -182,9 +184,28 @@ class OutlookLeadService implements LeadServiceInterface
             'source' => $this->extractSource($content),
             'requirements' => $this->extractRequirements($content),
             'utm' => $this->extractUtmParameters($content),
+            'comments' => $this->extractComment($content),
         ];
     }
-
+    private function htmlToText($html)
+    {
+        // Replace <br> and <p> with line breaks
+        $html = preg_replace('/<\s*br\s*\/?>/i', "\n", $html);
+        $html = preg_replace('/<\s*p[^>]*>/i', "\n", $html);
+        $html = preg_replace('/<\/\s*p\s*>/i', "\n", $html);
+    
+        // Remove all remaining HTML tags
+        $text = strip_tags($html);
+    
+        // Decode HTML entities (&nbsp;, &amp;, etc.)
+        $text = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
+    
+        // Normalize whitespace
+        $text = preg_replace('/\r\n?/', "\n", $text);
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+    
+        return trim($text);
+    }
     private function extractName($content)
     {
         $patterns = [
@@ -195,7 +216,7 @@ class OutlookLeadService implements LeadServiceInterface
             '/dear[:\s]*([^\n\r,]+)/i',
     
             // Greetings: Hi, Hello, Hey, Dear
-            '/(?:Hi|Hello|Hey|Dear)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,3})/i',
+            '/(?:Hi|Hello|Hey|Dear|Mr|Ms|Mrs|Wellcome|Greetings|Howdy|Salutations)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,3})/i',
     
             // Generic First Last with optional middle/initials, hyphens, apostrophes
             '/\b([A-Z][a-z]+(?:[\s\-\'\.][A-Z][a-z]+){0,3})\b/'
@@ -424,26 +445,54 @@ class OutlookLeadService implements LeadServiceInterface
     
         return $utm;
     }
+
+    private function extractComment($text)
+    {
+        // 1. Convert HTML to plain text (keeps line breaks)
+        $clean = $this->htmlToText($text);
+
+        // 2. Try to extract explicitly labeled message/comment fields
+        $labelPattern = '/(?:message|comments?|your message|enquiry|inquiry)\s*[:\-]\s*(.+)/is';
+        if (preg_match($labelPattern, $clean, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // 3. Fallback: take the longest paragraph (most likely the message)
+        $paragraphs = preg_split("/\n{2,}/", $clean); // split on blank lines
+        $longest = '';
+        foreach ($paragraphs as $p) {
+            if (strlen(trim($p)) > strlen($longest)) {
+                $longest = trim($p);
+            }
+        }
+
+        return $longest;
+    }
+
     // Validation helper methods
     private function isValidName($name)
     {
         if (empty($name) || strlen($name) < 2) {
             return false;
         }
-        
-        // Check if it's actually a name (contains letters and possibly spaces)
+    
+        // Only letters and spaces
         if (!preg_match('/^[a-zA-Z\s]+$/', $name)) {
             return false;
         }
-        
-        // Common false positives to exclude
-        $exclusions = ['unknown', 'n/a', 'none', 'null', 'test'];
-        if (in_array(strtolower($name), $exclusions)) {
-            return false;
+    
+        // Words or fragments that should not appear anywhere in the name
+        $exclusions = ['unknown', 'n/a', 'none', 'null', 'test', 'document', 'delete', 'deleted', 'void', 'help'];
+    
+        foreach ($exclusions as $word) {
+            if (stripos($name, $word) !== false) {
+                return false;
+            }
         }
-        
+    
         return true;
     }
+    
 
     private function isValidCompany($company)
     {
@@ -568,7 +617,9 @@ class OutlookLeadService implements LeadServiceInterface
         $utm = $leadData['utm'] ?? [];
     
         $sourceId = $this->getOrCreateLeadSource($leadData['source']);
-        $tagId = $this->getOrCreateTag("Website Form");
+        $tagId = ($utm['utm_campaign'])
+        ? $this->getOrCreateTag($utm['utm_campaign'])
+        : $this->getOrCreateTag("Website Form");
         $fullName = trim($leadData['name']);
     
         $nameParts = explode(' ', $fullName, 2);
