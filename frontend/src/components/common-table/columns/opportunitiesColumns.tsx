@@ -205,7 +205,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                         {t("opportunity.add_opportunity.label_contact")} 
+                         {t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")} 
                     </div>
                 </div>
             ),
@@ -429,7 +429,7 @@ export const getPipelineColumns = ({
                 const colorIndex = pipeline.id % fallBackColorClasses.length;
 
                 return (
-                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                    <div className="flex items-center gap-3 ml-2 w-[240px] md:w-[400px] lg:w-[520px]">
                         <Checkbox
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
@@ -528,7 +528,7 @@ export const getPipelineColumns = ({
                             // <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Share2 className="w-5 h-5 text-muted-foreground" onClick={()=>{openShareDialog(setOpen)}}/>
+                                    <Share2 className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={()=>{openShareDialog(setOpen)}}/>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>Share</p>
