@@ -9,11 +9,14 @@ import {
     disconnectOutlook
 } from "@/api/gmailoutlook";
 import { usePermissionStore } from "@/stores/permissionStore";
-import { Link2 } from "lucide-react"
+import { ChevronDown, Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next";
 import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi";
 import AccountList, { Account } from "@/features/email/AccountList";
 import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { AccountListSkeleton } from "@/features/email/AccountListSkeleton";
+import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog";
 
 export default function OutlookIntegration() {
     const { t } = useTranslation();
@@ -26,7 +29,8 @@ export default function OutlookIntegration() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
-
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false);
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false);
     const loadOutlookAccounts = async () => {
         try {
             const list = await getConnectedAccountsByProvider("outlook");
@@ -78,6 +82,26 @@ export default function OutlookIntegration() {
         }
     };
 
+    const confirmSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true);
+
+            await disconnectOutlook(); // backend signout-all for outlook
+
+            setAccounts([]);
+
+            toast.success("Signed out from all accounts", {
+                duration: 2000,
+            });
+
+            setSignOutAllOpen(false);
+        } catch (err) {
+            console.error("Sign out all failed", err);
+            toast.error("Failed to sign out");
+        } finally {
+            setSignOutAllLoading(false);
+        }
+    };
 
     // Check URL params for OAuth callback result
     useEffect(() => {
@@ -201,6 +225,9 @@ export default function OutlookIntegration() {
         description: string;
     }) => {
         const permission = usePermissionStore((state) => state.permissions);
+        const hasAccounts = accounts.length > 0;
+        const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
+
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
@@ -263,7 +290,7 @@ export default function OutlookIntegration() {
 
                     <hr />
 
-                    {permission.includes('settings.software_integration.add') &&
+                    {/* {permission.includes('settings.software_integration.add') &&
                         <Button
                             className={`w-fit font-medium py-2 rounded-md ${outlookStatus?.id
                                 ? 'bg-red-600 hover:bg-red-700 text-white'
@@ -282,9 +309,76 @@ export default function OutlookIntegration() {
                                     disconnecting ? t('software_integration.disconnecting') :
                                         outlookStatus?.id ? t('software_integration.disconnect') : t('software_integration.connect')}
                         </Button>
-                    }
+                    } */}
 
-                    <AccountList
+                    {permission.includes('settings.software_integration.add') && (
+                        hasAccounts ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        className="w-fit font-medium py-2 rounded-md
+                     bg-background text-black hover:bg-gray-100
+                     flex items-center gap-2"
+                                        disabled={loading}
+                                    >
+                                        <span className="truncate max-w-[160px]">
+                                            {defaultAccount?.name}
+                                        </span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
+
+                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    {loading ? (
+                                        <AccountListSkeleton />
+                                    ) : (
+                                        <AccountList
+                                            accounts={accounts}
+                                            onActivate={async (acc) => {
+                                                toast.loading("Switching account...", { id: "switch" });
+                                                try {
+                                                    await activateEmail(acc.email);
+                                                    await loadOutlookAccounts();
+                                                    toast.success(
+                                                        `Switched to ${acc.email}`,
+                                                        { id: "switch", duration: 2000 }
+                                                    );
+                                                } catch {
+                                                    toast.error("Failed to activate account", { id: "switch" });
+                                                }
+                                            }}
+                                            onDisconnect={(acc) => {
+                                                setSelectedAccount(acc);
+                                                setConfirmOpen(true);
+                                            }}
+                                            onAddAccount={() => {
+                                                handleOutlookLogin(); // 🔥 SAME as AccountSwitcher
+                                            }}
+                                            onSignOutAll={() => {
+                                                setSignOutAllOpen(true);
+                                            }}
+                                        />
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        ) : (
+                            <Button
+                                className={`w-fit font-medium py-2 rounded-md
+        bg-background hover:bg-blue-700 text-black hover:text-white`}
+                                onClick={onConnect}
+                                disabled={loading || connecting}
+                            >
+                                <Link2 className="w-5 h-5 mr-2" />
+                                {loading
+                                    ? t('software_integration.checking')
+                                    : connecting
+                                        ? t('software_integration.connecting')
+                                        : t('software_integration.connect')}
+                            </Button>
+                        )
+                    )}
+
+                    {/* <AccountList
                         accounts={accounts}
                         title="Outlook Accounts"
                         onActivate={async (acc) => {
@@ -301,7 +395,7 @@ export default function OutlookIntegration() {
                             setSelectedAccount(acc);
                             setConfirmOpen(true);
                         }}
-                    />
+                    /> */}
 
                     <DisconnectConfirmDialog
                         open={confirmOpen}
@@ -312,6 +406,13 @@ export default function OutlookIntegration() {
                             setSelectedAccount(null);
                         }}
                         onConfirm={confirmDisconnect}
+                    />
+
+                    <SignOutAllConfirmDialog
+                        open={signOutAllOpen}
+                        loading={signOutAllLoading}
+                        onCancel={() => setSignOutAllOpen(false)}
+                        onConfirm={confirmSignOutAll}
                     />
 
                 </CardContent>

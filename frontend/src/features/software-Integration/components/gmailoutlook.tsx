@@ -10,11 +10,13 @@ import {
     type GmailStatusResponse
 } from "@/api/gmailoutlook"
 import { usePermissionStore } from "@/stores/permissionStore"
-import { Link2 } from "lucide-react"
+import { ChevronDown, Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi"
 import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import AccountList, { Account } from "@/features/email/AccountList"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 
 export default function EmailIntegration() {
     const { t } = useTranslation();
@@ -29,6 +31,8 @@ export default function EmailIntegration() {
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [disconnectLoading, setDisconnectLoading] = useState(false);
+    const hasAccounts = accounts.length > 0;
+    const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
 
     const loadGmailAccounts = async () => {
         try {
@@ -269,6 +273,9 @@ export default function EmailIntegration() {
         //const tokenExpired = isTokenExpired(expiresAt);
         //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
         const permission = usePermissionStore((state) => state.permissions);
+        const hasAccounts = accounts.length > 0;
+        const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
+
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
@@ -335,29 +342,71 @@ export default function EmailIntegration() {
 
                     <hr />
 
-                    {/* Action Button - FIXED: Only check connected status */}
-                    {permission.includes('settings.software_integration.add') &&
-                        <Button
-                            className={`w-fit font-medium py-2 rounded-md ${connected
-                                ? 'bg-red-600 hover:bg-red-700 text-white'
-                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
-                                }`}
-                            onClick={connected ? onDisconnect : onConnect}
-                            disabled={loading || connecting || disconnecting}
-                        >
-                            {connected ? (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            ) : (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            )}
-                            {loading ? t('software_integration.checking') :
-                                connecting ? t('software_integration.connecting') :
-                                    disconnecting ? t('software_integration.disconnecting') :
-                                        connected ? t('software_integration.disconnect') : t('software_integration.connect')}
-                        </Button>
-                    }
+                    {permission.includes('settings.software_integration.add') && (
+                        hasAccounts ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        className="w-fit font-medium py-2 rounded-md
+          bg-background text-black hover:bg-gray-100
+          flex items-center gap-2"
+                                        disabled={loading}
+                                    >
+                                        <span className="truncate max-w-[160px]">
+                                            {defaultAccount?.name || "Select account"}
+                                        </span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
 
-                    <AccountList
+                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    {loading ? (
+                                        <AccountListSkeleton />
+                                    ) : (
+                                        <AccountList
+                                            accounts={accounts}
+                                            onActivate={async (acc) => {
+                                                toast.loading("Switching account...", { id: "switch" });
+                                                try {
+                                                    await activateEmail(acc.email);
+                                                    await loadGmailAccounts();
+                                                    toast.success(
+                                                        `Switched to ${acc.email}`,
+                                                        { id: "switch", duration: 2000 }
+                                                    );
+                                                } catch {
+                                                    toast.error("Failed to activate account", { id: "switch" });
+                                                }
+                                            }}
+                                            onDisconnect={(acc) => {
+                                                setSelectedAccount(acc);
+                                                setConfirmOpen(true);
+                                            }}
+                                            onAddAccount={() => {
+                                                handleGmailLogin();
+                                            }}
+                                        />
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        ) : (
+                            <Button
+                                className="w-fit font-medium py-2 rounded-md
+      bg-background hover:bg-blue-700 text-black hover:text-white"
+                                onClick={onConnect}
+                                disabled={loading || connecting}
+                            >
+                                <Link2 className="w-5 h-5 mr-2" />
+                                {loading
+                                    ? t('software_integration.checking')
+                                    : connecting
+                                        ? t('software_integration.connecting')
+                                        : t('software_integration.connect')}
+                            </Button>
+                        )
+                    )}
+
+                    {/* <AccountList
                         accounts={accounts}
                         title="Gmail Accounts"
                         onActivate={async (acc) => {
@@ -374,7 +423,7 @@ export default function EmailIntegration() {
                             setSelectedAccount(acc);
                             setConfirmOpen(true);
                         }}
-                    />
+                    /> */}
 
                     <DisconnectConfirmDialog
                         open={confirmOpen}
