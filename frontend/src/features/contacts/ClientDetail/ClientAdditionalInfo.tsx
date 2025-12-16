@@ -211,7 +211,7 @@ const getIndianTime = (date: string) => {
     return istTime12
 }
 
-const formateMessageLog = (messages: any[]) => {
+export const formateMessageLog = (messages: any[]) => {
     const grouped: Record<string, any[]> = {}
     messages.forEach((message) => {
         const msgResponse = JSON.parse(message.response);
@@ -563,7 +563,7 @@ interface ChatSectionProps {
     contactData: any
 }
 
-function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
@@ -935,7 +935,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
             ) :
                 <>
-                    {!isWhatsApp || (canSendCustomMessage.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
+                    {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
                         contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
