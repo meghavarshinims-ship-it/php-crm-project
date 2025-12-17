@@ -395,10 +395,10 @@ export const getOpportunitiesColumns = ({
 } // <-- THIS IS THE MISSING CLOSING BRACE for getOpportunitiesColumns
 
 export const getPipelineColumns = ({
-    selectedRows,
-    toggleRow,
-    allSelected,
-    toggleSelectAll,
+    // selectedRows,
+    // toggleRow,
+    // allSelected,
+    // toggleSelectAll,
     refreshData
 }: any): ColumnDef<Pipeline>[] => {
     
@@ -413,11 +413,11 @@ export const getPipelineColumns = ({
             accessorKey: 'Name',
             header: () => (
                 <div className="flex items-center mt-1 ml-2 w-[250px]">
-                    <Checkbox
+                    {/* <Checkbox
                         checked={allSelected}
                         onCheckedChange={toggleSelectAll}
                         className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                    />
+                    /> */}
                     <div className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1">
                         {t("opportunity.add_opportunity.label_pipeline_name")}
                     </div>
@@ -430,12 +430,12 @@ export const getPipelineColumns = ({
 
                 return (
                     <div className="flex items-center gap-3 ml-2 w-[240px] md:w-[400px] lg:w-[520px]">
-                        <Checkbox
+                        {/* <Checkbox
                             checked={!!selectedRows[pipeline.id]}
                             // onCheckedChange={(e) => toggleRow(e,pipeline)}
                             onClick={(e) => { e.stopPropagation(); toggleRow(e, pipeline) }}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-                        />
+                        /> */}
                         <Avatar>
                             <AvatarImage src={pipeline.profile_picture} />
                             {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]}`}>{pipeline.name.split('')[0]}</AvatarFallback> */}

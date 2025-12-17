@@ -976,11 +976,11 @@ const handleSelectToSales = (date: Date | undefined) => {
                                     >
                                       <FormControl>
                                         <SelectTrigger className="w-[150px] lg:w-[130px]">
-                                          <SelectValue placeholder="All" />
+                                          <SelectValue placeholder={t('common.all')} />
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent className="w-full">
-                                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">All</SelectItem>
+                                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t('common.all')}</SelectItem>
 
                                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                                           <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" title={pipeline.name} key={pipeline.id} value={String(pipeline.id)}>

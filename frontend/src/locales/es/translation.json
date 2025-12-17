@@ -98,7 +98,11 @@
     "label_excel": "Excel",
     "search_placeholder": "Buscar...",
     "operation_failed": "La operación falló.",
-    "upload": "Subir"
+    "upload": "Subir",
+    "published": "Publicado",
+    "draft": "Borrador",
+    "my_profile": "Mi perfil",
+    "logout": "Cerrar sesión"
   },
   "dashboard": {
     "title": "Panel de Control",
@@ -1903,10 +1907,10 @@
       "disconnect": "Desconectar",
       "no_connected_accounts": "No hay cuentas conectadas",
       "default": "Predeterminado",
-  "signout": "Cerrar sesión",
+  "signout": "Eliminar",
   "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
   "add_other_account": "Agregar otra cuenta",
-  "signout_all_account": "Cerrar sesión de todas las cuentas"
+  "signout_all_account": "Eliminar todas las cuentas"
     },
     "linqhive": {
       "name": "Linqhive",

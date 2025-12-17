@@ -119,12 +119,11 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
                       <FormControl>
                         <SelectTrigger style={{ width: '200px' }}>
-                          <SelectValue placeholder="All" />
+                          <SelectValue placeholder={t("common.all")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-
+                        <SelectItem value="all">{t("common.all")}</SelectItem>
                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                           <SelectItem key={pipeline.id} value={String(pipeline.id)}>
                             {pipeline.name}

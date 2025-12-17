@@ -1087,6 +1087,7 @@ type Email = {
     tagCount?: number
     isStarred?: boolean
     isImportant?: boolean
+    connected_email?: string
 }
 
 type EmailHistoryProps = {
@@ -1127,11 +1128,12 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
+        contactId: email?.contact_id ? Number(email?.contact_id) : null,
         attachments: email.attachments || [],
-        replies: email.replies.map((reply: any) => formatEmail(reply)),
+        replies: email.replies?.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
-        status: email.status
+        status: email.status,
+        connected_email: email.connected_email,
     }
 }
 
@@ -1463,6 +1465,13 @@ function transformTasks(rawTasks: any[]) {
 
 function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
+    const descriptionElement = useRef<HTMLParagraphElement>(null);
+
+    React.useEffect(() => {
+        if (descriptionElement.current) {
+            descriptionElement.current.innerHTML = description;
+        }
+    }, [description]);
 
     const statusColorMap = {
         todo: 'bg-yellow-100 text-yellow-600',
@@ -1559,9 +1568,10 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                     className="text-sm text-[#535862] cursor-pointer"
                 >
                     <p
+                        ref={descriptionElement}
                         className={`transition-all duration-300 ${expanded
                                 ? "whitespace-normal break-words" 
-                                : "overflow-hidden text-ellipsis whitespace-nowrap"
+                                : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
                             }`}
                         title={!expanded ? description : ""}
                     >

@@ -17,6 +17,11 @@ class EmailLogResource extends JsonResource
     {
         // Get language and translation flag from request
         $lang = $request->get('lang', 'en');
+        $provider_arr = !empty($this->provider)? explode(' - ', $this->provider):[];
+        $provider = '';
+        if(!empty($provider_arr)){
+            $provider = $provider_arr[0];
+        }
         $translate = $request->get('translation', false);
         
         // Helper function for conditional translation
@@ -74,6 +79,8 @@ class EmailLogResource extends JsonResource
                 ]);
                 return EmailLogResource::collection($this->replies)->toArray($customRequest);
             }),
+            'connected_email' => $this->connected_email,
+            'provider'       => $provider
         ];
     }
 }

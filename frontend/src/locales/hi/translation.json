@@ -98,7 +98,11 @@
     "label_excel": "एक्सेल",
     "search_placeholder": "खोजें...",
     "operation_failed": "क्रिया विफल हो गई।",
-    "upload": "अपलोड करें"
+    "upload": "अपलोड करें",
+    "published": "प्रकाशित",
+    "draft": "मसौदा",
+    "my_profile": "मेरा प्रोफ़ाइल",
+    "logout": "लॉग आउट"
   },
    "user_role": {
     "title": "भूमिकाएँ और अनुमतियाँ",
@@ -1638,10 +1642,10 @@
       "disconnect": "डिस्कनेक्ट करें",
       "no_connected_accounts": "कोई कनेक्टेड खाता नहीं है",
       "default": "डिफ़ॉल्ट",
-  "signout": "साइन आउट",
-  "add_account_send_receive_mail": "ईमेल भेजने और प्राप्त करने के लिए एक खाता जोड़ें",
-  "add_other_account": "एक और खाता जोड़ें",
-  "signout_all_account": "सभी खातों से साइन आउट करें"
+      "signout": "हटाएँ",
+      "add_account_send_receive_mail": "ईमेल भेजने और प्राप्त करने के लिए एक खाता जोड़ें",
+      "add_other_account": "एक और खाता जोड़ें",
+      "signout_all_account": "सभी खातों को हटाएँ"
     },
 
     "linqhive": {

@@ -99,7 +99,11 @@
     "label_excel": "Excel",
     "search_placeholder": "Search...",
     "operation_failed": "Operation failed.",
-    "upload": "Upload"
+    "upload": "Upload",
+    "published": "Published",
+    "draft": "Draft",
+    "my_profile": "My Profile",
+    "logout": "Logout"
   },
   "user_role": {
     "title": "Roles & Permission",
@@ -1648,14 +1652,14 @@
       "outlook_connection_failed": "Outlook connection failed",
       "outlook_title": "Outlook",
       "other_accounts": "Other Accounts",
-      "active": "ACTIVE",
-      "disconnect": "Disconnect",
-      "no_connected_accounts": "No connected accounts",
-      "default": "Default",
-      "signout": "Signout",
-      "add_account_send_receive_mail": "Add an account to start sending and receiving emails",
-      "add_other_account": "Add another account",
-      "signout_all_account": "Sign out of all account"
+      "active":"ACTIVE",
+      "disconnect":"Disconnect",
+      "no_connected_accounts":"No connected accounts",
+      "default":"Default",
+      "signout":"Remove",
+      "add_account_send_receive_mail":"Add an account to start sending and receiving emails",
+      "add_other_account":"Add another account",
+      "signout_all_account":"Remove all account"
     },
     "linqhive": {
       "name": "Linqhive",
