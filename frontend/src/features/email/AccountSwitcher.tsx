@@ -9,6 +9,9 @@ import { useState, useEffect, useRef } from "react";
 import { getConnectedAccounts, activateEmail, signOutAllAccount } from "@/api/emailApi";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/lib/toast-utils";
+import { disconnectSelectedAccount } from "@/api/emailApi";
+import DisconnectConfirmDialog from "./DisconnectConfirmDialog";
+import SignOutAllConfirmDialog from "./SignOutAllConfirmDialog";
 
 // Generate consistent random background color
 function generateColor(str: string) {
@@ -61,6 +64,11 @@ export default function AccountSwitcherEnhanced({
     const [addMenuOpen, setAddMenuOpen] = useState(false);
     const [open, setOpen] = useState(false);
     const addMenuRef = useRef<HTMLDivElement | null>(null);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false);
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false);
 
     // ----------------------------
     // FETCH ACCOUNTS FROM ACTUAL API
@@ -132,24 +140,62 @@ export default function AccountSwitcherEnhanced({
         }
     };
 
+    const confirmDisconnect = async () => {
+        if (!selectedAccount) return;
+
+        try {
+            setDisconnectLoading(true);
+
+            await disconnectSelectedAccount(selectedAccount.email);
+
+            toast.success("Account disconnected");
+
+            // Update UI
+            setAccounts(prev =>
+                prev.filter(acc => acc.email !== selectedAccount.email)
+            );
+
+            // If active account removed → pick another
+            if (mainAccount?.email === selectedAccount.email) {
+                const remaining = accounts.filter(
+                    acc => acc.email !== selectedAccount.email
+                );
+                setMainAccount(remaining[0] ?? null);
+            }
+
+            setConfirmOpen(false);
+            setSelectedAccount(null);
+        } catch (err) {
+            console.error("Disconnect failed", err);
+            toast.error("Failed to disconnect account");
+        } finally {
+            setDisconnectLoading(false);
+        }
+    };
+
     const handleSignOutAll = async () => {
         try {
-            toast.loading("Signing out...", { id: "signout", duration: 2000 });
+            setSignOutAllLoading(true);
 
             await signOutAllAccount();
 
-            toast.success("Signed out from all accounts", { id: "signout", duration: 2000 });
+            toast.success("Signed out from all accounts", {
+                duration: 2000,
+            });
 
-            // Clear UI
             setAccounts([]);
             setMainAccount(null);
+            setSignOutAllOpen(false);
 
             onSignOutAll?.();
         } catch (err) {
             console.error("Failed to sign out:", err);
-            toast.error("Sign out failed", { id: "signout", duration: 2000 });
+            toast.error("Sign out failed");
+        } finally {
+            setSignOutAllLoading(false);
         }
     };
+
 
     // ----------------------------
     // CLOSE ADD MENU ON OUTSIDE CLICK
@@ -229,35 +275,56 @@ export default function AccountSwitcherEnhanced({
 
                 {/* OTHER ACCOUNTS */}
                 <div>
-                    <p className="px-4 pt-3 pb-1 text-sm text-gray-500">Other Accounts</p>
+                    <p className="px-4 pt-3 pb-2 text-sm text-gray-500">Other Accounts</p>
 
                     {otherAccounts.length === 0 && (
                         <p className="px-4 py-2 text-xs text-gray-400">No other accounts</p>
                     )}
 
                     {otherAccounts.map((acc) => (
-                        <div
-                            key={acc.id}
-                            onClick={() => handleSwitch(acc)}
-                            className={`flex items-center gap-3 px-4 py-2 cursor-pointer rounded
-                                ${acc.isActive === 1 ? "bg-blue-50 border-l-4 border-blue-500" : "hover:bg-gray-100"}
-                            `}
-                        >
-                            <Avatar className="h-8 w-8">
-                                {acc.image ? (
-                                    <AvatarImage src={acc.image} />
-                                ) : (
-                                    <AvatarFallback className={`${generateColor(acc.email)} text-white`}>
-                                        {acc.name.charAt(0).toUpperCase()}
-                                    </AvatarFallback>
-                                )}
-                            </Avatar>
+                        <>
+                            <div
+                                onClick={() => handleSwitch(acc)}
+                                className="flex items-center gap-3 cursor-pointer px-4 mb-3"
+                            >
+                                <Avatar className="h-8 w-8">
+                                    {acc.image ? (
+                                        <AvatarImage src={acc.image} />
+                                    ) : (
+                                        <AvatarFallback className={`${generateColor(acc.email)} text-white`}>
+                                            {acc.name.charAt(0).toUpperCase()}
+                                        </AvatarFallback>
+                                    )}
+                                </Avatar>
 
-                            <div>
-                                <p className="font-medium text-gray-900">{acc.name}</p>
-                                <p className="text-xs text-gray-500">{acc.email}</p>
+                                <div className="overflow-hidden">
+                                    <p className="font-medium text-gray-900 truncate">{acc.name}</p>
+                                    <p className="text-xs text-gray-500 truncate">{acc.email}</p>
+                                </div>
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation(); // IMPORTANT
+                                        setSelectedAccount(acc);
+                                        setConfirmOpen(true);
+                                    }}
+                                    className="text-xs text-red-600 hover:underline ml-auto"
+                                >
+                                    Disconnect
+                                </button>
                             </div>
-                        </div>
+
+
+                            <DisconnectConfirmDialog
+                                open={confirmOpen}
+                                email={selectedAccount?.email ?? null}
+                                loading={disconnectLoading}
+                                onCancel={() => {
+                                    setConfirmOpen(false);
+                                    setSelectedAccount(null);
+                                }}
+                                onConfirm={confirmDisconnect}
+                            />
+                        </>
                     ))}
 
                     {/* FOOTER */}
@@ -293,13 +360,20 @@ export default function AccountSwitcherEnhanced({
 
                         {/* Sign out option */}
                         <div
-                            onClick={handleSignOutAll}
+                            onClick={() => setSignOutAllOpen(true)}
                             className="cursor-pointer hover:bg-gray-100 p-2 rounded text-gray-800"
                         >
                             Sign out of all accounts
                         </div>
                     </div>
                 </div>
+
+                <SignOutAllConfirmDialog
+                    open={signOutAllOpen}
+                    loading={signOutAllLoading}
+                    onCancel={() => setSignOutAllOpen(false)}
+                    onConfirm={handleSignOutAll}
+                />
             </PopoverContent>
         </Popover>
     );

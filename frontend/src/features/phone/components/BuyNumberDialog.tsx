@@ -216,7 +216,7 @@ export default function BuyNumberDialog({
               <p className="text-sm text-muted-foreground">
                 You need to complete few easy steps to get started with new
                 number.{" "}
-                <a href="#" className="text-blue-600 hover:underline">
+                <a href="https://help.leadconnectorhq.com/support/solutions/articles/48001239675-how-to-purchase-a-phone-number-for-your-business" className="text-blue-600 hover:underline">
                   Learn More
                 </a>
               </p>

@@ -24,6 +24,15 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
 
+const CONST_STATUS: Record<string, string> = {
+    "pending": "Pending",
+    "completed": "Completed",
+    "failed": "Failed",
+    "Queued": "Queued",
+    "processing": "Processing"
+}
+
+
 // const BulkActionsTableSkeleton: React.FC = () => (
 //     <div className="bg-white rounded-lg shadow-sm">
 //         {/* Table Header Skeleton */}
@@ -137,10 +146,10 @@ const BulkActionsPage: React.FC = () => {
         actionLabel: '',
     });
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
-            from: undefined,
-            to: undefined,
-        });
-        const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
+        from: undefined,
+        to: undefined,
+    });
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     const prefetchBulkActions = usePrefetchBulkActions();
 
@@ -272,9 +281,9 @@ const BulkActionsPage: React.FC = () => {
                                 : 'bg-orange-100 text-orange-800'
                         }`}
                 >
-                    {row.original.status}
+                    {CONST_STATUS[row.original.status]}
                 </span>
-            ),
+            )
         },
         {
             accessorKey: 'user',
@@ -333,12 +342,14 @@ const BulkActionsPage: React.FC = () => {
             id: 'statistics',
             header: 'Statistics',
             cell: ({ row }) => {
+                const isQueued = row.original.status === 'Queued';
                 return (
                     <button
                         onClick={() =>
                             handleStatsClick(row.original.id, row.original.action_label)
                         }
-                        className="text-blue-600 hover:text-blue-800 transition-colors"
+                        className={`text-blue-600 hover:text-blue-800 transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        disabled={isQueued}
                     >
                         <BarChart3 className="h-5 w-5" />
                     </button>

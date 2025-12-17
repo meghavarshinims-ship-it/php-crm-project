@@ -10,8 +10,14 @@ import {
     type GmailStatusResponse
 } from "@/api/gmailoutlook"
 import { usePermissionStore } from "@/stores/permissionStore"
-import { Link2 } from "lucide-react"
+import { ChevronDown, Link2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { activateEmail, disconnectSelectedAccount, getConnectedAccountsByProvider } from "@/api/emailApi"
+import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
+import AccountList, { Account } from "@/features/email/AccountList"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
+import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 
 export default function EmailIntegration() {
     const { t } = useTranslation();
@@ -19,10 +25,65 @@ export default function EmailIntegration() {
     const [loading, setLoading] = useState(true)
     const [gmailConnecting, setGmailConnecting] = useState(false)
     const [gmailDisconnecting, setGmailDisconnecting] = useState(false)
-
+    const [accounts, setAccounts] = useState<Account[]>([]);
     const rawUserData = localStorage.getItem('user_data');
     const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
     const currentEmployeeId = userData.id;
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+    const [disconnectLoading, setDisconnectLoading] = useState(false);
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false);
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false);
+
+    const loadGmailAccounts = async () => {
+        try {
+            const list = await getConnectedAccountsByProvider("gmail");
+
+            if (!list || list.length === 0) {
+                setAccounts([]);
+                return;
+            }
+
+            const sorted = [...list].sort(
+                (a, b) => a.connection_order - b.connection_order
+            );
+
+            const formatted: Account[] = sorted.map((acc: any) => ({
+                id: acc.id,
+                name: acc.name,
+                email: acc.connected_account,
+                image: acc.image,
+                isActive: acc.isActive,
+            }));
+
+            setAccounts(formatted);
+        } catch (err) {
+            console.error("Failed to load Gmail accounts", err);
+        }
+    };
+
+    const confirmDisconnect = async () => {
+        if (!selectedAccount) return;
+        toast.loading("Disconnecting account...", { id: "disconnect-account" });
+        try {
+            setDisconnectLoading(true);
+
+            await disconnectSelectedAccount(selectedAccount.email);
+
+            toast.success("Account disconnected", { id: "disconnect-account" });
+
+            setConfirmOpen(false);
+            setSelectedAccount(null);
+
+            await loadGmailAccounts();
+            await checkGmailStatus();
+        } catch (err) {
+            console.error("Disconnect failed", err);
+            toast.error("Failed to disconnect account", { id: "disconnect-account" });
+        } finally {
+            setDisconnectLoading(false);
+        }
+    };
 
     // Check URL params for OAuth callback result
     useEffect(() => {
@@ -57,6 +118,7 @@ export default function EmailIntegration() {
     // Initialize - check Gmail status on load
     useEffect(() => {
         checkGmailStatus();
+        loadGmailAccounts();
     }, []);
 
     // Check Gmail integration status
@@ -85,21 +147,28 @@ export default function EmailIntegration() {
 
     // Gmail login handler - get OAuth URL and redirect
     const handleGmailLogin = async () => {
+        toast.loading("Opening Gmail login...", { id: "gmail-connect" });
+
         try {
             setGmailConnecting(true);
 
-            // Get OAuth URL from backend
             const authData = await getGmailAuthUrl(currentEmployeeId);
 
-            toast.info(t('software_integration.common.loading'), { duration: 2000 });
+            // 🔥 OPEN IN NEW TAB
+            window.open(authData.url, "_blank", "noopener,noreferrer");
 
-            // Redirect to Google OAuth
-            window.location.href = authData.url;
-
+            toast.success("Gmail login opened in new tab", {
+                id: "gmail-connect",
+                duration: 2000,
+            });
         } catch (error: any) {
-            console.error('Gmail login failed:', error);
-            const errorMessage = error.response?.data?.message || t('software_integration.gmail_outlook.connection_failed');
+            console.error("Gmail login failed:", error);
+            const errorMessage =
+                error.response?.data?.message ||
+                t("software_integration.gmail_outlook.connection_failed");
+
             toast.error(errorMessage, { duration: 4000 });
+        } finally {
             setGmailConnecting(false);
         }
     };
@@ -109,6 +178,8 @@ export default function EmailIntegration() {
         try {
             setGmailDisconnecting(true);
             await disconnectGmail(currentEmployeeId);
+            await checkGmailStatus();
+            await loadGmailAccounts(); // ✅ refresh list
             toast.success(t('software_integration.gmail_outlook.disconnected'), { duration: 3000 });
             await checkGmailStatus();
         } catch (error: any) {
@@ -117,6 +188,28 @@ export default function EmailIntegration() {
             toast.error(errorMessage, { duration: 3000 });
         } finally {
             setGmailDisconnecting(false);
+        }
+    };
+
+    const confirmSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true);
+
+            await disconnectGmail(currentEmployeeId); // backend signout-all
+
+            setAccounts([]);
+            await checkGmailStatus();
+
+            toast.success("Signed out from all accounts", {
+                duration: 2000,
+            });
+
+            setSignOutAllOpen(false);
+        } catch (err) {
+            console.error("Sign out all failed", err);
+            toast.error("Failed to sign out");
+        } finally {
+            setSignOutAllLoading(false);
         }
     };
 
@@ -186,9 +279,7 @@ export default function EmailIntegration() {
         //webhookStatus,
         //employeeName,
         onConnect,
-        onDisconnect,
         connecting,
-        disconnecting,
         description,
     }: {
         title: string;
@@ -208,6 +299,9 @@ export default function EmailIntegration() {
         //const tokenExpired = isTokenExpired(expiresAt);
         //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
         const permission = usePermissionStore((state) => state.permissions);
+        const hasAccounts = accounts.length > 0;
+        const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
+
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
@@ -274,27 +368,109 @@ export default function EmailIntegration() {
 
                     <hr />
 
-                    {/* Action Button - FIXED: Only check connected status */}
-                    {permission.includes('settings.software_integration.add') &&
-                        <Button
-                            className={`w-fit font-medium py-2 rounded-md ${connected
-                                    ? 'bg-red-600 hover:bg-red-700 text-white'
-                                    : 'bg-background hover:bg-blue-700 text-black hover:text-white'
-                                }`}
-                            onClick={connected ? onDisconnect : onConnect}
-                            disabled={loading || connecting || disconnecting}
-                        >
-                            {connected ? (
+                    {permission.includes('settings.software_integration.add') && (
+                        hasAccounts ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        className="w-fit font-medium py-2 rounded-md
+          bg-background text-black hover:bg-gray-100
+          flex items-center gap-2"
+                                        disabled={loading}
+                                    >
+                                        <span className="truncate max-w-[160px]">
+                                            {defaultAccount?.name || "Select account"}
+                                        </span>
+                                        <ChevronDown className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
+
+                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    {loading ? (
+                                        <AccountListSkeleton />
+                                    ) : (
+                                        <AccountList
+                                            accounts={accounts}
+                                            onActivate={async (acc) => {
+                                                toast.loading("Switching account...", { id: "switch" });
+                                                try {
+                                                    await activateEmail(acc.email);
+                                                    await loadGmailAccounts();
+                                                    toast.success(
+                                                        `Switched to ${acc.email}`,
+                                                        { id: "switch", duration: 2000 }
+                                                    );
+                                                } catch {
+                                                    toast.error("Failed to activate account", { id: "switch" });
+                                                }
+                                            }}
+                                            onDisconnect={(acc) => {
+                                                setSelectedAccount(acc);
+                                                setConfirmOpen(true);
+                                            }}
+                                            onAddAccount={() => {
+                                                handleGmailLogin();
+                                            }}
+                                            onSignOutAll={() => {
+                                                setSignOutAllOpen(true);
+                                            }}
+                                        />
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        ) : (
+                            <Button
+                                className="w-fit font-medium py-2 rounded-md
+      bg-background hover:bg-blue-700 text-black hover:text-white"
+                                onClick={onConnect}
+                                disabled={loading || connecting}
+                            >
                                 <Link2 className="w-5 h-5 mr-2" />
-                            ) : (
-                                <Link2 className="w-5 h-5 mr-2" />
-                            )}
-                            {loading ? t('software_integration.checking') :
-                                connecting ? t('software_integration.connecting') :
-                                    disconnecting ? t('software_integration.disconnecting') :
-                                        connected ? t('software_integration.disconnect') : t('software_integration.connect')}
-                        </Button>
-                    }
+                                {loading
+                                    ? t('software_integration.checking')
+                                    : connecting
+                                        ? t('software_integration.connecting')
+                                        : t('software_integration.connect')}
+                            </Button>
+                        )
+                    )}
+
+                    {/* <AccountList
+                        accounts={accounts}
+                        title="Gmail Accounts"
+                        onActivate={async (acc) => {
+                            toast.loading("Switching account...", { id: "activate-account" });
+                            try {
+                                await activateEmail(acc.email);
+                                toast.success("Account activated", { id: "activate-account" });
+                                await loadGmailAccounts();
+                            } catch {
+                                toast.error("Failed to activate account");
+                            }
+                        }}
+                        onDisconnect={(acc) => {
+                            setSelectedAccount(acc);
+                            setConfirmOpen(true);
+                        }}
+                    /> */}
+
+                    <DisconnectConfirmDialog
+                        open={confirmOpen}
+                        email={selectedAccount?.email ?? null}
+                        loading={disconnectLoading}
+                        onCancel={() => {
+                            setConfirmOpen(false);
+                            setSelectedAccount(null);
+                        }}
+                        onConfirm={confirmDisconnect}
+                    />
+
+                    <SignOutAllConfirmDialog
+                        open={signOutAllOpen}
+                        loading={signOutAllLoading}
+                        onCancel={() => setSignOutAllOpen(false)}
+                        onConfirm={confirmSignOutAll}
+                    />
 
                     {/* Token Expiry Info - Show for all connected accounts */}
                     {/* {connected && expiresAt && (

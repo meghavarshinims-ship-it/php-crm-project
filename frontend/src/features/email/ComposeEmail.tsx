@@ -16,6 +16,7 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -45,7 +46,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
   const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
   const [isSending, setIsSending] = useState(false);
-
+  const [fromEmailLoading, setFromEmailLoading] = useState(true);
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,6 +70,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   useEffect(() => {
     const loadFromEmail = async () => {
       try {
+        setFromEmailLoading(true);
+
         const accounts = await getConnectedAccounts();
 
         if (!accounts || accounts.length === 0) return;
@@ -84,6 +87,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       } catch (err) {
         console.error("Failed to load connected accounts:", err);
+      } finally {
+        setFromEmailLoading(false);
       }
     };
 
@@ -260,9 +265,14 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
         <span className="font-small text-gray-400 whitespace-nowrap">
           From:
         </span>
-        <span className="font-small text-gray-400 whitespace-nowrap">
-          {fromEmail}
-        </span>
+
+        {fromEmailLoading ? (
+          <Skeleton className="bg-[#e5e7eb] h-4 w-[180px] rounded-md" />
+        ) : (
+          <span className="font-small text-gray-400 whitespace-nowrap">
+            {fromEmail}
+          </span>
+        )}
       </div>
 
       <hr className="border-gray-300" />

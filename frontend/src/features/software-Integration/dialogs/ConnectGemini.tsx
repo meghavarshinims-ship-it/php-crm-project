@@ -30,13 +30,21 @@ import {
 } from "@/api/gemini";
 import { DeleteGeminiDetails } from "./DeleteGeminiDetails";
 import { useIntegration } from "./IntegrationContext"; // ✅ context import
-import { useTranslation } from "react-i18next";
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
-interface FormValues {
-  key: string;
-  value: string;
-  provider?: string;
-}
+// ✅ Schema validation
+const formSchema = z.object({
+  key: z.string().min(1, "API Key is required"),
+  value: z.string().min(1, "Value is required"),
+  provider: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+const fieldLabels: any = {
+  key: "Gemini API Key",
+  value: "Value",
+};
 
 interface ConnectGeminiProps {
   configData?: FormValues | null;
@@ -55,7 +63,7 @@ interface ConnectGeminiProps {
 // };
 
 function pickConfig(obj: Record<string, any>): any {
-  if(!obj) return null;
+  if (!obj) return null;
   return {
     provider: obj.provider,
     key: obj.key,
@@ -83,21 +91,8 @@ export const ConnectGemini = ({
   setConnecting,
   setDisconnecting,
 }: ConnectGeminiProps) => {
-  const { t } = useTranslation();
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
-
-  // ✅ Schema validation
-  const formSchema = z.object({
-    key: z.string().min(1, t('software_integration.gemini.api_key_required')),
-    value: z.string().min(1, t('software_integration.common.value_required')),
-    provider: z.string().optional(),
-  });
-
-  const fieldLabels: any = {
-    key: t('software_integration.gemini.api_key'),
-    value: t('software_integration.common.value'),
-  };
 
   // ✅ get integration states
   const { openAIConnected, setGeminiConnected } =
@@ -119,14 +114,15 @@ export const ConnectGemini = ({
       const response = await createGeminiProvider(values as any);
       console.log(response);
       form.reset();
-      toast.success(t('software_integration.gemini.config_saved'), { duration: 3000 });
+      toast.success("Gemini config saved!", { duration: 3000 });
 
       setGeminiConnected(true); // ✅ update context
+      useConnectionStatusStore.getState().setGeminiConnectionStatus(true);
 
       setOpen(false);
       setViewOpen(true);
     } catch (error) {
-      toast.error(t('software_integration.gemini.config_save_failed'), { duration: 3000 });
+      toast.error("Failed to save Gemini config", { duration: 3000 });
     } finally {
       setConnecting(false);
     }
@@ -139,11 +135,11 @@ export const ConnectGemini = ({
       console.log(response);
       setSavedConfig(null);
       setViewOpen(false);
-      toast.error(t('software_integration.gemini.config_deleted'), { duration: 3000 });
-
+      toast.error("Gemini config deleted!", { duration: 3000 });
+      useConnectionStatusStore.getState().setGeminiConnectionStatus(false);
       setGeminiConnected(false); // ✅ update context
     } catch (error) {
-      toast.error(t('software_integration.gemini.delete_failed'), { duration: 3000 });
+      toast.error("Failed to delete Gemini config", { duration: 3000 });
     } finally {
       setDisconnecting(false);
     }
@@ -162,6 +158,7 @@ export const ConnectGemini = ({
             setSavedConfig(data);
             form.reset(data);
             setGeminiConnected(true); // ✅ if config exists, mark as connected
+            useConnectionStatusStore.getState().setGeminiConnectionStatus(true);
           }
         } catch (err) {
           console.error("Failed to fetch Gemini details", err);
@@ -176,55 +173,55 @@ export const ConnectGemini = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>{t('software_integration.gemini.connect_title')}</DialogTitle>
+            <DialogTitle>Connect Gemini</DialogTitle>
           </DialogHeader>
-        {openAIConnected  ? (
+          {openAIConnected ? (
             <p className="text-red-500 text-sm">
-              {t('software_integration.gemini.openai_connected_warning')}
+              OpenAI is already connected. Disconnect it first to enable Gemini.
             </p>
           ) : (
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-4 py-4"
-            >
-              <input type="hidden" name="provider" value="Gemini" />
-              {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
-                <FormField
-                  key={name}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{fieldLabels[name]}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={t(`software_integration.gemini.enter_${name.toLowerCase()}`)}
-                          {...field}
-                          type={name.includes("key") ? "password" : "text"}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4 py-4"
+              >
+                <input type="hidden" name="provider" value="Gemini" />
+                {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
+                  <FormField
+                    key={name}
+                    control={form.control}
+                    name={name}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{fieldLabels[name]}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={`Enter ${fieldLabels[name]}`}
+                            {...field}
+                            type={name.includes("key") ? "password" : "text"}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
 
-              <DialogFooter>
-                <Button
-                  type="submit"
-                  disabled={form.formState.isSubmitting || openAIConnected} // ✅ disable if OpenAI is connected
-                >
-                  {form.formState.isSubmitting
-                    ? t('software_integration.common.saving')
-                    : openAIConnected
-                    ? t('software_integration.gemini.disabled_openai_connected')
-                    : t('software_integration.gemini.save_configuration')}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-           )}
+                <DialogFooter>
+                  <Button
+                    type="submit"
+                    disabled={form.formState.isSubmitting || openAIConnected} // ✅ disable if OpenAI is connected
+                  >
+                    {form.formState.isSubmitting
+                      ? "Saving..."
+                      : openAIConnected
+                        ? "Disabled (OpenAI Connected)"
+                        : "Save Configuration"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -232,7 +229,7 @@ export const ConnectGemini = ({
       <Dialog open={openView} onOpenChange={setViewOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>{t('software_integration.gemini.configuration_title')}</DialogTitle>
+            <DialogTitle>Gemini Configuration</DialogTitle>
           </DialogHeader>
 
           {savedConfig && (
@@ -269,7 +266,7 @@ export const ConnectGemini = ({
               disabled={openAIConnected} // ✅ disable edit if OpenAI connected
               className="flex items-center gap-2 bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
             >
-              <Edit className="h-4 w-4" /> {t('software_integration.common.edit')} {t('software_integration.common.config')}
+              <Edit className="h-4 w-4" /> Edit Config
             </Button>
 
             <Button
@@ -277,7 +274,7 @@ export const ConnectGemini = ({
               onClick={() => setOpenDelete(true)}
               className="flex items-center gap-2"
             >
-              <Trash2 className="h-4 w-4" /> {t('software_integration.common.delete')} {t('software_integration.common.config')}
+              <Trash2 className="h-4 w-4" /> Delete Config
             </Button>
           </DialogFooter>
         </DialogContent>

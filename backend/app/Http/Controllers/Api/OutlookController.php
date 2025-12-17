@@ -484,7 +484,7 @@ class OutlookController extends Controller
         $user = $request->user();
 
         $integration = Integration::on('tenant')
-            ->where('provider', Integration::PROVIDER_OUTLOOK)
+            ->where('provider', 'like','outlook%')
             ->where('master_id', $user->id)
             ->first();
 
