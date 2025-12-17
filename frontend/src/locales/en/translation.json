@@ -2919,7 +2919,70 @@
     "apply": "Apply",
     "reset": "Reset",
         "no_results_found": "No results found. "
-
+  },
+  "integrations": {
+    "whatsapp": {
+      "name": "WhatsApp",
+      "description": {
+        "part1": "Integrate WhatsApp to connect with over",
+        "customers_count": "2 billion customers",
+        "part2": "worldwide."
+      },
+      "connected_to": "Connected to",
+      "switch_account": "Switch Account",
+      "messages": {
+        "connected_successfully": "WhatsApp connected successfully!",
+        "connected_to": "Connected to {{businessName}}",
+        "disconnected_successfully": "WhatsApp disconnected successfully!"
+      },
+      "errors": {
+        "failed_to_get_waba": "Failed to get WABA accounts",
+        "no_waba_found": "No WhatsApp Business Accounts found for your account",
+        "failed_to_get_waba_info": "Failed to get WABA account information",
+        "facebook_sdk_not_loaded": "Facebook SDK not loaded. Please refresh the page and try again.",
+        "facebook_login_failed": "Facebook login failed. Please try again.",
+        "failed_to_select_waba": "Failed to select WABA account",
+        "failed_to_load_waba": "Failed to load WABA accounts",
+        "failed_to_connect": "Failed to connect WhatsApp",
+        "failed_to_connect_retry": "Failed to connect WhatsApp. Please try again.",
+        "failed_to_disconnect": "Failed to disconnect WhatsApp. Please try again."
+      }
+    },
+    "twilio": {
+      "name": "Twilio",
+      "description": {
+        "part1": "Integrate Twilio to connect with over",
+        "customers_count": "2 billion customers",
+        "part2": "worldwide."
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": {
+        "part1": "Integrate OpenAI to power",
+        "ai_workflows": "AI-driven workflows",
+        "part2": ", chatbots, and automation with intelligent APIs."
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": {
+        "part1": "Integrate Gemini to power",
+        "ai_workflows": "AI-driven workflows",
+        "part2": ", chatbots, and automation with intelligent APIs."
+      }
+    },
+    "sendgrid": {
+      "name": "SendGrid",
+      "description": "Connect your SendGrid SMTP to send verified and secure emails from your CRM."
+    },
+    "status": {
+      "active": "ACTIVE",
+      "green": "GREEN",
+      "yellow": "YELLOW",
+      "red": "RED"
+    }
   }
+
 
 }

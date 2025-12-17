@@ -43,7 +43,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         from: undefined,
         to: undefined,
     });
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sourceIds, setSourceIds] = useState<number[]>([]);
@@ -68,12 +68,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             setVisibleMonth(firstDay);
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language});
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch { }
 
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500},  i18n.language );
                 setSources(res || []);
                 setSourceIds(res?.map((s: any) => s.id) || []);
             } catch { }
@@ -82,11 +82,11 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (initialLoaded) handleSearch();
-    }, [initialLoaded, sort_by, sort_order, searchSignal]);
+    }, [initialLoaded, sort_by, sort_order, searchSignal, i18n.language]);
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) return;
@@ -106,7 +106,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 sort_order: sort_order || "asc",
             };
 
-            const res = await getLeadConversionReport(filters);
+            const res = await getLeadConversionReport(filters, i18n.language);
 
             onDataFetched(
                 Array.isArray(res.data) ? res.data : [],

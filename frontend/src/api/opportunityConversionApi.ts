@@ -13,10 +13,11 @@ export interface OpportunityConversionFilters {
     sort_order?:string
 }
 
-export const getOpportunityConversionReport = async (filters: OpportunityConversionFilters = {}) => {
+export const getOpportunityConversionReport = async (filters: OpportunityConversionFilters = {}, lang?: string) => {
     try {
-        const { data } = await axios.post(`/reports/contact-conversion`, filters);
-
+        const { data } = await axios.post(`/reports/contact-conversion`, filters, {
+        params: { lang },
+        });
         if (!data?.status) return { rows: [], total: 0, lastPage: 1 };
 
         const rows = data.data?.data || [];

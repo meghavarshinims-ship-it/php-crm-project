@@ -55,7 +55,7 @@ type Email = {
 }
 
 const Email: FC = () => {
-  const { t ,i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -141,8 +141,8 @@ const Email: FC = () => {
     setIsLoadingEmails(true)
     try {
       const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(activeEmailFromSwitcher ?? undefined),
-        sentEmail(activeEmailFromSwitcher ?? undefined),
+        getInboxEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
+        sentEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
       ]);
       setInboxEmails(inboxData)
       setSentEmails(sentData)
@@ -165,7 +165,10 @@ const Email: FC = () => {
     return formateMessageLog(messages);
   }, [isWhatsApp, smsMessages, whatsappMessages]);
 
-
+ useEffect(() => {
+    refreshEmails()
+   }, [i18n.language])
+   
   // Email type stage
   const permission = usePermissionStore((state) => state.permissions)
 
@@ -224,7 +227,7 @@ const Email: FC = () => {
 
       // Refresh inbox & sent using selected email
       const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(acc.email),
+        getInboxEmail(acc.email, i18n.language),
         sentEmail(acc.email),
       ]);
 

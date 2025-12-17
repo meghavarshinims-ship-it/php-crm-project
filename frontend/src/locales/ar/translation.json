@@ -3082,6 +3082,69 @@
     "showing": "عرض",
     "results": "نتائج",
     "no_results": "لا توجد نتائج"
+   },
+  "integrations": {
+    "whatsapp": {
+      "name": "واتساب",
+      "description": {
+        "part1": "قم بدمج واتساب للتواصل مع أكثر من",
+        "customers_count": "ملياري عميل",
+        "part2": "حول العالم."
+      },
+      "connected_to": "متصل بـ",
+      "switch_account": "تغيير الحساب",
+      "messages": {
+        "connected_successfully": "تم ربط واتساب بنجاح!",
+        "connected_to": "متصل بـ {{businessName}}",
+        "disconnected_successfully": "تم فصل واتساب بنجاح!"
+      },
+      "errors": {
+        "failed_to_get_waba": "فشل في جلب حسابات واتساب للأعمال",
+        "no_waba_found": "لم يتم العثور على حسابات واتساب للأعمال لحسابك",
+        "failed_to_get_waba_info": "فشل في جلب معلومات حساب واتساب للأعمال",
+        "facebook_sdk_not_loaded": "لم يتم تحميل حزمة فيسبوك. يرجى تحديث الصفحة والمحاولة مرة أخرى.",
+        "facebook_login_failed": "فشل تسجيل الدخول إلى فيسبوك. يرجى المحاولة مرة أخرى.",
+        "failed_to_select_waba": "فشل في اختيار حساب واتساب للأعمال",
+        "failed_to_load_waba": "فشل في تحميل حسابات واتساب للأعمال",
+        "failed_to_connect": "فشل الاتصال بواتساب",
+        "failed_to_connect_retry": "فشل الاتصال بواتساب. يرجى المحاولة مرة أخرى.",
+        "failed_to_disconnect": "فشل فصل واتساب. يرجى المحاولة مرة أخرى."
+      }
+    },
+    "twilio": {
+      "name": "تويليو",
+      "description": {
+        "part1": "قم بدمج تويليو للتواصل مع أكثر من",
+        "customers_count": "ملياري عميل",
+        "part2": "حول العالم."
+      }
+    },
+    "openai": {
+      "name": "أوبن أيه آي",
+      "description": {
+        "part1": "قم بدمج أوبن أيه آي لتشغيل",
+        "ai_workflows": "سير عمل مدعومة بالذكاء الاصطناعي",
+        "part2": "، وروبوتات الدردشة، والأتمتة عبر واجهات ذكية."
+      }
+    },
+    "gemini": {
+      "name": "جيميني",
+      "description": {
+        "part1": "قم بدمج جيميني لتشغيل",
+        "ai_workflows": "سير عمل مدعومة بالذكاء الاصطناعي",
+        "part2": "، وروبوتات الدردشة، والأتمتة عبر واجهات ذكية."
+      }
+    },
+    "sendgrid": {
+      "name": "سيندغريد",
+      "description": "قم بربط خدمة سيندغريد لإرسال رسائل بريد إلكتروني موثوقة وآمنة من نظامك."
+    },
+    "status": {
+      "active": "نشط",
+      "green": "أخضر",
+      "yellow": "أصفر",
+      "red": "أحمر"
+    }
   }
 
 }

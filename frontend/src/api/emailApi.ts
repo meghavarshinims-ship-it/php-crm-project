@@ -1,8 +1,11 @@
 import axios from 'axios'
 
-export const getInboxEmail = async (fromEmail?: string) => {
+export const getInboxEmail = async (fromEmail?: string, lang?: string ) => {
   const { data } = await axios.get(`inbox`, {
-    params: fromEmail ? { from_email_address: fromEmail } : {},
+    params: {
+      ...(fromEmail && { from_email_address: fromEmail }),
+      lang,
+    },
   });
 
   return data.data;
@@ -10,29 +13,34 @@ export const getInboxEmail = async (fromEmail?: string) => {
 
 
 
-export const sentEmail = async (fromEmail?: string) => {
+export const sentEmail = async (fromEmail?: string, lang?: string) => {
   const { data } = await axios.get(`sent`, {
-    params: fromEmail ? { from_email_address: fromEmail } : {},
+    params: {
+      ...(fromEmail && { from_email_address: fromEmail }),
+      lang, // 👈 pass lang here
+    },
   });
 
   return data.data;
 };
 
-export const readmail = async (fromEmail?: string) => {
+export const readmail = async (fromEmail?: string, lang?: string) => {
   const { data } = await axios.get(`read`, {
-    params: fromEmail
-      ? { from_email_address: fromEmail }
-      : {},
+   params: {
+      ...(fromEmail && { from_email_address: fromEmail }),
+      lang,
+    },
   });
 
   return data.data;
 };
 
-export const unreadEmail = async (fromEmail?: string) => {
+export const unreadEmail = async (fromEmail?: string, lang?: string) => {
   const { data } = await axios.get(`unread`, {
-    params: fromEmail
-      ? { from_email_address: fromEmail }
-      : {},
+    params: {
+      ...(fromEmail && { from_email_address: fromEmail }),
+      lang,
+    },
   });
 
   return data.data;

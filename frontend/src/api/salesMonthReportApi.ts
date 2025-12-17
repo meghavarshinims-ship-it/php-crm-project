@@ -16,7 +16,8 @@ export interface SalesPerformanceFilters {
  * Fetches sales performance data or downloads Excel
  */
 export const getSalesPerformanceReport = async (
-    filters: SalesPerformanceFilters = {}
+    filters: SalesPerformanceFilters = {},
+    lang?: string
 ) => {
     const payload = {
         from: filters.from || null,
@@ -33,12 +34,15 @@ export const getSalesPerformanceReport = async (
     if (filters.exportType === "excel") {
         const response = await axios.post("/reports/sales-performance", payload, {
             responseType: "blob",
+            params: { lang }, 
         });
         return response.data; // blob
     }
 
     // == NORMAL API CALL ==
-    const response = await axios.post("/reports/sales-performance", payload);
+    const response = await axios.post("/reports/sales-performance", payload, {
+        params: { lang },
+        });
 
     // ❗ THIS WAS MISSING
     return response.data; 

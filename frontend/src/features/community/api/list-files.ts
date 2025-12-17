@@ -18,7 +18,7 @@ export const listFiles = async (params: Params) => {
 
 
 
-export const listFiles = async (params: Params & { page?: number }) => {
+export const listFiles = async (params: Params & { page?: number; lang?: string }) => {
 
 
   const url =  `/${getGalleryType(params.type)}/${params.community_id}/files` 
@@ -32,7 +32,8 @@ export const listFiles = async (params: Params & { page?: number }) => {
     };
   }>(url, {
     params: {
-      page: params.page ?? 1, // default to page 1 if not provided
+      page: params.page ?? 1,
+      lang: params.lang, // default to page 1 if not provided
     },
   });
 

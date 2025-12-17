@@ -5,11 +5,15 @@ import axios from "axios";
  * 
  * @returns Array of sources [{ id, name }, ...]
  */
-export const listSources = async (params:any) => {
+export const listSources = async (params:any , lang?: string) => {
     
     try {
         // Backend expects GET for listing
-        const { data } = await axios.get(`/lead-sources`,{ params });
+        const { data } = await axios.get(`/lead-sources`, {
+        params: {
+            ...params,
+            lang, 
+        }});
         return data?.data || []; // safely return an array
     } catch (error) {
         // eslint-disable-next-line no-console

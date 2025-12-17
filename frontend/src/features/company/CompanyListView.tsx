@@ -55,7 +55,7 @@ const CompanyTableSkeleton: React.FC = () => (
 const CompanyListView: React.FC = () => {
   const navigate = useNavigate()
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
   const { company } = useAuth()
@@ -66,10 +66,11 @@ const CompanyListView: React.FC = () => {
     data: companies,
     isLoading,
     isError,
-  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0) as {
+  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0, i18n.language) as {
     data?: CompanyListResponse
     isLoading: boolean
     isError: boolean
+    
   }
 
   // ✅ Handlers

@@ -73,7 +73,7 @@ interface FilterChangeParams {
 }
 
 const QmiListView: React.FC = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
   const [qmiData, setQmiData] = useState<QmiLotForTable[]>([])
@@ -113,7 +113,7 @@ const QmiListView: React.FC = () => {
       setLoadingStates({})
 
       const { getQmiLots } = await import('@/api/QMI')
-      const response: QmiResponse = await getQmiLots(currentFilters)
+      const response: QmiResponse = await getQmiLots(currentFilters, i18n.language)
 
       const transformedData: QmiLotForTable[] = response.data.map((lot) => ({
         ...lot,
@@ -143,7 +143,7 @@ const QmiListView: React.FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [t, i18n.language])
 
   useEffect(() => {
     const timer = setTimeout(() => {

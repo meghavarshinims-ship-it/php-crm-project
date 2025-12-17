@@ -29,9 +29,9 @@ const permissionMap: Record<string, string> = {
 
 
 export default function CommunityListFiles(props: CommunityListFilesProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
-const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID);
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID, i18n.language);
 
  const { user, company } = useAuth();
   const typePermission = permissionMap[props.type] ?? props.type;
