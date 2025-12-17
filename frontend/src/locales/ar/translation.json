@@ -102,7 +102,7 @@
 
   },
   "user_role": {
-    "title": "مستخدم",
+    "title": "الأدوار والصلاحيات",
     "failed_to_load_roles": "فشل تحميل الأدوار",
     "search_failed": "فشل البحث",
     "error_loading_permission": "خطأ في تحميل الصلاحيات",

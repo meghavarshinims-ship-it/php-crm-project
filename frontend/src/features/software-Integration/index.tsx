@@ -22,7 +22,7 @@ export default function softwareIntegrationPage() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                             <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
-                                {t('software_integration.title')}
+                                {t('software_integration.title')} swsw
                             </h2>
                         </div>
                     </div>
