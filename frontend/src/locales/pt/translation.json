@@ -1318,6 +1318,9 @@
   "select_tags": "Selecionar etiquetas"
     },
     "edit_opportunity": {
+      "mb_per_file": " Mo par fichier",
+      "select_owner": "Sélectionner le propriétaire",
+      "enter_primary_contact_name": "Saisir le nom du contact principal",
       "edit_opportunity_header": "Editar Oportunidade",
       "header_contact_details": "Detalhes do Contato",
       "loading": "Carregando...",

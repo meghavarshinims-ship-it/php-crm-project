@@ -2317,6 +2317,8 @@
      
     },
     "edit_opportunity": {
+      "mb_per_file": " MB per file",
+      "enter_primary_contact_name": "Enter Primary Contact Name",
       "edit_opportunity_header": "Edit Opportunity",
       "header_contact_details": "Contact Details",
       "loading": "Loading...",

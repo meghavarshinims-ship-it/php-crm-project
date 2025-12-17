@@ -2179,6 +2179,9 @@
   "select_tags": "Sélectionner des étiquettes"
     },
     "edit_opportunity": {
+      "mb_per_file": " Mo par fichier",
+      "select_owner": "Sélectionner le propriétaire",
+      "enter_primary_contact_name": "Saisir le nom du contact principal",
       "edit_opportunity_header": "Modifier l'Opportunité",
       "header_contact_details": "Détails du Contact",
       "loading": "Chargement...",
