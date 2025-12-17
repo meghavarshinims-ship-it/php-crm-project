@@ -110,22 +110,22 @@ class OutlookController extends Controller
         }
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
-        if ($employee && $employee->work_email !== $outlookEmail) {
-            $frontendUrl = $reseller_url;
-            $integration = Integration::on('tenant')
-            ->where(function ($q) {
-                $q->where('provider', 'outlook')
-                ->orWhere('provider', 'gmail');
-            })
-            ->where('connection_order', 0)
-            ->exists();
-            if($integration==false){
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
-                '&gmail_email=' . urlencode($outlookEmail) .
-                '&work_email=' . urlencode($employee->work_email));
-            }
+        // if ($employee && $employee->work_email !== $outlookEmail) {
+        //     $frontendUrl = $reseller_url;
+        //     $integration = Integration::on('tenant')
+        //     ->where(function ($q) {
+        //         $q->where('provider', 'outlook')
+        //         ->orWhere('provider', 'gmail');
+        //     })
+        //     ->where('connection_order', 0)
+        //     ->exists();
+        //     if($integration==false){
+        //         return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
+        //         '&gmail_email=' . urlencode($outlookEmail) .
+        //         '&work_email=' . urlencode($employee->work_email));
+        //     }
             
-        }
+        // }
         // 5️⃣ Always create a new subscription (unique per tenant)
         $resource = "/me/mailFolders('inbox')/messages";
         $subscription = Http::withToken($accessToken)
@@ -370,6 +370,7 @@ class OutlookController extends Controller
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),
+                        'connected_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null
                 ]
             );
 
@@ -484,7 +485,7 @@ class OutlookController extends Controller
         $user = $request->user();
 
         $integration = Integration::on('tenant')
-            ->where('provider', Integration::PROVIDER_OUTLOOK)
+            ->where('provider', 'like','outlook%')
             ->where('master_id', $user->id)
             ->first();
 

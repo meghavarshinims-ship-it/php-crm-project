@@ -1865,7 +1865,16 @@
         "email_mismatch_simple": "O e-mail do Gmail não corresponde ao seu e-mail corporativo.",
         "gmail_connection_failed": "Falha na conexão com Gmail",
         "outlook_connection_failed": "Falha na conexão com Outlook",
-        "outlook_title": "Outlook"
+        "outlook_title": "Outlook",
+        "other_accounts": "Outras contas",
+        "active": "ATIVO",
+        "disconnect": "Desconectar",
+        "no_connected_accounts": "Nenhuma conta conectada",
+        "default": "Padrão",
+        "signout": "Sair",
+        "add_account_send_receive_mail": "Adicionar uma conta para começar a enviar e receber e-mails",
+        "add_other_account": "Adicionar outra conta",
+        "signout_all_account": "Sair de todas as contas"
       },
       "linqhive": {
         "name": "Linqhive",

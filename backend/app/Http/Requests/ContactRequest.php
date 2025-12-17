@@ -7,6 +7,7 @@ use App\Enums\PriorityEnum;
 use App\Enums\SecondaryContactRealtionshipEnum;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\LeadSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,6 +29,16 @@ class ContactRequest extends FormRequest
     public function rules(): array
     {
         $contact_created_from_opportunity = $this->input('contact_created_from_opportunity');
+        if(!empty($this->input('source_id'))){
+            $lead_source = LeadSource::where('id', $this->input('source_id'))->first();
+            $this->merge([
+                'source' => $lead_source->name
+            ]);
+        }else{
+            $this->merge([
+                'source' => null
+            ]);
+        }
         if(isset($contact_created_from_opportunity)==false){
             $rules = [
                 "first_name" => ["required", "string", "max:255"],

@@ -235,18 +235,18 @@ class EmailIntegrationController extends Controller
                 : 'gmail-' . $existingCount;
             
             // First Gmail connection → must match work email
-            if ($existingCount === 0 && $gmailEmail !== $workEmail) {
-                Log::warning('Gmail email does not match employee work email', [
-                    'employee_id' => $employeeId,
-                    'employee_name' => $employee->first_name . ' ' . $employee->last_name,
-                    'gmail_email' => $gmailEmail,
-                    'work_email' => $workEmail,
-                    'tenant' => $tenantIdentifier
-                ]);
+            // if ($existingCount === 0 && $gmailEmail !== $workEmail) {
+            //     Log::warning('Gmail email does not match employee work email', [
+            //         'employee_id' => $employeeId,
+            //         'employee_name' => $employee->first_name . ' ' . $employee->last_name,
+            //         'gmail_email' => $gmailEmail,
+            //         'work_email' => $workEmail,
+            //         'tenant' => $tenantIdentifier
+            //     ]);
                 
-                $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
-            }
+            //     $frontendUrl = config('app.frontend_url');
+            //     return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
+            // }
 
             Log::info('Gmail email validation passed', [
                 'employee_id' => $employeeId,

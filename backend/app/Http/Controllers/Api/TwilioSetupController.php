@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 use Illuminate\Support\Facades\Http;
-use App\Http\Controllers\Controller;//////////////////////////////////////////////////////////////////////////////////////////////////////////
+use App\Http\Controllers\Controller;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
@@ -13,7 +13,7 @@ use App\Models\Tenant\PhoneNo;
 use App\Models\State;
 use App\Helpers\ApiResponse;
 use App\Services\PhoneNoService;
-
+use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
 class TwilioSetupController extends Controller
 {
@@ -182,6 +182,8 @@ class TwilioSetupController extends Controller
 
     public function pullAvailablePhone(Request $request)
     {
+        $lang = !empty($request->lang)?$request->lang:auth()->user()->preferred_language;
+        $lang = !empty($lang)?$lang:'en';
         try{
             $country_id = $request->get('country_id', 212);
             $get_region = $request->get('region', 0);
@@ -201,7 +203,7 @@ class TwilioSetupController extends Controller
             if(empty($integration)){
                 return response()->json([
                     "code" => 404,
-                    "message" => "Please connect Twilio",
+                    "message" => DynamicTranslator::auto_translate('Please connect Twilio',$lang),
                 ]);
             }
             $twilio_acc_details = json_decode($integration->value);
@@ -218,7 +220,7 @@ class TwilioSetupController extends Controller
                 // ], $pageSize, $page);
                 $availableNumbers = [];
                 // Helper function to safely fetch type
-                $fetchType = function($type) use ($twilio, $country_name, $pageSize, $page, $region,$state_list) {
+                $fetchType = function($type) use ($lang, $twilio, $country_name, $pageSize, $page, $region,$state_list) {
                     try {
                         $ph_type = $type=='Toll Free'?'tollFree':$type;
                         // $read_data = ['smsEnabled' => true];
@@ -249,7 +251,29 @@ class TwilioSetupController extends Controller
                         ->unique("phoneNumber")
                         ->values()
                         ->all();
-                        return array_map(function ($num) use ($type,$region,$state_list) {
+                        // $translations = translateBatch($numbers,$lang);
+
+                        $textsToTranslate = collect($allNumbers)
+                            ->flatMap(function ($num) use ($type, $state_list) {
+                                $texts = [$type];
+
+                                if (!empty($num->locality)) {
+                                    $texts[] = $num->locality;
+                                }
+
+                                if (!empty($num->region) && isset($state_list[$num->region])) {
+                                    $texts[] = $state_list[$num->region];
+                                }
+
+                                return $texts;
+                            })
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all();
+
+                        $translations = translateBatch($textsToTranslate, $lang);
+                        return array_map(function ($num) use ($type,$region,$state_list, $lang,$translations) {
                             $region_name = $num->region;
                             if(isset($state_list[$num->region])){
                                 $region_name = $state_list[$num->region];
@@ -258,12 +282,12 @@ class TwilioSetupController extends Controller
                                 if(strtolower($num->region)==strtolower($region)){
                                     return (object) [
                                         'phoneNumber'   => $num->phoneNumber ?? null,
-                                        'friendlyName'  => $num->friendlyName ?? null,
+                                        'friendlyName'  => $num->friendlyName,
                                         'isoCountry'    => $num->isoCountry ?? null,
                                         'region'        => $num->region ?? 'All',
-                                        'region_name'   => $region_name ?? 'All',
+                                        'region_name'   => $translations[$region_name] ?? 'All',
                                         'locality'      => $num->locality ?? null,
-                                        'type'          => $type,
+                                        'type'          => $translations[$type] ?? $type,
                                         'capabilities'  => $num->capabilities ?? [],
                                         'postalCode'    => $num->postalCode ?? null,
                                         'addressRequirements'=> $num->addressRequirements ?? 'none'
@@ -275,9 +299,9 @@ class TwilioSetupController extends Controller
                                         'friendlyName'  => $num->friendlyName ?? null,
                                         'isoCountry'    => $num->isoCountry ?? null,
                                         'region'        => $num->region ?? 'All',
-                                        'region_name'   => $region_name ?? 'All',
+                                        'region_name'   => $translations[$region_name] ?? 'All',
                                         'locality'      => $num->locality ?? null,
-                                        'type'          => $type,
+                                        'type'          => $translations[$type],
                                         'capabilities'  => $num->capabilities ?? [],
                                         'postalCode'    => $num->postalCode ?? null,
                                         'addressRequirements'=> $num->addressRequirements ?? 'none'

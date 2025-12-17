@@ -1867,7 +1867,16 @@
       "email_mismatch_simple": "El correo de Gmail no coincide con tu correo laboral.",
       "gmail_connection_failed": "Error de conexión con Gmail",
       "outlook_connection_failed": "Error de conexión con Outlook",
-      "outlook_title": "Outlook"
+      "outlook_title": "Outlook",
+      "other_accounts": "Otras cuentas",
+      "active": "ACTIVO",
+      "disconnect": "Desconectar",
+      "no_connected_accounts": "No hay cuentas conectadas",
+      "default": "Predeterminado",
+  "signout": "Cerrar sesión",
+  "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
+  "add_other_account": "Agregar otra cuenta",
+  "signout_all_account": "Cerrar sesión de todas las cuentas"
     },
     "linqhive": {
       "name": "Linqhive",

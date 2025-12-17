@@ -1,7 +1,7 @@
 <?php
-
+ 
 namespace App\Services;
-
+ 
 use App\Http\Resources\EmployeeResource;
 use App\Jobs\SendEmployeeRegistrationJob;
 use App\Models\Tenant\Employee;
@@ -18,7 +18,7 @@ use App\Models\Tenant\Pipline;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-
+ 
 class EmployeeService
 {
     /**
@@ -28,16 +28,16 @@ class EmployeeService
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $user = auth()->user();
-
+ 
         $query = Employee::with(["calendar","language",'role','country','city','state']);
-
+ 
         if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
             $employee = Employee::find($user->id);
             if($employee){
                 $query->where('id', $employee->id);
             }
         }
-        
+       
         // Search by name or email
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -48,14 +48,14 @@ class EmployeeService
                 ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             });
         }
-
+ 
         // ✅ Filter by role_name
         if ($roleName = $request->get('role_name')) {
             $query->whereHas('role', function ($roleQuery) use ($roleName) {
                 $roleQuery->where('name', 'LIKE', "%{$roleName}%");
             });
         }
-
+ 
         // Filter by is_active
         if (!is_null($request->get('is_active'))) {
             $query->where('is_active', $request->get('is_active'));
@@ -69,7 +69,7 @@ class EmployeeService
         $employees = $query->orderBy('id', 'desc')->paginate($limit);
         return EmployeeResource::collection($employees);
     }
-
+ 
     public function listEmployeesWithPipeline(Request $request)
     {
         try {
@@ -78,13 +78,13 @@ class EmployeeService
             $pipeline_id = $request->pipeline_id;
             $pipeline_user = Pipline::where('id',$pipeline_id)->select('created_by')->first();
             $pipeline_user_id = !empty($pipeline_user) ? $pipeline_user->created_by : 0;
-            
+           
             $query = Employee::with(['pipelineShare' => function ($q) use ($pipeline_id) {
                 $q->where('pipeline_id', $pipeline_id)
                   ->where('record_status',1)
                   ->select('id','pipeline_id','user_id','permission','added_by');
             }]);
-            
+           
             // Search by name or email
             if ($search = $request->get('q')) {
                 $query->where(function ($q) use ($search) {
@@ -95,39 +95,39 @@ class EmployeeService
                     ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
                 });
             }
-
+ 
             // ✅ Filter by role_name
             if ($roleName = $request->get('role_name')) {
                 $query->whereHas('role', function ($roleQuery) use ($roleName) {
                     $roleQuery->where('name', 'LIKE', "%{$roleName}%");
                 });
             }
-            
+           
             // Filter by is_active
             if (!is_null($request->get('is_active'))) {
                 $query->where('is_active', $request->get('is_active'));
             }
-
+ 
             if($limit == 'all'){
                 $employees = $query->orderBy('id', 'desc')->get();
                 return EmployeeResource::collection($employees);
             }
-            
+           
             $user_list = [$pipeline_user_id, $user->id];
             $employees = $query->whereNotIn('id', $user_list)->orderBy('id', 'desc')->paginate($limit);
             return EmployeeResource::collection($employees);
-            
+           
         } catch(\Exception $e) {
             // Consider logging instead of dd() in production
             throw $e;
         }
     }
-
+ 
     public function listSalesAgents(Request $request)
     {
         $query = Employee::with(["calendar","language","role","country","city","state"])
             ->where('is_sales_agent', 1);
-
+ 
         // 🔍 Search by employee name
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -135,24 +135,24 @@ class EmployeeService
                     ->orWhere('last_name', 'LIKE', "%{$search}%")
                     ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             });
-
+ 
             // ✅ Limit results to 10 when searching
             $employees = $query->orderBy('id', 'desc')->take(10)->get();
             return EmployeeResource::collection($employees);
         }
-
+ 
         // Default paginated response
         $employees = $query->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
-        
+       
         return EmployeeResource::collection($employees);
     }
-
+ 
     public function listSupervisors(Request $request)
     {
         $query = Employee::with(["calendar","language","role","country","city","state"])
            ->where('is_supervisor', 1);
-
+ 
         // 🔍 Search by employee name
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -160,16 +160,16 @@ class EmployeeService
                     ->orWhere('last_name', 'LIKE', "%{$search}%")
                     ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             });
-
+ 
             // ✅ Limit results to 10 when searching
             $employees = $query->orderBy('id', 'desc')->take(10)->get();
             return EmployeeResource::collection($employees);
         }
-
+ 
         // Default paginated response
         $employees = $query->orderBy('id', 'desc')
             ->paginate($request->get('per_page', Pagination::PER_PAGE));
-        
+       
         return EmployeeResource::collection($employees);
     }
     public function show($id)

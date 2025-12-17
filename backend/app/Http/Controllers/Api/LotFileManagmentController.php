@@ -6,13 +6,14 @@ use App\Models\Tenant\Lot;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB as FacadesDB;
+use App\Helpers\DynamicTranslator;
 
 class LotFileManagmentController extends Controller
 {
     public function index(Lot $lot, Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $lang = $request->get('lang', 'en');
         // Join with gallery_categories to get category name
         $filesQuery = $lot->files()
             ->leftJoin('gallery_categories', function ($join) {
@@ -30,11 +31,11 @@ class LotFileManagmentController extends Controller
 
         // Handle 'all' limit
         if ($limit === 'all') {
-            $files = $filesQuery->get()->map(function ($media) {
+            $files = $filesQuery->get()->map(function ($media) use ($lang) {
                 return [
                     'id' => $media->id,
-                    'title' => $media->getCustomProperty('title'),
-                    'category' => $media->category_name,
+                    'title' =>  DynamicTranslator::auto_translate($media->getCustomProperty('title'), $lang),
+                    'category' =>  DynamicTranslator::auto_translate($media->category_name, $lang),
                     'category_id' => $media->getCustomProperty('category'),
                     'sort_order' => $media->getCustomProperty('sort_order'),
                     'is_online' => $media->getCustomProperty('is_online'),
@@ -80,11 +81,11 @@ class LotFileManagmentController extends Controller
         $filesPaginated = $filesQuery->paginate($limit);
         $filesPaginated->withPath(request()->url());
 
-        $files = $filesPaginated->getCollection()->map(function ($media) {
+        $files = $filesPaginated->getCollection()->map(function ($media) use ($lang) {
             return [
                 'id' => $media->id,
-                'title' => $media->getCustomProperty('title'),
-                'category' => $media->category_name,
+                'title' => DynamicTranslator::auto_translate($media->getCustomProperty('title'), $lang),
+                'category' => DynamicTranslator::auto_translate($media->category_name, $lang),
                 'category_id' => $media->getCustomProperty('category'),
                 'sort_order' => $media->getCustomProperty('sort_order'),
                 'is_online' => $media->getCustomProperty('is_online'),

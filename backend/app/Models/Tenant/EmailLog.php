@@ -132,10 +132,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
         $providerUsed = 'system';
         $mailSent     = false;
-        if(isset($request->from_email_address)&&(!empty($request->from_email_address))){
+        $form_email = '';
+        if($request->has('from_email_address')){
+            $form_email = $request->from_email_address;
+        } else if($request->has('from_email')){
+            $form_email = $request->from_email;
+        }
+        if(isset($form_email)&&(!empty($form_email))){
             $checkIntegration = Integration::where('account_identifier', 'email')
                     ->where('master_id', $user?->id)
-                    ->where('connected_account', $request->from_email_address)
+                    ->where('connected_account', $form_email)
                     ->first();
             if($checkIntegration){ 
                 if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
@@ -149,15 +155,15 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                             'references' => $result['references'] ?? null,
                             'thread_id'  => $result['thread_id'] ?? null,
                             'mail_user_id'=>$result['mail_user_id'] ?? null,
-                            'connected_email'=>$request->from_email_address ?? null,
+                            'connected_email'=>$form_email ?? null,
                         ]);
                         self::enableAuditing();
                     }
                     
                 } else if (preg_match('/^gmail(?:-\d+)?$/', $checkIntegration->provider)) {
                     $gmailIntegration = Integration::where('account_identifier', 'email')
-                    ->where('connected_account', $request->from_email_address)
-                    ->where('key', 'access_token')
+                    ->where('connected_account', $form_email)
+                    //->where('key', 'access_token')
                     ->where('master_id', $user?->id)
                     ->first();
                     $result = self::sendViaGmail($user, $emailLog, $request, $gmailIntegration);
@@ -168,7 +174,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                         $emailLog->update([
                             'message_id' => $result['message_id'] ?? null,
                             'thread_id'  => $result['thread_id'] ?? null,
-                            'connected_email'=>$request->from_email_address ?? null,
+                            'connected_email'=>$form_email ?? null,
                         ]);
                         self::enableAuditing();
                     }
@@ -597,14 +603,24 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     /**
      * Refresh Gmail Access Token
      */
-    private static function refreshGmailToken($user)
+    private static function refreshGmailToken($user, $from_email_address='')
     {
         try {
             // Get refresh token integration
-            $refreshTokenIntegration = Integration::where('provider', 'gmail')
+            // Get refresh token integration
+            if(isset($from_email_address) && !empty($from_email_address)){
+                $refreshTokenIntegration = Integration::where('connected_account', $from_email_address)
                 ->where('key', 'refresh_token')
                 ->where('master_id', $user?->id)
                 ->first();
+                
+            }else{
+                 $refreshTokenIntegration = Integration::where('provider', 'gmail')
+                ->where('key', 'refresh_token')
+                ->where('master_id', $user?->id)
+                ->first();
+            }
+           
     
             // Fixed: Check if refresh token is missing or empty
             if (!$refreshTokenIntegration || !$refreshTokenIntegration->value) {
@@ -719,10 +735,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
 
     private static function sendViaOutlook($user, $emailLog, $request)
     {
-        if(isset($request->from_email_address)&&(!empty($request->from_email_address))){
-            $integration = Integration::where('connected_account', $request->from_email_address)
+        $form_email = '';
+        if($request->has('from_email_address')){
+            $form_email = $request->from_email_address;
+        } else if($request->has('from_email')){
+            $form_email = $request->from_email;
+        }
+        if(isset($form_email)&&(!empty($form_email))){
+            $integration = Integration::where('connected_account', $form_email)
             ->where('master_id', $user?->id)
-            ->where('connected_account', $request->from_email_address)
+            ->where('connected_account', $form_email)
             ->first();
         }else{
             $integration = Integration::where('provider', 'outlook')
@@ -1002,7 +1024,14 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     public static function getProvider($request)
     {
         $user = $request->user();
-        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
+        
+        $form_email = null;
+        if($request->has('from_email_address')){
+            $form_email = $request->from_email_address;
+        } else if($request->has('from_email')){
+            $form_email = $request->from_email;
+        }
+        $from_email_address = $form_email;
         if(empty($from_email_address)){
             $integration = Integration::where("master_id", $user->id)
             ->where("provider", Integration::PROVIDER_OUTLOOK)
@@ -1246,9 +1275,14 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json'
             ])->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
-    
+            $form_email = null;
+            if($request->has('from_email_address')){
+                $form_email = $request->from_email_address;
+            } else if($request->has('from_email')){
+                $form_email = $request->from_email;
+            }
             if ($response->status() === 401) {
-                $accessToken = self::refreshGmailToken($user);
+                $accessToken = self::refreshGmailToken($user,$form_email);
     
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $accessToken,

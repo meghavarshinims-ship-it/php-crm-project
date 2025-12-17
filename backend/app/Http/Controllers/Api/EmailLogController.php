@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Notification;
 use Illuminate\Support\Str;
 use DB;
+use App\Helpers\DynamicTranslator;
 class EmailLogController extends Controller
 {
     /**
@@ -38,6 +39,7 @@ class EmailLogController extends Controller
     /**
      * Get inbox emails (status = 'received')
      */
+
 public function inbox(Request $request)
 {
     $limit = $request->has('limit') ? $request->limit : config('crm.limit');
@@ -51,6 +53,7 @@ public function inbox(Request $request)
     // Force translation if not English, or use request parameter
     if ($lang !== 'en' && !$request->has('translation')) {
         $request->merge(['translation' => true]);
+
     }
     
     $emailLogs = EmailLog::applyFilters($request->all())
@@ -59,8 +62,8 @@ public function inbox(Request $request)
         ->paginateData($limit);
 
     // Pass the modified request to the resource
-    $emailLogs = EmailLogResource::collection($emailLogs)
-        ->toArray($request);
+    // $emailLogs = EmailLogResource::collection($emailLogs)
+    //     ->toArray($request);
 
     return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
 }
@@ -599,15 +602,23 @@ public function inbox(Request $request)
         }
     }
 
-    public function getConnectedAccount()
+    public function getConnectedAccount(Request $request)
     {
+        $lang = !empty($request->lang)?$request->lang:auth()->user()->preferred_language;
+        $lang = !empty($lang)?$lang:'en';
         try {
             $master_id = auth()->user()->id;
+            $provider = isset($request->provider)? $request->provider:'';
+           
             $integration = Integration::on('tenant')
             ->where('account_identifier','email')
             ->where('master_id',$master_id)
+            ->when($provider, function ($query) use ($provider) {
+                $query->where("provider", "like",$provider."%");
+            })
             ->orderBy('connection_order', 'asc')
             ->get();
+            
             $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture","active_gmail")->where('id', $master_id)->first();
             $email_account = [];
             foreach ($integration as $key => $value) {
@@ -625,7 +636,7 @@ public function inbox(Request $request)
                 }
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => $employee->full_name,
+                    'name' => DynamicTranslator::auto_translate($employee->full_name,$lang),
                     "image"=> $employee->profile_picture,
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
@@ -637,7 +648,7 @@ public function inbox(Request $request)
             }
             return response()->json([
                 'code'    => 200,
-                'message' => "Email Lists retrieved successfully",
+                'message' => DynamicTranslator::auto_translate("Email Lists retrieved successfully",$lang),
                 'data' => $email_account          
             ]);
         } catch (\Exception $e) {
@@ -648,6 +659,34 @@ public function inbox(Request $request)
         ]);
         }
     }
+
+    public function disconnectSelectedAcc(Request $request){
+        try {
+            $master_id = auth()->user()->id;
+            $connected_account = $request->connected_account;
+            $integration = Integration::on('tenant')
+            ->where('account_identifier','email')
+            ->where('master_id',$master_id)
+            ->where('connected_account',$connected_account)
+            ->orderBy('connection_order', 'asc')
+            ->get();
+            foreach ($integration as $key => $value) {
+                $value->delete();
+            }
+            return response()->json([
+                'code'    => 200,
+                'message' => "Selected account signed out successfully",
+                'data' => null          
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+            'code'    => 500,
+            'message' => "Failed to sign out selected account: " . $e->getMessage(),
+            'data' => null           
+        ]);
+        }
+    }
+
     public function signOutAllAccount(Request $request)
     {
         try {

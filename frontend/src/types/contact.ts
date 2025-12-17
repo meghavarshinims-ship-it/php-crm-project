@@ -48,6 +48,7 @@ export interface Contact {
   source_id: string
   dob: string | null
   source: string
+  source_url: string
 }
 export interface FormattedContact {
   id: number
