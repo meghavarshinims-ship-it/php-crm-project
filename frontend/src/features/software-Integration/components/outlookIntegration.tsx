@@ -70,7 +70,7 @@ export default function OutlookIntegration() {
 
             await disconnectSelectedAccount(selectedAccount.email);
 
-            toast.success("Account disconnected successfully"), { duration: 3000 };
+            toast.success("Account disconnected successfully", { duration: 3000 });
 
             setConfirmOpen(false);
             setSelectedAccount(null);
