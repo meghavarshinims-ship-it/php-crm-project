@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { readmail } from "@/api/emailApi";
+import { useTranslation } from "react-i18next";
 
 // ---------------- TYPES ----------------
 export type Attachment = {
@@ -67,6 +68,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
 }) => {
   const [emails, setEmails] = useState<Email[]>([]);
   const [loading, setLoading] = useState(false);
+  const { i18n } = useTranslation();
 
   // Fetch read emails from API
   useEffect(() => {
@@ -74,7 +76,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
     const fetchReadEmails = async () => {
       setLoading(true);
       try {
-        const data = await readmail(); // API returns array of emails
+        const data = await readmail(i18n.language); // API returns array of emails
         if (isMounted) {
           // Only keep read emails
           
@@ -90,7 +92,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [i18n.language]);
 
   // Convert HTML to plain text
   const getTextFromHtml = (html: string) => {

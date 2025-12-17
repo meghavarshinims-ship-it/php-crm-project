@@ -49,7 +49,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
-                    const { t } = useTranslation();
+                    const { t, i18n } = useTranslation();
 
     const [initialLoaded, setInitialLoaded] = useState(false);
     const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
@@ -98,7 +98,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         if (initialLoaded) {
             handleSearch();
         }
-    }, [initialLoaded, sort_by, sort_order, page]);
+    }, [initialLoaded, sort_by, sort_order, page, i18n.language]);
 
     /** SEARCH */
     const handleSearch = async () => {
@@ -123,7 +123,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 limit: perPage
             };
 
-            const result = await getSalesPerformanceReport(filters);
+            const result = await getSalesPerformanceReport(filters , i18n.language);
 
 
 
@@ -177,6 +177,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 filters,
                 {
                     responseType: "blob",
+                    params: { lang: i18n.language },
                     headers: {
                         Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     },

@@ -191,11 +191,11 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   //const [errors, setErrors] = useState<{ [key: string]: string }>({})
   //const [errors, setErrors] = useState<{ folder?: string }>({});
   const [errors, setErrors] = useState<Errors>({});
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   //const createTemplate = useCreateEmailTemplate()
   const createTemplate = useCreateEmailTemplate(folderId); // ✅ Pass folderId here
-  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
+  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "", i18n.language)
 
   // ✅ Core Validation Function
   const validateForm = () => {

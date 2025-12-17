@@ -144,7 +144,7 @@ function ChatMessages({ activeChat, smsData }: any) {
 // }
 
 const Email: FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -223,8 +223,8 @@ const Email: FC = () => {
     setIsLoadingEmails(true)
     try {
       const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(activeEmailFromSwitcher ?? undefined),
-        sentEmail(activeEmailFromSwitcher ?? undefined),
+        getInboxEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
+        sentEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
       ]);
       setInboxEmails(inboxData)
       setSentEmails(sentData)
@@ -240,6 +240,10 @@ const Email: FC = () => {
       setActiveChat(chatDetails[0]);
     }
   }, [chatDetails, activeTab]);
+
+  useEffect(() => {
+    refreshEmails()
+   }, [i18n.language])
 
   useEffect(() => {
     if (smsId == null) return
@@ -375,7 +379,7 @@ const Email: FC = () => {
 
       // Refresh inbox & sent using selected email
       const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(acc.email),
+        getInboxEmail(acc.email, i18n.language),
         sentEmail(acc.email),
       ]);
 
