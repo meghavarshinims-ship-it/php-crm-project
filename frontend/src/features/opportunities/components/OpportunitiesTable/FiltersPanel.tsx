@@ -149,7 +149,7 @@ export function MultiSelect({
                 <PopoverTrigger asChild>
                     <Button variant="outline"
                         className={cn(
-                            "w-full justify-between text-muted-foreground border-[1.5px] border-gray-400 overflow-clip",
+                            "w-full justify-between text-muted-foreground overflow-clip",
                             className // ✅ FIXED — now className is used
                         )}>
                         {selectedValues.length > 0 ? selectedValues.join(", ") : `Select ${label}`}
