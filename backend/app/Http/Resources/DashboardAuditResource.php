@@ -14,12 +14,13 @@ class DashboardAuditResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $lang = auth()->user()->preferred_language ?? 'en';
-        $lang = 'en';
+        $lang = $request->get('lang', 'en');
+
+        $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
             "model" => class_basename($this->auditable_type),
-            "title" => DynamicTranslator::auto_translate(getDashboardAuditTitle($this),$lang),
+            "title" => $translate ? DynamicTranslator::auto_translate(getDashboardAuditTitle($this), $lang) : DynamicTranslator::auto_translate(getDashboardAuditTitle($this), $lang),
             "date_time" => $this->created_at 
                 ? refactorDateTimezone($this->created_at, 'M d, Y') 
                 : null,

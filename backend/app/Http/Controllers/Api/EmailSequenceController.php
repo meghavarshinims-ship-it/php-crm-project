@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Helpers\DynamicTranslator;
 
 class EmailSequenceController extends Controller
 {
@@ -34,7 +35,14 @@ class EmailSequenceController extends Controller
     }
     public function all(Request $request)
     {
+        // dd('ww');
         $limit = $request->limit ?? config('crm.limit'); // default 10
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translate' => true,
+                'lang' => $lang,
+            ]);
 
         $allowedSorts = ['name', 'trigger_event', 'trigger_model', 'created_at'];
 
@@ -50,6 +58,26 @@ class EmailSequenceController extends Controller
             ->with(['timezone', 'employee'])
             ->orderBy($sortBy, $sortOrder)
             ->paginate($limit);
+
+        $translatedData = collect($sequences->items())->map(function ($sequence) use ($lang) {
+
+            // Translate sequence name
+            $sequence->name = DynamicTranslator::auto_translate(
+                $sequence->name,
+                $lang
+            );
+
+            // OPTIONAL: translate trigger event / model if needed
+           
+
+            // ❌ DO NOT translate employee names (best practice)
+            if ($sequence->employee) {
+                $sequence->employee->username =
+                    DynamicTranslator::auto_translate($sequence->employee->username, $lang);
+            }
+
+            return $sequence;
+        });
 
         $data = [
             'data' => $sequences->items(),   // records

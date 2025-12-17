@@ -23,6 +23,12 @@ class AuditsController extends Controller
     {
         $user = $request->user();
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+
+                $request->merge([
+                        'translation' => true,
+                        'lang' => $lang,
+                    ]);
 
         $auditLogs = Audit::with(['auditable'])
             ->where("contact_id", $contact->id)
@@ -42,6 +48,12 @@ class AuditsController extends Controller
     public function getAuditLogs(Request $request)
     {
         $user = $request->user();
+        $lang = $request->get('lang', 'en');
+
+                $request->merge([
+                        'translation' => true,
+                        'lang' => $lang,
+                    ]);
 
         // Base query builder
         $baseQuery = Audit::with(['auditable'])

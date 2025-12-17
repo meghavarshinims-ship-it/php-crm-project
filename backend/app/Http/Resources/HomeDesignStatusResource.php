@@ -19,7 +19,7 @@ class HomeDesignStatusResource extends JsonResource
         $translate = $request->get('translation', false);
         return [
             'id' => $this->id,
-            'name' =>  $this->name,
+            'name' =>  $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
         ];
     }
 }
