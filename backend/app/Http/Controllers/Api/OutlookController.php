@@ -100,6 +100,7 @@ class OutlookController extends Controller
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
+        $displayName = $me['displayName'] ?? null;
         $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
         ->orderBy('connection_order','desc')->exists();
         
@@ -168,7 +169,8 @@ class OutlookController extends Controller
                     'connected_account'  => $outlookEmail,
                     'key'       => 'config',
                     'connection_order' => $connection_order,
-                    'master_id' => $employeeId
+                    'master_id' => $employeeId,
+                    'email_name' => $displayName
                     ]);
                 }else{
                     return response()->json([
@@ -197,7 +199,8 @@ class OutlookController extends Controller
                 ]),
                 'connected_at' => now(),
                 'connected_account'  => $outlookEmail,
-                'account_identifier'=> 'email'
+                'account_identifier'=> 'email',
+                'email_name' => $displayName
             ]
         );
         }
