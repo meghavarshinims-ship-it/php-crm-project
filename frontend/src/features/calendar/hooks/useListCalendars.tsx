@@ -8,6 +8,7 @@ type UseCalendarParams = {
   type?: string
   team_member_id?: string
   q?: string
+  lang?: string
 }
 
 export const useListCalendars = ({
@@ -17,9 +18,10 @@ export const useListCalendars = ({
   type,
   team_member_id,
   q,
+  lang
 }: UseCalendarParams) => {
   return useQuery({
-    queryKey: ['list-calendars', page, limit, status, type, team_member_id, q],
+    queryKey: ['list-calendars', page, limit, status, type, team_member_id, q, lang],
     queryFn: () =>
       listCalendar({
         page,
@@ -28,6 +30,7 @@ export const useListCalendars = ({
         type,
         team_member: team_member_id,
         custom_url: q,
+        lang
       }),
     staleTime: 1000 * 60, // optional: cache for 1 min
   })

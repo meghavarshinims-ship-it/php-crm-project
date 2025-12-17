@@ -45,7 +45,7 @@ const InvoiceListView: React.FC = () => {
   const [page, setPage] = useState(1)
   const [activeTab, setActiveTab] = useState("all")
 
-  const { data: invoiceInfo, isLoading } = useInvoice(page, search,activeTab, i18n.language)
+  const { data: invoiceInfo, isLoading } = useInvoice(page, search, activeTab, undefined, i18n.language)
 
 
   // ✅ Search handler

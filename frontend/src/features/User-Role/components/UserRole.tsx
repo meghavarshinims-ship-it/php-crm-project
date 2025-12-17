@@ -358,7 +358,7 @@ export default function UserRole() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     const delay = setTimeout(() => {

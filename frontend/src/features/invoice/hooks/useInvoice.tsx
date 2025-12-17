@@ -17,8 +17,8 @@ export const useInvoice = (
   lang?: string
 ) => {
   return useQuery<InvoiceListResponse>({
-    queryKey: ["invoices", page, searchQuery, tab, company_id, lang],
-    queryFn: () => getInvoices(page, searchQuery, tab, company_id, lang),
+    queryKey: ["invoices",page, searchQuery, tab, lang, company_id],
+    queryFn: () => getInvoices(page, searchQuery, tab, lang, company_id),
   });
 };
 

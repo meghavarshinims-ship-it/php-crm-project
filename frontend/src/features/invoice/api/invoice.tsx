@@ -82,8 +82,8 @@ export const getInvoices = async (
   page = 1,
   searchQuery: string,
   tab: string,
+  lang?: string,
   company_id?: number, // <-- new optional param
-  lang?: string
 ): Promise<InvoiceListResponse> => {
   const params: any = { page, q: searchQuery, tab }
   if (company_id) params.company_id = company_id // pass company_id if available
