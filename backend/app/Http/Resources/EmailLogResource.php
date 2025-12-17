@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Helpers\DynamicTranslator;
+
 class EmailLogResource extends JsonResource
 {
     /**
@@ -26,8 +27,8 @@ class EmailLogResource extends JsonResource
             "to_email" => $this->to_email,
             "cc" => $this->cc,
             "bcc" => $this->bcc,
-            "subject" => !empty($this->subject)?DynamicTranslator::auto_translate($this->subject,$lang):'',
-            "body" => !empty($this->body)?DynamicTranslator::auto_translate($this->body,$lang):'',
+            "subject" => $translateField($this->subject ?? ''),
+            "body" => $translateField($this->body ?? ''),
             "sent_at" => $this->sent_at,
             "parent_id" => $this->parent_id,
 
@@ -49,9 +50,10 @@ class EmailLogResource extends JsonResource
             "is_favorite" => $this->is_favorite,
             'attachments' => $this->attachments,
 
-            "employee" => new EmployeeResource(
-                $this->agent
-            ),
+            // Pass translation parameters to nested resources
+            "employee" => $this->whenLoaded('agent', function () use ($lang, $translate) {
+                return new EmployeeResource($this->agent);
+            }),
 
             // "contact" => new ContactResource(
             //     $this->contact

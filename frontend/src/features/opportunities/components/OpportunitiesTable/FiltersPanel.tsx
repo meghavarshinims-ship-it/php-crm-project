@@ -28,6 +28,8 @@ import {
 } from "@/components/ui/tooltip"
 import { TeamMemberMultiSelect } from "@/components/searchable-dropdowns/team-member-search"
 import { useParams } from "@tanstack/react-router"
+import { useTranslation } from "react-i18next"
+
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -42,6 +44,7 @@ const apiKeyMap: Record<string, string> = {
     // "Opportunity Lost On": "lost_at",
     // "Created On": "created_at",
     // "Updated On": "updated_at",
+    
 }
 
 export const buildApiParams = (
@@ -72,6 +75,7 @@ export const buildApiParams = (
 export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
 
     const params = buildApiParams(filters, pipelineId, viewValue, identifier)
+    
     //const { identifier } = useParams({ strict: false });
 
     try {
@@ -142,6 +146,8 @@ export function MultiSelect({
             setSelectedValues([])
         }
     }, [selected])
+        const { t } = useTranslation();
+
     return (
         <div className="space-y-1">
             <label className="text-sm font-medium">{label}</label>
@@ -159,7 +165,7 @@ export function MultiSelect({
                     <Command>
                         <CommandInput placeholder={`Search`} />
                         <CommandList>
-                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandEmpty> {t("filter.no_results_found")}</CommandEmpty>
                             <CommandGroup>
                                 {options.map((option: any) => {
                                     const value = typeof option === "string" ? option : option.id;
@@ -216,7 +222,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
             setSelectedFilters(activeFilters)
         }
     }, [isOpen, activeFilters])
-
+  const { t } = useTranslation();
     return (
         <div
             className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
@@ -233,21 +239,21 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
             {/* Scrollable Content - NO CHANGES */}
             <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                 <TeamMemberMultiSelect
-                    label="Owner"
+                    label= {t("filter.owner")}
                     value={selectedFilters.Owner ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
                     className="bg-white"
                 />
 
                 <TeamMemberMultiSelect
-                    label="Followers"
+                    label= {t("filter.followers")}
                     value={selectedFilters.Followers ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
                 />
 
                 <MultiSelect
-                    label="Status"
+                    label= {t("filter.status")}
                     options={statuses}
                     selected={selectedFilters.Status ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
@@ -255,7 +261,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 />
 
                 <MultiSelect
-                    label="Opportunity Source"
+                    label={t("filter.opportunity_source")}
                     options={sources}
                     selected={selectedFilters['Opportunity Source'] ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
@@ -296,7 +302,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                         setSelectedFilters({})
                     }}
                 >
-                    Reset
+                    {t("filter.reset")}
                 </Button>
                 <Button
                     onClick={() => {
@@ -311,7 +317,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     disabled={Object.keys(selectedFilters).length === 0}
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
-                    Apply
+                      {t("filter.apply")}
                 </Button>
             </div>
         </div>

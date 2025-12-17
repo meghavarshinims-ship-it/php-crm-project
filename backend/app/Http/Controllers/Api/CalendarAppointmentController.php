@@ -33,34 +33,38 @@ class CalendarAppointmentController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-    {
-        try {
-            $role = null;
-            if (!is_null(auth()->user()->role_id)) {
-                $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
-            }
-
-            $limit = $request->has('limit') ? $request->limit : 1000000;
-
-            // Fetch appointments based on role
-            $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'contacts', 'opportunity'])
-                ->applyFilters($request->all())
-                ->latest();
-
-            if (!in_array($role->slug, ['administrator', 'super_admin'])) {
-                $query->where('team_member', auth()->user()->id);
-            }
-
-            $appointments = $query->paginate($limit);
-
-            // No transformation needed here because we'll handle timezone formatting in the Resource
-
-            return apiResponse(200, "Calendar appointments retrieved successfully", CalendarAppointmentResource::collection($appointments));
-        } catch (\Exception $e) {
-            return apiResponse(500, "Failed to retrieve appointments: " . $e->getMessage());
+ public function index(Request $request)
+{
+    try {
+        $role = null;
+        if (!is_null(auth()->user()->role_id)) {
+            $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
         }
+
+        $limit = $request->has('limit') ? $request->limit : 1000000;
+        $view = $request->get('view', ''); // Get view parameter
+
+        // Fetch appointments based on role
+        $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'contacts', 'opportunity'])
+            ->applyFilters($request->all())
+            ->latest();
+
+        if (!in_array($role->slug, ['administrator', 'super_admin'])) {
+            $query->where('team_member', auth()->user()->id);
+        }
+
+        $appointments = $query->paginate($limit);
+
+        // Apply view parameter correctly
+        $appointments->getCollection()->transform(function ($item) use ($view) {
+            return new CalendarAppointmentResource($item, $view);
+        });
+
+        return apiResponse(200, "Calendar appointments retrieved successfully", $appointments);
+    } catch (\Exception $e) {
+        return apiResponse(500, "Failed to retrieve appointments: " . $e->getMessage());
     }
+}
 
     /**
      * Book an appointment.
