@@ -74,7 +74,7 @@ class InvoiceResource extends JsonResource
                             ? $this->payment_date->format('m/d/Y')
                             : '-',
             'tax_percentage' => (string) $this->tax_percentage,
-            'billing_frequency' => $this->billing_frequency,
+            'billing_frequency' => $this->$billingFrequencyTranslation,
             'billing_frequency_display' => $billingFrequencyTranslation,
             'billing_type' => $this->billing_type,
             'billing_type_display' => $billingTypeTranslation,
