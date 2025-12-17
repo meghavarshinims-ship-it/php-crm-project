@@ -59,10 +59,18 @@ class EmployeeService
             $query->where('is_active', $request->get('is_active'));
         }
 
+        if ($request->get('ordered_by') === 'asc') {
+            $query->orderBy('first_name', 'asc')
+                ->orderBy('last_name', 'asc');
+        } else {
+            // Existing behavior
+            $query->orderBy('id', 'desc');
+        }
+
         if($limit == 'all'){
             return $query->orderBy('id', 'desc')->get();
         }
-        return $query->orderBy('id', 'desc')->paginate($limit);
+        return $query->paginate($limit);
     }
 
     public function listEmployeesWithPipeline(Request $request)
