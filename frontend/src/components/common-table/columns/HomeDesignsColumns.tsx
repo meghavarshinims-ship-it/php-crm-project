@@ -50,7 +50,7 @@ export const getHomeColumns = ({
     accessorKey: 'Sq feet',
     header: () => (
       <div className='ml-2 w-[60px] pl-4 font-semibold'>
-        {t("community.lot.table.sqFeet")}
+        {t("community.lot.sqFeet")}
       </div>
     ),
     cell: ({ row }) => (
