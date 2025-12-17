@@ -226,7 +226,7 @@ function CustomPagination({
 }
 
 export default function UserRole() {
-  const { t , i18n } = useTranslation();
+  const { t , i18n} = useTranslation();
   const [searchInput, setSearchInput] = useState('')
   const [roles, setRoles] = useState<Role[]>([])
   const [payload, setPayload] = useState<Role | undefined>(undefined)
@@ -254,9 +254,8 @@ export default function UserRole() {
       setLoading(false)
     }
   }
-  
   useEffect(() => {
-    fetchRolesData()
+      fetchRolesData()
   }, [i18n.language])
 
   const getPaginatedData = () => {
@@ -578,7 +577,7 @@ function UserRoleTableContentSkeleton() {
       {showNotFound ? (
         <div className="border rounded-md">
           <p className="text-center text-gray-500 py-6">
-             {t('calendar.reminder_days_plural', { search_output: searchInput })}
+             {t('user_role.no_role_found')}
           </p>
         </div>
       ) : loading ? (

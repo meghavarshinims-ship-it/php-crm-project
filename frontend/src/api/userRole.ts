@@ -1,11 +1,11 @@
 import axios from "axios";
 
 export const addRoles = async (lang?: string) => {
-  const { data } = await axios.get("/roles-permissions/roles", {
+    const { data } = await axios.get(`/roles-permissions/roles`, {
     params: { lang },
-  })
-  return data
-}
+  });
+    return data;
+};
 
 
 export const addRolesPermission = async (lang?: string) => {

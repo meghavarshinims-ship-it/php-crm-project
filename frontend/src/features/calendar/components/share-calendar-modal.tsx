@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useShareCalendar } from '../hooks/useShareCalendar'
+import { useTranslation } from 'react-i18next'
 
 interface ShareCalendarModalProps {
   isOpen: boolean
@@ -16,6 +17,7 @@ export function ShareCalendarModal({
   onClose,
   id,
 }: ShareCalendarModalProps) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   const { data, isLoading } = useShareCalendar(id && isOpen ? id : undefined)
 
@@ -41,7 +43,7 @@ export function ShareCalendarModal({
         {/* Header */}
         <div className='mb-6 flex items-center justify-between'>
           <h2 className='text-2xl font-semibold text-gray-900'>
-            Share Calendar
+            {t('calendar.share_calendar')}
           </h2>
           <Button
             variant='ghost'
@@ -60,7 +62,7 @@ export function ShareCalendarModal({
               htmlFor='scheduling-link'
               className='mb-3 block text-base font-medium text-gray-900'
             >
-              Scheduling Link
+              {t('calendar.scheduling_link')}
             </Label>
             <div className='flex gap-3'>
               <Input
@@ -69,7 +71,7 @@ export function ShareCalendarModal({
                 readOnly
                 disabled={isLoading}
                 className='flex-1 rounded-lg border-2 border-blue-200 bg-white px-4 py-3 text-blue-600 focus:border-blue-400 focus:ring-0'
-                placeholder={isLoading ? 'Loading...' : ''}
+                placeholder={isLoading ? t('common.loading') : ''}
               />
               <Button
                 onClick={handleCopy}
@@ -79,17 +81,17 @@ export function ShareCalendarModal({
                 {isLoading ? (
                   <>
                     <Loader2 className='h-4 w-4 animate-spin' />
-                    Loading
+                    {t('common.loading')}
                   </>
                 ) : copied ? (
                   <>
                     <Check className='h-4 w-4' />
-                    Copied
+                    {t('common.copied')}
                   </>
                 ) : (
                   <>
                     <Copy className='h-4 w-4' />
-                    Copy
+                    {t('common.copy')}
                   </>
                 )}
               </Button>

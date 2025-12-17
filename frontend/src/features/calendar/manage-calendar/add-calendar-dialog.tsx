@@ -45,7 +45,7 @@ import { CALENDAR_TYPE } from '../types'
 
 import { useTranslation } from 'react-i18next'
 
-const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+// const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 interface CompanyTimezone {
   id: number
@@ -250,7 +250,16 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
-
+  const weekDays = [
+  { key: 'Sun', label: t('days.Sun') },
+  { key: 'Mon', label: t('days.Mon') },
+  { key: 'Tue', label: t('days.Tue') },
+  { key: 'Wed', label: t('days.Wed') },
+  { key: 'Thu', label: t('days.Thu') },
+  { key: 'Fri', label: t('days.Fri') },
+  { key: 'Sat', label: t('days.Sat') },
+];
+  // const weekDays = [t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')] // ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const MandatoryLabel = ({ text }: { text: string }) => (
     <FormLabel>
       {text} <span className='text-destructive'>*</span>
@@ -492,8 +501,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value='minutes'>Minutes</SelectItem>
-                              <SelectItem value='hour'>Hours</SelectItem>
+                              <SelectItem value='minutes'>{t('calendar.minutes')}</SelectItem>
+                              <SelectItem value='hour'>{t('calendar.hours')}</SelectItem>
                             </SelectContent>
                           </Select>
                         </FormItem>
@@ -525,20 +534,20 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   <div className='flex flex-wrap items-start justify-between gap-4'>
                     {/* Days of Week */}
                     <div className='mt-2 flex flex-1 flex-wrap justify-around gap-4'>
-                      {weekDays.map((day: string) => (
-                        <div key={day} className='flex items-center space-x-2'>
+                      {weekDays.map(({ key, label }) => (
+                        <div key={key} className="flex items-center space-x-2">
                           <Checkbox
-                            id={day}
-                            checked={form.watch('selectedDays').includes(day)}
+                            id={key}
+                            checked={form.watch('selectedDays').includes(key)}
                             onCheckedChange={(checked) =>
-                              handleDayToggle(day, checked as boolean)
+                              handleDayToggle(key, checked as boolean)
                             }
                           />
                           <Label
-                            htmlFor={day}
-                            className='cursor-pointer text-sm leading-none font-medium'
+                            htmlFor={key}
+                            className="cursor-pointer text-sm leading-none font-medium"
                           >
-                            {day}
+                            {label}
                           </Label>
                         </div>
                       ))}

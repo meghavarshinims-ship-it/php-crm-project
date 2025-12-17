@@ -18,6 +18,7 @@ class CommunityController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $request->merge(['translation' => true]);
 
         $communities = Community::applyFilters($request->all())
             ->paginateData($limit);
