@@ -1642,10 +1642,10 @@
       "disconnect": "डिस्कनेक्ट करें",
       "no_connected_accounts": "कोई कनेक्टेड खाता नहीं है",
       "default": "डिफ़ॉल्ट",
-  "signout": "साइन आउट",
-  "add_account_send_receive_mail": "ईमेल भेजने और प्राप्त करने के लिए एक खाता जोड़ें",
-  "add_other_account": "एक और खाता जोड़ें",
-  "signout_all_account": "सभी खातों से साइन आउट करें"
+      "signout": "हटाएँ",
+      "add_account_send_receive_mail": "ईमेल भेजने और प्राप्त करने के लिए एक खाता जोड़ें",
+      "add_other_account": "एक और खाता जोड़ें",
+      "signout_all_account": "सभी खातों को हटाएँ"
     },
 
     "linqhive": {

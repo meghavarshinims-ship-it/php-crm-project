@@ -1087,6 +1087,7 @@ type Email = {
     tagCount?: number
     isStarred?: boolean
     isImportant?: boolean
+    connected_email?: string
 }
 
 type EmailHistoryProps = {
@@ -1127,11 +1128,12 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
+        contactId: email?.contact_id ? Number(email?.contact_id) : null,
         attachments: email.attachments || [],
-        replies: email.replies.map((reply: any) => formatEmail(reply)),
+        replies: email.replies?.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
-        status: email.status
+        status: email.status,
+        connected_email: email.connected_email,
     }
 }
 
