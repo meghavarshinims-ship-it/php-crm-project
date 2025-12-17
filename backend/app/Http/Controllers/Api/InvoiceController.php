@@ -26,7 +26,16 @@ public function index(Request $request)
 {
     $filters = $request->only(['company_id','status','q','tab','per_page']);
     $perPage = (int) ($filters['per_page'] ?? 15);
-
+    $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English, or use request parameter
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
+    
+    // OR always enable translation when lang is specified
+    // $request->merge(['translation' => $lang !== 'en']);
+    
     // Get paginated results
     $paginatedInvoices = $this->service->list($filters, $perPage);
 
@@ -60,21 +69,37 @@ public function index(Request $request)
 
     $format = fn($date) => $date ? Carbon::parse($date)->format('m/d/Y') : null;
 
-    return InvoiceResource::collection($paginatedInvoices)
-        ->additional([
-            'meta' => [
-                'summary' => [
-                    'over_total' => number_format($summary['over_total'], 2),
-                    'over_total_date' => $format($summary['latest_update_all']),
-                    'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
-                    'over_paid_amount_date' => $format($summary['latest_paid_update']),
-                    'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
-                    'un_paid_date' => $format($summary['latest_unpaid_update']),
-                    'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
-                    'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
-                ]
-            ]
-        ]);
+    // Pass the modified request to the resource
+    $invoiceCollection = InvoiceResource::collection($paginatedInvoices)
+        ->toArray($request);
+
+    return response()->json([
+        'data' => $invoiceCollection,
+        'meta' => [
+            'summary' => [
+                'over_total' => number_format($summary['over_total'], 2),
+                'over_total_date' => $format($summary['latest_update_all']),
+                'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
+                'over_paid_amount_date' => $format($summary['latest_paid_update']),
+                'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
+                'un_paid_date' => $format($summary['latest_unpaid_update']),
+                'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
+                'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
+            ],
+            'pagination' => [
+                'current_page' => $paginatedInvoices->currentPage(),
+                'last_page' => $paginatedInvoices->lastPage(),
+                'per_page' => $paginatedInvoices->perPage(),
+                'total' => $paginatedInvoices->total(),
+            ],
+            'links' => [
+                'first' => $paginatedInvoices->url(1),
+                'last' => $paginatedInvoices->url($paginatedInvoices->lastPage()),
+                'prev' => $paginatedInvoices->previousPageUrl(),
+                'next' => $paginatedInvoices->nextPageUrl(),
+            ],
+        ]
+    ]);
 }
     public function show(int $id)
     {
