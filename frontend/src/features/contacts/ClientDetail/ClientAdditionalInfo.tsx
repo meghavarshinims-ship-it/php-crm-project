@@ -1463,6 +1463,13 @@ function transformTasks(rawTasks: any[]) {
 
 function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
+    const descriptionElement = useRef<HTMLParagraphElement>(null);
+
+    React.useEffect(() => {
+        if (descriptionElement.current) {
+            descriptionElement.current.innerHTML = description;
+        }
+    }, [description]);
 
     const statusColorMap = {
         todo: 'bg-yellow-100 text-yellow-600',
@@ -1559,9 +1566,10 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                     className="text-sm text-[#535862] cursor-pointer"
                 >
                     <p
+                        ref={descriptionElement}
                         className={`transition-all duration-300 ${expanded
                                 ? "whitespace-normal break-words" 
-                                : "overflow-hidden text-ellipsis whitespace-nowrap"
+                                : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
                             }`}
                         title={!expanded ? description : ""}
                     >
