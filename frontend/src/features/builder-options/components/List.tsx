@@ -79,7 +79,7 @@ const TableSkeleton: React.FC = () => (
 );
 
 export default function List({ tab, label }: ListProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
     const { user, company } = useAuth();
  
@@ -99,7 +99,7 @@ export default function List({ tab, label }: ListProps) {
   const [page, setPage] = useState(1);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-  const { data, isLoading } = useListInfo(tab, page);
+  const { data, isLoading } = useListInfo(tab, page, i18n.language);
 
 
   const handleEdit = (item: any) => {

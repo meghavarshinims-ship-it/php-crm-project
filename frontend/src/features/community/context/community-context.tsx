@@ -8,6 +8,7 @@ import {
 } from 'react'
 import useListCommunity from '../hooks/useListCommunity'
 import { CommunityResponse } from '../types'
+import { useTranslation } from 'react-i18next'
 
 type CommunityContextType = {
   page: number
@@ -40,6 +41,7 @@ export const CommunityProvider = ({ children }: { children: ReactNode }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusAI, setStatusAI] = useState('')
   const [agent, setAgent] = useState('')
+  const { i18n } = useTranslation()
 
 
   const {
@@ -50,12 +52,13 @@ export const CommunityProvider = ({ children }: { children: ReactNode }) => {
     page,
     q: searchQuery,
     statusAI,
-    agent
+    agent, 
+    lang: i18n.language,
   })
 
   useEffect(() => {
     refetchCommunities()
-  }, [searchQuery, page,statusAI,agent])
+  }, [searchQuery, page,statusAI,agent, i18n.language])
 
   return (
     <CommunityContext.Provider

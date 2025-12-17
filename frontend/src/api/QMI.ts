@@ -13,7 +13,8 @@ export interface EmailData {
 }
 
 export const getQmiLots = async (
-  filters: QmiFilters = {}
+  filters: QmiFilters = {},
+  lang?: string
 ): Promise<QmiResponse> => {
   const params = new URLSearchParams()
 
@@ -23,7 +24,7 @@ export const getQmiLots = async (
   if (filters.status) params.append('lot_status', filters.status)
   if (filters.home_design) params.append('home_design', filters.home_design)
   if (filters.per_page) params.append('per_page', filters.per_page.toString())
-
+  if (lang) params.append('lang', lang)
   const queryString = params.toString()
   const url = `qmi-lots${queryString ? `?${queryString}` : ''}`
 

@@ -6,11 +6,13 @@ type Params = {
   q?: string
   statusAI?:string
   agent?:string
+  lang?: string
 }
 export const listCommunity = async (params: Params) => {
   const queryParams: Record<string, any> = {
     page: params.page,
     limit: 10,
+    lang: params.lang,
   };
 
 

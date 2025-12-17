@@ -61,7 +61,7 @@ interface Meta {
 }
 
 const LotList: React.FC = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const { id } = useParams({
       from: '/$identifier/_authenticated/community/$id/',
@@ -114,7 +114,7 @@ const LotList: React.FC = () => {
 
 const fetchLots = async () => {
   try {
-    const {data,meta} = await getLots(filters,page,communityId);
+    const {data,meta} = await getLots(filters,page,communityId, i18n.language);
 
     const formattedData: LotRecord[] = data.map((item: any) => ({
       id: item.id,
@@ -148,7 +148,7 @@ const fetchLots = async () => {
 
   useEffect(() => {
     fetchLots()
-  }, [addOption,filters,page]);
+  }, [addOption,filters,page, i18n.language]);
 
 
 
