@@ -95,7 +95,6 @@ class ContactBuilder extends Builder
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
-
         if ($filters->has('search')) {
             $this->whereSearch($filters->get('search'));
         }
@@ -147,7 +146,6 @@ class ContactBuilder extends Builder
         if ($filters->get('tags')) {
             $this->whereTags($filters->get('tags'));
         }
-
         return $this;
     }
 }
