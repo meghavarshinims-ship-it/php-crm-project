@@ -98,7 +98,61 @@
     "label_excel": "Excel",
     "search_placeholder": "Pesquisar...",
     "operation_failed": "A operação falhou.",
-    "upload": "Enviar"
+    "upload": "Enviar",
+    "published": "Publicado",
+    "draft": "Rascunho",
+    "my_profile": "Meu perfil",
+    "logout": "Sair"
+  },
+  "user_role": {
+    "title": "Funções e permissões",
+    "failed_to_load_roles": "Falha ao carregar funções",
+    "search_failed": "Falha na pesquisa",
+    "error_loading_permission": "Erro ao carregar permissões",
+    "role_name_validation": "Por favor, insira o nome da função",
+    "permission_validation": "Selecione pelo menos uma permissão",
+    "role_updated": "Função atualizada",
+    "role_added": "Função adicionada",
+    "update_failed": "Falha na atualização",
+    "add_failed": "Falha ao adicionar",
+    "role_deleted": "Função excluída",
+    "failed_to_delete": "Falha ao excluir",
+    "search_roles": "Pesquisar funções...",
+    "add_role": "Adicionar função",
+    "no_result_found_search": "Nenhum resultado encontrado para {search_output}",
+    "no_role_found": "Nenhuma função encontrada",
+    "user_role": "Função do usuário",
+    "action": "Ação",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "edit_user_role": "Editar função do usuário",
+    "add_user_role": "Adicionar função do usuário",
+    "role_name": "Nome da função",
+    "enter_role_name": "Digite o nome da função",
+    "protected_role_renamed": "Esta é uma função protegida e não pode ser renomeada.",
+    "module_permission": "Permissões do módulo",
+    "add": "Adicionar",
+    "view": "Visualizar",
+    "all": "Todos",
+    "cancel": "Cancelar",
+    "update": "Atualizar"
+  },
+  "phone": {
+    "title": "Telefone",
+    "faile_to_load_numbers": "Falha ao carregar números",
+    "number": "Números",
+    "friendly_name": "Nome amigável",
+    "capabilities": "Capacidades",
+    "action": "Ação",
+    "add_number": "Adicionar número",
+    "no_data_found": "Nenhum dado encontrado",
+    "delete": "Excluir",
+    "connect_twillio": "Conectar Twilio",
+    "fail_delete_phone_no": "Falha ao excluir o número de telefone",
+    "delete_phone_no": "Excluir número de telefone",
+    "s,ure_to_delete": "Tem certeza de que deseja excluir este número? Esta ação não pode ser desfeita.",
+    "deleting": "Excluindo...",
+    "cancel": "Cancelar"
   },
   "dashboard": {
     "title": "Painel de Controle",
@@ -942,7 +996,97 @@
     "handler_2": "Manipulador 2",
     "box": "Caixa",
     "piece": "Peça",
-    "unit": "Unidade"
+    "unit": "Unidade",
+      "product_name_1": "Suíte CRM Arches",
+    "product_code_1": "ARC-001",
+    "product_owner_1": "Yaseer",
+    "product_name_2": "Gerenciador de Leads Arches",
+    "product_code_2": "ARC-002",
+    "product_owner_2": "Thinesh Ananth",
+    "product_name_3": "Motor de Tickets Arches",
+    "product_code_3": "ARC-003",
+    "product_owner_3": "Mohan Raj",
+    "product_name_4": "Hub de Notificações Arches",
+    "product_code_4": "ARC-004",
+    "product_owner_4": "Praveen Kumar",
+    "product_name_5": "Portal de Faturamento Arches",
+    "product_code_5": "ARC-005",
+    "product_owner_5": "Vignesh S",
+    "product_name_6": "Estúdio de Fluxo de Trabalho Arches",
+    "product_code_6": "ARC-006",
+    "product_owner_6": "Harish R",
+    "product_name_7": "Gateway API Arches",
+    "product_code_7": "ARC-007",
+    "product_owner_7": "Mohan Raj",
+    "product_name_8": "Gerenciador de Arquivos Arches",
+    "product_code_8": "ARC-008",
+    "product_owner_8": "Yaseer",
+    "product_name_9": "Módulo RH Arches",
+    "product_code_9": "ARC-009",
+    "product_owner_9": "Vishnu S",
+    "product_name_10": "Rastreador de Presença Arches",
+    "product_code_10": "ARC-010",
+    "product_owner_10": "Thinesh Ananth",
+    "product_name_11": "Quadro de Projetos Arches",
+    "product_code_11": "ARC-011",
+    "product_owner_11": "Praveen Kumar",
+    "product_name_12": "Estúdio de Análise Arches",
+    "product_code_12": "ARC-012",
+    "product_owner_12": "Harish R",
+    "product_name_13": "Hexagon CRM Pro",
+    "product_code_13": "HEX-013",
+    "product_owner_13": "Mohan Raj",
+    "product_name_14": "Sistema de Fatura Hexagon",
+    "product_code_14": "HEX-014",
+    "product_owner_14": "Vishnu S",
+    "product_name_15": "Motor de Marketing Hexagon",
+    "product_code_15": "HEX-015",
+    "product_owner_15": "Yaseer",
+    "product_name_16": "Central de Suporte Hexagon",
+    "product_code_16": "HEX-016",
+    "product_owner_16": "Thinesh Ananth",
+    "product_name_17": "Suíte de Chatbot Hexagon",
+    "product_code_17": "HEX-017",
+    "product_owner_17": "Harish R",
+    "product_name_18": "Telecalling AI Hexagon",
+    "product_code_18": "HEX-018",
+    "product_owner_18": "Praveen Kumar",
+    "product_name_19": "Controle de Inventário Hexagon",
+    "product_code_19": "HEX-019",
+    "product_owner_19": "Vignesh S",
+    "product_name_20": "Hub de Pagamento Hexagon",
+    "product_code_20": "HEX-020",
+    "product_owner_20": "Yaseer",
+    "product_name_21": "Gateway SMS Hexagon",
+    "product_code_21": "HEX-021",
+    "product_owner_21": "Mohan Raj",
+    "product_name_22": "Suíte de Fornecedores Hexagon",
+    "product_code_22": "HEX-022",
+    "product_owner_22": "Harish R",
+    "product_name_23": "Sistema de Garantia Hexagon",
+    "product_code_23": "HEX-023",
+    "product_owner_23": "Vignesh S",
+    "product_name_24": "App de Pedidos de Compra Hexagon",
+    "product_code_24": "HEX-024",
+    "product_owner_24": "Thinesh Ananth",
+    "product_name_25": "Sincronização de Inventário Arches",
+    "product_code_25": "ARC-025",
+    "product_owner_25": "Praveen Kumar",
+    "product_name_26": "Painel de Vendas Arches",
+    "product_code_26": "ARC-026",
+    "product_owner_26": "Vishnu S",
+    "product_name_27": "Agendador Pro Arches",
+    "product_code_27": "ARC-027",
+    "product_owner_27": "Harish R",
+    "product_name_28": "Hub de Relatórios Hexagon",
+    "product_code_28": "HEX-028",
+    "product_owner_28": "Yaseer",
+    "product_name_29": "Gerenciador de Ativos Hexagon",
+    "product_code_29": "HEX-029",
+    "product_owner_29": "Mohan Raj",
+    "product_name_30": "Lago de Dados Hexagon",
+    "product_code_30": "HEX-030",
+    "product_owner_30": "Thinesh Ananth"
   },
   "sequence": {
     "sequence_header": "Sequências",
@@ -1228,6 +1372,9 @@
   "select_tags": "Selecionar etiquetas"
     },
     "edit_opportunity": {
+      "mb_per_file": " Mo par fichier",
+      "select_owner": "Sélectionner le propriétaire",
+      "enter_primary_contact_name": "Saisir le nom du contact principal",
       "edit_opportunity_header": "Editar Oportunidade",
       "header_contact_details": "Detalhes do Contato",
       "loading": "Carregando...",
@@ -2664,5 +2811,74 @@
         "favicon_size": "O tamanho do favicon não deve exceder 512 KB"
       }
     }
-}
+},
+"pagination": {
+    "go_back": "Voltar",
+    "next": "Próximo",
+    "showing": "Exibindo",
+    "results": "resultados",
+    "no_results": "Nenhum resultado"},
+"integrations": {
+    "whatsapp": {
+      "name": "WhatsApp",
+      "description": {
+        "part1": "Integre o WhatsApp para se conectar com mais de",
+        "customers_count": "dois bilhões de clientes",
+        "part2": "em todo o mundo."
+      },
+      "connected_to": "Conectado a",
+      "switch_account": "Trocar conta",
+      "messages": {
+        "connected_successfully": "WhatsApp conectado com sucesso",
+        "connected_to": "Conectado a {{businessName}}",
+        "disconnected_successfully": "WhatsApp desconectado com sucesso"
+      },
+      "errors": {
+        "failed_to_get_waba": "Falha ao obter contas empresariais",
+        "no_waba_found": "Nenhuma conta empresarial encontrada",
+        "failed_to_get_waba_info": "Falha ao obter informações da conta",
+        "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
+        "facebook_login_failed": "Falha no login do Facebook",
+        "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
+        "failed_to_load_waba": "Falha ao carregar contas empresariais",
+        "failed_to_connect": "Falha ao conectar o WhatsApp",
+        "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
+        "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+      }
+    },
+    "twilio": {
+      "name": "Twilio",
+      "description": {
+        "part1": "Integre o Twilio para se conectar com mais de",
+        "customers_count": "dois bilhões de clientes",
+        "part2": "em todo o mundo."
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": {
+        "part1": "Integre o OpenAI para impulsionar",
+        "ai_workflows": "processos com inteligência artificial",
+        "part2": ", chatbots e automação."
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": {
+        "part1": "Integre o Gemini para impulsionar",
+        "ai_workflows": "processos com inteligência artificial",
+        "part2": ", chatbots e automação."
+      }
+    },
+    "sendgrid": {
+      "name": "SendGrid",
+      "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+    },
+    "status": {
+      "active": "ATIVO",
+      "green": "VERDE",
+      "yellow": "AMARELO",
+      "red": "VERMELHO"
+    }
+  }
 }

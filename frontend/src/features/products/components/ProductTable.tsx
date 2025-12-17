@@ -8,54 +8,51 @@ import { DataTableNewPagination, MetaShape } from '@/components/common-table/pag
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { useTranslation } from "react-i18next"
 
-
-// Static mock data matching the image
-const mockProducts: Product[] = [
-  { id: 1,  product_name: 'Arches CRM Suite',            product_code: 'ARC-001', product_active: true,  product_owner: 'Yaseer' },
-  { id: 2,  product_name: 'Arches Lead Manager',         product_code: 'ARC-002', product_active: true,  product_owner: 'Thinesh Ananth' },
-  { id: 3,  product_name: 'Arches Ticketing Engine',     product_code: 'ARC-003', product_active: true,  product_owner: 'Mohan Raj' },
-
-  { id: 4,  product_name: 'Arches Notification Hub',     product_code: 'ARC-004', product_active: true,  product_owner: 'Praveen Kumar' },
-  { id: 5,  product_name: 'Arches Billing Portal',       product_code: 'ARC-005', product_active: true,  product_owner: 'Vignesh S' },
-  { id: 6,  product_name: 'Arches Workflow Studio',      product_code: 'ARC-006', product_active: true,  product_owner: 'Harish R' },
-
-  { id: 7,  product_name: 'Arches API Gateway',          product_code: 'ARC-007', product_active: true,  product_owner: 'Mohan Raj' },
-  { id: 8,  product_name: 'Arches File Manager',         product_code: 'ARC-008', product_active: true,  product_owner: 'Yaseer' },
-  { id: 9,  product_name: 'Arches HR Module',            product_code: 'ARC-009', product_active: true,  product_owner: 'Vishnu S' },
-
-  { id: 10, product_name: 'Arches Attendance Tracker',   product_code: 'ARC-010', product_active: true,  product_owner: 'Thinesh Ananth' },
-  { id: 11, product_name: 'Arches Project Board',        product_code: 'ARC-011', product_active: true,  product_owner: 'Praveen Kumar' },
-  { id: 12, product_name: 'Arches Analytics Studio',     product_code: 'ARC-012', product_active: true,  product_owner: 'Harish R' },
-
-  { id: 13, product_name: 'Hexagon CRM Pro',               product_code: 'HEX-013', product_active: true,  product_owner: 'Mohan Raj' },
-  { id: 14, product_name: 'Hexagon Invoice System',        product_code: 'HEX-014', product_active: true,  product_owner: 'Vishnu S' },
-  { id: 15, product_name: 'Hexagon Marketing Engine',      product_code: 'HEX-015', product_active: true,  product_owner: 'Yaseer' },
-
-  { id: 16, product_name: 'Hexagon Support Desk',          product_code: 'HEX-016', product_active: true,  product_owner: 'Thinesh Ananth' },
-  { id: 17, product_name: 'Hexagon Chatbot Suite',         product_code: 'HEX-017', product_active: true,  product_owner: 'Harish R' },
-  { id: 18, product_name: 'Hexagon Telecaller AI',         product_code: 'HEX-018', product_active: true,  product_owner: 'Praveen Kumar' },
-
-  { id: 19, product_name: 'Hexagon Inventory Control',     product_code: 'HEX-019', product_active: true,  product_owner: 'Vignesh S' },
-  { id: 20, product_name: 'Hexagon Payment Hub',           product_code: 'HEX-020', product_active: true,  product_owner: 'Yaseer' },
-  { id: 21, product_name: 'Hexagon SMS Gateway',           product_code: 'HEX-021', product_active: true,  product_owner: 'Mohan Raj' },
-
-  { id: 22, product_name: 'Hexagon Vendor Suite',          product_code: 'HEX-022', product_active: true,  product_owner: 'Harish R' },
-  { id: 23, product_name: 'Hexagon Warranty System',       product_code: 'HEX-023', product_active: true,  product_owner: 'Vignesh S' },
-  { id: 24, product_name: 'Hexagon Purchase Order App',    product_code: 'HEX-024', product_active: true,  product_owner: 'Thinesh Ananth' },
-
-  { id: 25, product_name: 'Arches Inventory Sync',       product_code: 'ARC-025', product_active: true,  product_owner: 'Praveen Kumar' },
-  { id: 26, product_name: 'Arches Sales Dashboard',      product_code: 'ARC-026', product_active: true,  product_owner: 'Vishnu S' },
-  { id: 27, product_name: 'Arches Scheduler Pro',        product_code: 'ARC-027', product_active: true,  product_owner: 'Harish R' },
-
-  { id: 28, product_name: 'Hexagon Reports Hub',           product_code: 'HEX-028', product_active: true,  product_owner: 'Yaseer' },
-  { id: 29, product_name: 'Hexagon Asset Manager',         product_code: 'HEX-029', product_active: true,  product_owner: 'Mohan Raj' },
-  { id: 30, product_name: 'Hexagon Data Lake',             product_code: 'HEX-030', product_active: true,  product_owner: 'Thinesh Ananth' },
-];
-
-
-
 export default function ProductTable() {
-    const { t } = useTranslation(); 
+  const { t } = useTranslation(); 
+
+  // Move ALL mock data INSIDE the component
+  const mockProducts = useMemo(() => [
+     { id: 1,  product_name: t("product_list.product_name_1"), product_code: t("product_list.product_code_1"), product_active: true,  product_owner: t("product_list.product_owner_1") },
+    { id: 2,  product_name: t("product_list.product_name_2"), product_code: t("product_list.product_code_2"), product_active: true,  product_owner: t("product_list.product_owner_2") },
+    { id: 3,  product_name: t("product_list.product_name_3"), product_code: t("product_list.product_code_3"), product_active: true,  product_owner: t("product_list.product_owner_3") },
+
+    { id: 4,  product_name: t("product_list.product_name_4"), product_code: t("product_list.product_code_4"), product_active: true,  product_owner: t("product_list.product_owner_4") },
+    { id: 5,  product_name: t("product_list.product_name_5"), product_code: t("product_list.product_code_5"), product_active: true,  product_owner: t("product_list.product_owner_5") },
+    { id: 6,  product_name: t("product_list.product_name_6"), product_code: t("product_list.product_code_6"), product_active: true,  product_owner: t("product_list.product_owner_6") },
+
+    { id: 7,  product_name: t("product_list.product_name_7"), product_code: t("product_list.product_code_7"), product_active: true,  product_owner: t("product_list.product_owner_7") },
+    { id: 8,  product_name: t("product_list.product_name_8"), product_code: t("product_list.product_code_8"), product_active: true,  product_owner: t("product_list.product_owner_8") },
+    { id: 9,  product_name: t("product_list.product_name_9"), product_code: t("product_list.product_code_9"), product_active: true,  product_owner: t("product_list.product_owner_9") },
+
+    { id: 10, product_name: t("product_list.product_name_10"), product_code: t("product_list.product_code_10"), product_active: true,  product_owner: t("product_list.product_owner_10") },
+    { id: 11, product_name: t("product_list.product_name_11"), product_code: t("product_list.product_code_11"), product_active: true,  product_owner: t("product_list.product_owner_11") },
+    { id: 12, product_name: t("product_list.product_name_12"), product_code: t("product_list.product_code_12"), product_active: true,  product_owner: t("product_list.product_owner_12") },
+
+    { id: 13, product_name: t("product_list.product_name_13"), product_code: t("product_list.product_code_13"), product_active: true,  product_owner: t("product_list.product_owner_13") },
+    { id: 14, product_name: t("product_list.product_name_14"), product_code: t("product_list.product_code_14"), product_active: true,  product_owner: t("product_list.product_owner_14") },
+    { id: 15, product_name: t("product_list.product_name_15"), product_code: t("product_list.product_code_15"), product_active: true,  product_owner: t("product_list.product_owner_15") },
+
+    { id: 16, product_name: t("product_list.product_name_16"), product_code: t("product_list.product_code_16"), product_active: true,  product_owner: t("product_list.product_owner_16") },
+    { id: 17, product_name: t("product_list.product_name_17"), product_code: t("product_list.product_code_17"), product_active: true,  product_owner: t("product_list.product_owner_17") },
+    { id: 18, product_name: t("product_list.product_name_18"), product_code: t("product_list.product_code_18"), product_active: true,  product_owner: t("product_list.product_owner_18") },
+
+    { id: 19, product_name: t("product_list.product_name_19"), product_code: t("product_list.product_code_19"), product_active: true,  product_owner: t("product_list.product_owner_19") },
+    { id: 20, product_name: t("product_list.product_name_20"), product_code: t("product_list.product_code_20"), product_active: true,  product_owner: t("product_list.product_owner_20") },
+    { id: 21, product_name: t("product_list.product_name_21"), product_code: t("product_list.product_code_21"), product_active: true,  product_owner: t("product_list.product_owner_21") },
+
+    { id: 22, product_name: t("product_list.product_name_22"), product_code: t("product_list.product_code_22"), product_active: true,  product_owner: t("product_list.product_owner_22") },
+    { id: 23, product_name: t("product_list.product_name_23"), product_code: t("product_list.product_code_23"), product_active: true,  product_owner: t("product_list.product_owner_23") },
+    { id: 24, product_name: t("product_list.product_name_24"), product_code: t("product_list.product_code_24"), product_active: true,  product_owner: t("product_list.product_owner_24") },
+
+    { id: 25, product_name: t("product_list.product_name_25"), product_code: t("product_list.product_code_25"), product_active: true,  product_owner: t("product_list.product_owner_25") },
+    { id: 26, product_name: t("product_list.product_name_26"), product_code: t("product_list.product_code_26"), product_active: true,  product_owner: t("product_list.product_owner_26") },
+    { id: 27, product_name: t("product_list.product_name_27"), product_code: t("product_list.product_code_27"), product_active: true,  product_owner: t("product_list.product_owner_27") },
+    
+    { id: 28, product_name: t("product_list.product_name_28"), product_code: t("product_list.product_code_28"), product_active: true,  product_owner: t("product_list.product_owner_28") },
+    { id: 29, product_name: t("product_list.product_name_29"), product_code: t("product_list.product_code_29"), product_active: true,  product_owner: t("product_list.product_owner_29") },
+    { id: 30, product_name: t("product_list.product_name_30"), product_code: t("product_list.product_code_30"), product_active: true,  product_owner: t("product_list.product_owner_30") },
+  ] as Product[], [t]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
   const [sorting, setSorting] = useState({

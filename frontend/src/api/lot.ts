@@ -25,7 +25,7 @@ export interface LotFilters {
   homeType?: string;
 }
 
-export const getLots = async (filters: LotFilters = {},page:number,id:number) => {
+export const getLots = async (filters: LotFilters = {},page:number,id:number,lang?: string) => {
 
     const params: Record<string, any> = {};
 
@@ -35,7 +35,7 @@ export const getLots = async (filters: LotFilters = {},page:number,id:number) =>
   if (id) params.community_id = id;
   if (filters.agent) params.agent = filters.agent;
   if (filters.homeType) params.home_type = filters.homeType;
-  
+  if (lang) params.lang = lang;
   const { data } = await axios.get(`/lots`,{params});
   return data;
 };

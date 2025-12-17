@@ -271,7 +271,7 @@ const checkWhatsAppStatus = async () => {
 
 export default function Dashboard() {
 
-  const { t } = useTranslation();
+  const { t , i18n } = useTranslation();
   const { user } = useAuth()
   const [loading, setLoading] = useState(false);
 
@@ -384,7 +384,7 @@ const handleSelectToSales = (date: Date | undefined) => {
   const fetchMatrix = async () => {
       setLoading(true);
     try {
-      const data = await getMatrix();
+      const data = await getMatrix(i18n.language);
       setMetrix(data.metrics);
     } catch (error) {
       handleApiError(error, "Failed to fetch matrix");
@@ -401,7 +401,7 @@ const handleSelectToSales = (date: Date | undefined) => {
       const toDate = to ? formatDateForApi(to) : "";
       // ✅ Start loader
       setRevenueLoading(true);
-      const result = await getRevenueTask(fromDate, toDate);
+      const result = await getRevenueTask(fromDate, toDate, i18n.language);
       setRevenueChart(result.total_revenue_chart);
     } catch (error) {
       handleApiError(error, "Failed to fetch revenue task");
@@ -419,7 +419,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     // ✅ Start loader
     setPipelineLoading(true);
 
-    const result = await getSalesPipeline(fromDate, toDate, pipeline);
+    const result = await getSalesPipeline(fromDate, toDate, pipeline, i18n.language);
 
     const pipelineData: SalesPipelineData = {
       data: result.sales_pipeline.data.map((item: any) => ({
@@ -445,7 +445,7 @@ const handleSelectToSales = (date: Date | undefined) => {
   const fetchLeadReports = async () => {
     try {
       
-      const res = await getLeadReports(filterType);
+      const res = await getLeadReports(filterType, i18n.language);
 
       const formatted = res.lead_source_report.map((item: any, index: number) => ({
         id: String(index + 1),
@@ -486,7 +486,7 @@ const handleSelectToSales = (date: Date | undefined) => {
   useEffect(() => {
     fetchMatrix();
     fetchRevenueTask(fromDateSales, toDateSales);
-  }, []);
+  }, [i18n.language]);
   
 
   useEffect(() => {
@@ -519,13 +519,13 @@ const handleSelectToSales = (date: Date | undefined) => {
   }
 
     fetchSalesPipeline(fromDateSales, toDateSales, selectedPipeline);
-  }, [fromDateSales, toDateSales, selectedPipeline]);
+  }, [fromDateSales, toDateSales, selectedPipeline, i18n.language]);
 
 
   // Fetch lead reports on filter change
   useEffect(() => {
     fetchLeadReports();
-  }, [filterType]);
+  }, [filterType, i18n.language]);
 
   // Filter functions
   useEffect(() => {
@@ -976,11 +976,11 @@ const handleSelectToSales = (date: Date | undefined) => {
                                     >
                                       <FormControl>
                                         <SelectTrigger className="w-[150px] lg:w-[130px]">
-                                          <SelectValue placeholder="All" />
+                                          <SelectValue placeholder={t('common.all')} />
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent className="w-full">
-                                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">All</SelectItem>
+                                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t('common.all')}</SelectItem>
 
                                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                                           <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" title={pipeline.name} key={pipeline.id} value={String(pipeline.id)}>

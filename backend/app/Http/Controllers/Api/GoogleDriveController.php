@@ -77,7 +77,7 @@ class GoogleDriveController extends Controller
         ]);
     }
 
-    public function listFolders(Request $request)
+public function listFolders(Request $request)
 {
     $status = $this->resolver->status();
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -92,9 +92,9 @@ class GoogleDriveController extends Controller
         $pageToken = $request->input('pageToken');
         $page = (int) $request->input('page', 1);
 
-         $search = $request->input('search', '');
-         $sortBy = $request->input('sort_by', 'name'); // name, date, size
-         $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
+        $search = $request->input('search', '');
+        $sortBy = $request->input('sort_by', 'name'); // name, date, size
+        $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
 
         $query = "'{$folderId}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'";
 
@@ -104,22 +104,22 @@ class GoogleDriveController extends Controller
             $query .= " and name contains '{$search}'";
         }
 
-                    // Map frontend sort options to Google Drive fields
-            $sortMap = [
-                'name' => 'name',
-                'date' => 'modifiedTime',
-                'size' => 'quotaBytesUsed', // files only, folders usually ignore
-            ];
+        // Map frontend sort options to Google Drive fields
+        $sortMap = [
+            'name' => 'name',
+            'date' => 'modifiedTime',
+            'size' => 'quotaBytesUsed', // files only, folders usually ignore
+        ];
 
-            $orderBy = $sortMap[$sortBy] ?? 'name';
-            $orderBy .= " $sortDirection";
+        $orderBy = $sortMap[$sortBy] ?? 'name';
+        $orderBy .= " $sortDirection";
 
-            $params = [
-                'q' => $query,
-                'pageSize' => 50,
-                'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
-                'orderBy' => $orderBy, // <-- add this
-            ];
+        $params = [
+            'q' => $query,
+            'pageSize' => 50,
+            'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
+            'orderBy' => $orderBy, // <-- add this
+        ];
 
         if ($pageToken) $params['pageToken'] = $pageToken;
 
@@ -138,20 +138,25 @@ class GoogleDriveController extends Controller
             ];
         }
         
-     $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId);
-
-
+        $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId);
 
         return response()->json([
-            'folders' => $formattedFolders,
-            'breadcrumbs' => $breadcrumbs,
+            'code' => 200,
+            'message' => "Folders retrieved successfully",
+            'data' => \App\Http\Resources\GoogleDriveFolderResource::collection($formattedFolders),
+            'meta' => [
+                'breadcrumbs' => $breadcrumbs,
+                'total_folders' => count($formattedFolders),
+                'next_page_token' => $result->getNextPageToken(),
+            ],
         ]);
     } catch (\Exception $e) {
         return response()->json([
+            'code' => 403,
             'error' => 'google_token_invalid',
             'message' => $e->getMessage(),
             'action' => 'Please reconnect your Google Drive account.'
-        ], 403);
+        ]);
     }
 }
 protected function getFolderBreadcrumbs($drive, $folderId)

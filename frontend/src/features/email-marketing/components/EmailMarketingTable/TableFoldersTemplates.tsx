@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { useEmailFolders, useDeleteEmailFolder, useEmailFolderById } from "../../hooks/useEmailTemplates"
 import EditFolderDialog from "./EditFolderDialog"
+import { useTranslation } from "react-i18next"
 
 const DocumentListView: React.FC = () => {
   const navigate = useNavigate()
@@ -34,8 +35,8 @@ const DocumentListView: React.FC = () => {
   // 🧩 Delete dialog states
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [selectedFolder, setSelectedFolder] = useState<DocumentFolderItem | null>(null)
-
-  const { data, isLoading, isError, isFetching } = useEmailFolders(page, search)
+  const { i18n } = useTranslation();
+  const { data, isLoading, isError, isFetching } = useEmailFolders(page, search, i18n.language)
   const { mutate: deleteFolder, isPending } = useDeleteEmailFolder()
   const { data: folderData } = useEmailFolderById(selectedId!, !!selectedId && openEdit)
 

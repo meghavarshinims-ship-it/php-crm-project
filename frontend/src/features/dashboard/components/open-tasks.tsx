@@ -14,14 +14,14 @@ type TaskItem = {
 
 
 export function OpenTasks() {
-    const { t } = useTranslation();
+    const { t , i18n} = useTranslation();
     const [tasks, setTasks] = useState<TaskItem[]>([]); 
 
       useEffect(() => {
 
       async function fetchTasks() {
       try {
-      const data = await getTasks();
+      const data = await getTasks(i18n.language); // pass language
 
       const formatted: TaskItem[] = data.open_tasks.map((task: any) => ({
       title: task.title ?? "",
@@ -39,7 +39,7 @@ export function OpenTasks() {
 
       fetchTasks()
 
-      }, []);
+      }, [i18n.language]);
 
 
   return (

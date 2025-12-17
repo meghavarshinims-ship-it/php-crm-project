@@ -43,7 +43,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         from: undefined,
         to: undefined,
     });
-const { t } = useTranslation();
+const { t, i18n } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -123,7 +123,7 @@ const { t } = useTranslation();
             canAutoSearch.current = true;
             handleSearch();
         }
-    }, [datesReady, ownersReady, sourcesReady, statusReady]);
+    }, [datesReady, ownersReady, sourcesReady, statusReady, i18n.language]);
 
 
     const handleSearch = async () => {
@@ -149,7 +149,7 @@ const { t } = useTranslation();
                 sort_order,
             };
 
-            const result = await getOpportunityConversionReport(filters);
+            const result = await getOpportunityConversionReport(filters, i18n.language);
 
             onDataFetched(
                 result.rows,
@@ -197,6 +197,7 @@ const { t } = useTranslation();
 
             const response = await axios.post("/reports/contact-conversion", payload, {
                 responseType: "blob",
+                params: { lang: i18n.language },
             });
 
             const blob = new Blob([response.data], {

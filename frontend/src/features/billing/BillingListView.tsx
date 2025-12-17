@@ -45,8 +45,8 @@ const BillingListView: React.FC = () => {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/billing/" as any })
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
-  const { t } = useTranslation()
-  const { data: billings, isLoading, isError } = useBills(page, searchQuery)
+  const { t, i18n } = useTranslation()
+  const { data: billings, isLoading, isError } = useBills(page, searchQuery, i18n.language)
 
   const columns = useMemo(() => getBillingColumns({ setPage, t }), [billings])
 

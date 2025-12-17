@@ -15,6 +15,8 @@ use App\Models\Tenant\Company;
 use App\Models\Country;
 use App\Models\State;
 use App\Models\City;
+use App\Http\Resources\ResellerResource;
+
 
 use App\Jobs\SendResellerCreationWelcomeJob;
 use Illuminate\Http\Request;
@@ -160,6 +162,7 @@ public function index(Request $request)
 {
     try {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
+        $lang = $request->input('lang', 'en'); // Add this line
         $result = $this->resellerService->listResellers($request);
         
         // Handle 'all' limit
@@ -167,16 +170,21 @@ public function index(Request $request)
             $data = $result instanceof \Illuminate\Database\Eloquent\Collection 
                 ? $result 
                 : collect($result);
+            
+            // ONLY ADD THESE 3 LINES
+            $customRequest = new \Illuminate\Http\Request();
+            $customRequest->merge(['lang' => $lang]);
+            $transformedData = ResellerResource::collection($data)->toArray($customRequest);
                 
             return response()->json([
                 'success' => true,
                 'message' => 'Resellers retrieved successfully',
-                'data' => $data->values(),
+                'data' => $transformedData, // Change from $data->values() to $transformedData
                 'meta' => [
                     'current_page' => 1,
                     'last_page' => 1,
-                    'per_page' => $data->count(),
-                    'total' => $data->count(),
+                    'per_page' => count($transformedData), // Change from $data->count()
+                    'total' => count($transformedData), // Change from $data->count()
                 ],
                 'links' => [
                     [
@@ -203,6 +211,11 @@ public function index(Request $request)
 
         // Check if the result is already paginated
         if ($result instanceof \Illuminate\Pagination\LengthAwarePaginator) {
+            // ONLY ADD THESE 3 LINES
+            $customRequest = new \Illuminate\Http\Request();
+            $customRequest->merge(['lang' => $lang]);
+            $transformedItems = ResellerResource::collection($result->items())->toArray($customRequest);
+            
             // Generate proper pagination links
             $links = [];
 
@@ -235,7 +248,7 @@ public function index(Request $request)
             return response()->json([
                 'success' => true,
                 'message' => 'Resellers retrieved successfully',
-                'data' => $result->items(),
+                'data' => $transformedItems, // Change from $result->items() to $transformedItems
                 'meta' => [
                     'current_page' => $result->currentPage(),
                     'last_page' => $result->lastPage(),
@@ -258,6 +271,11 @@ public function index(Request $request)
             : count($result);
         
         $lastPage = ceil($total / $limit);
+        
+        // ONLY ADD THESE 3 LINES
+        $customRequest = new \Illuminate\Http\Request();
+        $customRequest->merge(['lang' => $lang]);
+        $transformedData = ResellerResource::collection($paginatedData)->toArray($customRequest);
         
         // Generate proper pagination links for manual pagination
         $baseUrl = request()->url();
@@ -297,7 +315,7 @@ public function index(Request $request)
         return response()->json([
             'success' => true,
             'message' => 'Resellers retrieved successfully',
-            'data' => $paginatedData->values(),
+            'data' => $transformedData, // Change from $paginatedData->values() to $transformedData
             'meta' => [
                 'current_page' => (int)$page,
                 'last_page' => $lastPage,

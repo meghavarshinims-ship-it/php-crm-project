@@ -54,11 +54,10 @@ export function HomeDesignsTable({
   data?: any[]
   refreshTrigger:number
 }) {
-  const { t } = useTranslation()
+  const { t , i18n} = useTranslation()
   const [homeDesigns, setHomeDesigns] = useState(initialData ?? [])
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-
 
   const [filters, setFilters] = useState<Filters>({
     search: '',
@@ -90,7 +89,9 @@ export function HomeDesignsTable({
         baths: params.baths.join(',') || undefined,
         square_feet: params.squareFeet.join(',') || undefined,
         page: params.page,
-      })
+      },
+      i18n.language
+    )
 
       const formatted = data.map((d: any) => ({
         ...d,
@@ -117,7 +118,7 @@ export function HomeDesignsTable({
       setIsLoading(false)
       isFirstLoad.current = false
     }
-  }, [])
+  }, [i18n.language])
 
 
   useEffect(() => {

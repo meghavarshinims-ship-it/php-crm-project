@@ -158,9 +158,10 @@ export interface EmailFolderListResponse {
 
 export const getEmailFolders = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  lang?: string
 ): Promise<EmailFolderListResponse> => {
-  const params: any = { page }
+  const params: any = { page, lang  }
 
   // 👇 backend expects ?name=xxx
   if (searchQuery) {

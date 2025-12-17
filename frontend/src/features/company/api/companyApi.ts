@@ -61,9 +61,10 @@ export interface CompanyListResponse {
 export const getCompanies = async (
   page = 1,
   searchQuery = '',
-  reseller_id = 0
+  reseller_id = 0,
+  lang?: string
 ): Promise<CompanyListResponse> => {
-  const params: Record<string, any> = { page, search: searchQuery }
+  const params: Record<string, any> = { page, search: searchQuery , lang}
   if (reseller_id > 0) params.reseller_id = reseller_id
   const { data } = await axios.get('/companies', { params })
   return data

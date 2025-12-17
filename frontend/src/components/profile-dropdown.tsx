@@ -20,10 +20,12 @@ import { useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useTranslation } from 'react-i18next'
+
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
-
+  const { t } = useTranslation()
 
 
 
@@ -189,7 +191,7 @@ export function ProfileDropdown() {
           onClick={handleProfile}
           className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
         >
-          My Profile
+          {t('common.my_profile')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -197,7 +199,7 @@ export function ProfileDropdown() {
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
         >
           <LogOut />
-          Log out
+          {t('common.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

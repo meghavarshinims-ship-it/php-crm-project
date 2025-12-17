@@ -257,6 +257,13 @@ function TaskCard({
   onEdit,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const descriptionElement = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+      if (descriptionElement.current) {
+          descriptionElement.current.innerHTML = description;
+      }
+  }, [description]);
 
   const statusColorMap = {
     todo: 'bg-yellow-100 text-yellow-600',
@@ -363,9 +370,10 @@ function TaskCard({
           className='cursor-pointer text-sm text-[#535862]'
         >
           <p
+            ref={descriptionElement}
             className={`transition-all duration-300 ${expanded
               ? 'line-clamp-none'
-              : 'overflow-hidden text-ellipsis whitespace-nowrap'
+              : 'overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2'
               }`}
             title={!expanded ? description : ''}
           >
@@ -2546,46 +2554,91 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const pipelineId = watch('pipelineId')
 
   useEffect(() => {
-    if (pipelineId) {
-      getOpportunityStages(pipelineId)
-        .then((res) => {
-          // If current opportunityStage not in res, add it manually
-          const currentStageId = data?.opportunityStage?.id
-          let updatedStages = res || []
-
-          if (
-            currentStageId &&
-            !updatedStages.find((stage: Stage) => stage.id === currentStageId)
-          ) {
-            updatedStages = [
-              ...updatedStages,
-              {
-                id: currentStageId,
-                name: data.opportunityStage.name || 'Current Stage',
-              },
-            ]
-          }
-
-          setStages(updatedStages)
-        })
-        .catch(() => setStages([]))
-    } else {
-      setStages([])
+    if (!pipelineId) {
+      setStages([]);
+      setValue("stageId", null);
+      return;
     }
+
+    getOpportunityStages(pipelineId)
+      .then((res: Stage[]) => {
+        let stagesFromApi: Stage[] = res || [];
+
+        // Add current saved stage if missing
+        //const initialStage = data?.opportunityStage;
+        if (!stagesFromApi.find(s => s.id)) {
+          stagesFromApi = [...stagesFromApi];
+        }
+
+        setStages(stagesFromApi);
+
+        // Set stageId
+        const initialStageId = data?.opportunityStage?.id;
+        setValue("stageId", initialStageId || null);
+      })
+      .catch(() => {
+        setStages([]);
+        setValue("stageId", null);
+      });
+  }, [pipelineId, data, setValue]);
+
+  useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json')
-        const data = await resp.json()
+        const resp = await fetch("https://ipinfo.io/json");
+        const data = await resp.json();
         if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
+          setDefaultCountry(String(data.country).toLowerCase() || "in");
         }
       } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+        console.warn("IP-based detection failed");
       }
-    }
-    detectUserCountry()
-  }, [pipelineId, data?.opportunityStage])
+    };
+
+    detectUserCountry();
+  }, []);
+
+  // useEffect(() => {
+  //   if (pipelineId) {
+  //     getOpportunityStages(pipelineId)
+  //       .then((res) => {
+  //         // If current opportunityStage not in res, add it manually
+  //         const currentStageId = data?.opportunityStage?.id
+  //         let updatedStages = res || []
+
+  //         if (
+  //           currentStageId &&
+  //           !updatedStages.find((stage: Stage) => stage.id === currentStageId)
+  //         ) {
+  //           updatedStages = [
+  //             ...updatedStages,
+  //             {
+  //               id: currentStageId,
+  //               name: data.opportunityStage.name || 'Current Stage',
+  //             },
+  //           ]
+  //         }
+
+  //         setStages(updatedStages)
+  //       })
+  //       .catch(() => setStages([]))
+  //   } else {
+  //     setStages([])
+  //   }
+  //   const detectUserCountry = async () => {
+  //     try {
+  //       const resp = await fetch('https://ipinfo.io/json')
+  //       const data = await resp.json()
+  //       if (data?.country) {
+  //         const detected = String(data.country).toLowerCase()
+  //         setDefaultCountry(detected || 'in')
+  //       }
+  //     } catch {
+  //       console.warn('IP-based detection failed, falling back to server location')
+  //     }
+  //   }
+  //   detectUserCountry()
+  // }, [pipelineId, data?.opportunityStage])
 
   // const selectedTags = watch('tags')
   const additionalContactsSelected = watch('additionalContacts')
@@ -2603,10 +2656,17 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   useEffect(() => {
     setLoading(true)
     if (data && !selectDataLoading && Object.keys(data).length > 0) {
-      reset(normalizeOpportunityData(data))
+      //reset(normalizeOpportunityData(data))
       setLoading(false)
     }
   }, [data, reset, selectDataLoading, stages])
+
+  const { formState } = form;
+  useEffect(() => {
+    if (data && !selectDataLoading && !formState.isDirty) {
+      reset(normalizeOpportunityData(data));
+    }
+  }, [data, selectDataLoading]);
 
   // const toggleTag = (tagId: number) => {
   //   const newTags = selectedTags.includes(tagId)
@@ -2695,7 +2755,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
       await updateOpportunity(data.id, payload)
       toast.success('Opportunity updated successfully', { duration: 3000 })
-      navigate({ to: `/${identifier}/opportunities/` })
+      //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -2752,7 +2812,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   </Label>
                   <Input
                     {...field}
-                    placeholder={t("opportunity.edit_opportunity.enter_primary_contact_name")}
+                    placeholder={t("opportunity.edit_opportunity.placeholder_primary_contact_name")}
                     className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
                     disabled={true}
                   />
@@ -2927,7 +2987,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder={t("opportunity.edit_opportunity.select_pipeline")} />
+                    <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_pipeline")} />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.length > 0 ? (
@@ -2972,7 +3032,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     <SelectTrigger
                       className={`w-full border-1 ${fieldState.error ? 'border-red-500' : ''}`}
                     >
-                      <SelectValue placeholder={t("opportunity.edit_opportunity.select_stage")} />
+                      <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_stage")} />
                     </SelectTrigger>
                     <SelectContent>
                       {stages.length > 0 ? (
@@ -3156,7 +3216,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       value={String(field.value ?? '')}
                     >
                       <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder={t("opportunity.edit_opportunity.select_follow_up")} />
+                        <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_follow_up")} />
                       </SelectTrigger>
                       <SelectContent className='max-h-[250px]'>
                         {followUps.length > 0 ? (
@@ -3195,7 +3255,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       value={field.value ?? ''}
                     >
                       <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder={t("opportunity.edit_opportunity.select_industry")} />
+                        <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_industry_type")} />
                       </SelectTrigger>
                       <SelectContent>
                         {industries.length > 0 ? (

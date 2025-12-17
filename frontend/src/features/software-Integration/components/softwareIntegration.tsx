@@ -24,8 +24,8 @@ import { getGeminiProvider } from "@/api/gemini"
 import { useConnectionStatusStore } from "@/stores/connectionStatus"
 import { WabaSelectionModal } from "../components/WabaSelectionModal"
 import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
-import { getSendGridDetails } from "@/api/sendgrid";
-
+import { getSendGridDetails } from "@/api/sendgrid"
+import { useTranslation } from "react-i18next"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -39,6 +39,7 @@ const getQualityRatingColor = (rating: string) => {
             return 'text-gray-600 bg-gray-100'
     }
 }
+
 const formatExpiryDate = (dateString: string) => {
     try {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -52,13 +53,13 @@ const formatExpiryDate = (dateString: string) => {
 }
 
 export default function WhatsAppConnect() {
+    const { t } = useTranslation()
     const [isConnected, setIsConnected] = useState(false)
     const [loading, setLoading] = useState(true)
     const [connecting, setConnecting] = useState(false)
     const [disconnecting, setDisconnecting] = useState(false)
     const [credentials, setCredentials] = useState<WhatsAppCredentials | null>(null)
     
-    //  Add WABA selection state
     const [availableWabaAccounts, setAvailableWabaAccounts] = useState<WhatsAppWabaAccount[]>([])
     const [showWabaSelection, setShowWabaSelection] = useState(false)
     const [facebookResponse, setFacebookResponse] = useState<any>(null)
@@ -66,10 +67,8 @@ export default function WhatsAppConnect() {
 
     const FACEBOOK_APP_ID = import.meta.env.VITE_PUBLIC_FACEBOOK_APP_ID;
 
-    // Initialize Facebook SDK and check status
     useEffect(() => {
         const initFacebookSDK = () => {
-            // Check if Facebook SDK is already loaded
             if (window.FB) {
                 return
             }
@@ -83,7 +82,6 @@ export default function WhatsAppConnect() {
                 })
             }
 
-            // Load Facebook SDK
             const script = document.createElement('script')
             script.src = "https://connect.facebook.net/en_US/sdk.js"
             script.async = true
@@ -95,25 +93,21 @@ export default function WhatsAppConnect() {
         checkConnectionStatus()
     }, [])
 
-    // Check WhatsApp connection status and stored WABA accounts
     const checkConnectionStatus = async () => {
         try {
             setLoading(true)
             
-            // Check WhatsApp connection status
             const statusData = await getWhatsAppStatus()
             setIsConnected(statusData.connected)
             if (statusData.credentials) {
                 setCredentials(statusData.credentials)
             }
 
-            // Get stored WABA accounts if connected
             if (statusData.connected) {
                 try {
                     const wabaData = await getStoredWabaAccounts()
-                    console.log('WABA Data:', wabaData) // Debug log
+                    console.log('WABA Data:', wabaData)
                     
-                    // Fix: Check for code 200 instead of success property
                     if (wabaData.data?.selected_waba) {
                         setSelectedWaba(wabaData.data.selected_waba)
                     }
@@ -130,63 +124,56 @@ export default function WhatsAppConnect() {
         }
     }
 
-    //  Handle async operations inside the callback
     const handleWabaAccountsFlow = async (response: any) => {
         const accessToken = response.authResponse.accessToken
         const userId = response.authResponse.userID
 
         try {
-            //  Get available WABA accounts first
             const wabaResponse = await getAvailableWabaAccounts({
                 access_token: accessToken,
                 user_id: userId
             })
 
-            //  Fixed: Check for success response properly based on your API response structure
             if (wabaResponse.code !== 200 || !wabaResponse.data) {
-                throw new Error(wabaResponse.message || 'Failed to get WABA accounts')
+                throw new Error(wabaResponse.message || t('integrations.whatsapp.errors.failed_to_get_waba'))
             }
 
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error('No WhatsApp Business Accounts found for your account')
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
                 setConnecting(false)
                 return
             }
 
-            //  Always show selection modal regardless of account count
             setAvailableWabaAccounts(wabaAccounts)
             setFacebookResponse(response)
             setShowWabaSelection(true)
-            setConnecting(false) // Reset for modal
+            setConnecting(false)
 
         } catch (error: any) {
             console.error('Error getting WABA accounts:', error)
-            toast.error(error.message || 'Failed to get WABA account information')
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_get_waba_info'))
             setConnecting(false)
         }
     }
 
-    //  Updated Facebook login handler with WABA selection
     const handleFacebookLogin = () => {
         if (!window.FB) {
-            toast.error('Facebook SDK not loaded. Please refresh the page and try again.')
+            toast.error(t('integrations.whatsapp.errors.facebook_sdk_not_loaded'))
             return
         }
 
         setConnecting(true)
 
-        //  Removed async keyword from the callback function
         window.FB.login(function (response: any) {
             console.log('Facebook Login Response:', response)
 
             if (response.status === 'connected') {
-                //  Call the async function separately
                 handleWabaAccountsFlow(response)
             } else {
                 console.error('Facebook login failed:', response)
-                toast.error('Facebook login failed. Please try again.')
+                toast.error(t('integrations.whatsapp.errors.facebook_login_failed'))
                 setConnecting(false)
             }
         }, {
@@ -194,7 +181,6 @@ export default function WhatsAppConnect() {
         })
     }
 
-    //  Handle WABA selection
     const handleWabaSelection = async (selectedWaba: WhatsAppWabaAccount) => {
         try {
             setConnecting(true)
@@ -203,13 +189,12 @@ export default function WhatsAppConnect() {
             await selectWabaWithCredentials(facebookResponse, selectedWaba)
         } catch (error: any) {
             console.error('Error selecting WABA:', error)
-            toast.error(error.message || 'Failed to select WABA account')
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_select_waba'))
         } finally {
             setConnecting(false)
         }
     }
 
-    //  Handle WABA selection cancel
     const handleWabaSelectionCancel = () => {
         setShowWabaSelection(false)
         setFacebookResponse(null)
@@ -217,29 +202,26 @@ export default function WhatsAppConnect() {
         setConnecting(false)
     }
 
-    //  Switch WABA Account for connected users
     const handleSwitchWaba = async () => {
         try {
             setConnecting(true)
             
-            // Get available WABA accounts using stored credentials
             const wabaResponse = await getAvailableWabaAccounts({
                 access_token: credentials?.access_token || '',
                 user_id: credentials?.facebook_user_id || ''
             })
 
             if (wabaResponse.code !== 200 || !wabaResponse.data) {
-                throw new Error(wabaResponse.message || 'Failed to get WABA accounts')
+                throw new Error(wabaResponse.message || t('integrations.whatsapp.errors.failed_to_get_waba'))
             }
 
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error('No WhatsApp Business Accounts found')
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
                 return
             }
 
-            // Show selection modal with current credentials
             setAvailableWabaAccounts(wabaAccounts)
             setFacebookResponse({
                 authResponse: {
@@ -251,13 +233,12 @@ export default function WhatsAppConnect() {
 
         } catch (error: any) {
             console.error('Error switching WABA:', error)
-            toast.error(error.message || 'Failed to load WABA accounts')
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_load_waba'))
         } finally {
             setConnecting(false)
         }
     }
 
-    //  Select WABA and save credentials
     const selectWabaWithCredentials = async (fbResponse: any, wabaAccount: WhatsAppWabaAccount) => {
         try {
             const payload = {
@@ -270,47 +251,45 @@ export default function WhatsAppConnect() {
             const result = await selectWabaAccount(payload)
 
             if (result.code === 200) {
-                toast.success('WhatsApp connected successfully!', { 
-                    description: `Connected to ${wabaAccount.business_name}`,
+                toast.success(t('integrations.whatsapp.messages.connected_successfully'), { 
+                    description: t('integrations.whatsapp.messages.connected_to', { businessName: wabaAccount.business_name }),
                     duration: 3000 
                 })
                 
                 useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
                 setIsConnected(true)
-                setSelectedWaba(wabaAccount) // Set immediately
+                setSelectedWaba(wabaAccount)
                 setConnecting(false)
                 
-                // Refresh status to get updated credentials and confirm selectedWaba
                 setTimeout(() => {
                     checkConnectionStatus()
                 }, 1000)
                 
             } else {
-                throw new Error(result.message || 'Failed to connect WhatsApp')
+                throw new Error(result.message || t('integrations.whatsapp.errors.failed_to_connect'))
             }
         } catch (error: any) {
             console.error('Failed to select WABA and save credentials:', error)
-            const errorMessage = error.response?.data?.message || error.message || 'Failed to connect WhatsApp. Please try again.'
+            const errorMessage = error.response?.data?.message || error.message || t('integrations.whatsapp.errors.failed_to_connect_retry')
             toast.error(errorMessage, { duration: 3000 })
             throw error
         }
     }
 
-    // Disconnect WhatsApp using API
     const handleDisconnect = async () => {
         try {
             setDisconnecting(true)
 
             await disconnectWhatsApp()
 
-            toast.success('WhatsApp disconnected successfully!', { duration: 3000 })
+            toast.success(t('integrations.whatsapp.messages.disconnected_successfully'), { duration: 3000 })
             setIsConnected(false)
             setCredentials(null)
             setSelectedWaba(null)
             useConnectionStatusStore.getState().setWhatsAppConnectionStatus(false)
         } catch (error: any) {
             console.error('Failed to disconnect:', error)
-            const errorMessage = error.response?.data?.message || 'Failed to disconnect WhatsApp. Please try again.'
+            const errorMessage = error.response?.data?.message || t('integrations.whatsapp.errors.failed_to_disconnect')
             toast.error(errorMessage, { duration: 3000 })
         } finally {
             setDisconnecting(false)
@@ -320,29 +299,29 @@ export default function WhatsAppConnect() {
     return (
         <>
             <IntegrationCard
-                name="WhatsApp"
+                name={t('integrations.whatsapp.name')}
                 icon={<FaWhatsapp size={40} />}
                 description={
                     <>
-                        Integrate WhatsApp to connect with over <b>2 billion customers</b>{" "}
-                        worldwide.{" "}
+                        {t('integrations.whatsapp.description.part1')}{" "}
+                        <b>{t('integrations.whatsapp.description.customers_count')}</b>{" "}
+                        {t('integrations.whatsapp.description.part2')}{" "}
                         <a
                             href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
                             target="_blank"
                             className="text-blue-600 hover:underline"
                         >
-                            Learn More
+                            {t('common.learn_more')}
                         </a>
                         {selectedWaba && (
                             <div className="mt-2 text-sm text-muted-foreground">
-                                Connected to: <span className="font-medium">{selectedWaba.business_name}</span>
-                                {/*  Add switch button for connected users */}
+                                {t('integrations.whatsapp.connected_to')}: <span className="font-medium">{selectedWaba.business_name}</span>
                                 <button
                                     onClick={handleSwitchWaba}
                                     className="ml-2 text-blue-600 hover:underline text-xs"
                                     disabled={connecting}
                                 >
-                                    Switch Account
+                                    {t('integrations.whatsapp.switch_account')}
                                 </button>
                             </div>
                         )}
@@ -352,7 +331,6 @@ export default function WhatsAppConnect() {
                 isLoading={loading}
                 credentials={{
                     account: credentials?.verified_name,
-                    //  Removed quality and status fields
                 }}
                 onConnect={() => handleFacebookLogin()}
                 onDisconnect={() => handleDisconnect()}
@@ -361,7 +339,6 @@ export default function WhatsAppConnect() {
                 expiryDate={formatExpiryDate(credentials?.token_expires_at || '')}
             />
 
-            {/*  WABA Selection Modal */}
             <WabaSelectionModal
                 wabaAccounts={availableWabaAccounts}
                 isOpen={showWabaSelection}
@@ -374,13 +351,14 @@ export default function WhatsAppConnect() {
 }
 
 export function TwilioConnect() {
+    const { t } = useTranslation()
     const [isConnected, setIsConnected] = useState(false)
     const [loading, setLoading] = useState(true)
     const [isConnecting, setConnecting] = useState(false)
     const [isDisconnecting, setDisconnecting] = useState(false)
     const [config, setConfig] = useState(null)
     const [open, setOpen] = useState(false)
-    const [viewOpen, setViewOpen] = useState(false);
+    const [viewOpen, setViewOpen] = useState(false)
 
     const handleConnect = (value: boolean) => {
         setOpen(value)
@@ -406,6 +384,7 @@ export function TwilioConnect() {
             setLoading(false)
         }
     }
+
     useEffect(() => {
         fetchTwilioDetails()
     }, [])
@@ -417,13 +396,13 @@ export function TwilioConnect() {
     return (
         <>
             <IntegrationCard
-                name="Twilio"
+                name={t('integrations.twilio.name')}
                 icon={<img src={TwilioIcon} alt="Twilio" className="w-10 h-10" />}
                 description={
                     <>
-                        Integrate Twilio to connect with over <b>2 billion customers</b>{" "}
-                        worldwide.{" "}
-                       
+                        {t('integrations.twilio.description.part1')}{" "}
+                        <b>{t('integrations.twilio.description.customers_count')}</b>{" "}
+                        {t('integrations.twilio.description.part2')}
                     </>
                 }
                 isConnected={isConnected}
@@ -431,8 +410,8 @@ export function TwilioConnect() {
                 credentials={{
                     account: "Twilio",
                     quality: (
-                        <span className={`text-xs px-2 py-1 rounded-full  ${getQualityRatingColor("GREEN")}`}>
-                            GREEN
+                        <span className={`text-xs px-2 py-1 rounded-full ${getQualityRatingColor("GREEN")}`}>
+                            {t('integrations.status.green')}
                         </span>
                     ),
                     status: "active",
@@ -443,12 +422,21 @@ export function TwilioConnect() {
                 isDisconnecting={isDisconnecting}
                 expiryDate={''}
             />
-            <ConnectTwilio configData={config} open={open} setOpen={handleConnect} setViewOpen={setViewOpen} openView={viewOpen} setConnecting={setConnecting} setDisconnecting={setDisconnecting} />
+            <ConnectTwilio 
+                configData={config} 
+                open={open} 
+                setOpen={handleConnect} 
+                setViewOpen={setViewOpen} 
+                openView={viewOpen} 
+                setConnecting={setConnecting} 
+                setDisconnecting={setDisconnecting} 
+            />
         </>
     )
 }
 
 export function OpenAIConnect() {
+    const { t } = useTranslation()
     const [isConnected, setIsConnected] = useState(false)
     const [loading, setLoading] = useState(true)
     const [isConnecting, setConnecting] = useState(false)
@@ -491,12 +479,13 @@ export function OpenAIConnect() {
     return (
         <>
             <IntegrationCard
-                name="OpenAI"
+                name={t('integrations.openai.name')}
                 icon={<img src={OpenAIIcon} alt="OpenAI" className="w-16 h-16" />}
                 description={
                     <>
-                        Integrate OpenAI to power <b>AI-driven workflows</b>, chatbots,
-                        and automation with intelligent APIs.
+                        {t('integrations.openai.description.part1')}{" "}
+                        <b>{t('integrations.openai.description.ai_workflows')}</b>
+                        {t('integrations.openai.description.part2')}
                     </>
                 }
                 isConnected={isConnected}
@@ -504,8 +493,8 @@ export function OpenAIConnect() {
                 credentials={{
                     account: "OpenAI",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
-                            ACTIVE
+                        <span className="text-xs px-2 py-1 rounded-full text-green-600 bg-green-100">
+                            {t('integrations.status.active')}
                         </span>
                     ),
                     status: "active",
@@ -530,6 +519,7 @@ export function OpenAIConnect() {
 }
 
 export function GeminiConnect() {
+    const { t } = useTranslation()
     const [isConnected, setIsConnected] = useState(false)
     const [loading, setLoading] = useState(true)
     const [isConnecting, setConnecting] = useState(false)
@@ -572,12 +562,13 @@ export function GeminiConnect() {
     return (
         <>
             <IntegrationCard
-                name="Gemini"
+                name={t('integrations.gemini.name')}
                 icon={<img src={GeminiIcon} alt="Gemini" className="w-16 h-16" />}
                 description={
                     <>
-                        Integrate Gemini to power <b>AI-driven workflows</b>, chatbots,
-                        and automation with intelligent APIs.
+                        {t('integrations.gemini.description.part1')}{" "}
+                        <b>{t('integrations.gemini.description.ai_workflows')}</b>
+                        {t('integrations.gemini.description.part2')}
                     </>
                 }
                 isConnected={isConnected}
@@ -585,8 +576,8 @@ export function GeminiConnect() {
                 credentials={{
                     account: "Gemini",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
-                            ACTIVE
+                        <span className="text-xs px-2 py-1 rounded-full text-green-600 bg-green-100">
+                            {t('integrations.status.active')}
                         </span>
                     ),
                     status: "active",
@@ -611,74 +602,70 @@ export function GeminiConnect() {
 }
 
 export function SendGridConnect() {
-  const [isConnected, setIsConnected] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [isConnecting, setConnecting] = useState(false);
-  const [isDisconnecting, setDisconnecting] = useState(false);
-  const [config, setConfig] = useState(null);
-  const [open, setOpen] = useState(false);
-  const [viewOpen, setViewOpen] = useState(false);
+    const { t } = useTranslation()
+    const [isConnected, setIsConnected] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [isConnecting, setConnecting] = useState(false)
+    const [isDisconnecting, setDisconnecting] = useState(false)
+    const [config, setConfig] = useState(null)
+    const [open, setOpen] = useState(false)
+    const [viewOpen, setViewOpen] = useState(false)
 
-  const fetchSendGridDetails = async () => {
-    try {
-      const sendgridDetails = await getSendGridDetails();
-      if (sendgridDetails) {
-        setIsConnected(true);
-        setConfig(sendgridDetails);
-        useConnectionStatusStore.getState().setSendGridConnectionStatus(true);
-      } else {
-        useConnectionStatusStore.getState().setSendGridConnectionStatus(false);
-        setIsConnected(false);
-      }
-    } catch (error) {
-      console.error("Error fetching SendGrid details:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSendGridDetails();
-  }, [isConnecting, isDisconnecting]);
-
-  return (
-    <>
-      <IntegrationCard
-        name="SendGrid"
-        icon={<img src={SendGridIcon} alt="SendGrid" className="w-10 h-10" />}
-        description={
-          <>
-            Connect your SendGrid SMTP to send verified and secure emails from
-            your CRM.
-          </>
+    const fetchSendGridDetails = async () => {
+        try {
+            const sendgridDetails = await getSendGridDetails()
+            if (sendgridDetails) {
+                setIsConnected(true)
+                setConfig(sendgridDetails)
+                useConnectionStatusStore.getState().setSendGridConnectionStatus(true)
+            } else {
+                useConnectionStatusStore.getState().setSendGridConnectionStatus(false)
+                setIsConnected(false)
+            }
+        } catch (error) {
+            console.error("Error fetching SendGrid details:", error)
+        } finally {
+            setLoading(false)
         }
-        isConnected={isConnected}
-        isLoading={loading}
-        credentials={{
-          account: "SendGrid SMTP",
-          quality: (
-            <span className="text-xs px-2 py-1 rounded-full  bg-green-100 text-green-700">
-              ACTIVE
-            </span>
-          ),
-          status: "active",
-        }}
-        onConnect={() => setOpen(true)}
-        onDisconnect={() => setViewOpen(true)}
-        isConnecting={isConnecting}
-        isDisconnecting={isDisconnecting}
-        expiryDate=""
-      />
+    }
 
-      <ConnectSendGrid
-        configData={config || {}}
-        open={open}
-        setOpen={setOpen}
-        setViewOpen={setViewOpen}
-        openView={viewOpen}
-        setConnecting={setConnecting}
-        setDisconnecting={setDisconnecting}
-      />
-    </>
-  );
+    useEffect(() => {
+        fetchSendGridDetails()
+    }, [isConnecting, isDisconnecting])
+
+    return (
+        <>
+            <IntegrationCard
+                name={t('integrations.sendgrid.name')}
+                icon={<img src={SendGridIcon} alt="SendGrid" className="w-10 h-10" />}
+                description={t('integrations.sendgrid.description')}
+                isConnected={isConnected}
+                isLoading={loading}
+                credentials={{
+                    account: "SendGrid SMTP",
+                    quality: (
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-100 text-green-700">
+                            {t('integrations.status.active')}
+                        </span>
+                    ),
+                    status: "active",
+                }}
+                onConnect={() => setOpen(true)}
+                onDisconnect={() => setViewOpen(true)}
+                isConnecting={isConnecting}
+                isDisconnecting={isDisconnecting}
+                expiryDate=""
+            />
+
+            <ConnectSendGrid
+                configData={config || {}}
+                open={open}
+                setOpen={setOpen}
+                setViewOpen={setViewOpen}
+                openView={viewOpen}
+                setConnecting={setConnecting}
+                setDisconnecting={setDisconnecting}
+            />
+        </>
+    )
 }

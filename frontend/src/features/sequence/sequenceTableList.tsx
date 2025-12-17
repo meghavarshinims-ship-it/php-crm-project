@@ -59,7 +59,7 @@ export const getSortIcon = (sort: any) => {
 export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
@@ -112,7 +112,7 @@ export default function SequenceTableList() {
           sort_order: sortOrder,
         };
 
-        const apiData = await getAllsequence(payload);
+        const apiData = await getAllsequence(payload, i18n.language);
 
         setLastPage(apiData.pagination?.last_page || 1);
         setTotal(apiData.pagination?.total || 0);
@@ -142,7 +142,7 @@ export default function SequenceTableList() {
     };
 
     fetchSequences();
-  }, [page, sorting]);
+  }, [page, sorting, i18n.language]);
 
   const handleToggleStatus = async (id: number, checked: boolean) => {
     const status = checked ? 1 : 0;
@@ -239,7 +239,7 @@ export default function SequenceTableList() {
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
             }`}
         >
-          {row.original.publish_at ? "Published" : "Draft"}
+          {row.original.publish_at ? t("common.published"): t("common.draft")}
         </span>
       ),
     },

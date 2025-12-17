@@ -282,7 +282,7 @@ export default function UserRole() {
 
     const loadPermissions = async () => {
       try {
-        const data = await addRolesPermission()
+        const data = await addRolesPermission(i18n.language)
 
         if (!isMounted) return
 
@@ -358,7 +358,7 @@ export default function UserRole() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     const delay = setTimeout(() => {

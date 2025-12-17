@@ -13,8 +13,7 @@ export interface LeadConversionFilters {
 
 }
 
-export const getLeadConversionReport = async (filters: LeadConversionFilters = {}) => {
-    console.log("filters======",filters)
+export const getLeadConversionReport = async (filters: LeadConversionFilters = {}, lang?: string) => {
     const payload = {
         from: filters.from || null,
         to: filters.to || null,
@@ -28,6 +27,8 @@ export const getLeadConversionReport = async (filters: LeadConversionFilters = {
 
     };
 
-    const { data } = await axios.post(`/reports/contacts-opportunities`, payload);
+    const { data } = await axios.post(`/reports/contacts-opportunities`, payload, {
+      params: { lang },
+    });
     return data.data; // return only report data
 };

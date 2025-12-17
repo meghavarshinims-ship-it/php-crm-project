@@ -50,9 +50,9 @@ export interface BillingListResponse {
   links: PaginationLinks
 }
 
-export const getBills = async (page = 1 , searchQuery: string): Promise<BillingListResponse> => {
+export const getBills = async (page = 1 , searchQuery: string, lang?: string): Promise<BillingListResponse> => {
   const { data } = await axios.get("/billings/list", {
-    params: { page, search: searchQuery },
+    params: { page, search: searchQuery, lang },
   }) 
   return data
 }
