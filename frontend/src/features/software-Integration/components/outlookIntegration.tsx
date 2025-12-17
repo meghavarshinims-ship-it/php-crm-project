@@ -31,6 +31,8 @@ export default function OutlookIntegration() {
     const [disconnectLoading, setDisconnectLoading] = useState(false);
     const [signOutAllOpen, setSignOutAllOpen] = useState(false);
     const [signOutAllLoading, setSignOutAllLoading] = useState(false);
+    const [switching, setSwitching] = useState(false);
+
     const loadOutlookAccounts = async () => {
         try {
             const list = await getConnectedAccountsByProvider("outlook");
@@ -314,70 +316,78 @@ export default function OutlookIntegration() {
                     } */}
 
                     {permission.includes('settings.software_integration.add') && (
-                        hasAccounts ? (
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        className="w-fit font-medium py-2 rounded-md
-                     bg-background text-black hover:bg-gray-100
-                     flex items-center gap-2"
-                                        disabled={loading}
-                                    >
-                                        <span className="truncate max-w-[160px]">
-                                            {defaultAccount?.name}
-                                        </span>
-                                        <ChevronDown className="w-4 h-4" />
-                                    </Button>
-                                </PopoverTrigger>
-
-                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
-                                    {loading ? (
-                                        <AccountListSkeleton />
-                                    ) : (
-                                        <AccountList
-                                            accounts={accounts}
-                                            onActivate={async (acc) => {
-                                                toast.loading("Switching account...", { id: "switch" });
-                                                try {
-                                                    await activateEmail(acc.email);
-                                                    await loadOutlookAccounts();
-                                                    toast.success(
-                                                        `Switched to ${acc.email}`,
-                                                        { id: "switch", duration: 2000 }
-                                                    );
-                                                } catch {
-                                                    toast.error("Failed to activate account", { id: "switch" });
-                                                }
-                                            }}
-                                            onDisconnect={(acc) => {
-                                                setSelectedAccount(acc);
-                                                setConfirmOpen(true);
-                                            }}
-                                            onAddAccount={() => {
-                                                handleOutlookLogin(); // 🔥 SAME as AccountSwitcher
-                                            }}
-                                            onSignOutAll={() => {
-                                                setSignOutAllOpen(true);
-                                            }}
-                                        />
-                                    )}
-                                </PopoverContent>
-                            </Popover>
-                        ) : (
+                        <div className="flex items-center justify-between gap-3">
+                            {/* CONNECT / DISCONNECT BUTTON */}
                             <Button
-                                className={`w-fit font-medium py-2 rounded-md
-        bg-background hover:bg-blue-700 text-black hover:text-white`}
-                                onClick={onConnect}
-                                disabled={loading || connecting}
+                                className={`font-medium py-2 rounded-md ${outlookStatus?.id
+                                    ? "bg-red-600 hover:bg-red-700 text-white"
+                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
+                                    }`}
+                                onClick={outlookStatus?.id ? handleOutlookDisconnect : onConnect}
+                                disabled={loading || connecting || disconnecting}
                             >
                                 <Link2 className="w-5 h-5 mr-2" />
                                 {loading
-                                    ? t('software_integration.checking')
+                                    ? t("software_integration.checking")
                                     : connecting
-                                        ? t('software_integration.connecting')
-                                        : t('software_integration.connect')}
+                                        ? t("software_integration.connecting")
+                                        : disconnecting
+                                            ? t("software_integration.disconnecting")
+                                            : outlookStatus?.id
+                                                ? t("software_integration.disconnect")
+                                                : t("software_integration.connect")}
                             </Button>
-                        )
+
+                            {/* MANAGE ACCOUNTS BUTTON */}
+                            {accounts.length > 0 && (
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            disabled={switching}
+                                            className="flex items-center gap-2"
+                                        >
+                                            {switching ? "Switching..." : `Manage accounts (${accounts.length})`}
+                                            <ChevronDown className="w-4 h-4" />
+                                        </Button>
+                                    </PopoverTrigger>
+
+                                    <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                        {loading ? (
+                                            <AccountListSkeleton />
+                                        ) : (
+                                            <AccountList
+                                                accounts={accounts}
+                                                onActivate={async (acc) => {
+                                                    toast.loading("Switching account...", { id: "switch" });
+                                                    setSwitching(true);
+
+                                                    try {
+                                                        await activateEmail(acc.email);
+                                                        await loadOutlookAccounts();
+
+                                                        toast.success(`Switched to ${acc.email}`, {
+                                                            id: "switch",
+                                                            duration: 2000,
+                                                        });
+                                                    } catch {
+                                                        toast.error("Failed to activate account", { id: "switch" });
+                                                    } finally {
+                                                        setSwitching(false);
+                                                    }
+                                                }}
+                                                onDisconnect={(acc) => {
+                                                    setSelectedAccount(acc);
+                                                    setConfirmOpen(true);
+                                                }}
+                                                onAddAccount={handleOutlookLogin}
+                                                onSignOutAll={() => setSignOutAllOpen(true)}
+                                            />
+                                        )}
+                                    </PopoverContent>
+                                </Popover>
+                            )}
+                        </div>
                     )}
 
                     {/* <AccountList

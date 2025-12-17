@@ -88,9 +88,9 @@ export const toggleFavorite = async (emailId: number) => {
   return data.data;
 };
 
-export const ThreadEmail = async (email_log_id: number, lang?: string) => {
+export const ThreadEmail = async (email_log_id: number, lang?: string, fromEmail?: string) => {
   const { data } = await axios.get(`/thread/${email_log_id}`, {
-      params: { lang },
+      params: { lang, from_email_address: fromEmail },
     });
   return data.data;
 };

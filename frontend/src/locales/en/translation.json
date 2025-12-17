@@ -1664,10 +1664,10 @@
       "disconnect":"Disconnect",
       "no_connected_accounts":"No connected accounts",
       "default":"Default",
-      "signout":"Signout",
+      "signout":"Remove",
       "add_account_send_receive_mail":"Add an account to start sending and receiving emails",
       "add_other_account":"Add another account",
-      "signout_all_account":"Sign out of all account"
+      "signout_all_account":"Remove all account"
     },
     "linqhive": {
       "name": "Linqhive",

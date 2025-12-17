@@ -18,6 +18,7 @@ type Email = {
   senderAvatar: string;
   starred?: boolean;
   is_read: boolean;
+  connected_email: string;
 };
 
 interface Props {

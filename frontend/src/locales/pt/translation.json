@@ -1928,10 +1928,10 @@
         "disconnect": "Desconectar",
         "no_connected_accounts": "Nenhuma conta conectada",
         "default": "Padrão",
-        "signout": "Sair",
+        "signout": "Remover",
         "add_account_send_receive_mail": "Adicionar uma conta para começar a enviar e receber e-mails",
         "add_other_account": "Adicionar outra conta",
-        "signout_all_account": "Sair de todas as contas"
+        "signout_all_account": "Remover todas as contas"
       },
       "linqhive": {
         "name": "Linqhive",

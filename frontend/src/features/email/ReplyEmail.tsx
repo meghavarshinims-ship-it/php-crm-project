@@ -1,4 +1,4 @@
-import { composeEmail, fetchContactEmails } from '@/api/emailApi';
+import { composeEmail, fetchContactEmails, getConnectedAccounts } from '@/api/emailApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { SearchableDropdown } from './Contactdrapdown';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
@@ -13,6 +13,9 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { getProviderIcon } from './ComposeEmail';
 
 // Types
 interface EmailOption {
@@ -72,6 +75,9 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
   const textRef = useRef<HTMLDivElement>(null);
   const [isSending, setIsSending] = useState(false);
+  const [fromEmailLoading, setFromEmailLoading] = useState(true);
+  const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
+  const [fromEmail, setFromEmail] = useState<string>("");
 
   // Initialize reply data
   useEffect(() => {
@@ -124,6 +130,28 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       }
     };
     loadContacts();
+    const loadFromEmail = async () => {
+      try {
+        setFromEmailLoading(true)
+
+        const accounts = await getConnectedAccounts()
+        if (!accounts || accounts.length === 0) return
+
+        setFromEmailAccounts(accounts)
+
+        // 🔥 Active first, fallback to first
+        const active =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+        setFromEmail(active.connected_account)
+      } catch (err) {
+        console.error("Failed to load connected accounts:", err)
+      } finally {
+        setFromEmailLoading(false)
+      }
+    }
+
+    loadFromEmail()
   }, []);
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
@@ -238,6 +266,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     appendRecipients("to_email", "contact_id", selectedTo);
     appendRecipients("cc[]", "cc_contact_id", selectedCc);
     appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
+    formData.append("from_email_address", fromEmail);
 
     // --- Add other fields ---
     formData.append("subject", subject);
@@ -379,6 +408,50 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
         {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
+      </div>
+
+      <div className="flex items-center gap-0 px-4 py-2">
+        <span className="text-md font-medium text-black-400 whitespace-nowrap">
+          From:
+        </span>
+
+        {fromEmailLoading ? (
+          <Skeleton className="h-8 w-full rounded-md" />
+        ) : (
+          <Select
+            value={fromEmail}
+            onValueChange={(value) => setFromEmail(value)}
+          >
+            <SelectTrigger className="h-8 w-full text-md border-0 shadow-none">
+              <div className="flex items-center gap-2">
+                {getProviderIcon(
+                  fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
+                )}
+                <span>{fromEmail}</span>
+              </div>
+            </SelectTrigger>
+
+            <SelectContent>
+              {fromEmailAccounts.map((acc: any) => (
+                <SelectItem
+                  key={acc.id}
+                  value={acc.connected_account}
+                  className="cursor-pointer text-md"
+                >
+                  <div className="flex items-center gap-2">
+                    {getProviderIcon(acc.provider)}
+
+                    <span
+                      className={acc.isActive === 1 ? "font-semibold" : "font-normal"}
+                    >
+                      {acc.connected_account}
+                    </span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
 
       {/* To */}

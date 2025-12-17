@@ -34,6 +34,7 @@ export default function EmailIntegration() {
     const [disconnectLoading, setDisconnectLoading] = useState(false);
     const [signOutAllOpen, setSignOutAllOpen] = useState(false);
     const [signOutAllLoading, setSignOutAllLoading] = useState(false);
+    const [switching, setSwitching] = useState(false);
 
     const loadGmailAccounts = async () => {
         try {
@@ -369,70 +370,76 @@ export default function EmailIntegration() {
                     <hr />
 
                     {permission.includes('settings.software_integration.add') && (
-                        hasAccounts ? (
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        className="w-fit font-medium py-2 rounded-md
-          bg-background text-black hover:bg-gray-100
-          flex items-center gap-2"
-                                        disabled={loading}
-                                    >
-                                        <span className="truncate max-w-[160px]">
-                                            {defaultAccount?.name || "Select account"}
-                                        </span>
-                                        <ChevronDown className="w-4 h-4" />
-                                    </Button>
-                                </PopoverTrigger>
-
-                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
-                                    {loading ? (
-                                        <AccountListSkeleton />
-                                    ) : (
-                                        <AccountList
-                                            accounts={accounts}
-                                            onActivate={async (acc) => {
-                                                toast.loading("Switching account...", { id: "switch" });
-                                                try {
-                                                    await activateEmail(acc.email);
-                                                    await loadGmailAccounts();
-                                                    toast.success(
-                                                        `Switched to ${acc.email}`,
-                                                        { id: "switch", duration: 2000 }
-                                                    );
-                                                } catch {
-                                                    toast.error("Failed to activate account", { id: "switch" });
-                                                }
-                                            }}
-                                            onDisconnect={(acc) => {
-                                                setSelectedAccount(acc);
-                                                setConfirmOpen(true);
-                                            }}
-                                            onAddAccount={() => {
-                                                handleGmailLogin();
-                                            }}
-                                            onSignOutAll={() => {
-                                                setSignOutAllOpen(true);
-                                            }}
-                                        />
-                                    )}
-                                </PopoverContent>
-                            </Popover>
-                        ) : (
+                        <div className="flex gap-3 flex-wrap">
+                            {/* CONNECT / DISCONNECT BUTTON */}
                             <Button
-                                className="w-fit font-medium py-2 rounded-md
-      bg-background hover:bg-blue-700 text-black hover:text-white"
-                                onClick={onConnect}
+                                onClick={connected ? handleGmailDisconnect : onConnect}
                                 disabled={loading || connecting}
+                                className={`w-fit font-medium py-2 rounded-md ${connected
+                                    ? "bg-red-600 hover:bg-red-700 text-white"
+                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
+                                    }`}
                             >
                                 <Link2 className="w-5 h-5 mr-2" />
-                                {loading
-                                    ? t('software_integration.checking')
-                                    : connecting
-                                        ? t('software_integration.connecting')
-                                        : t('software_integration.connect')}
+                                {connected ? "Disconnect" : "Connect"}
                             </Button>
-                        )
+
+                            {/* MANAGE ACCOUNTS BUTTON */}
+                            {hasAccounts && (
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            disabled={switching}
+                                            className="flex items-center gap-2"
+                                        >
+                                            {switching
+                                                ? "Switching..."
+                                                : `Manage accounts (${accounts.length})`}
+                                            <ChevronDown className="w-4 h-4" />
+                                        </Button>
+                                    </PopoverTrigger>
+
+                                    <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                        {loading ? (
+                                            <AccountListSkeleton />
+                                        ) : (
+                                            <AccountList
+                                                accounts={accounts}
+                                                onActivate={async (acc) => {
+                                                    setSwitching(true);
+                                                    toast.loading("Switching account...", { id: "switch" });
+
+                                                    try {
+                                                        await activateEmail(acc.email);
+                                                        await loadGmailAccounts();
+
+                                                        toast.success(
+                                                            `Switched to ${acc.email}`,
+                                                            { id: "switch", duration: 2000 }
+                                                        );
+                                                    } catch {
+                                                        toast.error("Failed to switch account", { id: "switch" });
+                                                    } finally {
+                                                        setSwitching(false);
+                                                    }
+                                                }}
+                                                onDisconnect={(acc) => {
+                                                    setSelectedAccount(acc);
+                                                    setConfirmOpen(true);
+                                                }}
+                                                onAddAccount={() => {
+                                                    handleGmailLogin(); // opens in new tab
+                                                }}
+                                                onSignOutAll={() => {
+                                                    setSignOutAllOpen(true);
+                                                }}
+                                            />
+                                        )}
+                                    </PopoverContent>
+                                </Popover>
+                            )}
+                        </div>
                     )}
 
                     {/* <AccountList

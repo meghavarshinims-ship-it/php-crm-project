@@ -52,6 +52,7 @@ type Email = {
   senderAvatar: string
   starred?: boolean
   is_read: boolean
+  connected_email: string
 }
 
 const Email: FC = () => {
@@ -193,7 +194,7 @@ const Email: FC = () => {
     setSelectedEmail(null)
 
     try {
-      const threadResponse = await ThreadEmail(email.id, i18n.language)
+      const threadResponse = await ThreadEmail(email.id, i18n.language, email.connected_email)
       // 🔹 Set the selected email with full thread data
       setSelectedEmail(threadResponse)
       if (!email.is_read) {
