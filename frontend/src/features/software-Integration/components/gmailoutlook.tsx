@@ -301,7 +301,6 @@ export default function EmailIntegration() {
         //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
         const permission = usePermissionStore((state) => state.permissions);
         const hasAccounts = accounts.length > 0;
-        const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
 
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
@@ -372,17 +371,22 @@ export default function EmailIntegration() {
                     {permission.includes('settings.software_integration.add') && (
                         <div className="flex gap-3 flex-wrap">
                             {/* CONNECT / DISCONNECT BUTTON */}
-                            <Button
-                                onClick={connected ? handleGmailDisconnect : onConnect}
-                                disabled={loading || connecting}
-                                className={`w-fit font-medium py-2 rounded-md ${connected
-                                    ? "bg-red-600 hover:bg-red-700 text-white"
-                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
-                                    }`}
-                            >
-                                <Link2 className="w-5 h-5 mr-2" />
-                                {connected ? "Disconnect" : "Connect"}
-                            </Button>
+                            {/* CONNECT BUTTON – ONLY WHEN NO ACCOUNTS */}
+                            {!hasAccounts && (
+                                <Button
+                                    onClick={onConnect}
+                                    disabled={loading || connecting}
+                                    className="w-fit font-medium py-2 rounded-md
+      bg-background hover:bg-blue-700 text-black hover:text-white"
+                                >
+                                    <Link2 className="w-5 h-5 mr-2" />
+                                    {loading
+                                        ? t('software_integration.checking')
+                                        : connecting
+                                            ? t('software_integration.connecting')
+                                            : t('software_integration.connect')}
+                                </Button>
+                            )}
 
                             {/* MANAGE ACCOUNTS BUTTON */}
                             {hasAccounts && (

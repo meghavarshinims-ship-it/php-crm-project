@@ -19,7 +19,7 @@ import {
   File,
 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
