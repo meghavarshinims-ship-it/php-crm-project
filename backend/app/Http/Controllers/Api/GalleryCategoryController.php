@@ -18,6 +18,8 @@ class GalleryCategoryController extends Controller
         try {
             $query = GalleryCategory::query();
 
+            $lang = $request->get('lang', 'en');
+            $translate = $request->get('translation', true);
             // Filter by type if provided
             if ($request->has('type')) {
                 $query->whereJsonContains('type', $request->type);
@@ -29,6 +31,25 @@ class GalleryCategoryController extends Controller
             }
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
             $categories = $query->paginate($limit);
+            
+            if ($translate) {
+                $categories->getCollection()->transform(function ($category) use ($lang) {
+                    
+                    $category->name = \App\Helpers\DynamicTranslator::auto_translate(
+                        $category->name,
+                        $lang
+                    );
+                    if (is_array($category->type)) {
+                        $category->type = array_map(function ($type) use ($lang) {
+                            return \App\Helpers\DynamicTranslator::auto_translate(
+                                str_replace('_', ' ', $type),
+                                $lang
+                            );
+                        }, $category->type);
+                    }
+                    return $category;
+                });
+            }
 
 
             return apiResponse(200, "Gallery categories retrieved successfully.", $categories);

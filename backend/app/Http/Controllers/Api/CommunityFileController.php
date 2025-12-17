@@ -6,6 +6,7 @@ use App\Models\Tenant\Community;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant\GalleryCategory;
+use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\DB as FacadesDB;
 class CommunityFileController extends Controller
 {
@@ -27,6 +28,16 @@ class CommunityFileController extends Controller
 
 
                  $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+        $translate = true;
+
+        $tr = function ($value) use ($translate, $lang) {
+            if (!$translate || empty($value)) {
+                return $value;
+            }
+
+            return DynamicTranslator::auto_translate($value, $lang);
+        };
 
         // Join with gallery_categories to get category name
         $filesQuery = $community->files()
@@ -45,12 +56,12 @@ class CommunityFileController extends Controller
 
         // Handle 'all' limit
         if ($limit === 'all') {
-            $files = $filesQuery->get()->map(function ($media) {
+            $files = $filesQuery->get()->map(function ($media) use ($tr) {
                 return [
                     'id' => $media->id,
-                    'title' => $media->getCustomProperty('title'),
-                    'category' => $media->category_name, // Use category name instead of ID
-                    'category_id' => $media->getCustomProperty('category'), // Keep ID if needed
+                    'title' => $tr($media->getCustomProperty('title')),
+                    'category' => $tr($media->category_name),
+                    'category_id' => $media->getCustomProperty('category'),
                     'sort_order' => $media->getCustomProperty('sort_order'),
                     'is_online' => $media->getCustomProperty('is_online'),
                     'file_name' => $media->file_name,
@@ -97,20 +108,20 @@ class CommunityFileController extends Controller
         // Set the custom path for pagination URLs
         $filesPaginated->withPath(request()->url());
 
-        $files = $filesPaginated->getCollection()->map(function ($media) {
-            return [
-                'id' => $media->id,
-                'title' => $media->getCustomProperty('title'),
-                'category' => $media->category_name, // Use category name instead of ID
-                'category_id' => $media->getCustomProperty('category'), // Keep ID if needed
-                'sort_order' => $media->getCustomProperty('sort_order'),
-                'is_online' => $media->getCustomProperty('is_online'),
-                'file_name' => $media->file_name,
-                'file_url' => $media->getUrl(),
-                'created_at' => $media->created_at,
-                'updated_at' => $media->updated_at,
-            ];
-        });
+        $files = $filesPaginated->getCollection()->map(function ($media) use ($tr) {
+        return [
+            'id' => $media->id,
+            'title' => $tr($media->getCustomProperty('title')),
+            'category' => $tr($media->category_name),
+            'category_id' => $media->getCustomProperty('category'),
+            'sort_order' => $media->getCustomProperty('sort_order'),
+            'is_online' => $media->getCustomProperty('is_online'),
+            'file_name' => $media->file_name,
+            'file_url' => $media->getUrl(),
+            'created_at' => $media->created_at,
+            'updated_at' => $media->updated_at,
+        ];
+    });
 
         // Generate proper pagination links
         $links = [];

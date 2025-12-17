@@ -14,6 +14,7 @@ import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 import { useDebounce } from "../media-storage/hooks/useDebounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEmployeesByPage, getEmployeesMetaData } from "@/api/Employee";
+import { useTranslation } from "react-i18next";
 
 
 type EmployeeApiResponse = {
@@ -127,7 +128,7 @@ const EmployeeListView = () => {
     } | null>(null);
     const queryClient = useQueryClient();
     const [loading, setLoading] = useState(false);
-
+    const { i18n } = useTranslation();
     // ✅ Memoize filters to prevent unnecessary refetches
     const filters = useMemo(() => ({
         search: debouncedSearch,
@@ -172,6 +173,7 @@ const EmployeeListView = () => {
                         : filters?.status === "Inactive"
                         ? 0
                         : undefined,
+                        lang: i18n.language,
             });
 
             setEmployeeData(res.map(mapEmployeeStatus));
@@ -193,7 +195,11 @@ const EmployeeListView = () => {
 
         await fetchEmployees();
     };
+    useEffect(() => {
+        fetchEmployees();
+    }, [i18n.language]);
 
+    
     const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1];
     const employeeColumns = getEmployeeColumns({
         selectedRows,

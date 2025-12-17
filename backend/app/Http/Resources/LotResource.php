@@ -4,14 +4,20 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Helpers\DynamicTranslator;
 
 class LotResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
+        
         return [
             "id" => $this->id,
-            "lot_number" => $this->lot_number,
+            "lot_number" => $translate
+                ? DynamicTranslator::auto_translate($this->lot_number, $lang)
+                : $this->lot_number,
             "community_id" => $this->community_id,
             "home_design_id" => $this->home_design_id,
             "phase" => $this->phase,

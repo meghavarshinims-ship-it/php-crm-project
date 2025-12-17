@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\InvoiceMail;
 use Carbon\Carbon;
+use App\Helpers\DynamicTranslator;
 use Illuminate\Http\Request;
 
 class BillingService
@@ -1383,11 +1384,14 @@ public function fetchInvoiceDetails(Request $request)
     try {
         // Get company_id from the request (frontend should send it as a parameter)
         $companyId = $request->input('company_id');
-       
+        $lang = $request->get('lang', 'en');
         if (!$companyId) {
             return [
                 'success' => false,
-                'message' => 'Company ID is required. Please provide company_id parameter.'
+                'message' => DynamicTranslator::auto_translate(
+                    'Company ID is required. Please provide company_id parameter.',
+                    $lang
+                )
             ];
         }
  
@@ -1428,16 +1432,16 @@ public function fetchInvoiceDetails(Request $request)
                 'success' => true,
                 'data' => [
                     'invoice_id' => 0,
-                    'invoice_number' => 'N/A',
+                    'invoice_number' => DynamicTranslator::auto_translate('N/A', $lang),
                     'company_id' => (int)$companyId,
-                    'company_name' => 'N/A',
+                    'company_name' => DynamicTranslator::auto_translate('N/A', $lang),
                     'company_email' => null,
                     'company_phone' => null,
                     'company_address' => null,
-                    'created_date' => 'N/A',
-                    'due_date' => 'N/A',
-                    'billing_type' => 'N/A',
-                    'billing_frequency' => 'N/A',
+                    'created_date' => DynamicTranslator::auto_translate('N/A', $lang),
+                    'due_date' => DynamicTranslator::auto_translate('N/A', $lang),
+                    'billing_type' => DynamicTranslator::auto_translate('N/A', $lang),
+                    'billing_frequency' => DynamicTranslator::auto_translate('N/A', $lang),
                     'subtotal' => 0,
                     'tax_percentage' => 0,
                     'tax_amount' => 0,
@@ -1448,7 +1452,7 @@ public function fetchInvoiceDetails(Request $request)
                     'status' => 'unpaid',
                     'last_payment' => null,
                  
-                    'payment_status' => 'No Invoices',
+                    'payment_status' =>  DynamicTranslator::auto_translate('No Invoices', $lang),
                     'stripe_checkout_link' => null,
                     'can_make_payment' => false,
                     // New fields for company-wide totals
@@ -1535,7 +1539,10 @@ public function fetchInvoiceDetails(Request $request)
         $successfulPayments = $invoice->stripePayments->whereIn('status', ['succeeded', 'paid', 'completed', 'success']);
  
         // Determine payment status
-        $paymentStatus = $this->determinePaymentStatus($amountDue, $grandTotal, $totalPaid);
+        $paymentStatus = DynamicTranslator::auto_translate(
+            $this->determinePaymentStatus($amountDue, $grandTotal, $totalPaid),
+            $lang
+        );
  
         // Generate Stripe link based on status and amount due
         $stripeLink = null;
@@ -1569,21 +1576,21 @@ public function fetchInvoiceDetails(Request $request)
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number ?? 'INV-' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
                 'company_id' => $invoice->company_id,
-                'company_name' => $invoice->company->name ?? 'N/A',
+                'company_name' => DynamicTranslator::auto_translate($invoice->company->name ?? 'N/A', $lang),
                 'company_email' => $invoice->company->email ?? null,
                 'company_phone' => $invoice->company->phone ?? null,
-                'company_address' => $invoice->company->address ?? null,
+                'company_address' => DynamicTranslator::auto_translate($invoice->company->address ?? '', $lang),
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
                 'due_date' => Carbon::parse($invoice->due_date)->format('m/d/Y'),
-                'billing_type' => $invoice->billing_type,
-                'billing_frequency' => $invoice->billing_frequency,
+                'billing_type' => DynamicTranslator::auto_translate($invoice->billing_type, $lang),
+                'billing_frequency' => DynamicTranslator::auto_translate($invoice->billing_frequency, $lang),
                 'subtotal' => floatval($invoice->total_amount),
                 'tax_percentage' => floatval($invoice->tax_percentage),
                 'tax_amount' => $taxAmount,
                 'grand_total' => $grandTotal,
                 'total_paid' => $totalPaid, // Current invoice paid amount
                 'amount_due' => $amountDue,
-                'invoice_notes' => $invoice->invoice_notes,
+                'invoice_notes' =>  DynamicTranslator::auto_translate($invoice->invoice_notes ?? '', $lang),
                 'status' => $invoice->status,
                 'last_payment' => $lastPayment,
                 'payment_status' => $paymentStatus,

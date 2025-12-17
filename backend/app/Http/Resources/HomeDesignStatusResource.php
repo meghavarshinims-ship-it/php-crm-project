@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Helpers\DynamicTranslator;
 
 class HomeDesignStatusResource extends JsonResource
 {
@@ -14,9 +15,11 @@ class HomeDesignStatusResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' =>  $this->name,
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Tenant\HomeDesign;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB as FacadesDB;
+use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
 class HomeDesignFileController extends Controller
 {
@@ -13,6 +14,10 @@ class HomeDesignFileController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
+        $request->merge([
+            'translation' => true,
+            'lang' => $request->get('lang', 'en'),
+        ]);
         $filesQuery = $homeDesign->files()
             ->leftJoin('gallery_categories', function ($join) {
                 $join->on(
@@ -398,10 +403,25 @@ class HomeDesignFileController extends Controller
 
     private function formatMedia($media)
     {
+        $request = request();
+
+        $translate = true;
+        $lang = $request->get('lang', 'en');
+
         return [
             'id' => $media->id,
-            'title' => $media->getCustomProperty('title'),
-            'category' => $media->category_name,
+            'title' => $translate
+            ? DynamicTranslator::auto_translate(
+                $media->getCustomProperty('title'),
+                $lang
+            )
+            : $media->getCustomProperty('title'),
+            'category' => $translate
+            ? DynamicTranslator::auto_translate(
+                $media->category_name,
+                $lang
+            )
+            : $media->category_name,
             'category_id' => $media->getCustomProperty('category'),
             'sort_order' => $media->getCustomProperty('sort_order'),
             'is_online' => $media->getCustomProperty('is_online'),
