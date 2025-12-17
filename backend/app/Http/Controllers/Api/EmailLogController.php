@@ -39,8 +39,7 @@ class EmailLogController extends Controller
     /**
      * Get inbox emails (status = 'received')
      */
-
-public function inbox(Request $request)
+ public function inbox(Request $request)
 {
     $limit = $request->has('limit') ? $request->limit : config('crm.limit');
     $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
@@ -53,7 +52,6 @@ public function inbox(Request $request)
     // Force translation if not English, or use request parameter
     if ($lang !== 'en' && !$request->has('translation')) {
         $request->merge(['translation' => true]);
-
     }
     
     $emailLogs = EmailLog::applyFilters($request->all())
@@ -62,8 +60,8 @@ public function inbox(Request $request)
         ->paginateData($limit);
 
     // Pass the modified request to the resource
-    // $emailLogs = EmailLogResource::collection($emailLogs)
-    //     ->toArray($request);
+    $emailLogs = EmailLogResource::collection($emailLogs)
+        ->toArray($request);
 
     return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
 }
@@ -258,8 +256,7 @@ public function inbox(Request $request)
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
         return apiResponse(200, "{$providerName} email marked as unread successfully");
     }
-
-   public function thread(Request $request, EmailLog $emailLog)
+public function thread(Request $request, EmailLog $emailLog)
 {
     $provider = EmailLog::getProvider($request);
 
@@ -288,6 +285,7 @@ public function inbox(Request $request)
     return apiResponse(200, "{$providerName} email thread retrieved successfully", 
         new EmailLogResource($thread));
 }
+
     /**
      * Store a newly created resource in storage (your existing method).
      */
