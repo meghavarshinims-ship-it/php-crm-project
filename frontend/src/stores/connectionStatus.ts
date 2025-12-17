@@ -6,6 +6,10 @@ interface ConnectionStatusStore {
     twilioConnectionStatus: boolean
     twilioConfig: any
     whatsAppConfig: any
+    openAIConnectionStatus: boolean
+    geminiConnectionStatus: boolean
+    setOpenAIConnectionStatus: (status: boolean) => void
+    setGeminiConnectionStatus: (status: boolean) => void
     setWhatsAppConfig: (config: any) => void
     setTwilioConfig: (config: any) => void
     setTwilioConnectionStatus: (status: boolean) => void
@@ -22,6 +26,12 @@ export const useConnectionStatusStore = create<ConnectionStatusStore>()(
             twilioConnectionStatus: false,
             twilioConfig: {},
             whatsAppConfig: {},
+            openAIConnectionStatus: false,
+            geminiConnectionStatus: false,
+            setOpenAIConnectionStatus: (status: boolean) =>
+                set({ openAIConnectionStatus: status }),
+            setGeminiConnectionStatus: (status: boolean) =>
+                set({ geminiConnectionStatus: status }),
             setWhatsAppConfig: (config: any) => set({ whatsAppConfig: config }),
             setTwilioConfig: (config: any) => set({ twilioConfig: config }),
             setTwilioConnectionStatus: (status: boolean) =>

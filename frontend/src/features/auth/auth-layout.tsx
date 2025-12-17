@@ -1,4 +1,4 @@
-import { useEffect,useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import SiteLogo from '/images/logo-img.png';
 // import GoBuildSiteLogo from '/images/goBuildIcon.png';
@@ -18,21 +18,35 @@ export default function AuthLayout({ children }: Props) {
   const subdomain = useSubdomain();
 
   useEffect(() => {
+    const link: any = document.querySelector("link[rel~='icon']");
     const fetchData = async () => {
       try {
         const data = await getDomainLogoBySubdomain(subdomain || '');
+        console.log(data)
         if (data?.logo) {
           setCompany(data);
         } else {
-          setCompany({logo: SiteLogo});
+          setCompany({ logo: SiteLogo });
+        }
+        if (data?.fav_icon) {
+          link.href = data.fav_icon;
+        }
+        if (data?.company_name) {
+          document.title = data?.company_name;
+        } else {
+          document.title = "Arches CRM";
+          link.href = SiteLogo;
         }
       } catch (error) {
         console.log(error)
-         setCompany({logo: SiteLogo});
+        document.title = "Arches CRM";
+        link.href = SiteLogo;
+        setCompany({ logo: SiteLogo });
       }
     };
     fetchData();
   }, [subdomain]);
+
 
   return (
     <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen bg-white">
@@ -45,8 +59,8 @@ export default function AuthLayout({ children }: Props) {
           [@media(min-width:1250px)]:block 
           [@media(min-width:1250px)]:w-[60%] 
           bg-no-repeat bg-cover
-          ${isSignup 
-            ? '[@media(min-width:1250px)]:h-screen [@media(min-width:1400px)]:h-screen' 
+          ${isSignup
+            ? '[@media(min-width:1250px)]:h-screen [@media(min-width:1400px)]:h-screen'
             : '[@media(min-width:1250px)]:h-screen'
           }`}
         style={{ backgroundImage: "url('/images/login-img.png')" }}
