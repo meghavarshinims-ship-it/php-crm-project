@@ -55,6 +55,7 @@ class EmailLogResource extends JsonResource
                 $this->contact
             ),
             'replies' => EmailLogResource::collection($this->replies),
+            'connected_email' => $this->connected_email
         ];
     }
 }
