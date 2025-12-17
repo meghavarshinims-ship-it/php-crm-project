@@ -5,15 +5,20 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Tenant\GalleryCategory;
+use App\Helpers\DynamicTranslator;
 
 class HomeDesignResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
-            "name" => $this->name,
-            "design_code" => $this->design_code,
+            "name" => $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
+            "design_code" =>  $translate
+                ? DynamicTranslator::auto_translate($this->design_code, $lang)
+                : $this->design_code,
             "product_type" => $this->product_type,
             "status_id" => $this->status_id,
             "square_footage" => $this->square_footage,

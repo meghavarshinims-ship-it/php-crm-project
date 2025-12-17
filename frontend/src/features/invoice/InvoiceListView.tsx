@@ -39,13 +39,13 @@ const InvoiceTableSkeleton: React.FC = () => (
 )
 
 const InvoiceListView: React.FC = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [activeTab, setActiveTab] = useState("all")
 
-  const { data: invoiceInfo, isLoading } = useInvoice(page, search,activeTab)
+  const { data: invoiceInfo, isLoading } = useInvoice(page, search, activeTab, undefined, i18n.language)
 
 
   // ✅ Search handler

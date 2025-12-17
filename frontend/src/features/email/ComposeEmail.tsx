@@ -7,6 +7,8 @@ import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next"
+import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg"
+import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg"
 
 import {
   FileText,
@@ -17,6 +19,7 @@ import {
   File,
 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -28,6 +31,22 @@ const ALLOWED_EXTENSIONS = [
   'jpg', 'jpeg', 'png', 'gif', 'webp'
 ]
 
+const getProviderIcon = (provider?: string) => {
+  if (!provider) return null
+
+  const normalized = provider.toLowerCase()
+
+  if (normalized.includes("gmail")) {
+    return <img src={GmailIcon} alt="Gmail" className="w-4 h-4" />
+  }
+
+  if (normalized.includes("outlook")) {
+    return <img src={OutlookIcon} alt="Outlook" className="w-4 h-4" />
+  }
+
+  return null
+}
+
 const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [bodyText, setBodyText] = useState("");
@@ -38,6 +57,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
   const [fromEmail, setFromEmail] = useState<string>("");
   const [subject, setSubject] = useState("");
+  const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
 
   const [showCcBcc, setShowCcBcc] = useState<{ cc: boolean; bcc: boolean }>({
     cc: false,
@@ -70,30 +90,27 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   useEffect(() => {
     const loadFromEmail = async () => {
       try {
-        setFromEmailLoading(true);
+        setFromEmailLoading(true)
 
-        const accounts = await getConnectedAccounts();
+        const accounts = await getConnectedAccounts()
+        if (!accounts || accounts.length === 0) return
 
-        if (!accounts || accounts.length === 0) return;
+        setFromEmailAccounts(accounts)
 
-        // 🔥 Pick active account first, fallback to first item
-        const activeAccount =
-          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0];
+        // 🔥 Active first, fallback to first
+        const active =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
 
-        setFromEmail(activeAccount.connected_account);
-
-        console.log("Connected accounts:", accounts);
-        console.log("Active from email:", activeAccount.connected_account);
-
+        setFromEmail(active.connected_account)
       } catch (err) {
-        console.error("Failed to load connected accounts:", err);
+        console.error("Failed to load connected accounts:", err)
       } finally {
-        setFromEmailLoading(false);
+        setFromEmailLoading(false)
       }
-    };
+    }
 
-    loadFromEmail();
-  }, []);
+    loadFromEmail()
+  }, [])
 
   const resetForm = () => {
     setSelectedTo(null);
@@ -261,19 +278,55 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
         {t("inbox.new_inbox_message")}
       </div>
 
-      <div className="flex items-center gap-2 px-4 py-2">
+      {/* <div className="flex items-center gap-2 px-4 py-2">
         <span className="font-small text-gray-400 whitespace-nowrap">
+          From:
+        </span> */}
+
+      <div className="flex items-center gap-0 px-4 py-2">
+        <span className="text-md font-medium text-black-400 whitespace-nowrap">
           From:
         </span>
 
         {fromEmailLoading ? (
-          <Skeleton className="bg-[#e5e7eb] h-4 w-[180px] rounded-md" />
+          <Skeleton className="h-8 w-full rounded-md" />
         ) : (
-          <span className="font-small text-gray-400 whitespace-nowrap">
-            {fromEmail}
-          </span>
+          <Select
+            value={fromEmail}
+            onValueChange={(value) => setFromEmail(value)}
+          >
+            <SelectTrigger className="h-8 w-full text-md border-0 shadow-none">
+              <div className="flex items-center gap-2">
+                {getProviderIcon(
+                  fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
+                )}
+                <span>{fromEmail}</span>
+              </div>
+            </SelectTrigger>
+
+            <SelectContent>
+              {fromEmailAccounts.map((acc: any) => (
+                <SelectItem
+                  key={acc.id}
+                  value={acc.connected_account}
+                  className="cursor-pointer text-md"
+                >
+                  <div className="flex items-center gap-2">
+                    {getProviderIcon(acc.provider)}
+
+                    <span
+                      className={acc.isActive === 1 ? "font-semibold" : "font-normal"}
+                    >
+                      {acc.connected_account}
+                    </span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
       </div>
+      {/* </div> */}
 
       <hr className="border-gray-300" />
 

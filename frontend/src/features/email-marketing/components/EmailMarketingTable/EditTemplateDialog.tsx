@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils"
 // import FroalaEditorWrapper from "./FroalaEditorComponent"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
+import { useTranslation } from "react-i18next"
 
 // ✅ Template Name validation regex
 const templateNameRegex = /^[A-Za-z0-9\s'-]+$/
@@ -133,8 +134,9 @@ export default function EditTemplateDialog({
   templateId,
 }: EditTemplateDialogProps) {
   const { data: templateData, isLoading } = useEmailTemplateById(templateId ?? undefined, !!templateId)
+  const { i18n } = useTranslation();
   const updateTemplate = useUpdateEmailTemplate()
-  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
+  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "", i18n.language)
 
   const [templateName, setTemplateName] = useState("")
   const [subject, setSubject] = useState("")
@@ -153,7 +155,7 @@ export default function EditTemplateDialog({
       setFolder(templateData.email_template_folder_id?.toString() || "")
       setErrors({})
     }
-  }, [templateData])
+  }, [templateData, i18n.language])
 
   // ✅ Form validation
   const validateForm = () => {

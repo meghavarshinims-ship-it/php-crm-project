@@ -15,8 +15,13 @@ export const createEmployee = async (employeeData: any) => {
   const { data } = await axios.post(`/employees`, employeeData)
   return data.data
 }
-export const getHomeDesignList = async (params?: any) => {
-  const { data } = await axios.get(`/home-designs`, { params })
+export const getHomeDesignList = async (params?: any, lang?: string) => {
+  const { data } = await axios.get(`/home-designs`, {
+    params: {
+      ...params,
+      lang,
+    },
+  })
   return data
 }
 

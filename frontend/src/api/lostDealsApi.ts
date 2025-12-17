@@ -12,7 +12,7 @@ export interface LostDealsFilters {
     sort_order?:string;
 }
 
-export const getLostDealsReport = async (filters: LostDealsFilters = {}) => {
+export const getLostDealsReport = async (filters: LostDealsFilters = {}, lang?: string) => {
     const payload = {
         from: filters.from || null,
         to: filters.to || null,
@@ -30,12 +30,15 @@ export const getLostDealsReport = async (filters: LostDealsFilters = {}) => {
         if (filters.exportType === "excel") {
             const response = await axios.post("/reports/lost-opportunities", payload, {
                 responseType: "blob",
+                params: { lang },
             });
             return response.data;
         }
 
         // Normal Fetch
-        const response = await axios.post("/reports/lost-opportunities", payload);
+        const response = await axios.post("/reports/lost-opportunities", payload,{
+            params: { lang },
+        });
 
         return {
             rows: response.data?.data || [],

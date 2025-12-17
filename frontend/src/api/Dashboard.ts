@@ -1,42 +1,51 @@
 import axios from 'axios'
 
-export const getMatrix = async () => {
-  const { data } = await axios.get(`/dashboard_metrics`);
+export const getMatrix = async (lang?: string) => {
+  const { data } = await axios.get(`/dashboard_metrics`, {
+    params: { lang },
+  });
   return data.data;
 };
 
 
-export const getRevenueTask = async (fromDate ='', toDate ='') => {
-  const { data } = await axios.get(`/dashboard-revenue-task?start_date=${fromDate}&end_date=${toDate}`);
+export const getRevenueTask = async (fromDate ='', toDate ='', lang?: string) => {
+  const { data } = await axios.get(`/dashboard-revenue-task?start_date=${fromDate}&end_date=${toDate}&lang=${lang}`);
   return data.data;
 };
 
 
-export const getTasks = async () => {
-  const { data } = await axios.get(`/dashboard-tasks`);
+export const getTasks = async (lang?: string) => {
+  const { data } = await axios.get(`/dashboard-tasks`, {
+    params: { lang },
+  });
   return data.data;
 };
 
 
-export const getLeadReports= async (filterType: string = "") => {
+export const getLeadReports= async (filterType: string = "", lang?: string) => {
 
-  const params = filterType && filterType !== "all" ?  "?pipeline_id="+filterType  : '';
- const { data } = await axios.get(`/dashboard-lead-report${params}`);
+ const params = filterType && filterType !== "all" ? `?pipeline_id=${filterType}&lang=${lang}` : `?lang=${lang}`
+    const { data } = await axios.get(`/dashboard-lead-report${params}`);
   return data.data;
 };
 
 
-export const getRecentActivity= async () => {
-  const { data } = await axios.get(`/activities?limit=5`);
+export const getRecentActivity= async (lang?: string) => {
+  const { data } = await axios.get("/activities", {
+    params: {
+      limit: 5,
+      lang,
+    },
+  })
   return data.data;
 };
 
-export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = '') => {
+export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = '', lang?: string) => {
   try {
    
     const pipeline_id = pipeline === 'all' ? '' : pipeline;
     const { data } = await axios.get(
-      `/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}`
+      `/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}&lang=${lang}`
     );
 
     return data.data;

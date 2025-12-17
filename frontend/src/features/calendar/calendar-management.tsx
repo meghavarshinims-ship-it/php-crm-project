@@ -32,7 +32,7 @@ import { listCalendar } from './api/list-calendar'
 import { useTranslation } from 'react-i18next'
 
 export default function CalendarManagement() {
-  const { t } = useTranslation()
+  const { t , i18n} = useTranslation()
   const router = useRouter()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
@@ -96,6 +96,7 @@ export default function CalendarManagement() {
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
+      lang: i18n.language
     })
 
   const filters = {

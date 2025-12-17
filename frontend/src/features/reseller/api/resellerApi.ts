@@ -39,10 +39,11 @@ export interface ResellerListResponse {
 // Get reseller list with pagination and optional search
 export const getResellers = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  lang?: string
 ): Promise<ResellerListResponse> => {
   const { data } = await axios.get("/resellers/list", {
-    params: { page, search: searchQuery },
+    params: { page, search: searchQuery, lang },
   })
   return data
 }

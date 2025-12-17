@@ -14,6 +14,10 @@ class LotController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $request->merge([
+            'translation' => true,
+            'lang' => $request->get('lang', 'en'),
+        ]);
         $lots = Lot::with(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus'])
             ->applyFilters($request->all())
             ->paginateData($limit);
@@ -83,6 +87,10 @@ class LotController extends Controller
     public function qmiLots(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $request->merge([
+            'translation' => true,
+            'lang' => $request->get('lang', 'ar'),
+        ]);
         $categoryIds = $request->has('category_ids')
             ? explode(',', $request->category_ids)
             : [1, 5];

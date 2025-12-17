@@ -9,6 +9,7 @@ use App\Models\Tenant\Permission;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use App\Helpers\DynamicTranslator;
 
 
 class RolePermissionController extends Controller
@@ -36,6 +37,24 @@ class RolePermissionController extends Controller
             }
 
             $roles = $rolesQuery->paginate();
+            
+            $lang = $request->get('lang', 'en');
+
+            $roles->getCollection()->transform(function ($role) use ($lang) {
+                // dd($role->name,$lang);
+                $role->name = DynamicTranslator::auto_translate($role->name, $lang);
+                // dd($role);
+                // $role->slug = DynamicTranslator::auto_translate($role->slug, $lang);
+
+                // if ($role->permissions) {
+                //     $role->permissions->transform(function ($permission) use ($lang) {
+                //         $permission->module = DynamicTranslator::auto_translate($permission->name, $lang);
+                //         return $permission;
+                //     });
+                // }
+
+                return $role;
+            });
 
             return apiResponse(200, 'Roles retrieved successfully', $roles);
         } catch (\Exception $e) {
@@ -184,9 +203,14 @@ class RolePermissionController extends Controller
     }
 
     // List all permissions
-    public function listPermissions()
+    public function listPermissions(Request $request)
     {
         try {
+            $lang = $request->get('lang', 'en');
+
+            // ✅ Define ONCE before usage
+            $parentCompanyDetails = getUserParentCompanyDetails();
+
             $permissions = Permission::on('tenant')
                 ->select('id', 'name', 'display_name', 'module', 'action')
                 ->orderBy('module', 'asc')
@@ -194,34 +218,43 @@ class RolePermissionController extends Controller
                 ->get();
 
             // Group permissions by full module name
-            $modules = $permissions->groupBy('module')->map(function ($moduleGroup) {
+            $modules = $permissions->groupBy('module')->map(function ($moduleGroup) use ($lang) {
                 $accessPermission = $moduleGroup->firstWhere('action', 'access');
                 return [
                     'module' => $moduleGroup->first()->module,
-                    'display_name' => $accessPermission ? $accessPermission->display_name : ucfirst($moduleGroup->first()->module),
+                    'display_name' => $accessPermission
+                        ? DynamicTranslator::auto_translate($accessPermission->display_name, $lang)
+                        : DynamicTranslator::auto_translate(ucfirst($moduleGroup->first()->module), $lang),
                     'permissions' => $moduleGroup->values(),
                 ];
             });
 
             $groupedByParent = [];
-            foreach ($modules as $module => $data) {
-                $parts = explode('.', $data['module']);
-                $parentKey = ucfirst(str_replace('_', ' ', $parts[0]));
-                if (!isset($groupedByParent[$parentKey])) {
-                    $groupedByParent[$parentKey] = [];
-                }
-                $groupedByParent[$parentKey][] = $data;
-            }
 
-            $parentCompanyDetails = getUserParentCompanyDetails();
-            
-            if ($parentCompanyDetails->crm_type !== 'homeBuilder') {
-            
-                foreach ($groupedByParent as $parent => $modulesArr) {
-                    if (strtolower($parent) === 'homebuilder' || strtolower($parent) === 'home builders') {
-                        unset($groupedByParent[$parent]);
-                    }
+            foreach ($modules as $module => $data) {
+
+                $parts = explode('.', $data['module']);
+                $rawParentKey = $parts[0]; // home_builders, calendar, dashboard
+
+                // 🚫 Skip Home Builder if not allowed
+                if (
+                    $parentCompanyDetails->crm_type !== 'homeBuilder' &&
+                    $rawParentKey === 'home_builders'
+                ) {
+                    continue;
                 }
+
+                // ✅ Translate ONLY for display
+                $translatedParentKey = DynamicTranslator::auto_translate(
+                    ucfirst(str_replace('_', ' ', $rawParentKey)),
+                    $lang
+                );
+
+                if (!isset($groupedByParent[$translatedParentKey])) {
+                    $groupedByParent[$translatedParentKey] = [];
+                }
+
+                $groupedByParent[$translatedParentKey][] = $data;
             }
 
             return apiResponse(200, 'Permissions retrieved successfully', $groupedByParent);

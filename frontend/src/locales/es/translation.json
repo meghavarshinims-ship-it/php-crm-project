@@ -943,7 +943,98 @@
     "handler_2": "Encargado 2",
     "box": "Caja",
     "piece": "Pieza",
-    "unit": "Unidad"
+    "unit": "Unidad",
+      "product_name_1": "Suite CRM Arches",
+    "product_code_1": "ARC-001",
+    "product_owner_1": "Yaseer",
+    "product_name_2": "Gestor de Leads Arches",
+    "product_code_2": "ARC-002",
+    "product_owner_2": "Thinesh Ananth",
+    "product_name_3": "Motor de Tickets Arches",
+    "product_code_3": "ARC-003",
+    "product_owner_3": "Mohan Raj",
+    "product_name_4": "Centro de Notificaciones Arches",
+    "product_code_4": "ARC-004",
+    "product_owner_4": "Praveen Kumar",
+    "product_name_5": "Portal de Facturación Arches",
+    "product_code_5": "ARC-005",
+    "product_owner_5": "Vignesh S",
+    "product_name_6": "Estudio de Flujo de Trabajo Arches",
+    "product_code_6": "ARC-006",
+    "product_owner_6": "Harish R",
+    "product_name_7": "Puerta de Enlace API Arches",
+    "product_code_7": "ARC-007",
+    "product_owner_7": "Mohan Raj",
+    "product_name_8": "Gestor de Archivos Arches",
+    "product_code_8": "ARC-008",
+    "product_owner_8": "Yaseer",
+    "product_name_9": "Módulo de RRHH Arches",
+    "product_code_9": "ARC-009",
+    "product_owner_9": "Vishnu S",
+    "product_name_10": "Rastreador de Asistencia Arches",
+    "product_code_10": "ARC-010",
+    "product_owner_10": "Thinesh Ananth",
+    "product_name_11": "Tablero de Proyectos Arches",
+    "product_code_11": "ARC-011",
+    "product_owner_11": "Praveen Kumar",
+    "product_name_12": "Estudio de Análisis Arches",
+    "product_code_12": "ARC-012",
+    "product_owner_12": "Harish R",
+    "product_name_13": "Hexagon CRM Pro",
+    "product_code_13": "HEX-013",
+    "product_owner_13": "Mohan Raj",
+    "product_name_14": "Sistema de Factura Hexagon",
+    "product_code_14": "HEX-014",
+    "product_owner_14": "Vishnu S",
+    "product_name_15": "Motor de Marketing Hexagon",
+    "product_code_15": "HEX-015",
+    "product_owner_15": "Yaseer",
+    "product_name_16": "Mesa de Ayuda Hexagon",
+    "product_code_16": "HEX-016",
+    "product_owner_16": "Thinesh Ananth",
+    "product_name_17": "Suite de Chatbot Hexagon",
+    "product_code_17": "HEX-017",
+    "product_owner_17": "Harish R",
+    "product_name_18": "Telecalling AI Hexagon",
+    "product_code_18": "HEX-018",
+    "product_owner_18": "Praveen Kumar",
+    "product_name_19": "Control de Inventario Hexagon",
+    "product_code_19": "HEX-019",
+    "product_owner_19": "Vignesh S",
+    "product_name_20": "Centro de Pagos Hexagon",
+    "product_code_20": "HEX-020",
+    "product_owner_20": "Yaseer",
+    "product_name_21": "Puerta de Enlace SMS Hexagon",
+    "product_code_21": "HEX-021",
+    "product_owner_21": "Mohan Raj",
+    "product_name_22": "Suite de Proveedores Hexagon",
+    "product_code_22": "HEX-022",
+    "product_owner_22": "Harish R",
+    "product_name_23": "Sistema de Garantía Hexagon",
+    "product_code_23": "HEX-023",
+    "product_owner_23": "Vignesh S",
+    "product_name_24": "App de Órdenes de Compra Hexagon",
+    "product_code_24": "HEX-024",
+    "product_owner_24": "Thinesh Ananth",
+    "product_name_25": "Sincronización de Inventario Arches",
+    "product_code_25": "ARC-025",
+    "product_owner_25": "Praveen Kumar",
+    "product_name_26": "Panel de Ventas Arches",
+    "product_code_26": "ARC-026",
+    "product_owner_26": "Vishnu S",
+    "product_name_27": "Programador Pro Arches",
+    "product_code_27": "ARC-027",
+    "product_owner_27": "Harish R",
+    "product_name_28": "Centro de Reportes Hexagon",
+    "product_code_28": "HEX-028",
+    "product_owner_28": "Yaseer",
+    "product_name_29": "Gestor de Activos Hexagon",
+    "product_code_29": "HEX-029",
+    "product_owner_29": "Mohan Raj",
+    "product_name_30": "Lago de Datos Hexagon",
+    "product_code_30": "HEX-030",
+    "product_owner_30": "Thinesh Ananth"
+    
   },
   "sequence": {
     "sequence_header": "Secuencias",
@@ -1230,6 +1321,9 @@
    "select_tags": "Seleccionar etiquetas"
     },
     "edit_opportunity": {
+      "mb_per_file": " MB por archivo",
+      "select_owner": "Seleccionar propietario",
+      "enter_primary_contact_name": "Ingrese el Nombre del Contacto Principal",
       "edit_opportunity_header": "Editar Oportunidad",
       "header_contact_details": "Detalles de Contacto",
       "loading": "Cargando...",
@@ -2630,5 +2724,74 @@
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
-}
+},
+"pagination": {
+    "go_back": "Regresar",
+    "next": "Siguiente",
+    "showing": "Mostrando",
+    "results": "resultados",
+    "no_results": "Sin resultados"},
+"integrations": {
+    "whatsapp": {
+      "name": "WhatsApp",
+      "description": {
+        "part1": "Integra WhatsApp para conectarte con más de",
+        "customers_count": "dos mil millones de clientes",
+        "part2": "en todo el mundo."
+      },
+      "connected_to": "Conectado a",
+      "switch_account": "Cambiar cuenta",
+      "messages": {
+        "connected_successfully": "WhatsApp conectado correctamente",
+        "connected_to": "Conectado a {{businessName}}",
+        "disconnected_successfully": "WhatsApp desconectado correctamente"
+      },
+      "errors": {
+        "failed_to_get_waba": "No se pudieron obtener las cuentas empresariales",
+        "no_waba_found": "No se encontraron cuentas empresariales",
+        "failed_to_get_waba_info": "No se pudo obtener la información de la cuenta",
+        "facebook_sdk_not_loaded": "El servicio de Facebook no se cargó. Actualiza la página.",
+        "facebook_login_failed": "Error al iniciar sesión en Facebook",
+        "failed_to_select_waba": "No se pudo seleccionar la cuenta empresarial",
+        "failed_to_load_waba": "No se pudieron cargar las cuentas empresariales",
+        "failed_to_connect": "No se pudo conectar WhatsApp",
+        "failed_to_connect_retry": "No se pudo conectar WhatsApp. Inténtalo de nuevo.",
+        "failed_to_disconnect": "No se pudo desconectar WhatsApp"
+      }
+    },
+    "twilio": {
+      "name": "Twilio",
+      "description": {
+        "part1": "Integra Twilio para conectarte con más de",
+        "customers_count": "dos mil millones de clientes",
+        "part2": "en todo el mundo."
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": {
+        "part1": "Integra OpenAI para impulsar",
+        "ai_workflows": "procesos con inteligencia artificial",
+        "part2": ", chatbots y automatización."
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": {
+        "part1": "Integra Gemini para impulsar",
+        "ai_workflows": "procesos con inteligencia artificial",
+        "part2": ", chatbots y automatización."
+      }
+    },
+    "sendgrid": {
+      "name": "SendGrid",
+      "description": "Conecta SendGrid para enviar correos electrónicos seguros y verificados."
+    },
+    "status": {
+      "active": "ACTIVO",
+      "green": "VERDE",
+      "yellow": "AMARILLO",
+      "red": "ROJO"
+    }
+  }
 }

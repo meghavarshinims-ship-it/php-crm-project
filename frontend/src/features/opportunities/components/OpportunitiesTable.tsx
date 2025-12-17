@@ -21,6 +21,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
     if (viewValue === "list") {
@@ -90,14 +91,13 @@ export default function OpportunitiesTable() {
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
-
+    const { i18n } = useTranslation();
     // const queryClient = useQueryClient()
-
     // Fetch opportunities using TanStack Query
     const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
-        queryKey: ['opportunities'],
+        queryKey: ['opportunities',  i18n.language],
         queryFn: async () => {
-            const opps = await getOpportunity({});
+            const opps = await getOpportunity({lang: i18n.language});
             return opps;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -106,9 +106,9 @@ export default function OpportunitiesTable() {
 
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines'],
+        queryKey: ['pipelines',  i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines({});
+            const pipes = await getPipelines({lang: i18n.language});
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes

@@ -2812,7 +2812,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   </Label>
                   <Input
                     {...field}
-                    placeholder={t("opportunity.edit_opportunity.enter_primary_contact_name")}
+                    placeholder={t("opportunity.edit_opportunity.placeholder_primary_contact_name")}
                     className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
                     disabled={true}
                   />

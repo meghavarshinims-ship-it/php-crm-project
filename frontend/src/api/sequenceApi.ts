@@ -1,9 +1,10 @@
 import axios from 'axios'
 
 
-export const getAllsequence = async (payload:any) => {
+export const getAllsequence = async (payload:any, lang?: string) => {
   const { data } = await axios.get(`/email-sequences/all`, {
-    params: payload,  // <-- THIS FIXES IT
+    params: {...payload,
+      lang, },  // <-- THIS FIXES IT
   });
   return data;
 };
@@ -39,8 +40,10 @@ export const createTemplete = async (payload: any) => {
   return data.data;
 };
 
-export const getAllTemplet = async () => {
-  const { data } = await axios.get(`email-templates-sequences/names`);
+export const getAllTemplet = async (lang?: string) => {
+  const { data } = await axios.get(`email-templates-sequences/names`, {
+    params: { lang },
+   });
   return data;
 };
 

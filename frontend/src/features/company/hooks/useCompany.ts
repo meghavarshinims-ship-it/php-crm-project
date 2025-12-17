@@ -14,10 +14,10 @@ import { toast } from "@/lib/toast-utils"
 import { useTranslation } from "react-i18next"
 
 // 🧩 Fetch company list (paginated + search)
-export const useCompanies = (page: number, searchQuery: string, resellerId?: number) => {
+export const useCompanies = (page: number, searchQuery: string, resellerId?: number, lang?: string) => {
   return useQuery<CompanyListResponse>({
-    queryKey: ["companies", page, searchQuery, resellerId],
-    queryFn: () => getCompanies(page, searchQuery, resellerId),
+    queryKey: ["companies", page, searchQuery, resellerId, lang],
+    queryFn: () => getCompanies(page, searchQuery, resellerId, lang),
   })
 }
 
