@@ -55,7 +55,7 @@ type Email = {
 }
 
 const Email: FC = () => {
-  const { t } = useTranslation();
+  const { t ,i18n} = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -190,7 +190,7 @@ const Email: FC = () => {
     setSelectedEmail(null)
 
     try {
-      const threadResponse = await ThreadEmail(email.id)
+      const threadResponse = await ThreadEmail(email.id, i18n.language)
       // 🔹 Set the selected email with full thread data
       setSelectedEmail(threadResponse)
       if (!email.is_read) {
