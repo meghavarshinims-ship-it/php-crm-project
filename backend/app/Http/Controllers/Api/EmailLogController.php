@@ -46,12 +46,12 @@ class EmailLogController extends Controller
         $provider = EmailLog::getProvider($request);
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
-            ->where('provider', $provider)   // filter by provider from route
+            //->where('provider', $provider)   // filter by provider from route
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->where("agent_id", $user->id)
-            ->when($from_email_address, function ($query) use ($from_email_address) {
-                $query->where("connected_email", $from_email_address);
-            })
+            // ->when($from_email_address, function ($query) use ($from_email_address) {
+            //     $query->where("connected_email", $from_email_address);
+            // })
             ->orderBy('received_at', 'desc')
             ->paginateData($limit);
 

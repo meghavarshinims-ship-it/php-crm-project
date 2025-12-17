@@ -15,6 +15,11 @@ class EmailLogResource extends JsonResource
     public function toArray(Request $request): array
     {
         $lang = auth()->user()->preferred_language ?? 'en';
+        $provider_arr = !empty($this->provider)? explode(' - ', $this->provider):[];
+        $provider = '';
+        if(!empty($provider_arr)){
+            $provider = $provider_arr[0];
+        }
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
@@ -55,6 +60,8 @@ class EmailLogResource extends JsonResource
                 $this->contact
             ),
             'replies' => EmailLogResource::collection($this->replies),
+            'connected_email' => $this->connected_email,
+            'provider'       => $provider
         ];
     }
 }

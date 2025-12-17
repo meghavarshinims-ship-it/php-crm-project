@@ -370,6 +370,7 @@ class OutlookController extends Controller
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),
+                        'connected_email'    => $message['toRecipients'][0]['emailAddress']['address'] ?? null
                 ]
             );
 
