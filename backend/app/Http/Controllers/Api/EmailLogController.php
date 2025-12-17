@@ -619,8 +619,8 @@ class EmailLogController extends Controller
                 }
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => DynamicTranslator::auto_translate($employee->full_name,$lang),
-                    "image"=> $employee->profile_picture,
+                    'name' => !empty($value->email_name)?DynamicTranslator::auto_translate($value->email_name,$lang):DynamicTranslator::auto_translate($employee->full_name,$lang),
+                    "image"=> '',
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
                     'connected_at' => $value->connected_at,
