@@ -97,6 +97,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<Stage[]>([])
+  const [isStageLoading, setIsStageLoading] = useState(false)
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -326,12 +327,25 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     }
   }
 
+  // const fetchStagesForPipeline = async (pipelineId: number) => {
+  //   try {
+  //     const res = await getOpportunityStages(pipelineId)
+  //     setStages(res)
+  //   } catch (error) {
+  //     console.error('Failed to fetch opportunity stages:', error)
+  //   }
+  // }
   const fetchStagesForPipeline = async (pipelineId: number) => {
     try {
+      setIsStageLoading(true)
+      setStages([]) // clear old stages
       const res = await getOpportunityStages(pipelineId)
       setStages(res)
     } catch (error) {
       console.error('Failed to fetch opportunity stages:', error)
+      setStages([])
+    } finally {
+      setIsStageLoading(false)
     }
   }
 
@@ -547,6 +561,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <div className='space-y-2'>
                   <Label> {t("opportunity.add_opportunity.label_stage")}<span className='text-red-500 translate-x-[-6px]'>*</span></Label>
                   <Select
+                    //disabled={isStageLoading}
                     onValueChange={(val) =>
                       handleChange('opportunity_stage_id', val)
                     }
@@ -556,14 +571,22 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_stage")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {stages.length > 0 ? (
+                      {isStageLoading ? (
+                        /* 🔄 Loader */
+                        <div className="flex items-center justify-center py-4">
+                          <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600" />
+                          <span className="ml-2 text-sm text-muted-foreground">
+                            Loading...
+                          </span>
+                        </div>
+                      ) : stages.length > 0 ? (
                         stages.map((stage) => (
                           <SelectItem key={stage.id} value={stage.id.toString()}>
                             {stage.name}
                           </SelectItem>
                         ))
                       ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        <div className="text-muted-foreground px-4 py-2 text-sm">
                           {t("opportunity.add_opportunity.no_data_found")}
                         </div>
                       )}
