@@ -60,14 +60,12 @@ class EmployeeService
         if (!is_null($request->get('is_active'))) {
             $query->where('is_active', $request->get('is_active'));
         }
- 
+
         if($limit == 'all'){
             $employees = $query->orderBy('id', 'desc')->get();
             return EmployeeResource::collection($employees);
         }
-       
-        $employees = $query->orderBy('id', 'desc')->paginate($limit);
-        return EmployeeResource::collection($employees);
+        return $query->orderBy('id', 'desc')->paginate($limit);
     }
  
     public function listEmployeesWithPipeline(Request $request)

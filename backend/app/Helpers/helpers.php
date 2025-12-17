@@ -31,7 +31,7 @@ use App\Mail\CalendarAppointmentForContactMail;
 use App\Mail\CalendarAppointmentScheduleMail;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Resources\CalendarAppointmentResource;
-
+use App\Helpers\DynamicTranslator;
 function apiResponse($code, $message, $data = [], $customMeta = [])
 {
 
@@ -1118,6 +1118,35 @@ function getCurrentTenant()
     $company = Company::first();
     
     return $company?->masterCompany?->identifier;
+}
+use Illuminate\Support\Facades\Cache;
+
+function translateBatch(array $texts, string $lang): array
+{
+    $translations = [];
+    $missingTexts = [];
+    foreach ($texts as $text) {
+        // Skip empty / non-string values
+        if (!is_string($text) || trim($text) === '') {
+            continue;
+        }
+
+        $cacheKey = 'translation:' . $lang . ':' . md5($text);
+
+        if (Cache::has($cacheKey)) {
+            $translations[$text] = Cache::get($cacheKey);
+        } else {
+            $missingTexts[$cacheKey] = $text;
+        }
+    }
+
+    // Translate only texts not found in cache
+    foreach ($missingTexts as $cacheKey => $text) {
+        $translated = DynamicTranslator::auto_translate($text, $lang);
+        Cache::put($cacheKey, $translated, now()->addDays(300));
+        $translations[$text] = $translated;
+    }
+    return $translations;
 }
 
 if (!function_exists('generateUniqueCalendarUrl')) {
