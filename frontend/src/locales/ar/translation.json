@@ -1534,7 +1534,11 @@
       "email_mismatch_simple": "بريد جيميل لا يطابق بريد العمل. يرجى استخدام بريد العمل.",
       "gmail_connection_failed": "فشل الاتصال بجيميل",
       "outlook_connection_failed": "فشل الاتصال بأوتلوك",
-      "outlook_title": "أوتلوك"
+      "outlook_title": "أوتلوك",
+      "other_accounts": "حسابات أخرى",
+      "active": "نشط",
+      "disconnect": "قطع الاتصال",
+      "no_connected_accounts": "لا توجد حسابات متصلة"
     },
     "linqhive": {
       "name": "لينكهايف",

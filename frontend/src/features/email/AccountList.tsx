@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
+import { useTranslation } from "react-i18next"
 // Generate consistent random background color
 function generateColor(str: string) {
     const colors = [
@@ -36,10 +36,11 @@ export default function AccountList({
     onActivate,
     onDisconnect,
 }: AccountListProps) {
+    const { t } = useTranslation();
     if (!accounts || accounts.length === 0) {
         return (
             <p className="px-4 py-4 text-sm text-gray-500 text-center">
-                No connected accounts
+                {t("software_integration.gmail_outlook.no_connected_accounts")}
             </p>
         );
     }
@@ -48,7 +49,6 @@ export default function AccountList({
         accounts.find(acc => acc.isActive === 1) ?? accounts[0];
 
     const otherAccounts = accounts.filter(acc => acc !== mainAccount);
-
     return (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             {/* MAIN ACCOUNT */}
@@ -68,7 +68,7 @@ export default function AccountList({
                 <h2 className="text-lg font-semibold text-gray-900 flex items-center justify-center gap-2">
                     {mainAccount.name}
                     <span className="text-xs bg-green-100 text-green-700 px-2 py-[2px] rounded-full">
-                        Active
+                        {t("software_integration.gmail_outlook.active")}
                     </span>
                 </h2>
 
@@ -76,10 +76,11 @@ export default function AccountList({
             </div>
 
             {/* OTHER ACCOUNTS */}
+
             {otherAccounts.length > 0 && (
                 <div className="overflow-hidden pb-1">
                     <p className="px-4 pt-3 pb-1 text-sm text-gray-500">
-                        Other Accounts
+                        {t("software_integration.gmail_outlook.other_accounts")}
                     </p>
 
                     {otherAccounts.map(acc => (
@@ -112,7 +113,7 @@ export default function AccountList({
                                     }}
                                     className="text-xs text-red-600 hover:underline"
                                 >
-                                    Disconnect
+                                    {t("software_integration.gmail_outlook.disconnect")}
                                 </button>
                             </div>
 

@@ -1446,7 +1446,11 @@
       "email_mismatch_simple": "L’e-mail Gmail ne correspond pas à votre e-mail professionnel.",
       "gmail_connection_failed": "Échec de la connexion Gmail",
       "outlook_connection_failed": "Échec de la connexion Outlook",
-      "outlook_title": "Outlook"
+      "outlook_title": "Outlook",
+      "other_accounts": "Autres comptes",
+  "active": "ACTIF",
+  "disconnect": "Déconnecter",
+  "no_connected_accounts": "Aucun compte connecté"
     },
     "linqhive": {
       "name": "Linqhive",

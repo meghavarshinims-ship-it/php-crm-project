@@ -1560,7 +1560,11 @@
       "email_mismatch_simple": "Gmail email does not match your work email. Please use your work email.",
       "gmail_connection_failed": "Gmail connection failed",
       "outlook_connection_failed": "Outlook connection failed",
-      "outlook_title": "Outlook"
+      "outlook_title": "Outlook",
+      "other_accounts": "Other Accounts",
+      "active":"ACTIVE",
+      "disconnect":"Disconnect",
+      "no_connected_accounts":"No connected accounts"
     },
     "linqhive": {
       "name": "Linqhive",
