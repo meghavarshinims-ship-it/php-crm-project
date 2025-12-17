@@ -24,12 +24,18 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
 
-const CONST_STATUS: Record<string, string> = {
+const STATUS: Record<string, string> = {
     "pending": "Pending",
     "completed": "Completed",
     "failed": "Failed",
     "Queued": "Queued",
     "processing": "Processing"
+}
+
+const TYPE: Record<string, string> = {
+    "create": "Create",
+    "update": "Update",
+    "create-or-update": "Create and Update"
 }
 
 
@@ -264,7 +270,7 @@ const BulkActionsPage: React.FC = () => {
             accessorKey: 'type',
             header: 'Type',
             cell: ({ row }) => (
-                <span className="font-medium text-xs text-[#64676E]">{row.original.type}</span>
+                <span className="font-medium text-xs text-[#64676E]">{TYPE[row.original.type]}</span>
             ),
         },
         {
@@ -281,7 +287,7 @@ const BulkActionsPage: React.FC = () => {
                                 : 'bg-orange-100 text-orange-800'
                         }`}
                 >
-                    {CONST_STATUS[row.original.status]}
+                    {STATUS[row.original.status]}
                 </span>
             )
         },
@@ -351,7 +357,7 @@ const BulkActionsPage: React.FC = () => {
                         className={`text-blue-600 hover:text-blue-800 transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
                         disabled={isQueued}
                     >
-                        <BarChart3 className="h-5 w-5" />
+                        <BarChart3 className="h-6 w-6" />
                     </button>
                 );
             },
@@ -367,7 +373,7 @@ const BulkActionsPage: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-white">
-            <div className="px-4 sm:px-6 lg:px-8 py-8">
+            <div className="px-4 sm:px-6 lg:px-8 py-4">
                 {/* Filters */}
                 <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
                     <div className="flex flex-wrap gap-4">
@@ -394,21 +400,12 @@ const BulkActionsPage: React.FC = () => {
                                         month={visibleMonth}
                                         onMonthChange={setVisibleMonth}
                                         initialFocus
+                                        showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                                     />
                                 </PopoverContent>
                             </Popover>
-                            {dateRange?.from && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setDateRange(undefined)}
-                                    className="text-gray-500 hover:text-gray-700"
-                                >
-                                    Clear
-                                </Button>
-                            )}
                         </div>
-                        <div className="flex-1 min-w-[200px]">
+                        <div className="flex min-w-[200px] items-center">
                             <Select
                                 value={filters.status || 'all'}
                                 onValueChange={(value) =>
@@ -429,6 +426,16 @@ const BulkActionsPage: React.FC = () => {
                                     <SelectItem value="queued">Queued</SelectItem>
                                 </SelectContent>
                             </Select>
+                            {dateRange?.from && (
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setDateRange(undefined)}
+                                    className="text-gray-500 hover:text-gray-700"
+                                >
+                                    Clear
+                                </Button>
+                            )}
                         </div>
                         {/* <div className="flex-1 min-w-[200px]">
                             <label className="text-sm font-medium text-gray-700 mb-2 block">

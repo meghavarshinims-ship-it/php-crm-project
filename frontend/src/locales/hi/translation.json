@@ -2281,6 +2281,9 @@
     },
     
     "edit_opportunity": {
+      "mb_per_file": " प्रति फ़ाइल एमबी",
+      "select_owner": "मालिक चुनें",
+      "enter_primary_contact_name": "मुख्य संपर्क का नाम दर्ज करें",
       "edit_opportunity_header": "अवसर संपादित करें",
       "header_contact_details": "संपर्क विवरण",
       "loading": "लोड हो रहा है...",

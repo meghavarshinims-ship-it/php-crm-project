@@ -290,11 +290,11 @@ const Email: FC = () => {
     <>
       <PageHeader>
         <div className='flex items-center gap-3'>
-          <AccountSwitcherEnhanced
+          {/* <AccountSwitcherEnhanced
             onAddAccount={handleAddAccount}
             onAccountChange={(acc) => handleAccountSwitched(acc)}
             onSignOutAll={() => console.log("Logout all")}
-          />
+          /> */}
           {t("inbox.label_inbox")}
         </div>
       </PageHeader>

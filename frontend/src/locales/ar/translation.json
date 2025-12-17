@@ -2496,6 +2496,9 @@
 
     },
     "edit_opportunity": {
+      "mb_per_file": " ميجابايت لكل ملف",
+      "select_owner": "اختر المالك",
+      "enter_primary_contact_name": "أدخل اسم جهة الاتصال الأساسية",
       "edit_opportunity_header": "تعديل الفرصة",
       "header_contact_details": "تفاصيل الاتصال",
       "loading": "جاري التحميل...",

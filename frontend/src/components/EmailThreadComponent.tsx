@@ -402,7 +402,8 @@ const EmailMessage: React.FC<{
                                                 )}
                                             </button>
                                         )}
-                                        {showReplyButton && email.status !=='SENT' && (
+                                        {showReplyButton && (
+                                        // {showReplyButton && email.status !=='SENT' && (
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -481,7 +482,8 @@ const EmailMessage: React.FC<{
                         )}
 
                         {/* Quick Actions */}
-                        {showReplyButton && email.status !=='SENT' && (
+                        {/* {showReplyButton && email.status !=='SENT' && ( */}
+                        {showReplyButton && (
                             <div className="ml-13 flex gap-2">
                                 <Button
                                     variant="outline"
