@@ -98,7 +98,11 @@
     "label_excel": "एक्सेल",
     "search_placeholder": "खोजें...",
     "operation_failed": "क्रिया विफल हो गई।",
-    "upload": "अपलोड करें"
+    "upload": "अपलोड करें",
+    "published": "प्रकाशित",
+    "draft": "मसौदा",
+    "my_profile": "मेरा प्रोफ़ाइल",
+    "logout": "लॉग आउट"
   },
    "user_role": {
     "title": "भूमिकाएँ और अनुमतियाँ",

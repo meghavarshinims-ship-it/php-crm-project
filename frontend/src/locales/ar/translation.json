@@ -98,7 +98,11 @@
     "label_excel": "Excel",
     "search_placeholder": "بحث...",
     "operation_failed": "فشلت العملية.",
-    "upload": "رفع"
+    "upload": "رفع",
+    "published": "منشور",
+    "draft": "مسودة",
+    "my_profile": "ملفي الشخصي",
+    "logout": "تسجيل الخروج"
 
   },
   "user_role": {

@@ -98,7 +98,11 @@
     "label_excel": "Excel",
     "search_placeholder": "Pesquisar...",
     "operation_failed": "A operação falhou.",
-    "upload": "Enviar"
+    "upload": "Enviar",
+    "published": "Publicado",
+    "draft": "Rascunho",
+    "my_profile": "Meu perfil",
+    "logout": "Sair"
   },
   "user_role": {
     "title": "Funções e permissões",

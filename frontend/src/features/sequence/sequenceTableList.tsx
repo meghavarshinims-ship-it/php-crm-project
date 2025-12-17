@@ -239,7 +239,7 @@ export default function SequenceTableList() {
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
             }`}
         >
-          {row.original.publish_at ? "Published" : "Draft"}
+          {row.original.publish_at ? t("common.published"): t("common.draft")}
         </span>
       ),
     },

@@ -98,7 +98,11 @@
     "label_excel": "Excel",
     "search_placeholder": "Buscar...",
     "operation_failed": "La operación falló.",
-    "upload": "Subir"
+    "upload": "Subir",
+    "published": "Publicado",
+    "draft": "Borrador",
+    "my_profile": "Mi perfil",
+    "logout": "Cerrar sesión"
   },
   "dashboard": {
     "title": "Panel de Control",

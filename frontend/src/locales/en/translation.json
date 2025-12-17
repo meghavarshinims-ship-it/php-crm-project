@@ -99,7 +99,11 @@
     "label_excel": "Excel",
     "search_placeholder": "Search...",
     "operation_failed": "Operation failed.",
-    "upload": "Upload"
+    "upload": "Upload",
+    "published": "Published",
+    "draft": "Draft",
+    "my_profile": "My Profile",
+    "logout": "Logout"
   },
   "user_role": {
     "title": "Roles & Permission",
