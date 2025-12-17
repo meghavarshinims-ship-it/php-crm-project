@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Notification;
 use Illuminate\Support\Str;
 use DB;
+use App\Helpers\DynamicTranslator;
 class EmailLogController extends Controller
 {
     /**
@@ -586,6 +587,8 @@ class EmailLogController extends Controller
 
     public function getConnectedAccount(Request $request)
     {
+        $lang = !empty($request->lang)?$request->lang:auth()->user()->preferred_language;
+        $lang = !empty($lang)?$lang:'en';
         try {
             $master_id = auth()->user()->id;
             $provider = isset($request->provider)? $request->provider:'';
@@ -616,7 +619,7 @@ class EmailLogController extends Controller
                 }
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => $employee->full_name,
+                    'name' => DynamicTranslator::auto_translate($employee->full_name,$lang),
                     "image"=> $employee->profile_picture,
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
@@ -628,7 +631,7 @@ class EmailLogController extends Controller
             }
             return response()->json([
                 'code'    => 200,
-                'message' => "Email Lists retrieved successfully",
+                'message' => DynamicTranslator::auto_translate("Email Lists retrieved successfully",$lang),
                 'data' => $email_account          
             ]);
         } catch (\Exception $e) {

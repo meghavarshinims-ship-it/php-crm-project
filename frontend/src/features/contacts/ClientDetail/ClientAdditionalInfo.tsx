@@ -913,7 +913,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                 </div>
             </div>
 
-            <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
+            <div className={`flex-1 overflow-y-auto p-3 space-y-4 h-full bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {messages.length === 0 ?
                     (
                         <EmptyCardState

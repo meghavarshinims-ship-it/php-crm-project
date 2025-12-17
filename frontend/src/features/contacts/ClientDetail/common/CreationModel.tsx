@@ -121,8 +121,9 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     const [ccToggle, setCcToggle] = useState(false);
     const [bccToggle, setBccToggle] = useState(false);
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [fromEmailLoading, setFromEmailLoading] = useState(true);
-    const [fromEmail, setFromEmail] = useState<string>("");
+    const [fromEmailLoading, setFromEmailLoading] = useState(true)
+    const [fromEmail, setFromEmail] = useState<string>("")
+    const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
     const [requestEmailObj, setRequestEmailObj] = useState<RequestMailPayload>({
         contact_id: 0,
         to_email: "",
@@ -225,6 +226,8 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
         formData.append("current_body", bodyText);
+        formData.append("from_email", fromEmail)
+
         // Append files (attachments[])
         if (cleanedEmailObj.attachments?.length) {
             cleanedEmailObj.attachments.forEach((file: any) => {
@@ -263,54 +266,80 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     useEffect(() => {
         const loadFromEmail = async () => {
             try {
-                setFromEmailLoading(true);
+                setFromEmailLoading(true)
 
-                const accounts = await getConnectedAccounts();
+                const accounts = await getConnectedAccounts()
+                if (!accounts || accounts.length === 0) return
 
-                if (!accounts || accounts.length === 0) return;
+                setFromEmailAccounts(accounts)
 
-                // 🔥 Pick active account first, fallback to first item
+                // 🔥 Active account first, fallback to first
                 const activeAccount =
-                    accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0];
+                    accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
 
-                setFromEmail(activeAccount.connected_account);
-
-                console.log("Connected accounts:", accounts);
-                console.log("Active from email:", activeAccount.connected_account);
-
+                setFromEmail(activeAccount.connected_account)
             } catch (err) {
-                console.error("Failed to load connected accounts:", err);
+                console.error("Failed to load connected accounts:", err)
             } finally {
-                setFromEmailLoading(false);
+                setFromEmailLoading(false)
             }
-        };
+        }
 
-        loadFromEmail();
-    }, []);
+        loadFromEmail()
+    }, [])
 
     const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-md">{t("contact.details.email_box.new_message")}</p>
-            <div className="flex items-center gap-2">
-                <span className="font-small text-gray-500 whitespace-nowrap">
+            <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500 whitespace-nowrap">
                     From:
                 </span>
 
                 {fromEmailLoading ? (
-                    <Skeleton className="bg-[#e5e7eb] h-4 w-[180px] rounded-md" />
+                    <Skeleton className="h-[32px] w-[240px] rounded-md" />
                 ) : (
-                    <span className="font-small text-gray-500 whitespace-nowrap">
-                        {fromEmail}
-                    </span>
+                    <Select
+                        value={fromEmail}
+                        onValueChange={(value) => setFromEmail(value)}
+                    >
+                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
+                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            {fromEmailAccounts.map((acc: any) => (
+                                <SelectItem className="cursor-pointer"
+                                    key={acc.id}
+                                    value={acc.connected_account}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[#62748e]">{acc.connected_account}</span>
+
+                                        {acc.isActive === 1 && (
+                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                (Active)
+                                            </span>
+                                        )}
+                                    </div>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 )}
             </div>
             <div className="flex items-center gap-3 border-b-2 pb-2">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
-                <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
-                <div className="w-1/6 flex items-start gap-5">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                <div className="flex items-center gap-3 w-full">
+                    <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
+                        To:
+                    </span>
+                    <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    <div className="w-1/6 flex items-start gap-5">
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                    </div>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
