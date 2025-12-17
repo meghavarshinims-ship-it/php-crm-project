@@ -15,11 +15,13 @@ class AuditResource extends JsonResource
     public function toArray(Request $request): array
     {
         //format('M j, Y g:i a')
-        $lang = auth()->user()->preferred_language ?? 'en';
+        $lang = $request->get('lang', 'en');
+
+        $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
             // "title" => getAuditTitle($this),
-            "title" => DynamicTranslator::auto_translate(getDashboardAuditTitle($this, true), $lang),
+            "title" => $translate ? DynamicTranslator::auto_translate(getAuditTitle($this), $lang) : DynamicTranslator::auto_translate(getDashboardAuditTitle($this, true), $lang),
             "by" => DynamicTranslator::auto_translate(optional($this->user)->first_name ?? 'System', $lang),
             // "date_time" => $this->created_at->format('M j, Y'),
             "date_time" => $this->created_at

@@ -2793,6 +2793,68 @@
     "next": "Suivant",
     "showing": "Affichage",
     "results": "résultats",
-    "no_results": "Aucun résultat"
+    "no_results": "Aucun résultat"},
+  "integrations": {
+    "whatsapp": {
+      "name": "WhatsApp",
+      "description": {
+        "part1": "Integre o WhatsApp para se conectar com mais de",
+        "customers_count": "dois bilhões de clientes",
+        "part2": "em todo o mundo."
+      },
+      "connected_to": "Conectado a",
+      "switch_account": "Trocar conta",
+      "messages": {
+        "connected_successfully": "WhatsApp conectado com sucesso",
+        "connected_to": "Conectado a {{businessName}}",
+        "disconnected_successfully": "WhatsApp desconectado com sucesso"
+      },
+      "errors": {
+        "failed_to_get_waba": "Falha ao obter contas empresariais",
+        "no_waba_found": "Nenhuma conta empresarial encontrada",
+        "failed_to_get_waba_info": "Falha ao obter informações da conta",
+        "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
+        "facebook_login_failed": "Falha no login do Facebook",
+        "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
+        "failed_to_load_waba": "Falha ao carregar contas empresariais",
+        "failed_to_connect": "Falha ao conectar o WhatsApp",
+        "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
+        "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+      }
+    },
+    "twilio": {
+      "name": "Twilio",
+      "description": {
+        "part1": "Integre o Twilio para se conectar com mais de",
+        "customers_count": "dois bilhões de clientes",
+        "part2": "em todo o mundo."
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": {
+        "part1": "Integre o OpenAI para impulsionar",
+        "ai_workflows": "processos com inteligência artificial",
+        "part2": ", chatbots e automação."
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": {
+        "part1": "Integre o Gemini para impulsionar",
+        "ai_workflows": "processos com inteligência artificial",
+        "part2": ", chatbots e automação."
+      }
+    },
+    "sendgrid": {
+      "name": "SendGrid",
+      "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+    },
+    "status": {
+      "active": "ATIVO",
+      "green": "VERDE",
+      "yellow": "AMARELO",
+      "red": "VERMELHO"
+    }
   }
 }
