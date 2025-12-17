@@ -15,18 +15,12 @@ class EmailLogResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        // Get language and translation flag from request
-        $lang = $request->get('lang', 'en');
-        $translate = $request->get('translation', false);
-        
-        // Helper function for conditional translation
-        $translateField = function ($value) use ($translate, $lang) {
-            if (!$translate || empty($value)) {
-                return $value;
-            }
-            return DynamicTranslator::auto_translate($value, $lang);
-        };
-        
+        $lang = auth()->user()->preferred_language ?? 'en';
+        $provider_arr = !empty($this->provider)? explode(' - ', $this->provider):[];
+        $provider = '';
+        if(!empty($provider_arr)){
+            $provider = $provider_arr[0];
+        }
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
@@ -68,7 +62,8 @@ class EmailLogResource extends JsonResource
                 $this->contact
             ),
             'replies' => EmailLogResource::collection($this->replies),
-            'connected_email' => $this->connected_email
+            'connected_email' => $this->connected_email,
+            'provider'       => $provider
         ];
     }
 }
