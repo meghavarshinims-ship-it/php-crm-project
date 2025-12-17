@@ -1,4 +1,4 @@
-import { FC, useState, useEffect, useRef } from 'react'
+import { FC, useState, useEffect, useMemo } from 'react'
 import { Mail, MessageCircle, Search } from 'lucide-react'
 import {
   getInboxEmail,
@@ -6,7 +6,7 @@ import {
   markAsReadEmail,
   markAsUnReadEmail,
   ThreadEmail,
-  getSmsType,
+  // getSmsType,
   getListMessage,
   fetchContactEmails,
   addAccountRedirect,
@@ -26,7 +26,6 @@ import WhatsAppIcon from '@/assets/WhatsAppIcon.png'
 import MessageIcon from '@/assets/messageicon.png'
 import { updateEmailLog } from '@/api/contact'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
-import EmptyNoText from "@/assets/Contact/6notext.svg"
 import EmptyNoEmail from "@/assets/Contact/1email.png"
 import { useNotifications } from '@/hooks/use-notifications'
 import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
@@ -35,6 +34,9 @@ import { useTranslation } from "react-i18next"
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
 import AccountSwitcherEnhanced from './AccountSwitcher'
 import { toast } from '@/lib/toast-utils'
+import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useContactQueries'
+import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
+import { useContactStore } from '@/stores/contactStore'
 
 
 
@@ -52,97 +54,6 @@ type Email = {
   is_read: boolean
 }
 
-function ChatMessages({ activeChat, smsData }: any) {
-  const scrollRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [activeChat?.messages, smsData])
-
-  const chatMsgs = Array.isArray(activeChat?.messages)
-    ? activeChat!.messages
-    : []
-  const extra = smsData || []
-  const all = [...chatMsgs, ...extra]
-
-  return (
-    <div
-      ref={scrollRef}
-      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[calc(100vh-281px)] scroll-smooth"
-    >
-      {all.length === 0 ? (
-        <div className="py-8 text-center text-gray-500">
-          No messages yet. Start a conversation!
-        </div>
-      ) : (
-        all.map((msg: any, i: number) => {
-          const isOutgoing = msg.direction === "outgoing"
-          const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
-            ? "bg-indigo-600 text-white"
-            : "bg-white border border-gray-200"
-            }`
-
-          let content: React.ReactNode
-          if (msg.is_template_message && msg.template_data?.components) {
-            const parts = msg.template_data.components
-              .filter((comp: any) =>
-                ["HEADER", "BODY", "FOOTER", "BUTTON"].includes(comp.type)
-              )
-              .map((comp: any, idx: number) => {
-                if (
-                  comp.type === "HEADER" &&
-                  comp.format === "IMAGE" &&
-                  comp.example.header_handle
-                ) {
-                  return (
-                    <img
-                      key={idx}
-                      src={comp.example.header_handle}
-                      alt="Header"
-                      className="w-full h-78 rounded-lg"
-                    />
-                  )
-                } else if (comp.text) {
-                  return (
-                    <p
-                      key={idx}
-                      className="whitespace-pre-wrap text-sm"
-                      dangerouslySetInnerHTML={{ __html: comp.text }}
-                    ></p>
-                  )
-                }
-                return null
-              })
-            content = <div className="space-y-1">{parts}</div>
-          } else {
-            content =
-              msg.message ?? msg.text ?? msg.body ?? JSON.stringify(msg)
-          }
-
-          return (
-            <div
-              key={msg.id ?? i}
-              className={`flex ${isOutgoing ? "justify-end" : "justify-start"}`}
-            >
-              <div className={baseClass}>{content}</div>
-            </div>
-          )
-        })
-      )}
-    </div>
-  )
-}
-
-// const handleDeleteEmail = async (id: number | string) => {
-//   try {
-//     await deleteMailLog(Number(id))
-//   } catch (error) {
-//     console.error(error)
-//   }
-// }
-
 const Email: FC = () => {
   const { t } = useTranslation();
 
@@ -155,9 +66,6 @@ const Email: FC = () => {
   const [showCompose, setShowCompose] = useState(false)
   const [chatDetails, setchatDetails] = useState([] as any)
   const [activeChat, setActiveChat] = useState<Chat | null>(null)
-  const [message, setMessage] = useState('')
-  const [smsId, setSmsId] = useState<number | null>(null)
-  const [smsData, setSmsData] = useState<any[]>([])
   const { chatUnreadCount, emailUnreadCount }: any = useNotifications()
   // const [imgError, setImgError] = useState(false)
   const [isLoadingEmails, setIsLoadingEmails] = useState(false)
@@ -166,6 +74,15 @@ const Email: FC = () => {
   const [deleteEmailId, setDeleteEmailId] = useState<number | null>(null);
   const [isLoadingEmailDetails, setIsLoadingEmailDetails] = useState(false);
   const [activeEmailFromSwitcher, setActiveEmailFromSwitcher] = useState<string | null>(null);
+  const [contactId, setContactId] = useState<number>(1);
+  const [contactData, setContactData] = useState<any>(null);
+  const setChatsLoading = useContactStore((state) => state.setChatsLoading)
+
+  const isWhatsApp = activeChat?.type === 'WHATSAPP'
+  const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
+  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp);
+  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp);
+
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -178,17 +95,18 @@ const Email: FC = () => {
     messages: ChatMessage[]
     loggable: any
     type: string
+    loggable_id: number
   }
 
   useEffect(() => {
     if (activeChat?.id != null) {
-      const id =
-        typeof activeChat.id === 'number'
-          ? activeChat.id
-          : Number(activeChat.id)
-      setSmsId(Number.isNaN(id) ? null : id)
-    } else {
-      setSmsId(null)
+      // const id =
+      //   typeof activeChat.id === 'number'
+      //     ? activeChat.id
+      //     : Number(activeChat.id)
+      // setSmsId(Number.isNaN(id) ? null : id)
+      setContactId(activeChat.loggable_id)
+      setContactData(activeChat.loggable)
     }
   }, [activeChat])
 
@@ -241,79 +159,16 @@ const Email: FC = () => {
     }
   }, [chatDetails, activeTab]);
 
-  useEffect(() => {
-    if (smsId == null) return
-    let mounted = true
-    getSmsType(smsId, activeChat?.type)
-      .then((emp) => {
-        if (!mounted) return
-        setSmsData(Array.isArray(emp) ? emp : [emp])
-      })
-      .catch((err) => {
-        if (!mounted) return
-        console.error('Failed to fetch SMS type:', err)
-      })
-    return () => {
-      mounted = false
-    }
-  }, [smsId])
+  const messageLogsData = useMemo(() => {
+    const messages = isWhatsApp ? whatsappMessages : smsMessages;
+    if (!messages) return [];
+    return formateMessageLog(messages);
+  }, [isWhatsApp, smsMessages, whatsappMessages]);
 
-  const handleSend = () => {
-    if (!activeChat || !message.trim()) return
-    const newMsg: ChatMessage = { text: message.trim(), fromMe: true }
-    setchatDetails((prev: any) =>
-      prev.map((c: any) =>
-        c.id === activeChat.id
-          ? {
-            ...c,
-            messages: [...c.messages, newMsg],
-            lastMessage: newMsg.text,
-            time: 'Now',
-          }
-          : c
-      )
-    )
-    setActiveChat((prev) =>
-      prev
-        ? {
-          ...prev,
-          messages: [...prev.messages, newMsg],
-          lastMessage: newMsg.text,
-          time: 'Now',
-        }
-        : prev
-    )
-    setMessage('')
-  }
 
   // Email type stage
   const permission = usePermissionStore((state) => state.permissions)
 
-  // useEffect(() => {
-  //   let isMounted = true;
-
-  //   const fetchEmails = async () => {
-  //     try {
-  //       const [inboxData, sentData] = await Promise.all([
-  //         getInboxEmail(),
-  //         sentEmail(),
-  //       ]);
-  //       if (isMounted) {
-  //         setInboxEmails(inboxData);
-  //         setSentEmails(sentData);
-  //       }
-  //     } catch (err) {
-  //       console.error("Error fetching emails:", err);
-  //     }
-  //   };
-
-  //   fetchEmails();
-  //   // const intervalId = setInterval(fetchEmails, 3000);
-  //   return () => {
-  //     isMounted = false;
-  //     // clearInterval(intervalId);
-  //   };
-  // }, [activeTab === 'email']);
 
   const filterEmails = (emails: Email[]) =>
     emails.filter(
@@ -324,12 +179,6 @@ const Email: FC = () => {
 
   const filteredInbox = filterEmails(inboxEmails)
   const filteredSent = filterEmails(sentEmails)
-
-  // useEffect(() => {
-  //   if (activeTab === 'email' && emailSubTab === 'inbox' && filteredInbox.length > 0 && !selectedEmail && !showCompose) {
-  //     handleSelectEmail(filteredInbox[0]);
-  //   }
-  // }, [filteredInbox, activeTab, emailSubTab]);
 
   const handleSelectEmail = async (email: Email | null) => {
     // 👇 Close compose when opening any email
@@ -429,6 +278,10 @@ const Email: FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
+  }, [isWhatsApp, smsLoading, whatsappLoading, setChatsLoading]);
 
   return (
     <>
@@ -618,7 +471,7 @@ const Email: FC = () => {
               <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
-                  <div className='flex w-[451.5px] flex-col border-r border-gray-200 bg-white'>
+                  <div className='flex w-[482px] flex-col border-r border-gray-200 bg-white'>
                     <div className='p-3'>
                       <TabsList className='flex w-full gap-2 justify-between rounded-md bg-[#f1f1f1] p-2'>
                         <TabsTrigger
@@ -662,7 +515,7 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
-                    <div className='max-h-[calc(100vh-230px)] flex-1 overflow-y-auto'>
+                    <div className='max-h-[calc(100vh-230px)] w-[452px] flex-1 overflow-y-auto'>
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
@@ -729,73 +582,14 @@ const Email: FC = () => {
                       )))}
                     </div>
                   </div>
-
-                  {/* Chat Area - Right Content */}
-                  <div className='flex flex-1 flex-col bg-gray-50'>
-                    {activeChat ? (
-                      <div className='flex h-full flex-col'>
-                        {/* Chat Header - Fixed */}
-                        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-4 shadow-sm">
-                          {/* Left side — profile + name */}
-                          <div className="flex items-center gap-3">
-                            <Avatar className="h-8 w-8 rounded-full">
-                              <AvatarImage src={activeChat?.loggable?.profile} alt={activeChat?.loggable?.first_name || 'User'} />
-                              <AvatarFallback>
-                                {activeChat?.loggable?.first_name ? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className='translate-y-[-4px] translate-x-[-10px]'>
-                              <p className="font-medium text-gray-800">
-                                {activeChat?.loggable?.first_name || 'Unknown User'}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Right side — From / To details */}
-                          <div className="flex items-center gap-4 text-sm text-gray-600">
-                            <div className="flex flex-col items-start">
-                              <span className="font-medium text-gray-500">{t("inbox.to")}:</span>
-                              <span className="font-semibold text-gray-800">
-                                {activeChat?.to}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        {/* Messages - Scrollable */}
-                        <div className='flex-1 space-y-4 overflow-y-auto px-6 py-4'>
-                          <ChatMessages activeChat={activeChat} smsData={smsData} />
-                        </div>
-
-                        {/* Input Box - Fixed at bottom */}
-                        <div className='sticky bottom-0 z-10 flex shrink-0 items-center gap-2 border-t bg-white p-4'>
-                          <input
-                            type='text'
-                            placeholder='Type a message...'
-                            className='flex-1 rounded-full border bg-gray-100 border-gray-300 px-4 py-2 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none'
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            onKeyPress={(e) =>
-                              e.key === 'Enter' && handleSend()
-                            }
-                          />
-                          <button
-                            onClick={handleSend}
-                            className='rounded-full bg-indigo-600 p-2 text-white hover:bg-indigo-700'
-                          >
-                            ➤
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className='h-full text-base text-gray-400'>
-                        <EmptyCardState
-                          imageSrc={EmptyNoText}
-                          title={t("inbox.no_message")}
-                          description={t("inbox.send_message_with_chat")}
-                        />
-                        {/* Select a chat to view its content */}
-                      </div>
-                    )}
+                  <div className='flex-col w-full max-h-[calc(100vh-210px)]'>
+                    <ChatSection
+                      isWhatsApp={isWhatsApp}
+                      initialMessages={messageLogsData || []}
+                      contactId={contactId}
+                      canSendCustomMessage={canSendCustomMessage}
+                      contactData={contactData}
+                    />
                   </div>
                 </div>
               </TabsContent>
