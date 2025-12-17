@@ -8,6 +8,8 @@ import { Grid3X3, List } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { useRef, useState, useEffect } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useTranslation } from "react-i18next"
+
 
 function useInView(options?: IntersectionObserverInit) {
   const [inView, setInView] = useState(false)
@@ -76,6 +78,7 @@ export const FilesSection = ({
   }
 
 
+  const { t } = useTranslation();
 
 
   return (
@@ -83,7 +86,7 @@ export const FilesSection = ({
       {/* Header with title left and toggle right */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold">
-          {isTrashEnabled ? 'Trash' : 'Files'}
+          {isTrashEnabled ? 'Trash' :  t("assets.files")}
         </h2>
 
         <ToggleGroup
@@ -138,7 +141,7 @@ export const FilesSection = ({
       {files.length === 0 && (
         <div className="flex w-full flex-col items-center justify-center mt-6">
           <NoFilesIcon size={130} />
-          <p className="text-center text-gray-500">No files found.</p>
+          <p className="text-center text-gray-500">{t("assets.no_files_found")}</p>
         </div>
       )}
     </section>
