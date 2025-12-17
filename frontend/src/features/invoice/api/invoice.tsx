@@ -82,10 +82,12 @@ export const getInvoices = async (
   page = 1,
   searchQuery: string,
   tab: string,
-  company_id?: number // <-- new optional param
+  lang?: string,
+  company_id?: number, // <-- new optional param
 ): Promise<InvoiceListResponse> => {
   const params: any = { page, q: searchQuery, tab }
   if (company_id) params.company_id = company_id // pass company_id if available
+  if (lang) params.lang = lang
   const { data } = await axios.get("/invoice/list", { params })
   return data
 }

@@ -7,6 +7,7 @@ type Params = {
   is_active?: number
   q?: string
   name?: string
+  lang?: string
 }
 
 export const listTeamMembers = async (params: Params) => {

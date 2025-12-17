@@ -13,10 +13,10 @@ import {
 import { toast } from "@/lib/toast-utils"
 import { useTranslation } from "react-i18next"
 
-export const useBills = (page: number, searchQuery: string) => {
+export const useBills = (page: number, searchQuery: string, lang?: string) => {
   return useQuery<BillingListResponse>({
-    queryKey: ["billings", page, searchQuery],
-    queryFn: () => getBills(page, searchQuery),
+    queryKey: ["billings", page, searchQuery, lang],
+    queryFn: () => getBills(page, searchQuery, lang),
   })
 }
 

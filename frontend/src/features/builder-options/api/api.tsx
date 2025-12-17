@@ -1,8 +1,8 @@
 import axios from 'axios'
 
-export const listInfo = async (tab: string, page: number = 1) => {
+export const listInfo = async (tab: string, page: number = 1, lang?: string) => {
   const { data } = await axios.get(`/${tab}`, {
-    params: { page }, // send page as query parameter
+    params: { page, lang }, // send page and lang as query parameters
   });
   return data;
 };

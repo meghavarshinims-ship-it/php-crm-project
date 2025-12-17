@@ -14,10 +14,10 @@ import i18next from "i18next"
 /**
  * Fetch all resellers (with pagination and search)
  */
-export const useResellers = (page: number, searchQuery: string) => {
+export const useResellers = (page: number, searchQuery: string , lang: string) => {
   return useQuery<ResellerListResponse>({
-    queryKey: ["resellers", page, searchQuery],
-    queryFn: () => getResellers(page, searchQuery),
+    queryKey: ["resellers", page, searchQuery, lang],
+    queryFn: () => getResellers(page, searchQuery, lang),
     placeholderData: keepPreviousData,
   })
 }

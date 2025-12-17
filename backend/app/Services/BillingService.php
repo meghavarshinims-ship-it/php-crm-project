@@ -14,12 +14,16 @@ use App\Mail\InvoiceMail;
 use Carbon\Carbon;
 use App\Helpers\DynamicTranslator;
 use Illuminate\Http\Request;
+use App\Http\Resources\BillingResource;
+
 
 class BillingService
 {
     // Fetch and list the billing entries with associated companies
 public function listBillings(Request $request)
 {
+    $lang = $request->input('lang', 'en'); // Add this line
+    
     $billings = Billing::with(['company' => function ($query) {
         $query->select('id', 'name', 'email');
     }])
@@ -48,7 +52,7 @@ public function listBillings(Request $request)
     ->paginate($request->per_page ?? 10);
 
     // Transform output
-    $billings->getCollection()->transform(function ($billing) {
+    $billings->getCollection()->transform(function ($billing) use ($lang) { // Pass $lang here
 
         $originalBillingDay = $billing->billing_date; // raw billing_date (day)
         $formattedBillingDate = null;
@@ -98,24 +102,27 @@ public function listBillings(Request $request)
                 : null;
         }
 
-        return [
-            'id' => $billing->id,
-            'company_id' => $billing->company_id,
-            'billing_frequency' => $billing->billing_frequency,
-            'billing_type' => $billing->billing_type,
-            'cost' => $billing->cost,
-            'billing_month' => $billing->billing_month,
-            'billing_date' => $formattedBillingDate,
-            'billing_due_days' => $billing->billing_due_days,
-            'tax_percentage' => $billing->tax_percentage,
-            'invoice_notes' => $billing->invoice_notes,
-            'created_at' => $billing->created_at ? $billing->created_at->format('m/d/Y') : null,
-            'updated_at' => $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null,
-            'company_name' => $billing->company->name ?? 'N/A',
-            'total' => $billing->total,
-            'stop_generating_invoice' => $billing->stop_generating_invoice,
-        ];
+        // Instead of returning array directly, prepare data for resource
+        $billing->formatted_billing_date = $formattedBillingDate;
+        $billing->formatted_cost = $billing->cost ? '$' . number_format((float)$billing->cost, 2) : '$0.00';
+        $billing->company_email = $billing->company->email ?? '';
+        
+        // Store language for resource
+        $billing->lang = $lang;
+        
+        return $billing;
     });
+
+    // Create custom request with language parameter
+    $customRequest = new \Illuminate\Http\Request();
+    $customRequest->merge(['lang' => $lang]);
+    
+    // Transform data using resource
+    $transformedData = BillingResource::collection($billings->getCollection())
+        ->toArray($customRequest);
+    
+    // Replace the collection with transformed data
+    $billings->setCollection(collect($transformedData));
 
     return $billings;
 }

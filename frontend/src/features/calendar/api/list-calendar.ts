@@ -8,6 +8,7 @@ type Params = {
   type?: string
   team_member?: string
   custom_url?: string
+  lang?: string
 }
 
 export const listCalendar = async ({

@@ -65,7 +65,9 @@ class EmployeeService
             $employees = $query->orderBy('id', 'desc')->get();
             return EmployeeResource::collection($employees);
         }
-        return $query->orderBy('id', 'desc')->paginate($limit);
+        
+        $employees = $query->orderBy('id', 'desc')->paginate($limit);
+        return EmployeeResource::collection($employees);
     }
  
     public function listEmployeesWithPipeline(Request $request)

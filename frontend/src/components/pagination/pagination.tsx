@@ -8,6 +8,7 @@ type PaginationProps = {
   lastSize:number;
   onPageChange: (page: number) => void;
 };
+import { useTranslation } from "react-i18next"
 
 export default function Pagination({
   page,
@@ -21,6 +22,7 @@ export default function Pagination({
    const totalResults = total;
     const lastPage =lastSize;
     const perPage = pageSize;
+    const { t } = useTranslation();
 
 
  const generatePages = (): Array<number | string> => {
@@ -65,7 +67,7 @@ export default function Pagination({
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    <ChevronLeft className="text-[var(--crm-btn-color)]" /> Go Back
+                    <ChevronLeft className="text-[var(--crm-btn-color)]" />  {t("pagination.go_back")}
                 </Button>
 
                 {/* Page numbers */}
@@ -109,7 +111,7 @@ export default function Pagination({
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    Next <ChevronRight className="text-[var(--crm-btn-color)]" />
+                    {t("pagination.next")} <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
 
               
@@ -119,11 +121,11 @@ export default function Pagination({
             <div className="text-[#64748B] font-semibold">
                 { totalResults > 0 ? (
                     <>
-                        Showing {(page - 1) * perPage + 1} -{" "}
-                        {Math.min(page * perPage, totalResults)} of {totalResults} results
+                        {t("pagination.showing")} {(page - 1) * perPage + 1} -{" "}
+                        {Math.min(page * perPage, totalResults)} of {totalResults}  {t("pagination.results")}
                     </>
                 ) : (
-                    "No results"
+                   t("pagination.no_results")
                 )}
             </div>
         </div>

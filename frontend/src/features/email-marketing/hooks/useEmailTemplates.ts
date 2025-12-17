@@ -151,10 +151,10 @@ export const useDeleteEmailTemplate = () => {
 }
 
 // 🧩 Fetch all folders
-export const useEmailFolders = (page: number, searchQuery: string) => {
+export const useEmailFolders = (page: number, searchQuery: string,  lang: string) => {
   return useQuery<EmailFolderListResponse>({
-    queryKey: ["email-folders", page, searchQuery],
-    queryFn: () => getEmailFolders(page, searchQuery), // ✅ FIXED
+    queryKey: ["email-folders", page, searchQuery, lang],
+    queryFn: () => getEmailFolders(page, searchQuery, lang), // ✅ FIXED
   })
 }
 

@@ -1201,8 +1201,102 @@
     "handler_2": " Handler 2",
     "box": "Box",
     "piece": "Piece",
-    "unit": "Unit"
+    "unit": "Unit",
+
+  "product_name_1": "Arches CRM Suite",
+  "product_code_1": "ARC-001",
+  "product_owner_1": "Yaseer",
+  "product_name_2": "Arches Lead Manager",
+  "product_code_2": "ARC-002",
+  "product_owner_2": "Thinesh Ananth",
+  "product_name_3": "Arches Ticketing Engine",
+  "product_code_3": "ARC-003",
+  "product_owner_3": "Mohan Raj",
+  "product_name_4": "Arches Notification Hub",
+  "product_code_4": "ARC-004",
+  "product_owner_4": "Praveen Kumar",
+  "product_name_5": "Arches Billing Portal",
+  "product_code_5": "ARC-005",
+  "product_owner_5": "Vignesh S",
+  "product_name_6": "Arches Workflow Studio",
+  "product_code_6": "ARC-006",
+  "product_owner_6": "Harish R",
+  "product_name_7": "Arches API Gateway",
+  "product_code_7": "ARC-007",
+  "product_owner_7": "Mohan Raj",
+  "product_name_8": "Arches File Manager",
+  "product_code_8": "ARC-008",
+  "product_owner_8": "Yaseer",
+  "product_name_9": "Arches HR Module",
+  "product_code_9": "ARC-009",
+  "product_owner_9": "Vishnu S",
+  "product_name_10": "Arches Attendance Tracker",
+  "product_code_10": "ARC-010",
+  "product_owner_10": "Thinesh Ananth",
+  "product_name_11": "Arches Project Board",
+  "product_code_11": "ARC-011",
+  "product_owner_11": "Praveen Kumar",
+  "product_name_12": "Arches Analytics Studio",
+  "product_code_12": "ARC-012",
+  "product_owner_12": "Harish R",
+  "product_name_13": "Hexagon CRM Pro",
+  "product_code_13": "HEX-013",
+  "product_owner_13": "Mohan Raj",
+  "product_name_14": "Hexagon Invoice System",
+  "product_code_14": "HEX-014",
+  "product_owner_14": "Vishnu S",
+  "product_name_15": "Hexagon Marketing Engine",
+  "product_code_15": "HEX-015",
+  "product_owner_15": "Yaseer",
+  "product_name_16": "Hexagon Support Desk",
+  "product_code_16": "HEX-016",
+  "product_owner_16": "Thinesh Ananth",
+  "product_name_17": "Hexagon Chatbot Suite",
+  "product_code_17": "HEX-017",
+  "product_owner_17": "Harish R",
+  "product_name_18": "Hexagon Telecaller AI",
+  "product_code_18": "HEX-018",
+  "product_owner_18": "Praveen Kumar",
+  "product_name_19": "Hexagon Inventory Control",
+  "product_code_19": "HEX-019",
+  "product_owner_19": "Vignesh S",
+  "product_name_20": "Hexagon Payment Hub",
+  "product_code_20": "HEX-020",
+  "product_owner_20": "Yaseer",
+  "product_name_21": "Hexagon SMS Gateway",
+  "product_code_21": "HEX-021",
+  "product_owner_21": "Mohan Raj",
+  "product_name_22": "Hexagon Vendor Suite",
+  "product_code_22": "HEX-022",
+  "product_owner_22": "Harish R",
+  "product_name_23": "Hexagon Warranty System",
+  "product_code_23": "HEX-023",
+  "product_owner_23": "Vignesh S",
+  "product_name_24": "Hexagon Purchase Order App",
+  "product_code_24": "HEX-024",
+  "product_owner_24": "Thinesh Ananth",
+  "product_name_25": "Arches Inventory Sync",
+  "product_code_25": "ARC-025",
+  "product_owner_25": "Praveen Kumar",
+  "product_name_26": "Arches Sales Dashboard",
+  "product_code_26": "ARC-026",
+  "product_owner_26": "Vishnu S",
+  "product_name_27": "Arches Scheduler Pro",
+  "product_code_27": "ARC-027",
+  "product_owner_27": "Harish R",
+  "product_name_28": "Hexagon Reports Hub",
+  "product_code_28": "HEX-028",
+  "product_owner_28": "Yaseer",
+  "product_name_29": "Hexagon Asset Manager",
+  "product_code_29": "HEX-029",
+  "product_owner_29": "Mohan Raj",
+  "product_name_30": "Hexagon Data Lake",
+  "product_code_30": "HEX-030",
+  "product_owner_30": "Thinesh Ananth"
+
+
   },
+
   "sequence": {
     "sequence_header": "Sequences",
     "sequence_list": "Sequence List",
@@ -2223,6 +2317,8 @@
      
     },
     "edit_opportunity": {
+      "mb_per_file": " MB per file",
+      "enter_primary_contact_name": "Enter Primary Contact Name",
       "edit_opportunity_header": "Edit Opportunity",
       "header_contact_details": "Contact Details",
       "loading": "Loading...",
@@ -2244,6 +2340,7 @@
       "placeholder_status": "Select Status",
       "opportunity_value": "Opportunity Value",
       "owner": "Owner",
+       "placeholder_owner": "Select Owner",
       "label_followers": "Followers",
       "business_name": "Business Name",
       "opportunity_source": "Opportunity Source",
@@ -2298,7 +2395,9 @@
       "maximum": "Maximum",
       "files": "files",
       " mb_per_file": " MB per file",
-      "placeholder_opportunity_name": "Enter Opportunity Name"
+      "placeholder_opportunity_name": "Enter Opportunity Name",
+            "select_owner": "Select Owner"
+
     },
     "calls_opportunity": {
       "no_calls_found": " No calls found.",
@@ -2803,6 +2902,89 @@
     
 
  
+  },
+  "pagination":{
+    "go_back":"Go Back",
+    "next":"Next",
+    "showing":"Showing",
+    "results":"results",
+     "no_results": "No results"
+  },
+  "filter":{
+    "owner": "Owner",
+    "followers": "Followers",
+    "status": "Status",
+    "opportunity_source": "Opportunity Source",
+    "no_results": "No results",
+    "opportunity_value": "Opportunity Value",
+    "filters": "Filters",
+    "apply": "Apply",
+    "reset": "Reset",
+        "no_results_found": "No results found. "
+  },
+  "integrations": {
+    "whatsapp": {
+      "name": "WhatsApp",
+      "description": {
+        "part1": "Integrate WhatsApp to connect with over",
+        "customers_count": "2 billion customers",
+        "part2": "worldwide."
+      },
+      "connected_to": "Connected to",
+      "switch_account": "Switch Account",
+      "messages": {
+        "connected_successfully": "WhatsApp connected successfully!",
+        "connected_to": "Connected to {{businessName}}",
+        "disconnected_successfully": "WhatsApp disconnected successfully!"
+      },
+      "errors": {
+        "failed_to_get_waba": "Failed to get WABA accounts",
+        "no_waba_found": "No WhatsApp Business Accounts found for your account",
+        "failed_to_get_waba_info": "Failed to get WABA account information",
+        "facebook_sdk_not_loaded": "Facebook SDK not loaded. Please refresh the page and try again.",
+        "facebook_login_failed": "Facebook login failed. Please try again.",
+        "failed_to_select_waba": "Failed to select WABA account",
+        "failed_to_load_waba": "Failed to load WABA accounts",
+        "failed_to_connect": "Failed to connect WhatsApp",
+        "failed_to_connect_retry": "Failed to connect WhatsApp. Please try again.",
+        "failed_to_disconnect": "Failed to disconnect WhatsApp. Please try again."
+      }
+    },
+    "twilio": {
+      "name": "Twilio",
+      "description": {
+        "part1": "Integrate Twilio to connect with over",
+        "customers_count": "2 billion customers",
+        "part2": "worldwide."
+      }
+    },
+    "openai": {
+      "name": "OpenAI",
+      "description": {
+        "part1": "Integrate OpenAI to power",
+        "ai_workflows": "AI-driven workflows",
+        "part2": ", chatbots, and automation with intelligent APIs."
+      }
+    },
+    "gemini": {
+      "name": "Gemini",
+      "description": {
+        "part1": "Integrate Gemini to power",
+        "ai_workflows": "AI-driven workflows",
+        "part2": ", chatbots, and automation with intelligent APIs."
+      }
+    },
+    "sendgrid": {
+      "name": "SendGrid",
+      "description": "Connect your SendGrid SMTP to send verified and secure emails from your CRM."
+    },
+    "status": {
+      "active": "ACTIVE",
+      "green": "GREEN",
+      "yellow": "YELLOW",
+      "red": "RED"
+    }
   }
+
 
 }

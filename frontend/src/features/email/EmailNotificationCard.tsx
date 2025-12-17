@@ -6,6 +6,8 @@ import {
   aiSummary,
 } from "@/api/aiAssistance";
 import { useState, useEffect } from "react";
+import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg";
+import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
@@ -22,6 +24,16 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const [scenario, setScenario] = useState("")
   const [color, setColor] = useState("#e7edfaff");
 
+  const PROVIDER_MAP: Record<string, { label: string; icon: string }> = {
+    gmail: {
+      label: "Gmail",
+      icon: GmailIcon,
+    },
+    outlook: {
+      label: "Outlook",
+      icon: OutlookIcon,
+    },
+  };
 
 
   // Function to get color based on score
@@ -149,8 +161,25 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
               </span> */}
             </div>
 
-            {/* Time */}
-            <div className="flex">
+            <div className="flex items-center gap-2">
+              {/* Provider badge */}
+              {email.provider && PROVIDER_MAP[email.provider] && (
+                <div
+                  className="flex items-center gap-1 px-2 py-[2px] rounded-full border text-[10px] font-medium text-gray-600 bg-gray-50"
+                  title={PROVIDER_MAP[email.provider].label}
+                >
+                  <img
+                    src={PROVIDER_MAP[email.provider].icon}
+                    alt={PROVIDER_MAP[email.provider].label}
+                    className="w-3 h-3"
+                  />
+                  <span className="capitalize">
+                    {PROVIDER_MAP[email.provider].label}
+                  </span>
+                </div>
+              )}
+
+              {/* Time */}
               <div className="text-xs text-gray-400 pr-[5px]">
                 {email.inbox_formatted_received_at
                   ? email.inbox_formatted_received_at?.split(" ")[1] || ""

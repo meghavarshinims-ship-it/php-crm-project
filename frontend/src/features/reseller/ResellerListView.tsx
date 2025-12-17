@@ -43,12 +43,12 @@ const ResellerTableSkeleton = () => (
 const ResellerListView: React.FC = () => {
   const navigate = useNavigate()
   const { identifier } = useParams({ from: "/$identifier/_authenticated/reseller/" as any })
-  const { t } = useTranslation()
+  const { t , i18n} = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
 
   // Fetch data using react-query hook
-  const { data: resellers, isLoading, isError } = useResellers(page, searchQuery)
+  const { data: resellers, isLoading, isError } = useResellers(page, searchQuery, i18n.language)
 
   // Define table columns
   const columns = useMemo(() => getResellerColumns({ setPage, t }), [setPage, t])

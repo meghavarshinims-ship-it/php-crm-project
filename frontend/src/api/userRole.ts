@@ -7,8 +7,11 @@ export const addRoles = async (lang?: string) => {
     return data;
 };
 
-export const addRolesPermission = async () => {
-    const { data } = await axios.get(`/roles-permissions/permissions`);
+
+export const addRolesPermission = async (lang?: string) => {
+    const { data } = await axios.get(`/roles-permissions/permissions`, {
+    params: { lang },
+   });
     console.log("Permissions:", data)
     return data.data;
 };
