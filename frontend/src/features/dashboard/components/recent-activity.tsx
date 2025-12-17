@@ -4,6 +4,7 @@ import { getRecentActivity } from "@/api/Dashboard";
 import { toast } from '@/lib/toast-utils'
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
 import showEmptyIconActivities from "@/assets/dashboard_emptyactivitites.svg"
+import { useTranslation } from "react-i18next";
 
 type ActivityItem = {
   id:number
@@ -15,11 +16,12 @@ type ActivityItem = {
 export function RecentActivity() {
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     const fetchActivities = async () => {
       try {
-        const res = await getRecentActivity();
+        const res = await getRecentActivity(i18n.language);
         const formatted: ActivityItem[] = res.map((item: any) => ({
           id: item.id,
           title: item.title ?? "",
@@ -42,7 +44,7 @@ export function RecentActivity() {
     };
   window.addEventListener("languageChanged", reload);
     return () => window.removeEventListener("languageChanged", reload);
-}, []);
+}, [i18n.language]);
 
   
 
