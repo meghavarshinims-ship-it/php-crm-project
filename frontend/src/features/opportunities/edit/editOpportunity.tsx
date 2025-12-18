@@ -2866,7 +2866,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
-                    : t('opportunity.edit_opportunity.add_additional_contacts')}
+                    : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
