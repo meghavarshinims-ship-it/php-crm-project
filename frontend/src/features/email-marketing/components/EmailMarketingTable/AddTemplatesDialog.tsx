@@ -436,7 +436,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     }
                   >
                     <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
-                      <SelectValue placeholder="Select a folder" />
+                      <SelectValue placeholder={t("email_template.placeholder_folder_select")}/>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>

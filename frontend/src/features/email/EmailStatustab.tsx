@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
-import { Mail, MailOpen, Plus } from "lucide-react";
+import { Mail, MailOpen } from "lucide-react";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import { useTranslation } from "react-i18next"
 
@@ -18,6 +18,7 @@ type Email = {
   senderAvatar: string;
   starred?: boolean;
   is_read: boolean;
+  connected_email: string;
 };
 
 interface Props {
@@ -30,7 +31,7 @@ export default function EmailStatustab({
   emails,
   selectedEmail,
   setSelectedEmail,
-  setShowCompose, // 👈 add this
+  // setShowCompose, // 👈 add this
 }: Props) {
   const unreadEmails = emails.filter((email) => !email.is_read);
         const { t } = useTranslation();
@@ -43,7 +44,7 @@ export default function EmailStatustab({
         className="w-full"
         onValueChange={() => setSelectedEmail(null)} // clear selected email when switching tabs
       >
-          <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-3 w-full">
+          <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-2 w-full">
           <TabsTrigger
             value="all"
             className="w-full text-center px-4 py-4 font-medium !shadow-none text-gray-700 bg-white border-0 rounded-none
@@ -67,7 +68,7 @@ export default function EmailStatustab({
           </TabsTrigger>
 
           {/* 📝 Compose button (not a tab anymore) */}
-          <button
+          {/* <button
             type="button"
             onClick={() => setShowCompose(true)}
             className="ml-2 w-full mt-0 py-2 rounded-md font-medium flex items-center justify-center gap-2
@@ -80,7 +81,7 @@ export default function EmailStatustab({
               <Plus className="w-3 h-3 absolute -top-1 -right-1 bg-white rounded-full" />
             </div>
             <span>{t("inbox.compose")}</span>
-          </button>
+          </button> */}
         </TabsList>
 
         {/* All Emails */}

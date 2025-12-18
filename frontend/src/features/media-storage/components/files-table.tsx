@@ -44,6 +44,7 @@ import { FileItem, fileIcons } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
+import { useTranslation } from "react-i18next"
 
 type Props = {
   files: FileItem[]
@@ -248,6 +249,8 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       setConfirmDeleteDialog(false)
     }
   }
+    const { t } = useTranslation();
+
 
   return (
     <div className='w-full'>
@@ -263,18 +266,18 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
                   onCheckedChange={handleSelectAll}
                 />
               </TableHead>*/}
-              <TableHead className='font-medium text-gray-900'>Name</TableHead>
+              <TableHead className='font-medium text-gray-900'>{t("assets.name")}</TableHead>
               <TableHead className='font-medium text-gray-900'>
-                Updated On
+              {t("assets.updated_on")}
               </TableHead>
               <TableHead className='font-medium text-gray-900'>
-                File Size
+              {t("assets.file_size")}
               </TableHead>
              {/* <TableHead className='font-medium text-gray-900'>
                 Dimensions
               </TableHead>*/}
               <TableHead className='w-16 font-medium text-gray-900'>
-                Action
+                  {t("assets.action")}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -304,7 +307,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
             ) : (
           <tr>
             <td colSpan={6} className="text-center py-8 text-gray-500">
-              No files found
+             {t("assets.no_files_found")}
             </td>
           </tr>
         )}
@@ -352,11 +355,11 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align='end'>
-                  <DropdownMenuItem>Download</DropdownMenuItem>
-                  <DropdownMenuItem>Rename</DropdownMenuItem>
-                  <DropdownMenuItem>Share</DropdownMenuItem>
+                  <DropdownMenuItem> {t("assets.download")}</DropdownMenuItem>
+                  <DropdownMenuItem> {t("assets.rename")}</DropdownMenuItem>
+                  <DropdownMenuItem> {t("assets.share")}</DropdownMenuItem>
                   <DropdownMenuItem className='text-red-600'>
-                    Delete
+                  {t("assets.delete")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -428,6 +431,7 @@ export function FileRow({
   const [actionsOpen, setActionsOpen] = useState(false)
 
   const [isLoading, setLoading] = useState(false)
+    const { t } = useTranslation();
 
 
   return (
@@ -491,7 +495,7 @@ export function FileRow({
                   ) : (
                     <RotateCcw className='h-4 w-4 rotate-18' />
                   )}
-                  Restore
+                    {t("assets.restore")}
                 </button>
 
                 <button
@@ -499,7 +503,7 @@ export function FileRow({
                   onClick={() => handleDelete?.()}
                 >
                   <Trash2 className='h-4 w-4' />
-                  Delete
+                  {t("assets.delete")}
                 </button>
               </>
             ) : (
@@ -512,14 +516,14 @@ export function FileRow({
                   }}
                 >
                   <PencilLine className='h-4 w-4' />
-                  Rename
+                     {t("assets.rename")}
                 </button>
                 <button
                   onClick={() => onCopyLink(file.url ?? '')}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                 >
                   <Copy className='h-4 w-4' />
-                  Copy URL
+                     {t("assets.copy_url")}
                 </button>
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
@@ -529,7 +533,7 @@ export function FileRow({
                   }}
                 >
                   <Download className='h-4 w-4' />
-                  Download
+                  {t("assets.download")}
                 </button>
                 <button
                   disabled={isLoading}
@@ -554,7 +558,7 @@ export function FileRow({
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
-                  Move to trash
+                  {t("assets.move_to_trash")}
                 </button>
               </>
             )}

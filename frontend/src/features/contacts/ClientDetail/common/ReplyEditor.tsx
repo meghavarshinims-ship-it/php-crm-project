@@ -48,7 +48,7 @@ export function ReplyEditor({
     }
     const user = JSON.parse(localStorage.getItem('user_data') || '{}');
     let cleanedEmailObj = {
-      to_email: email.email,
+      to_email: email.email || email?.emails?.to,
       cc: email.cc,
       bcc: email.bcc,
       subject: email.subject,
@@ -82,9 +82,11 @@ export function ReplyEditor({
     formData.append("subject", cleanedEmailObj.subject);
     formData.append("body", cleanedEmailObj.body);
     formData.append("contact_id", String(cleanedEmailObj.contact_id));
+    console.log("contact_id", cleanedEmailObj.contact_id);
     formData.append("employee_id", String(cleanedEmailObj.employee_id));
     formData.append("parent_id", String(cleanedEmailObj.parent_id));
     formData.append("current_body", bodyText);
+    formData.append("from_email_address", email.connected_email);
 
     // Append files (attachments[])
     if (cleanedEmailObj.attachments?.length) {

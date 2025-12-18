@@ -1,4 +1,4 @@
-import { composeEmail, fetchContactEmails } from '@/api/emailApi';
+import { composeEmail, fetchContactEmails, getConnectedAccounts } from '@/api/emailApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { SearchableDropdown } from './Contactdrapdown';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
@@ -13,6 +13,7 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
 interface EmailOption {
@@ -37,6 +38,9 @@ interface OriginalEmail {
   employee?: any
   parent_id?: number | any
   contact?: any
+  contact_id?: number
+  to_email: string
+  connected_email: string;
 }
 
 interface ReplyEmailProps {
@@ -54,7 +58,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   open = false,
   setOpen
 }) => {
-
   if (!open) {
     return null
   }
@@ -72,6 +75,9 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
   const textRef = useRef<HTMLDivElement>(null);
   const [isSending, setIsSending] = useState(false);
+  const [fromEmailLoading, setFromEmailLoading] = useState(true);
+  // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
+  const [fromEmail, setFromEmail] = useState<string>("");
 
   // Initialize reply data
   useEffect(() => {
@@ -81,13 +87,17 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       : `Re: ${originalEmail.subject}`;
     setSubject(replySubject);
 
-    // Set the "To" field to the original sender
-    // const toOption: EmailOption = {
-    //   id: 0, // You may need to fetch the actual contact ID
-    //   value: originalEmail.from,
-    //   label: originalEmail.fromName || originalEmail.from,
-    // };
-    // setSelectedTo(toOption);
+    if (originalEmail.to_email) {
+      setSelectedTo({
+        id: originalEmail.contact_id || 0,
+        value: originalEmail.to_email,
+        label: originalEmail.to_email,
+      });
+    }
+
+    if (originalEmail.connected_email) {
+      setFromEmail(originalEmail.connected_email);
+    }
 
     // For "Reply All", include CC recipients
     if (replyType === 'replyAll' && originalEmail.cc && originalEmail.cc.length > 0) {
@@ -105,10 +115,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       const quotedContent = formatQuotedEmail(originalEmail);
       textRef.current.innerHTML = `<br><br>${quotedContent}`;
     }
-  }, [originalEmail, replyType]);
-
-  // Load contact options
-  useEffect(() => {
     const loadContacts = async () => {
       try {
         const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
@@ -124,7 +130,70 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       }
     };
     loadContacts();
-  }, []);
+    const loadFromEmail = async () => {
+      try {
+        setFromEmailLoading(true)
+
+        const accounts = await getConnectedAccounts()
+        if (!accounts || accounts.length === 0) return
+
+        // setFromEmailAccounts(accounts)
+
+        // 🔥 Active first, fallback to first
+        const active =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+        setFromEmail(active.connected_account)
+      } catch (err) {
+        console.error("Failed to load connected accounts:", err)
+      } finally {
+        setFromEmailLoading(false)
+      }
+    }
+
+    loadFromEmail()
+  }, [originalEmail, replyType]);
+
+  // Load contact options
+  // useEffect(() => {
+  //   const loadContacts = async () => {
+  //     try {
+  //       const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
+  //       const contactsArray = res.contacts?.data ?? [];
+  //       const opts: EmailOption[] = contactsArray.map((c: any) => ({
+  //         id: c.id,
+  //         value: c.email,
+  //         label: c.display_text || `${c.name}`,
+  //       }));
+  //       setDropdownOptions(opts);
+  //     } catch (err) {
+  //       console.error("Failed to load contact options:", err);
+  //     }
+  //   };
+  //   loadContacts();
+  //   const loadFromEmail = async () => {
+  //     try {
+  //       setFromEmailLoading(true)
+
+  //       const accounts = await getConnectedAccounts()
+  //       if (!accounts || accounts.length === 0) return
+
+  //       setFromEmailAccounts(accounts)
+
+  //       // 🔥 Active first, fallback to first
+  //       const active =
+  //         accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+  //       setFromEmail(active.connected_account)
+  //     } catch (err) {
+  //       console.error("Failed to load connected accounts:", err)
+  //     } finally {
+  //       setFromEmailLoading(false)
+  //     }
+  //   }
+
+  //   loadFromEmail()
+  // }, []);
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
     const date = email.inbox_formatted_received_at
@@ -238,6 +307,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     appendRecipients("to_email", "contact_id", selectedTo);
     appendRecipients("cc[]", "cc_contact_id", selectedCc);
     appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
+    formData.append("from_email_address", fromEmail);
 
     // --- Add other fields ---
     formData.append("subject", subject);
@@ -381,17 +451,31 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
       </div>
 
+      <div className="flex items-center gap-0 py-2">
+        {fromEmailLoading ? (
+          <Skeleton className="h-8 w-full rounded-md" />
+        ) : (
+          <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
+            <span className="text-md font-medium text-gray-500 whitespace-nowrap">
+              From:
+            </span>
+
+            <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
+              {fromEmail}
+            </span>
+          </div>
+        )}
+      </div>
+
       {/* To */}
-      <div className="px-4 py-3">
-        <SearchableDropdown
-          options={dropdownOptions}
-          value={selectedTo}
-          onChange={(val) => setSelectedTo(val as EmailOption | null)}
-          placeholder="To"
-          multiple={true}
-          debounceMs={300}
-          onSearch={(query) => fetchContactEmails({ search: query })}
-        />
+      <div className="px-4 py-3 border-b">
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-gray-500 font-medium">To:</span>
+
+          <span className="bg-gray-100 px-2 py-1 rounded text-gray-800">
+            {selectedTo?.label}
+          </span>
+        </div>
       </div>
 
       <div className="px-4 py-2">

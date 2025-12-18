@@ -226,7 +226,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
         formData.append("current_body", bodyText);
-        formData.append("from_email", fromEmail)
+        formData.append("from_email_address", fromEmail)
 
         // Append files (attachments[])
         if (cleanedEmailObj.attachments?.length) {
@@ -317,11 +317,11 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                                     <div className="flex items-center gap-2">
                                         <span className="text-[#62748e]">{acc.connected_account}</span>
 
-                                        {acc.isActive === 1 && (
+                                        {/* {acc.isActive === 1 && (
                                             <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
                                                 (Active)
                                             </span>
-                                        )}
+                                        )} */}
                                     </div>
                                 </SelectItem>
                             ))}

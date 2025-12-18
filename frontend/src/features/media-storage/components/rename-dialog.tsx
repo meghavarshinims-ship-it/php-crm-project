@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from "react-i18next"
 
 interface RenameDialogProps {
   open: boolean
@@ -90,6 +91,7 @@ export function RenameDialog({
     setError('')
     onOpenChange(false)
   }
+  const { t } = useTranslation();
 
 
 
@@ -101,7 +103,7 @@ export function RenameDialog({
         hideClose
       >
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
-          <DialogTitle className='text-xl font-semibold'>Rename</DialogTitle>
+          <DialogTitle className='text-xl font-semibold'>{t("assets.rename")}</DialogTitle>
           <Button
             variant='ghost'
             size='icon'
@@ -118,7 +120,7 @@ export function RenameDialog({
               htmlFor='fileName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-              File Name
+             {t("assets.file_name")}
             </Label>
             <Input
               id='fileName'
@@ -143,7 +145,7 @@ export function RenameDialog({
               className='flex items-center gap-2 bg-transparent'
             >
               <X className='h-4 w-4 hidden' />
-              Cancel
+                {t("assets.cancel")}
             </Button>
             <Button
               onClick={handleSave}
@@ -156,7 +158,7 @@ export function RenameDialog({
               ) : (
                 <Check className='h-4 w-4 hidden' />
               )}
-              Save
+                {t("assets.save")}
             </Button>
           </div>
         </div>

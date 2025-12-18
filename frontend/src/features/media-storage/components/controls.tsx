@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input'
 import { Trash2 } from 'lucide-react'
 import { useParams,useNavigate } from '@tanstack/react-router'
 import { BreadcrumbItem } from '../types'
+import { useTranslation } from "react-i18next"
+
 
 export const MediaStorageControls = ({
   sortBy,
@@ -49,7 +51,7 @@ export const MediaStorageControls = ({
   })
 
   const parentIds = breadcrumbs?.map(item => item.name);
-
+ const { t } = useTranslation();
    return (
     <div className='flex flex-col lg:flex-row items-start lg:item-center lg:justify-between mb-3 gap-3 lg:gap-0'>
       {/* Left side: Search and Sort */}
@@ -57,7 +59,7 @@ export const MediaStorageControls = ({
         <div className='relative flex-1 w-full md:w-60 xl:w-72'>
           <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
           <Input
-            placeholder='Search'
+            placeholder= {t("assets.search")}
             value={searchQuery}
             onChange={(e) => onSearch(e.target.value)}
             className='pl-10'
@@ -69,8 +71,8 @@ export const MediaStorageControls = ({
             <SelectValue placeholder='Sort by' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value='name-asc'>Name: A to Z</SelectItem>
-            <SelectItem value='name-desc'>Name: Z to A</SelectItem>
+            <SelectItem value='name-asc'> {t("assets.name_asc")}</SelectItem>
+            <SelectItem value='name-desc'> {t("assets.name_desc")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -103,7 +105,7 @@ export const MediaStorageControls = ({
               ) : (
                 <Plus className='h-4 w-4' />
               )}
-              Add File
+             {t("assets.add_file")}
             </Button>
 
             <Button variant='outline' 
@@ -116,7 +118,7 @@ export const MediaStorageControls = ({
                  <FolderPlus className='h-4 w-4' />
               )}
             
-              Add Folder
+               {t("assets.add_folder")}
             </Button>
           </>
         )}
@@ -128,7 +130,7 @@ export const MediaStorageControls = ({
           onClick={() => navigate({ to: `/${identifier}/media-storage/${storage}/trash` })}
         >
           <Trash2 className='h-4 w-4' />
-          Trash
+           {t("assets.trash")}
         </Button>
         
    
@@ -142,7 +144,7 @@ export const MediaStorageControls = ({
               ) : (
                 <LogOut className="h-4 w-4" />
               )}
-              Disconnect
+               {t("assets.disconnect")}
             </Button>
           )}
         </div>

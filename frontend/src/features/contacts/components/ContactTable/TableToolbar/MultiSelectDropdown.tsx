@@ -15,6 +15,7 @@ import { ChangeStatusDialog } from '../dialogs/ChangeStatusDialog'
 import { useContactStore } from '@/stores/contactStore'
 // import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 interface Option {
   label: string
@@ -43,6 +44,7 @@ export function MultiSelectDropdown({
   clearAllFiltersObj,
   setSelectedRows
 }: MultiSelectDropdownProps) {
+  const { t } = useTranslation()
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
@@ -166,7 +168,7 @@ export function MultiSelectDropdown({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
             <input
               type="text"
-              placeholder="Search"
+              placeholder={t("common.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-auto"
@@ -190,7 +192,7 @@ export function MultiSelectDropdown({
               </div>
             ))
           ) : (
-            <div className="text-sm text-gray-500 px-2 py-1">No results found</div>
+            <div className="text-sm text-gray-500 px-2 py-1">{t("common.no_results_found")}</div>
           )}
         </div>
       </PopoverContent>

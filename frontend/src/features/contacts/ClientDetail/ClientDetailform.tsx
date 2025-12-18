@@ -557,13 +557,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: () => {
                     toast.success(
-                        `${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`,
+                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} updated successfully`,
                         { duration: 3000 }
                     );
                 },
                 onError: (error: any) => {
                     toast.error(
-                        `Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` +
+                        `Failed to update ${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}: ` +
                         (error.response?.data.message || 'Unknown error'),
                         { duration: 3000 }
                     );

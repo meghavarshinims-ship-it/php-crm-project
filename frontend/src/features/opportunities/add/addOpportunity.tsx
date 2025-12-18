@@ -200,37 +200,37 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
     // Validate contact_id
     if (!formData.contact_id.trim()) {
-      newErrors.contact_id = `Primary ${industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name is required.`
+      newErrors.contact_id = `${t("opportunity.add_opportunity.label_primary")} ${industryType === t("opportunity.add_opportunity.label_homeBuilder") ? t("opportunity.add_opportunity.label_buyer") : t("opportunity.add_opportunity.label_contact")} ${t("opportunity.add_opportunity.name_required")}`;
       isValid = false
     }
 
     // Validate opportunity_name
     if (!formData.opportunity_name.trim()) {
-      newErrors.opportunity_name = 'Opportunity name is required.'
+      newErrors.opportunity_name = t("opportunity.add_opportunity.opportunity_required")
       isValid = false
     }
 
     // Validate pipline_id
     if (!formData.pipline_id.trim()) {
-      newErrors.pipline_id = 'Pipeline is required.'
+      newErrors.pipline_id = t("opportunity.add_opportunity.pipeline_required")
       isValid = false
     }
 
     // Validate opportunity_stage_id
     if (!formData.opportunity_stage_id.trim()) {
-      newErrors.opportunity_stage_id = 'Stage is required.'
+      newErrors.opportunity_stage_id = t("opportunity.add_opportunity.stage_required")
       isValid = false
     }
 
     // Validate owner_id
     if (!formData.owner_id.trim()) {
-      newErrors.owner_id = 'Owner is required.'
+      newErrors.owner_id = t("opportunity.add_opportunity.owner_required")
       isValid = false
     }
 
     // Validate email
     if (!formData.email.trim()) {
-      newErrors.email = 'Primary email is required.'
+      newErrors.email = t("opportunity.add_opportunity.email_required")
       isValid = false
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Enter a valid email.'
@@ -403,7 +403,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
               <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
               <p className='mt-2 text-sm text-gray-600'>
-                Submitting Opportunity data...
+                {t("opportunity.add_opportunity.submitting_data")}
               </p>
             </div>
           )}
@@ -411,7 +411,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             <section className='py-2'>
               <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
                 {industryType === 'homeBuilder'
-                  ? 'Buyer Details'
+                  ? t("contact.details.realtor_buyer_details")
                   : t("opportunity.add_opportunity.header_contact_details")}
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -690,7 +690,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 </div>
 
                 <div className='space-y-2' style={{ marginTop: "5px" }}>
-                  <Label>Business Name</Label>
+                  <Label>{t("opportunity.add_opportunity.label_business_name")}</Label>
                   <Input
                     placeholder={t("opportunity.add_opportunity.placeholder_business_name")}
                     value={formData.business_name}

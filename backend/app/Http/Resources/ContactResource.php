@@ -24,7 +24,9 @@ class ContactResource extends JsonResource
     public function toArray(Request $request): array
     {
         
-        $lang = auth()->user()->preferred_language ?? 'en';
+        $lang = $request->get('lang', 'ar');
+        $translate = $request->get('translation', false);
+       
          if($this->view =='list'){
             $agent =new EmployeeResource($this->agent);
             $agent = !empty($agent->first_name)?$agent->first_name:'';
@@ -39,7 +41,12 @@ class ContactResource extends JsonResource
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
-            "agent" => DynamicTranslator::auto_translate($agent,$lang),
+            "agent" => new EmployeeResource(
+                $this->agent
+            ),
+            "owner" => new EmployeeResource(
+                $this->owner
+            ),
             'tags' => TagResource::collection(
                 $this->tags
             ),
@@ -67,8 +74,12 @@ class ContactResource extends JsonResource
         } else {
             return [
             "id" => $this->id,
-            "first_name" => $this->first_name!=null?$this->first_name:'',
-            "last_name" => $this->last_name!=null?$this->last_name:'',
+            "first_name" => $translate && $this->first_name
+                                ? DynamicTranslator::auto_translate($this->first_name, $lang)
+                                : ($this->first_name ?? ''),
+            "last_name" => $translate && $this->last_name
+                                ? DynamicTranslator::auto_translate($this->last_name, $lang)
+                                : ($this->last_name ?? ''),
             "gender" => $this->gender,
             "nick_name" => $this->nick_name!=null?$this->nick_name:'',
             "email" => $this->email,
