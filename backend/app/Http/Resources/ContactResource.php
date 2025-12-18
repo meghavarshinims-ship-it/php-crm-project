@@ -50,7 +50,7 @@ class ContactResource extends JsonResource
             'tags' => TagResource::collection(
                 $this->tags
             ),
-            "created_at" => $this->created_at ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') : null,
+            "created_at" => $this->created_at ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a') , $lang): null,
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
@@ -61,7 +61,7 @@ class ContactResource extends JsonResource
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a') , $lang)    
                 : null,
 
             "formatted_updated_at" => $this->updated_at 
@@ -141,14 +141,14 @@ class ContactResource extends JsonResource
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
-                ? refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a'), $lang)
                 : null,
             "formatted_agent_assign_date" => $this->agent_assign_date 
                 ? refactorDateTimezone($this->agent_assign_date, 'M d, Y') 
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a'), $lang)
                 : null,
 
             "formatted_updated_at" => $this->updated_at 

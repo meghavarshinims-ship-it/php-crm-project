@@ -108,7 +108,64 @@
     "page": "Page",
     "next": "Next",
     "showing": "Showing",
-    "result": "Result"
+    "result": "Result",
+    "email": "Email",
+    "call": "Call",
+    "chat": "Chat",
+    "documents": "Documents",
+    "tags": "Tags",
+    "tasks": "Tasks",
+    "whatsapp": "WhatsApp",
+    "appointments": "Appointments",
+    "buyer": "Buyer",
+    "male": "Male",
+    "female": "Female",
+
+    "source_url": "Source Url",
+
+    "intend_buy": "Intend to Buy",
+    "placeholder_intend_to_buy": "Enter Intend to Buy",
+
+    "friend_or_colleague": "Friend or Colleague",
+    "google_search": "Google Search",
+    "social_media": "Social Media",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
+    "event_or_conference": "Event or Conference",
+    "partner_referral": "Partner Referral",
+    "website_signup": "Website Signup",
+    "other": "Other",
+
+    "downtown": "Downtown",
+    "suburbs": "Suburbs",
+    "countryside": "Countryside",
+
+    "secondary_name": "Secondary Name",
+    "secondary_contact_no": "Secondary Contact No",
+    "placeholder_secondary_name": "Enter Secondary Name",
+    "placeholder_secondary_contact_no": "Enter Secondary Contact No",
+
+    "placeholder_secondary_email": "Enter Secondary Email",
+
+    "relationship": "Relationship",
+    "placeholder_relationship": "Select Relationship",
+
+    "estimated_move_in": "Estimated Move in Date",
+    "placeholder_estimated_move_in": "Select Estimated Move in Date",
+
+    "about_client": "About Client",
+    "placeholder_about_client": "Enter about client",
+
+    "special_instruction": "Special Instruction",
+    "placeholder_special_instruction": "Enter special instruction",
+
+    "total_family_members": "Total Family Members",
+    "placeholder_total_family_members": "Enter Total Family Members",
+    "validation_5_digts": "Minimum 5 digits required.",
+    "only_allow_number": "Only numbers are allowed.",
+    "validation_40_digts": "Maximum 40 digits allowed.",
+    "no_message_yet": "No messages yet.",
+    "do_not_complete_api": "You are on Do Not Disturb mode. You can't send messages."
   },
   "user_role": {
     "title": "Roles & Permission",

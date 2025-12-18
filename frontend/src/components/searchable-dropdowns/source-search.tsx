@@ -161,7 +161,7 @@ export const SourceSearch = ({
           label
         ) : (
           <Label>
-            Source {required && <span className='text-destructive'>*</span>}
+            {t("contact.source")} {required && <span className='text-destructive'>*</span>}
           </Label>
         )}
         <PlusCircle

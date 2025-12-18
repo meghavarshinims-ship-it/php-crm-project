@@ -918,7 +918,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                     (
                         <EmptyCardState
                             imageSrc={EmptyNoText}
-                            title="No messages yet."
+                            title={t("common.no_message_yet")}
                             description={t("contact.details.sms.empty_message")}
                         />
                     ) :
@@ -936,7 +936,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             ) :
                 <>
                     {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
@@ -1033,7 +1033,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
-                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
                             : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>

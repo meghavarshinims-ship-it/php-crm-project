@@ -107,7 +107,65 @@
     "page": "पृष्ठ",
     "next": "अगला",
     "showing": "दिखाना",
-    "result": "परिणाम"
+    "result": "परिणाम",
+    "email": "ईमेल",
+    "call": "कॉल",
+    "chat": "चैट",
+    "documents": "दस्तावेज़",
+    "tags": "टैग",
+    "tasks": "कार्य",
+    "whatsapp": "व्हाट्सएप",
+    "appointments": "अपॉइंटमेंट",
+    "buyer": "खरीदार",
+
+    "male": "पुरुष",
+    "female": "महिला",
+
+    "source_url": "स्रोत यूआरएल",
+
+    "intend_buy": "खरीदने का इरादा",
+    "placeholder_intend_to_buy": "खरीदने का इरादा दर्ज करें",
+
+    "friend_or_colleague": "मित्र या सहकर्मी",
+    "google_search": "गूगल खोज",
+    "social_media": "सोशल मीडिया",
+    "facebook": "फेसबुक",
+    "linkedin": "लिंक्डइन",
+    "event_or_conference": "कार्यक्रम या सम्मेलन",
+    "partner_referral": "पार्टनर रेफरल",
+    "website_signup": "वेबसाइट साइनअप",
+    "other": "अन्य",
+
+    "downtown": "शहर का केंद्र",
+    "suburbs": "उपनगर",
+    "countryside": "ग्रामीण क्षेत्र",
+
+    "secondary_name": "द्वितीयक नाम",
+    "secondary_contact_no": "द्वितीयक संपर्क नंबर",
+    "placeholder_secondary_name": "द्वितीयक नाम दर्ज करें",
+    "placeholder_secondary_contact_no": "द्वितीयक संपर्क नंबर दर्ज करें",
+
+    "placeholder_secondary_email": "द्वितीयक ईमेल दर्ज करें",
+
+    "relationship": "संबंध",
+    "placeholder_relationship": "संबंध चुनें",
+
+    "estimated_move_in": "अनुमानित शिफ्ट होने की तारीख",
+    "placeholder_estimated_move_in": "अनुमानित शिफ्ट होने की तारीख चुनें",
+
+    "about_client": "ग्राहक के बारे में",
+    "placeholder_about_client": "ग्राहक के बारे में दर्ज करें",
+
+    "special_instruction": "विशेष निर्देश",
+    "placeholder_special_instruction": "विशेष निर्देश दर्ज करें",
+
+    "total_family_members": "कुल परिवार के सदस्य",
+    "placeholder_total_family_members": "कुल परिवार के सदस्यों की संख्या दर्ज करें",
+    "validation_5_digts": "न्यूनतम 5 अंकों की आवश्यकता है।",
+    "only_allow_number": "केवल संख्याएँ ही अनुमत हैं।",
+    "validation_40_digts": "अधिकतम 40 अंकों की अनुमति है।",
+    "no_message_yet": "अभी कोई संदेश नहीं है।",
+    "do_not_complete_api": "आप डू नॉट डिस्टर्ब मोड में हैं। आप संदेश नहीं भेज सकते।"
   },
   "user_role": {
     "title": "भूमिकाएँ और अनुमतियाँ",

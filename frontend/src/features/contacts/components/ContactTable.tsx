@@ -116,7 +116,7 @@ export default function ContactTable() {
         JSON.stringify(advancedFilter || {}),
         [advancedFilter]
     );
-   const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     // ✅ Simplified filters object with stable reference
     const filters = useMemo(() => ({
         search: searchedValue,
@@ -311,12 +311,12 @@ export default function ContactTable() {
                                 emptyState={industryType === 'homeBuilder' ? (
                                     <EmptyCardState
                                         imageSrc={showEmptyIcon}
-                                        title="No buyer found"
+                                        title={t("contact.no_buyer_found")}
                                     />
                                 ) : (
                                     <EmptyCardState
                                         imageSrc={showEmptyIcon}
-                                        title="No contact found"
+                                        title={t("contact.details.contact_not_found")}
                                     />
                                 )}
                             />

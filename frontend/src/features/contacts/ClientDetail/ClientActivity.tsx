@@ -242,7 +242,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
         <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
-            <CardTitle>Appointments</CardTitle>
+            <CardTitle>{t("common.appointments")}</CardTitle>
           </div>
           <Button
             className='flex items-center'
