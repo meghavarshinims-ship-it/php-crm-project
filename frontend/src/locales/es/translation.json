@@ -1163,7 +1163,17 @@
     "loading_templates_available": "No hay plantillas disponibles",
     "loading_templates": "Cargando plantillas...",
     "preview": "Vista previa",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "placeholder_folder_select": "Seleccionar una carpeta",
+    "rename_folder": "Renombrar Carpeta",
+"folder_name": "Nombre de la Carpeta",
+"placeholder_folder_name": "Ingresar nombre de carpeta",
+"cancel": "Cancelar",
+"save": "Guardar",
+"template_required": "El nombre de la plantilla es obligatorio",
+"subject_required": "El asunto es obligatorio",
+"folder_required": "La carpeta es obligatoria",
+"main_required": "El contenido principal es obligatorio"
   },
   "inbox": {
     "label_inbox": "Bandeja de entrada",
@@ -1195,7 +1205,45 @@
     "remove_button": "Eliminar",
     "discard_button": "Descartar",
     "sending": "Enviando",
-    "ai_assistance": "Asistente de IA"
+    "ai_assistance": "Asistente de IA",
+    "placeholder_to": "A",
+"discard": "Descartar",
+"refine": "Refinar",
+"guide_assistance": "Guía de asistencia para editar",
+"improve_writing": "Mejorar escritura",
+"change_tone": "Cambiar tono",
+"professional": "Profesional",
+"friendly": "Amigable",
+"creative": "Creativo",
+"casual": "Casual",
+"persuasive": "Persuasivo",
+"make_longer": "Alargar",
+"make_shorter": "Acortar",
+"insert": "Insertar",
+"connect": "Conectar",
+        "from": "De",
+        "analyzing": "Analizando",
+"outlook": "Outlook",
+"star": "Estrella",
+"reply": "Responder",
+"delete": "Eliminar",
+"print_all": "Imprimir todo",
+"collapse": "Colapsar",
+"ai_summary": "Resumen de IA",
+"analyzing_conversation": "Analizando conversación...",
+"classification": "Clasificación",
+"scenario": "Escenario",
+"action": "Acción",
+"confidence": "Confianza",
+"suggested_subject": "Asunto sugerido",
+"generated_from_email_conversation": "Generado desde conversación de correo",
+"ai_draft": "Borrador de IA",
+"copied": "¡Copiado!",
+"select_email_to_view": "Seleccionar un correo para ver",
+"unable_inbox": "No se puede generar un resumen en este momento.",
+"draft_inbox": "Contenido del borrador no disponible",
+"unknown": "Desconocido"
+
   },
   "report": {
     "lead_conversion_header": "Informe de Conversión de Leads",
@@ -1431,6 +1479,9 @@
       "files": "archivos",
       " mb_per_file": " MB por archivo",
       "placeholder_opportunity_name": "Ingrese el nombre de la oportunidad",
+      "primary_email_required": "El nombre del contacto principal es obligatorio",
+  "owner_required": "El propietario es obligatorio",
+  "add_contacts_addition": "Agregar contactos adicionales",
       "calls_opportunity": {
         "no_calls_found": "No se encontraron llamadas.",
         "log_schedule": "Registre o programe una llamada para realizar un seguimiento de sus interacciones.",
@@ -1525,7 +1576,11 @@
     "business_name": "Nombre del Negocio"
   }
         }
-      }
+      },
+      "switch_tab": {
+    "tab_opportunity": "Oportunidad",
+    "tab_pipeline": "Pipeline"
+  }
     },
   "invoice": {
     "title": "Factura",

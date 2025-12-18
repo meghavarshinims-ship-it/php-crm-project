@@ -229,6 +229,8 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
 const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const menuRef = useRef(null)
+        const { t } = useTranslation();
+
     return (
         <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
             <div className="flex justify-between items-center bg-blue-600 text-white pl-4 pr-2 py-2 rounded-t-md">
@@ -240,7 +242,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                         onClick={() => setActionMenuOpen((prev) => !prev)}
                         className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600"
                     >
-                        Action
+                        {t("common.action")}
                         <ChevronDown className="w-4 h-4" />
                     </button>
 
@@ -294,7 +296,7 @@ const SequenceTitleComponent = ({
                 className="block text-sm font-medium mb-1"
                 htmlFor="seqTitle"
             >
-                Sequence Title<span className="text-red-500">*</span>
+                {t("sequence.sequence_list")}<span className="text-red-500">*</span>
             </Label>
 
             <Input

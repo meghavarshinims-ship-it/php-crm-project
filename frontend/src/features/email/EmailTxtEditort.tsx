@@ -95,7 +95,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
       id: String(selectedEmail.id),
       author: selectedEmail.employee
         ? `${selectedEmail.employee?.first_name} ${selectedEmail.employee.last_name || ''}`.trim()
-        : selectedEmail.contact?.email?.split('@')[0] || 'Unknown',
+        : selectedEmail.contact?.email?.split('@')[0] || t("inbox.unknown"),
       avatar: selectedEmail.contact?.profile || '',
       subject: selectedEmail.subject || 'No Subject',
       content: selectedEmail.body || '',
@@ -137,7 +137,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
         if (!isMounted) return
 
         if (summary.error) {
-          setAISummary("Unable to generate summary at this time.")
+          setAISummary(t("inbox.unable_inbox"))
         } else {
           setAISummary(summary.executive_summary || "No summary available")
           const body = summary.body || "No reply body generated"
@@ -180,7 +180,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   if (!selectedEmail) {
     return (
       <div className="bg-white p-6 rounded-lg shadow-md border h-full border-gray-200 flex items-center justify-center">
-        <p className="text-gray-500">Select an email to view</p>
+        <p className="text-gray-500"> {t("inbox.select_email_to_view")}</p>
       </div>
     )
   }
@@ -243,13 +243,13 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                   fill="#3b82f6"
                 />
               </svg>
-              <span className="font-semibold text-sm text-gray-900">AI Summary</span>
+              <span className="font-semibold text-sm text-gray-900">  {t("inbox.ai_summary")}</span>
             </div>
 
             {loadingSummary ? (
               <div className="flex items-center gap-2 text-gray-600">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="text-sm">Analyzing conversation...</span>
+                <span className="text-sm"> {t("inbox.analyzing_conversation")}</span>
               </div>
             ) : (
               <div className="text-sm text-gray-700 mb-3 whitespace-pre-wrap">
@@ -261,35 +261,35 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
               <div className="flex flex-wrap gap-2">
                 {aiClassification && (
                   <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800">
-                    Classification: {aiClassification}
+                     {t("inbox.classification")}: {aiClassification}
                   </span>
                 )}
                 {aiScenarioName && (
                   <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-800">
-                    Scenario: {aiScenarioName}
+                     {t("inbox.scenario")}: {aiScenarioName}
                   </span>
                 )}
                 {aiAction && (
                   <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
-                    Action: {aiAction}
+                     {t("inbox.action")}: {aiAction}
                   </span>
                 )}
                 {aiConfidence && (
                   <span className="px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-900">
-                    Confidence: {aiConfidence}
+                     {t("inbox.confidence")}: {aiConfidence}
                   </span>
                 )}
               </div>
               {aiReplySubject && (
                 <p className="text-gray-500">
-                  Suggested subject: <strong>{aiReplySubject}</strong>
+                  {t("inbox.suggested_subject")}: <strong>{aiReplySubject}</strong>
                 </p>
               )}
             </div>
 
             <div className="border-t border-gray-200 pt-3 mt-3 flex items-center justify-between">
               <span className="text-xs text-gray-500 italic">
-                Generated from email conversation
+              {t("inbox.generated_from_email_conversation")}
               </span>
 
               <Button
@@ -311,7 +311,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                     opacity="0.9"
                   />
                 </svg>
-                AI Draft
+                {t("inbox.ai_draft")}
               </Button>
             </div>
 
@@ -321,7 +321,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                 <div className="absolute top-2 right-2">
                   {copied && (
                     <span className="absolute -top-6 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded shadow">
-                      Copied!
+                     {t("inbox.copied")}
                     </span>
                   )}
                   <Button
@@ -345,7 +345,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                   </Button>
                 </div>
                 <p className="text-sm text-gray-700 pr-10 whitespace-pre-wrap">
-                  {AIDraftText || "Draft content not available"}
+                  {AIDraftText || t("inbox.draft_inbox")}
                 </p>
               </div>
             )}

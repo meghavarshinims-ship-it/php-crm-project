@@ -285,7 +285,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       <div className="flex items-center gap-0 px-4 py-2">
         <span className="text-md font-medium text-black-400 whitespace-nowrap">
-          From:
+          {t("inbox.from")}:
         </span>
 
         {fromEmailLoading ? (

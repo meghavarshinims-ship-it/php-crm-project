@@ -24,6 +24,7 @@ import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 import { sendInvoiceRemainder } from "../api/invoice"
 import { useAuth } from "@/context/AuthContext"
 import { useDownloadInvoicePDF } from "../hooks/useInvoice"
+import { useTranslation } from "react-i18next"
 
 export interface Invoice {
   id: number
@@ -61,13 +62,11 @@ const colorMap = {
   },
 };
 
-const statusLabelMap: Record<string, keyof typeof colorMap> = {
-  paid: "Paid",
-  unpaid: "Pending",
-  partially_paid: "Partially Paid", // ✅
-  overdue: "Overdue",
-};
-
+const getStatusLabelMap = (t: any): Record<string, keyof typeof colorMap> => ({  paid: "Paid",
+  unpaid: t("invoice.pending"), // Translate here
+  partially_paid: t("invoice.partially_paid"),
+  overdue: t("invoice.over_due"),
+});
 const InvoiceActionsCell = ({ row, t }: { row: any; t: any }) => {
   const invoice = row.original;
   const status = invoice.status;
@@ -379,7 +378,7 @@ export const getInvoiceColumns = (t: any): ColumnDef<Invoice, any>[] => [
     cell: ({ row }) => {
       const status = row.original.status; // 'paid', 'unpaid', etc.
 
-      const uiStatus = statusLabelMap[status] ?? "Pending";
+const uiStatus = getStatusLabelMap(t)[status] ?? "Pending";
       const colors = colorMap[uiStatus] ?? colorMap["Pending"];
 
       return (

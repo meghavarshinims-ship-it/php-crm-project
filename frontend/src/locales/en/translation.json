@@ -1349,7 +1349,7 @@
     "bcc": " Bcc",
     "placeholder_cc": "Enter Cc emails (comma separated)",
     "placeholder_bcc": "Enter Bcc emails (comma separated)",
-    "step_type": " Step Type",
+    "step_type":" Step Type",
     "placeholder_step_type": "Select Step Type",
     "send_email": "Send Email",
     "wait_for": "Wait for",
@@ -2137,6 +2137,7 @@
     "template_name": " Template Name",
     "placeholder_template_name": "Enter template name",
     "folder": " Folder",
+    "placeholder_folder_select":"Select a folder",
     " loading_folders": "  Loading folders...",
     "no_folders_found": "No folders found",
     "subject": "Subject",
@@ -2146,7 +2147,16 @@
     "loading_templates_available": "No templates available",
     "loading_templates": "Loading templates...",
     " preview": " Preview",
-    "close": " Close"
+    "close": " Close",
+    "rename_folder":" Rename Folder",
+    "folder_name":" Folder Name",
+    "placeholder_folder_name":" Enter folder name",
+    "cancel":"Cancel",
+ "save":"Save",
+ "template_required": "Template name is required",
+ "subject_required":"Subject is required",
+"folder_required":"Folder is required",
+"main_required":"Main content is required"
   },
   "inbox": {
     "label_inbox": "Inbox",
@@ -2178,8 +2188,46 @@
     "remove_button": "Remove",
     "discard_button": "Discard",
     "sending": "Sending",
-    "ai_assistance": "AI Assistance",
-    "placeholder_to": "To"
+  "ai_assistance": "AI Assistance",
+  "placeholder_to": "To",
+  "discard": "Discard",
+  "refine": "Refine",
+  "guide_assistance": "Guide Assistance on how to edit…",
+  "improve_writing": "Improve writing",
+  "change_tone": "Change tone",
+  "professional": "Professional",
+  "friendly": "Friendly",
+  "creative": "Creative",
+  "casual": "Casual",
+  "persuasive": "Persuasive",
+  "make_longer": "Make longer",
+  "make_shorter": "Make shorter",
+  "insert": "Insert",
+  "connect": "Connect",
+  "from":"From",
+  "analyzing":"Analyzing",
+  "outlook":"Outlook",
+  "star":"Star",
+  "reply":"Reply",
+  "delete":"Delete",
+  "print_all":" Print all",
+ "collapse": "Collapse",
+"ai_summary": "AI Summary",
+"analyzing_conversation": "Analyzing conversation...",
+"classification": "Classification",
+"scenario": "Scenario",
+"action": "Action",
+"confidence": "Confidence",
+"suggested_subject": "Suggested subject",
+"generated_from_email_conversation": "Generated from email conversation",
+"ai_draft": "AI Draft",
+"copied": "Copied!",
+"select_email_to_view": "Select an email to view",
+"unable_inbox":"Unable to generate summary at this time.",
+"draft_inbox":"Draft content not available",
+"unknown":"Unknown",
+"connect_twillo":"Connect Twillio"
+
   },
   "report": {
     "lead_conversion_header": "Lead Conversion Report",
@@ -2329,7 +2377,12 @@
       "pipeline_required": "Pipeline name is required",
       "contact_select": " Select Contact",
       "search_placeholder": "Search contacts...",
-      "select_tags": "Select Tags"
+      "select_tags": "Select Tags",
+          "tag_name": " Tag Name",
+          "name_required":"Name is Required",
+          "submitting_data":" Submitting Opportunity data..."
+                 
+
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2411,7 +2464,11 @@
       "files": "files",
       " mb_per_file": " MB per file",
       "placeholder_opportunity_name": "Enter Opportunity Name",
-      "select_owner": "Select Owner"
+      "select_owner": "Select Owner",
+      "primary_email_required":"Primary Contact Name is required",
+      "owner_required":"Owner is required",
+      "add_contacts_addition":"Add Additional Contacts"
+      
     },
     "calls_opportunity": {
       "no_calls_found": " No calls found.",
@@ -2511,6 +2568,10 @@
       "days_since_last_status_change_date": "Days Since Last Status Change Date",
       "days_since_last_update": "Days Since Last Update",
       "business_name": "Business Name"
+    },
+    "switch_tab":{
+      "tab_opportunity":"Opportunity",
+       "tab_pipeline":"Pipeline"
     }
   },
   "user_profile": {
@@ -2674,6 +2735,7 @@
     "invoice_statuses": {
       "paid": "Paid",
       "partially_paid": "Partially Paid"
+    
     },
     "validation": {
       "payment_date_required": "Payment Date is required",
