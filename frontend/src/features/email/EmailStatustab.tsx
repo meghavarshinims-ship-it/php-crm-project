@@ -1,6 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
-import { Mail, MailOpen, Plus } from "lucide-react";
+import { Mail, MailOpen } from "lucide-react";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import { useTranslation } from "react-i18next"
 
@@ -31,7 +31,7 @@ export default function EmailStatustab({
   emails,
   selectedEmail,
   setSelectedEmail,
-  setShowCompose, // 👈 add this
+  // setShowCompose, // 👈 add this
 }: Props) {
   const unreadEmails = emails.filter((email) => !email.is_read);
         const { t } = useTranslation();

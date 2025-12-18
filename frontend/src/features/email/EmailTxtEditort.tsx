@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react"
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Loader2 } from "lucide-react"
+import { Loader2, Mail, Plus } from "lucide-react"
 import { aiSummary } from "@/api/aiAssistance"
 import { ReplyEmail } from "./ReplyEmail"
 import { useTranslation } from "react-i18next"
@@ -35,16 +35,18 @@ interface EmailViewerProps {
   onRefresh?: () => void
   onDelete?: (id: string | number) => void
   onStar?: (id: string | number, isStarred: boolean) => Promise<void> | void
+  onCompose?: () => void
 }
 
 const EmailViewer: React.FC<EmailViewerProps> = ({
   selectedEmail,
   onRefresh,
   onDelete,
-  onStar
+  onStar,
+  onCompose
 }) => {
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
-            const { t } = useTranslation();
+  const { t } = useTranslation();
 
   const [showSummary, setShowSummary] = useState(false)
   const [showDraft, setShowDraft] = useState(false)
@@ -57,7 +59,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   const [aiAction, setAIAction] = useState("")
   const [aiConfidence, setAIConfidence] = useState("")
   const [aiReplySubject, setAIReplySubject] = useState("")
-  
+
 
 
   const formatReply = (reply: any): any => {
@@ -194,32 +196,48 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
             {selectedEmail.subject || 'No Subject'}
           </h1>
 
-          {/* AI Assistant Toggle */}
-          <Button
-            onClick={() => setShowSummary(!showSummary)}
-            variant={showSummary ? "secondary" : "default"}
-            size="sm"
-            className="ml-4 flex items-center gap-2"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onCompose}
+              className="h-8 px-3 ml-2 w-full mt-0 py-2 rounded-md font-medium flex items-center justify-center gap-2
+                    border border-blue-500 text-blue-600 bg-transparent
+                    hover:bg-blue-50 active:bg-blue-100
+                    focus:ring-2 focus:ring-blue-300 focus:outline-none"
             >
-              <path
-                d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-                fill={showSummary ? "#2563eb" : "currentColor"}
-                opacity="0.9"
-              />
-              <path
-                d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
-                fill={showSummary ? "#3b82f6" : "currentColor"}
-              />
-            </svg>
-           {t("inbox.ai_assistance")}
-          </Button>
+              <div className="relative">
+                <Mail className="!w-4 !h-4" />
+                <Plus className="w-3 h-3 absolute -top-1 -right-1 bg-white rounded-full" />
+              </div>
+              <span>{t("inbox.compose")}</span>
+            </button>
+            {/* AI Assistant Toggle */}
+            <Button
+              onClick={() => setShowSummary(!showSummary)}
+              variant={showSummary ? "secondary" : "default"}
+              size="sm"
+              className="flex items-center gap-2"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                  fill={showSummary ? "#2563eb" : "currentColor"}
+                  opacity="0.9"
+                />
+                <path
+                  d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                  fill={showSummary ? "#3b82f6" : "currentColor"}
+                />
+              </svg>
+              {t("inbox.ai_assistance")}
+            </Button>
+          </div>
         </div>
 
         {/* AI Summary Card */}
