@@ -111,7 +111,7 @@ use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
-
+use App\Http\Controllers\Api\ProductController;
 
 
 
@@ -593,6 +593,13 @@ Route::prefix('v1')->group(function () {
 
         Route::apiResource("home-designs-status", HomeDesignStatusController::class);
 
+
+                // Products
+        //----------------------------------
+        Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
+        Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
+
+        
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
@@ -1173,6 +1180,9 @@ Route::prefix('v1')->group(function () {
 
         // Employee Import Routes
         //----------------------------------
+        Route::post('products/bulk-delete', [ProductController::class, 'deleteProducts']);
+        Route::apiResource('products', ProductController::class);
+
         Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
         Route::post('import-employees', [EmployeeImportController::class, 'import']);
 

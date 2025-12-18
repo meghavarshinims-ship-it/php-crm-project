@@ -4,68 +4,68 @@ import { getProductColumns } from '@/components/common-table/columns/productColu
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { Card, CardContent } from '@/components/ui/card'
 import TableToolbar from './ProductTable/TableToolbar'
-import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { useTranslation } from "react-i18next"
+import { getProducts, deleteProduct, deleteProducts } from '@/api/product'
+import { useParams, useNavigate } from '@tanstack/react-router'
+import DeleteConfirmDialog from './ProductTable/dialogs/DeleteConfirmDialog'
+import { toast } from '@/lib/toast-utils'
 
 export default function ProductTable() {
-  const { t } = useTranslation(); 
+  const { t } = useTranslation();
+  const params = useParams({ strict: false })
+  const identifier = (params as any)?.identifier
 
-  // Move ALL mock data INSIDE the component
-  const mockProducts = useMemo(() => [
-     { id: 1,  product_name: t("product_list.product_name_1"), product_code: t("product_list.product_code_1"), product_active: true,  product_owner: t("product_list.product_owner_1") },
-    { id: 2,  product_name: t("product_list.product_name_2"), product_code: t("product_list.product_code_2"), product_active: true,  product_owner: t("product_list.product_owner_2") },
-    { id: 3,  product_name: t("product_list.product_name_3"), product_code: t("product_list.product_code_3"), product_active: true,  product_owner: t("product_list.product_owner_3") },
+  const [products, setProducts] = useState<Product[]>([])
 
-    { id: 4,  product_name: t("product_list.product_name_4"), product_code: t("product_list.product_code_4"), product_active: true,  product_owner: t("product_list.product_owner_4") },
-    { id: 5,  product_name: t("product_list.product_name_5"), product_code: t("product_list.product_code_5"), product_active: true,  product_owner: t("product_list.product_owner_5") },
-    { id: 6,  product_name: t("product_list.product_name_6"), product_code: t("product_list.product_code_6"), product_active: true,  product_owner: t("product_list.product_owner_6") },
-
-    { id: 7,  product_name: t("product_list.product_name_7"), product_code: t("product_list.product_code_7"), product_active: true,  product_owner: t("product_list.product_owner_7") },
-    { id: 8,  product_name: t("product_list.product_name_8"), product_code: t("product_list.product_code_8"), product_active: true,  product_owner: t("product_list.product_owner_8") },
-    { id: 9,  product_name: t("product_list.product_name_9"), product_code: t("product_list.product_code_9"), product_active: true,  product_owner: t("product_list.product_owner_9") },
-
-    { id: 10, product_name: t("product_list.product_name_10"), product_code: t("product_list.product_code_10"), product_active: true,  product_owner: t("product_list.product_owner_10") },
-    { id: 11, product_name: t("product_list.product_name_11"), product_code: t("product_list.product_code_11"), product_active: true,  product_owner: t("product_list.product_owner_11") },
-    { id: 12, product_name: t("product_list.product_name_12"), product_code: t("product_list.product_code_12"), product_active: true,  product_owner: t("product_list.product_owner_12") },
-
-    { id: 13, product_name: t("product_list.product_name_13"), product_code: t("product_list.product_code_13"), product_active: true,  product_owner: t("product_list.product_owner_13") },
-    { id: 14, product_name: t("product_list.product_name_14"), product_code: t("product_list.product_code_14"), product_active: true,  product_owner: t("product_list.product_owner_14") },
-    { id: 15, product_name: t("product_list.product_name_15"), product_code: t("product_list.product_code_15"), product_active: true,  product_owner: t("product_list.product_owner_15") },
-
-    { id: 16, product_name: t("product_list.product_name_16"), product_code: t("product_list.product_code_16"), product_active: true,  product_owner: t("product_list.product_owner_16") },
-    { id: 17, product_name: t("product_list.product_name_17"), product_code: t("product_list.product_code_17"), product_active: true,  product_owner: t("product_list.product_owner_17") },
-    { id: 18, product_name: t("product_list.product_name_18"), product_code: t("product_list.product_code_18"), product_active: true,  product_owner: t("product_list.product_owner_18") },
-
-    { id: 19, product_name: t("product_list.product_name_19"), product_code: t("product_list.product_code_19"), product_active: true,  product_owner: t("product_list.product_owner_19") },
-    { id: 20, product_name: t("product_list.product_name_20"), product_code: t("product_list.product_code_20"), product_active: true,  product_owner: t("product_list.product_owner_20") },
-    { id: 21, product_name: t("product_list.product_name_21"), product_code: t("product_list.product_code_21"), product_active: true,  product_owner: t("product_list.product_owner_21") },
-
-    { id: 22, product_name: t("product_list.product_name_22"), product_code: t("product_list.product_code_22"), product_active: true,  product_owner: t("product_list.product_owner_22") },
-    { id: 23, product_name: t("product_list.product_name_23"), product_code: t("product_list.product_code_23"), product_active: true,  product_owner: t("product_list.product_owner_23") },
-    { id: 24, product_name: t("product_list.product_name_24"), product_code: t("product_list.product_code_24"), product_active: true,  product_owner: t("product_list.product_owner_24") },
-
-    { id: 25, product_name: t("product_list.product_name_25"), product_code: t("product_list.product_code_25"), product_active: true,  product_owner: t("product_list.product_owner_25") },
-    { id: 26, product_name: t("product_list.product_name_26"), product_code: t("product_list.product_code_26"), product_active: true,  product_owner: t("product_list.product_owner_26") },
-    { id: 27, product_name: t("product_list.product_name_27"), product_code: t("product_list.product_code_27"), product_active: true,  product_owner: t("product_list.product_owner_27") },
-    
-    { id: 28, product_name: t("product_list.product_name_28"), product_code: t("product_list.product_code_28"), product_active: true,  product_owner: t("product_list.product_owner_28") },
-    { id: 29, product_name: t("product_list.product_name_29"), product_code: t("product_list.product_code_29"), product_active: true,  product_owner: t("product_list.product_owner_29") },
-    { id: 30, product_name: t("product_list.product_name_30"), product_code: t("product_list.product_code_30"), product_active: true,  product_owner: t("product_list.product_owner_30") },
-  ] as Product[], [t]);
-
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
+  // State for query params
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
   const [sorting, setSorting] = useState({
     sortBy: 'product_name',
     sortOrder: 'asc' as 'asc' | 'desc',
   })
 
-  const allSelected = mockProducts.length > 0 && mockProducts.every(d => selectedRows[d.id])
+  // Delete State
+  const [openDelete, setOpenDelete] = useState(false)
+  const [productToDelete, setProductToDelete] = useState<number | null>(null)
+
+  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
+
+  // Combined filters for the pagination component
+  const filters = useMemo(() => ({
+    search,
+    sort_by: sorting.sortBy,
+    sort_order: sorting.sortOrder
+  }), [search, sorting])
+
+  const fetchMeta = async (currentFilters: any) => {
+    try {
+      const response = await getProducts({ page: 1, per_page: 10, ...currentFilters })
+      return { meta: response.meta, links: response.links }
+    } catch (error) {
+      console.error("Failed to fetch meta", error)
+      return null
+    }
+  }
+
+  const fetchPage = async (pageParam: number, currentFilters: any) => {
+    try {
+      const response = await getProducts({ page: pageParam, per_page: 10, ...currentFilters })
+      return response.data
+    } catch (error) {
+      console.error("Failed to fetch page", error)
+      return []
+    }
+  }
+
+  const allSelected = products.length > 0 && products.every(d => selectedRows[d.id])
 
   const toggleSelectAll = () => {
     const newState = allSelected
       ? {}
-      : Object.fromEntries(mockProducts.map(d => [d.id, true])) as Record<number, boolean>
+      : Object.fromEntries(products.map(d => [d.id, true])) as Record<number, boolean>
     setSelectedRows(newState)
   }
 
@@ -81,12 +81,40 @@ export default function ProductTable() {
   const handleSort = (
     field: string,
     currentOrder: 'asc' | 'desc',
-    setSorting: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
+    setSortingState: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
   ) => {
     const newOrder = currentOrder === 'asc' ? 'desc' : 'asc'
-    setSorting({ sortBy: field, sortOrder: newOrder })
-    // Static data - no API call needed
+    setSortingState({ sortBy: field, sortOrder: newOrder })
+    // Page reset handled by filters change in DataTableNewPagination
   }
+
+  const handleDeleteConfirm = async () => {
+    if (productToDelete) {
+      // Single delete
+      await deleteProduct(productToDelete)
+      setProducts(prev => prev.filter(p => p.id !== productToDelete))
+      // Also remove from selectedRows if present
+      if (selectedRows[productToDelete]) {
+        const newSelected = { ...selectedRows }
+        delete newSelected[productToDelete]
+        setSelectedRows(newSelected)
+      }
+      setProductToDelete(null)
+      toast.success(t("product_list.product_deleted_success") || "Product deleted successfully")
+    } else {
+      // Bulk delete
+      const ids = Object.keys(selectedRows).map(Number)
+      if (ids.length > 0) {
+        await deleteProducts(ids)
+        setProducts(prev => prev.filter(p => !selectedRows[p.id]))
+        setSelectedRows({})
+        toast.success(t("product_list.products_deleted_success") || "Products deleted successfully")
+      }
+    }
+    // Refresh logic or refetch could be here, but local update is faster
+  }
+
+  const navigate = useNavigate()
 
   const columns = useMemo(
     () =>
@@ -99,52 +127,57 @@ export default function ProductTable() {
         sorting,
         setSorting,
         t,
+        setOpenDelete,
+        setProductToDelete,
+        identifier,
+        navigate
       }),
-    [sorting, selectedRows, allSelected,t]
+    [sorting, selectedRows, allSelected, t, identifier, navigate]
   )
 
   const table = useReactTable({
-    data: mockProducts,
+    data: products,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+    manualPagination: true,
   })
-
-  // Mock metadata for pagination
-  const mockMeta: MetaShape = {
-    meta: {
-      last_page: 1,
-      per_page: 10,
-      total: 3,
-    },
-    links: [],
-  }
 
   return (
     <>
       <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
         <CardContent className="pl-3 pr-0">
-          <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
+          <TableToolbar
+            selectedRowsData={selectedRows}
+            setSelectedRows={setSelectedRows}
+            onSearch={(term: string) => setSearch(term)}
+            setOpenDelete={setOpenDelete}
+          />
           <div className='pr-3'>
-            <CommonTable<Product> columns={columns} data={mockProducts} toggleRow={toggleRow} />
+            <CommonTable<Product> columns={columns} data={products} toggleRow={toggleRow} />
           </div>
         </CardContent>
       </Card>
 
       <DataTableNewPagination
         table={table}
-        page={1}
-        setPage={() => {}}
-        fetchMeta={async () => mockMeta}
-        fetchPage={async () => mockProducts}
+        page={page}
+        setPage={setPage}
+        fetchMeta={fetchMeta}
+        fetchPage={fetchPage}
+        onPageData={(data: Product[]) => setProducts(data)}
         moduleKey="products"
-        filters={{}}
+        filters={filters}
+      />
+      <DeleteConfirmDialog
+        open={openDelete}
+        setOpen={(open) => {
+          setOpenDelete(open)
+          if (!open) setProductToDelete(null)
+        }}
+        onConfirm={handleDeleteConfirm}
+        count={productToDelete ? 1 : Object.keys(selectedRows).length}
       />
     </>
   )
