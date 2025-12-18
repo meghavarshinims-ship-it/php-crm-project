@@ -102,7 +102,12 @@
     "published": "Publicado",
     "draft": "Borrador",
     "my_profile": "Mi perfil",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "previous": "Anterior",
+    "page": "Página",
+    "next": "Siguiente",
+    "showing": "Mostrando",
+    "result": "Resultado"
   },
   "dashboard": {
     "title": "Panel de Control",
@@ -961,7 +966,7 @@
     "box": "Caja",
     "piece": "Pieza",
     "unit": "Unidad",
-      "product_name_1": "Suite CRM Arches",
+    "product_name_1": "Suite CRM Arches",
     "product_code_1": "ARC-001",
     "product_owner_1": "Yaseer",
     "product_name_2": "Gestor de Leads Arches",
@@ -1051,7 +1056,6 @@
     "product_name_30": "Lago de Datos Hexagon",
     "product_code_30": "HEX-030",
     "product_owner_30": "Thinesh Ananth"
-    
   },
   "sequence": {
     "sequence_header": "Secuencias",
@@ -1268,46 +1272,42 @@
     "folder_name": "Nombre de la Carpeta",
     "button_create": "Crear",
     "placeholder_folder_name": "Ingrese el nombre de la carpeta",
-  
-  "search": "Buscar",
-  "name_asc": "Nombre: A a Z",
-  "name_desc": "Nombre: Z a A",
-  "add_file": "Agregar archivo",
-  "add_folder": "Agregar carpeta",
-  "trash": "Papelera",
-  "disconnect": "Desconectar",
-  "files": "Archivos",
-  "no_files_found": "No se encontraron archivos",
-  "name": "Nombre",
-  "updated_on": "Actualizado el",
-  "file_size": "Tamaño del archivo",
-  "action": "Acción",
-  "download": "Descargar",
-  "rename": "Renombrar",
-  "share": "Compartir",
-  "delete": "Eliminar",
-  "copy_url": "Copiar URL",
-  "move_to_trash": "Mover a la papelera",
-  "restore": "Restaurar",
-  "file_name": "Nombre del archivo",
-  "cancel": "Cancelar",
-  "save": "Guardar",
-  "update_message": "Actualizando proveedor de almacenamiento",
-  "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento..."
-
+    "search": "Buscar",
+    "name_asc": "Nombre: A a Z",
+    "name_desc": "Nombre: Z a A",
+    "add_file": "Agregar archivo",
+    "add_folder": "Agregar carpeta",
+    "trash": "Papelera",
+    "disconnect": "Desconectar",
+    "files": "Archivos",
+    "no_files_found": "No se encontraron archivos",
+    "name": "Nombre",
+    "updated_on": "Actualizado el",
+    "file_size": "Tamaño del archivo",
+    "action": "Acción",
+    "download": "Descargar",
+    "rename": "Renombrar",
+    "share": "Compartir",
+    "delete": "Eliminar",
+    "copy_url": "Copiar URL",
+    "move_to_trash": "Mover a la papelera",
+    "restore": "Restaurar",
+    "file_name": "Nombre del archivo",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "update_message": "Actualizando proveedor de almacenamiento",
+    "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento..."
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
-
-      "delete_pipeline": "Eliminar pipeline",
-  "alert_pipeline": "¿Estás seguro de que quieres eliminar el pipeline?",
-  "sucess_pipeline": "Pipeline eliminado correctamente",
-  "fail_pipeline": "Error al eliminar el pipeline",
-   "share_pipeline": "Compartir pipeline",
-  "search_users": "Buscar usuarios",
-  "save_changes": "Guardar cambios",
-  "header_add_opportunity": "Agregar oportunidad",
-
+    "delete_pipeline": "Eliminar pipeline",
+    "alert_pipeline": "¿Estás seguro de que quieres eliminar el pipeline?",
+    "sucess_pipeline": "Pipeline eliminado correctamente",
+    "fail_pipeline": "Error al eliminar el pipeline",
+    "share_pipeline": "Compartir pipeline",
+    "search_users": "Buscar usuarios",
+    "save_changes": "Guardar cambios",
+    "header_add_opportunity": "Agregar oportunidad",
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1354,15 +1354,15 @@
       "placeholder_stage_name": "Ingrese el Nombre de la Etapa",
       "add_stage": "Agregar Etapa",
       "initial_stage": "Etapa Inicial",
-       "contact_required": "Se requiere el nombre del contacto principal",
-  "email_required": "Se requiere el correo electrónico principal",
-  "opportunity_required": "Se requiere el nombre de la oportunidad",
-  "stage_required": "Se requiere el nombre de la etapa",
-  "owner_required": "Se requiere el nombre del propietario",
-  "pipeline_required": "Se requiere el nombre del pipeline",
-   "contact_select": "Seleccionar contacto",
-  "search_placeholder": "Buscar contactos...",
-   "select_tags": "Seleccionar etiquetas"
+      "contact_required": "Se requiere el nombre del contacto principal",
+      "email_required": "Se requiere el correo electrónico principal",
+      "opportunity_required": "Se requiere el nombre de la oportunidad",
+      "stage_required": "Se requiere el nombre de la etapa",
+      "owner_required": "Se requiere el nombre del propietario",
+      "pipeline_required": "Se requiere el nombre del pipeline",
+      "contact_select": "Seleccionar contacto",
+      "search_placeholder": "Buscar contactos...",
+      "select_tags": "Seleccionar etiquetas"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -1504,42 +1504,45 @@
           "add_task": "Añadir Tarea",
           "adding": "Añadiendo...",
           "task_title": "Estás al día. No hay tareas esperando acción.",
-  "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+          "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
         },
-  "list_opportunity": {
-    "opportunity_source": "Fuente de la Oportunidad",
-    "opportunity_amount": "Monto de la Oportunidad",
-    "name": "Nombre",
-    "call": "Llamar",
-    "message": "Mensaje",
-    "email": "Correo Electrónico",
-    "notes": "Notas",
-    "task": "Tarea"
-  },
-  "settings": {
-    "fields_in_table": "Campos en la Tabla",
-    "opportunity_name": "Nombre de la Oportunidad",
-    "contact": "Contacto",
-    "stage": "Etapa",
-    "opportunity_value": "Valor de la Oportunidad",
-    "status": "Estado",
-    "opportunity_owner": "Propietario de la Oportunidad",
-    "tags": "Etiquetas",
-    "created_on": "Creado el",
-    "updated_on": "Actualizado el",
-    "add_fields": "Agregar Campos",
-    "other_details": "Otros Detalles",
-    "industry_type": "Tipo de Industria",
-    "last_status_change_date": "Fecha del Último Cambio de Estado",
-    "last_stage_change_date": "Fecha del Último Cambio de Etapa",
-    "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
-    "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
-    "days_since_last_update": "Días Desde la Última Actualización",
-    "business_name": "Nombre del Negocio"
-  }
+        "list_opportunity": {
+          "opportunity_source": "Fuente de la Oportunidad",
+          "opportunity_amount": "Monto de la Oportunidad",
+          "name": "Nombre",
+          "call": "Llamar",
+          "message": "Mensaje",
+          "email": "Correo Electrónico",
+          "notes": "Notas",
+          "task": "Tarea"
+        },
+        "settings": {
+          "fields_in_table": "Campos en la Tabla",
+          "opportunity_name": "Nombre de la Oportunidad",
+          "contact": "Contacto",
+          "stage": "Etapa",
+          "opportunity_value": "Valor de la Oportunidad",
+          "status": "Estado",
+          "opportunity_owner": "Propietario de la Oportunidad",
+          "tags": "Etiquetas",
+          "created_on": "Creado el",
+          "updated_on": "Actualizado el",
+          "add_fields": "Agregar Campos",
+          "other_details": "Otros Detalles",
+          "industry_type": "Tipo de Industria",
+          "last_status_change_date": "Fecha del Último Cambio de Estado",
+          "last_stage_change_date": "Fecha del Último Cambio de Etapa",
+          "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
+          "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
+          "days_since_last_update": "Días Desde la Última Actualización",
+          "business_name": "Nombre del Negocio"
         }
-      }
-    },
+      },
+      "add_additional_contacts": "Añadir Contactos Adicionales",
+      "pick_a_date": "Seleccionar Fecha",
+      "updated_on": "Actualizado el"
+    }
+  },
   "invoice": {
     "title": "Factura",
     "no_invoice_found": "No se encontró ninguna factura",
@@ -1920,10 +1923,10 @@
       "disconnect": "Desconectar",
       "no_connected_accounts": "No hay cuentas conectadas",
       "default": "Predeterminado",
-  "signout": "Eliminar",
-  "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
-  "add_other_account": "Agregar otra cuenta",
-  "signout_all_account": "Eliminar todas las cuentas"
+      "signout": "Eliminar",
+      "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
+      "add_other_account": "Agregar otra cuenta",
+      "signout_all_account": "Eliminar todas las cuentas"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2367,7 +2370,6 @@
     "sortOrderMinValue": "El orden debe ser al menos 1",
     "phoneRequired": "El número telefónico es obligatorio"
   },
-
   "user_profile": {
     "header_user_profile": "Perfil de Usuario",
     "image_support": "Admitimos PNG y JPEG de menos de 2 MB",
@@ -2411,18 +2413,15 @@
     "apply_changes": "Aplicar Cambios",
     "prompt_apply_changes": "¿Está seguro de que desea aplicar los cambios a su cuenta de empresa?",
     "email_required": "Por favor, ingrese una dirección de correo electrónico válida",
-  "body_text": "Texto del cuerpo",
-  "upload": "Subir",
-  "remove": "Eliminar",
-  "notification": "Notificación",
-  "mark_as_read": "Marcar todo como leído",
-  "all": "Todo",
-  "unread": "No leído",
-  "unread_notifcation": "No hay notificaciones no leídas",
-  "no_notification": "Aún no hay notificaciones"
-
-
-  
+    "body_text": "Texto del cuerpo",
+    "upload": "Subir",
+    "remove": "Eliminar",
+    "notification": "Notificación",
+    "mark_as_read": "Marcar todo como leído",
+    "all": "Todo",
+    "unread": "No leído",
+    "unread_notifcation": "No hay notificaciones no leídas",
+    "no_notification": "Aún no hay notificaciones"
   },
   "reseller_billing": {
     "add_billing": "Agregar Facturación",
@@ -2655,9 +2654,13 @@
   },
   "reseller": {
     "title": "Revendedores",
-    "errors": { "load_failed": "Error al cargar los datos del revendedor. Por favor, inténtelo más tarde." },
+    "errors": {
+      "load_failed": "Error al cargar los datos del revendedor. Por favor, inténtelo más tarde."
+    },
     "empty": "No se encontraron registros de revendedores.",
-    "actions": { "add": "Agregar Revendedor" },
+    "actions": {
+      "add": "Agregar Revendedor"
+    },
     "columns": {
       "name": "Nombre del Revendedor",
       "contact_person": "Persona de Contacto",
@@ -2697,16 +2700,46 @@
         "business_details": "Detalles del Negocio"
       },
       "fields": {
-        "name": { "label": "Nombre del Revendedor", "placeholder": "Ingresar Nombre del Revendedor" },
-        "contact_person": { "label": "Persona de Contacto", "placeholder": "Ingresar Persona de Contacto" },
-        "phone": { "label": "Número de Teléfono", "placeholder": "Ingresar Número de Contacto" },
-        "email": { "label": "Correo", "placeholder": "Ingresar Dirección de Correo" },
-        "password": { "label": "Contraseña", "placeholder": "Ingresar Contraseña" },
-        "confirm_password": { "label": "Confirmar Contraseña", "placeholder": "Confirmar Contraseña" },
-        "business_name": { "label": "Nombre del Negocio", "placeholder": "Ingresar Nombre del Negocio" },
-        "business_niche": { "label": "Nicho de Negocio", "placeholder": "Ingresar Nicho de Negocio" },
-        "business_phone": { "label": "Teléfono del Negocio", "placeholder": "Ingresar Teléfono del Negocio" },
-        "address": { "label": "Dirección", "placeholder": "Ingresar Dirección" },
+        "name": {
+          "label": "Nombre del Revendedor",
+          "placeholder": "Ingresar Nombre del Revendedor"
+        },
+        "contact_person": {
+          "label": "Persona de Contacto",
+          "placeholder": "Ingresar Persona de Contacto"
+        },
+        "phone": {
+          "label": "Número de Teléfono",
+          "placeholder": "Ingresar Número de Contacto"
+        },
+        "email": {
+          "label": "Correo",
+          "placeholder": "Ingresar Dirección de Correo"
+        },
+        "password": {
+          "label": "Contraseña",
+          "placeholder": "Ingresar Contraseña"
+        },
+        "confirm_password": {
+          "label": "Confirmar Contraseña",
+          "placeholder": "Confirmar Contraseña"
+        },
+        "business_name": {
+          "label": "Nombre del Negocio",
+          "placeholder": "Ingresar Nombre del Negocio"
+        },
+        "business_niche": {
+          "label": "Nicho de Negocio",
+          "placeholder": "Ingresar Nicho de Negocio"
+        },
+        "business_phone": {
+          "label": "Teléfono del Negocio",
+          "placeholder": "Ingresar Teléfono del Negocio"
+        },
+        "address": {
+          "label": "Dirección",
+          "placeholder": "Ingresar Dirección"
+        },
         "country": {
           "label": "País",
           "placeholder": "Seleccionar País",
@@ -2725,7 +2758,10 @@
           "search": "Buscar ciudad...",
           "empty": "No hay ciudades disponibles"
         },
-        "zip": { "label": "Código Postal", "placeholder": "Ingresar Código Postal" }
+        "zip": {
+          "label": "Código Postal",
+          "placeholder": "Ingresar Código Postal"
+        }
       },
       "validation": {
         "name_required": "El nombre del revendedor es obligatorio",
@@ -2768,14 +2804,15 @@
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
-},
-"pagination": {
+  },
+  "pagination": {
     "go_back": "Regresar",
     "next": "Siguiente",
     "showing": "Mostrando",
     "results": "resultados",
-    "no_results": "Sin resultados"},
-"integrations": {
+    "no_results": "Sin resultados"
+  },
+  "integrations": {
     "whatsapp": {
       "name": "WhatsApp",
       "description": {

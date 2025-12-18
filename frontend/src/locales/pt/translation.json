@@ -102,7 +102,12 @@
     "published": "Publicado",
     "draft": "Rascunho",
     "my_profile": "Meu perfil",
-    "logout": "Sair"
+    "logout": "Sair",
+    "previous": "Anterior",
+    "page": "Página",
+    "next": "Próximo",
+    "showing": "Mostrando",
+    "result": "Resultado"
   },
   "user_role": {
     "title": "Funções e permissões",
@@ -1580,7 +1585,10 @@
             "days_since_last_update": "Dias Desde a Última Atualização",
             "business_name": "Nome da Empresa"
           }
-        }
+        },
+        "add_additional_contacts": "Adicionar Contatos Adicionais",
+        "pick_a_date": "Escolha uma Data",
+        "updated_on": "Atualizado em"
       }
     },
     "invoice": {

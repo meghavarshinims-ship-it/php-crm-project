@@ -103,7 +103,12 @@
     "published": "Published",
     "draft": "Draft",
     "my_profile": "My Profile",
-    "logout": "Logout"
+    "logout": "Logout",
+    "previous": "Previous",
+    "page": "Page",
+    "next": "Next",
+    "showing": "Showing",
+    "result": "Result"
   },
   "user_role": {
     "title": "Roles & Permission",
@@ -2414,7 +2419,10 @@
       "files": "files",
       " mb_per_file": " MB per file",
       "placeholder_opportunity_name": "Enter Opportunity Name",
-      "select_owner": "Select Owner"
+      "select_owner": "Select Owner",
+      "add_additional_contacts": "Add Additional Contacts",
+      "pick_a_date": "Pick a date",
+      "updated_on": "Updated On"
     },
     "calls_opportunity": {
       "no_calls_found": " No calls found.",

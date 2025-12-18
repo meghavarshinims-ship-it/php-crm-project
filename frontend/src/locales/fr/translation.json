@@ -98,7 +98,16 @@
     "label_excel": "Excel",
     "search_placeholder": "Rechercher...",
     "operation_failed": "L'opération a échoué.",
-    "upload": "Télécharger"
+    "upload": "Télécharger",
+    "published": "Publié",
+    "draft": "Brouillon",
+    "my_profile": "Mon profil",
+    "logout": "Deconnexion",
+    "previous": "Précedent",
+    "page": "Page",
+    "next": "Suivant",
+    "showing": "Affichage",
+    "result": "Rезультат"
   },
   "user_role": {
     "title": "Rôles et autorisations",
@@ -2344,7 +2353,10 @@
       "maximum": "Maximum",
       "files": "fichiers",
       " mb_per_file": " Mo par fichier",
-      "placeholder_opportunity_name": "Entrez le nom de l'opportunité"
+      "placeholder_opportunity_name": "Entrez le nom de l'opportunité",
+      "add_additional_contacts": "Ajouter des contacts supplémentaires",
+      "pick_a_date": "Choisissez une date",
+      "updated_on": "Mis à Jour le"
     },
     "calls_opportunity": {
       "no_calls_found": "Aucun appel trouvé.",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
@@ -165,6 +165,16 @@ interface Contact {
   last_name: string
 }
 
+const TABS_NAME: { [key: string]: string } = {
+  "Opportunity Details": "opportunity.opportunity_tab.opportunity_details",
+  'Manage Appointment': 'opportunity.opportunity_tab.manage_appointment',
+  'Call': 'opportunity.opportunity_tab.calls',
+  'Text': 'opportunity.opportunity_tab.text',
+  'Email': 'opportunity.opportunity_tab.email',
+  'Notes': 'opportunity.opportunity_tab.notes',
+  'Tasks': 'opportunity.opportunity_tab.tasks',
+}
+
 type TabKey =
   | 'opportunity details'
   | 'manage appointment'
@@ -180,7 +190,7 @@ const tabs: { value: TabKey; label: string }[] = [
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
   { value: 'notes', label: 'Notes' },
-  { value: 'tasks', label: 'Task' },
+  { value: 'tasks', label: 'Tasks' },
 ]
 // type Props = {
 //     open: boolean;
@@ -1955,7 +1965,6 @@ const DatePickerInput = ({
   control,
   name,
   label,
-  placeholder = 'Pick a date',
 }: {
   control: any
   name: string
@@ -1973,6 +1982,7 @@ const DatePickerInput = ({
             : typeof field.value === 'string' && field.value !== ''
               ? new Date(field.value)
               : undefined
+        const { t } = useTranslation();
 
         return (
           <FormItem className='flex flex-col'>
@@ -1990,7 +2000,7 @@ const DatePickerInput = ({
                     {dateValue ? (
                       format(dateValue, 'PPP')
                     ) : (
-                      <span>{placeholder}</span>
+                      <span>{t("opportunity.edit_opportunity.pick_a_date")}</span>
                     )}
                     <img
                       src='/images/clientdetail/calenderIcon.svg'
@@ -2616,22 +2626,22 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, selectDataLoading]);
 
-  const tagsKey = useMemo(() => {
-    if (!data) return '';
-    return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
-  }, [data?.tags, data?.id]);
+  // const tagsKey = useMemo(() => {
+  //   if (!data) return '';
+  //   return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+  // }, [data?.tags, data?.id]);
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    // Always sync tags with data data
-    const tags = data.tags || [];
-    // Also update form value
-    if (tags.length > 0) {
-      form.setValue('tags', tags.map((t: any) => String(t.id)));
-    } else {
-      form.setValue('tags', []);
-    }
-  }, [tagsKey, data?.id]);
+  //   // Always sync tags with data data
+  //   const tags = data.tags || [];
+  //   // Also update form value
+  //   if (tags.length > 0) {
+  //     form.setValue('tags', tags.map((t: any) => String(t.id)));
+  //   } else {
+  //     form.setValue('tags', []);
+  //   }
+  // }, [tagsKey, data?.id]);
 
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
@@ -2856,7 +2866,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
-                    : 'Add Additional Contacts'}
+                    : t('opportunity.edit_opportunity.add_additional_contacts')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
@@ -3266,7 +3276,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               </span>
             </p>
             <p>
-              Updated On:{' '}
+              {t("opportunity.edit_opportunity.updated_on")}:{' '}
               <span className='text-black'>
                 {data?.updated_at_formatted_date || 'N/A'}
               </span>
@@ -3517,7 +3527,7 @@ const EditOpportunities = ({ }) => {
               className='group flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-[#64748B] transition-all xl:col-span-4 xl:data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
               disabled={loading}
             >
-              <span className='text-[10px]'>{label}</span>
+              <span className='text-[10px]'>{t(TABS_NAME[label])}</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -3567,7 +3577,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Task'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  Add Task
+                  {t("opportunity.edit_opportunity.add_task")}
                 </Button>
               ) : (
                 <Button
