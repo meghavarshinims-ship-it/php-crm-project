@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
@@ -260,9 +260,9 @@ function TaskCard({
   const descriptionElement = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-      if (descriptionElement.current) {
-          descriptionElement.current.innerHTML = description;
-      }
+    if (descriptionElement.current) {
+      descriptionElement.current.innerHTML = description;
+    }
   }, [description]);
 
   const statusColorMap = {
@@ -2598,61 +2598,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     detectUserCountry();
   }, []);
 
-  // useEffect(() => {
-  //   if (pipelineId) {
-  //     getOpportunityStages(pipelineId)
-  //       .then((res) => {
-  //         // If current opportunityStage not in res, add it manually
-  //         const currentStageId = data?.opportunityStage?.id
-  //         let updatedStages = res || []
-
-  //         if (
-  //           currentStageId &&
-  //           !updatedStages.find((stage: Stage) => stage.id === currentStageId)
-  //         ) {
-  //           updatedStages = [
-  //             ...updatedStages,
-  //             {
-  //               id: currentStageId,
-  //               name: data.opportunityStage.name || 'Current Stage',
-  //             },
-  //           ]
-  //         }
-
-  //         setStages(updatedStages)
-  //       })
-  //       .catch(() => setStages([]))
-  //   } else {
-  //     setStages([])
-  //   }
-  //   const detectUserCountry = async () => {
-  //     try {
-  //       const resp = await fetch('https://ipinfo.io/json')
-  //       const data = await resp.json()
-  //       if (data?.country) {
-  //         const detected = String(data.country).toLowerCase()
-  //         setDefaultCountry(detected || 'in')
-  //       }
-  //     } catch {
-  //       console.warn('IP-based detection failed, falling back to server location')
-  //     }
-  //   }
-  //   detectUserCountry()
-  // }, [pipelineId, data?.opportunityStage])
-
-  // const selectedTags = watch('tags')
   const additionalContactsSelected = watch('additionalContacts')
 
-  // useEffect(() => {
-  //     if (data && Object.keys(data).length > 0) {
-  //         setLoading(true);
-  //         if (!selectDataLoading) {
-  //             const normalizedData = normalizeOpportunityData(data);
-  //             reset(normalizedData);
-  //             setLoading(false);
-  //         }
-  //     }
-  // }, [data, reset, selectDataLoading]);
   useEffect(() => {
     setLoading(true)
     if (data && !selectDataLoading && Object.keys(data).length > 0) {
@@ -2668,12 +2615,23 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, selectDataLoading]);
 
-  // const toggleTag = (tagId: number) => {
-  //   const newTags = selectedTags.includes(tagId)
-  //     ? selectedTags.filter((id) => id !== tagId)
-  //     : [...selectedTags, tagId]
-  //   setValue('tags', newTags)
-  // }
+  const tagsKey = useMemo(() => {
+    if (!data) return '';
+    return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+  }, [data?.tags, data?.id]);
+
+  useEffect(() => {
+
+    // Always sync tags with data data
+    const tags = data.tags || [];
+    // Also update form value
+    if (tags.length > 0) {
+      form.setValue('tags', tags.map((t: any) => String(t.id)));
+    } else {
+      form.setValue('tags', []);
+    }
+  }, [tagsKey, data?.id]);
+
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
     if (newContacts.includes(contactId)) {
@@ -2885,7 +2843,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
           <div>
             <Label className='mb-0.5 text-sm'>
-            {t("opportunity.edit_opportunity.additional_contacts")}
+              {t("opportunity.edit_opportunity.additional_contacts")}
             </Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -3188,7 +3146,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   onValueChange={field.onChange}
                   label={
                     <Label className='mb-0'>
-                     {t("opportunity.edit_opportunity.opportunity_source")}
+                      {t("opportunity.edit_opportunity.opportunity_source")}
                     </Label>
                   }
                 />
