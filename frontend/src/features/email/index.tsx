@@ -359,6 +359,7 @@ const Email: FC = () => {
                         <EmailViewer
                           selectedEmail={selectedEmail}
                           onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
+                          onCompose={() => setShowCompose(true)}
                           onDelete={(id) => {
                             setDeleteEmailId(Number(id));
                             setOpenConfirmDelete(true);
