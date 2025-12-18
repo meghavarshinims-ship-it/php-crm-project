@@ -19,7 +19,7 @@ import {
   File,
 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -31,7 +31,7 @@ const ALLOWED_EXTENSIONS = [
   'jpg', 'jpeg', 'png', 'gif', 'webp'
 ]
 
-const getProviderIcon = (provider?: string) => {
+export const getProviderIcon = (provider?: string) => {
   if (!provider) return null
 
   const normalized = provider.toLowerCase()
@@ -55,8 +55,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
   const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
   const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
-  const [fromEmail, setFromEmail] = useState<string>("");
   const [subject, setSubject] = useState("");
+  const [fromEmail, setFromEmail] = useState<string>("");
   const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
 
   const [showCcBcc, setShowCcBcc] = useState<{ cc: boolean; bcc: boolean }>({

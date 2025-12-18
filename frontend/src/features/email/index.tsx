@@ -9,7 +9,6 @@ import {
   // getSmsType,
   getListMessage,
   fetchContactEmails,
-  addAccountRedirect,
 } from '@/api/emailApi'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { PageHeader } from '@/components/ui/page-header'
@@ -32,8 +31,6 @@ import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './Emai
 import { useTranslation } from "react-i18next"
 
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
-import AccountSwitcherEnhanced from './AccountSwitcher'
-import { toast } from '@/lib/toast-utils'
 import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useContactQueries'
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
@@ -52,6 +49,7 @@ type Email = {
   senderAvatar: string
   starred?: boolean
   is_read: boolean
+  connected_email: string
 }
 
 const Email: FC = () => {
@@ -108,6 +106,8 @@ const Email: FC = () => {
       setContactId(activeChat.loggable_id)
       setContactData(activeChat.loggable)
     }
+
+    setActiveEmailFromSwitcher(null)
   }, [activeChat])
 
   useEffect(() => {
@@ -165,10 +165,10 @@ const Email: FC = () => {
     return formateMessageLog(messages);
   }, [isWhatsApp, smsMessages, whatsappMessages]);
 
- useEffect(() => {
+  useEffect(() => {
     refreshEmails()
-   }, [i18n.language])
-   
+  }, [i18n.language])
+
   // Email type stage
   const permission = usePermissionStore((state) => state.permissions)
 
@@ -193,7 +193,7 @@ const Email: FC = () => {
     setSelectedEmail(null)
 
     try {
-      const threadResponse = await ThreadEmail(email.id, i18n.language)
+      const threadResponse = await ThreadEmail(email.id, i18n.language, email.connected_email)
       // 🔹 Set the selected email with full thread data
       setSelectedEmail(threadResponse)
       if (!email.is_read) {
@@ -214,74 +214,6 @@ const Email: FC = () => {
     }
   }
 
-  const handleAccountSwitched = async (acc: any) => {
-    try {
-      setIsLoadingEmails(true);
-      setSelectedEmail(null);
-
-      // Update global selected email
-      setActiveEmailFromSwitcher(acc.email);
-
-      toast.loading("Switching account...", { id: "switch" });
-      toast.dismiss("switch");
-
-      // Refresh inbox & sent using selected email
-      const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(acc.email, i18n.language),
-        sentEmail(acc.email),
-      ]);
-
-      setInboxEmails(inboxData);
-      setSentEmails(sentData);
-
-      toast.success(`Switched to ${acc.email}`, { id: "switch", duration: 2000 });
-
-    } catch (err) {
-      console.error("Failed to refresh emails after switching account:", err);
-      toast.error("Failed to switch account", { id: "switch", duration: 2000 });
-
-    } finally {
-      setIsLoadingEmails(false);
-    }
-  };
-
-  const handleAddAccount = async (provider: "gmail" | "outlook") => {
-    try {
-      toast.loading(`Connecting to ${provider}...`, {
-        id: "auth",
-        duration: 3000,
-      });
-
-      const endpoint =
-        provider === "gmail" ? "/gmail/auth-url" : "/outlook/auth-url";
-
-      const response = await addAccountRedirect(endpoint);
-
-      // Gmail response: { code, message, data: { url, ... } }
-      const authUrl =
-        provider === "gmail"
-          ? response?.data?.url
-          : response?.url; // keep outlook backward-compatible
-
-      if (!authUrl) {
-        throw new Error("Auth URL not found in response");
-      }
-
-      window.open(authUrl, "_blank");
-
-      toast.success(`Redirecting to ${provider} authentication`, {
-        id: "auth",
-        duration: 2000,
-      });
-    } catch (err) {
-      console.error(`Failed to initiate ${provider} auth:`, err);
-      toast.error(`Failed to connect to ${provider}`, {
-        id: "auth",
-        duration: 3000,
-      });
-    }
-  };
-
   useEffect(() => {
     setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
   }, [isWhatsApp, smsLoading, whatsappLoading, setChatsLoading]);
@@ -290,11 +222,6 @@ const Email: FC = () => {
     <>
       <PageHeader>
         <div className='flex items-center gap-3'>
-          {/* <AccountSwitcherEnhanced
-            onAddAccount={handleAddAccount}
-            onAccountChange={(acc) => handleAccountSwitched(acc)}
-            onSignOutAll={() => console.log("Logout all")}
-          /> */}
           {t("inbox.label_inbox")}
         </div>
       </PageHeader>

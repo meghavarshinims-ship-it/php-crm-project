@@ -19,6 +19,8 @@ import axios from "axios";
 import { format } from "date-fns";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useTranslation } from "react-i18next";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getConnectedAccounts } from "@/api/emailApi";
 
 
 
@@ -164,7 +166,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             </div>
         );
     }
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-3">
@@ -216,7 +218,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ?t("common.updating") : t("opportunity.notes.adding")}
+                            {noteId ? t("common.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
                         noteId ? t("common.update_note") : t("opportunity.notes.add_note")
@@ -504,7 +506,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             </div>
         );
     }
- const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-4">
@@ -754,6 +756,9 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
     });
     const [attachedFileData, setAttachedFileData] = useState([])
     const [bodyText, setBodyText] = useState("")
+    const [fromEmailLoading, setFromEmailLoading] = useState(true)
+    const [fromEmail, setFromEmail] = useState<string>("")
+    const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -896,6 +901,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         formData.append("body", emailObj.body);
         formData.append("contact_id", String(emailObj.contact_id));
         formData.append("opportunity_id", String(emailObj.opportunity_id));
+        formData.append("from_email_address", fromEmail)
         if (emailObj.attachments)
             emailObj.attachments.forEach((file: any) => formData.append("attachments[]", file));
 
@@ -922,17 +928,83 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         }
     }, [profileData?.toEmail])
 
-            const { t } = useTranslation();
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        const loadFromEmail = async () => {
+            try {
+                setFromEmailLoading(true)
+
+                const accounts = await getConnectedAccounts()
+                if (!accounts || accounts.length === 0) return
+
+                setFromEmailAccounts(accounts)
+
+                const activeAccount =
+                    accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+                setFromEmail(activeAccount.connected_account)
+            } catch (err) {
+                console.error("Failed to load connected accounts:", err)
+            } finally {
+                setFromEmailLoading(false)
+            }
+        }
+
+        loadFromEmail()
+    }, [])
 
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">{t("opportunity.email.new_message")}</p>
-            <div className="flex items-center gap-3 border-b-2 py-2">
+            <p className="font-semibold text-sm bg-gray-100 p-2 pl-3 rounded-md">{t("opportunity.email.new_message")}</p>
+            <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500 whitespace-nowrap">
+                    From:
+                </span>
+
+                {fromEmailLoading ? (
+                    <Skeleton className="h-[32px] w-[240px] rounded-md" />
+                ) : (
+                    <Select
+                        value={fromEmail}
+                        onValueChange={(value) => setFromEmail(value)}
+                    >
+                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
+                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            {fromEmailAccounts.map((acc: any) => (
+                                <SelectItem className="cursor-pointer"
+                                    key={acc.id}
+                                    value={acc.connected_account}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[#62748e]">{acc.connected_account}</span>
+
+                                        {/* {acc.isActive === 1 && (
+                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                (Active)
+                                            </span>
+                                        )} */}
+                                    </div>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+            </div>
+            <div className="flex items-center gap-3 border-b-2 py-2 pb-3">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
-                <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
-                <div className="w-1/6 flex items-start gap-5">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>{t("opportunity.email.cc")}</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>{t("opportunity.email.bcc")}</p>
+                <div className="flex items-center gap-3 w-full">
+                    <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
+                        To:
+                    </span>
+                    <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    <div className="flex items-start gap-5">
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>{t("opportunity.email.cc")}</p>
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>{t("opportunity.email.bcc")}</p>
+                    </div>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
@@ -947,7 +1019,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder={t("opportunity.email.body_text")} 
+                    data-placeholder={t("opportunity.email.body_text")}
                 // onPaste={(e) => {
                 //     e.preventDefault();
                 //     const text = e.clipboardData.getData("text/plain"); // get only plain text
@@ -1007,10 +1079,10 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t("opportunity.email.sending")} 
+                            {t("opportunity.email.sending")}
                         </>
                     ) : (
-                         t("opportunity.email.send")
+                        t("opportunity.email.send")
                     )}
                 </Button>
             </div>

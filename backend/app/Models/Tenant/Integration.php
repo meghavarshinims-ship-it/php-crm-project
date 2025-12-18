@@ -21,7 +21,8 @@ class Integration extends Model
         'status',
         'connection_order',
         'connected_account',
-        'account_identifier'
+        'account_identifier',
+        'email_name'
     ];
 
     protected $casts = [

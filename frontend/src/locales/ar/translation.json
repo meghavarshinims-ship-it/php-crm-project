@@ -233,7 +233,6 @@
     "reseller_billing": "الفوترة",
     "reseller_invoice": "الفاتورة",
     "beta": "تجريبي"
-
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -993,7 +992,7 @@
       "page_title": "تفاصيل جهة الاتصال",
       "invalid_contact": "معرّف جهة الاتصال غير صالح"
     },
-     "product_name_1": "آرتشيز CRM سويت",
+    "product_name_1": "آرتشيز CRM سويت",
     "product_code_1": "آرتش-001",
     "product_owner_1": "ياسير",
     "product_name_2": "آرتشيز مدير العملاء المحتملين",
@@ -2362,19 +2361,43 @@
     "create_folder": "إنشاء مجلد",
     "folder_name": "اسم المجلد",
     "button_create": "إنشاء",
-    "placeholder_folder_name": "أدخل اسم المجلد"
+    "placeholder_folder_name": "أدخل اسم المجلد",
+    "search": "بحث",
+    "name_asc": "الاسم: من أ إلى ي",
+    "name_desc": "الاسم: من ي إلى أ",
+    "add_file": "إضافة ملف",
+    "add_folder": "إضافة مجلد",
+    "trash": "سلة المهملات",
+    "disconnect": "قطع الاتصال",
+    "files": "الملفات",
+    "no_files_found": "لم يتم العثور على ملفات",
+    "name": "الاسم",
+    "updated_on": "تم التحديث في",
+    "file_size": "حجم الملف",
+    "action": "إجراء",
+    "download": "تنزيل",
+    "rename": "إعادة تسمية",
+    "share": "مشاركة",
+    "delete": "حذف",
+    "copy_url": "نسخ الرابط",
+    "move_to_trash": "نقل إلى سلة المهملات",
+    "restore": "استعادة",
+    "file_name": "اسم الملف",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "update_message": "جارٍ تحديث مزود التخزين",
+    "update_desc": "يرجى الانتظار بينما نقوم بتحديث تكوين التخزين الخاص بك..."
   },
   "opportunity": {
     "header_opportunity": "الفرصة",
     "delete_pipeline": "حذف خط الأنابيب",
-  "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
-  "sucess_pipeline": "تم حذف خط الأنابيب بنجاح",
-  "fail_pipeline": "فشل حذف خط الأنابيب",
-   "share_pipeline": "مشاركة خط الأنابيب",
-  "search_users": "ابحث عن المستخدمين",
-  "save_changes": "حفظ التغييرات",
+    "alert_pipeline": "هل أنت متأكد أنك تريد حذف خط الأنابيب؟",
+    "sucess_pipeline": "تم حذف خط الأنابيب بنجاح",
+    "fail_pipeline": "فشل حذف خط الأنابيب",
+    "share_pipeline": "مشاركة خط الأنابيب",
+    "search_users": "ابحث عن المستخدمين",
+    "save_changes": "حفظ التغييرات",
     "header_add_opportunity": "إضافة فرصة",
-
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -2421,15 +2444,15 @@
       "placeholder_stage_name": "أدخل اسم المرحلة",
       "add_stage": "إضافة مرحلة",
       "initial_stage": "المرحلة الأولية",
-        "contact_required": "اسم جهة الاتصال الأساسية مطلوب",
-  "email_required": "البريد الإلكتروني الأساسي مطلوب",
-  "opportunity_required": "اسم الفرصة مطلوب",
-  "stage_required": "اسم المرحلة مطلوب",
-  "owner_required": "اسم المالك مطلوب",
-  "pipeline_required": "اسم خط الأنابيب مطلوب", "contact_select": "اختر جهة اتصال",
-  "search_placeholder": "بحث في جهات الاتصال...",
-    "select_tags": "اختر العلامات"
-
+      "contact_required": "اسم جهة الاتصال الأساسية مطلوب",
+      "email_required": "البريد الإلكتروني الأساسي مطلوب",
+      "opportunity_required": "اسم الفرصة مطلوب",
+      "stage_required": "اسم المرحلة مطلوب",
+      "owner_required": "اسم المالك مطلوب",
+      "pipeline_required": "اسم خط الأنابيب مطلوب",
+      "contact_select": "اختر جهة اتصال",
+      "search_placeholder": "بحث في جهات الاتصال...",
+      "select_tags": "اختر العلامات"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -2572,42 +2595,41 @@
         "add_task": "إضافة مهمة",
         "adding": "جاري الإضافة...",
         "task_title": "لقد انتهيت من كل شيء. لا توجد مهام تنتظر اتخاذ إجراء.",
-  "task_desc": "حافظ على تقدمك، أضف مهمتك التالية لمواصلة التدفق.",
-  "list_opportunity": {
-    "opportunity_source": "مصدر الفرصة",
-    "opportunity_amount": "مبلغ الفرصة",
-    "name": "الاسم",
-    "call": "مكالمة",
-    "message": "رسالة",
-    "email": "البريد الإلكتروني",
-    "notes": "الملاحظات",
-    "task": "مهمة"
-  },
-  "settings": {
-    "fields_in_table": "الحقول في الجدول",
-    "opportunity_name": "اسم الفرصة",
-    "contact": "جهة الاتصال",
-    "stage": "المرحلة",
-    "opportunity_value": "قيمة الفرصة",
-    "status": "الحالة",
-    "opportunity_owner": "مالك الفرصة",
-    "tags": "الوسوم",
-    "created_on": "تاريخ الإنشاء",
-    "updated_on": "تاريخ التحديث",
-    "add_fields": "إضافة حقول",
-    "other_details": "تفاصيل أخرى",
-    "industry_type": "نوع الصناعة",
-    "last_status_change_date": "تاريخ آخر تغيير للحالة",
-    "last_stage_change_date": "تاريخ آخر تغيير للمرحلة",
-    "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
-    "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
-    "days_since_last_update": "الأيام منذ آخر تحديث",
-    "business_name": "اسم الشركة"
-  }
+        "task_desc": "حافظ على تقدمك، أضف مهمتك التالية لمواصلة التدفق.",
+        "list_opportunity": {
+          "opportunity_source": "مصدر الفرصة",
+          "opportunity_amount": "مبلغ الفرصة",
+          "name": "الاسم",
+          "call": "مكالمة",
+          "message": "رسالة",
+          "email": "البريد الإلكتروني",
+          "notes": "الملاحظات",
+          "task": "مهمة"
+        },
+        "settings": {
+          "fields_in_table": "الحقول في الجدول",
+          "opportunity_name": "اسم الفرصة",
+          "contact": "جهة الاتصال",
+          "stage": "المرحلة",
+          "opportunity_value": "قيمة الفرصة",
+          "status": "الحالة",
+          "opportunity_owner": "مالك الفرصة",
+          "tags": "الوسوم",
+          "created_on": "تاريخ الإنشاء",
+          "updated_on": "تاريخ التحديث",
+          "add_fields": "إضافة حقول",
+          "other_details": "تفاصيل أخرى",
+          "industry_type": "نوع الصناعة",
+          "last_status_change_date": "تاريخ آخر تغيير للحالة",
+          "last_stage_change_date": "تاريخ آخر تغيير للمرحلة",
+          "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
+          "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
+          "days_since_last_update": "الأيام منذ آخر تحديث",
+          "business_name": "اسم الشركة"
+        }
       }
     }
   },
-
   "user_profile": {
     "header_user_profile": "ملف المستخدم",
     "image_support": "ندعم ملفات PNG و JPEG بحجم أقل من 2 ميجابايت",
@@ -2651,18 +2673,15 @@
     "apply_changes": "تطبيق التغييرات",
     "prompt_apply_changes": "هل أنت متأكد من أنك تريد تطبيق التغييرات على حساب شركتك؟",
     "email_required": "الرجاء إدخال عنوان بريد إلكتروني صالح",
-  "body_text": "نص الرسالة",
-  "upload": "رفع",
-  "remove": "إزالة",
-  "notification": "إشعار",
-  "mark_as_read": "تعيين الكافة كمقروءة",
-  "all": "الكل",
-  "unread": "غير مقروء",
-  "unread_notifcation": "لا توجد إشعارات غير مقروءة",
-  "no_notification": "لا توجد إشعارات حتى الآن"
-
-  
-
+    "body_text": "نص الرسالة",
+    "upload": "رفع",
+    "remove": "إزالة",
+    "notification": "إشعار",
+    "mark_as_read": "تعيين الكافة كمقروءة",
+    "all": "الكل",
+    "unread": "غير مقروء",
+    "unread_notifcation": "لا توجد إشعارات غير مقروءة",
+    "no_notification": "لا توجد إشعارات حتى الآن"
   },
   "reseller_billing": {
     "add_billing": "إضافة فاتورة",
@@ -2747,7 +2766,6 @@
     "grand_total": "الإجمالي الكلي",
     "note": "هذا تأكيد بعملية الدفع الخاصة بك. يرجى الاحتفاظ بهذه النسخة للرجوع إليها لاحقًا.",
     "title": "إضافة دفعة لـ {{name}}",
-
     "fields": {
       "payment_date": "تاريخ الدفع",
       "payment_method": "طريقة الدفع",
@@ -2756,7 +2774,6 @@
       "status": "حالة الفاتورة",
       "notes": "ملاحظات / تعليقات"
     },
-
     "placeholders": {
       "payment_date": "اختر تاريخ الدفع",
       "payment_method": "اختر طريقة الدفع",
@@ -2765,24 +2782,20 @@
       "status": "اختر حالة الفاتورة",
       "notes": "أدخل أي ملاحظات أو تعليقات..."
     },
-
     "methods": {
       "cash": "نقدًا",
       "bank_transfer": "تحويل بنكي",
       "upi": "يو بي آي",
       "cheque": "شيك"
     },
-
     "status": {
       "paid": "مدفوع",
       "partially_paid": "مدفوع جزئيًا"
     },
-
     "buttons": {
       "cancel": "إلغاء",
       "submit": "إرسال"
     },
-
     "validation": {
       "payment_date": "تاريخ الدفع مطلوب",
       "payment_method": "طريقة الدفع مطلوبة",
@@ -2823,7 +2836,6 @@
       "description": "هل تريد حذف هذه الشركة؟ لا يمكن التراجع عن هذا الإجراء."
     },
     "title": "الشركات",
-    
     "form": {
       "title_add": "إضافة شركة",
       "title_edit": "تعديل شركة",
@@ -2897,13 +2909,16 @@
         "favicon_size": "يجب ألا يتجاوز حجم الأيقونة 512 كيلوبايت"
       }
     }
-    
   },
   "reseller": {
     "title": "الموزعون",
-    "errors": { "load_failed": "فشل تحميل بيانات الموزعين. يرجى المحاولة لاحقاً." },
+    "errors": {
+      "load_failed": "فشل تحميل بيانات الموزعين. يرجى المحاولة لاحقاً."
+    },
     "empty": "لا توجد سجلات موزعين.",
-    "actions": { "add": "إضافة موزع" },
+    "actions": {
+      "add": "إضافة موزع"
+    },
     "columns": {
       "name": "اسم الموزع",
       "contact_person": "مسؤول الاتصال",
@@ -2943,16 +2958,46 @@
         "business_details": "تفاصيل العمل"
       },
       "fields": {
-        "name": { "label": "اسم الموزع", "placeholder": "أدخل اسم الموزع" },
-        "contact_person": { "label": "مسؤول الاتصال", "placeholder": "أدخل مسؤول الاتصال" },
-        "phone": { "label": "رقم الهاتف", "placeholder": "أدخل رقم الاتصال" },
-        "email": { "label": "البريد الإلكتروني", "placeholder": "أدخل البريد الإلكتروني" },
-        "password": { "label": "كلمة المرور", "placeholder": "أدخل كلمة المرور" },
-        "confirm_password": { "label": "تأكيد كلمة المرور", "placeholder": "أكّد كلمة المرور" },
-        "business_name": { "label": "اسم العمل", "placeholder": "أدخل اسم العمل" },
-        "business_niche": { "label": "مجال العمل", "placeholder": "أدخل مجال العمل" },
-        "business_phone": { "label": "هاتف العمل", "placeholder": "أدخل هاتف العمل" },
-        "address": { "label": "العنوان", "placeholder": "أدخل العنوان" },
+        "name": {
+          "label": "اسم الموزع",
+          "placeholder": "أدخل اسم الموزع"
+        },
+        "contact_person": {
+          "label": "مسؤول الاتصال",
+          "placeholder": "أدخل مسؤول الاتصال"
+        },
+        "phone": {
+          "label": "رقم الهاتف",
+          "placeholder": "أدخل رقم الاتصال"
+        },
+        "email": {
+          "label": "البريد الإلكتروني",
+          "placeholder": "أدخل البريد الإلكتروني"
+        },
+        "password": {
+          "label": "كلمة المرور",
+          "placeholder": "أدخل كلمة المرور"
+        },
+        "confirm_password": {
+          "label": "تأكيد كلمة المرور",
+          "placeholder": "أكّد كلمة المرور"
+        },
+        "business_name": {
+          "label": "اسم العمل",
+          "placeholder": "أدخل اسم العمل"
+        },
+        "business_niche": {
+          "label": "مجال العمل",
+          "placeholder": "أدخل مجال العمل"
+        },
+        "business_phone": {
+          "label": "هاتف العمل",
+          "placeholder": "أدخل هاتف العمل"
+        },
+        "address": {
+          "label": "العنوان",
+          "placeholder": "أدخل العنوان"
+        },
         "country": {
           "label": "الدولة",
           "placeholder": "اختر الدولة",
@@ -2971,7 +3016,10 @@
           "search": "ابحث عن المدينة...",
           "empty": "لا توجد مدن متاحة"
         },
-        "zip": { "label": "الرمز البريدي", "placeholder": "أدخل الرمز البريدي" }
+        "zip": {
+          "label": "الرمز البريدي",
+          "placeholder": "أدخل الرمز البريدي"
+        }
       },
       "validation": {
         "name_required": "اسم الموزع مطلوب",
@@ -3015,13 +3063,13 @@
       }
     }
   },
-   "pagination": {
+  "pagination": {
     "go_back": "رجوع",
     "next": "التالي",
     "showing": "عرض",
     "results": "نتائج",
     "no_results": "لا توجد نتائج"
-   },
+  },
   "integrations": {
     "whatsapp": {
       "name": "واتساب",
@@ -3085,5 +3133,4 @@
       "red": "أحمر"
     }
   }
-
 }

@@ -1267,7 +1267,34 @@
     "create_folder": "Crear Carpeta",
     "folder_name": "Nombre de la Carpeta",
     "button_create": "Crear",
-    "placeholder_folder_name": "Ingrese el nombre de la carpeta"
+    "placeholder_folder_name": "Ingrese el nombre de la carpeta",
+  
+  "search": "Buscar",
+  "name_asc": "Nombre: A a Z",
+  "name_desc": "Nombre: Z a A",
+  "add_file": "Agregar archivo",
+  "add_folder": "Agregar carpeta",
+  "trash": "Papelera",
+  "disconnect": "Desconectar",
+  "files": "Archivos",
+  "no_files_found": "No se encontraron archivos",
+  "name": "Nombre",
+  "updated_on": "Actualizado el",
+  "file_size": "Tamaño del archivo",
+  "action": "Acción",
+  "download": "Descargar",
+  "rename": "Renombrar",
+  "share": "Compartir",
+  "delete": "Eliminar",
+  "copy_url": "Copiar URL",
+  "move_to_trash": "Mover a la papelera",
+  "restore": "Restaurar",
+  "file_name": "Nombre del archivo",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "update_message": "Actualizando proveedor de almacenamiento",
+  "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento..."
+
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
@@ -1893,10 +1920,10 @@
       "disconnect": "Desconectar",
       "no_connected_accounts": "No hay cuentas conectadas",
       "default": "Predeterminado",
-  "signout": "Cerrar sesión",
+  "signout": "Eliminar",
   "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
   "add_other_account": "Agregar otra cuenta",
-  "signout_all_account": "Cerrar sesión de todas las cuentas"
+  "signout_all_account": "Eliminar todas las cuentas"
     },
     "linqhive": {
       "name": "Linqhive",

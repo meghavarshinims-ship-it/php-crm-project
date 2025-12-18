@@ -227,12 +227,12 @@
     "qni": "QMI Brochure",
     "builder_options": "Builder Options",
     "route_planner": "Route Planner",
-    "client_settings" : "Client Settings",
+    "client_settings": "Client Settings",
     "invoice": "Invoice",
     "companies": "Companies",
-    "reseller" : "Reseller",
-    "reseller_billing" : "Billing",
-    "reseller_invoice" : "Invoice",
+    "reseller": "Reseller",
+    "reseller_billing": "Billing",
+    "reseller_invoice": "Invoice",
     "beta": "Beta"
   },
   "contact": {
@@ -345,10 +345,6 @@
       "deleting_single_contacts": "Deleting contact",
       "cancelButton": "Cancel",
       "deleteButton": "Delete"
-
- 
-      
-    
     },
     "details": {
       "page_title": "Contact Details",
@@ -1209,101 +1205,97 @@
     "box": "Box",
     "piece": "Piece",
     "unit": "Unit",
-
-  "product_name_1": "Arches CRM Suite",
-  "product_code_1": "ARC-001",
-  "product_owner_1": "Yaseer",
-  "product_name_2": "Arches Lead Manager",
-  "product_code_2": "ARC-002",
-  "product_owner_2": "Thinesh Ananth",
-  "product_name_3": "Arches Ticketing Engine",
-  "product_code_3": "ARC-003",
-  "product_owner_3": "Mohan Raj",
-  "product_name_4": "Arches Notification Hub",
-  "product_code_4": "ARC-004",
-  "product_owner_4": "Praveen Kumar",
-  "product_name_5": "Arches Billing Portal",
-  "product_code_5": "ARC-005",
-  "product_owner_5": "Vignesh S",
-  "product_name_6": "Arches Workflow Studio",
-  "product_code_6": "ARC-006",
-  "product_owner_6": "Harish R",
-  "product_name_7": "Arches API Gateway",
-  "product_code_7": "ARC-007",
-  "product_owner_7": "Mohan Raj",
-  "product_name_8": "Arches File Manager",
-  "product_code_8": "ARC-008",
-  "product_owner_8": "Yaseer",
-  "product_name_9": "Arches HR Module",
-  "product_code_9": "ARC-009",
-  "product_owner_9": "Vishnu S",
-  "product_name_10": "Arches Attendance Tracker",
-  "product_code_10": "ARC-010",
-  "product_owner_10": "Thinesh Ananth",
-  "product_name_11": "Arches Project Board",
-  "product_code_11": "ARC-011",
-  "product_owner_11": "Praveen Kumar",
-  "product_name_12": "Arches Analytics Studio",
-  "product_code_12": "ARC-012",
-  "product_owner_12": "Harish R",
-  "product_name_13": "Hexagon CRM Pro",
-  "product_code_13": "HEX-013",
-  "product_owner_13": "Mohan Raj",
-  "product_name_14": "Hexagon Invoice System",
-  "product_code_14": "HEX-014",
-  "product_owner_14": "Vishnu S",
-  "product_name_15": "Hexagon Marketing Engine",
-  "product_code_15": "HEX-015",
-  "product_owner_15": "Yaseer",
-  "product_name_16": "Hexagon Support Desk",
-  "product_code_16": "HEX-016",
-  "product_owner_16": "Thinesh Ananth",
-  "product_name_17": "Hexagon Chatbot Suite",
-  "product_code_17": "HEX-017",
-  "product_owner_17": "Harish R",
-  "product_name_18": "Hexagon Telecaller AI",
-  "product_code_18": "HEX-018",
-  "product_owner_18": "Praveen Kumar",
-  "product_name_19": "Hexagon Inventory Control",
-  "product_code_19": "HEX-019",
-  "product_owner_19": "Vignesh S",
-  "product_name_20": "Hexagon Payment Hub",
-  "product_code_20": "HEX-020",
-  "product_owner_20": "Yaseer",
-  "product_name_21": "Hexagon SMS Gateway",
-  "product_code_21": "HEX-021",
-  "product_owner_21": "Mohan Raj",
-  "product_name_22": "Hexagon Vendor Suite",
-  "product_code_22": "HEX-022",
-  "product_owner_22": "Harish R",
-  "product_name_23": "Hexagon Warranty System",
-  "product_code_23": "HEX-023",
-  "product_owner_23": "Vignesh S",
-  "product_name_24": "Hexagon Purchase Order App",
-  "product_code_24": "HEX-024",
-  "product_owner_24": "Thinesh Ananth",
-  "product_name_25": "Arches Inventory Sync",
-  "product_code_25": "ARC-025",
-  "product_owner_25": "Praveen Kumar",
-  "product_name_26": "Arches Sales Dashboard",
-  "product_code_26": "ARC-026",
-  "product_owner_26": "Vishnu S",
-  "product_name_27": "Arches Scheduler Pro",
-  "product_code_27": "ARC-027",
-  "product_owner_27": "Harish R",
-  "product_name_28": "Hexagon Reports Hub",
-  "product_code_28": "HEX-028",
-  "product_owner_28": "Yaseer",
-  "product_name_29": "Hexagon Asset Manager",
-  "product_code_29": "HEX-029",
-  "product_owner_29": "Mohan Raj",
-  "product_name_30": "Hexagon Data Lake",
-  "product_code_30": "HEX-030",
-  "product_owner_30": "Thinesh Ananth"
-
-
+    "product_name_1": "Arches CRM Suite",
+    "product_code_1": "ARC-001",
+    "product_owner_1": "Yaseer",
+    "product_name_2": "Arches Lead Manager",
+    "product_code_2": "ARC-002",
+    "product_owner_2": "Thinesh Ananth",
+    "product_name_3": "Arches Ticketing Engine",
+    "product_code_3": "ARC-003",
+    "product_owner_3": "Mohan Raj",
+    "product_name_4": "Arches Notification Hub",
+    "product_code_4": "ARC-004",
+    "product_owner_4": "Praveen Kumar",
+    "product_name_5": "Arches Billing Portal",
+    "product_code_5": "ARC-005",
+    "product_owner_5": "Vignesh S",
+    "product_name_6": "Arches Workflow Studio",
+    "product_code_6": "ARC-006",
+    "product_owner_6": "Harish R",
+    "product_name_7": "Arches API Gateway",
+    "product_code_7": "ARC-007",
+    "product_owner_7": "Mohan Raj",
+    "product_name_8": "Arches File Manager",
+    "product_code_8": "ARC-008",
+    "product_owner_8": "Yaseer",
+    "product_name_9": "Arches HR Module",
+    "product_code_9": "ARC-009",
+    "product_owner_9": "Vishnu S",
+    "product_name_10": "Arches Attendance Tracker",
+    "product_code_10": "ARC-010",
+    "product_owner_10": "Thinesh Ananth",
+    "product_name_11": "Arches Project Board",
+    "product_code_11": "ARC-011",
+    "product_owner_11": "Praveen Kumar",
+    "product_name_12": "Arches Analytics Studio",
+    "product_code_12": "ARC-012",
+    "product_owner_12": "Harish R",
+    "product_name_13": "Hexagon CRM Pro",
+    "product_code_13": "HEX-013",
+    "product_owner_13": "Mohan Raj",
+    "product_name_14": "Hexagon Invoice System",
+    "product_code_14": "HEX-014",
+    "product_owner_14": "Vishnu S",
+    "product_name_15": "Hexagon Marketing Engine",
+    "product_code_15": "HEX-015",
+    "product_owner_15": "Yaseer",
+    "product_name_16": "Hexagon Support Desk",
+    "product_code_16": "HEX-016",
+    "product_owner_16": "Thinesh Ananth",
+    "product_name_17": "Hexagon Chatbot Suite",
+    "product_code_17": "HEX-017",
+    "product_owner_17": "Harish R",
+    "product_name_18": "Hexagon Telecaller AI",
+    "product_code_18": "HEX-018",
+    "product_owner_18": "Praveen Kumar",
+    "product_name_19": "Hexagon Inventory Control",
+    "product_code_19": "HEX-019",
+    "product_owner_19": "Vignesh S",
+    "product_name_20": "Hexagon Payment Hub",
+    "product_code_20": "HEX-020",
+    "product_owner_20": "Yaseer",
+    "product_name_21": "Hexagon SMS Gateway",
+    "product_code_21": "HEX-021",
+    "product_owner_21": "Mohan Raj",
+    "product_name_22": "Hexagon Vendor Suite",
+    "product_code_22": "HEX-022",
+    "product_owner_22": "Harish R",
+    "product_name_23": "Hexagon Warranty System",
+    "product_code_23": "HEX-023",
+    "product_owner_23": "Vignesh S",
+    "product_name_24": "Hexagon Purchase Order App",
+    "product_code_24": "HEX-024",
+    "product_owner_24": "Thinesh Ananth",
+    "product_name_25": "Arches Inventory Sync",
+    "product_code_25": "ARC-025",
+    "product_owner_25": "Praveen Kumar",
+    "product_name_26": "Arches Sales Dashboard",
+    "product_code_26": "ARC-026",
+    "product_owner_26": "Vishnu S",
+    "product_name_27": "Arches Scheduler Pro",
+    "product_code_27": "ARC-027",
+    "product_owner_27": "Harish R",
+    "product_name_28": "Hexagon Reports Hub",
+    "product_code_28": "HEX-028",
+    "product_owner_28": "Yaseer",
+    "product_name_29": "Hexagon Asset Manager",
+    "product_code_29": "HEX-029",
+    "product_owner_29": "Mohan Raj",
+    "product_name_30": "Hexagon Data Lake",
+    "product_code_30": "HEX-030",
+    "product_owner_30": "Thinesh Ananth"
   },
-
   "sequence": {
     "sequence_header": "Sequences",
     "sequence_list": "Sequence List",
@@ -1667,10 +1659,10 @@
       "disconnect":"Disconnect",
       "no_connected_accounts":"No connected accounts",
       "default":"Default",
-      "signout":"Signout",
+      "signout":"Remove",
       "add_account_send_receive_mail":"Add an account to start sending and receiving emails",
       "add_other_account":"Add another account",
-      "signout_all_account":"Sign out of all account"
+      "signout_all_account":"Remove all account"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2241,30 +2233,51 @@
   },
   "assets": {
     "header_assets": "Assets",
-    "connect_storage": " Connect Your Storage",
-    "storage_desc": "  Choose a storage provider to get started with file management",
-    "connect_google_drive": "   Connect Google Drive",
+    "connect_storage": "Connect Your Storage",
+    "storage_desc": "Choose a storage provider to get started with file management",
+    "connect_google_drive": "Connect Google Drive",
     "filesentry": "FilesEntry",
-    "google_drive": " Google Drive",
-    "create_folder": " Create Folder",
-    "folder_name": " Folder Name",
+    "google_drive": "Google Drive",
+    "create_folder": "Create Folder",
+    "folder_name": "Folder Name",
     "button_create": "Create",
-    "placeholder_folder_name": "Enter folder name"
+    "placeholder_folder_name": "Enter folder name",
+    "search": "Search",
+    "name_asc": "Name: A to Z",
+    "name_desc": "Name: Z to A",
+    "add_file": "Add File",
+    "add_folder": "Add Folder",
+    "trash": "Trash",
+    "disconnect": "Disconnect",
+    "files": "Files",
+    "no_files_found": "No files found.",
+    "name": "Name",
+    "updated_on": "Updated On",
+    "file_size": "File Size",
+    "action": "Action",
+    "download": "Download",
+    "rename": "Rename",
+    "share": "Share",
+    "delete": "Delete",
+    "copy_url": "Copy URL",
+    "move_to_trash": "Move to trash",
+    "restore": "Restore",
+    "file_name": "  File Name",
+    "cancel": "Cancel",
+    "save": "Save",
+    "update_message": "Updating Storage Provider",
+    "update_desc": "   Please wait while we update your storage configuration..."
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
-    "delete_pipeline":" Delete Pipeline",
-    "alert_pipeline":" Are you sure you want to delete the pipeline",
-    "sucess_pipeline":"Pipeline deleted successfully",
-    "fail_pipeline":"  Failed to delete pipeline",
-    "share_pipeline":"Share Pipeline",
-    "search_users":"select search users",
-    "save_changes":"save changes",
-    "header_add_opportunity":"Add Opportunity",
-    
-
-
-     
+    "delete_pipeline": " Delete Pipeline",
+    "alert_pipeline": " Are you sure you want to delete the pipeline",
+    "sucess_pipeline": "Pipeline deleted successfully",
+    "fail_pipeline": "  Failed to delete pipeline",
+    "share_pipeline": "Share Pipeline",
+    "search_users": "select search users",
+    "save_changes": "save changes",
+    "header_add_opportunity": "Add Opportunity",
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2311,17 +2324,15 @@
       "placeholder_stage_name": "Enter Stage Name",
       "add_stage": "Add Stage",
       "initial_stage": "Initial Stage",
-            "contact_required":"Primary contact name is required",
-      "email_required":"Primary email is required.",
-      "opportunity_required":"      Opportunity name is required",
-      "stage_required":"Stage name is required",
-      "owner_required":"  Owner name is required.",
-      "pipeline_required":"Pipeline name is required",
-      "contact_select":" Select Contact",
-      "search_placeholder":"Search contacts...",
-      "select_tags":"Select Tags"
-      
-     
+      "contact_required": "Primary contact name is required",
+      "email_required": "Primary email is required.",
+      "opportunity_required": "      Opportunity name is required",
+      "stage_required": "Stage name is required",
+      "owner_required": "  Owner name is required.",
+      "pipeline_required": "Pipeline name is required",
+      "contact_select": " Select Contact",
+      "search_placeholder": "Search contacts...",
+      "select_tags": "Select Tags"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2347,7 +2358,7 @@
       "placeholder_status": "Select Status",
       "opportunity_value": "Opportunity Value",
       "owner": "Owner",
-       "placeholder_owner": "Select Owner",
+      "placeholder_owner": "Select Owner",
       "label_followers": "Followers",
       "business_name": "Business Name",
       "opportunity_source": "Opportunity Source",
@@ -2403,8 +2414,7 @@
       "files": "files",
       " mb_per_file": " MB per file",
       "placeholder_opportunity_name": "Enter Opportunity Name",
-            "select_owner": "Select Owner"
-
+      "select_owner": "Select Owner"
     },
     "calls_opportunity": {
       "no_calls_found": " No calls found.",
@@ -2507,36 +2517,35 @@
     }
   },
   "user_profile": {
-     "header_user_profile": " User Profile",
+    "header_user_profile": " User Profile",
     "image_support": "We support PNGs and JPEGs under 2MB",
     "first_name": "First Name",
-    "placeholder_first_name":"Enter First Name",
+    "placeholder_first_name": "Enter First Name",
     "last_name": "Last Name",
-      "placeholder_last_name":"Enter First Name",
-
+    "placeholder_last_name": "Enter First Name",
     "account_detail": "Account Detail",
     "label_email": "Email",
     "placeholder_email": "Enter Email",
     "label_mobile": "Mobile Number",
-    "placeholder_mobile":" Enter Phone Number",
+    "placeholder_mobile": " Enter Phone Number",
     "placeholder_mobile_required": "Enter a valid 10-digit Mobile Number",
     "label_phone": "Telephone Number",
     "placeholder_phone": "Enter Phone Number",
     "language_and_event_detail": "Language and Event Detail",
     "calendar": "Calendar",
-    "placeholder_calendar":"Search or select Calendar",
+    "placeholder_calendar": "Search or select Calendar",
     "label_platform": "Platform Language",
-    "placeholder_language":"Search or select Language",
+    "placeholder_language": "Search or select Language",
     "no_results": "No results found",
     "time_zone": "Time Zone",
-    "placeholder_timezone":"Search or select Time Zone",
+    "placeholder_timezone": "Search or select Time Zone",
     "header_account": "Account Security",
     "label_password": "Current password",
     "placeholder_password": "Enter current password",
     "label_new_password": "New Password",
-    "placeholder_new_password":"Enter new password",
+    "placeholder_new_password": "Enter new password",
     "requirements": "8-15 characters",
-    "requirements_char":" Upper, lower & special char",
+    "requirements_char": " Upper, lower & special char",
     "label_confirm": "Confirm password",
     "placeholder_confirm": "Confirm new password",
     "label_signature": "Signature",
@@ -2547,22 +2556,20 @@
     "confirmation_message": "Are you sure you want to apply changes to your company account?",
     "cancel": "Cancel",
     "confirm_button": "Yes, Apply",
-    "apply_changes":"Apply Changes",
-    "prompt_apply_changes":"  Are you sure you want to apply changes to your company account?",
-    "email_required":"Please enter a valid email address",
-"body_text" :"Body Text" ,
-"upload":"Upload",
-"remove": "Remove",
-"notification":"Notification",
-"mark_as_read":"  Mark all as read",
-"all":"  All",
-"  unread":"  Unread",
-"unread_notifcation":"No unread notifications",
-"no_notification":"No notifications yet"
-
-
-},
- "reseller_billing": {
+    "apply_changes": "Apply Changes",
+    "prompt_apply_changes": "  Are you sure you want to apply changes to your company account?",
+    "email_required": "Please enter a valid email address",
+    "body_text": "Body Text",
+    "upload": "Upload",
+    "remove": "Remove",
+    "notification": "Notification",
+    "mark_as_read": "  Mark all as read",
+    "all": "  All",
+    "  unread": "  Unread",
+    "unread_notifcation": "No unread notifications",
+    "no_notification": "No notifications yet"
+  },
+  "reseller_billing": {
     "add_billing": "Add Billing",
     "edit_billing": "Edit Billing",
     "fields": {
@@ -2793,9 +2800,13 @@
   },
   "reseller": {
     "title": "Resellers",
-    "errors": { "load_failed": "Failed to load reseller data. Please try again later." },
+    "errors": {
+      "load_failed": "Failed to load reseller data. Please try again later."
+    },
     "empty": "No reseller records found.",
-    "actions": { "add": "Add Reseller" },
+    "actions": {
+      "add": "Add Reseller"
+    },
     "columns": {
       "name": "Reseller Name",
       "contact_person": "Contact Person",
@@ -2835,16 +2846,46 @@
         "business_details": "Business Details"
       },
       "fields": {
-        "name": { "label": "Reseller Name", "placeholder": "Enter Reseller Name" },
-        "contact_person": { "label": "Contact Person", "placeholder": "Enter Contact Person" },
-        "phone": { "label": "Phone Number", "placeholder": "Enter Contact Number" },
-        "email": { "label": "Email", "placeholder": "Enter Email Address" },
-        "password": { "label": "Password", "placeholder": "Enter Password" },
-        "confirm_password": { "label": "Confirm Password", "placeholder": "Confirm Password" },
-        "business_name": { "label": "Business Name", "placeholder": "Enter Business Name" },
-        "business_niche": { "label": "Business Niche", "placeholder": "Enter Business Niche" },
-        "business_phone": { "label": "Business Phone", "placeholder": "Enter Business Phone" },
-        "address": { "label": "Address", "placeholder": "Enter Address" },
+        "name": {
+          "label": "Reseller Name",
+          "placeholder": "Enter Reseller Name"
+        },
+        "contact_person": {
+          "label": "Contact Person",
+          "placeholder": "Enter Contact Person"
+        },
+        "phone": {
+          "label": "Phone Number",
+          "placeholder": "Enter Contact Number"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "Enter Email Address"
+        },
+        "password": {
+          "label": "Password",
+          "placeholder": "Enter Password"
+        },
+        "confirm_password": {
+          "label": "Confirm Password",
+          "placeholder": "Confirm Password"
+        },
+        "business_name": {
+          "label": "Business Name",
+          "placeholder": "Enter Business Name"
+        },
+        "business_niche": {
+          "label": "Business Niche",
+          "placeholder": "Enter Business Niche"
+        },
+        "business_phone": {
+          "label": "Business Phone",
+          "placeholder": "Enter Business Phone"
+        },
+        "address": {
+          "label": "Address",
+          "placeholder": "Enter Address"
+        },
         "country": {
           "label": "Country",
           "placeholder": "Select Country",
@@ -2863,7 +2904,10 @@
           "search": "Search city...",
           "empty": "No cities available"
         },
-        "zip": { "label": "Zip Code", "placeholder": "Enter Zip Code" }
+        "zip": {
+          "label": "Zip Code",
+          "placeholder": "Enter Zip Code"
+        }
       },
       "validation": {
         "name_required": "Reseller name is required",
@@ -2906,18 +2950,15 @@
         "favicon_size": "Favicon size must not exceed 512KB"
       }
     }
-    
-
- 
   },
-  "pagination":{
-    "go_back":"Go Back",
-    "next":"Next",
-    "showing":"Showing",
-    "results":"results",
-     "no_results": "No results"
+  "pagination": {
+    "go_back": "Go Back",
+    "next": "Next",
+    "showing": "Showing",
+    "results": "results",
+    "no_results": "No results"
   },
-  "filter":{
+  "filter": {
     "owner": "Owner",
     "followers": "Followers",
     "status": "Status",
@@ -2927,7 +2968,7 @@
     "filters": "Filters",
     "apply": "Apply",
     "reset": "Reset",
-        "no_results_found": "No results found. "
+    "no_results_found": "No results found. "
   },
   "integrations": {
     "whatsapp": {
@@ -2992,6 +3033,4 @@
       "red": "RED"
     }
   }
-
-
 }
