@@ -347,37 +347,44 @@ class LotController extends Controller
         }
         return null;
     }
-    public function getBusinessLogo()
-    {
-        try {
-            $request = new \Illuminate\Http\Request();
-            $businessProfileController = new BusinessProfileController();
-            $response = $businessProfileController->getCompanyLogo($request);
-            if ($response->getStatusCode() === 200) {
-                $data = json_decode($response->getContent(), true);
-                return $data['data']['logo'] ?? null;
-            }
-            return null;
-        } catch (\Exception $e) {
-            return null;
+     public function getBusinessLogo()
+{
+    try {
+        $request = new Request();
+
+        $businessProfileController = app(BusinessProfileController::class);
+
+        $response = $businessProfileController->getCompanyLogo($request);
+
+        if ($response->getStatusCode() === 200) {
+            $data = json_decode($response->getContent(), true);
+            return $data['data']['logo'] ?? null;
         }
+
+        return null;
+    } catch (\Throwable $e) {
+        return null;
     }
-    public function getBusinessName()
-    {
-        try {
-            $request = new \Illuminate\Http\Request();
-            $businessProfileController = new BusinessProfileController();
-            $response = $businessProfileController->getBusinessProfile($request);
-            if ($response->getStatusCode() === 200) {
-                $data = json_decode($response->getContent(), true);
-                //log::info($data['data']);
-                return $data['data'] ?? null;
-            }
-            return null;
-        } catch (\Exception $e) {
-            return null;
+}
+   public function getBusinessName()
+{
+    try {
+        $request = new Request();
+
+        $businessProfileController = app(BusinessProfileController::class);
+
+        $response = $businessProfileController->getBusinessProfile($request);
+
+        if ($response->getStatusCode() === 200) {
+            $data = json_decode($response->getContent(), true);
+            return $data['data'] ?? null;
         }
+
+        return null;
+    } catch (\Throwable $e) {
+        return null;
     }
+}
     /**
      * Clean email data to prevent encoding issues
      */
