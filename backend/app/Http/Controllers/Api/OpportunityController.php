@@ -349,6 +349,13 @@ class OpportunityController extends Controller
      */
     public function show(Opportunity $opportunity)
     {
+        $opportunity->load([
+            'additionalContacts',
+            'tags',
+            'followers',
+            'owner',
+            'contact'
+        ]);
         $opportunity = new OpportunityResource($opportunity);
 
         return apiResponse(200, "Opportunity retrived successfully", $opportunity);

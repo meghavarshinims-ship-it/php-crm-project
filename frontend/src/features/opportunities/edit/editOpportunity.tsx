@@ -165,6 +165,16 @@ interface Contact {
   last_name: string
 }
 
+const TABS_NAME: { [key: string]: string } = {
+  "Opportunity Details": "opportunity.opportunity_tab.opportunity_details",
+  'Manage Appointment': 'opportunity.opportunity_tab.manage_appointment',
+  'Call': 'opportunity.opportunity_tab.calls',
+  'Text': 'opportunity.opportunity_tab.text',
+  'Email': 'opportunity.opportunity_tab.email',
+  'Notes': 'opportunity.opportunity_tab.notes',
+  'Tasks': 'opportunity.opportunity_tab.tasks',
+}
+
 type TabKey =
   | 'opportunity details'
   | 'manage appointment'
@@ -173,7 +183,15 @@ type TabKey =
   | 'calls'
   | 'text'
   | 'email'
-
+const tabs: { value: TabKey; label: string }[] = [
+  { value: 'opportunity details', label: 'Opportunity Details' },
+  { value: 'manage appointment', label: 'Manage Appointment' },
+  { value: 'calls', label: 'Call' },
+  { value: 'text', label: 'Text' },
+  { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Tasks' },
+]
 // type Props = {
 //     open: boolean;
 //     setOpen: (open: boolean) => void
@@ -252,9 +270,9 @@ function TaskCard({
   const descriptionElement = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-      if (descriptionElement.current) {
-          descriptionElement.current.innerHTML = description;
-      }
+    if (descriptionElement.current) {
+      descriptionElement.current.innerHTML = description;
+    }
   }, [description]);
 
   const statusColorMap = {
@@ -1947,7 +1965,6 @@ const DatePickerInput = ({
   control,
   name,
   label,
-  placeholder = 'Pick a date',
 }: {
   control: any
   name: string
@@ -1965,6 +1982,7 @@ const DatePickerInput = ({
             : typeof field.value === 'string' && field.value !== ''
               ? new Date(field.value)
               : undefined
+        const { t } = useTranslation();
 
         return (
           <FormItem className='flex flex-col'>
@@ -1982,7 +2000,7 @@ const DatePickerInput = ({
                     {dateValue ? (
                       format(dateValue, 'PPP')
                     ) : (
-                      <span>{placeholder}</span>
+                      <span>{t("opportunity.edit_opportunity.pick_a_date")}</span>
                     )}
                     <img
                       src='/images/clientdetail/calenderIcon.svg'
@@ -2407,11 +2425,12 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 }
 
 function FormSkeleton() {
+  const { t } = useTranslation();
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
+        {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}
       </h3>
 
       {/* Contact fields */}
@@ -2590,61 +2609,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     detectUserCountry();
   }, []);
 
-  // useEffect(() => {
-  //   if (pipelineId) {
-  //     getOpportunityStages(pipelineId)
-  //       .then((res) => {
-  //         // If current opportunityStage not in res, add it manually
-  //         const currentStageId = data?.opportunityStage?.id
-  //         let updatedStages = res || []
-
-  //         if (
-  //           currentStageId &&
-  //           !updatedStages.find((stage: Stage) => stage.id === currentStageId)
-  //         ) {
-  //           updatedStages = [
-  //             ...updatedStages,
-  //             {
-  //               id: currentStageId,
-  //               name: data.opportunityStage.name || 'Current Stage',
-  //             },
-  //           ]
-  //         }
-
-  //         setStages(updatedStages)
-  //       })
-  //       .catch(() => setStages([]))
-  //   } else {
-  //     setStages([])
-  //   }
-  //   const detectUserCountry = async () => {
-  //     try {
-  //       const resp = await fetch('https://ipinfo.io/json')
-  //       const data = await resp.json()
-  //       if (data?.country) {
-  //         const detected = String(data.country).toLowerCase()
-  //         setDefaultCountry(detected || 'in')
-  //       }
-  //     } catch {
-  //       console.warn('IP-based detection failed, falling back to server location')
-  //     }
-  //   }
-  //   detectUserCountry()
-  // }, [pipelineId, data?.opportunityStage])
-
-  // const selectedTags = watch('tags')
   const additionalContactsSelected = watch('additionalContacts')
 
-  // useEffect(() => {
-  //     if (data && Object.keys(data).length > 0) {
-  //         setLoading(true);
-  //         if (!selectDataLoading) {
-  //             const normalizedData = normalizeOpportunityData(data);
-  //             reset(normalizedData);
-  //             setLoading(false);
-  //         }
-  //     }
-  // }, [data, reset, selectDataLoading]);
   useEffect(() => {
     setLoading(true)
     if (data && !selectDataLoading && Object.keys(data).length > 0) {
@@ -2660,12 +2626,23 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, selectDataLoading]);
 
-  // const toggleTag = (tagId: number) => {
-  //   const newTags = selectedTags.includes(tagId)
-  //     ? selectedTags.filter((id) => id !== tagId)
-  //     : [...selectedTags, tagId]
-  //   setValue('tags', newTags)
-  // }
+  // const tagsKey = useMemo(() => {
+  //   if (!data) return '';
+  //   return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+  // }, [data?.tags, data?.id]);
+
+  // useEffect(() => {
+
+  //   // Always sync tags with data data
+  //   const tags = data.tags || [];
+  //   // Also update form value
+  //   if (tags.length > 0) {
+  //     form.setValue('tags', tags.map((t: any) => String(t.id)));
+  //   } else {
+  //     form.setValue('tags', []);
+  //   }
+  // }, [tagsKey, data?.id]);
+
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
     if (newContacts.includes(contactId)) {
@@ -2783,7 +2760,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-          {industryType === 'homeBuilder' ? 'Buyer Details' : t("opportunity.edit_opportunity.header_contact_details")}
+          {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.edit_opportunity.header_contact_details")}
         </h3>
         <div className='grid translate-y-[-10px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
           <div>
@@ -2877,7 +2854,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
           <div>
             <Label className='mb-0.5 text-sm'>
-            {t("opportunity.edit_opportunity.additional_contacts")}
+              {t("opportunity.edit_opportunity.additional_contacts")}
             </Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -2889,7 +2866,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
-                    : t("opportunity.edit_opportunity.add_contacts_addition")}
+                    : t('opportunity.edit_opportunity.add_additional_contacts')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
@@ -3180,7 +3157,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   onValueChange={field.onChange}
                   label={
                     <Label className='mb-0'>
-                     {t("opportunity.edit_opportunity.opportunity_source")}
+                      {t("opportunity.edit_opportunity.opportunity_source")}
                     </Label>
                   }
                 />
@@ -3299,7 +3276,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               </span>
             </p>
             <p>
-              Updated On:{' '}
+              {t("opportunity.edit_opportunity.updated_on")}:{' '}
               <span className='text-black'>
                 {data?.updated_at_formatted_date || 'N/A'}
               </span>
@@ -3559,7 +3536,7 @@ const EditOpportunities = ({ }) => {
               className='group flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-[#64748B] transition-all xl:col-span-4 xl:data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
               disabled={loading}
             >
-              <span className='text-[10px]'>{label}</span>
+              <span className='text-[10px]'>{t(TABS_NAME[label])}</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -3609,7 +3586,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Task'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  Add Task
+                  {t("opportunity.edit_opportunity.add_task")}
                 </Button>
               ) : (
                 <Button

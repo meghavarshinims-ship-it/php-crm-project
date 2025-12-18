@@ -51,6 +51,21 @@ class OpportunityResource extends JsonResource
                 "meeting_location" => $this->meeting_location != null ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : null,
                 "appointment_title" => $this->appointment_title != null ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : null,
                 "country_code" => $this->country_code,
+                "additional_contact_ids" => $this->relationLoaded('additionalContacts')
+                    ? $this->additionalContacts->pluck('id')->values()
+                    : [],
+
+                "additional_contacts" => $this->relationLoaded('additionalContacts')
+                    ? $this->additionalContacts->map(function ($contact) {
+                        return [
+                            'id' => $contact->id,
+                            'first_name' => $contact->first_name,
+                            'last_name' => $contact->last_name,
+                            'email' => $contact->email,
+                            'phone_no' => $contact->phone_no,
+                        ];
+                    })
+                    : [],
  
                 // New fields
                 "pipline_id" => $this->pipline_id,
@@ -87,6 +102,8 @@ class OpportunityResource extends JsonResource
                 "last_status_changed_at_formatted_date" => $this->last_status_changed_at
                     ? refactorDateTimezone($this->last_status_changed_at, "m/d/Y")
                     : null,
+                "expected_closing_date" => $this->expected_closing_date ? refactorDateTimezone($this->expected_closing_date, "m/d/Y") : null,
+                "estimated_move_in" => $this->estimated_move_in ? refactorDateTimezone($this->estimated_move_in, "m/d/Y") : null,
  
                 "lost_at_formatted_date" => $this->lost_at
                     ? refactorDateTimezone($this->lost_at, "m/d/Y")
@@ -132,6 +149,21 @@ class OpportunityResource extends JsonResource
                 "meeting_location" => $this->meeting_location != null ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : null,
                 "appointment_title" => $this->appointment_title != null ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : null,
                 "country_code" => $this->country_code,
+                "additional_contact_ids" => $this->relationLoaded('additionalContacts')
+                        ? $this->additionalContacts->pluck('id')->values()
+                         : [],
+
+                "additional_contacts" => $this->relationLoaded('additionalContacts')
+                                            ? $this->additionalContacts->map(function ($contact) {
+                                                return [
+                                                    'id' => $contact->id,
+                                                    'first_name' => $contact->first_name,
+                                                    'last_name' => $contact->last_name,
+                                                    'email' => $contact->email,
+                                                    'phone_no' => $contact->phone_no,
+                                                ];
+                                            })
+                                            : [],
  
                 // New fields
                 "pipline_id" => $this->pipline_id,
@@ -156,6 +188,8 @@ class OpportunityResource extends JsonResource
                 "won_at_formatted_date" => $this->won_at
                     ? refactorDateTimezone($this->won_at, "m/d/Y")
                     : null,
+                "expected_closing_date" => $this->expected_closing_date ? refactorDateTimezone($this->expected_closing_date, "m/d/Y") : null,
+                "estimated_move_in" => $this->estimated_move_in ? refactorDateTimezone($this->estimated_move_in, "m/d/Y") : null,
  
                 "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
                     ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")

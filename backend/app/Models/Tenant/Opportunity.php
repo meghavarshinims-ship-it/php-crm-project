@@ -32,6 +32,8 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         'last_stage_changed_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'expected_closing_date' => 'date',
+        'estimated_move_in'     => 'date',
     ];
 
     public static function booted()
@@ -180,6 +182,16 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         return $this->belongsTo(FollowUp::class, "follow_up_id");
     }
 
+    public function additionalContacts()
+    {
+        return $this->belongsToMany(
+            Contact::class,
+            'opportunity_additional_contacts',
+            'opportunity_id',
+            'additional_contact_id'
+        )->whereNull('contacts.deleted_at');
+    }
+
     public function contact()
     {
         return $this->belongsTo(Contact::class);
@@ -201,7 +213,13 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
         $opportunity->followers()->sync($request->followers);
 
-        return $opportunity;
+        if ($request->filled('additional_contact_ids')) {
+            $opportunity->additionalContacts()->sync(
+                array_unique($request->additional_contact_ids)
+            );
+        }
+
+        return $opportunity->load('additionalContacts');
     }
 
     public function updateFromRequest(OpportunityRequest $request)
@@ -238,6 +256,19 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         $this->load('media');
        
 
+        if ($request->has('additional_contact_ids')) {
+            $old = $this->additionalContacts()->pluck('contacts.id')->toArray();
+
+            $this->additionalContacts()->sync($request->additional_contact_ids ?? []);
+
+            auditRelationChange(
+                $this,
+                'updated',
+                'additional_contacts',
+                $old,
+                $request->additional_contact_ids ?? []
+            );
+        }
         if ($request->tags) {
             $old = $this->tags()->pluck('tag_id')->toArray();
             $this->tags()->sync($request->tags);

@@ -25,14 +25,15 @@ class EmployeeResource extends JsonResource
     {
        
         $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
        
         if ($this->view == 'list') {
             // List view with translation
             return [
                 "id" => $this->id,
-                "username" => $this->username,
-                "first_name" => DynamicTranslator::auto_translate($this->first_name, $lang),
-                "last_name" => $this->last_name != null ? DynamicTranslator::auto_translate($this->last_name, $lang) : '',
+                "username" => $translate ? DynamicTranslator::auto_translate($this->username, $lang) : $this->username,
+                "first_name" => $translate ? DynamicTranslator::auto_translate($this->first_name, $lang) : $this->first_name,
+                "last_name" => $translate ? DynamicTranslator::auto_translate($this->last_name, $lang) : $this->last_name,
                 "work_email" => $this->work_email,
                 "personal_email" => $this->personal_email,
                 "mobile_no" => $this->mobile_no,

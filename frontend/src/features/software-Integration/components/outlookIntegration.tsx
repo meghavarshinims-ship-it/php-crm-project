@@ -32,6 +32,7 @@ export default function OutlookIntegration() {
     const [signOutAllOpen, setSignOutAllOpen] = useState(false);
     const [signOutAllLoading, setSignOutAllLoading] = useState(false);
     const [switching, setSwitching] = useState(false);
+    const hasAccounts = accounts.length > 0;
 
     const loadOutlookAccounts = async () => {
         try {
@@ -69,7 +70,7 @@ export default function OutlookIntegration() {
 
             await disconnectSelectedAccount(selectedAccount.email);
 
-            toast.success("Account disconnected successfully");
+            toast.success("Account disconnected successfully", { duration: 3000 });
 
             setConfirmOpen(false);
             setSelectedAccount(null);
@@ -229,8 +230,6 @@ export default function OutlookIntegration() {
         description: string;
     }) => {
         const permission = usePermissionStore((state) => state.permissions);
-        const hasAccounts = accounts.length > 0;
-        const defaultAccount = accounts.find(acc => acc.isActive === 1) ?? accounts[0] ?? null;
 
         return (
             <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
@@ -318,28 +317,24 @@ export default function OutlookIntegration() {
                     {permission.includes('settings.software_integration.add') && (
                         <div className="flex items-center justify-between gap-3">
                             {/* CONNECT / DISCONNECT BUTTON */}
-                            <Button
-                                className={`font-medium py-2 rounded-md ${outlookStatus?.id
-                                    ? "bg-red-600 hover:bg-red-700 text-white"
-                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
-                                    }`}
-                                onClick={outlookStatus?.id ? handleOutlookDisconnect : onConnect}
-                                disabled={loading || connecting || disconnecting}
-                            >
-                                <Link2 className="w-5 h-5 mr-2" />
-                                {loading
-                                    ? t("software_integration.checking")
-                                    : connecting
-                                        ? t("software_integration.connecting")
-                                        : disconnecting
-                                            ? t("software_integration.disconnecting")
-                                            : outlookStatus?.id
-                                                ? t("software_integration.disconnect")
-                                                : t("software_integration.connect")}
-                            </Button>
+                            {!hasAccounts && (
+                                <Button
+                                    onClick={onConnect}
+                                    disabled={loading || connecting}
+                                    className="font-medium py-2 rounded-md
+      bg-background hover:bg-blue-700 text-black hover:text-white"
+                                >
+                                    <Link2 className="w-5 h-5 mr-2" />
+                                    {loading
+                                        ? t("software_integration.checking")
+                                        : connecting
+                                            ? t("software_integration.connecting")
+                                            : t("software_integration.connect")}
+                                </Button>
+                            )}
 
                             {/* MANAGE ACCOUNTS BUTTON */}
-                            {accounts.length > 0 && (
+                            {hasAccounts && (
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <Button
@@ -347,7 +342,9 @@ export default function OutlookIntegration() {
                                             disabled={switching}
                                             className="flex items-center gap-2"
                                         >
-                                            {switching ? "Switching..." : `Manage accounts (${accounts.length})`}
+                                            {switching
+                                                ? "Switching..."
+                                                : `Manage accounts (${accounts.length})`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>
@@ -359,19 +356,18 @@ export default function OutlookIntegration() {
                                             <AccountList
                                                 accounts={accounts}
                                                 onActivate={async (acc) => {
-                                                    toast.loading("Switching account...", { id: "switch" });
                                                     setSwitching(true);
+                                                    toast.loading("Switching account...", { id: "switch" });
 
                                                     try {
                                                         await activateEmail(acc.email);
                                                         await loadOutlookAccounts();
-
                                                         toast.success(`Switched to ${acc.email}`, {
                                                             id: "switch",
                                                             duration: 2000,
                                                         });
                                                     } catch {
-                                                        toast.error("Failed to activate account", { id: "switch" });
+                                                        toast.error("Failed to switch account", { id: "switch" });
                                                     } finally {
                                                         setSwitching(false);
                                                     }

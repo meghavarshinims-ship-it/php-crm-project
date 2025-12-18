@@ -68,9 +68,10 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     // }
     // type Priority = string
 
+     const { t } = useTranslation();
     const changeStatusOptions = [
-        { label: 'Protect', value: 'protect' },
-        { label: 'Unprotect', value: 'unprotect' },
+        { label: t("contact.protect"), value: 'protect' },
+        { label: t("contact.unprotect"), value: 'unprotect' },
     ]
     // const smaOptions = [
     //     { label: 'Sell through', value: '0' },
@@ -197,7 +198,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         handleSearchContact('')
     }, [clearAllFilters])
 
-    const { t } = useTranslation();
+   
     return (
         <div className='pt-1'>
 
@@ -223,8 +224,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                         <div className="flex justify-center items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                            <MultiSelectDropdown label={t("contact.tags")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder = {t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
+                            <MultiSelectDropdown label={t("contact.tags")} placeholder = {t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                             {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                             {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                             <Button

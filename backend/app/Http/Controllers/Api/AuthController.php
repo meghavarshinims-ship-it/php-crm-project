@@ -159,6 +159,7 @@ public function login(LoginRequest $request): JsonResponse
                     'company_url' => $company->identifier_url,
                     "crm_type" => $company->crm_type,
                     "logo" => $tenantCompany->logo,
+                    "fav_icon" => $tenantCompany->favicon,
                     'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                     'is_reseller'=>$chk_reseller,
                 ],
