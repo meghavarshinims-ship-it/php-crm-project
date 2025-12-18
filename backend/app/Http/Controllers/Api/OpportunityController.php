@@ -60,7 +60,7 @@ public function index(Request $request)
         $request->merge(['translation' => true]);
     }
     
-    $opportunities = Opportunity::when($roleSlug == "general_user", function ($query) use ($user) {
+    $opportunities = Opportunity::with(['additionalContacts'])->when($roleSlug == "general_user", function ($query) use ($user) {
             $query->where(function ($q) use ($user) {
                 // 1️⃣ Check if user is the owner
                 $q->where('owner_id', $user->id)
@@ -358,6 +358,13 @@ public function index(Request $request)
      */
     public function show(Opportunity $opportunity)
     {
+        $opportunity->load([
+            'additionalContacts',
+            'tags',
+            'followers',
+            'owner',
+            'contact'
+        ]);
         $opportunity = new OpportunityResource($opportunity);
 
         return apiResponse(200, "Opportunity retrived successfully", $opportunity);
