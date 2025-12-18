@@ -1,9 +1,13 @@
 import { ColumnDef } from '@tanstack/react-table'
 import { Product } from '@/features/products/types/product'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Check, ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import { avatarPalette } from './contactColumns'
+
+import { MoreVertical, PencilLine, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 interface ProductColumnOptions {
   selectedRows: Record<number, boolean>
@@ -13,7 +17,11 @@ interface ProductColumnOptions {
   setSorting: (fn: (prev: any) => any) => void
   sorting: any
   handleSort: (field: string, currentOrder: 'asc' | 'desc', setSorting: any) => void
-  t: (key: string) => string     
+  t: (key: string) => string
+  setOpenDelete: (open: boolean) => void
+  setProductToDelete: (id: number | null) => void
+  identifier: string
+  navigate: (to: any) => void
 }
 
 // 🔹 Sorting icons
@@ -35,6 +43,10 @@ export const getProductColumns = ({
   sorting,
   setSorting,
   t,
+  setOpenDelete,
+  setProductToDelete,
+  identifier,
+  navigate
 }: ProductColumnOptions): ColumnDef<Product>[] => {
 
   return [
@@ -79,9 +91,13 @@ export const getProductColumns = ({
               data-[state=checked]:border-[var(--crm-btn-color)]"
             />
             <Avatar>
-              <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }}>
-                {product.product_name?.[0]?.toUpperCase() || 'P'}
-              </AvatarFallback>
+              {product.image_url ? (
+                <AvatarImage src={product.image_url} className="object-cover" />
+              ) : (
+                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }}>
+                  {product.product_name?.[0]?.toUpperCase() || 'P'}
+                </AvatarFallback>
+              )}
             </Avatar>
             <div className="w-full text-wrap">
               {product.product_name}
@@ -111,18 +127,18 @@ export const getProductColumns = ({
 
     // 🔹 ACTIVE STATUS
     {
-      accessorKey: 'product_active',
+      accessorKey: 'is_active',
       header: () => (
         <div className="font-bold text-black cursor-pointer flex items-center gap-1">
           {t("product_list.label_product_active")}
           {getSortIcon(
-            sorting.sortBy === 'product_active' ? sorting.sortOrder : undefined
+            sorting.sortBy === 'is_active' ? sorting.sortOrder : undefined
           )}
         </div>
       ),
       cell: ({ row }) => (
         <div className="flex items-center">
-          {row.original.product_active ? (
+          {row.original.is_active ? (
             <Check className="w-5 h-5 text-green-600" />
           ) : (
             <div className="w-5 h-5" />
@@ -133,20 +149,75 @@ export const getProductColumns = ({
 
     // 🔹 PRODUCT OWNER
     {
-      accessorKey: 'product_owner',
+      accessorKey: 'owner', // Changed to owner object
       header: () => (
         <div className="font-bold text-black cursor-pointer flex items-center gap-1">
           {t("product_list.label_product_owner")}
           {getSortIcon(
-            sorting.sortBy === 'product_owner' ? sorting.sortOrder : undefined
+            sorting.sortBy === 'owner_id' ? sorting.sortOrder : undefined
           )}
         </div>
       ),
-      cell: ({ row }) => (
-        <div className="font-medium text-xs text-[#64676E]">
-          {row.original.product_owner}
-        </div>
-      ),
+      cell: ({ row }) => {
+        const owner = row.original.owner
+        return (
+          <div className="font-medium text-xs text-[#64676E]">
+            {owner ? `${owner.first_name} ${owner.last_name}` : '-'}
+          </div>
+        )
+      },
     },
+
+    // 🔹 ACTIONS
+    {
+      accessorKey: 'actions',
+      header: () => (
+        <div className="font-bold text-black">{t("contact.action")}</div> // Reusing contact translation or add new
+      ),
+      enableSorting: false,
+      enableHiding: false,
+      cell: ({ row }) => {
+        const product = row.original;
+
+        return (
+          <div className="relative flex items-center">
+            <Popover>
+              <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                <Button size="icon" variant="ghost">
+                  <MoreVertical className="w-4 h-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                <div className="flex flex-col">
+                  <div
+                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                    onClick={() => {
+                      toggleRow(product);
+                      navigate({ to: `/${identifier}/products/edit/${product.id}` });
+                    }}
+                  >
+                    <PencilLine className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground font-medium text-start">Edit</span>
+                  </div>
+
+                  <div
+                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setProductToDelete(product.id);
+                      setOpenDelete(true);
+                      toggleRow(product);
+                    }}
+                  >
+                    <Trash2 className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground font-medium text-start">Delete</span>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        );
+      },
+    }
   ]
 }
