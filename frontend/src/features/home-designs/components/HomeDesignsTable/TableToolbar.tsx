@@ -103,7 +103,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
   ]
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-top lg:justify-between">
+    <div className="flex w-full flex-col gap-4 rounded-xl bg-white py-4 lg:flex-row lg:items-top lg:justify-between">
       
       {/* Search + Filters */}
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
