@@ -390,6 +390,7 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title={t("inbox.empty_card_title")}
                           description={t("inbox.empty_card_desc")}
+                          primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
