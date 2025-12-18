@@ -23,6 +23,7 @@ class CalendarAppointmentResource extends JsonResource
      */
     public function toArray($request)
     {
+        $translation = $request->get('translation', false);
         $lang = $request->get('lang', 'en');
 
         // Get calendar timezone or fallback to app timezone
@@ -38,12 +39,11 @@ class CalendarAppointmentResource extends JsonResource
         
         // Helper function for translation
         $translate = function ($text) use ($lang) {
-            if (empty($text)) return $text;
-            try {
-                return DynamicTranslator::auto_translate($text, $lang);
-            } catch (\Exception $e) {
-                return $text; // Fallback to original text
+            if (!is_string($text) || trim($text) === '') {
+                return $text;
             }
+
+            return DynamicTranslator::auto_translate($text, $lang);
         };
 
         // Common data structure with translation

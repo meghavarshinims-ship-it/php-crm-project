@@ -7,7 +7,7 @@ import { getContactsMetaData, getContactsByPage } from '@/api/contact';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { transformContactData } from '@/features/contacts/components/ContactTable/table';
-
+import { useTranslation } from 'react-i18next';
 interface Props<T> {
     table: Table<T>;
     children?: React.ReactNode
@@ -15,6 +15,7 @@ interface Props<T> {
 }
 
 export function DataTablePagination<T>({ table, children }: Props<T>) {
+    const { t } = useTranslation()
     const page = useContactStore((state) => state.page)
     const setPage = useContactStore((state) => state.setPage)
     const setMetaData = useContactStore((state) => state.setMetaData)
@@ -47,12 +48,12 @@ export function DataTablePagination<T>({ table, children }: Props<T>) {
                 }}
             >
                 <img src={previousArrow} alt="prev" className="mr-2" />
-                Previous
+                {t('common.previous')}
             </Button>
 
             {children || (
                 <span>
-                    Page {page ?? table.getState().pagination.pageIndex + 1} of {metaData.meta?.last_page ?? table.getPageCount()}
+                    {t('common.page')} {page ?? table.getState().pagination.pageIndex + 1} of {metaData.meta?.last_page ?? table.getPageCount()}
                 </span>
             )}
 
@@ -68,7 +69,7 @@ export function DataTablePagination<T>({ table, children }: Props<T>) {
                     }
                 }}
             >
-                Next
+                {t('common.next')}
                 <img src={nextArrow} alt="next" className="ml-2" />
             </Button>
 

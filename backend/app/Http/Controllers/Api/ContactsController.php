@@ -39,6 +39,12 @@ class ContactsController extends Controller
         $data['view'] = 'list';
         
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $roleSlug = $user?->role?->slug;
         $s_data = Contact::applyFilters($data)
         ->when($roleSlug == "general_user", function ($query) use ($user) {
@@ -150,8 +156,14 @@ class ContactsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Contact $contact)
+    public function show(Request $request, Contact $contact)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translate' => true,
+                'lang' => $lang,
+            ]);
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Contact retrived successfully", $contact);

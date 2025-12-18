@@ -162,7 +162,7 @@ export const ContactSearch = ({
         onValueChange={onValueChange}
         placeholder={t("opportunity.add_opportunity.contact_select")}
         searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
-        emptyMessage='No contacts found.'
+        emptyMessage={t("opportunity.add_opportunity.no_contact_found")}
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
           setContactSearch(searchValue)
