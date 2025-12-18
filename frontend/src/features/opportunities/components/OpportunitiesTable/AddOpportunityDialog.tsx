@@ -530,7 +530,7 @@ export function AddOpportunityDialog({
               <section className='py-2'>
                 <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
                   {industryType === 'homeBuilder'
-                    ? 'Buyer Details'
+                    ? t("contact.details.realtor_buyer_details")
                     : t("opportunity.add_opportunity.header_contact_details")}
 
                 </h3>

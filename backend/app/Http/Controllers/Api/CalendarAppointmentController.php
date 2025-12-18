@@ -36,6 +36,13 @@ class CalendarAppointmentController extends Controller
  public function index(Request $request)
 {
     try {
+
+        $lang = $request->get('lang', 'ar');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+        ]);
+
         $role = null;
         if (!is_null(auth()->user()->role_id)) {
             $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);

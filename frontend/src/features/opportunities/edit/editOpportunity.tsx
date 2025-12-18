@@ -2415,11 +2415,12 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 }
 
 function FormSkeleton() {
+  const { t } = useTranslation();
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
+        {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}
       </h3>
 
       {/* Contact fields */}
@@ -2791,7 +2792,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-          {industryType === 'homeBuilder' ? 'Buyer Details' : t("opportunity.edit_opportunity.header_contact_details")}
+          {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.edit_opportunity.header_contact_details")}
         </h3>
         <div className='grid translate-y-[-10px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
           <div>

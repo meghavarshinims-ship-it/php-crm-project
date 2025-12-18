@@ -236,6 +236,9 @@
     "beta": "Beta"
   },
   "contact": {
+    "change_status" : "Change Status",
+    "protect": "Protect",
+    "unprotect": "Unprotect",
     "last_contacted": "Last Contacted",
     "phone_no": "Phone No",
     "name": "Name",
