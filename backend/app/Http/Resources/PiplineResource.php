@@ -23,9 +23,7 @@ class PiplineResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $lang = $request->get('lang', 'ar');
-
-        $translate = $request->get('translation', false);
+        $lang = auth()->user()->preferred_language ?? 'en';
        
         if ($this->view == 'list') {
             // List view with translation

@@ -387,8 +387,8 @@
     "tag_name": "टैग का नाम",
     "placeholder_tag_name": "टैग का नाम दर्ज करें",
     "add_tag": "जोड़ें",
-    "tags_required": "टैग का नाम आवश्यक है",
-    "enter_tag_name": "टैग का नाम दर्ज करें",
+    "tags_required": "टैग नाम आवश्यक है",
+    "enter_tag_name": "टैग नाम दर्ज करें",
     "add_new_source": "नया स्रोत जोड़ें",
     "create_new_source": "नया स्रोत बनाएं",
     "new_source": "स्रोत",
@@ -1301,6 +1301,7 @@
     "wait_unit_valid": "प्रतीक्षा इकाई आवश्यक है",
     "step_type_valid": "चरण प्रकार आवश्यक है",
     "wait_duration_valid": "प्रतीक्षा अवधि आवश्यक है",
+    "step_type": "चरण प्रकार",
     "placeholder_step_type": "चरण प्रकार चुनें",
     "minutes": "मिनट",
     "hours": "घंटे",
@@ -2178,7 +2179,18 @@
     "loading_templates_available": "कोई टेम्पलेट उपलब्ध नहीं है",
     "loading_templates": "टेम्पलेट लोड हो रहे हैं...",
     "preview": "पूर्वावलोकन",
-    "close": "बंद करें"
+    "close": "बंद करें",
+    "placeholder_folder_select": "एक फ़ोल्डर चुनें",
+    "rename_folder": "फ़ोल्डर का नाम बदलें",
+"folder_name": "फ़ोल्डर का नाम",
+"placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें",
+"cancel": "रद्द करें",
+"save": "सहेजें",
+"template_required": "टेम्पलेट का नाम आवश्यक है",
+"subject_required": "विषय आवश्यक है",
+"folder_required": "फ़ोल्डर आवश्यक है",
+"main_required": "मुख्य सामग्री आवश्यक है"
+    
   },
   "inbox": {
     "label_inbox": "इनबॉक्स",
@@ -2210,7 +2222,44 @@
     "remove_button": "हटाएं",
     "discard_button": "खारिज करें",
     "sending": "भेजा जा रहा है",
-    "ai_assistance": "एआई सहायक"
+    "ai_assistance": "एआई सहायक",
+    "placeholder_to": "को",
+    "discard": "खारिज करें",
+    "refine": "सुधारें",
+    "guide_assistance": "संपादन मार्गदर्शन",
+    "improve_writing": "लेखन सुधारें",
+    "change_tone": "स्वर बदलें",
+    "professional": "पेशेवर",
+    "friendly": "मैत्रीपूर्ण",
+    "creative": "रचनात्मक",
+    "casual": "आकस्मिक",
+    "persuasive": "प्रेरक",
+    "make_longer": "लंबा करें",
+    "make_shorter": "छोटा करें",
+    "insert": "डालें",
+    "connect": "जोड़ें",
+    "from": "से",
+    "analyzing": "विश्लेषण किया जा रहा है",
+    "outlook": "आउटलुक",
+    "star": "स्टार",
+    "reply": "उत्तर दें",
+    "delete": "हटाएं",
+    "print_all": "सभी प्रिंट करें",
+    "collapse": "संक्षिप्त करें",
+    "ai_summary": "एआई सारांश",
+    "analyzing_conversation": "बातचीत का विश्लेषण किया जा रहा है...",
+    "classification": "वर्गीकरण",
+    "scenario": "परिदृश्य",
+    "action": "कार्रवाई",
+    "confidence": "विश्वास स्तर",
+    "suggested_subject": "सुझाया गया विषय",
+    "generated_from_email_conversation": "ईमेल वार्तालाप से उत्पन्न",
+    "ai_draft": "एआई ड्राफ्ट",
+    "copied": "कॉपी किया गया!",
+    "select_email_to_view": "देखने के लिए एक ईमेल चुनें",
+    "unable_inbox": "इस समय सारांश उत्पन्न करने में असमर्थ।",
+    "draft_inbox": "ड्राफ्ट सामग्री उपलब्ध नहीं है",
+    "unknown": "अज्ञात"
   },
   "report": {
     "lead_conversion_header": "लीड रूपांतरण रिपोर्ट",
@@ -2360,7 +2409,9 @@
       "pipeline_required": "पाइपलाइन का नाम आवश्यक है",
       "contact_select": "संपर्क चुनें",
       "search_placeholder": "संपर्क खोजें...",
-      "select_tags": "टैग चुनें"
+      "select_tags": "टैग चुनें",
+      "tag_name": "टैग नाम",
+      "name_required": "नाम आवश्यक है"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2443,8 +2494,10 @@
       "files": "फ़ाइलें",
       " mb_per_file": " MB प्रति फ़ाइल",
       "placeholder_opportunity_name": "अवसर का नाम दर्ज करें",
-      "add_additional_contacts": "अतिरिक्त संपर्क जोड़ें",
-      "pick_a_date": "एक तारीख चुनें",
+      "primary_email_required": "प्राथमिक संपर्क नाम आवश्यक है",
+      "owner_required": "मालिक आवश्यक है",
+      "add_contacts_addition": "अतिरिक्त संपर्क जोड़ें",
+            "pick_a_date": "एक तारीख चुनें",
       "updated_on": "अपडेट किया गया"
     },
     "calls_opportunity": {
@@ -2540,6 +2593,10 @@
       "days_since_last_status_change_date": "अंतिम स्थिति परिवर्तन से दिन",
       "days_since_last_update": "अंतिम अपडेट से दिन",
       "business_name": "व्यवसाय का नाम"
+    },
+    "switch_tab": {
+      "tab_opportunity": "अवसर",
+      "tab_pipeline": "पाइपलाइन"
     }
   },
   "reseller_billing": {

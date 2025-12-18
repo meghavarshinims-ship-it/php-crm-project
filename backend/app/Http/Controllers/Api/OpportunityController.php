@@ -29,78 +29,69 @@ class OpportunityController extends Controller
         $this->emailSequenceService = $emailSequenceService;
     }
 
-public function index(Request $request)
-{
-    $user = $request->user();
-    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-    $roleSlug = $user?->role?->slug;
-    $stage_id = $request->stage_id;
-    $owner_id = $request->owner_id;
-    $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
-    $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
-    $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
-    if(in_array(1,$opportunity_status_id)){
-        $opportunity_status_id[] = null;
-    }
-    $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
-    $followers_id = $request->has('followers_id') ? $request->followers_id : [];
-    $opportunity_list = [];
-    if(!empty($followers_id)){
-        $followers_list = OpportunityFollowers::whereIn('follower_id',$followers_id)->select('opportunity_id')->get();
-        foreach($followers_list as $k=>$v){
-            $opportunity_list[] = $v->opportunity_id;
+ public function index(Request $request)
+    {
+        $user = $request->user();
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $roleSlug = $user?->role?->slug;
+        $stage_id = $request->stage_id;
+        $owner_id = $request->owner_id;
+        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
+        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
+        if(in_array(1,$opportunity_status_id)){
+            $opportunity_status_id[] = null;
         }
-    }
-    
-    // Add translation logic - same as invoice pattern
-    $lang = $request->input('lang', 'en');
-    
-    // Force translation if not English, or use request parameter
-    if ($lang !== 'en' && !$request->has('translation')) {
-        $request->merge(['translation' => true]);
-    }
-    
-    $opportunities = Opportunity::with(['additionalContacts'])->when($roleSlug == "general_user", function ($query) use ($user) {
-            $query->where(function ($q) use ($user) {
-                // 1️⃣ Check if user is the owner
-                $q->where('owner_id', $user->id)
-                    // 2️⃣ OR if user is one of the followers
-                    ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                        $followerQuery->where('follower_id', $user->id);
-                    });
-            });
-        })
-        ->when(!empty($owner_id), function ($q) use ($owner_id) {
-            $q->whereIn('owner_id', $owner_id);
-        })
-        ->when(!empty($stage_id), function ($q) use ($stage_id) {
-            $q->where('opportunity_stage_id', $stage_id);
-        })
-        ->when(!empty($opportunity_status_id), function ($q) use ($opportunity_status_id) {
-            $q->whereIn('opportunity_status_id', $opportunity_status_id);
-                if (in_array(null, $opportunity_status_id, true)) {
-                $q->orWhereNull('opportunity_status_id');
+        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
+        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $opportunity_list = [];
+        if(!empty($followers_id)){
+            $followers_list = OpportunityFollowers::whereIn('follower_id',$followers_id)->select('opportunity_id')->get();
+            foreach($followers_list as $k=>$v){
+                $opportunity_list[] = $v->opportunity_id;
             }
-        })
-        ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
-            $q->whereIn('source_id', $opportunity_source);
-        })
-        ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
-            $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
-        })
-        ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
-            $q->whereIn('opportunity_value', $opportunity_value);
-        })
-        ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
-            $q->whereIn('id', $opportunity_list);
-        })
-        ->paginateData($limit);
+        }
+         //applyFilters($request->all())->
+        $opportunities = Opportunity::when($roleSlug == "general_user", function ($query) use ($user) {
+                $query->where(function ($q) use ($user) {
+                    // 1️⃣ Check if user is the owner
+                    $q->where('owner_id', $user->id)
+                        // 2️⃣ OR if user is one of the followers
+                        ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                            $followerQuery->where('follower_id', $user->id);
+                        });
+                });
+            })
+            ->when(!empty($owner_id), function ($q) use ($owner_id) {
+                $q->whereIn('owner_id', $owner_id);
+            })
+            ->when(!empty($stage_id), function ($q) use ($stage_id) {
+                $q->where('opportunity_stage_id', $stage_id);
+            })
+            ->when(!empty($opportunity_status_id), function ($q) use ($opportunity_status_id) {
+                $q->whereIn('opportunity_status_id', $opportunity_status_id);
+                    if (in_array(null, $opportunity_status_id, true)) {
+                    $q->orWhereNull('opportunity_status_id');
+                }
+            })
+            ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                $q->whereIn('source_id', $opportunity_source);
+            })
+            ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
+                $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
+            })
+            ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
+                $q->whereIn('opportunity_value', $opportunity_value);
+            })
+            ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
+                $q->whereIn('id', $opportunity_list);
+            })
+            ->paginateData($limit);
 
-    // Pass the modified request to the resource
-    $opportunities = OpportunityResource::collection($opportunities);
+        $opportunities = OpportunityResource::collection($opportunities);
 
-    return apiResponse(200, "Opportunities retrieved successfully", $opportunities);
-}
+        return apiResponse(200, "Opportunities retrived successfully", $opportunities);
+    }
 
     public function opportunity_data(Request $request)
     {

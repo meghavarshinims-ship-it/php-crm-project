@@ -1229,7 +1229,17 @@
     "loading_templates_available": "Nenhum modelo disponível",
     "loading_templates": "Carregando modelos...",
     "preview": "Visualizar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "placeholder_folder_select": "Selecionar uma pasta",
+    "rename_folder": "Renomear Pasta",
+"folder_name": "Nome da Pasta",
+"placeholder_folder_name": "Inserir nome da pasta",
+"cancel": "Cancelar",
+"save": "Salvar",
+"template_required": "O nome do modelo é obrigatório",
+"subject_required": "O assunto é obrigatório",
+"folder_required": "A pasta é obrigatória",
+"main_required": "O conteúdo principal é obrigatório"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",
@@ -1261,7 +1271,44 @@
     "remove_button": "Remover",
     "discard_button": "Descartar",
     "sending": "Enviando",
-    "ai_assistance": "Assistente de IA"
+    "ai_assistance": "Assistente de IA",
+    "placeholder_to": "Para",
+"discard": "Descartar",
+"refine": "Refinar",
+"guide_assistance": "Guia de assistência para editar",
+"improve_writing": "Melhorar escrita",
+"change_tone": "Mudar tom",
+"professional": "Profissional",
+"friendly": "Amigável",
+"creative": "Criativo",
+"casual": "Casual",
+"persuasive": "Persuasivo",
+"make_longer": "Tornar mais longo",
+"make_shorter": "Encurtar",
+"insert": "Inserir",
+"connect": "Conectar",
+"from": "De",
+"analyzing": "Analisando",
+"outlook": "Outlook",
+"star": "Estrela",
+"reply": "Responder",
+"delete": "Excluir",
+"print_all": "Imprimir tudo",
+"collapse": "Recolher",
+"ai_summary": "Resumo de IA",
+"analyzing_conversation": "Analisando conversa...",
+"classification": "Classificação",
+"scenario": "Cenário",
+"action": "Ação",
+"confidence": "Confiança",
+"suggested_subject": "Assunto sugerido",
+"generated_from_email_conversation": "Gerado a partir da conversa de e-mail",
+"ai_draft": "Rascunho de IA",
+"copied": "Copiado!",
+"select_email_to_view": "Selecione um e-mail para visualizar",
+"unable_inbox": "Não foi possível gerar o resumo neste momento.",
+"draft_inbox": "Conteúdo do rascunho não disponível",
+"unknown": "Desconhecido"
   },
   "report": {
     "lead_conversion_header": "Relatório de Conversão de Leads",
@@ -1493,6 +1540,12 @@
       "files": "arquivos",
       " mb_per_file": " MB por arquivo",
       "placeholder_opportunity_name": "Digite o nome da oportunidade",
+        "primary_email_required": "O nome do contato principal é obrigatório",
+  "owner_required": "O proprietário é obrigatório",
+    "add_contacts_addition": "Adicionar contatos adicionais",
+        "pick_a_date": "Escolha uma Data",
+        "updated_on": "Atualizado em"
+      },
       "calls_opportunity": {
         "no_calls_found": "Nenhuma chamada encontrada.",
         "log_schedule": "Registre ou agende uma chamada para acompanhar suas interações.",
@@ -1584,12 +1637,13 @@
             "days_since_last_status_change_date": "Dias Desde a Última Alteração de Status",
             "days_since_last_update": "Dias Desde a Última Atualização",
             "business_name": "Nome da Empresa"
-          }
-        },
-        "add_additional_contacts": "Adicionar Contatos Adicionais",
-        "pick_a_date": "Escolha uma Data",
-        "updated_on": "Atualizado em"
-      }
+          },
+               "switch_tab": {
+    "tab_opportunity": "Oportunidade",
+    "tab_pipeline": "Pipeline"
+  }
+
+        
     },
     "invoice": {
       "title": "Fatura",
@@ -2926,4 +2980,5 @@
       "red": "VERMELHO"
     }
   }
+}
 }

@@ -918,7 +918,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                     (
                         <EmptyCardState
                             imageSrc={EmptyNoText}
-                            title={t("common.no_message_yet")}
+                            title={t("inbox.no_message")}
                             description={t("contact.details.sms.empty_message")}
                         />
                     ) :
@@ -1027,7 +1027,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            Connect Twillio
+                                         { t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
