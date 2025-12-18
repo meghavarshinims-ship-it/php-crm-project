@@ -1,5 +1,4 @@
 import { Search, Plus, Trash2 } from 'lucide-react'
-import * as React from 'react'
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'

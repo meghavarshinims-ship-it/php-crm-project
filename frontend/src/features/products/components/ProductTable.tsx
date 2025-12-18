@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react'
+import { useMemo, useState } from 'react'
 import { Product } from '../types/product'
 import { getProductColumns } from '@/components/common-table/columns/productColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'

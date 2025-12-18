@@ -11,7 +11,6 @@ import {
 import { toast } from "@/lib/toast-utils"
 import { useState } from "react"
 import { useTranslation } from "react-i18next";
-import { Trash2 } from "lucide-react";
 
 type Props = {
     open: boolean
