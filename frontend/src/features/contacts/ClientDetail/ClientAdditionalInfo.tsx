@@ -1482,9 +1482,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
     const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
     const statusLabelMap = {
-        todo: 'To Do',
-        in_progress: 'In Progress',
-        done: 'Done',
+        todo: t('common.to_do'),
+        in_progress: t('common.in_progress'),
+        done: t('common.done'),
     } as const
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
@@ -1515,7 +1515,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span className="font-semibold mt-[2px]">Start Date:</span>
+                                <span className="font-semibold mt-[2px]">{t('common.start_date')}:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
                             </div>}
                         </div>
@@ -1886,32 +1886,32 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
-            text: "Dial Now",
+            text: t('common.dial_now'),
             icon: <Phone className="w-5 h-5" />,
             type: "component",
         },
         chat: {
-            text: "Start Chat",
+            text: t('common.start_chart'),
             icon: <MessageSquareMore className="w-5 h-5" />,
             type: "component",
         },
         email: {
-            text: "Compose",
+            text: t('common.compose'),
             icon: <Mail className="w-5 h-5" />,
             type: "component",
         },
         notes: {
-            text: "Add Note",
+            text: t('common.add_note'),
             icon: "/images/ClientInfoIcons/notes.svg",
             type: "image",
         },
         task: {
-            text: "Add Task",
+            text: t('common.add_task'),
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
         document: {
-            text: "Upload",
+            text: t('common.upload'),
             icon: <UploadIcon className="w-5 h-5" />,
             type: "component",
         },

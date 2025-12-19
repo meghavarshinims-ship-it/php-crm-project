@@ -95,8 +95,15 @@ class CommonController extends Controller
         return apiResponse(200, "Realtor saved successfully", $data);
     }
 
-    public function getCountries()
+    public function getCountries(Request $request)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
+        
         $countries = Country::orderBy('name')->get();
 
         $data = CountryResource::collection($countries);
@@ -106,8 +113,14 @@ class CommonController extends Controller
         return apiResponse(200, "Countries retrived successfully", $data);
     }
 
-    public function getStates($country_id)
+    public function getStates(Request $request,$country_id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $states = State::where('country_id', $country_id)
             ->orderBy('name')
             ->get();
@@ -119,8 +132,14 @@ class CommonController extends Controller
         return apiResponse(200, "States retrived successfully", $data);
     }
 
-    public function getCities($state_id)
+    public function getCities(Request $request,$state_id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $cities = City::where('state_id', $state_id)
             ->orderBy('name')
             ->get();
@@ -150,6 +169,12 @@ class CommonController extends Controller
 
     public function getRelationships(Request $request)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $styles = collect(SecondaryContactRealtionshipEnum::cases())
             ->map(fn($case) => $case->value);
 

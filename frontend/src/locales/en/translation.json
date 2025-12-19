@@ -165,7 +165,86 @@
     "only_allow_number": "Only numbers are allowed.",
     "validation_40_digts": "Maximum 40 digits allowed.",
     "no_message_yet": "No messages yet.",
-    "do_not_complete_api": "You are on Do Not Disturb mode. You can't send messages."
+    "do_not_complete_api": "You are on Do Not Disturb mode. You can't send messages.",
+    "source": "Source",
+    "no_team_member_found": "No team member found.",
+    "start_date" :"Start Date" ,
+    "to_do" :"To Do",
+    "inprogress" : "In Progress",
+    "done" : "Done",
+    "select_status" : "Select Status",
+    "priority" : "Priority",
+    "select_priority" : "Select Priority",
+    "low" : "Low",
+    "medium": "Medium",
+    "high" : "High",
+    "select_time" : "Select Time",
+    "hour" : "Hour",
+    "minute" : "Minute",
+    "delete_title": "Delete Task",
+    "delete_confirmation": "Are you sure you want to delete this task?",
+    "delete_success": "Task deleted successfully",
+    "delete_error": "Failed to delete task",
+    "delete_note_title": "Delete Note",
+    "delete_note_confirmation": "Are you sure you want to delete this note?",
+    "delete_note_success": "Note deleted successfully",
+    "delete_note_error": "Failed to delete note",
+    "dial_now": "Dial Now",
+    "start_chart": "Start Chart",
+    "compose": "Compose",
+    "add_note": "Add Note",
+    "add_task": "Add Task",
+    "failed_to_save_task" : "Failed To Save Task",
+    "task_added_succesfully" : "Task Added Successfully",
+    "task_updated_succesfully" : "Task Updated Successfully",
+    "please_enter_title" : "Please enter title",
+    "please_enter_description" : "Please enter description",
+    "please_select_date" : "Please select date",
+    "please_assign_employee" : "Please assign to an employee",
+    "please_select_start_time" : "Please select start time",
+    "please_select_end_time" : "Please select end time",
+    "description" : "Description",
+    "of" : "of"
+
+  },
+  "import_export": {
+    "export": "Export",
+    "import": "Import",
+    "export_description": "Export {{module}} to CSV or PDF",
+    "import_description": "Import {{module}} from CSV",
+    "export_csv": "Export as CSV",
+    "export_pdf": "Export as PDF",
+    "click_upload": "Click to upload",
+    "drag_drop": "or drag and drop CSV file",
+    "sample_csv": "Sample CSV format",
+    "importing": "Importing...",
+    "preparing": "Preparing download...",
+    "file_size_error": "File size should be less than 25 MB",
+    "import_success": "File uploaded successfully. Processing in background.",
+    "import_failed": "Failed to import file",
+    "export_success": "Exported successfully as {{format}}",
+    "export_failed": "Failed to export as {{format}}",
+    "contacts_csv": "contacts-sample.csv",
+    "contacts_pdf": "contacts-sample.pdf"
+  },
+  "form": {
+    "validation": {
+      "required": "{{field}} is required",
+      "thisField": "This field",
+      "numbersOnly": "Only numbers or decimal values are allowed",
+      "invalidEmail": "Invalid email address"
+    },
+    "datePicker": {
+      "placeholder": "Pick a date",
+      "iconAlt": "calendar icon"
+    },
+    "multiSelect": {
+      "selected": "{{count}} selected"
+    },
+    "noDataFound": "No data found",
+    "console": {
+      "ipDetectionFailed": "IP-based detection failed, falling back to server location"
+    }
   },
   "user_role": {
     "title": "Roles & Permission",

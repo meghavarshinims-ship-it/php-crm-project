@@ -1047,6 +1047,7 @@ function AddContact(): React.ReactElement {
                             {t("contact.add_contact_form.owner")}
                           </Label>
                         }
+
                         value={field.value}
                         onValueChange={(val) => field.onChange(val)}
                         placeholder={t("contact.add_contact_form.placeholder_owner")}

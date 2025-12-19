@@ -22,7 +22,12 @@ class TasksController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
 
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $user = auth()->user();
         $roleSlug = $user?->role?->slug;
 
