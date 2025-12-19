@@ -97,7 +97,7 @@ export function DatePickerDOB({
 
         <PopoverContent className="w-auto p-2" align="start">
           {/* Dropdowns for year and month */}
-          <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]" >
+          <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[265px]" >
             <select
               value={currentMonth.getFullYear()}
               onChange={handleYearChange}

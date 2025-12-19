@@ -179,7 +179,7 @@ const QmiTableToolbar = React.memo(
 
     return (
   <TooltipProvider>
-    <div className="flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex w-full flex-col gap-4 bg-white py-4 lg:flex-row lg:items-end lg:justify-between">
 
       {/* FILTERS SECTION */}
       <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto">

@@ -317,8 +317,8 @@
     "previousMonth": "vs previous month",
     "noDataFound": "No data found",
     "leadSourceReport": "Lead Source Report",
-    "addNew": "Add new Source",
-    "addNewSource": "Add new Source",
+    "addNew": "Add New Source",
+    "addNewSource": "Add New Source",
     "allPipelines": "All Pipelines",
     "enterSource": "Enter new source",
     "addButton": "Add",
@@ -1495,7 +1495,7 @@
     "bcc": " Bcc",
     "placeholder_cc": "Enter Cc emails (comma separated)",
     "placeholder_bcc": "Enter Bcc emails (comma separated)",
-    "step_type": " Step Type",
+    "step_type":" Step Type",
     "placeholder_step_type": "Select Step Type",
     "send_email": "Send Email",
     "wait_for": "Wait for",
@@ -2525,7 +2525,12 @@
       "select_tags": "Select Tags",
       "tag_name": " Tag Name",
       "name_required": "Name is Required",
-      "submitting_data": " Submitting Opportunity data..."
+      "submitting_data": " Submitting Opportunity data...",
+      "add":"Add"  ,
+               "grid":"grid",
+               "export":"Export",
+               "import":"Import",
+               "filters":"Filters"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2690,7 +2695,9 @@
       "message": "Message",
       "email": "Email",
       "notes": "Notes",
-      "task": "Task"
+      "task": "Task",
+        "drop_here":" Drop deals here",
+        "leads":"Leads"
     },
     "settings": {
       "fields_in_table": "Fields in Table",
@@ -2879,6 +2886,7 @@
     "invoice_statuses": {
       "paid": "Paid",
       "partially_paid": "Partially Paid"
+    
     },
     "validation": {
       "payment_date_required": "Payment Date is required",

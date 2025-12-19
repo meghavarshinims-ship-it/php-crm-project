@@ -68,8 +68,8 @@ export default function CommunityList() {
 
   return (
     <>
-      <Card className="w-full rounded-xl bg-white py-0 pt-1 shadow-sm'">
-        <CardContent className="p-0">
+      <Card className="w-full border-0 py-0 pt-1'">
+        <CardContent className="pl-3 pr-3">
           <CommunityListHeader
             search={searchQuery}
             setSearch={setSearchQuery}

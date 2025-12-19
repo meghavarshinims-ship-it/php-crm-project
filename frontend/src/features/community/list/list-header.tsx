@@ -89,7 +89,7 @@ export default function CommunityListHeader({
 
 
   return (
-    <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
+    <div className='flex w-full flex-col gap-4 rounded-xl bg-white py-4'>
       <div className='flex items-center gap-3 flex-wrap'>
         {/* Left Controls */}
         <div className='flex flex-1 items-center gap-3 flex-wrap'>

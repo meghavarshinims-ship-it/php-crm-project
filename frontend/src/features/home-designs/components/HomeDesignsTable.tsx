@@ -147,7 +147,7 @@ export function HomeDesignsTable({
   return (
     <>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
-        <CardContent className="p-0">
+        <CardContent className="pl-3 pr-3">
           {/* Pass stable props to prevent toolbar refresh */}
           <TableToolbar
             currentFilters={filters}

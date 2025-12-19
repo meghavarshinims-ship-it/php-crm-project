@@ -2094,14 +2094,14 @@
     "close": "Fermer",
     "placeholder_folder_select": "Sélectionner un dossier",
     "rename_folder": "Renommer le Dossier",
-"folder_name": "Nom du Dossier",
-"placeholder_folder_name": "Entrer le nom du dossier",
-"cancel": "Annuler",
-"save": "Enregistrer",
-"template_required": "Le nom du modèle est requis",
-"subject_required": "Le sujet est requis",
-"folder_required": "Le dossier est requis",
-"main_required": "Le contenu principal est requis"
+    "folder_name": "Nom du Dossier",
+    "placeholder_folder_name": "Entrer le nom du dossier",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "template_required": "Le nom du modèle est requis",
+    "subject_required": "Le sujet est requis",
+    "folder_required": "Le dossier est requis",
+    "main_required": "Le contenu principal est requis"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",
@@ -2135,43 +2135,42 @@
     "sending": "Envoi en cours",
     "ai_assistance": "Assistant IA",
     "placeholder_to": "À",
-"discard": "Supprimer",
-"refine": "Affiner",
-"guide_assistance": "Guide d'assistance pour éditer…",
-"improve_writing": "Améliorer l'écriture",
-"change_tone": "Changer le ton",
-"professional": "Professionnel",
-"friendly": "Amical",
-"creative": "Créatif",
-"casual": "Décontracté",
-"persuasive": "Persuasif",
-"make_longer": "Allonger",
-"make_shorter": "Raccourcir",
-"insert": "Insérer",
-"connect": "Connecter",
- "from": "De",
- "analyzing": "En analyse",
-"outlook": "Outlook",
-"star": "Étoile",
-"reply": "Répondre",
-"delete": "Supprimer",
-"print_all": "Tout imprimer",
-"collapse": "Réduire",
-"ai_summary": "Résumé IA",
-"analyzing_conversation": "Analyse de la conversation...",
-"classification": "Classification",
-"scenario": "Scénario",
-"action": "Action",
-"confidence": "Confiance",
-"suggested_subject": "Sujet suggéré",
-"generated_from_email_conversation": "Généré à partir de la conversation par e-mail",
-"ai_draft": "Brouillon IA",
-"copied": "Copié !",
-"select_email_to_view": "Sélectionnez un e-mail à afficher",
-"unable_inbox": "Impossible de générer un résumé pour le moment.",
-"draft_inbox": "Contenu du brouillon non disponible",
-"unknown": "Inconnu"
-
+    "discard": "Supprimer",
+    "refine": "Affiner",
+    "guide_assistance": "Guide d'assistance pour éditer…",
+    "improve_writing": "Améliorer l'écriture",
+    "change_tone": "Changer le ton",
+    "professional": "Professionnel",
+    "friendly": "Amical",
+    "creative": "Créatif",
+    "casual": "Décontracté",
+    "persuasive": "Persuasif",
+    "make_longer": "Allonger",
+    "make_shorter": "Raccourcir",
+    "insert": "Insérer",
+    "connect": "Connecter",
+    "from": "De",
+    "analyzing": "En analyse",
+    "outlook": "Outlook",
+    "star": "Étoile",
+    "reply": "Répondre",
+    "delete": "Supprimer",
+    "print_all": "Tout imprimer",
+    "collapse": "Réduire",
+    "ai_summary": "Résumé IA",
+    "analyzing_conversation": "Analyse de la conversation...",
+    "classification": "Classification",
+    "scenario": "Scénario",
+    "action": "Action",
+    "confidence": "Confiance",
+    "suggested_subject": "Sujet suggéré",
+    "generated_from_email_conversation": "Généré à partir de la conversation par e-mail",
+    "ai_draft": "Brouillon IA",
+    "copied": "Copié !",
+    "select_email_to_view": "Sélectionnez un e-mail à afficher",
+    "unable_inbox": "Impossible de générer un résumé pour le moment.",
+    "draft_inbox": "Contenu du brouillon non disponible",
+    "unknown": "Inconnu"
   },
   "report": {
     "lead_conversion_header": "Rapport de Conversion des Prospects",
@@ -2322,7 +2321,7 @@
       "contact_select": "Sélectionner un contact",
       "search_placeholder": "Rechercher des contacts...",
       "select_tags": "Sélectionner des étiquettes",
-        "tag_name": "Nom de l'étiquette"
+      "tag_name": "Nom de l'étiquette"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -2405,8 +2404,8 @@
       " mb_per_file": " Mo par fichier",
       "placeholder_opportunity_name": "Entrez le nom de l'opportunité",
       "primary_email_required": "Le nom du contact principal est requis",
-  "owner_required": "Le propriétaire est requis",
-    "add_contacts_addition": "Ajouter des contacts supplémentaires",
+      "owner_required": "Le propriétaire est requis",
+      "add_contacts_addition": "Ajouter des contacts supplémentaires",
       "pick_a_date": "Choisissez une date",
       "updated_on": "Mis à Jour le"
     },
@@ -2438,15 +2437,6 @@
         "notes_desc": "Ajoutez une note pour capturer vos pensées ou mises à jour.",
         "add_note": "Ajouter une Note",
         "discard": "Abandonner"
-      },
-      "opportunity_tab": {
-        "opportunity_details": "Détails de l'Opportunité",
-        "manage_appointment": "Gérer le Rendez-vous",
-        "tasks": "Tâches",
-        "notes": "Notes",
-        "calls": "Appels",
-        "text": "Texte",
-        "email": "E-mail"
       },
       "tasks": {
         "assigned_to": "Assigné à",
@@ -2504,10 +2494,19 @@
         }
       }
     },
-      "switch_tab": {
-    "tab_opportunity": "Opportunité",
-    "tab_pipeline": "Pipeline"
-  }
+    "switch_tab": {
+      "tab_opportunity": "Opportunité",
+      "tab_pipeline": "Pipeline"
+    },
+    "opportunity_tab": {
+      "opportunity_details": "Détails de l'Opportunité",
+      "manage_appointment": "Gérer le Rendez-vous",
+      "tasks": "Tâches",
+      "notes": "Notes",
+      "calls": "Appels",
+      "text": "Texte",
+      "email": "E-mail"
+    }
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",
