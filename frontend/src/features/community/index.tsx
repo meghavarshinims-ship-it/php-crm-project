@@ -10,7 +10,7 @@ export default function Community() {
   return (
     <CommunityProvider>
       <PageHeader>{t('community.title')}</PageHeader>
-      <Main className=' bg-white py-6 pl-2 pr-1 lg:pl-0 lg:pr-2'>
+      <Main className=' bg-white py-3 pl-2 pr-1 lg:pl-0 lg:pr-2'>
         <CommunityList />
       </Main>
     </CommunityProvider>

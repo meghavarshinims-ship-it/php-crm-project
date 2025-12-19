@@ -26,7 +26,7 @@ export default function HomeBuildersSettings() {
     <>
       <PageHeader>{t('builderOptions.title')}</PageHeader>
       <Main className="py-6 pl-2 pr-1 lg:pl-0 lg:pr-2 h-screen bg-white">
-        <div className="bg-white rounded-md">
+        <div className="bg-white rounded-md pl-3 pr-3">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-6 shadow-none py-0 rounded-bl-none rounded-br-none px-0">
               {tabItems.map((tab) => (

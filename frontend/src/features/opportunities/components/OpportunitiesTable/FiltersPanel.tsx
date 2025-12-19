@@ -230,7 +230,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
         >
             {/* Header - NO CHANGES */}
             <div className="flex items-center justify-between p-4 border-b">
-                <h2 className="text-lg font-semibold">Filters</h2>
+                <h2 className="text-lg font-semibold">{t("opportunity.add_opportunity.filters")}</h2>
                 <button onClick={() => setIsOpen(false)}>
                     <X className="h-5 w-5" />
                 </button>
@@ -345,6 +345,7 @@ export function FiltersPanel({ type, data }: any) {
     // }, [])
 
     // mapping filters → data fields
+  const { t } = useTranslation();
 
     return (
         <>
@@ -362,7 +363,7 @@ export function FiltersPanel({ type, data }: any) {
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Filters</p>
+                    <p>{t("opportunity.add_opportunity.filters")}</p>
                 </TooltipContent>
             </Tooltip>
 

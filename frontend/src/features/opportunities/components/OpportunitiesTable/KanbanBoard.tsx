@@ -172,7 +172,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessName} alt="" />
                             <p className="text-xs text-gray-500">
-                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}
+                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}:&nbsp;
                                 <span className="text-black font-semibold">
                                     {deal?.business || deal?.name || "N/A"}
                                 </span>
@@ -365,6 +365,7 @@ function Column({
             }
         };
     }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
+     const { t } = useTranslation();
 
     return (
         <Card
@@ -393,7 +394,7 @@ function Column({
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
                                             <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
-                                        <span className="text-[#64748B]">{column.count} Leads</span>
+                                        <span className="text-[#64748B]">{column.count}  {t("opportunity.list_opportunity.leads")}</span>
                                     </div>
                                 </h3>
                             </div>
@@ -410,7 +411,7 @@ function Column({
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
-                        Drop deals here
+                      {t("opportunity.list_opportunity.drop_here")}
                     </div>
                 ) : (
                     <>

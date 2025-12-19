@@ -63,13 +63,15 @@ export const updateEmailSequenceStep= async (payload:any) => {
 };
 export const getEmailTemplates = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  lang?: string
 ): Promise<any> => {
   const { data } = await axios.get("/email-templates", {
     params: {
       page,
       search: searchQuery,
-      limit: 1000,   // ⭐ added limit here
+      limit: 1000,
+      lang,   // ⭐ added limit here
     },
   });
 
@@ -77,9 +79,11 @@ export const getEmailTemplates = async (
 };
 
 
-export const getTempletById = async (TempletId?: number) => {
+export const getTempletById = async (TempletId?: number, lang?: string) => {
   if (!TempletId) return; // optional safety
-  const { data } = await axios.get(`/email-templates/${TempletId}`);
+  const { data } = await axios.get(`/email-templates/${TempletId}`, {
+    params: { lang },
+  });
   return data.data;
 };
 

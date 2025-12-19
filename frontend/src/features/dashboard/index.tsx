@@ -576,7 +576,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     async function fetchPipelines() {
       try {
 
-        const pipes = await getPipelines({});
+        const pipes = await getPipelines({}, i18n.language);
         const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
           id: p.id,
           name: p.name,
@@ -590,7 +590,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
     fetchPipelines()
     checkWhatsAppStatus()
-  }, [])
+  }, [i18n.language])
 
 
 
@@ -619,8 +619,8 @@ const handleSelectToSales = (date: Date | undefined) => {
           </div>
 
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
-                   <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
+                   <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
+              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>{t("dashboard.pipelineValue")}</CardTitle>
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#D3FDD6]">
 
@@ -635,9 +635,25 @@ const handleSelectToSales = (date: Date | undefined) => {
 
                 </div>
               </CardHeader>
-              <CardContent>
-     
-               { !loading ? (<> <div className='pb-1 text-[24px] truncate'>${metrics?.pipeline_status?.this_month_revenue}</div>
+              <CardContent className="px-3 xl:px-6">
+               { !loading ? (<> 
+                  <div className="xl:hidden">
+                    <ShadTooltip>
+                      <TooltipTrigger asChild>
+                        <div className="pb-1 text-[24px] lg:text-[18px] truncate">
+                          ${metrics?.pipeline_status?.this_month_revenue}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        ${metrics?.pipeline_status?.this_month_revenue}
+                      </TooltipContent>
+                    </ShadTooltip>
+                  </div>
+                  <div className="hidden xl:block">
+                    <div className="pb-1 text-[24px] truncate">
+                      ${metrics?.pipeline_status?.this_month_revenue}
+                    </div>
+                  </div>
               
                    <p  className="text-[#64748B] text-xs">
                   {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
@@ -649,8 +665,8 @@ const handleSelectToSales = (date: Date | undefined) => {
             </Card>
            
 
-            <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
+              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.conversionRate")}
                 </CardTitle>
@@ -662,12 +678,10 @@ const handleSelectToSales = (date: Date | undefined) => {
                 <path d="M1.45553 6.57574V5.47763C1.45553 4.17736 2.51321 3.11968 3.81348 3.11968H4.91806L4.49757 3.54016C4.21294 3.8248 4.21294 4.28571 4.49757 4.56954C4.63989 4.71186 4.82588 4.78302 5.01186 4.78302C5.19784 4.78302 5.38383 4.71186 5.52614 4.56954L7.18949 2.9062C7.2566 2.83908 7.30997 2.75903 7.34636 2.66927C7.41995 2.49137 7.41995 2.29084 7.34636 2.11294C7.30916 2.02399 7.2566 1.94313 7.18949 1.87601L5.52695 0.213477C5.24232 -0.071159 4.78221 -0.071159 4.49838 0.213477C4.21455 0.498113 4.21375 0.959029 4.49838 1.24286L4.91887 1.66334H3.81348C1.71024 1.66334 0 3.37439 0 5.47763V6.57574C0 6.97763 0.325876 7.3035 0.727763 7.3035C1.12965 7.3035 1.45553 6.97763 1.45553 6.57574Z" fill="#4F8BBC"/>
                 <path d="M23.3699 16.6948C22.968 16.6948 22.6421 17.0207 22.6421 17.4226V18.5207C22.6421 19.821 21.5845 20.8787 20.285 20.8787H19.1796L19.6001 20.4582C19.8847 20.1735 19.8847 19.7126 19.6001 19.4288C19.3155 19.145 18.8545 19.1442 18.5707 19.4288L16.9074 21.0921C16.9025 21.097 16.9017 21.1034 16.8969 21.1083C16.8362 21.1722 16.7853 21.2458 16.7505 21.3291C16.6769 21.507 16.6769 21.7083 16.7505 21.8862C16.7853 21.9695 16.8362 22.0423 16.8969 22.107C16.9017 22.1118 16.9025 22.1183 16.9074 22.1231L18.5707 23.7865C18.713 23.9288 18.899 23.9999 19.0858 23.9999C19.2726 23.9999 19.4586 23.9288 19.6009 23.7865C19.8855 23.5018 19.8855 23.0409 19.6009 22.7571L19.1804 22.3366H20.2858C22.3882 22.3366 24.0993 20.6256 24.0993 18.5223V17.4242C24.0977 17.0207 23.7718 16.6948 23.3699 16.6948Z" fill="#4F8BBC"/>
                 </svg>
-
-
                 </div>
               </CardHeader>
-              <CardContent>
-              { !loading ? (<> <div className='pb-1 text-[24px] truncate'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
+              <CardContent className="px-3 xl:px-6">
+              { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
                 <p  className="text-[#64748B] text-xs">
 
                   {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
@@ -677,8 +691,8 @@ const handleSelectToSales = (date: Date | undefined) => {
               </CardContent>
             </Card>
 
-                        <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
+              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.revenvueClosed")}
                 </CardTitle>
@@ -688,13 +702,28 @@ const handleSelectToSales = (date: Date | undefined) => {
                   <path d="M4.00227 15.4863C4.69514 16.1061 5.48088 16.5976 6.32297 16.967L10.7515 14.1861C11.6677 13.608 12.8948 13.7447 13.6617 14.5158L15.1508 16.0049C17.3828 14.3593 18.7821 11.7266 18.7821 8.86956C18.7821 3.97878 14.8033 0 9.91253 0C5.02175 0 1.04297 3.97878 1.04297 8.86956C1.04297 11.3937 2.12088 13.8052 4.00227 15.4863ZM10.3091 9.65217H9.51601C8.29619 9.65217 7.30384 8.65982 7.30384 7.44C7.30384 6.3433 8.09479 5.44069 9.12992 5.25704V4.43478C9.12992 4.00278 9.48053 3.65217 9.91253 3.65217C10.3445 3.65217 10.6951 4.00278 10.6951 4.43478V5.21739H11.7386C12.1706 5.21739 12.5212 5.568 12.5212 6C12.5212 6.432 12.1706 6.78261 11.7386 6.78261H9.51601C9.15914 6.78261 8.86905 7.07269 8.86905 7.42956C8.86905 7.79687 9.15914 8.08695 9.51601 8.08695H10.3091C11.5289 8.08695 12.5212 9.0793 12.5212 10.2991C12.5212 11.3958 11.7303 12.2984 10.6951 12.4821V13.3033C10.6951 13.7353 10.3445 14.0859 9.91253 14.0859C9.48053 14.0859 9.12992 13.7353 9.12992 13.3033V12.5217H8.08645C7.65445 12.5217 7.30384 12.1711 7.30384 11.7391C7.30384 11.3071 7.65445 10.9565 8.08645 10.9565H10.3091C10.6659 10.9565 10.956 10.6664 10.956 10.3096C10.956 9.94226 10.6659 9.65217 10.3091 9.65217Z" fill="#ACA726"/>
                   <path d="M23.9996 11.4783H19.8257C19.4041 11.4783 19.0222 11.7329 18.8615 12.1221C18.6998 12.5124 18.7895 12.9611 19.088 13.2595L20.4372 14.6087L16.1735 18.8724L12.7374 15.4362C12.3961 15.0929 11.8598 15.0334 11.4507 15.287L0.494229 22.0696C0.00379421 22.3732 -0.146467 23.016 0.156142 23.5054C0.353359 23.8247 0.694577 24 1.04414 24C1.23197 24 1.42084 23.9499 1.59197 23.8435L11.8452 17.496L15.4347 21.0856C15.8427 21.4936 16.5022 21.4936 16.9102 21.0856L21.9127 16.0842L23.2619 17.4334C23.4612 17.6327 23.7283 17.7391 23.9996 17.7391C24.1342 17.7391 24.2699 17.7131 24.3993 17.6598C24.7895 17.4981 25.0431 17.1172 25.0431 16.6957V12.5217C25.0431 11.9457 24.5767 11.4783 23.9996 11.4783Z" fill="#ACA726"/>
                   </svg>
-
-
                 </div>
               </CardHeader>
-              <CardContent>
-                { !loading ? (<><div className='pb-1 text-[24px] truncate'>${metrics?.revenue_closed?.this_month_revenue}</div>
-                   <p  className="text-[#64748B] text-xs">
+              <CardContent className="px-3 xl:px-6">
+                { !loading ? (<>
+                  <div className="xl:hidden">
+                    <ShadTooltip>
+                      <TooltipTrigger asChild>
+                        <div className="pb-1 text-[24px] lg:text-[18px] truncate">
+                          ${metrics?.revenue_closed?.this_month_revenue}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        ${metrics?.revenue_closed?.this_month_revenue}
+                      </TooltipContent>
+                    </ShadTooltip>
+                  </div>
+                  <div className="hidden xl:block">
+                    <div className="pb-1 text-[24px] truncate">
+                      ${metrics?.revenue_closed?.this_month_revenue}
+                    </div>
+                  </div>
+                  <p  className="text-[#64748B] text-xs">
                   {metrics?.revenue_closed?.trend === 'increase' && `+${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
                   {metrics?.revenue_closed?.trend === 'decrease' && `${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
                   {metrics?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
@@ -705,8 +734,8 @@ const handleSelectToSales = (date: Date | undefined) => {
   
 
 
-          <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
-              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
+          <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
+              <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.newLeads")}
                 </CardTitle>
@@ -723,8 +752,8 @@ const handleSelectToSales = (date: Date | undefined) => {
               </div>
 
               </CardHeader>
-              <CardContent>
-               { !loading ? (<> <div className='pb-1 text-[24px] truncate'>{metrics?.new_leads?.this_month_count}</div>
+              <CardContent className="px-3 xl:px-6">
+               { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.new_leads?.this_month_count}</div>
 
                   <p  className="text-[#64748B] text-xs">
 
@@ -741,7 +770,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-5 ">
             <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader>
+              <CardHeader className="px-3 xl:px-6">
                 <div className="grid grid-cols-12 w-full gap-4">
 
                   <div className="col-span-12 md:col-span-5">
@@ -876,7 +905,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
             <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader>
+              <CardHeader className="px-3 xl:px-6">
                 <div className="flex flex-col md:flex-row justify-between w-full gap-1">
                     
                     <div className="w-[135px]">
@@ -1031,7 +1060,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                           justifyContent: "center",
                         }}
                       >
-                        <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B" }}>
+                        <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B", wordBreak: "break-all" }}>
                           {item?.stage}
                         </div>
                         <div style={{ fontSize: "15px", fontWeight: "600", color: "#111322" }}>
@@ -1173,7 +1202,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
           <div className="grid gap-4 sm:grid-cols-12">
-            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
+            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
               <LeadSourceReportView columns={columns} data={leadData} onFilterChange={handleFilterChange} setLeadData={setLeadData} />
             </Card>
           </div>

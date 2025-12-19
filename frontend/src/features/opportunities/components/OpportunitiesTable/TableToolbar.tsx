@@ -68,7 +68,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const permission = usePermissionStore((state) => state.permissions);
     const viewValue = useOpportunitiesStore((state) => state.viewValue);
-
+    const {i18n} = useTranslation();
     // if (isLoading) {
     //     return (
     //         <CommonLoader message="Loading.." />
@@ -93,12 +93,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
 
     useEffect(() => {
         const fetchAllOpportunities = async () => {
-            const res = await getOpportunity({});
+            const res = await getOpportunity({}, i18n.language);
             setOpportunities(res);
             setFilteredOpportunities(res);
         };
         fetchAllOpportunities();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (searchOpportunities.trim() === '') {
@@ -109,7 +109,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
             );
             setFilteredOpportunities(filtered);
         }
-    }, [searchOpportunities, opportunities]);
+    }, [searchOpportunities, opportunities, i18n.language]);
 
     const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
         setSelectedPipeline(value)

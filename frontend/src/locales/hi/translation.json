@@ -2495,7 +2495,13 @@
       "search_placeholder": "संपर्क खोजें...",
       "select_tags": "टैग चुनें",
       "tag_name": "टैग नाम",
-      "name_required": "नाम आवश्यक है"
+      "name_required": "नाम आवश्यक है",
+      "add": "जोड़ें",
+"grid": "ग्रिड",
+"export": "निर्यात करें",
+"import": "आयात करें",
+"filters": "फ़िल्टर",
+"submitting_data": "Enviando datos de oportunidad..."
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2655,7 +2661,9 @@
       "message": "संदेश",
       "email": "ईमेल",
       "notes": "नोट्स",
-      "task": "कार्य"
+      "task": "कार्य",
+      "drop_here": "डील्स यहाँ छोड़ें",
+"leads": "लीड्स"
     },
     "settings": {
       "fields_in_table": "टेबल में फ़ील्ड्स",

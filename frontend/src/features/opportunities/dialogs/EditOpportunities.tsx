@@ -1437,7 +1437,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [industries, setIndustries] = useState<any[]>([]);
     const [interestedList, setInterestedList] = useState<any[]>([]);
     const [selectDataLoading, setSelectDataLoading] = useState(true);
-
+    const { i18n } = useTranslation();
 
     const fetchSelectData = async () => {
         try {
@@ -1445,7 +1445,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes] = await Promise.all([
                 getPipelines(),
                 getStatuses(),
-                getEmployees(),
+                getEmployees(i18n.language),
                 getContact(),
                 getTags(),
                 getIndustryTypes(),

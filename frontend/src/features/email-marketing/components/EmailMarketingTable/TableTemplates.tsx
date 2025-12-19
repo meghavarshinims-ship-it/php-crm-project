@@ -17,14 +17,16 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbS
 import { Folder, List } from "lucide-react"
 import axios from "axios"
 import { useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
 
 // 🧩 Fetch templates for a given folder
-const fetchTemplatesByFolder = async (folderId: number, page: number, search: string) => {
+const fetchTemplatesByFolder = async (folderId: number, page: number, search: string, lang?: string) => {
   const { data } = await axios.get("/email-templates", {
     params: { 
       page, 
       name: search, 
-      email_template_folder_id: folderId 
+      email_template_folder_id: folderId,
+      lang
     },
   })
   return data
@@ -42,6 +44,7 @@ const DocumentListView: React.FC = () => {
 
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
+  const { i18n } = useTranslation()
   // const [activeTab, setActiveTab] = useState("Templates")
 
   // 📄 Fetch email templates for folder
@@ -50,8 +53,8 @@ const DocumentListView: React.FC = () => {
     isLoading: isTemplatesLoading,
     isError: isTemplatesError,
   } = useQuery({
-    queryKey: ["email-templates", folderId, page, search],
-    queryFn: () => fetchTemplatesByFolder(folderId, page, search),
+    queryKey: ["email-templates", folderId, page, search, i18n.language],
+    queryFn: () => fetchTemplatesByFolder(folderId, page, search, i18n.language),
     enabled: !!folderId,
   })
 
