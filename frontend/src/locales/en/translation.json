@@ -2313,7 +2313,9 @@
     "template_required": "Template name is required",
     "subject_required": "Subject is required",
     "folder_required": "Folder is required",
-    "main_required": "Main content is required"
+    "main_required": "Main content is required",
+    "email_subject_required": "Email Subject is required",
+    "folder_select":"Folder selection is required"
   },
   "inbox": {
     "label_inbox": "Inbox",

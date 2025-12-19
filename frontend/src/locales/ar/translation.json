@@ -2279,7 +2279,10 @@
     "template_required": "اسم القالب مطلوب",
     "subject_required": "الموضوع مطلوب",
     "folder_required": "المجلد مطلوب",
-    "main_required": "المحتوى الرئيسي مطلوب"
+    "main_required": "المحتوى الرئيسي مطلوب",
+    "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
+"folder_select": "اختيار المجلد مطلوب"
+
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",

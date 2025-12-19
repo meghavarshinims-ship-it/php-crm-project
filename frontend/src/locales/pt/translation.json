@@ -1240,7 +1240,9 @@
     "template_required": "O nome do modelo é obrigatório",
     "subject_required": "O assunto é obrigatório",
     "folder_required": "A pasta é obrigatória",
-    "main_required": "O conteúdo principal é obrigatório"
+    "main_required": "O conteúdo principal é obrigatório",
+    "email_subject_required": "O assunto do e-mail é obrigatório",
+"folder_select": "A seleção da pasta é obrigatória"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",
