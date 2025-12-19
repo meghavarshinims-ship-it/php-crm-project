@@ -1,4 +1,3 @@
-// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import './EmailNotificationCard.css'
 // import { fallBackColorClasses } from "@/components/common-table/columns/opportunitiesColumns";
 
@@ -8,8 +7,11 @@ import {
 import { useState, useEffect } from "react";
 import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg";
 import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg";
+import { useTranslation } from "react-i18next";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
+  // Initialize translation hook
+  const { t } = useTranslation();
 
   // Determine background color based on read/unread and selection
   const bgColor =
@@ -19,18 +21,18 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         ? "bg-[#F9F9FF]" // unread
         : "bg-white"; // read
 
-
-  const [AISummary, setAISummary] = useState("Analyzing conversation...")
-  const [scenario, setScenario] = useState("")
+  const [AISummary, setAISummary] = useState("Analyzing conversation...");
+  const [scenario, setScenario] = useState("");
   const [color, setColor] = useState("#e7edfaff");
 
+  // Move PROVIDER_MAP inside component and use t() properly
   const PROVIDER_MAP: Record<string, { label: string; icon: string }> = {
     gmail: {
       label: "Gmail",
       icon: GmailIcon,
     },
     outlook: {
-      label: "Outlook",
+      label: t("inbox.outlook"), // ✅ Correct: Now t() can be used
       icon: OutlookIcon,
     },
   };
@@ -248,7 +250,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                   if (isNoSummary) {
                     return "No Summary";
                   }
-                  return isAnalyzing ? "Analyzing..." : summaryText;
+                  return isAnalyzing ? t("inbox.analyzing") : summaryText;
                 })()}
               </span>
             </span>

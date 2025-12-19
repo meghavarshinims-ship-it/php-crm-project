@@ -10,6 +10,8 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
 
 type Props = {
   value: any;
@@ -38,6 +40,7 @@ export const TeamMemberSearch = ({
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
 }: Props) => {
+  const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
     label: string
@@ -120,8 +123,8 @@ export const TeamMemberSearch = ({
         value={value}
         onValueChange={onValueChange}
         placeholder={placeholder}
-        searchPlaceholder={`Search... `}
-        emptyMessage='No team member found.'
+        searchPlaceholder={t('common.search')}
+        emptyMessage={t('common.no_team_member_found')}
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
           setTeamMemberSearch(searchValue)
@@ -149,7 +152,7 @@ export const TeamMemberMultiSelect = ({
   label,
   required,
   hideLabel = false,
-  placeholder = 'Select..',
+  placeholder = 'Select...',
   className,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')

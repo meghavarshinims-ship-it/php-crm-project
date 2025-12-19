@@ -2769,7 +2769,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               control={control}
               name='primaryContactName'
               rules={{
-                required: 'Primary Contact Name is required',
+                required: t("opportunity.edit_opportunity.primary_email_required"),
                 minLength: {
                   value: 2,
                   message: 'Primary Contact Name must be at least 2 characters',
@@ -2867,7 +2867,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
-                    : t('opportunity.edit_opportunity.add_additional_contacts')}
+                    : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
@@ -3090,7 +3090,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               control={control}
               name='ownerId'
               rules={{
-                required: 'Owner is required',
+                required: t("opportunity.edit_opportunity.owner_required"),
                 validate: (value) =>
                   value !== null && value !== undefined && value !== 0,
               }}
@@ -3506,6 +3506,15 @@ const EditOpportunities = ({ }) => {
     }
   }, [id, reloadFlag])
   const { t } = useTranslation();
+    const tabs: { value: TabKey; label: string }[] = [
+    { value: 'opportunity details', label: t("opportunity.opportunity_tab.opportunity_details") },
+    { value: 'manage appointment', label: t("opportunity.opportunity_tab.manage_appointment") },
+    { value: 'calls', label: t("opportunity.opportunity_tab.calls") },
+    { value: 'text', label: t("opportunity.opportunity_tab.text") },
+    { value: 'email', label: t("opportunity.opportunity_tab.email") },
+    { value: 'notes', label: t("opportunity.opportunity_tab.notes") },
+    { value: 'tasks', label: t("opportunity.opportunity_tab.tasks") },
+  ];
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab

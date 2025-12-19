@@ -99,8 +99,10 @@ class OutlookController extends Controller
         
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
+        
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $displayName = $me['displayName'] ?? null;
+        
         $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
         ->orderBy('connection_order','desc')->exists();
         
@@ -273,9 +275,10 @@ class OutlookController extends Controller
 
             $config      = json_decode($integration->value, true);
             $accessToken = $config['access_token'];
-
+             
             // 2️⃣ Fetch full reply message
             $messageId = basename($notification['resource']);
+            \Log::warning("Test Log web",[$messageId]);
             $response  = Http::withToken($accessToken)
                 ->get("https://graph.microsoft.com/v1.0/me/messages/{$messageId}");
              
@@ -456,11 +459,7 @@ class OutlookController extends Controller
                     'is_active' => true,
                 ]);
             } catch (\Exception $e) {
-                Log::error('Failed to create notification for Outlook email reply', [
-                    'error' => $e->getMessage(),
-                    'email_log_id' => $emailLog->id ?? null,
-                    'contact_id' => $contact->id ?? null
-                ]);
+               
             }
         }
 
@@ -512,7 +511,7 @@ class OutlookController extends Controller
                     ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
             }
         } catch (\Throwable $e) {
-            \Log::warning("Failed to delete Outlook subscription: " . $e->getMessage());
+           
             // No need to abort; continue cleaning locally
         }
 

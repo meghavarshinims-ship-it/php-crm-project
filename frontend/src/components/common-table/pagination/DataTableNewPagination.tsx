@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+
 
 export interface MetaShape {
     meta: {
@@ -107,6 +109,7 @@ export function DataTableNewPagination<TRow = any>({
         }
         return pages;
     };
+  const { t } = useTranslation();
 
     // helpers for next / prev disabled states
     const canPrev = page > 1;
@@ -125,7 +128,7 @@ export function DataTableNewPagination<TRow = any>({
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    <ChevronLeft className="text-[var(--crm-btn-color)]" /> Go Back
+                    <ChevronLeft className="text-[var(--crm-btn-color)]" />  {t("pagination.go_back")}
                 </Button>
 
                 {/* Page numbers */}
@@ -169,7 +172,7 @@ export function DataTableNewPagination<TRow = any>({
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    Next <ChevronRight className="text-[var(--crm-btn-color)]" />
+                     {t("pagination.next")} <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
 
                 {/* optional slot */}
@@ -182,11 +185,11 @@ export function DataTableNewPagination<TRow = any>({
                     "Loading..."
                 ) : totalResults > 0 ? (
                     <>
-                        Showing {(page - 1) * perPage + 1} -{" "}
-                        {Math.min(page * perPage, totalResults)} of {totalResults} results
+                         {t("pagination.showing")} {(page - 1) * perPage + 1} -{" "}
+                        {Math.min(page * perPage, totalResults)} of {totalResults}  {t("pagination.results")}
                     </>
                 ) : (
-                    "No results"
+                    t("pagination.no_results")
                 )}
             </div>
         </div>

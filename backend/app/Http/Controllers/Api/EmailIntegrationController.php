@@ -47,7 +47,6 @@ class EmailIntegrationController extends Controller
             $params = [
                 'client_id' => config('services.google_email.client_id'),
                 'redirect_uri' => config('services.google_email.redirect_uri'),
-                //'scope' => 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
                 'scope' => 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
                 'response_type' => 'code',
                 'access_type' => 'offline',
@@ -453,6 +452,8 @@ class EmailIntegrationController extends Controller
                 $fullName = strstr($emailAddress, '@', true);
                 
             }
+           
+           
             // Get history ID
             $historyResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -803,7 +804,7 @@ class EmailIntegrationController extends Controller
             ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
             $gmailData = $gmailResponse->successful() ? $gmailResponse->json() : [];
-
+            
             return [
                 'id' => $profileData['id'] ?? null,
                 'email' => $profileData['email'] ?? $gmailData['emailAddress'] ?? null,

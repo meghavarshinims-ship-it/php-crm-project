@@ -164,7 +164,7 @@ function CustomPagination({
   }
 
   if (totalItems === 0) return null
-
+  const { t } = useTranslation()
   const startItem = (currentPage - 1) * itemsPerPage + 1
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
@@ -178,7 +178,7 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage - 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          <ChevronLeft className='text-blue-600' /> Go Back
+          <ChevronLeft className='text-blue-600' /> {t('pagination.go_back')}
         </Button>
 
         <div className='flex items-center space-x-1'>
@@ -212,13 +212,13 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage + 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          Next <ChevronRight className='text-blue-600' />
+          {t('pagination.next')} <ChevronRight className='text-blue-600' />
         </Button>
       </div>
 
       <div className='flex items-center space-x-4'>
         <div className='font-semibold text-gray-600'>
-          Showing {startItem} to {endItem} of {totalItems} results
+          {t('pagination.showing')} {startItem} {t('common.to')} {endItem} {t('common.of')} {totalItems} {t('pagination.results')}
         </div>
       </div>
     </div>

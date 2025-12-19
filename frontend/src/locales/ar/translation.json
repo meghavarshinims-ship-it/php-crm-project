@@ -2270,7 +2270,18 @@
     "loading_templates_available": "لا توجد قوالب متاحة",
     "loading_templates": "جاري تحميل القوالب...",
     "preview": "معاينة",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "placeholder_folder_select": "حدد مجلدًا",
+    "rename_folder": "إعادة تسمية المجلد",
+"folder_name": "اسم المجلد",
+"placeholder_folder_name": "أدخل اسم المجلد",
+"cancel": "إلغاء",
+"save": "حفظ",
+"template_required": "اسم القالب مطلوب",
+"subject_required": "الموضوع مطلوب",
+"folder_required": "المجلد مطلوب",
+"main_required": "المحتوى الرئيسي مطلوب"
+    
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",
@@ -2302,7 +2313,45 @@
     "remove_button": "إزالة",
     "discard_button": "تجاهل",
     "sending": "جاري الإرسال",
-    "ai_assistance": "مساعد الذكاء الاصطناعي"
+    "ai_assistance": "مساعد الذكاء الاصطناعي",
+    "placeholder_to": "إلى",
+"discard": "تجاهل",
+"refine": "تحسين",
+"guide_assistance": "دليل المساعدة للتحرير",
+"improve_writing": "تحسين الكتابة",
+"change_tone": "تغيير النبرة",
+"professional": "مهني",
+"friendly": "ودي",
+"creative": "إبداعي",
+"casual": "عادي",
+"persuasive": "مقنع",
+"make_longer": "إطالة",
+"make_shorter": "تقصير",
+"insert": "إدراج",
+"connect": "ربط",
+        "from": "من",
+        "analyzing": "جارٍ التحليل",
+"outlook": "آوتلوك",
+"star": "نجمة",
+"reply": "رد",
+"delete": "حذف",
+"print_all": "طباعة الكل",
+"collapse": "طي",
+"ai_summary": "ملخص الذكاء الاصطناعي",
+"analyzing_conversation": "جارٍ تحليل المحادثة...",
+"classification": "تصنيف",
+"scenario": "سيناريو",
+"action": "إجراء",
+"confidence": "ثقة",
+"suggested_subject": "موضوع مقترح",
+"generated_from_email_conversation": "تم إنشاؤه من محادثة البريد الإلكتروني",
+"ai_draft": "مسودة الذكاء الاصطناعي",
+"copied": "تم النسخ!",
+"select_email_to_view": "حدد بريدًا إلكترونيًا للعرض",
+"unable_inbox": "غير قادر على إنشاء ملخص في هذا الوقت.",
+"draft_inbox": "محتوى المسودة غير متاح",
+"unknown": "غير معروف"
+
   },
   "report": {
     "lead_conversion_header": "تقرير تحويل العملاء المحتملين",
@@ -2452,7 +2501,8 @@
       "pipeline_required": "اسم خط الأنابيب مطلوب",
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
-      "select_tags": "اختر العلامات"
+      "select_tags": "اختر العلامات",
+      "tag_name": "اسم العلامة"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -2533,7 +2583,11 @@
       "maximum": "الحد الأقصى",
       "files": "ملفات",
       " mb_per_file": " ميجابايت لكل ملف",
-      "placeholder_opportunity_name": "أدخل اسم الفرصة"
+      "placeholder_opportunity_name": "أدخل اسم الفرصة",
+       "primary_email_required": "اسم جهة الاتصال الأساسية مطلوب",
+  "owner_required": "المالك مطلوب",
+    "add_contacts_addition": "إضافة جهات اتصال إضافية"
+
     },
     "calls_opportunity": {
       "no_calls_found": "لم يتم العثور على مكالمات.",
@@ -2628,7 +2682,11 @@
           "business_name": "اسم الشركة"
         }
       }
-    }
+    },
+    "switch_tab": {
+    "tab_opportunity": "فرصة",
+    "tab_pipeline": "خط أنابيب"
+  }
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",

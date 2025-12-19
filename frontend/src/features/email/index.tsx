@@ -359,6 +359,7 @@ const Email: FC = () => {
                         <EmailViewer
                           selectedEmail={selectedEmail}
                           onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
+                          onCompose={() => setShowCompose(true)}
                           onDelete={(id) => {
                             setDeleteEmailId(Number(id));
                             setOpenConfirmDelete(true);
@@ -390,6 +391,7 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title={t("inbox.empty_card_title")}
                           description={t("inbox.empty_card_desc")}
+                          primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
