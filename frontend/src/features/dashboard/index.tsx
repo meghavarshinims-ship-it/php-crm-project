@@ -67,6 +67,7 @@ import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
 import { NotificationPopup } from "@/components/notifications/notification-popup"
+import { getEmployeeById } from "@/api/Employee";
 
 interface CalendarFormValues {
   type: string;
@@ -188,10 +189,15 @@ type ConversionRate = {
 };
 
 type Metrics = {
-  revenue_closed: RevenueClosed;
-  new_leads: NewLeads;
-  conversion_rate: ConversionRate;
-  pipeline_status: PipelineStatus;
+  data: {
+    revenue_closed: RevenueClosed;
+    new_leads: NewLeads;
+    conversion_rate: ConversionRate;
+    pipeline_status: PipelineStatus;
+  }
+  user: {
+    name: string;
+  }
 };
 
 
@@ -385,7 +391,7 @@ const handleSelectToSales = (date: Date | undefined) => {
       setLoading(true);
     try {
       const data = await getMatrix(i18n.language);
-      setMetrix(data.metrics);
+      setMetrix(data);
     } catch (error) {
       handleApiError(error, "Failed to fetch matrix");
     }finally {
@@ -486,6 +492,8 @@ const handleSelectToSales = (date: Date | undefined) => {
   useEffect(() => {
     fetchMatrix();
     fetchRevenueTask(fromDateSales, toDateSales);
+    const data = getEmployeeById(user?.id as number, i18n.language);
+    console.log("Emp:",data)
   }, [i18n.language]);
   
 
@@ -613,7 +621,7 @@ const handleSelectToSales = (date: Date | undefined) => {
             <div className='flex flex-col'>
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
               {/* <LanguageSwitcher /> */}
-              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
+              <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{metrics?.user?.name ?? ''}</h1>
             </div>
 
           </div>
@@ -641,24 +649,24 @@ const handleSelectToSales = (date: Date | undefined) => {
                     <ShadTooltip>
                       <TooltipTrigger asChild>
                         <div className="pb-1 text-[24px] lg:text-[18px] truncate">
-                          ${metrics?.pipeline_status?.this_month_revenue}
+                          ${metrics?.data?.pipeline_status?.this_month_revenue}
                         </div>
                       </TooltipTrigger>
                       <TooltipContent>
-                        ${metrics?.pipeline_status?.this_month_revenue}
+                        ${metrics?.data?.pipeline_status?.this_month_revenue}
                       </TooltipContent>
                     </ShadTooltip>
                   </div>
                   <div className="hidden xl:block">
                     <div className="pb-1 text-[24px] truncate">
-                      ${metrics?.pipeline_status?.this_month_revenue}
+                      ${metrics?.data?.pipeline_status?.this_month_revenue}
                     </div>
                   </div>
               
                    <p  className="text-[#64748B] text-xs">
-                  {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.pipeline_status?.trend === 'decrease' && `${metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.pipeline_status?.trend === 'no change' && `0% ${t("dashboard.piplinepercentage")}`}
+                  {metrics?.data?.pipeline_status?.trend === 'increase' && `+${metrics?.data?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.pipeline_status?.trend === 'decrease' && `${metrics?.data?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.pipeline_status?.trend === 'no change' && `0% ${t("dashboard.piplinepercentage")}`}
                 </p></> ) : <div className='pb-1 text-[24px]'>$0</div> }
                
               </CardContent>
@@ -681,12 +689,12 @@ const handleSelectToSales = (date: Date | undefined) => {
                 </div>
               </CardHeader>
               <CardContent className="px-3 xl:px-6">
-              { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
+              { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.data?.conversion_rate?.this_month_conversion_rate}%</div>
                 <p  className="text-[#64748B] text-xs">
 
-                  {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.conversion_rate?.trend === 'decrease' && `${metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.conversion_rate?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.conversion_rate?.trend === 'increase' && `+${metrics?.data?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.conversion_rate?.trend === 'decrease' && `${metrics?.data?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.conversion_rate?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
                 </p> </> ) : <div className='pb-1 text-[24px]'>0%</div>}
               </CardContent>
             </Card>
@@ -710,23 +718,23 @@ const handleSelectToSales = (date: Date | undefined) => {
                     <ShadTooltip>
                       <TooltipTrigger asChild>
                         <div className="pb-1 text-[24px] lg:text-[18px] truncate">
-                          ${metrics?.revenue_closed?.this_month_revenue}
+                          ${metrics?.data?.revenue_closed?.this_month_revenue}
                         </div>
                       </TooltipTrigger>
                       <TooltipContent>
-                        ${metrics?.revenue_closed?.this_month_revenue}
+                        ${metrics?.data?.revenue_closed?.this_month_revenue}
                       </TooltipContent>
                     </ShadTooltip>
                   </div>
                   <div className="hidden xl:block">
                     <div className="pb-1 text-[24px] truncate">
-                      ${metrics?.revenue_closed?.this_month_revenue}
+                      ${metrics?.data?.revenue_closed?.this_month_revenue}
                     </div>
                   </div>
                   <p  className="text-[#64748B] text-xs">
-                  {metrics?.revenue_closed?.trend === 'increase' && `+${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.revenue_closed?.trend === 'decrease' && `${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.revenue_closed?.trend === 'increase' && `+${metrics?.data?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.revenue_closed?.trend === 'decrease' && `${metrics?.data?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
                 </p></> ) :<div className='pb-1 text-[24px]'>$0</div>  }
               </CardContent>
             </Card>
@@ -753,13 +761,13 @@ const handleSelectToSales = (date: Date | undefined) => {
 
               </CardHeader>
               <CardContent className="px-3 xl:px-6">
-               { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.new_leads?.this_month_count}</div>
+               { !loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{metrics?.data?.new_leads?.this_month_count}</div>
 
                   <p  className="text-[#64748B] text-xs">
 
-                  {metrics?.new_leads?.status === 'increase' && `+${metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.new_leads?.status === 'decrease' && `${metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
-                  {metrics?.new_leads?.status === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.new_leads?.status === 'increase' && `+${metrics?.data?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.new_leads?.status === 'decrease' && `${metrics?.data?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.data?.new_leads?.status === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
 
                 </p></> ) : <div className='pb-1 text-[24px]'>0</div> }
               </CardContent>
