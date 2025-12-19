@@ -16,6 +16,8 @@ use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\CalendarAppointment;
 use Monolog\Handler\IFTTTHandler;
+use App\Helpers\DynamicTranslator;
+
 
 class EmailSequenceService
 {
@@ -728,17 +730,47 @@ class EmailSequenceService
     {
         return ['Contacts', 'Opportunities', 'Appointments'];
     }
-    public function SequenceModellist(string $model): array
-    {
-        $data = [
-            // 'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail', 'Birthday Reminder'],
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail'],
-            'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
-            'Appointments' => ['Appointment Created', 'Appointment Update'],
-            //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
-        ];
-        return $data[$model] ?? [];
+    public function SequenceModellist(string $model, ?string $lang = null): array
+{
+    // If language not provided, get from authenticated user
+    if (!$lang) {
+        $user = auth()->user();
+        $lang = $user ? $user->preferred_language : 'en';
     }
+    
+    $data = [
+        'Contacts' => $this->translateTriggers([
+            'Contact Created',
+            'Contact Updated', 
+            'Add Contact Tag',
+            'Notes Created',
+            'Task Created',
+            'Contact DND Mail'
+        ], $lang),
+        
+        'Opportunities' => $this->translateTriggers([
+            'Opportunity Created',
+            'Opportunity Updated',
+            'Opportunity Status Changed',
+            'Opportunity Stage Changed'
+        ], $lang),
+        
+        'Appointments' => $this->translateTriggers([
+            'Appointment Created',
+            'Appointment Update'
+        ], $lang),
+    ];
+    
+    return $data[$model] ?? [];
+}
+
+// Helper method for translation
+private function translateTriggers(array $triggers, string $lang): array
+{
+    return array_map(function($trigger) use ($lang) {
+        return DynamicTranslator::auto_translate($trigger, $lang);
+    }, $triggers);
+}
     public function BirthdayReminder()
     {
         $now = Carbon::now('UTC');

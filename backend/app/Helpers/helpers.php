@@ -632,8 +632,11 @@ function isMediaMessage($message, $audit)
     return false;
 }
 
-function refactorDateTimezone($date, $format)
+function refactorDateTimezone( $date, $format)
 {
+    $request = request();
+    $lang = $request->get('lang', 'en');
+    $translate = false;
     $timezone = getUserOrCompanyTimezone();
     
     // If already Carbon instance, clone to avoid mutating original
@@ -645,7 +648,7 @@ function refactorDateTimezone($date, $format)
         $carbon = Carbon::parse($date);
     }
 
-    return $carbon->timezone($timezone)->format($format);
+    return $translate ? DynamicTranslator::auto_translate($carbon->timezone($timezone)->format($format),$lang) : $carbon->timezone($timezone)->format($format);
 }
 function refactorDateTimezoneHuman($date, $format = 'human')
 {

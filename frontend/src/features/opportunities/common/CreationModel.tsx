@@ -278,27 +278,27 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
-            toast.error('Please enter title', { duration: 3000 })
+            toast.error(t('common.please_enter_title'), { duration: 3000 })
             return
         }
         if (!textRef.current || textRef.current.textContent?.trim() === '') {
-            toast.error('Please enter description', { duration: 3000 })
+            toast.error(t('common.please_enter_description'), { duration: 3000 })
             return
         }
         if (!taskReq.due_date) {
-            toast.error("Please select date", { duration: 3000 })
+            toast.error(t('common.please_select_date'), { duration: 3000 })
             return
         }
         if (!taskReq.assigned_to) {
-            toast.error("Please assign to an employee", { duration: 3000 })
+            toast.error(t('common.please_assign_employee'), { duration: 3000 })
             return
         }
         if (!taskReq.slot.start_time) {
-            toast.error("Please select start time", { duration: 3000 });
+            toast.error(t('common.please_select_start_time'), { duration: 3000 });
             return;
         }
         if (!taskReq.slot.end_time) {
-            toast.error("Please select end time", { duration: 3000 });
+            toast.error(t('common.please_select_end_time'), { duration: 3000 });
             return;
         }
 
@@ -355,13 +355,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success("Task updated successfully", { duration: 3000 })
+                toast.success(t('common.task_updated_successfully'), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
             } else {
                 await addTask(formData)
-                toast.success('Task added successfully', { duration: 3000 })
+                toast.success(t('common.task_added_successfully'), { duration: 3000 })
             }
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -383,7 +383,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             // setSlots([])
             refreshData();
         } catch (error) {
-            toast.error('Failed to add task', { duration: 3000 })
+            toast.error(t('common.failed_to_save_task'), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
