@@ -24,10 +24,10 @@ type Props = {
   className?: string
 }
 
-const useListTeamMembers = (params: any) => {
+const useListTeamMembers = (params: any, lang: string) => {
   return useQuery({
     queryKey: ['team-members', params],
-    queryFn: async () => listTeamMembers(params),
+    queryFn: async () => listTeamMembers({ ...params, lang }),
   })
 }
 
@@ -48,6 +48,7 @@ export const TeamMemberSearch = ({
   } | null>(null)
 
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+  const {i18n} = useTranslation();
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
     useListTeamMembers({
@@ -55,7 +56,7 @@ export const TeamMemberSearch = ({
       limit: 20,
       is_active: 1,
       q: debouncedSearchValue,
-    })
+    }, i18n.language)
 
   useEffect(() => {
     if (!value) {
@@ -160,7 +161,7 @@ export const TeamMemberMultiSelect = ({
     Map<string, { label: string; value: string }>
   >(new Map())
   const fetchingRef = useRef<Set<string>>(new Set())
-
+  const {i18n} = useTranslation();
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -168,7 +169,7 @@ export const TeamMemberMultiSelect = ({
       page: 1,
       limit: 20,
       q: debouncedSearchValue,
-    })
+    }, i18n.language)
 
   const searchOptions = useMemo(
     () =>
@@ -233,7 +234,7 @@ export const TeamMemberMultiSelect = ({
       // Remove from fetching set
       missingValues.forEach((val) => fetchingRef.current.delete(val))
     })
-  }, [value, searchOptions, cachedMembers])
+  }, [value, searchOptions, cachedMembers, i18n.language])
 
   const mergedOptions = useMemo(() => {
     // Ensure value is an array

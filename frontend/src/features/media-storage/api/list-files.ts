@@ -10,7 +10,8 @@ export type ListFilesParams = {
   page?: number
   per_page?: number
   pageToken?: string | undefined | null
-  trashView?: boolean | undefined
+  trashView?: boolean | undefined,
+  lang?: string
 }
 
 export const listFiles = async (

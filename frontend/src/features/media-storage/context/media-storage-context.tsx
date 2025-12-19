@@ -12,7 +12,7 @@ import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
 import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
 import { ListFilesParams } from '../api/list-files'
 import { useChunkUploadMutation } from '../hooks/useChunkUploadMutation'
-
+import { useTranslation } from 'react-i18next'
 
 type ViewMode = 'grid' | 'list'
 
@@ -55,7 +55,7 @@ setUploadProgress: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
 
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
-
+  const { i18n } = useTranslation();
   const { folderId: rawFolderId,storage} = useParams({
     from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
   })
@@ -74,7 +74,12 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     page: 1,
     per_page: 30,
     trashView: isTrashView,
+    lang: i18n.language
   })
+
+  useEffect(() => {
+    setParams(prev => ({ ...prev, lang: i18n.language }))
+  }, [i18n.language])
 
 
   useEffect(() => {

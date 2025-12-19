@@ -17,7 +17,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     selectedCalendars,
     setSelectedCalendars,
@@ -31,7 +31,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
     useListAppointments({
       calendar_id: '',
       team_member: '',
-    })
+    }, i18n.language)
 
   const handleUserToggle = (user: string) => {
     const newSelection = selectedUsers.includes(user)

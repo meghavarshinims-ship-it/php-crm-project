@@ -147,7 +147,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   })
 
   const [searchValue, setSearchValue] = useState('')
-
+  const { i18n } = useTranslation()
   // Debounce search value to avoid too many API calls
   const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
 
@@ -155,6 +155,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
+      lang: i18n.language,
     }
   )
 

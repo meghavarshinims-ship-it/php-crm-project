@@ -32,9 +32,11 @@ type Props = {
 }
 
 const useListSources = (params: any) => {
+  const { i18n } = useTranslation();
+
   return useQuery({
-    queryKey: ['sources', params],
-    queryFn: async () => getSourcesBySearch(params),
+    queryKey: ['sources', params, i18n.language],
+    queryFn: async () => getSourcesBySearch(params, i18n.language),
   })
 }
 
@@ -59,7 +61,7 @@ export const SourceSearch = ({
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
-    const { t } = useTranslation();
+    const { t , i18n} = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -128,7 +130,7 @@ export const SourceSearch = ({
           console.error('Failed to fetch source:', error)
         })
     }
-  }, [value, sourcesResponse])
+  }, [value, sourcesResponse, i18n.language])
 
   // Merge selected source with search results to persist selection
   const mergedOptions = () => {
