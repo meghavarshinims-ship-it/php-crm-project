@@ -7,6 +7,7 @@ import { SearchableSelect } from '../ui/searchable-dropdown'
 import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
 import { getTagById, getTags } from '@/api/contact'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
     value: any;
@@ -19,10 +20,10 @@ type Props = {
     className?: string
 }
 
-const useListTags = (params: any) => {
+const useListTags = (params: any, lang: string) => {
     return useQuery({
-        queryKey: ['tags', params],
-        queryFn: async () => getTags(params),
+        queryKey: ['tags', params, lang],
+        queryFn: async () => getTags(params, lang),
     })
 }
 
@@ -40,6 +41,7 @@ export const TagSearch = ({
         label: string
         value: string
     } | null>(null)
+    const {i18n} = useTranslation();
 
     const debouncedSearchValue = useDebounce(tagSearch, 500)
 
@@ -49,7 +51,7 @@ export const TagSearch = ({
             limit: 20,
             is_active: 1,
             q: debouncedSearchValue,
-        })
+        }, i18n.language)
 
     useEffect(() => {
         if (!value) {
@@ -153,7 +155,7 @@ export const TagMultiSelect = ({
         Map<string, { label: string; value: string }>
     >(new Map())
     const fetchingRef = useRef<Set<string>>(new Set())
-
+    const {i18n} = useTranslation();
     const debouncedSearchValue = useDebounce(tagSearch, 500)
 
     const { data: tagsResponse, isLoading: tagLoading } =
@@ -161,7 +163,7 @@ export const TagMultiSelect = ({
             page: 1,
             limit: 20,
             q: debouncedSearchValue,
-        })
+        }, i18n.language)
 
     const searchOptions = useMemo(
         () =>

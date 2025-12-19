@@ -144,7 +144,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
     // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
-    const { t } = useTranslation();
+    const { t , i18n} = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
@@ -152,13 +152,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const permission = usePermissionStore((state) => state.industryType);
 
     // ==================== TANSTACK QUERIES ====================
-    const { data: contact, isLoading: isLoadingContact } = useContactDetail(contactId);
-    const { data: homeRequirements = [] } = useHomeRequirements();
-    const { data: countries = [] } = useCountries();
+    const { data: contact, isLoading: isLoadingContact } = useContactDetail(contactId, i18n.language);
+    const { data: homeRequirements = [] } = useHomeRequirements(i18n.language);
+    const { data: countries = [] } = useCountries(i18n.language);
     const { data: states = [], isLoading: isStateLoading } = useStates(selectedCountryId);
     const { data: cities = [], isLoading: isCitiesLoading } = useCities(selectedStateId);
-    const { data: tags = [] } = useTags();
-    const { data: relationships = [] } = useRelationships();
+    const { data: tags = [] } = useTags(i18n.language);
+    const { data: relationships = [] } = useRelationships(i18n.language);
 
     // ==================== MUTATIONS ====================
     const updateContactMutation = useUpdateContact();

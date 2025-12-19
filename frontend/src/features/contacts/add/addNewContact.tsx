@@ -212,7 +212,7 @@ function AddContact(): React.ReactElement {
   const [sources, setSources] = useState([])
   // const { t } = useTranslation()
   const [country, setCountry] = useState<string | null>(null)
-
+  const { t, i18n } = useTranslation()
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -224,18 +224,19 @@ function AddContact(): React.ReactElement {
   // ]
 
   const fetchSources = async () => {
-    const data = await getSources()
+    const data = await getSources(i18n.language)
     setSources(data)
   }
 
   const fetchTags = async () => {
-    const data = await getTags()
+    const data = await getTags({}, i18n.language)
     setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
   }
 
   useEffect(() => {
-    fetchSources()
-  }, [])
+    fetchSources();
+    fetchTags();
+  }, [i18n.language])
 
 
   // const statusOptions = [
@@ -366,7 +367,7 @@ function AddContact(): React.ReactElement {
     const fetchStates = async () => {
       try {
         setIsStateLoading(true)
-        const res = await getStatesByCountry(selectedCountryId)
+        const res = await getStatesByCountry(selectedCountryId, i18n.language)
         setAllStates(
           res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
         )
@@ -378,7 +379,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchStates()
-  }, [selectedCountryId])
+  }, [selectedCountryId, i18n.language])
 
   // Dynamic: Cities by State
   useEffect(() => {
@@ -386,7 +387,7 @@ function AddContact(): React.ReactElement {
     const fetchCities = async () => {
       try {
         setIsCitiesLoading(true)
-        const res = await getCitiesByState(selectedStateId)
+        const res = await getCitiesByState(selectedStateId, i18n.language)
         setCities(
           res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
         )
@@ -398,7 +399,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchCities()
-  }, [selectedStateId])
+  }, [selectedStateId, i18n.language])
 
   useEffect(() => {
     form.register('profilePicture')
@@ -407,7 +408,7 @@ function AddContact(): React.ReactElement {
   useEffect(() => {
     async function fetchEmployees() {
       try {
-        const data = await getEmployees()
+        const data = await getEmployees(i18n.language)
         setEmployees(data)
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
@@ -439,15 +440,15 @@ function AddContact(): React.ReactElement {
           // realtorsRes,
           relationshipsRes,
         ] = await Promise.all([
-          getCountries(),
+          getCountries(i18n.language),
           // getStatesByCountry(1),
           getPriceRanges(),
           // getCommunities(),
           // getRegions(),
-          getTags(),
+          getTags({}, i18n.language),
           // getHomeDesigns(),
           // getRealtors(),
-          getRelationships(),
+          getRelationships(i18n.language),
         ])
         setCountries(
           countriesRes.map((c: Option) => ({
@@ -478,7 +479,7 @@ function AddContact(): React.ReactElement {
     }
     fetchStaticOptions()
     fetchEmployees()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
@@ -737,7 +738,7 @@ function AddContact(): React.ReactElement {
     })
   }, [])
 
-  const { t, i18n } = useTranslation()
+ 
   
   // Re-validate form when language changes to update error messages
   useEffect(() => {

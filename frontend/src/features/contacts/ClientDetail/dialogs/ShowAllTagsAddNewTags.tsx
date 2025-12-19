@@ -16,6 +16,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { useParams } from "@tanstack/react-router"
 import { transformContactData } from "../../components/ContactTable/table"
+import { useTranslation } from "react-i18next"
 
 type Props = {
     open: boolean,
@@ -39,6 +40,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
     // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     const [tags, setTags] = useState<{ id: number, name: string }[]>([])
+    const { i18n } = useTranslation()
 
     const fetchAllTags = async () => {
         try {
@@ -49,7 +51,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
         }
     }
     const fetchContactsById = async () => {
-        const response = await getContactById(id)
+        const response = await getContactById(id, i18n.language)
         const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
         setSelectedRowsState(data)
         setTags(data[0].tags) // set tags to data[0].tags

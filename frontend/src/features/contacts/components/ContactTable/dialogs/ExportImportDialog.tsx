@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
@@ -8,272 +8,300 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import clearSvg from "@/assets/clearFilter.svg";
-import { Trash, UploadCloud, FileIcon, FileDown, FileText } from "lucide-react";
-import { downloadContacts, getContacts, uploadContacts } from "@/api/contact";
-import { FormattedContact, RawContact } from "@/types/contact";
-import { transformContactData } from "../table";
-import { useContactStore } from "@/stores/contactStore";
-import { toast } from "sonner";
-import { useImportEmployees } from "@/hooks/useEmployees";
-import { useTranslation } from "react-i18next";
-
+} from "@/components/ui/dialog"
+import clearSvg from '@/assets/clearFilter.svg'
+import { Trash, UploadCloud, FileIcon, FileDown, FileText } from 'lucide-react'
+import { downloadContacts, getContacts, uploadContacts } from "@/api/contact"
+import { FormattedContact, RawContact } from "@/types/contact"
+import { transformContactData } from "../table"
+import { useContactStore } from "@/stores/contactStore"
+import { toast } from "sonner"
+import { useImportEmployees } from "@/hooks/useEmployees"
+ 
 type Props = {
-  open: boolean;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  mode: "export" | "import";
-  moduleName?: "employees" | "contacts";
-};
-
+  open: boolean
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>
+  mode: string
+  moduleName?: string
+}
+ 
+export const handleExport = async (format: 'csv' | 'pdf') => {
+  // setLoading(true)
+  try {
+    const blob = await downloadContacts({ type: format.toUpperCase() },
+      { responseType: 'blob', });
+    const mimeType =
+      format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+    const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+ 
+    const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+ 
+    toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+    // setOpen(false);
+  } catch (error) {
+    toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+  } finally {
+    // setLoading(false)
+  }
+}
+ 
 const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
-  const { t } = useTranslation();
-  const [file, setFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const isAnyThingChangedInContactDetails = useContactStore(
-    (state) => state.isAnyThingChangedInContactDetails
-  );
-  const setIsAnyThingChangedInContactDetails = useContactStore(
-    (state) => state.setIsAnyThingChangedInContactDetails
-  );
-
+  const fileRef = useRef<HTMLInputElement | null>(null)
+  const [file, setFile] = useState<File | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+  const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
   const { mutate: uploadEmployees, isPending } = useImportEmployees();
-
-  const handleExport = async (format: "csv" | "pdf") => {
-    setLoading(true);
+ 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0]
+    if (selected) {
+      setFile(selected)
+    }
+  }
+ 
+  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault()
+    setIsDragging(false)
+    const droppedFile = e.dataTransfer.files?.[0]
+    if (droppedFile) {
+      setFile(droppedFile)
+    }
+  }
+ 
+  const handleExport = async (format: 'csv' | 'pdf') => {
+    setLoading(true)
     try {
-      const blob = await downloadContacts(
-        { type: format.toUpperCase() },
-        { responseType: "blob" }
-      );
-
+      const blob = await downloadContacts({ type: format.toUpperCase() },
+        { responseType: 'blob', });
       const mimeType =
-        format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
-      const filename =
-        format === "csv"
-          ? t("import_export.contacts_csv")
-          : t("import_export.contacts_pdf");
-
+        format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+ 
       const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.href = url;
-      link.setAttribute("download", filename);
+      link.setAttribute('download', filename);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-
-      toast.success(
-        t("import_export.export_success", {
-          format: format.toUpperCase(),
-        })
-      );
+ 
+      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
       setOpen(false);
-    } catch {
-      toast.error(
-        t("import_export.export_failed", {
-          format: format.toUpperCase(),
-        })
-      );
+    } catch (error) {
+      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
-
+  }
+ 
   const importContacts = async () => {
-    if (!file) return;
-
+    if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error(t("import_export.file_size_error"));
+      return toast.error("File size should be less than 25 MB", { duration: 3000 });
     }
-
-    setLoading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-
+    setLoading(true)
+ 
+    const formData = new FormData()
+    formData.append('file', file as File)
     try {
-      await uploadContacts(formData);
-      const response = await getContacts();
-      const data: FormattedContact[] = transformContactData(
-        response as unknown as RawContact[]
-      );
-      useContactStore.setState({ contacts: data });
-
-      toast.success(t("import_export.import_success"));
-      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
-      setOpen(false);
-      setFile(null);
+      await uploadContacts(formData)
+      const response = await getContacts()
+      const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+      useContactStore.setState({ contacts: data })
+      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
+      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+      setOpen(false)
+      setFile(null)
     } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message ??
-          t("import_export.import_failed")
-      );
+      const resData = error.response.data;
+      if (resData && resData.message) {
+        toast.error(resData.failures_count ? `${resData.failures_count} contacts failed to import` : resData.message, { duration: 3000 })
+      } else {
+        toast.error("Failed to import contacts", { duration: 3000 })
+      }
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
-
+  }
+ 
   const importEmployees = async () => {
-    if (!file) return;
-
+    if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error(t("import_export.file_size_error"));
+      return toast.error("File size should be less than 25 MB", { duration: 3000 });
     }
-
-    const formData = new FormData();
-    formData.append("file", file);
-
+    // setLoading(true)
+ 
+    const formData = new FormData()
+    formData.append('file', file as File)
     uploadEmployees(formData, {
       onSuccess: () => {
         setFile(null);
         setOpen(false);
       },
     });
-  };
-
-  const downloadSampleCSV = () => {
+  }
+ 
+  const downloadSampleCSV = (moduleName: any) => {
     const link = document.createElement("a");
-    link.href =
-      moduleName === "employees"
-        ? "/sample-employees-import.csv"
-        : "/sample-contact-import.csv";
+    if (moduleName === 'employees') {
+      link.href = "/sample-employees-import.csv";
+    } else {
+      link.href = "/sample-contact-import.csv";
+    }
     link.download = "sample.csv";
     link.click();
-  };
-
+  }
+ 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md bg-white">
+      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white">
         <DialogClose asChild>
           <Button
-            variant="ghost"
-            className="absolute right-2 top-2"
             onClick={() => {
-              setOpen(false);
-              setFile(null);
+              setOpen(false)
+              setFile(null)
             }}
+            className="absolute right-2 top-2 rounded-sm ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
+            aria-label="Close"
+            variant="ghost"
           >
-            <img src={clearSvg} alt="" className="h-4 w-4" />
+            <img src={clearSvg} alt="" className='h-4 w-4' />
           </Button>
         </DialogClose>
-
         <DialogHeader>
-          <DialogTitle>
-            {mode === "export"
-              ? t("import_export.export")
-              : t("import_export.import")}
-          </DialogTitle>
+          <DialogTitle>{mode === 'export' ? 'Export' : 'Import'}</DialogTitle>
           <DialogDescription>
-            {mode === "export"
-              ? t("import_export.export_description", { module: moduleName })
-              : t("import_export.import_description", { module: moduleName })}
+            {mode === 'export'
+              ? `Export ${moduleName === 'employees' ? 'employees' : 'contacts'} to CSV or PDF`
+              : `Import ${moduleName === 'employees' ? 'employees' : 'contacts'} from CSV`}
           </DialogDescription>
         </DialogHeader>
-
+ 
         {(isPending || loading) ? (
           <div className="text-center py-8">
-            <div className="animate-spin h-6 w-6 border-b-2 mx-auto" />
-            <p className="mt-2 text-sm">
-              {mode === "import"
-                ? t("import_export.importing")
-                : t("import_export.preparing")}
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
+            <p className="mt-2 text-gray-600 text-sm">
+              {mode === 'import' ? `Importing ${moduleName === 'employees' ? 'employees' : 'contacts'}...` : 'Preparing download...'}
             </p>
           </div>
         ) : (
           <>
-            {mode === "import" && (
+            {mode === 'import' && (
               <>
+                {/* Upload Box with Drag-and-Drop */}
                 <label
+                  htmlFor="fileInput"
                   onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
+                    e.preventDefault()
+                    setIsDragging(true)
                   }}
                   onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    setFile(e.dataTransfer.files?.[0] ?? null);
-                  }}
-                  className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-md cursor-pointer ${
-                    isDragging ? "border-blue-400 bg-blue-50" : "border-gray-300"
-                  } ${file ? "hidden" : ""}`}
+                  onDrop={handleDrop}
+                  className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-md cursor-pointer bg-gray-50 text-center text-sm space-y-1 transition ${isDragging ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
+                    } ${file ? 'hidden' : ''}`}
                 >
-                  <UploadCloud />
-                  <p className="font-medium">
-                    {t("import_export.click_upload")}
-                  </p>
-                  <p className="text-xs">
-                    {t("import_export.drag_drop")}
-                  </p>
+                  <UploadCloud className="w-6 h-6 text-gray-400" />
+                  <div className="flex items-center gap-1">
+                    <p className="font-medium">Click to upload</p>
+                    <p className="text-gray-500">or drag and drop</p>
+                  </div>
+                  <p className="text-gray-400 text-xs">CSV (max 1MB)</p>
                   <input
+                    id="fileInput"
                     type="file"
                     accept=".csv"
-                    hidden
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    className="hidden"
+                    onChange={handleFileChange}
+                    ref={fileRef}
                   />
                 </label>
-
+ 
+                {/* File Preview */}
                 {file && (
-                  <div className="flex justify-between mt-4 border p-3 rounded">
-                    <div className="flex gap-2">
-                      <FileIcon />
-                      <div>
-                        <p>{file.name}</p>
-                        <p className="text-xs text-gray-500">
-                          {(file.size / 1024).toFixed(0)} KB
-                        </p>
+                  <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="text-sm flex items-center gap-2">
+                        <FileIcon className="w-6 h-6 text-gray-400" />
+                        <div className="">
+                          <p className="font-medium">{file.name}</p>
+                          <p className="text-xs text-gray-500">
+                            {(file.size / 1024).toFixed(0)} KB – 100% uploaded
+                          </p>
+                        </div>
                       </div>
                     </div>
-                    <button onClick={() => setFile(null)}>
+                    <button onClick={() => {
+                      if (fileRef.current) {
+                        fileRef.current.value = ''
+                      }
+                      setFile(null)
+                    }} className="text-sm text-red-500 hover:underline">
                       <Trash />
                     </button>
                   </div>
                 )}
-
-                <span
-                  onClick={downloadSampleCSV}
-                  className="text-sm text-blue-500 cursor-pointer"
-                >
-                  {t("import_export.sample_csv")}
-                </span>
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => downloadSampleCSV(moduleName)}>Sample CSV format</span>
               </>
             )}
-
-            {mode === "export" && (
-              <div className="flex gap-3 mt-4">
-                <Button variant="outline" onClick={() => handleExport("csv")}>
-                  <FileText /> {t("import_export.export_csv")}
+ 
+            {mode === 'export' && (
+              <div className="flex justify-center items-center gap-3 mt-4">
+                <Button
+                  variant="outline"
+                  className="flex justify-between items-center h-[150px]"
+                  onClick={() => handleExport('csv')}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <FileText className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
+                    <p>
+                      Export as CSV
+                    </p>
+                  </div>
                 </Button>
-                <Button variant="outline" onClick={() => handleExport("pdf")}>
-                  <FileDown /> {t("import_export.export_pdf")}
+                <Button
+                  variant="outline"
+                  className="flex justify-between items-center h-[150px]"
+                  onClick={() => handleExport('pdf')}
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <FileDown className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
+                    <p>
+                      Export as PDF
+                    </p>
+                  </div>
                 </Button>
               </div>
             )}
           </>
         )}
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
-            {t("common.cancel")}
-          </Button>
-          {mode === "import" && (
-            <Button
-              disabled={!file}
-              onClick={() =>
-                moduleName === "employees"
-                  ? importEmployees()
-                  : importContacts()
-              }
-            >
-              {t("common.upload")}
-            </Button>
-          )}
+        <DialogFooter className="mt-6">
+          <DialogClose asChild>
+            <Button variant="outline" onClick={() => {
+              setOpen(false)
+              setFile(null)
+            }}>Cancel</Button>
+          </DialogClose>
+          {mode === 'import' && <Button disabled={!file} onClick={() => {
+            if (moduleName === 'employees') {
+              importEmployees()
+            } else {
+              importContacts()
+            }
+          }} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Upload</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-};
-
-export default ExportImportDialog;
+  )
+}
+ 
+export default ExportImportDialog
