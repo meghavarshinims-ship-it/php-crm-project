@@ -28,21 +28,21 @@ import {
 // ============================================
 export const contactKeys = {
     all: ['contacts'] as const,
-    detail: (id: number) => [...contactKeys.all, 'detail', id] as const,
-    appointments: (id: number) => [...contactKeys.all, 'appointments', id] as const,
-    activities: (id: number) => [...contactKeys.all, 'activities', id] as const,
-    callLogs: (id: number) => [...contactKeys.all, 'callLogs', id] as const,
-    emailLogs: (id: number) => [...contactKeys.all, 'emailLogs', id] as const,
+    detail: (id: number, lang?: string) => [...contactKeys.all, 'detail', id, lang] as const,
+    appointments: (id: number, lang?: string) => [...contactKeys.all, 'appointments', id, lang] as const,
+    activities: (id: number, lang?: string) => [...contactKeys.all, 'activities', id, lang] as const,
+    callLogs: (id: number, lang?: string) => [...contactKeys.all, 'callLogs', id, lang] as const,
+    emailLogs: (id: number, lang?: string) => [...contactKeys.all, 'emailLogs', id, lang] as const,
     messageLogs: (id: number, type: string) => [...contactKeys.all, 'messageLogs', id, type] as const,
-    notes: (id: number) => [...contactKeys.all, 'notes', id] as const,
-    tasks: (id: number) => [...contactKeys.all, 'tasks', id] as const,
+    notes: (id: number, lang?: string) => [...contactKeys.all, 'notes', id, lang] as const,
+    tasks: (id: number, lang?: string) => [...contactKeys.all, 'tasks', id, lang] as const,
     canSendCustom: (id: number) => [...contactKeys.all, 'canSendCustom', id] as const,
-    homeRequirements: ['homeRequirements'] as const,
-    countries: ['countries'] as const,
+    homeRequirements: (lang?: string) => ['homeRequirements', lang] as const,
+    countries: (lang?: string) => ['countries', lang] as const,
     states: (countryId: number) => ['states', countryId] as const,
     cities: (stateId: number) => ['cities', stateId] as const,
-    tags: ['tags'] as const,
-    relationships: ['relationships'] as const,
+    tags: (lang?: string) => ['tags', lang] as const,
+    relationships: (lang?: string) => ['relationships', lang] as const,
 };
 
 // ============================================
@@ -52,10 +52,10 @@ export const contactKeys = {
 /**
  * Fetch contact details by ID
  */
-export const useContactDetail = (contactId: number) => {
+export const useContactDetail = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.detail(contactId),
-        queryFn: () => getContactById(contactId),
+        queryKey: contactKeys.detail(contactId, lang),
+        queryFn: () => getContactById(contactId, lang),
         staleTime: 5 * 60 * 1000, // 5 minutes
         gcTime: 10 * 60 * 1000, // 10 minutes
         enabled: !!contactId,
@@ -65,10 +65,10 @@ export const useContactDetail = (contactId: number) => {
 /**
  * Fetch appointments for a contact
  */
-export const useAppointments = (contactId: number) => {
+export const useAppointments = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.appointments(contactId),
-        queryFn: () => getAppointments(contactId),
+        queryKey: contactKeys.appointments(contactId, lang),
+        queryFn: () => getAppointments(contactId, lang),
         staleTime: 2 * 60 * 1000, // 2 minutes
         enabled: !!contactId,
     });
@@ -77,10 +77,10 @@ export const useAppointments = (contactId: number) => {
 /**
  * Fetch recent activities for a contact
  */
-export const useRecentActivities = (contactId: number) => {
+export const useRecentActivities = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.activities(contactId),
-        queryFn: () => getRecentActivities(contactId),
+        queryKey: contactKeys.activities(contactId, lang),
+        queryFn: () => getRecentActivities(contactId, lang),
         staleTime: 2 * 60 * 1000,
         enabled: !!contactId,
     });
@@ -89,10 +89,10 @@ export const useRecentActivities = (contactId: number) => {
 /**
  * Fetch call logs for a contact
  */
-export const useCallLogs = (contactId: number) => {
+export const useCallLogs = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.callLogs(contactId),
-        queryFn: () => getCallLogs(contactId),
+        queryKey: contactKeys.callLogs(contactId, lang),
+        queryFn: () => getCallLogs(contactId, lang),
         staleTime: 1 * 60 * 1000, // 1 minute
         enabled: !!contactId,
     });
@@ -101,10 +101,10 @@ export const useCallLogs = (contactId: number) => {
 /**
  * Fetch email logs for a contact
  */
-export const useEmailLogs = (contactId: number) => {
+export const useEmailLogs = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.emailLogs(contactId),
-        queryFn: () => getMailLogs(contactId),
+        queryKey: contactKeys.emailLogs(contactId, lang),
+        queryFn: () => getMailLogs(contactId, lang),
         staleTime: 2 * 60 * 1000,
         enabled: !!contactId,
     });
@@ -130,10 +130,10 @@ export const useMessageLogs = (
 /**
  * Fetch notes for a contact
  */
-export const useNotes = (contactId: number) => {
+export const useNotes = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.notes(contactId),
-        queryFn: () => getNotes(contactId, 'contact_id'),
+        queryKey: contactKeys.notes(contactId, lang),
+        queryFn: () => getNotes(contactId, 'contact_id', lang),
         staleTime: 2 * 60 * 1000,
         enabled: !!contactId,
     });
@@ -142,10 +142,10 @@ export const useNotes = (contactId: number) => {
 /**
  * Fetch tasks for a contact
  */
-export const useTasks = (contactId: number) => {
+export const useTasks = (contactId: number, lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.tasks(contactId),
-        queryFn: () => getTasks(contactId, 'contact_id'),
+        queryKey: contactKeys.tasks(contactId, lang),
+        queryFn: () => getTasks(contactId, 'contact_id', lang),
         staleTime: 2 * 60 * 1000,
         enabled: !!contactId,
     });
@@ -166,10 +166,10 @@ export const useCanSendCustomMessage = (contactId: number) => {
 /**
  * Fetch home requirements
  */
-export const useHomeRequirements = () => {
+export const useHomeRequirements = (lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.homeRequirements,
-        queryFn: () => getHomeRequirements(),
+        queryKey: contactKeys.homeRequirements(lang),
+        queryFn: () => getHomeRequirements(lang),
         staleTime: 10 * 60 * 1000, // 10 minutes - rarely changes
     });
 };
@@ -177,10 +177,10 @@ export const useHomeRequirements = () => {
 /**
  * Fetch countries
  */
-export const useCountries = () => {
+export const useCountries = (lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.countries,
-        queryFn: () => getCountries(),
+        queryKey: contactKeys.countries(lang),
+        queryFn: () => getCountries(lang),
         staleTime: 30 * 60 * 1000, // 30 minutes - rarely changes
     });
 };
@@ -212,10 +212,10 @@ export const useCities = (stateId: number | null) => {
 /**
  * Fetch tags
  */
-export const useTags = () => {
+export const useTags = (lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.tags,
-        queryFn: () => getTags(),
+        queryKey: contactKeys.tags(lang),
+        queryFn: () => getTags({}, lang),
         staleTime: 10 * 60 * 1000,
     });
 };
@@ -223,10 +223,10 @@ export const useTags = () => {
 /**
  * Fetch relationships
  */
-export const useRelationships = () => {
+export const useRelationships = (lang?: string) => {
     return useQuery({
-        queryKey: contactKeys.relationships,
-        queryFn: () => getRelationships(),
+        queryKey: contactKeys.relationships(lang),
+        queryFn: () => getRelationships(lang),
         staleTime: 30 * 60 * 1000,
     });
 };

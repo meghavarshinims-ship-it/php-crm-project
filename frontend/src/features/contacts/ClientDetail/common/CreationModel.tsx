@@ -591,7 +591,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? "Updating..." : "Adding..."}
+                            {noteId ? t('contact.details.task_tab.updating') : t('contact.details.task_tab.adding')}
                         </>
                     ) : (
                         noteId ? t("contact.details.client_notes_tab.update_notes_title") : t("contact.details.client_notes_tab.add_notes_title")
@@ -774,7 +774,7 @@ export function TimePicker({
     const popoverRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
     const isInitialMount = useRef<string | null>(null);
-
+    const { t } = useTranslation()
     // Close popover when clicking outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -892,12 +892,12 @@ export function TimePicker({
                     className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg"
                 >
                     <div className="p-4">
-                        <div className="text-sm font-semibold mb-3 text-gray-700">Select Time</div>
+                        <div className="text-sm font-semibold mb-3 text-gray-700">{t('common.select_time')}</div>
 
                         <div className="flex gap-3 mb-4">
                             {/* Hour Selector */}
                             <div className="flex-1">
-                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">{t('common.hour')}</div>
                                 <div ref={hourRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {hours.map((hour) => {
                                         const isDisabledHour =
@@ -926,7 +926,7 @@ export function TimePicker({
 
                             {/* Minute Selector */}
                             <div className="flex-1">
-                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">{t('common.minute')}</div>
                                 <div ref={minuteRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {minutes.map((minute) => {
                                         let isDisabledMinute = false;
@@ -1140,7 +1140,7 @@ const TaskModel = ({
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success("Task updated successfully", { duration: 3000 })
+                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
 
                 setEditMode(false)
                 setSelectedTask(null)
@@ -1153,7 +1153,7 @@ const TaskModel = ({
             else {
                 // 🆕 CREATE (POST)
                 await addTask(formData)
-                toast.success("Task added successfully", { duration: 3000 })
+                toast.success(t('common.task_added_succesfully'), { duration: 3000 })
 
                 setTaskReq({
                     title: '',
@@ -1189,7 +1189,7 @@ const TaskModel = ({
             }
 
         } catch (error) {
-            toast.error("Failed to save task", { duration: 3000 })
+            toast.error(t('common.failed_to_save_task'), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -1352,7 +1352,7 @@ const TaskModel = ({
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Status</p>
+                    <p className="font-semibold text-sm rounded-lg mb-1">{t('common.status')}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -1361,12 +1361,12 @@ const TaskModel = ({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Status" />
+                                <SelectValue placeholder={t('common.select_status')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="todo">To Do</SelectItem>
-                                <SelectItem value="in_progress">In Progress</SelectItem>
-                                <SelectItem value="done">Done</SelectItem>
+                                <SelectItem value="todo">{t('common.to_do')}</SelectItem>
+                                <SelectItem value="in_progress">{t('common.in_progress')}</SelectItem>
+                                <SelectItem value="done">{t('common.done')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -1374,7 +1374,7 @@ const TaskModel = ({
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Priority</p>
+                    <p className="font-semibold text-sm rounded-lg mb-1">{t('common.priority')}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -1383,12 +1383,12 @@ const TaskModel = ({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Priority" />
+                                <SelectValue placeholder={t('common.select_priority')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="low">Low</SelectItem>
-                                <SelectItem value="medium">Medium</SelectItem>
-                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="low">{t('common.low')}</SelectItem>
+                                <SelectItem value="medium">{t('common.medium')}</SelectItem>
+                                <SelectItem value="high">{t('common.high')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>

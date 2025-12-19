@@ -144,7 +144,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
     // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
-    const { t } = useTranslation();
+    const { t , i18n} = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
@@ -152,13 +152,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const permission = usePermissionStore((state) => state.industryType);
 
     // ==================== TANSTACK QUERIES ====================
-    const { data: contact, isLoading: isLoadingContact } = useContactDetail(contactId);
-    const { data: homeRequirements = [] } = useHomeRequirements();
-    const { data: countries = [] } = useCountries();
+    const { data: contact, isLoading: isLoadingContact } = useContactDetail(contactId, i18n.language);
+    const { data: homeRequirements = [] } = useHomeRequirements(i18n.language);
+    const { data: countries = [] } = useCountries(i18n.language);
     const { data: states = [], isLoading: isStateLoading } = useStates(selectedCountryId);
     const { data: cities = [], isLoading: isCitiesLoading } = useCities(selectedStateId);
-    const { data: tags = [] } = useTags();
-    const { data: relationships = [] } = useRelationships();
+    const { data: tags = [] } = useTags(i18n.language);
+    const { data: relationships = [] } = useRelationships(i18n.language);
 
     // ==================== MUTATIONS ====================
     const updateContactMutation = useUpdateContact();
@@ -233,27 +233,27 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     }));
 
     const genderOptions: SelectOption[] = [
-        { value: 'MALE', label: 'Male' },
-        { value: 'FEMALE', label: 'Female' },
-        { value: 'OTHER', label: 'Other' }
+        { value: 'MALE', label: t('common.male') },
+        { value: 'FEMALE', label: t('common.female') },
+        { value: 'OTHER', label: t('common.other') },
     ];
 
     const hearAboutOptions: SelectOption[] = [
-        { value: 'friend_or_colleague', label: 'Friend or Colleague' },
-        { value: "google_search", label: 'Google Search' },
-        { value: 'social_media', label: 'Social Media' },
-        { value: 'facebook', label: 'Facebook' },
-        { value: 'linkedin', label: 'LinkedIn' },
-        { value: 'event_or_conference', label: 'Event or Conference' },
-        { value: 'partner_referral', label: 'Partner Referral' },
-        { value: 'website_signup', label: 'Website Signup' },
-        { value: 'other', label: 'Other' },
+        { value: 'friend_or_colleague', label: t('common.friend_or_colleague') },
+        { value: "google_search", label: t('common.google_search') },
+        { value: 'social_media', label: t('common.social_media') },
+        { value: 'facebook', label: t('common.facebook') },
+        { value: 'linkedin', label: t('common.linkedin') },
+        { value: 'event_or_conference', label: t('common.event_or_conference') },
+        { value: 'partner_referral', label: t('common.partner_referral') },
+        { value: 'website_signup', label:  t('common.website_signup') },
+        { value: 'other', label:  t('common.other') },
     ];
 
     const areaOptions: SelectOption[] = [
-        { value: "downtown", label: "Downtown" },
-        { value: "suburbs", label: "Suburbs" },
-        { value: "countryside", label: "Countryside" }
+        { value: "downtown", label: t('common.downtown') },
+        { value: "suburbs", label: t('common.suburbs') },
+        { value: "countryside", label: t('common.countryside') }
     ];
 
     const homeTypeOptions: SelectOption[] = contact?.homeType
@@ -557,13 +557,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: () => {
                     toast.success(
-                        `${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`,
+                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} updated successfully`,
                         { duration: 3000 }
                     );
                 },
                 onError: (error: any) => {
                     toast.error(
-                        `Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` +
+                        `Failed to update ${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")}: ` +
                         (error.response?.data.message || 'Unknown error'),
                         { duration: 3000 }
                     );
@@ -715,8 +715,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <FormInput
                                     control={form.control}
                                     name="source_url"
-                                    label={"Source Url"}
-                                    placeholder={"Source Url"}
+                                    label={t("common.source_url")}
+                                    placeholder={t("common.source_url")}
                                     onChangeFn={() => setVerifiedPersonalEmail(false)}
                                     externalError={verifyingPersonalEmailError}
                                 />
@@ -836,7 +836,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             />
 
                             {permission === "homeBuilder" && (
-                                <FormInput control={form.control} name="intendToBuy" label={t("contact.details.intend_buy")} placeholder={t("contact.details.placeholder_intend_to_buy")} />
+                                <FormInput control={form.control} name="intendToBuy" label={t("common.intend_buy")} placeholder={t("common.placeholder_intend_to_buy")} />
                             )}
 
                             {permission === "homeBuilder" && (
@@ -863,10 +863,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             {permission === "homeBuilder" && (
                                 <>
-                                    <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
-                                    <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
-                                    <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
-                                    <FormSelect control={form.control} name="relationship" label="Relationship" placeholder="Select Relationship" options={relationshipOptions} />
+                                    <FormInput control={form.control} name="secondaryName" label={t('common.secondary_name')} placeholder={t('common.placeholder_secondary_name')} />
+                                    <FormInput control={form.control} name="secondaryContactNo" label={t('common.secondary_contact_no')} placeholder={t('common.placeholder_secondary_contact_no')} />
+                                    <FormInput control={form.control} name="secondaryEmail" label={t('common.secondary_email')} placeholder={t('common.placeholder_secondary_email')} />
+                                    <FormSelect control={form.control} name="relationship" label={t('common.relationship')} placeholder={t('common.placeholder_relationship')} options={relationshipOptions} />
                                     {/* <Controller
                                         control={form.control}
                                         name="estimatedMoveInDate"
@@ -883,15 +883,15 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     <DatePickerDOBForm
                                         control={form.control}
                                         name="estimated_move_in"
-                                        label="Estimated Move in Date"
-                                        placeholder="Select Estimated Move in Date"
+                                        label={t('common.estimated_move_in')}
+                                        placeholder={t('common.placeholder_estimated_move_in')}
                                     />
 
 
 
-                                    <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
-                                    <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
-                                    <FormInput control={form.control} name="totalFamilyMembers" label="Total Family Members" placeholder="Enter Total Family Members" />
+                                    <FormTextarea control={form.control} name="aboutClient" label={t('common.about_client')} placeholder={t('common.placeholder_about_client')} />
+                                    <FormTextarea control={form.control} name="specialInstruction" label={t('common.special_instruction')} placeholder={t('common.placeholder_special_instruction')} />
+                                    <FormInput control={form.control} name="totalFamilyMembers" label={t('common.total_family_members')} placeholder={t('common.placeholder_total_family_members')} />
                                 </>
                             )}
                         </CollapsibleSection>

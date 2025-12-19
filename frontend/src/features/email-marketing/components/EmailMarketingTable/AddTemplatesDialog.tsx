@@ -326,7 +326,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
       resetForm();                    // 🔹 reset your form
       fetchTemplates();               // 🔹 trigger API only when dialog opens
     }
-  }, [openTemplate]);
+  }, [openTemplate, i18n.language]);
 
   const [templates, setTemplates] = useState<DefaultEmailTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -334,7 +334,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   const fetchTemplates = async () => {
     setLoading(true);                 // 🔹 moved here for clarity
     try {
-      const response = await getDefaultEmailTemplates();
+      const response = await getDefaultEmailTemplates(i18n.language);
       setTemplates(response);
     } catch (error) {
       console.error("❌ Failed to fetch templates", error);
@@ -436,7 +436,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                     }
                   >
                     <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
-                      <SelectValue placeholder="Select a folder" />
+                      <SelectValue placeholder={t("email_template.placeholder_folder_select")}/>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>

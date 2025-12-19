@@ -46,7 +46,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-         const { t } = useTranslation();
+         const { t , i18n} = useTranslation();
     
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -63,14 +63,14 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         setLoading(true)
         const fetchSources = async () => {
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500}, i18n.language );
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
             }
         };
         fetchSources();
-    }, []);
+    }, [i18n.language]);
 
     /** Search **/
     const handleSearch = async () => {
@@ -172,10 +172,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             setDateRange({ from: firstDay, to: lastDay });
             setVisibleMonth(firstDay);
 
-            const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
+            const members = (await listTeamMembers({ page: 1, limit: 500 }, i18n.language))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
-            const src = await listSources({ page: 1, limit: 500 });
+            const src = await listSources({ page: 1, limit: 500 }, i18n.language);
             setSources(src || []);
             setSourceIds(src.map((s: any) => s.id));
 
@@ -183,7 +183,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (initialLoaded) {

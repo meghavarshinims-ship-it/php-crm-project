@@ -97,7 +97,7 @@ class CalendarController extends Controller
 
             
             $request->merge([
-                'translate' => true,
+                'translation' => true,
                 'lang' => $lang,
             ]);
 

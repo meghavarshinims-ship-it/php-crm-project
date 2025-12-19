@@ -576,7 +576,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     async function fetchPipelines() {
       try {
 
-        const pipes = await getPipelines({});
+        const pipes = await getPipelines({}, i18n.language);
         const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
           id: p.id,
           name: p.name,
@@ -590,7 +590,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
     fetchPipelines()
     checkWhatsAppStatus()
-  }, [])
+  }, [i18n.language])
 
 
 

@@ -83,7 +83,7 @@ const { t, i18n } = useTranslation();
         setLoading(true)
         const fetchTeamMembers = async () => {
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500 }, i18n.language);
                 const members = res?.data || [];
                 const allOwnerIds = members.map((m: any) => m.id);
                 setOwnerIds(allOwnerIds);
@@ -93,12 +93,12 @@ const { t, i18n } = useTranslation();
             }
         };
         fetchTeamMembers();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500 }, i18n.language);
                 setSources(res || []);
 
                 const allSourceIds = (res || []).map((s: any) => s.id);
@@ -109,7 +109,7 @@ const { t, i18n } = useTranslation();
             }
         };
         fetchSources();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         const allStatuses = ["Converted", "Not Converted"];

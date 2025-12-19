@@ -4,6 +4,8 @@ import {
 } from '@radix-ui/react-icons'
 import { Table } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from 'react-i18next'
+useTranslation
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>
@@ -12,6 +14,7 @@ interface DataTablePaginationProps<TData> {
 export function DataTablePagination<TData>({
   table,
 }: DataTablePaginationProps<TData>) {
+  const { t } = useTranslation()
   const pageCount = table.getPageCount()
   const pageIndex = table.getState().pagination.pageIndex
 
@@ -60,7 +63,7 @@ export function DataTablePagination<TData>({
           disabled={!table.getCanPreviousPage()}
         >
           <ChevronLeftIcon className="mr-2 h-4 w-4" />
-          Previous
+          {t('common.previous')}
         </Button>
       </div>
       <div className="absolute left-1/2 -translate-x-1/2 flex items-center space-x-1">
@@ -73,7 +76,7 @@ export function DataTablePagination<TData>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          {t('common.next')}
           <ChevronRightIcon className="ml-2 h-4 w-4" />
         </Button>
       </div>

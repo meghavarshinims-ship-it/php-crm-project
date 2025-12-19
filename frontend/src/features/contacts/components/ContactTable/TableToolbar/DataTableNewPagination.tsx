@@ -3,6 +3,7 @@ import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 export interface MetaShape {
     meta: {
@@ -47,6 +48,7 @@ export function DataTableNewPagination<TRow = any>({
         staleTime: 1000 * 60,
         refetchOnWindowFocus: false,
     });
+    const { t } = useTranslation();
 
     // ✅ Keep react-table happy (single page)
     useEffect(() => {
@@ -144,7 +146,7 @@ export function DataTableNewPagination<TRow = any>({
                         }}
                     >
                         <ChevronLeft className="h-4 w-4" />
-                        Previous
+                        {t('common.previous')}
                     </Button>
                 </div>
 
@@ -196,7 +198,7 @@ export function DataTableNewPagination<TRow = any>({
                             setOffset(prev => prev + perPage);
                         }}
                     >
-                        Next
+                        {t('common.next')}
                         <ChevronRight className="h-4 w-4" />
                     </Button>
 
@@ -204,8 +206,8 @@ export function DataTableNewPagination<TRow = any>({
             </div>
             <div className="text-[#64748B] font-semibold">
                 {metaQuery.isLoading
-                    ? "Loading..."
-                    : `Showing ${offset + 1}–${offset + table.getRowModel().rows.length} results`}
+                    ? t('common.loading')
+                    : `${t('common.showing')} ${offset + 1}–${offset + table.getRowModel().rows.length} ${t('common.result')} `}
             </div>
         </div>
     );
