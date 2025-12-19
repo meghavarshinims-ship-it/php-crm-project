@@ -2313,7 +2313,9 @@
     "template_required": "Template name is required",
     "subject_required": "Subject is required",
     "folder_required": "Folder is required",
-    "main_required": "Main content is required"
+    "main_required": "Main content is required",
+    "email_subject_required": "Email Subject is required",
+    "folder_select":"Folder selection is required"
   },
   "inbox": {
     "label_inbox": "Inbox",
@@ -2467,7 +2469,9 @@
     "cancel": "Cancel",
     "save": "Save",
     "update_message": "Updating Storage Provider",
-    "update_desc": "   Please wait while we update your storage configuration..."
+    "update_desc": "   Please wait while we update your storage configuration...",
+      "link_copied":"Link copied to clipboard",
+    "updated":"    Updated storage provider to "
   },
   "opportunity": {
     "header_opportunity": "Opportunity",

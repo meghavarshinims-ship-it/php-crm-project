@@ -2279,7 +2279,10 @@
     "template_required": "اسم القالب مطلوب",
     "subject_required": "الموضوع مطلوب",
     "folder_required": "المجلد مطلوب",
-    "main_required": "المحتوى الرئيسي مطلوب"
+    "main_required": "المحتوى الرئيسي مطلوب",
+    "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
+"folder_select": "اختيار المجلد مطلوب"
+
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",
@@ -2432,7 +2435,9 @@
     "cancel": "إلغاء",
     "save": "حفظ",
     "update_message": "جارٍ تحديث مزود التخزين",
-    "update_desc": "يرجى الانتظار بينما نقوم بتحديث تكوين التخزين الخاص بك..."
+    "update_desc": "يرجى الانتظار بينما نقوم بتحديث تكوين التخزين الخاص بك...",
+    "link_copied": "تم نسخ الرابط إلى الحافظة",
+"updated": "تم تحديث مزود التخزين إلى: "
   },
   "opportunity": {
     "header_opportunity": "الفرصة",

@@ -11,6 +11,8 @@ import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
+import { useTranslation } from "react-i18next";
+
 
 export const FileCard = ({
   file,
@@ -117,6 +119,8 @@ export const FileCard = ({
     }
   }
 
+    const { t } = useTranslation();
+
 
   return (
     <div
@@ -191,7 +195,7 @@ export const FileCard = ({
                     setIsRenameOpen(true)
                   }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50">
-                  <PencilLine className="h-4 w-4" /> Rename
+                  <PencilLine className="h-4 w-4" />{t("assets.rename")}
                 </button>
                 <button
                   onClick={() => {
@@ -201,7 +205,7 @@ export const FileCard = ({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
                   <Copy className="h-4 w-4" />
-                  Copy URL
+                  {t("assets.copy_url")}
                 </button>
                 <button
                   onClick={async () => {
@@ -211,7 +215,7 @@ export const FileCard = ({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
                   <Download className="h-4 w-4" />
-                  Download
+                     {t("assets.download")}
                 </button>
                 <button
                   onClick={handleDelete}
@@ -223,7 +227,7 @@ export const FileCard = ({
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
-                  Move to trash
+                 {t("assets.move_to_trash")}
                 </button>
               </>
             ) : (
@@ -242,7 +246,7 @@ export const FileCard = ({
                   ) : (
                     <RotateCcw className='h-4 w-4 rotate-18' />
                   )}
-                  Restore
+                   {t("assets.restore")}
                 </button>
 
                 <button
@@ -258,7 +262,7 @@ export const FileCard = ({
                      <Trash2 className='h-4 w-4' />
                   )}
                  
-                  Delete
+                   {t("assets.delete")}
                 </button>
               </>
             )}

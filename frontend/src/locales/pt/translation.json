@@ -1240,7 +1240,9 @@
     "template_required": "O nome do modelo é obrigatório",
     "subject_required": "O assunto é obrigatório",
     "folder_required": "A pasta é obrigatória",
-    "main_required": "O conteúdo principal é obrigatório"
+    "main_required": "O conteúdo principal é obrigatório",
+    "email_subject_required": "O assunto do e-mail é obrigatório",
+"folder_select": "A seleção da pasta é obrigatória"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",
@@ -1393,7 +1395,9 @@
     "cancel": "Cancelar",
     "save": "Salvar",
     "update_message": "Atualizando provedor de armazenamento",
-    "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento..."
+    "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento...",
+    "link_copied": "Link copiado para a área de transferência",
+"updated": "Provedor de armazenamento atualizado para: "
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",

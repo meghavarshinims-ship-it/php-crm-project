@@ -71,7 +71,7 @@ export const FilesSection = ({
   const handleCopyLink = async (url:string) => {
     try {
       await navigator.clipboard.writeText(url as string)
-      toast.success('Link copied to clipboard', { duration: 2000 })
+      toast.success(t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
       toast.error('Failed to copy link', { duration: 2000 })
     }
