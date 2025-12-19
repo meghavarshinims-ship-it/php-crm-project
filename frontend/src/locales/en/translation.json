@@ -206,7 +206,17 @@
     "description" : "Description",
     "of" : "of",
     "selected": "selected",
-    "na": "N/A"
+    "na": "N/A",
+    "source_required" : "Source is required",
+    "contact_created_success" : "Contact created successfully",
+    "something_went_wrong_submit" : "Something went wrong while submitting the form.",
+    "invalid_phone_number" : "Invalid phone number",
+    "phone_no_required" : "Phone number is required",
+    "search_pipeline" : "Search Pipeline",
+    "edit_pipeline" : "Edit Pipeline",
+    "add_pipeline" : "Add Pipeline",
+    "pipeline_data" :"pipeline data...",
+    "initial_stage" : "Initial Stage"
 
   },
   "import_export": {
@@ -381,6 +391,7 @@
   "contact": {
     "change_status": "Change Status",
     "protect": "Protect",
+    "no_buyer_found": "No Buyer found",
     "unprotect": "Unprotect",
     "last_contacted": "Last Contacted",
     "phone_no": "Phone No",
