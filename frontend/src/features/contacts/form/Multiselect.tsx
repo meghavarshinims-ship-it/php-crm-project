@@ -12,6 +12,7 @@ import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
 import { Label } from "@radix-ui/react-label"
+import { useTranslation } from "react-i18next"
 // import TagsDialog from "../components/ContactTable/dialogs/TagsDialog"
 
 interface SelectOption {
@@ -43,6 +44,7 @@ export const MultiSelectField = ({
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const { t } = useTranslation();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -94,7 +96,7 @@ export const MultiSelectField = ({
               options.find((opt) => opt.value === selectedValues[0])?.label ||
               ""
             )
-          return `${selectedValues.length} selected`
+          return `${selectedValues.length} ${t("common.selected")}`
         }
 
         return (

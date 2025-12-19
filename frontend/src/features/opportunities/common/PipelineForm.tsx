@@ -439,7 +439,7 @@ useEffect(() => {
 
                                     <div className="flex-1 space-y-2 w-full min-w-0">
                                         <Label>
-                                        {t("opportunity.add_opportunity.stage")}{index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)<span className="text-red-600">*</span></span>}
+                                        {t("opportunity.add_opportunity.stage")}{index + 1} {stage.isInitial && <span className="text-xs text-blue-500">({t('common.initial_stage')})<span className="text-red-600">*</span></span>}
                                         </Label>
                                         <Input
                                             placeholder= {t("opportunity.add_opportunity.placeholder_stage_name")}

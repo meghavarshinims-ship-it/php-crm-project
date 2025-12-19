@@ -107,7 +107,8 @@
     "page": "Página",
     "next": "Siguiente",
     "showing": "Mostrando",
-    "result": "Resultado"
+    "result": "Resultado",
+    "na": "N/D"
   },
   "dashboard": {
     "title": "Panel de Control",

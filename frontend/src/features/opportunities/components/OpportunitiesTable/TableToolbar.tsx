@@ -62,7 +62,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue);
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
     const [searchOpportunities, setSearchOpportunities] = useState(searchedValue.opportunity_name || '');
-
+    const { t } = useTranslation();
     // const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
@@ -230,7 +230,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                             type="text"
-                            placeholder="Search pipelines"
+                            placeholder={t('common.search_pipeline')}
                             value={searchPipelines}
                             onChange={handlePipeline}
                             className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-88 outline-none transition-all
@@ -252,7 +252,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Add Pipeline</p>
+                                    <p>{t('common.add_pipeline')}</p>
                                 </TooltipContent>
                             </Tooltip>
                         }

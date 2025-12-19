@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Pipeline } from "@/types/opportunities"
+import { useTranslation } from "react-i18next"
 
 type Stage = {
     id: number
@@ -39,6 +40,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
     const [loading, setLoading] = useState(false)
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchPipelineData = async () => {
@@ -189,13 +191,13 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
             </DialogTrigger>
             <DialogContent className="sm:max-w-[980px] w-[50vw] rounded-2xl max-h-[90vh]">
                 <DialogHeader>
-                    <DialogTitle>{isEdit ? 'Edit Pipeline' : 'Add Pipeline'}</DialogTitle>
+                    <DialogTitle>{isEdit ? t('common.edit_pipeline') : t('common.add_pipeline')}</DialogTitle>
                 </DialogHeader>
                 {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                         <p className="mt-2 text-gray-600 text-sm">
-                            {isEdit ? 'Updating' : 'Submitting'} pipeline data...
+                            {isEdit ? t('common.updating') : t('common.submitting')} {t('common.pipeline_data')}
                         </p>
                     </div>
                 )}

@@ -104,7 +104,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
 
         try {
             await updateContactTags(request, 'contacts-tags')
-            const refreshed = await getContacts()
+            const refreshed = await getContacts({ lang: i18n.language })
             const data: FormattedContact[] = transformContactData(refreshed as unknown as RawContact[]);
             useContactStore.getState().setContacts(data)
             toast.success(`Tags successfully Added`, { duration: 3000 })

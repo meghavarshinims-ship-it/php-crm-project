@@ -65,7 +65,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }) => {
   const { control } = useFormContext()
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
-
+  const { t } = useTranslation()
 
   // Detect user's country from IP first
   useEffect(() => {
@@ -110,13 +110,13 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         control={control}
         name={name}
         rules={{
-          required: required ? 'Phone number is required' : false,
+          required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
             const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
-              'Invalid phone number'
+              t('common.invalid_phone_number')
             )
           },
         }}
@@ -613,7 +613,7 @@ function AddContact(): React.ReactElement {
       }
 
       await createContact(formData)
-      toast.success('Contact created successfully', { duration: 3000 })
+      toast.success(t('common.contact_created_success'), { duration: 3000 })
       setIsSubmitting(false)
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
@@ -623,7 +623,7 @@ function AddContact(): React.ReactElement {
 
       const responseMessage =
         err.response?.data?.message ||
-        'Something went wrong while submitting the form.'
+        t('common.something_went_wrong_submit')
       const fieldErrors = err.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {

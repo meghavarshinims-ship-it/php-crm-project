@@ -198,7 +198,19 @@
     "failed_to_save_task" : "कार्य सहेजने में विफल",
     "task_added_succesfully" : "कार्य सफलतापूर्वक जोड़ा गया",
     "task_updated_succesfully" : "कार्य सफलतापूर्वक अपडेट किया गया",
-    "of" : "का"
+    "of" : "का",
+    "selected": "चयनित",
+    "na": "उप/नहीं",
+    "source_required" : "स्रोत आवश्यक है",
+    "contact_created_success" : "संपर्क सफलतापूर्वक बनाया गया",
+    "something_went_wrong_submit" : "फॉर्म भेजने में एक समस्या हुई",
+    "invalid_phone_number" : "अमान्य फोन नंबर",
+    "phone_no_required" : "फोन नंबर आवश्यक है",
+    "search_pipeline" : "पाइपलाइन खोजें",
+    "edit_pipeline" : "पाइपलाइन संपादित करें",
+    "add_pipeline" : "पाइपलाइन जोड़ें",
+    "pipeline_data" :"पाइपलाइन डेटा...",
+    "initial_stage" : "प्राथमिक स्टेज"
   },
   "import_export": {
     "export": "निर्यात",
@@ -374,6 +386,7 @@
     "protect": "सुरक्षित करें",
     "unprotect": "असुरक्षित करें",
     "last_contacted": "अंतिम संपर्क",
+    "no_buyer_found": "कोई खरीदार नहीं मिला",
     "phone_no": "फ़ोन नंबर",
     "name": "नाम",
     "created_by": "द्वारा बनाया गया",
