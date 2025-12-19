@@ -260,9 +260,9 @@ public function thread(Request $request, EmailLog $emailLog)
 {
     $provider = EmailLog::getProvider($request);
 
-    // if ($emailLog->provider !== $provider) {
-    //     return apiResponse(404, "Email not found for provider {$provider}");
-    // }
+    if ($emailLog->provider !== $provider) {
+        return apiResponse(404, "Email not found for provider {$provider}");
+    }
 
     // Add translation logic - same pattern as invoice
     $lang = $request->input('lang', 'en');
