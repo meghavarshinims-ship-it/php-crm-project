@@ -12,6 +12,7 @@ import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
 import { useContactStore } from '@/stores/contactStore';
+import { useTranslation } from "react-i18next";
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | 'document';
 
@@ -24,14 +25,15 @@ export const IconsRow: React.FC<IconsRowProps> = ({
     setActiveTab,
     // setOpenShowAllTags,
 }) => {
+    const { t } = useTranslation();
     const iconLabels: Record<string, string> = {
-        Mail: "Email",
-        Phone: "Call",
-        MessageSquareMore: "Chat",
-        Folder: "Documents",
-        Tag: "Tags",
-        NotepadText: "Task",
-        MessageCircle: "WhatsApp",
+        Mail: t('common.email'),
+        Phone: t('common.call'),
+        MessageSquareMore: t('common.chat'),
+        Folder: t('common.documents'),
+        Tag: t('common.tags'),
+        NotepadText: t('common.task'),
+        MessageCircle: t('common.whatsapp'),
     };
 
     return (

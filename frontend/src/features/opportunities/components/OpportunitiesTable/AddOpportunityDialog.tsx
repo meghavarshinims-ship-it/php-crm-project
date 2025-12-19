@@ -522,7 +522,7 @@ export function AddOpportunityDialog({
               <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
                 <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
                 <p className='mt-2 text-sm text-gray-600'>
-                  Submitting Opportunity data...
+                    {t("opportunity.add_opportunity.submitting_data")}
                 </p>
               </div>
             )}
@@ -530,7 +530,7 @@ export function AddOpportunityDialog({
               <section className='py-2'>
                 <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
                   {industryType === 'homeBuilder'
-                    ? 'Buyer Details'
+                    ? t("contact.details.realtor_buyer_details")
                     : t("opportunity.add_opportunity.header_contact_details")}
 
                 </h3>

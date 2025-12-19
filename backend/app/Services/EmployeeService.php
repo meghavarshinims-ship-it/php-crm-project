@@ -27,6 +27,12 @@ class EmployeeService
     public function listEmployees(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $user = auth()->user();
  
         $query = Employee::with(["calendar","language",'role','country','city','state']);

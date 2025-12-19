@@ -1,11 +1,14 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
+import { useTranslation } from "react-i18next"
+
 
 export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValue: (value: string) => void, setViewValue: (value: string) => void }) {
     // const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     // const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const tabsValue = useOpportunitiesStore((state) => state.tabsValue)
 
+    const { t } = useTranslation();
 
     return (
         <Tabs defaultValue={tabsValue} className="w-full">
@@ -17,7 +20,7 @@ export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValu
             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
                     onClick={() => { setTabsValue("opportunities"); setViewValue("grid"); }}
                 >
-                    Opportunity
+                    {t("opportunity.switch_tab.tab_opportunity")}
                 </TabsTrigger>
                 <TabsTrigger
                     value="pipeline"
@@ -26,7 +29,7 @@ export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValu
             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
                     onClick={() => { setTabsValue("pipeline"); setViewValue("list"); }}
                 >
-                    Pipeline
+                {t("opportunity.switch_tab.tab_pipeline")}
                 </TabsTrigger>
             </TabsList>
         </Tabs>

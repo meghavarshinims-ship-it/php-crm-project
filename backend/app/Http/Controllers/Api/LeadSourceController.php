@@ -17,7 +17,12 @@ class LeadSourceController extends Controller
     {
         try {
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $lang = $request->get('lang', 'en');
 
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
             $leadSources = LeadSource::query()
                 ->applyFilters($request->all())
                 ->paginateData($limit);

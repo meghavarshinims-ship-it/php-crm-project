@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useUpdateEmailFolder } from "../../hooks/useEmailTemplates"
+import { useTranslation } from "react-i18next"
 
 // ✅ Folder name validation function
 const folderNameRegex = /^[A-Za-z0-9\s'-]+$/;
@@ -33,6 +34,7 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
   const [name, setName] = useState("")
   const [error, setError] = useState<string | undefined>("")
   const { mutate: updateFolder } = useUpdateEmailFolder()
+            const { t } = useTranslation();
 
   // ✅ Reset folder name every time the dialog opens
   useEffect(() => {
@@ -68,25 +70,25 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Rename Folder</DialogTitle>
+          <DialogTitle> {t("email_template.rename_folder")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-2">
           <Label htmlFor="folderName">
-            Folder Name<span className="text-red-500 -ml-2">*</span>
+             {t("email_template.folder_name")}<span className="text-red-500 -ml-2">*</span>
           </Label>
           <Input
             id="folderName"
             value={name}
             onChange={(e) => handleFieldChange(e.target.value)}
             className={error ? "border-red-500" : ""}
-            placeholder="Enter folder name"
+            placeholder= {t("email_template.placeholder_folder_name")}
             autoComplete="off"
           />
           {error && <p className="text-red-500 text-sm">{error}</p>}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave}>Save</Button>
+          <Button variant="outline" onClick={onClose}> {t("email_template.cancel")}</Button>
+          <Button onClick={handleSave}> {t("email_template.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

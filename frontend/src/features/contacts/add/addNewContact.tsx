@@ -992,7 +992,7 @@ function AddContact(): React.ReactElement {
                   render={({ field }) => (
                     <SourceSearch
                       value={field.value || ""}
-                      label={<Label className='font-semibold'>Source</Label>}
+                      label={<Label className='font-semibold'>{t("common.source")}</Label>}
                       onValueChange={async (value) => {
                         // update the main field
                         field.onChange(value);
@@ -1013,8 +1013,8 @@ function AddContact(): React.ReactElement {
                 />
                 <InputField
                   name='source_url'
-                  label="Source Url"
-                  placeholder="Source Url"
+                  label={t("common.source_url")}
+                  placeholder={t("common.source_url")}
                   type="url"
                   form={form}
                   // rules={{
@@ -1048,6 +1048,7 @@ function AddContact(): React.ReactElement {
                             {t("contact.add_contact_form.owner")}
                           </Label>
                         }
+
                         value={field.value}
                         onValueChange={(val) => field.onChange(val)}
                         placeholder={t("contact.add_contact_form.placeholder_owner")}
@@ -1208,19 +1209,19 @@ function AddContact(): React.ReactElement {
                     validate: {
                       onlyNumbers: (value: unknown) => {
                         if (typeof value === "string" && !/^\d*$/.test(value)) {
-                          return "Only numbers are allowed.";
+                          return t('common.only_allow_number');
                         }
                         return true;
                       },
                       minLength: (value: unknown) => {
                         if (typeof value === "string" && value.length < 5) {
-                          return "Minimum 5 digits required.";
+                          return t("common.validation_5_digts");
                         }
                         return true;
                       },
                       maxLength: (value: unknown) => {
                         if (typeof value === "string" && value.length > 40) {
-                          return "Maximum 40 digits allowed.";
+                          return t('common.validation_40_digts');
                         }
                         return true;
                       },

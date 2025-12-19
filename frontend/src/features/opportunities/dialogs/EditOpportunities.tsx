@@ -36,6 +36,7 @@ import { AxiosError } from "axios";
 import { getTags } from "@/api/contact";
 import { useRouter } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
+import { useTranslation } from "react-i18next";
 
 
 type Pipeline = {
@@ -84,6 +85,7 @@ import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog";
 import { useContactStore } from "@/stores/contactStore";
 import { useTranslation } from "react-i18next";
+
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1423,6 +1425,7 @@ function EmployeeSelectPopover({ employees, field }: { employees: any[], field: 
 
 
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [pipelines, setPipelines] = useState<Pipeline[]>([]);
     const [stages, setStages] = useState<Stage[]>([]);
@@ -1551,6 +1554,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     };
 
     function mapFormToPayload(values: FormValues) {
+        
         const payload: any = {
             opportunity_name: values.opportunityName,
             opportunity_value: values.opportunityValue,
@@ -1635,7 +1639,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <FormProvider {...form}>
             <form onSubmit={handleSubmit(onSubmit)}>
                 <h3 className="font-semibold text-foreground mb-4 border-b-2 border-gray-200 pb-1">
-                    Contact Details 
+                   { t("opportunity.add_opportunity.header_contact_details")} 
                 </h3>
                 {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">

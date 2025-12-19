@@ -129,6 +129,7 @@ const EmployeeListView = () => {
     const queryClient = useQueryClient();
     const [loading, setLoading] = useState(false);
     const { i18n } = useTranslation();
+    const { t } = useTranslation();
     // ✅ Memoize filters to prevent unnecessary refetches
     const filters = useMemo(() => ({
         search: debouncedSearch,
@@ -238,7 +239,7 @@ const EmployeeListView = () => {
                         <Card>
                             <EmptyCardState
                                 imageSrc={showEmptyIconEmployees}
-                                title="No data found"
+                                title={t('common.no_data_found')}
                             />
                         </Card>
                     ) : loading ? (
@@ -258,7 +259,7 @@ const EmployeeListView = () => {
                 </CardContent>
             </Card>
 
-            {/* ✅ Always render pagination, not conditionally */}
+            {/* ✅ Always render pagination, not conditionally employeecolumns*/}
             <DataTableNewPagination
                 table={table}
                 page={page}
