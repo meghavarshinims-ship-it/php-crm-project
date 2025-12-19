@@ -84,7 +84,6 @@ import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog";
 import { useContactStore } from "@/stores/contactStore";
-import { useTranslation } from "react-i18next";
 
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
