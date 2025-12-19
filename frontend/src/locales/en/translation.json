@@ -2454,7 +2454,9 @@
     "cancel": "Cancel",
     "save": "Save",
     "update_message": "Updating Storage Provider",
-    "update_desc": "   Please wait while we update your storage configuration..."
+    "update_desc": "   Please wait while we update your storage configuration...",
+      "link_copied":"Link copied to clipboard",
+    "updated":"    Updated storage provider to "
   },
   "opportunity": {
     "header_opportunity": "Opportunity",

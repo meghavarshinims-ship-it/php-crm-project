@@ -2253,7 +2253,9 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "update_message": "Mise à jour du fournisseur de stockage",
-    "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage..."
+    "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage...",
+    "link_copied": "Lien copié dans le presse-papiers",
+"updated": "Fournisseur de stockage mis à jour vers: "
   },
   "opportunity": {
     "header_opportunity": "Opportunité",

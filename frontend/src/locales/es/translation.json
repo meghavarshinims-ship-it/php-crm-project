@@ -1343,7 +1343,9 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "update_message": "Actualizando proveedor de almacenamiento",
-    "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento..."
+    "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento...",
+    "link_copied": "Enlace copiado al portapapeles",
+"updated": "Proveedor de almacenamiento actualizado a: "
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
@@ -1411,11 +1413,11 @@
       "search_placeholder": "Buscar contactos...",
       "select_tags": "Seleccionar etiquetas",
       "add": "Agregar",
-"grid": "Cuadrícula",
-"export": "Exportar",
-"import": "Importar",
-"filters": "Filtros",
-"submitting_data": "Enviando datos de oportunidad..."
+      "grid": "Cuadrícula",
+      "export": "Exportar",
+      "import": "Importar",
+      "filters": "Filtros",
+      "submitting_data": "Enviando datos de oportunidad..."
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",

@@ -103,13 +103,19 @@ class FilesEntryController extends Controller
 
 public function listFilesOnly(Request $request)
 {
+     $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
     $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
     if (!$filesEntry || !$filesEntry->token) {
         return response()->json([
             'error'   => true,
-            'message' => 'No authentication token found. Please login first.',
-        ], 403);
+            'message' => DynamicTranslator::auto_translate('No authentication token found. Please login first.', $lang),
+            ], 403);
     }
 
     $folderId = $request->input('folder', "root");
@@ -120,7 +126,8 @@ public function listFilesOnly(Request $request)
     $meta = $result['meta'] ?? [];
      $total = $result['total'] ?? count($files);
 
-
+$filesCollection = FilesResource::collection($files)
+        ->toArray($request);
     return response()->json([
         'data'           => $files,
         'per_page'       => $perPage,

@@ -1392,7 +1392,9 @@
     "cancel": "Cancelar",
     "save": "Salvar",
     "update_message": "Atualizando provedor de armazenamento",
-    "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento..."
+    "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento...",
+    "link_copied": "Link copiado para a área de transferência",
+"updated": "Provedor de armazenamento atualizado para: "
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",

@@ -15,6 +15,7 @@ import { fileIcons } from '../types'
 import { Video, File, FileAudio, FileImage} from 'lucide-react'
 import { useState } from 'react'
 import { FileItem } from '../types'
+import { useTranslation } from "react-i18next";
 
 interface FilePreviewModalProps {
   isOpen: boolean
@@ -45,11 +46,12 @@ export function FilePreviewModal({
         onClose()
       })
   }
+    const { t } = useTranslation();
 
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(file.url as string)
-      toast.success('Link copied to clipboard', { duration: 2000 })
+      toast.success( t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
       toast.error('Failed to copy link', { duration: 2000 })
     }
