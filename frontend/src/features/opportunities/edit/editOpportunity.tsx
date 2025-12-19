@@ -3507,15 +3507,6 @@ const EditOpportunities = ({ }) => {
     }
   }, [id, reloadFlag, i18n.language])
   const { t } = useTranslation();
-    const tabs: { value: TabKey; label: string }[] = [
-    { value: 'opportunity details', label: t("opportunity.opportunity_tab.opportunity_details") },
-    { value: 'manage appointment', label: t("opportunity.opportunity_tab.manage_appointment") },
-    { value: 'calls', label: t("opportunity.opportunity_tab.calls") },
-    { value: 'text', label: t("opportunity.opportunity_tab.text") },
-    { value: 'email', label: t("opportunity.opportunity_tab.email") },
-    { value: 'notes', label: t("opportunity.opportunity_tab.notes") },
-    { value: 'tasks', label: t("opportunity.opportunity_tab.tasks") },
-  ];
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab

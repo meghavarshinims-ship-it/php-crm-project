@@ -103,7 +103,6 @@
     "draft": "مسودة",
     "my_profile": "ملفي الشخصي",
     "logout": "تسجيل الخروج"
-
   },
   "user_role": {
     "title": "الأدوار والصلاحيات",
@@ -2273,15 +2272,14 @@
     "close": "إغلاق",
     "placeholder_folder_select": "حدد مجلدًا",
     "rename_folder": "إعادة تسمية المجلد",
-"folder_name": "اسم المجلد",
-"placeholder_folder_name": "أدخل اسم المجلد",
-"cancel": "إلغاء",
-"save": "حفظ",
-"template_required": "اسم القالب مطلوب",
-"subject_required": "الموضوع مطلوب",
-"folder_required": "المجلد مطلوب",
-"main_required": "المحتوى الرئيسي مطلوب"
-    
+    "folder_name": "اسم المجلد",
+    "placeholder_folder_name": "أدخل اسم المجلد",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "template_required": "اسم القالب مطلوب",
+    "subject_required": "الموضوع مطلوب",
+    "folder_required": "المجلد مطلوب",
+    "main_required": "المحتوى الرئيسي مطلوب"
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",
@@ -2315,43 +2313,42 @@
     "sending": "جاري الإرسال",
     "ai_assistance": "مساعد الذكاء الاصطناعي",
     "placeholder_to": "إلى",
-"discard": "تجاهل",
-"refine": "تحسين",
-"guide_assistance": "دليل المساعدة للتحرير",
-"improve_writing": "تحسين الكتابة",
-"change_tone": "تغيير النبرة",
-"professional": "مهني",
-"friendly": "ودي",
-"creative": "إبداعي",
-"casual": "عادي",
-"persuasive": "مقنع",
-"make_longer": "إطالة",
-"make_shorter": "تقصير",
-"insert": "إدراج",
-"connect": "ربط",
-        "from": "من",
-        "analyzing": "جارٍ التحليل",
-"outlook": "آوتلوك",
-"star": "نجمة",
-"reply": "رد",
-"delete": "حذف",
-"print_all": "طباعة الكل",
-"collapse": "طي",
-"ai_summary": "ملخص الذكاء الاصطناعي",
-"analyzing_conversation": "جارٍ تحليل المحادثة...",
-"classification": "تصنيف",
-"scenario": "سيناريو",
-"action": "إجراء",
-"confidence": "ثقة",
-"suggested_subject": "موضوع مقترح",
-"generated_from_email_conversation": "تم إنشاؤه من محادثة البريد الإلكتروني",
-"ai_draft": "مسودة الذكاء الاصطناعي",
-"copied": "تم النسخ!",
-"select_email_to_view": "حدد بريدًا إلكترونيًا للعرض",
-"unable_inbox": "غير قادر على إنشاء ملخص في هذا الوقت.",
-"draft_inbox": "محتوى المسودة غير متاح",
-"unknown": "غير معروف"
-
+    "discard": "تجاهل",
+    "refine": "تحسين",
+    "guide_assistance": "دليل المساعدة للتحرير",
+    "improve_writing": "تحسين الكتابة",
+    "change_tone": "تغيير النبرة",
+    "professional": "مهني",
+    "friendly": "ودي",
+    "creative": "إبداعي",
+    "casual": "عادي",
+    "persuasive": "مقنع",
+    "make_longer": "إطالة",
+    "make_shorter": "تقصير",
+    "insert": "إدراج",
+    "connect": "ربط",
+    "from": "من",
+    "analyzing": "جارٍ التحليل",
+    "outlook": "آوتلوك",
+    "star": "نجمة",
+    "reply": "رد",
+    "delete": "حذف",
+    "print_all": "طباعة الكل",
+    "collapse": "طي",
+    "ai_summary": "ملخص الذكاء الاصطناعي",
+    "analyzing_conversation": "جارٍ تحليل المحادثة...",
+    "classification": "تصنيف",
+    "scenario": "سيناريو",
+    "action": "إجراء",
+    "confidence": "ثقة",
+    "suggested_subject": "موضوع مقترح",
+    "generated_from_email_conversation": "تم إنشاؤه من محادثة البريد الإلكتروني",
+    "ai_draft": "مسودة الذكاء الاصطناعي",
+    "copied": "تم النسخ!",
+    "select_email_to_view": "حدد بريدًا إلكترونيًا للعرض",
+    "unable_inbox": "غير قادر على إنشاء ملخص في هذا الوقت.",
+    "draft_inbox": "محتوى المسودة غير متاح",
+    "unknown": "غير معروف"
   },
   "report": {
     "lead_conversion_header": "تقرير تحويل العملاء المحتملين",
@@ -2584,10 +2581,9 @@
       "files": "ملفات",
       " mb_per_file": " ميجابايت لكل ملف",
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
-       "primary_email_required": "اسم جهة الاتصال الأساسية مطلوب",
-  "owner_required": "المالك مطلوب",
-    "add_contacts_addition": "إضافة جهات اتصال إضافية"
-
+      "primary_email_required": "اسم جهة الاتصال الأساسية مطلوب",
+      "owner_required": "المالك مطلوب",
+      "add_contacts_addition": "إضافة جهات اتصال إضافية"
     },
     "calls_opportunity": {
       "no_calls_found": "لم يتم العثور على مكالمات.",
@@ -2617,15 +2613,6 @@
         "notes_desc": "أضف ملاحظة لتسجيل أفكارك أو تحديثاتك.",
         "add_note": "إضافة ملاحظة",
         "discard": "تجاهل"
-      },
-      "opportunity_tab": {
-        "opportunity_details": "تفاصيل الفرصة",
-        "manage_appointment": "إدارة الموعد",
-        "tasks": "المهام",
-        "notes": "الملاحظات",
-        "calls": "المكالمات",
-        "text": "نص",
-        "email": "البريد الإلكتروني"
       },
       "tasks": {
         "assigned_to": "مُعيّن إلى",
@@ -2684,9 +2671,18 @@
       }
     },
     "switch_tab": {
-    "tab_opportunity": "فرصة",
-    "tab_pipeline": "خط أنابيب"
-  }
+      "tab_opportunity": "فرصة",
+      "tab_pipeline": "خط أنابيب"
+    },
+    "opportunity_tab": {
+      "opportunity_details": "تفاصيل الفرصة",
+      "manage_appointment": "إدارة الموعد",
+      "tasks": "المهام",
+      "notes": "الملاحظات",
+      "calls": "المكالمات",
+      "text": "نص",
+      "email": "البريد الإلكتروني"
+    }
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",
