@@ -228,10 +228,10 @@ export function ClientActivitySkeleton() {
 
 function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
-
+  const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useAppointments(contactId);
-  const { t } = useTranslation();
+  const { data: appointmentData = [], isLoading } = useAppointments(contactId, i18n.language);
+  
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
@@ -352,9 +352,9 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 // ============================================
 
 function RecentActivities({ contactId }: { contactId: number }) {
+  const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: activities = [], isLoading } = useRecentActivities(contactId);
-  const { t } = useTranslation();
+  const { data: activities = [], isLoading } = useRecentActivities(contactId, i18n.language);
   const groupedActivities = groupByDate(activities);
 
   if (isLoading) {

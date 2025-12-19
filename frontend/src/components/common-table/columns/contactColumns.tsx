@@ -140,13 +140,25 @@ export const getContactColumns = ({
       }
       ,
       cell: ({ row }) => {
-        const phoneNumber = row.original.phone.split(' ').join('');
+        const { t } = useTranslation();
+        const phone = row.original.phone;
+
+        if (!phone || phone === "N/A") {
+          return (
+            <div className="font-medium text-xs text-[#9CA3AF]">
+              {t("common.na")}
+            </div>
+          );
+        }
+
+        const phoneNumber = phone.replace(/\s+/g, "");
+
         return (
           <div className="font-medium text-xs text-[#64676E]">
             {formatPhoneNumber("+" + phoneNumber)}
           </div>
-        )
-      }
+        );
+      },
     },
     {
       accessorKey: 'tags',

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
 use App\Http\Requests\ContactTaskRequest;
+use App\Helpers\DynamicTranslator;
 
 
 class ContactController extends Controller
@@ -30,32 +31,52 @@ class ContactController extends Controller
 
     public function store(ContactRequest $request)
     {
+
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
+
         return ApiResponse::send(function () use ($request) {
 
             $contact = $this->contactService->createContact($request);
 
             return $contact;
-        }, ApiResponseMessage::CONTACT_CREATED, 201);
+        }, DynamicTranslator::auto_translate(ApiResponseMessage::CONTACT_CREATED, $lang), 201);
     }
 
     public function update(ContactRequest $request, $id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         return ApiResponse::send(function () use ($request, $id) {
 
             $contact = $this->contactService->updateContact($request, $id);
 
             return $contact;
-        }, ApiResponseMessage::CONTACT_UPDATED);
+        }, DynamicTranslator::auto_translate(ApiResponseMessage::CONTACT_UPDATED, $lang));
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         return ApiResponse::send(function () use ($id) {
 
             $this->contactService->deleteContact($id);
 
             return null;
-        }, ApiResponseMessage::CONTACT_DELETED);
+        }, DynamicTranslator::auto_translate(ApiResponseMessage::CONTACT_DELETED, $lang));
     }
     public function show($id)
     {

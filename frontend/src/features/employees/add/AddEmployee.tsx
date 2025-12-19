@@ -219,11 +219,11 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     const loadCascade = async () => {
       try {
         if (empObj.country) {
-          const st = await getStatesByCountry(Number(empObj.country));
+          const st = await getStatesByCountry(Number(empObj.country), i18n.language);
           setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })));
         }
         if (empObj.state) {
-          const ct = await getCitiesByState(Number(empObj.state));
+          const ct = await getCitiesByState(Number(empObj.state), i18n.language);
           setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })));
         }
       } catch (err) {
@@ -243,7 +243,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
     (async () => {
       try {
-        const st = await getStatesByCountry(Number(selectedCountryId))
+        const st = await getStatesByCountry(Number(selectedCountryId), i18n.language)
         setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })))
         // If formData.country differs (manual selection vs auto) keep formData in sync:
         if (formData.country !== selectedCountryId) {
@@ -337,7 +337,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     // Countries
     const fetchCountries = async () => {
       try {
-        const res = await getCountries()
+        const res = await getCountries(i18n.language)
         setCountries(res.map((c: any) => ({ label: c.name ?? c.label ?? c.country_name, value: String(c.id ?? c.value) })))
       } catch (e) {
         toast.error('Failed to load countries.', { duration: 3000 })

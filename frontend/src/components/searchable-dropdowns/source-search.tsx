@@ -72,7 +72,7 @@ export const SourceSearch = ({
 
   const handleAddSource = async () => {
     if (!newSource.trim()) {
-      setError('Source is required')
+      setError(t('common.source_required'))
       return
     }
 

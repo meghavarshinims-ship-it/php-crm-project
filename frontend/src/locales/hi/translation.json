@@ -198,7 +198,19 @@
     "failed_to_save_task" : "कार्य सहेजने में विफल",
     "task_added_succesfully" : "कार्य सफलतापूर्वक जोड़ा गया",
     "task_updated_succesfully" : "कार्य सफलतापूर्वक अपडेट किया गया",
-    "of" : "का"
+    "of" : "का",
+    "selected": "चयनित",
+    "na": "उप/नहीं",
+    "source_required" : "स्रोत आवश्यक है",
+    "contact_created_success" : "संपर्क सफलतापूर्वक बनाया गया",
+    "something_went_wrong_submit" : "फॉर्म भेजने में एक समस्या हुई",
+    "invalid_phone_number" : "अमान्य फोन नंबर",
+    "phone_no_required" : "फोन नंबर आवश्यक है",
+    "search_pipeline" : "पाइपलाइन खोजें",
+    "edit_pipeline" : "पाइपलाइन संपादित करें",
+    "add_pipeline" : "पाइपलाइन जोड़ें",
+    "pipeline_data" :"पाइपलाइन डेटा...",
+    "initial_stage" : "प्राथमिक स्टेज"
   },
   "import_export": {
     "export": "निर्यात",
@@ -374,6 +386,7 @@
     "protect": "सुरक्षित करें",
     "unprotect": "असुरक्षित करें",
     "last_contacted": "अंतिम संपर्क",
+    "no_buyer_found": "कोई खरीदार नहीं मिला",
     "phone_no": "फ़ोन नंबर",
     "name": "नाम",
     "created_by": "द्वारा बनाया गया",
@@ -2393,8 +2406,8 @@
     "button_create": "बनाएँ",
     "placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें",
     "search": "खोजें",
-    "name_asc": "नाम: A से Z",
-    "name_desc": "नाम: Z से A",
+   "name_asc": "नाम: ए से जेड",
+"name_desc": "नाम: जेड से ए",
     "add_file": "फ़ाइल जोड़ें",
     "add_folder": "फ़ोल्डर जोड़ें",
     "trash": "कचरा",
@@ -2416,7 +2429,9 @@
     "cancel": "रद्द करें",
     "save": "सहेजें",
     "update_message": "स्टोरेज प्रदाता अपडेट हो रहा है",
-    "update_desc": "कृपया प्रतीक्षा करें जब तक हम आपकी स्टोरेज कॉन्फ़िगरेशन अपडेट कर रहे हैं..."
+    "update_desc": "कृपया प्रतीक्षा करें जब तक हम आपकी स्टोरेज कॉन्फ़िगरेशन अपडेट कर रहे हैं...",
+    "link_copied": "लिंक क्लिपबोर्ड पर कॉपी किया गया",
+"updated": "स्टोरेज प्रदाता अपडेट किया गया: "
   },
   "opportunity": {
     "header_opportunity": "अवसर",
@@ -2484,7 +2499,13 @@
       "search_placeholder": "संपर्क खोजें...",
       "select_tags": "टैग चुनें",
       "tag_name": "टैग नाम",
-      "name_required": "नाम आवश्यक है"
+      "name_required": "नाम आवश्यक है",
+      "add": "जोड़ें",
+"grid": "ग्रिड",
+"export": "निर्यात करें",
+"import": "आयात करें",
+"filters": "फ़िल्टर",
+"submitting_data": "Enviando datos de oportunidad..."
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2644,7 +2665,9 @@
       "message": "संदेश",
       "email": "ईमेल",
       "notes": "नोट्स",
-      "task": "कार्य"
+      "task": "कार्य",
+      "drop_here": "डील्स यहाँ छोड़ें",
+"leads": "लीड्स"
     },
     "settings": {
       "fields_in_table": "टेबल में फ़ील्ड्स",

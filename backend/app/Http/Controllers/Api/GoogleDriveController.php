@@ -79,12 +79,17 @@ class GoogleDriveController extends Controller
 
 public function listFolders(Request $request)
 {
+    $lang = $request->input('lang', 'en');
+    $translate = $lang !== 'en';
+    
     $status = $this->resolver->status();
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-        return response()->json(['error' => 'Provider not supported'], 400);
+        return response()->json([
+            'error' => $translate ? DynamicTranslator::auto_translate('Provider not supported', $lang) : 'Provider not supported'
+        ], 400);
     }
 
-    try {
+   try {
         [$client, $drive] = $this->googleClientFromTenant();
 
         $folderId = $request->input('folder', 'root');
@@ -92,9 +97,9 @@ public function listFolders(Request $request)
         $pageToken = $request->input('pageToken');
         $page = (int) $request->input('page', 1);
 
-        $search = $request->input('search', '');
-        $sortBy = $request->input('sort_by', 'name'); // name, date, size
-        $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
+         $search = $request->input('search', '');
+         $sortBy = $request->input('sort_by', 'name'); // name, date, size
+         $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
 
         $query = "'{$folderId}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'";
 
@@ -104,58 +109,61 @@ public function listFolders(Request $request)
             $query .= " and name contains '{$search}'";
         }
 
-        // Map frontend sort options to Google Drive fields
-        $sortMap = [
-            'name' => 'name',
-            'date' => 'modifiedTime',
-            'size' => 'quotaBytesUsed', // files only, folders usually ignore
-        ];
+                    // Map frontend sort options to Google Drive fields
+            $sortMap = [
+                'name' => 'name',
+                'date' => 'modifiedTime',
+                'size' => 'quotaBytesUsed', // files only, folders usually ignore
+            ];
 
-        $orderBy = $sortMap[$sortBy] ?? 'name';
-        $orderBy .= " $sortDirection";
+            $orderBy = $sortMap[$sortBy] ?? 'name';
+            $orderBy .= " $sortDirection";
 
-        $params = [
-            'q' => $query,
-            'pageSize' => 50,
-            'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
-            'orderBy' => $orderBy, // <-- add this
-        ];
+            $params = [
+                'q' => $query,
+                'pageSize' => 50,
+                'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
+                'orderBy' => $orderBy, // <-- add this
+            ];
 
         if ($pageToken) $params['pageToken'] = $pageToken;
 
         $result = $drive->files->listFiles($params);
         $folders = iterator_to_array($result->getFiles());
-
         $formattedFolders = [];
         foreach ($folders as $folder) {
+            $folderName = $folder->getName();
+            
             $formattedFolders[] = [
                 'id' => $folder->getId(),
-                'name' => $folder->getName(),
+                'name' => $folderName,
+                'name_display' => $translate ? DynamicTranslator::auto_translate($folderName, $lang) : $folderName,
                 'timestamp' => $folder->getModifiedTime(),
                 'webViewLink' => $folder->getWebViewLink(),
                 'thumbnailLink' => $folder->getThumbnailLink(),
-                'asset_count' => 0, // Google Drive API doesn't provide item count easily without extra calls
+                'asset_count' => 0,
             ];
         }
         
-        $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId);
+        $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId, $lang);
 
         return response()->json([
             'code' => 200,
-            'message' => "Folders retrieved successfully",
-            'data' => \App\Http\Resources\GoogleDriveFolderResource::collection($formattedFolders),
+            'message' => $translate ? DynamicTranslator::auto_translate("Folders retrieved successfully", $lang) : "Folders retrieved successfully",
+            'data' => $formattedFolders,
             'meta' => [
                 'breadcrumbs' => $breadcrumbs,
                 'total_folders' => count($formattedFolders),
                 'next_page_token' => $result->getNextPageToken(),
+                'language' => $lang
             ],
         ]);
     } catch (\Exception $e) {
         return response()->json([
             'code' => 403,
             'error' => 'google_token_invalid',
-            'message' => $e->getMessage(),
-            'action' => 'Please reconnect your Google Drive account.'
+            'message' => $translate ? DynamicTranslator::auto_translate($e->getMessage(), $lang) : $e->getMessage(),
+            'action' => $translate ? DynamicTranslator::auto_translate('Please reconnect your Google Drive account.', $lang) : 'Please reconnect your Google Drive account.'
         ]);
     }
 }

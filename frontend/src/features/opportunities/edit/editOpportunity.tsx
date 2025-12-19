@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
@@ -2131,13 +2131,13 @@ function normalizeOpportunityData(apiData: any): FormValues {
     businessName: apiData?.business_name ?? '',
     opportunitySource: apiData?.opportunity_source ?? '',
 
-    tags: apiData?.tags?.map((t: any) => t.id) ?? [],
+    tags: apiData?.contact.tags.length > 0 ? apiData?.contact.tags.map((t: any) => t.id) : apiData?.tags?.map((t: any) => t.id) ?? [],
 
     industryTypeId:
       apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
     followUpId: apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
     expectedClosingDate: apiData?.expected_closing_date ?? null,
-    estimatedMoveInDate: apiData?.contact?.estimated_move_in ?? null,
+    estimatedMoveInDate: apiData?.estimated_move_in ?? null,
     industry: apiData?.industry?.name ?? null,
     priority: apiData?.priority ?? null,
     interestedId: apiData?.interested?.id ?? null,
@@ -2494,7 +2494,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-
+  const { t , i18n} = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2526,7 +2526,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         getFollowUps(),
         getIndustries(),
         // getInterested(),
-        getSources(),
+        getSources(i18n.language),
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
@@ -2551,7 +2551,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const formattedData = processTags(data)
     setTags(formattedData)
   }
-  const { t } = useTranslation();
+
 
   useEffect(() => {
     fetchSelectData()
@@ -2584,7 +2584,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages(stagesFromApi);
 
         // Set stageId
-        const initialStageId = data?.opportunityStage?.id;
+        const initialStageId = data?.opportunityStage?.id ?? data.opportunity_stage_id;
         setValue("stageId", initialStageId || null);
       })
       .catch(() => {
@@ -2626,22 +2626,22 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, selectDataLoading]);
 
-  // const tagsKey = useMemo(() => {
-  //   if (!data) return '';
-  //   return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
-  // }, [data?.tags, data?.id]);
+  const tagsKey = useMemo(() => {
+    if (!data) return '';
+    return JSON.stringify(data?.contact?.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+  }, [data?.contact?.tags, data?.contact?.id]);
 
-  // useEffect(() => {
+  useEffect(() => {
 
-  //   // Always sync tags with data data
-  //   const tags = data.tags || [];
-  //   // Also update form value
-  //   if (tags.length > 0) {
-  //     form.setValue('tags', tags.map((t: any) => String(t.id)));
-  //   } else {
-  //     form.setValue('tags', []);
-  //   }
-  // }, [tagsKey, data?.id]);
+    // Always sync tags with data data
+    const tags = data?.contact?.tags || [];
+    // Also update form value
+    if (tags.length > 0) {
+      form.setValue('tags', tags.map((t: any) => String(t.id)));
+    } else {
+      form.setValue('tags', []);
+    }
+  }, [tagsKey, data?.contact?.id]);
 
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
@@ -2667,7 +2667,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       tags: values.tags,
       industry_type_id: values.industryTypeId,
       follow_up_id: values.followUpId,
-      expected_closing_date: values.expectedClosingDate,
+      expected_closing_date: values.expectedClosingDate ? format(values.expectedClosingDate, 'yyyy-MM-dd') : null,
       industry: values.industry,
       priority: values.priority,
       interested_id: values.interestedId,
@@ -2678,6 +2678,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       source_id: values.source_id,
       additional_contact_ids: values.additionalContacts,
       followers: values.followers,
+      estimated_move_in: values.estimatedMoveInDate ? format(values.estimatedMoveInDate, 'yyyy-MM-dd') : null
     }
 
     if (values.attachments) {
@@ -3355,6 +3356,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
+  const { i18n } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3362,7 +3364,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNoteLogs(contact_id)
+      const response = await getNoteLogs(contact_id, i18n.language)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
     } catch (error) { }
@@ -3371,7 +3373,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllTasks = async () => {
     try {
       if (!contact_id) return
-      const res = await getTasksLogs(contact_id)
+      const res = await getTasksLogs(contact_id, i18n.language)
       const formattedData = transformTasks(res)
       setTaskData(formattedData)
     } catch (error) {
@@ -3380,7 +3382,7 @@ const EditOpportunities = ({ }) => {
   }
   const fetchContactById = async () => {
     try {
-      const response = await getContactById(contact_id)
+      const response = await getContactById(contact_id, i18n.language)
       setContactDataById(response)
       if (response.email) {
         setEmails([response.email])
@@ -3397,7 +3399,7 @@ const EditOpportunities = ({ }) => {
   const fetchCallLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getCallLogs(contact_id)
+      const response = await getCallLogs(contact_id, i18n.language)
       const data = transformCalls(response, opportunityData)
       setCallLogsData(data)
     } catch (error) {
@@ -3409,7 +3411,7 @@ const EditOpportunities = ({ }) => {
   const fetchEmailLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getMailLogs(contact_id)
+      const response = await getMailLogs(contact_id, i18n.language)
       const data = groupEmailsByMonth(response)
       setEmailLogsData(data)
     } catch (error) { }
@@ -3418,7 +3420,7 @@ const EditOpportunities = ({ }) => {
   const fetchMessagesLogs = async (type?: any) => {
     try {
       if (contact_id === undefined) return
-      const response = await getMessagesLogs(contact_id, type)
+      const response = await getMessagesLogs(contact_id, type, i18n.language)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
     } catch (error) { }
@@ -3503,17 +3505,8 @@ const EditOpportunities = ({ }) => {
         setShowCreationModel(false)
       }
     }
-  }, [id, reloadFlag])
+  }, [id, reloadFlag, i18n.language])
   const { t } = useTranslation();
-    const tabs: { value: TabKey; label: string }[] = [
-    { value: 'opportunity details', label: t("opportunity.opportunity_tab.opportunity_details") },
-    { value: 'manage appointment', label: t("opportunity.opportunity_tab.manage_appointment") },
-    { value: 'calls', label: t("opportunity.opportunity_tab.calls") },
-    { value: 'text', label: t("opportunity.opportunity_tab.text") },
-    { value: 'email', label: t("opportunity.opportunity_tab.email") },
-    { value: 'notes', label: t("opportunity.opportunity_tab.notes") },
-    { value: 'tasks', label: t("opportunity.opportunity_tab.tasks") },
-  ];
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab

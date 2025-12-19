@@ -193,7 +193,7 @@ export function AddOpportunityDialog({
   }
 
   const fetchTags = async () => {
-    const data = await getTags()
+    const data = await getTags(i18n.language)
     const formattedData = processTags(data)
     setTags(formattedData as any)
   }
@@ -204,7 +204,7 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // const [sources, setSources] = useState<any[]>([])
   // const [employees, setEmployees] = useState<any[]>([])
@@ -388,7 +388,7 @@ export function AddOpportunityDialog({
   console.log(errors)
 
   const safeFetch = async <T,>(
-    fn: () => Promise<T>,
+    fn: (lang?: string) => Promise<T>,
     setter: React.Dispatch<React.SetStateAction<T>>,
     identifier?: string // Add an optional identifier
   ): Promise<void> => {
@@ -405,7 +405,7 @@ export function AddOpportunityDialog({
     }
   }
 
-  const fetchStagesForPipeline = async (pipelineId: number) => {
+  const fetchStagesForPipeline = async (pipelineId: number,) => {
     setIsStagesLoading(true)
     try {
       if (pipelineId) {
@@ -422,10 +422,10 @@ export function AddOpportunityDialog({
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
-        safeFetch(getPipelines, setPipelines),
-        safeFetch(getStatuses, setStatuses),
-        safeFetch(getTags, setTags, "getTags"),
-        safeFetch(getIndustryTypes, setIndustryTypes),
+        safeFetch(getPipelines, setPipelines, i18n.language),
+        safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
+        safeFetch(getTags, setTags, "getTags",),
+        safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),
       ])
@@ -444,7 +444,7 @@ export function AddOpportunityDialog({
     }
     detectUserCountry()
     loadData()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (statuses.length > 0) {
@@ -496,11 +496,11 @@ export function AddOpportunityDialog({
                     className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
                   >
                     <CirclePlus className='h-4 w-4' />
-                    {type === 'grid' ? 'Add' : ''}
+                    {type === t("opportunity.add_opportunity.grid") ? t("opportunity.add_opportunity.add") : ''}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Add Opportunity</p>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

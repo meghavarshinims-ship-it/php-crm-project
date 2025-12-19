@@ -176,7 +176,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     try {
       if (!value.trim().length) return
       await setStorageProvider(value)
-      toast.success(`Updated storage provider to ${value}`, {duration:3000})
+      toast.success(`t("assets.updated") to ${value}`, {duration:3000})
     } catch {
       toast.error(`Error while updating storage provider`)
     }

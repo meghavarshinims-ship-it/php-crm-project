@@ -18,6 +18,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { SearchableSelect } from '@/components/SearchableSelect'
 import { transformContactData } from '../table'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   open: boolean
@@ -39,7 +40,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore(
     (state) => state.isAnyThingChangedInContactDetails
   )
-
+  const { i18n } = useTranslation();
   const filteredTagsData =
     mode === 'remove'
       ? (() => {
@@ -129,7 +130,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
 
       await updateContactTags(request, url)
 
-      const refreshed = await getContacts()
+      const refreshed = await getContacts({ lang: i18n.language })
       const data: FormattedContact[] = transformContactData(
         refreshed as unknown as RawContact[]
       )

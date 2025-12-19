@@ -204,7 +204,19 @@
     "please_select_start_time" : "Please select start time",
     "please_select_end_time" : "Please select end time",
     "description" : "Description",
-    "of" : "of"
+    "of" : "of",
+    "selected": "selected",
+    "na": "N/A",
+    "source_required" : "Source is required",
+    "contact_created_success" : "Contact created successfully",
+    "something_went_wrong_submit" : "Something went wrong while submitting the form.",
+    "invalid_phone_number" : "Invalid phone number",
+    "phone_no_required" : "Phone number is required",
+    "search_pipeline" : "Search Pipeline",
+    "edit_pipeline" : "Edit Pipeline",
+    "add_pipeline" : "Add Pipeline",
+    "pipeline_data" :"pipeline data...",
+    "initial_stage" : "Initial Stage"
 
   },
   "import_export": {
@@ -315,8 +327,8 @@
     "previousMonth": "vs previous month",
     "noDataFound": "No data found",
     "leadSourceReport": "Lead Source Report",
-    "addNew": "Add new Source",
-    "addNewSource": "Add new Source",
+    "addNew": "Add New Source",
+    "addNewSource": "Add New Source",
     "allPipelines": "All Pipelines",
     "enterSource": "Enter new source",
     "addButton": "Add",
@@ -379,6 +391,7 @@
   "contact": {
     "change_status": "Change Status",
     "protect": "Protect",
+    "no_buyer_found": "No Buyer found",
     "unprotect": "Unprotect",
     "last_contacted": "Last Contacted",
     "phone_no": "Phone No",
@@ -1493,7 +1506,7 @@
     "bcc": " Bcc",
     "placeholder_cc": "Enter Cc emails (comma separated)",
     "placeholder_bcc": "Enter Bcc emails (comma separated)",
-    "step_type": " Step Type",
+    "step_type":" Step Type",
     "placeholder_step_type": "Select Step Type",
     "send_email": "Send Email",
     "wait_for": "Wait for",
@@ -2454,7 +2467,9 @@
     "cancel": "Cancel",
     "save": "Save",
     "update_message": "Updating Storage Provider",
-    "update_desc": "   Please wait while we update your storage configuration..."
+    "update_desc": "   Please wait while we update your storage configuration...",
+      "link_copied":"Link copied to clipboard",
+    "updated":"    Updated storage provider to "
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
@@ -2523,7 +2538,12 @@
       "select_tags": "Select Tags",
       "tag_name": " Tag Name",
       "name_required": "Name is Required",
-      "submitting_data": " Submitting Opportunity data..."
+      "submitting_data": " Submitting Opportunity data...",
+      "add":"Add"  ,
+               "grid":"grid",
+               "export":"Export",
+               "import":"Import",
+               "filters":"Filters"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2688,7 +2708,9 @@
       "message": "Message",
       "email": "Email",
       "notes": "Notes",
-      "task": "Task"
+      "task": "Task",
+        "drop_here":" Drop deals here",
+        "leads":"Leads"
     },
     "settings": {
       "fields_in_table": "Fields in Table",
@@ -2877,6 +2899,7 @@
     "invoice_statuses": {
       "paid": "Paid",
       "partially_paid": "Partially Paid"
+    
     },
     "validation": {
       "payment_date_required": "Payment Date is required",
