@@ -918,7 +918,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                     (
                         <EmptyCardState
                             imageSrc={EmptyNoText}
-                            title="No messages yet."
+                            title={t("inbox.no_message")}
                             description={t("contact.details.sms.empty_message")}
                         />
                     ) :
@@ -936,7 +936,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             ) :
                 <>
                     {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
@@ -1027,13 +1027,13 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            Connect Twillio
+                                         { t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
-                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
                             : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
@@ -1482,9 +1482,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
     const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
     const statusLabelMap = {
-        todo: 'To Do',
-        in_progress: 'In Progress',
-        done: 'Done',
+        todo: t('common.to_do'),
+        in_progress: t('common.in_progress'),
+        done: t('common.done'),
     } as const
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
@@ -1515,7 +1515,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span className="font-semibold mt-[2px]">Start Date:</span>
+                                <span className="font-semibold mt-[2px]">{t('common.start_date')}:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
                             </div>}
                         </div>
@@ -1798,15 +1798,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const queryClient = useQueryClient();
     const normalizedContactId = Number(contactId);
+    const { i18n } = useTranslation();
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
-    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId);
-    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId);
+    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId, i18n.language);
+    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language);
     const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !showWhatsAppChat);
     const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', showWhatsAppChat);
-    const { data: notes, isLoading: notesLoading } = useNotes(contactId);
-    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId);
+    const { data: notes, isLoading: notesLoading } = useNotes(contactId, i18n.language);
+    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId, i18n.language);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
     const invalidateContactQueries = useInvalidateContactQueries();
 
@@ -1886,32 +1887,32 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
-            text: "Dial Now",
+            text: t('common.dial_now'),
             icon: <Phone className="w-5 h-5" />,
             type: "component",
         },
         chat: {
-            text: "Start Chat",
+            text: t('common.start_chart'),
             icon: <MessageSquareMore className="w-5 h-5" />,
             type: "component",
         },
         email: {
-            text: "Compose",
+            text: t('common.compose'),
             icon: <Mail className="w-5 h-5" />,
             type: "component",
         },
         notes: {
-            text: "Add Note",
+            text: t('common.add_note'),
             icon: "/images/ClientInfoIcons/notes.svg",
             type: "image",
         },
         task: {
-            text: "Add Task",
+            text: t('common.add_task'),
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
         document: {
-            text: "Upload",
+            text: t('common.upload'),
             icon: <UploadIcon className="w-5 h-5" />,
             type: "component",
         },

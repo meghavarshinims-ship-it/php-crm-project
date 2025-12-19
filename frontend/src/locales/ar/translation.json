@@ -2509,6 +2509,7 @@
 "import": "استيراد",
 "filters": "مرشحات",
 "submitting_data": "جارٍ إرسال بيانات الفرصة..."
+      
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { fallBackColorClasses } from './common-table/columns/opportunitiesColumns';
 import { aiSummary } from "@/api/aiAssistance";
 import { useEffect} from "react";
+import { useTranslation } from "react-i18next"
+
 
 // ============================================
 // UTILITY FUNCTIONS
@@ -288,6 +290,7 @@ const EmailMessage: React.FC<{
             showStarButton = true,
             showReplyButton = true,
         } = config;
+  const { t } = useTranslation();
 
         return (
             <div
@@ -393,7 +396,7 @@ const EmailMessage: React.FC<{
                                                     onStar(!email.isStarred, email.contactId);
                                                 }}
                                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                                title="Star"
+                                                title={t("inbox.star")}
                                             >
                                                 {email.isStarred ? (
                                                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
@@ -410,7 +413,7 @@ const EmailMessage: React.FC<{
                                                     onReply()
                                                 }}
                                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                                title="Reply"
+                                                title={t("inbox.reply")}
                                             >
                                                 <Reply className="w-4 h-4 text-gray-600" />
                                             </button>
@@ -419,7 +422,7 @@ const EmailMessage: React.FC<{
                                             <button
                                                 onClick={() => handlePrint(email)}
                                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                                title="Print all"
+                                                title={t("inbox.print_all")}
                                             >
                                                 <Printer className="w-4 h-4 text-gray-600" />
                                             </button>
@@ -428,7 +431,7 @@ const EmailMessage: React.FC<{
                                             <button
                                                 onClick={() => onDelete(email.id)}
                                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                                title="Delete"
+                                                title={t("inbox.delete")}
                                             >
                                                 <Trash2 className="w-4 h-4 text-gray-600" />
                                             </button>
@@ -439,7 +442,7 @@ const EmailMessage: React.FC<{
                                                 onToggleExpand(e)
                                             }}
                                             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                                            title="Collapse"
+                                            title={t("inbox.collapse")}
                                         >
                                             <ChevronUp className="w-4 h-4 text-gray-600" />
                                         </button>
@@ -495,7 +498,7 @@ const EmailMessage: React.FC<{
                                     className="text-sm"
                                 >
                                     <Reply className="w-3 h-3 mr-1" />
-                                    Reply
+                                    {t("inbox.reply")}
                                 </Button>
                             </div>
                         )}

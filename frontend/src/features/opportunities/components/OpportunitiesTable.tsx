@@ -102,7 +102,7 @@ export default function OpportunitiesTable() {
     const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
         queryKey: ['opportunities',  i18n.language],
         queryFn: async () => {
-            const opps = await getOpportunity({lang: i18n.language});
+            const opps = await getOpportunity({}, i18n.language);
             return opps;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -113,7 +113,7 @@ export default function OpportunitiesTable() {
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
         queryKey: ['pipelines',  i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines({lang: i18n.language});
+            const pipes = await getPipelines ({}, i18n.language);
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes

@@ -107,7 +107,137 @@
     "page": "पृष्ठ",
     "next": "अगला",
     "showing": "दिखाना",
-    "result": "परिणाम"
+    "result": "परिणाम",
+    "email": "ईमेल",
+    "call": "कॉल",
+    "chat": "चैट",
+    "documents": "दस्तावेज़",
+    "tags": "टैग",
+    "tasks": "कार्य",
+    "whatsapp": "व्हाट्सएप",
+    "appointments": "अपॉइंटमेंट",
+    "buyer": "खरीदार",
+
+    "male": "पुरुष",
+    "female": "महिला",
+
+    "source_url": "स्रोत यूआरएल",
+
+    "intend_buy": "खरीदने का इरादा",
+    "placeholder_intend_to_buy": "खरीदने का इरादा दर्ज करें",
+
+    "friend_or_colleague": "मित्र या सहकर्मी",
+    "google_search": "गूगल खोज",
+    "social_media": "सोशल मीडिया",
+    "facebook": "फेसबुक",
+    "linkedin": "लिंक्डइन",
+    "event_or_conference": "कार्यक्रम या सम्मेलन",
+    "partner_referral": "पार्टनर रेफरल",
+    "website_signup": "वेबसाइट साइनअप",
+    "other": "अन्य",
+
+    "downtown": "शहर का केंद्र",
+    "suburbs": "उपनगर",
+    "countryside": "ग्रामीण क्षेत्र",
+
+    "secondary_name": "द्वितीयक नाम",
+    "secondary_contact_no": "द्वितीयक संपर्क नंबर",
+    "placeholder_secondary_name": "द्वितीयक नाम दर्ज करें",
+    "placeholder_secondary_contact_no": "द्वितीयक संपर्क नंबर दर्ज करें",
+
+    "placeholder_secondary_email": "द्वितीयक ईमेल दर्ज करें",
+
+    "relationship": "संबंध",
+    "placeholder_relationship": "संबंध चुनें",
+
+    "estimated_move_in": "अनुमानित शिफ्ट होने की तारीख",
+    "placeholder_estimated_move_in": "अनुमानित शिफ्ट होने की तारीख चुनें",
+
+    "about_client": "ग्राहक के बारे में",
+    "placeholder_about_client": "ग्राहक के बारे में दर्ज करें",
+
+    "special_instruction": "विशेष निर्देश",
+    "placeholder_special_instruction": "विशेष निर्देश दर्ज करें",
+
+    "total_family_members": "कुल परिवार के सदस्य",
+    "placeholder_total_family_members": "कुल परिवार के सदस्यों की संख्या दर्ज करें",
+    "validation_5_digts": "न्यूनतम 5 अंकों की आवश्यकता है।",
+    "only_allow_number": "केवल संख्याएँ ही अनुमत हैं।",
+    "validation_40_digts": "अधिकतम 40 अंकों की अनुमति है।",
+    "no_message_yet": "अभी कोई संदेश नहीं है।",
+    "do_not_complete_api": "आप डू नॉट डिस्टर्ब मोड में हैं। आप संदेश नहीं भेज सकते।",
+    "source": "स्रोत",
+    "no_team_member_found": "कोई टीम में सदस्य नहीं मिला।",
+    "start_date": "शुरुआत की तारीख",
+    "to_do": "करना होगा",
+    "in_progress": "चल रहा है",
+    "done" : "किया गया",
+    "select_status": "स्थिति चुनें",
+    "priority": "प्राथमिकता",
+    "select_priority": "प्राथमिकता चुनें",
+    "low":"कम",
+    "medium":"मध्यम",
+    "high": "उच्च",
+    "select_time": "समय चुनें",
+    "hour": "घंटे",
+    "minute": "मिनट",
+    "delete_title": "कार्य हटाएँ",
+    "delete_confirmation": "क्या आप वाकई इस कार्य को हटाना चाहते हैं?",
+    "delete_success": "कार्य सफलतापूर्वक हटा दिया गया",
+    "delete_error": "कार्य हटाने में विफल",
+
+    "delete_note_title": "नोट हटाएँ",
+    "delete_note_confirmation": "क्या आप वाकई इस नोट को हटाना चाहते हैं?",
+    "delete_note_success": "नोट सफलतापूर्वक हटा दिया गया",
+    "delete_note_error": "नोट हटाने में विफल",
+    "dial_now": "अभी कॉल करें",
+    "start_chart": "चार्ट शुरू करें",
+    "compose": "लिखें",
+    "add_note": "नोट जोड़ें",
+    "add_task": "कार्य जोड़ें",
+    "failed_to_save_task" : "कार्य सहेजने में विफल",
+    "task_added_succesfully" : "कार्य सफलतापूर्वक जोड़ा गया",
+    "task_updated_succesfully" : "कार्य सफलतापूर्वक अपडेट किया गया",
+    "of" : "का"
+  },
+  "import_export": {
+    "export": "निर्यात",
+    "import": "आयात",
+    "export_description": "{{module}} को CSV या PDF में निर्यात करें",
+    "import_description": "{{module}} को CSV से आयात करें",
+    "export_csv": "CSV के रूप में निर्यात करें",
+    "export_pdf": "PDF के रूप में निर्यात करें",
+    "click_upload": "अपलोड करने के लिए क्लिक करें",
+    "drag_drop": "या CSV फ़ाइल को खींचकर छोड़ें",
+    "sample_csv": "नमूना CSV प्रारूप",
+    "importing": "आयात किया जा रहा है...",
+    "preparing": "डाउनलोड की तैयारी हो रही है...",
+    "file_size_error": "फ़ाइल का आकार 25 MB से कम होना चाहिए",
+    "import_success": "फ़ाइल सफलतापूर्वक अपलोड हो गई है। प्रक्रिया पृष्ठभूमि में की जाएगी।",
+    "import_failed": "फ़ाइल आयात करने में विफल",
+    "export_success": "{{format}} के रूप में सफलतापूर्वक निर्यात किया गया",
+    "export_failed": "{{format}} के रूप में निर्यात करने में विफल",
+    "contacts_csv": "contacts-sample.csv",
+    "contacts_pdf": "contacts-sample.pdf"
+  },
+  "form": {
+    "validation": {
+      "required": "{{field}} आवश्यक है",
+      "thisField": "यह फ़ील्ड",
+      "numbersOnly": "केवल संख्या या दशमलव मान ही मान्य हैं",
+      "invalidEmail": "अमान्य ईमेल पता"
+    },
+    "datePicker": {
+      "placeholder": "तारीख चुनें",
+      "iconAlt": "कैलेंडर आइकन"
+    },
+    "multiSelect": {
+      "selected": "{{count}} चयनित"
+    },
+    "noDataFound": "कोई डेटा नहीं मिला",
+    "console": {
+      "ipDetectionFailed": "IP आधारित पहचान विफल हुई, सर्वर स्थान का उपयोग किया जा रहा है"
+    }
   },
   "user_role": {
     "title": "भूमिकाएँ और अनुमतियाँ",
@@ -2201,7 +2331,8 @@
     "select_email_to_view": "देखने के लिए एक ईमेल चुनें",
     "unable_inbox": "इस समय सारांश उत्पन्न करने में असमर्थ।",
     "draft_inbox": "ड्राफ्ट सामग्री उपलब्ध नहीं है",
-    "unknown": "अज्ञात"
+    "unknown": "अज्ञात",
+    "connect_twillo": "ट्विलो जोड़ें"
   },
   "report": {
     "lead_conversion_header": "लीड रूपांतरण रिपोर्ट",

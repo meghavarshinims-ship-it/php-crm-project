@@ -85,7 +85,7 @@ export function TagMultiSelectField({
             >
                 <MultiSelectField
                     name="tags"
-                    label="Tags"
+                    label={t("opportunity.add_opportunity.tags")}
                     placeholder={t("opportunity.add_opportunity.select_tags")}
                     options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
                     form={form}
@@ -106,7 +106,7 @@ export function TagMultiSelectField({
 
                     <div className="grid gap-4 py-4">
                         <Label htmlFor="newTag"
-                            className="translate-y-2">Tag Name<span className='text-red-500'>*</span></Label>
+                            className="translate-y-2">{t("opportunity.add_opportunity.select_tags")}<span className='text-red-500'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder={t("contact.enter_tag_name")}

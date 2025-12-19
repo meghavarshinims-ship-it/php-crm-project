@@ -43,7 +43,7 @@ type PipelineOption = {
 };
 
 export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
 
@@ -67,7 +67,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
     async function fetchPipelines() {
       try {
         setLeadSourceLoading(true);
-        const pipes = await getPipelines({});
+        const pipes = await getPipelines({}, i18n.language);
         const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
           id: p.id,
           name: p.name,
@@ -77,14 +77,14 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       } catch (err) {
         console.error(err);
       } finally {
-        setLeadSourceLoading(false); // 🔴 Stop loader
+        setLeadSourceLoading(false);
       }
     }
 
     fetchPipelines()
 
 
-  }, [])
+  }, [i18n.language]);
  const permission = usePermissionStore((state) => state.permissions);
  
   return (

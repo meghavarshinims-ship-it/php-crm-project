@@ -228,10 +228,10 @@ export function ClientActivitySkeleton() {
 
 function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
-
+  const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useAppointments(contactId);
-  const { t } = useTranslation();
+  const { data: appointmentData = [], isLoading } = useAppointments(contactId, i18n.language);
+  
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
@@ -242,7 +242,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
         <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />
-            <CardTitle>Appointments</CardTitle>
+            <CardTitle>{t("common.appointments")}</CardTitle>
           </div>
           <Button
             className='flex items-center'
@@ -277,7 +277,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                   <div className='mb-3'>
                     <p className='font-semibold'>{item.appointment_title}</p>
                     <p className='text-xs'>
-                      <span className='text-[#8E8E8E]'>Description: </span>
+                      <span className='text-[#8E8E8E]'>{t("common.description")}: </span>
                       <span dangerouslySetInnerHTML={{ __html: item.additional_info || '' }} />
                     </p>
                   </div>
@@ -352,9 +352,9 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 // ============================================
 
 function RecentActivities({ contactId }: { contactId: number }) {
+  const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: activities = [], isLoading } = useRecentActivities(contactId);
-  const { t } = useTranslation();
+  const { data: activities = [], isLoading } = useRecentActivities(contactId, i18n.language);
   const groupedActivities = groupByDate(activities);
 
   if (isLoading) {
