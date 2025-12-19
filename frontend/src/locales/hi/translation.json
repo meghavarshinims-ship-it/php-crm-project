@@ -2274,7 +2274,9 @@
 "template_required": "टेम्पलेट का नाम आवश्यक है",
 "subject_required": "विषय आवश्यक है",
 "folder_required": "फ़ोल्डर आवश्यक है",
-"main_required": "मुख्य सामग्री आवश्यक है"
+"main_required": "मुख्य सामग्री आवश्यक है",
+"email_subject_required": "ईमेल विषय आवश्यक है",
+"folder_select": "फ़ोल्डर चयन आवश्यक है"
     
   },
   "inbox": {

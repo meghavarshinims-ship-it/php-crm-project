@@ -53,7 +53,8 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
         page: pageParam,
         limit: 20,
         name: debouncedSearchQuery,
-      }, i18n.language),
+        lang: i18n.language,
+      }),
     getNextPageParam: (lastPage) => {
       const { current_page, last_page } = lastPage.meta
       return current_page < last_page ? current_page + 1 : undefined

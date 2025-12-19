@@ -2101,7 +2101,9 @@
     "template_required": "Le nom du modèle est requis",
     "subject_required": "Le sujet est requis",
     "folder_required": "Le dossier est requis",
-    "main_required": "Le contenu principal est requis"
+    "main_required": "Le contenu principal est requis",
+    "email_subject_required": "Le sujet de l'e-mail est requis",
+"folder_select": "La sélection du dossier est requise"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",

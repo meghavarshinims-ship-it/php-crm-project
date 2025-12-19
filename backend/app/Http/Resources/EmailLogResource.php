@@ -62,23 +62,17 @@ class EmailLogResource extends JsonResource
             'attachments' => $this->attachments,
 
             // Pass translation parameters to nested resources
-            "employee" => $this->whenLoaded('agent', function () use ($lang, $translate) {
-                return new EmployeeResource($this->agent);
-            }),
+             "employee" => new EmployeeResource(
+                $this->agent
+            ),
 
-            "contact" => $this->whenLoaded('contact', function () use ($lang, $translate) {
-                return new EmailLogContactResource($this->contact);
-            }),
-            
-            'replies' => $this->whenLoaded('replies', function () use ($lang, $translate) {
-                // Create custom request for nested replies
-                $customRequest = new \Illuminate\Http\Request();
-                $customRequest->merge([
-                    'lang' => $lang,
-                    'translation' => $translate
-                ]);
-                return EmailLogResource::collection($this->replies)->toArray($customRequest);
-            }),
+            // "contact" => new ContactResource(
+            //     $this->contact
+            // ),
+            "contact" => new EmailLogContactResource(
+                $this->contact
+            ),
+            'replies' => EmailLogResource::collection($this->replies),
             'connected_email' => $this->connected_email,
             'provider'       => $provider
         ];

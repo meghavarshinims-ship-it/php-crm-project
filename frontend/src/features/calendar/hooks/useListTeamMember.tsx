@@ -16,7 +16,7 @@ export const useListTeamMembers = ({
 }: ListTeamMemberParams) => {
   return useQuery({
     queryKey: ['list-calendars', page, limit, q, lang],
-    queryFn: () => listTeamMembers({ page, limit, q,}, lang),
+    queryFn: () => listTeamMembers({ page, limit, q, lang }),
     staleTime: 1000 * 60, // optional: cache for 1 min
   })
 }

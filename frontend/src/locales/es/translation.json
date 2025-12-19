@@ -1191,7 +1191,9 @@
     "template_required": "El nombre de la plantilla es obligatorio",
     "subject_required": "El asunto es obligatorio",
     "folder_required": "La carpeta es obligatoria",
-    "main_required": "El contenido principal es obligatorio"
+    "main_required": "El contenido principal es obligatorio",
+    "email_subject_required": "El asunto del correo es obligatorio",
+"folder_select": "La selección de carpeta es obligatoria"
   },
   "inbox": {
     "label_inbox": "Bandeja de entrada",
