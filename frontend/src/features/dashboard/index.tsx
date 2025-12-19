@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
 import {
   Card,
   CardContent,
@@ -67,7 +66,6 @@ import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
 import { NotificationPopup } from "@/components/notifications/notification-popup"
-import { getEmployeeById } from "@/api/Employee";
 
 interface CalendarFormValues {
   type: string;
@@ -278,7 +276,6 @@ const checkWhatsAppStatus = async () => {
 export default function Dashboard() {
 
   const { t , i18n } = useTranslation();
-  const { user } = useAuth()
   const [loading, setLoading] = useState(false);
 
   const [leadData, setLeadData] = useState<HomeModel[]>([]);
@@ -492,8 +489,6 @@ const handleSelectToSales = (date: Date | undefined) => {
   useEffect(() => {
     fetchMatrix();
     fetchRevenueTask(fromDateSales, toDateSales);
-    const data = getEmployeeById(user?.id as number, i18n.language);
-    console.log("Emp:",data)
   }, [i18n.language]);
   
 
