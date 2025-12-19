@@ -172,7 +172,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessName} alt="" />
                             <p className="text-xs text-gray-500">
-                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}
+                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}:&nbsp;
                                 <span className="text-black font-semibold">
                                     {deal?.business || deal?.name || "N/A"}
                                 </span>
