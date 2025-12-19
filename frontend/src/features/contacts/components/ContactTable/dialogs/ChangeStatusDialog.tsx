@@ -14,6 +14,7 @@ import { transformContactData } from "../table"
 import { FormattedContact, RawContact } from "@/types/contact"
 import { toast } from "sonner"
 import clearSvg from '@/assets/clearFilter.svg'
+import { useTranslation } from "react-i18next"
 
 type Props = {
   openDialog: boolean
@@ -24,10 +25,11 @@ type Props = {
 }
 
 const createChangeStatus = async (status: string, id: number[], setSelected: React.Dispatch<React.SetStateAction<string[]>>, onSuccess: () => void) => {
+  const { i18n } = useTranslation();
   try {
     const res = await changeStatus({ status, ids: id });
     if (res.length === 0) {
-      const response = await getContacts();
+      const response = await getContacts({ lang: i18n.language });
 
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })

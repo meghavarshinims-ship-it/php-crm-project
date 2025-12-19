@@ -198,7 +198,9 @@
     "failed_to_save_task" : "कार्य सहेजने में विफल",
     "task_added_succesfully" : "कार्य सफलतापूर्वक जोड़ा गया",
     "task_updated_succesfully" : "कार्य सफलतापूर्वक अपडेट किया गया",
-    "of" : "का"
+    "of" : "का",
+    "selected": "चयनित",
+    "na": "उप/नहीं"
   },
   "import_export": {
     "export": "निर्यात",

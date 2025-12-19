@@ -107,7 +107,8 @@
     "page": "Page",
     "next": "Suivant",
     "showing": "Affichage",
-    "result": "Rезультат"
+    "result": "Résultat",
+    "na": "N/D"
   },
   "user_role": {
     "title": "Rôles et autorisations",

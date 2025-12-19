@@ -17,6 +17,7 @@ import { transformContactData } from "../table"
 import { useContactStore } from "@/stores/contactStore"
 import { toast } from "sonner"
 import { useImportEmployees } from "@/hooks/useEmployees"
+import { useTranslation } from "react-i18next"
  
 type Props = {
   open: boolean
@@ -60,7 +61,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
   const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
   const { mutate: uploadEmployees, isPending } = useImportEmployees();
- 
+  const { i18n } = useTranslation();
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -115,7 +116,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
     formData.append('file', file as File)
     try {
       await uploadContacts(formData)
-      const response = await getContacts()
+      const response = await getContacts({ lang: i18n.language });
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
       toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })

@@ -204,7 +204,9 @@
     "please_select_start_time" : "Please select start time",
     "please_select_end_time" : "Please select end time",
     "description" : "Description",
-    "of" : "of"
+    "of" : "of",
+    "selected": "selected",
+    "na": "N/A"
 
   },
   "import_export": {
