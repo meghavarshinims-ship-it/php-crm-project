@@ -24,7 +24,6 @@ import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 import { sendInvoiceRemainder } from "../api/invoice"
 import { useAuth } from "@/context/AuthContext"
 import { useDownloadInvoicePDF } from "../hooks/useInvoice"
-import { useTranslation } from "react-i18next"
 
 export interface Invoice {
   id: number
