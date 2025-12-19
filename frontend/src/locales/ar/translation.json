@@ -2499,7 +2499,14 @@
       "contact_select": "اختر جهة اتصال",
       "search_placeholder": "بحث في جهات الاتصال...",
       "select_tags": "اختر العلامات",
-      "tag_name": "اسم العلامة"
+      "tag_name": "اسم العلامة",
+      "add": "إضافة",
+"grid": "شبكة",
+"export": "تصدير",
+"import": "استيراد",
+"filters": "مرشحات",
+"submitting_data": "جارٍ إرسال بيانات الفرصة..."
+      
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",

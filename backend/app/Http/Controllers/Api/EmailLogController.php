@@ -261,6 +261,12 @@ class EmailLogController extends Controller
         // if ($emailLog->provider !== $provider) {
         //     return apiResponse(404, "Email not found for provider {$provider}");
         // }
+ $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English, or use request parameter
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
 
         $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
         $thread = EmailLog::where('provider', $provider)

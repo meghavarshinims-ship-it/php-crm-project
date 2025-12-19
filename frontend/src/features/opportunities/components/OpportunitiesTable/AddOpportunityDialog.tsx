@@ -496,11 +496,11 @@ export function AddOpportunityDialog({
                     className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
                   >
                     <CirclePlus className='h-4 w-4' />
-                    {type === 'grid' ? 'Add' : ''}
+                    {type === t("opportunity.add_opportunity.grid") ? t("opportunity.add_opportunity.add") : ''}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Add Opportunity</p>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

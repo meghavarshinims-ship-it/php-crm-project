@@ -1409,7 +1409,13 @@
       "pipeline_required": "Se requiere el nombre del pipeline",
       "contact_select": "Seleccionar contacto",
       "search_placeholder": "Buscar contactos...",
-      "select_tags": "Seleccionar etiquetas"
+      "select_tags": "Seleccionar etiquetas",
+      "add": "Agregar",
+"grid": "Cuadrícula",
+"export": "Exportar",
+"import": "Importar",
+"filters": "Filtros",
+"submitting_data": "Enviando datos de oportunidad..."
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
