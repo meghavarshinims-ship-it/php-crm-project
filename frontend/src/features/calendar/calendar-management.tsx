@@ -76,7 +76,9 @@ export default function CalendarManagement() {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
-    }
+      lang: i18n.language,
+    },
+
   )
 
   const { mutateAsync: duplicateCalendar, isPending: isDuplicating } =

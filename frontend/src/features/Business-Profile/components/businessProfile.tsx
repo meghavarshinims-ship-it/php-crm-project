@@ -44,7 +44,7 @@ import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-searc
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
@@ -442,13 +442,13 @@ const getCroppedImg = (
     getAllBusinessIndustry().then(setBusinessIndustry)
     getAllBusinessRegIdTypes().then(setBusinessReg)
     // getAllBusinessRegions().then(setRegions)
-    getAllCountries().then(setCountries)
-  }, [saveStatus])
+    getAllCountries(i18n.language).then(setCountries)
+  }, [saveStatus, i18n.language])
 
   useEffect(() => {
-    if (selectedCountry) getAllState(selectedCountry).then(setStates)
-    if (selectedState) getAllCity(selectedState).then(setCities)
-  }, [selectedCountry, selectedState])
+    if (selectedCountry) getAllState(selectedCountry, i18n.language).then(setStates)
+    if (selectedState) getAllCity(selectedState, i18n.language).then(setCities)
+  }, [selectedCountry, selectedState, i18n.language])
 
   const validateProfileFields = () => {
     let isValid = true

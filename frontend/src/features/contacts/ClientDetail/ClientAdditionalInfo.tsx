@@ -1798,15 +1798,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const queryClient = useQueryClient();
     const normalizedContactId = Number(contactId);
+    const { i18n } = useTranslation();
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
-    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId);
-    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId);
+    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId, i18n.language);
+    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language);
     const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !showWhatsAppChat);
     const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', showWhatsAppChat);
-    const { data: notes, isLoading: notesLoading } = useNotes(contactId);
-    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId);
+    const { data: notes, isLoading: notesLoading } = useNotes(contactId, i18n.language);
+    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId, i18n.language);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
     const invalidateContactQueries = useInvalidateContactQueries();
 

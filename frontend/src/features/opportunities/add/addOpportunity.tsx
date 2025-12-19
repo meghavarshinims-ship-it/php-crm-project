@@ -109,7 +109,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   )
   const industryType = usePermissionStore((state) => state.industryType)
   const queryClient = useQueryClient()
-
+  const { t , i18n } = useTranslation();
+  
   const resetForm = () => {
     reset()
     setErrors({})
@@ -339,7 +340,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     try {
       setIsStageLoading(true)
       setStages([]) // clear old stages
-      const res = await getOpportunityStages(pipelineId)
+      const res = await getOpportunityStages(pipelineId, "all", i18n.language)
       setStages(res)
     } catch (error) {
       console.error('Failed to fetch opportunity stages:', error)
@@ -376,7 +377,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
     }
     detectUserCountry()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (stageId) {
@@ -392,8 +393,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
       setValue('opportunity_status_id', '1')
     })()
-  }, [stageId, pipeline])
-  const { t } = useTranslation();
+  }, [stageId, pipeline, i18n.language])
+  
 
   return (
     <FormProvider {...form}>

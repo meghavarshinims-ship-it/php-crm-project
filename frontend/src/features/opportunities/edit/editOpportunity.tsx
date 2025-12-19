@@ -2483,7 +2483,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-
+  const { t , i18n} = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2515,7 +2515,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         getFollowUps(),
         getIndustries(),
         // getInterested(),
-        getSources(),
+        getSources(i18n.language),
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
@@ -2540,7 +2540,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const formattedData = processTags(data)
     setTags(formattedData)
   }
-  const { t } = useTranslation();
+
 
   useEffect(() => {
     fetchSelectData()
@@ -3386,6 +3386,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
+  const { i18n } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3393,7 +3394,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNoteLogs(contact_id)
+      const response = await getNoteLogs(contact_id, i18n.language)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
     } catch (error) { }
@@ -3402,7 +3403,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllTasks = async () => {
     try {
       if (!contact_id) return
-      const res = await getTasksLogs(contact_id)
+      const res = await getTasksLogs(contact_id, i18n.language)
       const formattedData = transformTasks(res)
       setTaskData(formattedData)
     } catch (error) {
@@ -3411,7 +3412,7 @@ const EditOpportunities = ({ }) => {
   }
   const fetchContactById = async () => {
     try {
-      const response = await getContactById(contact_id)
+      const response = await getContactById(contact_id, i18n.language)
       setContactDataById(response)
       if (response.email) {
         setEmails([response.email])
@@ -3428,7 +3429,7 @@ const EditOpportunities = ({ }) => {
   const fetchCallLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getCallLogs(contact_id)
+      const response = await getCallLogs(contact_id, i18n.language)
       const data = transformCalls(response, opportunityData)
       setCallLogsData(data)
     } catch (error) {
@@ -3440,7 +3441,7 @@ const EditOpportunities = ({ }) => {
   const fetchEmailLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getMailLogs(contact_id)
+      const response = await getMailLogs(contact_id, i18n.language)
       const data = groupEmailsByMonth(response)
       setEmailLogsData(data)
     } catch (error) { }
@@ -3449,7 +3450,7 @@ const EditOpportunities = ({ }) => {
   const fetchMessagesLogs = async (type?: any) => {
     try {
       if (contact_id === undefined) return
-      const response = await getMessagesLogs(contact_id, type)
+      const response = await getMessagesLogs(contact_id, type, i18n.language)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
     } catch (error) { }
@@ -3534,7 +3535,7 @@ const EditOpportunities = ({ }) => {
         setShowCreationModel(false)
       }
     }
-  }, [id, reloadFlag])
+  }, [id, reloadFlag, i18n.language])
   const { t } = useTranslation();
 
   useEffect(() => {

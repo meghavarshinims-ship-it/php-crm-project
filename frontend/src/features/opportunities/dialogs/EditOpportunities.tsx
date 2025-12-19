@@ -83,6 +83,7 @@ import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from "@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog";
 import { useContactStore } from "@/stores/contactStore";
+import { useTranslation } from "react-i18next";
 
 type TabKey = "opportunity details" | "manage appointment" | "tasks" | "notes" | "calls" | "text" | 'email';
 const tabs: { value: TabKey; label: string }[] = [
@@ -1434,7 +1435,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     const [industries, setIndustries] = useState<any[]>([]);
     const [interestedList, setInterestedList] = useState<any[]>([]);
     const [selectDataLoading, setSelectDataLoading] = useState(true);
-
+    const { i18n } = useTranslation();
 
     const fetchSelectData = async () => {
         try {
@@ -1442,7 +1443,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             const [pipelinesRes, statusesRes, employeesRes, contactsRes, tagsRes, industryTypesRes, followUpsRes, industriesRes, interestedRes] = await Promise.all([
                 getPipelines(),
                 getStatuses(),
-                getEmployees(),
+                getEmployees(i18n.language),
                 getContact(),
                 getTags(),
                 getIndustryTypes(),

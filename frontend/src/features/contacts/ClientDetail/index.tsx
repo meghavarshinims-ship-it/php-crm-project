@@ -28,7 +28,7 @@ function ClientDetail() {
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
   const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
-
+  const { t, i18n } = useTranslation();
   const [profileData, setProfileData] = useState<{ name: string, profileUrl: string }>({
     name: '',
     profileUrl: ''
@@ -43,15 +43,15 @@ function ClientDetail() {
     if (!isValidContactId) return;
 
     const fetchContactById = async () => {
-      const response = await getContactById(contactId)
+      const response = await getContactById(contactId, i18n.language);
       const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
       setSelectedRowsState(data)
       const whatsConfig = await checkCanSendCustomMessage(contactId)
       useConnectionStatusStore.getState().setWhatsAppConfig(whatsConfig)
     }
     fetchContactById()
-  }, [contactId, isValidContactId, setSelectedRowsState]);
-  const { t } = useTranslation();
+  }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);
+ 
   if (!isValidContactId) {
     return (
       <>

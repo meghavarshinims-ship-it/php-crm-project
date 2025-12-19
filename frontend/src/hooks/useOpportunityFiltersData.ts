@@ -2,7 +2,7 @@ import { getEmployees } from "@/api/Employee"
 import { getSources, getStatuses } from "@/api/Opportunity"
 import { useQuery } from "@tanstack/react-query"
 
-export function useFiltersData() {
+export function useFiltersData(lang?: string) {
     const ownersQuery = useQuery({
         queryKey: ["filters", "owners"],
         queryFn: getEmployees,
@@ -10,14 +10,14 @@ export function useFiltersData() {
     })
 
     const statusesQuery = useQuery({
-        queryKey: ["filters", "statuses"],
-        queryFn: getStatuses,
+        queryKey: ["filters", "statuses", lang],
+        queryFn: () => getStatuses(lang),
         staleTime: 10 * 60 * 1000,
     })
 
     const sourcesQuery = useQuery({
-        queryKey: ["filters", "sources"],
-        queryFn: getSources,
+        queryKey: ["filters", "sources", lang],
+        queryFn: () => getSources(lang),
         staleTime: 10 * 60 * 1000,
     })
 
@@ -25,6 +25,9 @@ export function useFiltersData() {
         owners: ownersQuery.data ?? [],
         statuses: statusesQuery.data ?? [],
         sources: sourcesQuery.data ?? [],
-        isLoading: ownersQuery.isLoading || statusesQuery.isLoading || sourcesQuery.isLoading,
+        isLoading:
+            ownersQuery.isLoading ||
+            statusesQuery.isLoading ||
+            sourcesQuery.isLoading,
     }
 }

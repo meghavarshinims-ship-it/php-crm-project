@@ -12,6 +12,7 @@ import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTabl
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next'
 
 export function ListViewSkeleton() {
     return (
@@ -91,7 +92,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
-
+    const { i18n } = useTranslation();
     // Page and metadata state
     const [page, setPage] = useState(1);
     const [metaData, setMetaData] = useState<{
@@ -372,23 +373,23 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             setPage(p);
                             // ✅ Invalidate current page query
                             queryClient.invalidateQueries({
-                                queryKey: ["pipeline", "page", p, pipFilters],
+                                queryKey: ["pipeline", "page", p, pipFilters, i18n.language],
                             });
                             // ✅ Prefetch next page
                             const lastPage = metaData?.meta?.last_page ?? 1;
                             if (p < lastPage) {
                                 queryClient.prefetchQuery({
-                                    queryKey: ["pipeline", "page", p + 1, pipFilters],
+                                    queryKey: ["pipeline", "page", p + 1, pipFilters, i18n.language],
                                     queryFn: () => {
                                         const params = buildPipelineParams(pipFilters);
-                                        return getPipelineByPage(p + 1, params);
+                                        return getPipelineByPage(p + 1, params, i18n.language);
                                     },
                                 });
                             }
                         }}
                         fetchMeta={async (currentFilters) => {
                             const params = buildPipelineParams(currentFilters);
-                            const res = await getPipelineMetaData(params);
+                            const res = await getPipelineMetaData(params, i18n.language);
                             if (res?.meta) {
                                 setMetaData({ meta: res.meta, links: res.links });
                             }
