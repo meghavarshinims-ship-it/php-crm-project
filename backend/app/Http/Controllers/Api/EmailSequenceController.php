@@ -293,10 +293,11 @@ class EmailSequenceController extends Controller
             ], 404);
         }
     }
-    public function getSequenceModel()
+    public function getSequenceModel(Request $request)
     {
+        $lang = $request->input('lang');
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->SequenceModel(),
+            'data' => [            'key' => ['Contacts', 'Opportunities', 'Appointments'], 'data' => $this->emailSequenceService->SequenceModel($lang)],
         ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
     public function getSequenceModellist($model)

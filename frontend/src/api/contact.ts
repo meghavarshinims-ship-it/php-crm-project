@@ -20,7 +20,7 @@ export const getContacts = async (
 }
 
 export const getContactsForAppointment = async (
-  params?: Record<string, string> | URLSearchParams
+  params?: Record<string, string> | URLSearchParams,  lang?: string
 ): Promise<{ id: number; first_name: string; last_name: string }[]> => {
   const { data } = await axios.get<{
     data: { id: number; first_name: string; last_name: string }[]
@@ -28,7 +28,7 @@ export const getContactsForAppointment = async (
     headers: {
       'Content-Type': 'application/json',
     },
-    params,
+    params: { ...params, lang }
   })
   return data.data
 }

@@ -2517,14 +2517,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         // interestedRes,
         sourcesRes,
       ] = await Promise.all([
-        getPipelines(),
-        getStatuses(),
+        getPipelines({}, i18n.language),
+        getStatuses(i18n.language),
         // getEmployees(),
-        getContact(),
-        getTags(),
+        getContact(i18n.language),
+        getTags({}, i18n.language),
         // getIndustryTypes(),
-        getFollowUps(),
-        getIndustries(),
+        getFollowUps(i18n.language),
+        getIndustries(i18n.language),
         // getInterested(),
         getSources(i18n.language),
       ])
@@ -2555,7 +2555,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   useEffect(() => {
     fetchSelectData()
-  }, [open])
+  }, [open, i18n.language])
 
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
@@ -2571,7 +2571,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       return;
     }
 
-    getOpportunityStages(pipelineId)
+    getOpportunityStages(pipelineId, "all", i18n.language)
       .then((res: Stage[]) => {
         let stagesFromApi: Stage[] = res || [];
 
@@ -2591,7 +2591,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, data, setValue]);
+  }, [pipelineId, i18n.language, data, setValue, ]);
 
   useEffect(() => {
     const detectUserCountry = async () => {

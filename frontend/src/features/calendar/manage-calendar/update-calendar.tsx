@@ -72,7 +72,7 @@ export default function UpdateCalendar() {
 
   const { mutateAsync: uploadLogo, isPending: isUploading } =
     useUploadCalendarLogo()
-
+   const { i18n } = useTranslation()
   // Debounce search value to avoid too many API calls
   const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
 
@@ -80,6 +80,7 @@ export default function UpdateCalendar() {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
+      lang: i18n.language,
     }
   )
 
