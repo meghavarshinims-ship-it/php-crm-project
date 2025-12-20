@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\MasterEmployeeSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\DynamicTranslator;
 
 class BusinessProfileController extends Controller
 {
@@ -53,6 +54,23 @@ class BusinessProfileController extends Controller
         ];
 
         return apiResponse(200, "Logo retrived successfully", $data);
+    }
+
+    public function getCompanyName($lang)
+    {
+    
+        $tenantCompany = Company::first();
+
+        if (!$tenantCompany) {
+             return apiResponse(200, "Company name retrieved successfully", ["name" => ""]);
+        }
+
+        $name = DynamicTranslator::auto_translate($tenantCompany->name, $lang);
+        $data = [
+            "name" => $name,
+        ];
+
+        return apiResponse(200, "Company name retrived successfully", $data);
     }
 
 public function updateBusinessProfile(BusinessProfileRequest $request)
