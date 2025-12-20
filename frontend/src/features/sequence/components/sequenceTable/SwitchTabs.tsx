@@ -1139,7 +1139,7 @@ export default function SwitchTabs() {
             if (updateArray.length) await updateEmailSequenceStep(updateArray);
             if (createArray.length) await sequenceSteps(createArray);
 
-            toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
+            toast.success(`t("sequence.workflow") ${sequenceId ? t("sequence.updated") : t("sequence.created")}  t("sequence.sucessfullly")`, { duration: 1000 });
             handleCancel()
 
 

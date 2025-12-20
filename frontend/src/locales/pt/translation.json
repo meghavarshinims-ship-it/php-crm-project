@@ -234,7 +234,8 @@
     "companies": "Empresas",
     "reseller": "Revendedor",
     "reseller_billing": "Cobrança",
-    "reseller_invoice": "Fatura"
+    "reseller_invoice": "Fatura",
+     "campaign": "Campanha"
   },
   "contact": {
     "last_contacted": "Último contato",
@@ -1198,7 +1199,17 @@
     "retrieve_failed": "Não foi possível recuperar o ID da sequência",
     "trigger_require": "O gatilho é obrigatório!",
     "sequence_require": "A sequência é obrigatória!",
-    "save_workflow_fail": "Falha ao salvar o fluxo de trabalho!"
+    "save_workflow_fail": "Falha ao salvar o fluxo de trabalho!",
+    "error_select_module": "Por favor, selecione um módulo válido",
+  "error_select_trigger": "Por favor, selecione um gatilho válido",
+  "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cco",
+     "invalid_email": "E-mail inválido",
+     "workflow": "Fluxo de trabalho",
+  "updated": "atualizado",
+  "created": "criado",
+  "successfully": "com sucesso",
+  "valid_email_address": "Por favor, insira um endereço de e-mail válido"
   },
   "email_template": {
     "header_email": "Modelos de Email",

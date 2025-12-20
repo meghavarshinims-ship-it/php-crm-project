@@ -379,7 +379,8 @@
     "reseller": "रीसेलर",
     "reseller_billing": "बिलिंग",
     "reseller_invoice": "इनवॉइस",
-    "beta": "बीटा"
+    "beta": "बीटा",
+    "campaign": "अभियान"
   },
   "contact": {
     "change_status": "स्थिति बदलें",
@@ -1407,7 +1408,17 @@
     "retrieve_failed": "सीक्वेंस ID प्राप्त करने में असमर्थ",
     "trigger_require": "ट्रिगर आवश्यक है!",
     "sequence_require": "सीक्वेंस आवश्यक है!",
-    "save_workflow_fail": "वर्कफ़्लो सहेजने में विफल!"
+    "save_workflow_fail": "वर्कफ़्लो सहेजने में विफल!",
+     "error_select_module": "कृपया एक वैध मॉड्यूल चुनें",
+  "error_select_trigger": "कृपया एक वैध ट्रिगर चुनें",
+   "placeholder_cc": "सीसी",
+    "placeholder_bcc": "बीसीसी",
+    "invalid_email": "अवैध ईमेल",
+     "workflow": "कार्यप्रवाह",
+  "updated": "अपडेट किया गया",
+  "created": "बनाया गया",
+  "successfully": "सफलतापूर्वक",
+  "valid_email_address": "कृपया एक वैध ईमेल पता दर्ज करें"
   },
   "invoice": {
     "title": "चालान",
