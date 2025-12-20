@@ -898,6 +898,7 @@ Route::prefix('v1')->group(function () {
         // Get Business Profile
         //----------------------------------
         Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+        Route::get("get-company-name/{lang}", [BusinessProfileController::class, "getCompanyName"]);
 
         // Get Business Logo
         //----------------------------------

@@ -33,3 +33,9 @@ export const deleteProfilePictureApi = async (employeeId?: number) => {
   });
   return res.data.data;
 };
+
+export const getCompanyName = async (lang: string) => {
+    const { data } = await axios.get<{ data: any }>(`/get-company-name/${lang}`);
+
+    return data.data;
+};

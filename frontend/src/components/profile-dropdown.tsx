@@ -21,11 +21,12 @@ import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslation } from 'react-i18next'
+import { getCompanyName } from '@/api/profile'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
 
 
 
@@ -68,6 +69,7 @@ export function ProfileDropdown() {
 
   const [profile, setProfile] = useState<any | null>(null);
   const ismobile = useIsMobile();
+  const [companyName, setCompanyName] = useState<string | null>(null);
   
 
   // const fetchFavicon = async () => {
@@ -147,12 +149,41 @@ export function ProfileDropdown() {
       setProfile(updatedPic);
     };
 
+  
     window.addEventListener("profile-updated", handleProfileChange);
 
     return () => {
       window.removeEventListener("profile-updated", handleProfileChange);
     };
   }, []);
+
+
+  useEffect(() => {
+  const lang = i18n.language;
+  const storageKey = `company_name_${lang}`;
+
+  // 1️⃣ Check localStorage first
+  const storedCompanyName = localStorage.getItem(storageKey);
+
+  if (storedCompanyName) {
+    setCompanyName(storedCompanyName);
+    return; 
+  }
+
+  // 2️⃣ Call API only if not stored
+  getCompanyName(lang)
+    .then((data) => {
+      const name = data?.name || '';
+      setCompanyName(name);
+
+      // 3️⃣ Store per language
+      localStorage.setItem(storageKey, name);
+    })
+    .catch((err) => {
+      console.error('Failed to fetch company name', err);
+    });
+
+}, [i18n.language]);
 
   return (
     <DropdownMenu modal={false}>
@@ -168,7 +199,7 @@ export function ProfileDropdown() {
             )}
           </Avatar>
           {!ismobile && (
-          <span className="text-sm font-medium capitalize">{company?.name}</span>
+          <span className="text-sm font-medium capitalize">{companyName}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
@@ -176,7 +207,7 @@ export function ProfileDropdown() {
       <DropdownMenuContent className='w-56' align='end' forceMount>
         <DropdownMenuLabel className='font-normal'>
           <div className='flex flex-col space-y-1'>
-            <p className='text-sm leading-none font-medium capitalize'>{company?.name}</p>
+            <p className='text-sm leading-none font-medium capitalize'>{companyName}</p>
             <p className='text-muted-foreground text-xs leading-none'>
               {user.email}
             </p>
