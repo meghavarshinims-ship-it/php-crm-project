@@ -188,7 +188,8 @@
     "reseller": "Distribuidor",
     "reseller_billing": "Facturación",
     "reseller_invoice": "Factura",
-    "beta": "Beta"
+    "beta": "Beta",
+     "campaign": "Campaña"
   },
   "contact": {
     "last_contacted": "Último contacto",
@@ -1149,7 +1150,18 @@
     "retrieve_failed": "No se puede recuperar el ID de la secuencia",
     "trigger_require": "¡El disparador es obligatorio!",
     "sequence_require": "¡La secuencia es obligatoria!",
-    "save_workflow_fail": "¡Error al guardar el flujo de trabajo!"
+    "save_workflow_fail": "¡Error al guardar el flujo de trabajo!",
+      "error_select_module": "Por favor, selecciona un módulo válido",
+  "error_select_trigger": "Por favor, selecciona un disparador válido",
+  "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cco",
+    "invalid_email": "Correo electrónico inválido",
+    "workflow": "Flujo de trabajo",
+  "updated": "actualizado",
+  "created": "creado",
+  "successfully": "exitosamente",
+  "valid_email_address": "Por favor, introduce una dirección de correo electrónico válida"
+
   },
   "email_template": {
     "header_email": "Plantillas de Correo",

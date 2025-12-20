@@ -386,7 +386,8 @@
     "reseller": "Reseller",
     "reseller_billing": "Billing",
     "reseller_invoice": "Invoice",
-    "beta": "Beta"
+    "beta": "Beta",
+    "campaign":"Campaign"
   },
   "contact": {
     "change_status": "Change Status",
@@ -1487,6 +1488,8 @@
     "event_trigger": " Trigger Module",
     "placeholder_select_module": "Select Module",
     "module_not_found": " No modules found",
+    "error_select_module":"Please select a valid module",
+    "error_select_trigger":"Please select a valid trigger",
     "label_event": " Trigger Events",
     "loading": "  Loading...",
     "no_triggers_found": "No triggers found",
@@ -1548,7 +1551,16 @@
     "retrieve_failed": "Unable to retrieve sequence ID",
     "trigger_require": "Trigger required!",
     "sequence_require": " Sequence required!",
-    "save_workflow_fail": "Failed to save workflow!"
+    "save_workflow_fail": "Failed to save workflow!",
+    "invalid_email":"Invalid email",
+    "workflow":"Workflow",
+"updated":"updated",
+"created":"created",
+"sucessfullly":"successfully",
+"valid_email_address":"Please enter a valid email address."
+    
+    
+
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",
@@ -2471,7 +2483,7 @@
     "update_message": "Updating Storage Provider",
     "update_desc": "   Please wait while we update your storage configuration...",
       "link_copied":"Link copied to clipboard",
-    "updated":"    Updated storage provider to "
+    "updated":"Updated storage provider to "
   },
   "opportunity": {
     "header_opportunity": "Opportunity",

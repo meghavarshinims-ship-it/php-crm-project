@@ -349,7 +349,7 @@ export default function AddSequence({
     handleChange("fromEmail", value);
 
     if (value && !emailPattern.test(value)) {
-      setError("Please enter a valid email address.");
+      setError(t("sequence.valid_email_address"));
     } else {
       setError("");
     }
@@ -428,7 +428,7 @@ export default function AddSequence({
     const invalidEmails = emails.filter((email) => !emailPattern.test(email));
 
     if (invalidEmails.length > 0) {
-      setErrors((prev: any) => ({ ...prev, [key]: `Invalid email` }));
+  setErrors((prev: any) => ({ ...prev, [key]: t("sequence.invalid_email") }));
     } else {
       setErrors((prev: any) => ({ ...prev, [key]: "" }));
     }
@@ -971,8 +971,8 @@ export default function AddSequence({
                   >
                     {saving
                       ? editData
-                        ? "Updating..."
-                        : "Saving..."
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
                       : editData
                         ? t("sequence.update_action")
                         : t("sequence.save_action")
