@@ -42,7 +42,7 @@ export default function AddTrigger({
     // TRIGGERS LIST BASED ON SELECTED MODULE
     const [triggers, setTriggers] = useState<string[]>([]);
     const [loadingTriggers, setLoadingTriggers] = useState<boolean>(false);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [errors, setErrors] = useState({
         module: "",
         trigger: ""
@@ -76,7 +76,7 @@ export default function AddTrigger({
     const fetchModules = async () => {
         try {
             setLoadingModules(true);
-            const response = await getTrigarModule();
+            const response = await getTrigarModule(i18n.language);
             setModules(response || []);
         } catch (error) {
             console.error("Failed to load modules", error);
@@ -90,7 +90,7 @@ export default function AddTrigger({
         if (selectedModule) {
             fetchTriggers(selectedModule);
         }
-    }, [selectedModule]);
+    }, [selectedModule,i18n.language]);
 
     const fetchTriggers = async (module: string) => {
         try {

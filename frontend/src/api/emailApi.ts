@@ -116,8 +116,10 @@ export const getSmsType = async (id: number, type: string | any) => {
 };
 
 
-export const getTrigarModule = async () => {
-  const { data } = await axios.get(`/email-sequences/get-sequence-model`);
+export const getTrigarModule = async (lang: string) => {
+  const { data } = await axios.get(`/email-sequences/get-sequence-model`, {
+    params: { lang },
+  });
   return data.data;
 };
 

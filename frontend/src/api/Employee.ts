@@ -80,10 +80,16 @@ export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> 
   const { data } = await axios.get<{ data: any[] }>(`/timezones?limit=${limit}`);
   return data.data;
 };
-export const getAllRoleId = async (): Promise<any[]> => {
-  const { data } = await axios.get<{ data: any[] }>(`/roles-permissions/roles`);
+export const getAllRoleId = async (lang: string): Promise<any[]> => {
+  const { data } = await axios.get<{ data: any[] }>(
+    `/roles-permissions/roles`,
+    {
+      params: { lang },
+    }
+  );
   return data.data;
 };
+
 
 export const getUserLocation = async () => {
   const { data } = await axios.get(`/user/location`);
