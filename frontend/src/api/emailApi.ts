@@ -123,8 +123,10 @@ export const getTrigarModule = async (lang: string) => {
   return data.data;
 };
 
-export const getTrigarByModule = async (selectedmodule: any) => {
-  const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`);
+export const getTrigarByModule = async (selectedmodule: any, lang: string) => {
+  const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`, {
+    params: { lang },
+  });
   return data.data;
 };
 
