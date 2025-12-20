@@ -349,7 +349,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
     // timezones + roles
     getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */ })
-    getAllRoleId().then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
+    getAllRoleId(i18n.language).then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
 
     // allocated phones
     (async () => {
@@ -360,7 +360,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         toast.error('Failed to load phone numbers.', { duration: 3000 })
       }
     })()
-  }, [])
+  }, [i18n.language])
 
   // Detect user's country from IP first
   useEffect(() => {
