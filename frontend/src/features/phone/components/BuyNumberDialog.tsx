@@ -213,13 +213,12 @@ export default function BuyNumberDialog({
           <div className="flex items-start justify-between">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
-                <Lock className="w-5 h-5" /> Buy your Number
+                <Lock className="w-5 h-5" /> {t("phone.buy_number")}
               </DialogTitle>
               <p className="text-sm text-muted-foreground">
-                You need to complete few easy steps to get started with new
-                number.{" "}
+              {t("phone.buy_desc")}{" "}
                 <a href="https://help.leadconnectorhq.com/support/solutions/articles/48001239675-how-to-purchase-a-phone-number-for-your-business" className="text-blue-600 hover:underline">
-                  Learn More
+                {t("phone.learn_more")}
                 </a>
               </p>
             </DialogHeader>
@@ -235,7 +234,7 @@ export default function BuyNumberDialog({
           <div className="flex gap-2 items-center">
             <div className="mb-5">
               <Label className="block font-medium text-sm mb-1">
-                Select Country And Choose Number
+               {t("phone.select_country")}
               </Label>
   
               <div className="flex gap-3 flex-wrap">
@@ -257,10 +256,10 @@ export default function BuyNumberDialog({
                   <PopoverContent className="p-0 w-64">
                   <Command>
                     <CommandInput
-                      placeholder="Search country..."
+                      placeholder= {t("phone.placeholder_country")}
                       className="h-9"
                     />
-                    <CommandEmpty>No country found.</CommandEmpty>
+                    <CommandEmpty>{t("phone.no_country")}</CommandEmpty>
                 
                     {/* Set fixed height + scrollable list */}
                     
@@ -295,7 +294,7 @@ export default function BuyNumberDialog({
 
                                     setSelectedState("");
                                   } catch (err) {
-                                    console.error("Failed to load states:", err);
+                                    console.error(t("phone.failed_load"), err);
                                   }
                                 }}
 
@@ -336,7 +335,7 @@ export default function BuyNumberDialog({
             {/* STATE SELECT */}
             {showStateUI && (
               <div className="mb-5">
-                <Label className="block font-medium text-sm mb-1">Select State</Label>
+                <Label className="block font-medium text-sm mb-1">{t("phone.select_state")}</Label>
                 
                 <div className="flex gap-3 flex-wrap">
                   <Popover open={openStateSelect} onOpenChange={setOpenStateSelect}>
@@ -357,7 +356,7 @@ export default function BuyNumberDialog({
                       <Command>
                         <CommandInput placeholder="Search state..." className="h-9" value={stateSearchTerm} onValueChange={(value) => setStateSearchTerm(value)}/>
 
-                        <CommandEmpty>No state found.</CommandEmpty>
+                        <CommandEmpty>{t("phone.no_state")}</CommandEmpty>
                         <CommandGroup>
                           <div
                             className="max-h-56 overflow-y-auto custom-scroll"
@@ -418,11 +417,11 @@ export default function BuyNumberDialog({
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
                     <TableHead className="w-10"></TableHead>
-                    <TableHead className="w-44 font-semibold">Numbers</TableHead>
-                    <TableHead className="w-28 font-semibold text-left">Capabilities</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">Type</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">Region</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">Monthly Price</TableHead>
+                    <TableHead className="w-44 font-semibold">{t("phone.numbers")}</TableHead>
+                    <TableHead className="w-28 font-semibold text-left">{t("phone.capabilities")}</TableHead>
+                    <TableHead className="w-24 font-semibold text-center">{t("phone.type")}</TableHead>
+                    <TableHead className="w-24 font-semibold text-center">{t("phone.region")}</TableHead>
+                    <TableHead className="w-24 font-semibold text-center">{t("phone.monthly_price")}</TableHead>
                   </TableRow>
                 </TableHeader>
   
@@ -464,7 +463,7 @@ export default function BuyNumberDialog({
                   {!loadingNumbers && numbers.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                        No numbers found
+                      {t("phone.no_numbers")}
                       </TableCell>
                     </TableRow>
                   )}
@@ -530,7 +529,7 @@ export default function BuyNumberDialog({
             disabled={!selected} onClick={() => handleProceedToBuy()}
             className="gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
           >
-            <ShoppingBag className="h-4 w-4" /> Proceed to Buy
+            <ShoppingBag className="h-4 w-4" />  {t("phone.proceed")}
           </Button>
         </DialogFooter>
       </DialogContent>
