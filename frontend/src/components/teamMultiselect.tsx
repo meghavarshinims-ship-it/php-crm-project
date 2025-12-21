@@ -8,6 +8,7 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import { useQuery } from "@tanstack/react-query"
 import { getTeamMemberById, listTeamMembers } from "@/features/calendar/api/list-team-members"
 import { cn } from "@/lib/utils"
+import i18n from "@/i18n"
 
 type Props = {
   value: number[]
@@ -23,7 +24,7 @@ type Props = {
 const useListTeamMembers = (params: any) => {
   return useQuery({
     queryKey: ["team-members", params],
-    queryFn: async () => listTeamMembers(params),
+    queryFn: async () => listTeamMembers(params,i18n.language),
   })
 }
 
