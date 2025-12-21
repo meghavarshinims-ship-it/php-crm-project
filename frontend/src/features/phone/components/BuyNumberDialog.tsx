@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { getStatesByCountry } from "./apiStates";
+import { useTranslation } from "react-i18next";
  
 export default function BuyNumberDialog({
   children,
@@ -52,6 +53,7 @@ export default function BuyNumberDialog({
   children: React.ReactNode;
   onSuccess?: () => void; // ✅ optional callback prop
 }) {
+  const { t,i18n } = useTranslation();
   const [selected, setSelected] = useState("");
   const [, setSelectedPhone] = useState<string>("");
   const [numbers, setNumbers] = useState([]);
@@ -87,7 +89,7 @@ export default function BuyNumberDialog({
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-        const countriesRes = await getCountries();
+        const countriesRes = await getCountries(i18n.language);
         setCountries(countriesRes); // ⭐ store actual API response here
 
         setCountryOptions(
@@ -107,7 +109,7 @@ export default function BuyNumberDialog({
     });
  
     fetchOptions();
-  }, []);
+  }, [i18n.language]);
 
   const handleProceedToBuy = async () => {
     if (!selected) return;
