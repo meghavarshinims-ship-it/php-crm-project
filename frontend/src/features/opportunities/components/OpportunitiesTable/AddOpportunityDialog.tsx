@@ -424,7 +424,7 @@ export function AddOpportunityDialog({
       await Promise.allSettled([
         safeFetch(getPipelines, setPipelines, i18n.language),
         safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
-        safeFetch(getTags, setTags, "getTags",),
+        safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),

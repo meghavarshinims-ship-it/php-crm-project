@@ -200,11 +200,11 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   // ✅ Core Validation Function
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    const templateNameError = validateTemplateName("Template name", templateName, 3, 50);
+    const templateNameError = validateTemplateName(t("email_template.template_required"), templateName, 3, 50);
     if (templateNameError) newErrors.templateName = templateNameError;
-    if (!subject.trim()) newErrors.subject = "Email subject is required"
-    if (!folder.trim()) newErrors.folder = "Folder selection is required"
-    if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
+    if (!subject.trim()) newErrors.subject = t("email_template.email_subject_required")
+    if (!folder.trim()) newErrors.folder = t("email_template.folder_select")
+    if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode =  t("email_template.main_required")
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0

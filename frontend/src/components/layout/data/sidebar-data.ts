@@ -244,7 +244,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: Emailsidebaricon,
               },
               {
-                title:"Campaign",
+                title: t("menu.campaign"),
                 url: `/${identifier}/Campaign`,
                 icon: Emailsidebaricon,
               },

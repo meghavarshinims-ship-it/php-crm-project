@@ -238,7 +238,8 @@
     "reseller": "Revendeur",
     "reseller_billing": "Facturation",
     "reseller_invoice": "Facture",
-    "beta": "Bêta"
+    "beta": "Bêta",
+    "campaign": "Campagne"
   },
   "contact": {
     "last_contacted": "Dernier contact",
@@ -1259,7 +1260,17 @@
     "retrieve_failed": "Impossible de récupérer l’ID de la séquence",
     "trigger_require": "Le déclencheur est requis !",
     "sequence_require": "La séquence est requise !",
-    "save_workflow_fail": "Échec de l’enregistrement du workflow !"
+    "save_workflow_fail": "Échec de l’enregistrement du workflow !",
+     "error_select_module": "Veuillez sélectionner un module valide",
+  "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
+  "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cci",
+    "invalid_email": "Adresse e-mail invalide",
+    "workflow": "Flux de travail",
+  "updated": "mis à jour",
+  "created": "créé",
+  "successfully": "avec succès",
+  "valid_email_address": "Veuillez entrer une adresse e-mail valide"
   },
   "billing": {
     "title": "Facturation",
@@ -2101,7 +2112,9 @@
     "template_required": "Le nom du modèle est requis",
     "subject_required": "Le sujet est requis",
     "folder_required": "Le dossier est requis",
-    "main_required": "Le contenu principal est requis"
+    "main_required": "Le contenu principal est requis",
+    "email_subject_required": "Le sujet de l'e-mail est requis",
+"folder_select": "La sélection du dossier est requise"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",

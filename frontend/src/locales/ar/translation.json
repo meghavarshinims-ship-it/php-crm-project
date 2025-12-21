@@ -231,7 +231,8 @@
     "reseller": "الموزّع",
     "reseller_billing": "الفوترة",
     "reseller_invoice": "الفاتورة",
-    "beta": "تجريبي"
+    "beta": "تجريبي",
+      "campaign": "حملة"
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -1173,7 +1174,18 @@
     "retrieve_failed": "غير قادر على استرجاع معرف التسلسل",
     "trigger_require": "المُحفّز مطلوب!",
     "sequence_require": "التسلسل مطلوب!",
-    "save_workflow_fail": "فشل في حفظ سير العمل!"
+    "save_workflow_fail": "فشل في حفظ سير العمل!",
+    "placeholder_cc": "نسخة",
+    "placeholder_bcc": "نسخة مخفية",
+    "error_select_module": "يرجى اختيار وحدة صالحة",
+  "error_select_trigger": "يرجى اختيار محفز صالح",
+    "invalid_email": "بريد إلكتروني غير صالح",
+    "workflow": "سير العمل",
+  "updated": "تم التحديث",
+  "created": "تم الإنشاء",
+  "successfully": "بنجاح",
+  "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح"
+
   },
   "invoice": {
     "title": "الفاتورة",
@@ -2279,7 +2291,10 @@
     "template_required": "اسم القالب مطلوب",
     "subject_required": "الموضوع مطلوب",
     "folder_required": "المجلد مطلوب",
-    "main_required": "المحتوى الرئيسي مطلوب"
+    "main_required": "المحتوى الرئيسي مطلوب",
+    "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
+"folder_select": "اختيار المجلد مطلوب"
+
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",

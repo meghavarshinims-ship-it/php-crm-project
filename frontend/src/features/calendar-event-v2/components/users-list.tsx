@@ -4,6 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { listTeamMembers } from '@/features/calendar/api/list-team-members'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
+import { useTranslation } from 'react-i18next'
 
 // Types
 interface User {
@@ -25,7 +26,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const observerTarget = useRef<HTMLDivElement>(null)
-
+  const { i18n } = useTranslation()
   const debouncedSearchQuery = useDebounce(searchQuery, 300)
 
   const {
@@ -36,13 +37,14 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
     isLoading,
     isError,
   } = useInfiniteQuery({
-    queryKey: ['teamMembers', searchQuery],
+    queryKey: ['teamMembers', searchQuery, i18n.language],
     queryFn: ({ pageParam = 1 }) =>
       listTeamMembers({
         page: pageParam,
         limit: 20,
         is_active: 1,
         name: debouncedSearchQuery,
+        lang: i18n.language,
       }),
     getNextPageParam: (lastPage) => {
       const { current_page, last_page } = lastPage.meta

@@ -44,8 +44,8 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
   return data;
 };
 
-export const getContact = async () => {
-  const { data } = await axios.get(`/contacts`);
+export const getContact = async (lang: string) => {
+  const { data } = await axios.get(`/contacts`, {params: { lang }});
   return data.data;
 };
 export const getContactById = async (id: number) => {
@@ -129,13 +129,14 @@ export const getEmployees = async (lang: string) => {
   const { data } = await axios.get(`/employees`, { params: { lang } });
   return data.data;
 };
-export const getFollowUps = async () => {
+export const getFollowUps = async (lang: string) => {
   const { data } = await axios.get(`/follow-ups`, {
     headers: {
       'Content-Type': 'application/json',
     },
     params: {
       limit: "all",
+      lang
     },
   })
   return data.data;
@@ -144,8 +145,8 @@ export const getInterested = async () => {
   const { data } = await axios.get(`/interested`);
   return data.data;
 };
-export const getIndustries = async () => {
-  const { data } = await axios.get(`/industries`);
+export const getIndustries = async (lang: string) => {
+  const { data } = await axios.get(`/industries`, { params: { lang } });
   return data.data;
 };
 
@@ -207,12 +208,13 @@ export const getSources = async (lang?: string) => {
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
+      lang
     },
   });
   return data.data;

@@ -862,7 +862,7 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 export default function SwitchTabs() {
-    const { t } = useTranslation();   // ← inside component (ok)
+    const { t, i18n } = useTranslation();   // ← inside component (ok)
 
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1139,7 +1139,7 @@ export default function SwitchTabs() {
             if (updateArray.length) await updateEmailSequenceStep(updateArray);
             if (createArray.length) await sequenceSteps(createArray);
 
-            toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
+            toast.success(`t("sequence.workflow") ${sequenceId ? t("sequence.updated") : t("sequence.created")}  t("sequence.sucessfullly")`, { duration: 1000 });
             handleCancel()
 
 
@@ -1197,7 +1197,7 @@ export default function SwitchTabs() {
 
             try {
                 console.log("📡 Fetching sequence from backend...");
-                const response = await getSequenceById(sequenceId);
+                const response = await getSequenceById(sequenceId, i18n.language);
                 const timezonedata = await gettimezones();
                 settimezones(timezonedata)
                 //  console.log("🌍 Timezones:", timezonedata);
@@ -1270,7 +1270,7 @@ export default function SwitchTabs() {
 
 
         fetchSequence();
-    }, [sequenceId]);
+    }, [sequenceId, i18n.language]);
 
 
     // ✅ Add Trigger
