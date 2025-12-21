@@ -88,7 +88,7 @@ const selectedSources = localSources.filter(src =>
 
 // ✅ label logic: max 2 + ...
 const selectedLabels = allSelected
-  ? "All"
+  ? t("report.all")
   : selectedSources.length > 2
     ? `${selectedSources
         .slice(0, 2)
@@ -134,7 +134,7 @@ const selectedLabels = allSelected
                         >
                             <Checkbox checked={allSelected} />
                             <span className="text-sm font-medium text-blue-600">
-                                {allSelected ? "Clear All" : "Select All"}
+                                {allSelected ?t("report.clear_all") : t("report.select_all")}
                             </span>
                         </div>
                     )}

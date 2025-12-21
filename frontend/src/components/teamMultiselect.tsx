@@ -8,6 +8,9 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import { useQuery } from "@tanstack/react-query"
 import { getTeamMemberById, listTeamMembers } from "@/features/calendar/api/list-team-members"
 import { cn } from "@/lib/utils"
+import i18n from "@/i18n"
+import { useTranslation } from "react-i18next";
+
 
 type Props = {
   value: number[]
@@ -23,7 +26,7 @@ type Props = {
 const useListTeamMembers = (params: any) => {
   return useQuery({
     queryKey: ["team-members", params],
-    queryFn: async () => listTeamMembers(params),
+    queryFn: async () => listTeamMembers(params,i18n.language),
   })
 }
 
@@ -107,13 +110,15 @@ export const TeamMemberMultiSelect = ({
  const selectedItems = mergedOptions.filter(m =>
   value.includes(Number(m.value))
 );
+        const { t } = useTranslation();
 
 const selectedLabels =
   allSelected
-    ? "All"
+    ? t("report.all")
     : selectedItems.length >1
       ? `${selectedItems.slice(0,2).map(m => m.label).join(", ")}...`
       : selectedItems.map(m => m.label).join(", ");
+        // const { t } = useTranslation();
 
 
   return (
@@ -136,7 +141,7 @@ const selectedLabels =
 
         <PopoverContent className="w-[240px] p-2" align="start">
           <Input
-            placeholder="Search Employee"
+            placeholder={t("employee.search_employee")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0"
@@ -148,7 +153,7 @@ const selectedLabels =
               onClick={handleSelectAll}
             >
               <Checkbox checked={allSelected} />
-              <span className="text-sm font-medium text-blue-600">{allSelected ? "Clear All" : "Select All"}</span>
+              <span className="text-sm font-medium text-blue-600">{allSelected ? t("report.clear_all") :  t("report.select_all")}</span>
             </div>
           )}
 

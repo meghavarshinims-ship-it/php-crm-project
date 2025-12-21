@@ -75,7 +75,7 @@ export function SourceSelect({
     }, [localSources, searchTerm]);
 
     // ✅ Display label
-    const selectedLabels = allSelected?"All":localSources
+    const selectedLabels = allSelected?t("report.all"):localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
@@ -116,7 +116,7 @@ export function SourceSelect({
                         >
                             <Checkbox checked={allSelected} />
                             <span className="text-sm font-medium text-blue-600">
-                                {allSelected ? "Clear All" : "Select All"}
+                                {allSelected ? t("report.clear_all") : t("report.select_all")}
                             </span>
                         </div>
                     )}

@@ -343,8 +343,8 @@ export default function OutlookIntegration() {
                                             className="flex items-center gap-2"
                                         >
                                             {switching
-                                                ? "Switching..."
-                                                : `Manage accounts (${accounts.length})`}
+                                                ?t("software_integration.gmail_outlook.switching")
+                                                : `{t("software_integration.gmail_outlook.manage_account")} (${accounts.length})`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>
@@ -357,7 +357,7 @@ export default function OutlookIntegration() {
                                                 accounts={accounts}
                                                 onActivate={async (acc) => {
                                                     setSwitching(true);
-                                                    toast.loading("Switching account...", { id: "switch" });
+                                                    toast.loading(t("software_integration.gmail_outlook.switch_account"), { id: "switch" });
 
                                                     try {
                                                         await activateEmail(acc.email);
