@@ -2056,7 +2056,10 @@
           "signout": "Remover",
           "add_account_send_receive_mail": "Adicionar uma conta para começar a enviar e receber e-mails",
           "add_other_account": "Adicionar outra conta",
-          "signout_all_account": "Remover todas as contas"
+          "signout_all_account": "Remover todas as contas",
+           "switching": "Alternando...",
+  "manage_account": "Gerenciar contas",
+  "switch_account": "Alternando conta..."
         },
         "linqhive": {
           "name": "Linqhive",

@@ -2019,7 +2019,10 @@
       "signout": "Eliminar",
       "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
       "add_other_account": "Agregar otra cuenta",
-      "signout_all_account": "Eliminar todas las cuentas"
+      "signout_all_account": "Eliminar todas las cuentas",
+       "switching": "Cambiando...",
+  "manage_account": "Gestionar cuentas",
+  "switch_account": "Cambiando cuenta..."
     },
     "linqhive": {
       "name": "Linqhive",

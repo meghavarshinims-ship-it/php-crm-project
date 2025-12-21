@@ -1629,7 +1629,10 @@
       "signout": "Supprimer",
       "add_account_send_receive_mail": "Ajouter un compte pour commencer à envoyer et recevoir des e-mails",
       "add_other_account": "Ajouter un autre compte",
-      "signout_all_account": "Supprimer tous les comptes"
+      "signout_all_account": "Supprimer tous les comptes",
+      "switching": "Changement en cours...",
+  "manage_account": "Gérer les comptes",
+  "switch_account": "Changement de compte..."
     },
     "linqhive": {
       "name": "Linqhive",

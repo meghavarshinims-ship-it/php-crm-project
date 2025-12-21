@@ -1828,7 +1828,12 @@
       "signout": "Remove",
       "add_account_send_receive_mail": "Add an account to start sending and receiving emails",
       "add_other_account": "Add another account",
-      "signout_all_account": "Remove all account"
+      "signout_all_account": "Remove all account",
+      "switching":"Switching...",
+      "manage_account":"Manage accounts",
+      "switch_account":" Switching account..."
+     
+
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2472,6 +2477,7 @@
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"
+  
   },
   "assets": {
     "header_assets": "Assets",

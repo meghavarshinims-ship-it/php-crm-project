@@ -1580,7 +1580,10 @@
       "signout": "تسجيل الخروج",
       "add_account_send_receive_mail": "أضف حسابًا لبدء إرسال واستقبال رسائل البريد الإلكتروني",
       "add_other_account": "إضافة حساب آخر",
-      "signout_all_account": "تسجيل الخروج من جميع الحسابات"
+      "signout_all_account": "تسجيل الخروج من جميع الحسابات",
+       "switching": "جاري التبديل...",
+  "manage_account": "إدارة الحسابات",
+  "switch_account": "جاري تبديل الحساب..."
     },
     "linqhive": {
       "name": "لينكهايف",
