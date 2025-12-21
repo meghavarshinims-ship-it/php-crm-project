@@ -155,6 +155,7 @@
     "cancel": "إلغاء"
   },
   "dashboard": {
+     "main_menu": "القائمة الرئيسية",
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
@@ -2293,7 +2294,22 @@
     "folder_required": "المجلد مطلوب",
     "main_required": "المحتوى الرئيسي مطلوب",
     "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
-"folder_select": "اختيار المجلد مطلوب"
+"folder_select": "اختيار المجلد مطلوب",
+"email_marketing": "التسويق عبر البريد الإلكتروني",
+"template_lists": "قوالب القوالب",
+"failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
+"no_template": "لم يتم العثور على قوالب",
+"edit_email_template": "تحرير قالب البريد الإلكتروني",
+"loading_template_data": "جارٍ تحميل بيانات القالب...",
+"placeholder_subject": "أدخل الموضوع",
+"no_folders": "لم يتم العثور على مجلدات",
+"enter_subject": "أدخل الموضوع",
+"enter_description": "أدخل الوصف",
+"loading": "جارٍ التحميل...",
+"ready": "جاهز",
+"title": "العنوان",
+"updated_on": "تم التحديث في",
+"updated_by": "تم التحديث بواسطة"
 
   },
   "inbox": {

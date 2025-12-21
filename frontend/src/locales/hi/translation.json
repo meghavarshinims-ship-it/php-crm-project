@@ -302,6 +302,7 @@
     "cancel": "रद्द करें"
   },
   "dashboard": {
+      "main_menu": "मुख्य मेनू",
     "title": "डैशबोर्ड",
     "welcome": "स्वागत है",
     "pipelineValue": "पाइपलाइन मूल्य",
@@ -2287,7 +2288,22 @@
 "folder_required": "फ़ोल्डर आवश्यक है",
 "main_required": "मुख्य सामग्री आवश्यक है",
 "email_subject_required": "ईमेल विषय आवश्यक है",
-"folder_select": "फ़ोल्डर चयन आवश्यक है"
+"folder_select": "फ़ोल्डर चयन आवश्यक है",
+"email_marketing": "ईमेल मार्केटिंग",
+"template_lists": "टेम्पलेट सूचियाँ",
+"failed_message": "ईमेल टेम्पलेट लोड करने में विफल। कृपया पुनः प्रयास करें।",
+"no_template": "कोई टेम्पलेट नहीं मिला",
+"edit_email_template": "ईमेल टेम्पलेट संपादित करें",
+"loading_template_data": "टेम्पलेट डेटा लोड हो रहा है...",
+"placeholder_subject": "विषय दर्ज करें",
+"no_folders": "कोई फ़ोल्डर नहीं मिला",
+"enter_subject": "विषय दर्ज करें",
+"enter_description": "विवरण दर्ज करें",
+"loading": "लोड हो रहा है...",
+"ready": "तैयार",
+"title": "शीर्षक",
+"updated_on": "अपडेट किया गया",
+"updated_by": "द्वारा अपडेट किया गया"
     
   },
   "inbox": {

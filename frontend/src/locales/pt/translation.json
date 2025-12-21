@@ -161,6 +161,7 @@
     "cancel": "Cancelar"
   },
   "dashboard": {
+      "main_menu": "MENU PRINCIPAL",
     "title": "Painel de Controle",
     "welcome": "Bem-vindo",
     "pipelineValue": "Valor do Pipeline",
@@ -1253,7 +1254,22 @@
     "folder_required": "A pasta é obrigatória",
     "main_required": "O conteúdo principal é obrigatório",
     "email_subject_required": "O assunto do e-mail é obrigatório",
-"folder_select": "A seleção da pasta é obrigatória"
+"folder_select": "A seleção da pasta é obrigatória",
+"email_marketing": "Marketing por e-mail",
+"template_lists": "Listas de modelos",
+"failed_message": "Falha ao carregar modelos de e-mail. Por favor, tente novamente.",
+"no_template": "Nenhum modelo encontrado",
+"edit_email_template": "Editar modelo de e-mail",
+"loading_template_data": "Carregando dados do modelo...",
+"placeholder_subject": "Digite o assunto",
+"no_folders": "Nenhuma pasta encontrada",
+"enter_subject": "Digite o assunto",
+"enter_description": "Digite a descrição",
+"loading": "Carregando...",
+"ready": "Pronto",
+"title": "Título",
+"updated_on": "Atualizado em",
+"updated_by": "Atualizado por"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",

@@ -309,6 +309,7 @@
     "cancel": "Cancel"
   },
   "dashboard": {
+    "main_menu":"MAIN MENU",
     "title": "Dashboard",
     "welcome": "Welcome",
     "pipelineValue": "Pipeline Value",
@@ -1557,11 +1558,10 @@
 "updated":"updated",
 "created":"created",
 "sucessfullly":"successfully",
-"valid_email_address":"Please enter a valid email address."
+"valid_email_address":"Please enter a valid email address.",
+    "edit": "Edit"
+    },
     
-    
-
-  },
   "route_planner": {
     "search_placeholder": "Search contact, company...",
     "re_optimize": "Re-optimize",
@@ -2327,8 +2327,35 @@
     "folder_required": "Folder is required",
     "main_required": "Main content is required",
     "email_subject_required": "Email Subject is required",
-    "folder_select":"Folder selection is required"
-  },
+    "folder_select":"Folder selection is required",
+       "email_marketing":"Email Marketing",
+    "template_lists":"Template Lists",
+    "failed_message":"Failed to load email templates. Please try again.",
+   "no_template": "No templates found",
+  "edit_email_template": "Edit Email Template",
+  "loading_template_data": "Loading template data...",
+  "placeholder_subject": "Enter subject",
+  "loading_folders": "Loading folders...",
+  "no_folders": "No folders found",
+  "enter_subject": "Enter subject",
+  "enter_description": "Enter Description",
+  "loading": "Loading...",
+  "ready": "Ready",
+  "title":"Title",
+  "updated_on":"Updated On",
+  "updated_by":"Updated By",
+  "loading_content":"Loading content...",
+  "no_template_found":" No template found",
+  "delete_template":"Delete Template",
+  "desc_template":" Are you sure you want to delete",
+  "yes_delete":"Yes, Delete"
+
+
+ 
+
+
+
+ },
   "inbox": {
     "label_inbox": "Inbox",
     "label_chat_text_box": " Chat Text Box",

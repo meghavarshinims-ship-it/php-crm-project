@@ -161,6 +161,7 @@
     "cancel": "Annuler"
   },
   "dashboard": {
+     "main_menu": "MENU PRINCIPAL",
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
@@ -2114,7 +2115,22 @@
     "folder_required": "Le dossier est requis",
     "main_required": "Le contenu principal est requis",
     "email_subject_required": "Le sujet de l'e-mail est requis",
-"folder_select": "La sélection du dossier est requise"
+"folder_select": "La sélection du dossier est requise",
+"email_marketing": "Marketing par e-mail",
+"template_lists": "Listes de modèles",
+"failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
+"no_template": "Aucun modèle trouvé",
+"edit_email_template": "Modifier le modèle d'e-mail",
+"loading_template_data": "Chargement des données du modèle...",
+"placeholder_subject": "Entrez l'objet",
+"no_folders": "Aucun dossier trouvé",
+"enter_subject": "Entrez l'objet",
+"enter_description": "Entrez la description",
+"loading": "Chargement...",
+"ready": "Prêt",
+"title": "Titre",
+"updated_on": "Mis à jour le",
+"updated_by": "Mis à jour par"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",

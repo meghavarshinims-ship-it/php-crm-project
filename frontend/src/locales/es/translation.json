@@ -111,6 +111,7 @@
     "na": "N/D"
   },
   "dashboard": {
+     "main_menu": "MENÚ PRINCIPAL",
     "title": "Panel de Control",
     "welcome": "Bienvenido",
     "pipelineValue": "Valor del Pipeline",
@@ -1205,7 +1206,22 @@
     "folder_required": "La carpeta es obligatoria",
     "main_required": "El contenido principal es obligatorio",
     "email_subject_required": "El asunto del correo es obligatorio",
-"folder_select": "La selección de carpeta es obligatoria"
+"folder_select": "La selección de carpeta es obligatoria",
+"email_marketing": "Marketing por correo electrónico",
+"template_lists": "Listas de plantillas",
+"failed_message": "Error al cargar las plantillas de correo electrónico. Inténtalo de nuevo.",
+"no_template": "No se encontraron plantillas",
+"edit_email_template": "Editar plantilla de correo electrónico",
+"loading_template_data": "Cargando datos de la plantilla...",
+"placeholder_subject": "Ingresar asunto",
+"no_folders": "No se encontraron carpetas",
+"enter_subject": "Ingresar asunto",
+"enter_description": "Ingresar descripción",
+"loading": "Cargando...",
+"ready": "Listo",
+"title": "Título",
+"updated_on": "Actualizado el",
+"updated_by": "Actualizado por"
   },
   "inbox": {
     "label_inbox": "Bandeja de entrada",
