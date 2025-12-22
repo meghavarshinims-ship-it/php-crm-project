@@ -183,7 +183,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             <button onClick={(e) => {
                               e.stopPropagation();
                             }} className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
-                              +{remainingCount} more
+                              +{remainingCount} {t('common.more')}
                             </button>
                           </PopoverTrigger>
                           <PopoverContent onClick={(e) => {

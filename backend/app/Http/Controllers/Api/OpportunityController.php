@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use DB;
 use App\Models\Tenant\Contact;
 use App\Services\EmailSequenceService;
+use App\Helpers\DynamicTranslator;
 
 use Illuminate\Validation\Rule;
 class OpportunityController extends Controller
@@ -99,6 +100,11 @@ class OpportunityController extends Controller
         $owner_id = $request->owner_id;
         
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+         $lang = $request->get('lang', 'ar');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $page = $request->has('page') ? $request->page : 1;
         $roleSlug = $user?->role?->slug;
         $pipeline_id =  $request->has('pipeline_id') ? $request->pipeline_id : 4;
