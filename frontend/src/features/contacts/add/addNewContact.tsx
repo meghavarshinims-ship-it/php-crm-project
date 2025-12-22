@@ -315,7 +315,7 @@ function AddContact(): React.ReactElement {
 
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       form.setError('profilePicture', {
-        message: 'Please upload a valid image file (JPEG or PNG)',
+        message: t("common.invalid_image"),
       })
       return
     }

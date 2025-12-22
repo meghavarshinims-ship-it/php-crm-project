@@ -552,6 +552,16 @@
     "add": "Add",
     "select_source": "Select Source",
     "search_placeholder": "Search sources...",
+    "status_change_failed": "Failed to change status",
+    "status_change_success": "Status changed to \"{{status}}\"",
+    "tags_update_no_tags": "No tags found to update for selected contacts.",
+    "tags_update_success_add": "Tags successfully added to selected contacts",
+    "tags_update_success_remove": "Tags successfully removed from selected contacts",
+    "tags_update_failed": "Failed to update tags. Please try again.",
+    "tag_create_failed": "Failed to add tag.",
+    "source_created_success": "Source created successfully",
+    "filters_cleared": "Filters cleared",
+    "filtered_by": "Filtered by {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Delete Contact",
       "msg": "Are you sure you want to delete this contact?",
@@ -561,7 +571,9 @@
       "deleting_multiple_contacts": "Deleting contacts",
       "deleting_single_contacts": "Deleting contact",
       "cancelButton": "Cancel",
-      "deleteButton": "Delete"
+      "deleteButton": "Delete",
+      "delete_success_toast": "Contacts deleted successfully!",
+      "delete_failed_toast": "Failed to delete contacts. Please try again."
     },
     "details": {
       "page_title": "Contact Details",
@@ -582,6 +594,8 @@
       "placeholder_secondary_no": "Enter Mobile No",
       "primary_email": "Primary Email",
       "placeholder_primary_email": "Enter Primary Email",
+      "email_invalid_toast": "Email is not valid!",
+      "email_verify_failed": "Failed to verify email!",
       "verify": "Verify",
       "owner": "Owner",
       "select_owner": "Select Owner",
@@ -670,20 +684,30 @@
         "message": "Log or schedule a call to track your interactions.",
         "dial_button": "Dial Now",
         "connect_twilio": "Connect Twillio",
-        "no_number": "No Number"
+        "no_number": "No Number",
+        "call_disconnected": "Call has been disconnected",
+        "call_log_delete_success": "Call log deleted successfully",
+        "call_log_delete_failed": "Failed to delete call log"
       },
       "sms": {
         "title": "Text",
         "from": "From",
         "to": "To",
         "empty_message": "Start a new chat to stay connected.",
-        "phone_no_miss": "Please add a phone number to send messages."
+        "phone_no_miss": "Please add a phone number to send messages.",
+        "enter_message": "Please enter message",
+        "message_sent_success": "Message sent successfully!",
+        "message_send_failed": "Failed to send message!",
+        "check_message_details": "Please check your message details!"
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Please make sure to use the template before starting a chat.",
         "use_template": "Use Template",
-        "connect_whatsapp": "Connect WhatsApp"
+        "connect_whatsapp": "Connect WhatsApp",
+        "select_template_first": "Please select a template first!",
+        "template_sent_success": "Template message sent successfully!",
+        "template_send_failed": "Failed to send template message!"
       },
       "email_tab": {
         "no_inbox": "Inbox is clear",
@@ -705,7 +729,13 @@
         "change_tone": "Change Tone",
         "make_longer": "Make Longer",
         "make_shorter": "Make Shorter",
-        "ai_assist_text": "Guide Assistance on how to edit…"
+        "ai_assist_text": "Guide Assistance on how to edit…",
+        "fill_all_fields": "Please fill all the fields",
+        "send_success": "Email sent successfully",
+        "send_failed": "Failed to send email",
+        "body_required": "Please enter body of the email",
+        "mail_log_delete_success": "Mail log deleted successfully",
+        "mail_log_delete_failed": "Failed to delete mail log"
       },
       "client_notes_tab": {
         "no_notes_title": "No notes yet",
@@ -864,7 +894,31 @@
     },
     "confirm_action": "Confirm Action",
     "are_you_sure_u_want_to": "Are you sure you want to",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "tags_dialog": {
+      "title": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      },
+      "description": {
+        "add": "Specified tags will be added to all selected contacts.",
+        "remove": "Specified tags will be removed from all selected contacts."
+      },
+      "loading": "Loading contact data...",
+      "no_tags": "No tags found",
+      "contacts_description": {
+        "add": "Add tags to the following contacts",
+        "remove": "Remove tags from the following contacts"
+      },
+      "remove_all_label": "Remove all tags",
+      "remove_all_description": "All tags will be removed from the selected contacts",
+      "tags_label": "Tags",
+      "cancel": "Cancel",
+      "button": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      }
+    }
   },
   "employee": {
     "title": "Employee",
@@ -3476,6 +3530,83 @@
       "processing_title": "Processing Import",
       "done_button": "Done",
       "initiated_message": "Contacts import has been initiated."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Bulk Actions",
+      "subtitle": "View detailed statistics and progress information for your bulk action request"
+    },
+    "filters": {
+      "all_status": "All Status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Action Label",
+        "type": "Type",
+        "status": "Status",
+        "user": "User",
+        "created_at": "Created",
+        "completed_at": "Completed",
+        "statistics": "Statistics"
+      },
+      "status": {
+        "completed": "Completed",
+        "uploaded": "Uploaded",
+        "failed": "Failed",
+        "processing": "Processing",
+        "queued": "Queued"
+      },
+      "type": {
+        "create": "Create",
+        "update": "Update",
+        "create_or_update": "Create and Update"
+      },
+      "empty": {
+        "title": "No bulk actions found",
+        "description": "Start by importing or exporting contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Bulk Import Stats"
+      },
+      "upload_details": {
+        "title": "Upload Details",
+        "file": "File",
+        "type": "Type",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total Rows",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "tabs": {
+        "all": "All",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "table": {
+        "columns": {
+          "row": "Row",
+          "first_name": "First Name",
+          "last_name": "Last Name",
+          "email": "Email",
+          "status": "Status",
+          "message": "Message",
+          "created_at": "Created At"
+        }
+      },
+      "download": {
+        "button": "Download",
+        "downloading": "Downloading..."
+      },
+      "empty": "No {{tab}} logs found",
+      "no_data": "No statistics available"
+    }
     },
   "notification": {
     "label_notification": "Notification",
@@ -3485,5 +3616,4 @@
     "no_notification": "No notifications yet",
     "no_unread": "No unread notifications"
   }
-}
 }
