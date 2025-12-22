@@ -2859,5 +2859,13 @@
     }
   }
 }
+},
+"notification":{
+"label_notification":"Notificação",
+"mark_ad_read":"Marcar tudo como lido",
+"all":"Tudo",
+"unread":"Não lido",
+"no_notification":"Nenhuma notificação ainda",
+"no_unread":"Nenhuma notificação não lida"
 }
 }
