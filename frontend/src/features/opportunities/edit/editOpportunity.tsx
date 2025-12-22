@@ -1498,7 +1498,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -2866,7 +2866,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
-                    ? `${additionalContactsSelected.length} selected`
+                    ? `${additionalContactsSelected.length} ${t("common.selected")}`
                     : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
@@ -3593,7 +3593,7 @@ const EditOpportunities = ({ }) => {
                   }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
@@ -3684,7 +3684,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  {t("opportunity.notes.add_note")}
+                  {t("common.add_note")}
                 </Button>
               ) : (
                 <Button
@@ -3693,7 +3693,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  {t("opportunity.notes.discard")}
+                  {t("common.discard")}
                 </Button>
               )}
             </div>

@@ -202,6 +202,7 @@
     "invalid_phone_number": "Numéro de téléphone invalide",
     "phone_no_required": "Le numéro de téléphone est requis",
     "search_pipeline": "Rechercher le Pipeline",
+    "search_opportunity": "Rechercher l'Opportunité",
     "edit_pipeline": "Modifier le Pipeline",
     "add_pipeline": "Ajouter un Pipeline",
     "pipeline_data": "données du pipeline...",
@@ -255,7 +256,12 @@
       "Audio": "Audio",
       "Document": "Document",
       "Other": "Autre"
-    }
+    },
+    "smart_assist": "Assistance intelligente",
+    "note_added_successfully": "Note ajoutée avec succès",
+    "failed_to_add_note": "Échec de l'ajout de la note",
+    "notes_updated_successfully": "Notes mises à jour avec succès",
+    "failed_to_update_notes": "Échec de la mise à jour des notes"
   },
   "import_export": {
     "export": "Exporter",
@@ -663,7 +669,8 @@
         "from": "De",
         "to": "À",
         "empty_message": "Commencez une nouvelle discussion pour rester connecté.",
-        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages."
+        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages.",
+        "select_from_email": "Sélectionnez dans l'e-mail"
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
@@ -2743,7 +2750,23 @@
       "calls": "Appels",
       "text": "Texte",
       "email": "E-mail"
-    }
+    },
+    "export_title": "Exporter",
+    "import_title": "Importer",
+    "export_description": "Exporter les opportunités en CSV ou PDF",
+    "import_description": "Importer des opportunités depuis un fichier CSV",
+    "importing": "Importation des opportunités...",
+    "preparing_download": "Préparation du téléchargement...",
+    "sample_csv": "Format CSV d'exemple",
+    "export_csv": "Exporter en CSV",
+    "export_pdf": "Exporter en PDF",
+    "export_success": "Opportunités exportées en {{format}}",
+    "export_failed": "Échec de l’exportation des opportunités en {{format}}",
+    "import_success": "Fichier téléchargé avec succès. L'importation sera traitée prochainement.",
+    "import_failed": "Échec de l'importation de l'opportunité. Veuillez réessayer.",
+     "click_to_upload": "Cliquez pour télécharger",
+    "drag_and_drop": "ou glisser-déposer",
+    "csv_max_size": "CSV (1 Mo max)"
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",

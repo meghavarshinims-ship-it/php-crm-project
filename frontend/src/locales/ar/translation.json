@@ -202,6 +202,7 @@
     "invalid_phone_number": "رقم هاتف غير صالح",
     "phone_no_required": "رقم الهاتف مطلوب",
     "search_pipeline": "بحث عن خط الأنابيب",
+    "search_opportunity": "بحث عن الفرصة",
     "edit_pipeline": "تعديل خط الأنابيب",
     "add_pipeline": "إضافة خط أنابيب",
     "pipeline_data": "بيانات خط الأنابيب...",
@@ -255,8 +256,12 @@
       "Audio": "صوت",
       "Document": "مستند",
       "Other": "أخرى"
-    }
-
+    },
+    "smart_assist": "مساعد ذكي",
+    "note_added_successfully": "تمت إضافة الملاحظة بنجاح",
+    "failed_to_add_note": "فشل في إضافة الملاحظة",
+    "notes_updated_successfully": "تم تحديث الملاحظات بنجاح",
+    "failed_to_update_notes": "فشل في تحديث الملاحظات"
   },
   "import_export": {
     "export": "تصدير",
@@ -664,7 +669,8 @@
         "from": "من",
         "to": "إلى",
         "empty_message": "ابدأ محادثة جديدة للبقاء على اتصال.",
-        "phone_no_miss": "يرجى إضافة رقم هاتف لإرسال الرسائل."
+        "phone_no_miss": "يرجى إضافة رقم هاتف لإرسال الرسائل.",
+        "select_from_email": "اختر من البريد الإلكتروني"
       },
       "whatsapp_messanger": {
         "title": "واتساب",
@@ -2935,7 +2941,23 @@
       "calls": "المكالمات",
       "text": "نص",
       "email": "البريد الإلكتروني"
-    }
+    },
+    "export_title": "تصدير",
+    "import_title": "استيراد",
+    "export_description": "تصدير الفرص إلى CSV أو PDF",
+    "import_description": "استيراد الفرص من CSV",
+    "importing": "جارٍ استيراد الفرص...",
+    "preparing_download": "جارٍ تجهيز التنزيل...",
+    "sample_csv": "تنسيق CSV نموذجي",
+    "export_csv": "تصدير كملف CSV",
+    "export_pdf": "تصدير كملف PDF",
+    "export_success": "تم تصدير الفرص بصيغة {{format}}",
+    "export_failed": "فشل تصدير الفرص بصيغة {{format}}",
+    "import_success": "تم رفع الملف بنجاح. سيتم معالجة الاستيراد قريبًا.",
+    "import_failed": "فشل استيراد الفرصة. يرجى المحاولة مرة أخرى.",
+    "click_to_upload": "انقر للتحميل",
+    "drag_and_drop": "أو اسحب وأفلت",
+    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)"
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",

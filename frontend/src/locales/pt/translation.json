@@ -202,6 +202,7 @@
     "invalid_phone_number": "Número de telefone inválido",
     "phone_no_required": "O número de telefone é obrigatório",
     "search_pipeline": "Pesquisar Pipeline",
+    "search_opportunity": "Pesquisar Oportunidade",
     "edit_pipeline": "Editar Pipeline",
     "add_pipeline": "Adicionar Pipeline",
     "pipeline_data": "dados do pipeline...",
@@ -255,7 +256,12 @@
       "Audio": "Áudio",
       "Document": "Documento",
       "Other": "Outro"
-    }
+    },
+    "smart_assist": "Assistência Inteligente",
+    "note_added_successfully": "Nota adicionada com sucesso",
+    "failed_to_add_note": "Falha ao adicionar a nota",
+    "notes_updated_successfully": "Notas atualizadas com sucesso",
+    "failed_to_update_notes": "Falha ao atualizar as notas"
   },
   "import_export": {
     "export": "Exportar",
@@ -598,7 +604,8 @@
         "from": "De",
         "to": "Para",
         "empty_message": "Inicie um novo chat para continuar conectado.",
-        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens."
+        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens.",
+        "select_from_email": "Selecione no e-mail"
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
@@ -1871,7 +1878,23 @@
         "switch_tab": {
           "tab_opportunity": "Oportunidade",
           "tab_pipeline": "Pipeline"
-        }
+        },
+         "export_title": "Exportar",
+          "import_title": "Importar",
+          "export_description": "Exportar oportunidades para CSV ou PDF",
+          "import_description": "Importar oportunidades de CSV",
+          "importing": "Importando oportunidades...",
+          "preparing_download": "Preparando download...",
+          "sample_csv": "Formato CSV de exemplo",
+          "export_csv": "Exportar como CSV",
+          "export_pdf": "Exportar como PDF",
+          "export_success": "Oportunidades exportadas como {{format}}",
+          "export_failed": "Falha ao exportar oportunidades como {{format}}",
+          "import_success": "Arquivo enviado com sucesso. A importação será processada em breve.",
+          "import_failed": "Falha ao importar oportunidade. Tente novamente.",
+           "click_to_upload": "Clique para enviar",
+          "drag_and_drop": "ou arraste e solte",
+          "csv_max_size": "CSV (máx. 1MB)"
       },
       "invoice": {
         "title": "Fatura",

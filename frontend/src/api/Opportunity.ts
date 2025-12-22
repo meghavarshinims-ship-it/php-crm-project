@@ -228,7 +228,8 @@ export const getSourcesById = async (id: number) => {
 
 export const getOpportunityByPage = async (
   page: number,
-  params?: any
+  params?: any,
+  lang?: string
 ): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
@@ -240,12 +241,14 @@ export const getOpportunityByPage = async (
       }
     });
   }
-
+  if (lang) {
+    queryParams.append('lang', lang)
+  }
   const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
   return data.data;
 };
 
-export const getOpportunityMetaData = async (params?: any) => {
+export const getOpportunityMetaData = async (params?: any, lang?: string) => {
   const queryParams = new URLSearchParams();
 
   if (params) {
@@ -254,6 +257,9 @@ export const getOpportunityMetaData = async (params?: any) => {
         queryParams.append(key, params[key]);
       }
     });
+  }
+  if (lang) {
+    queryParams.append('lang', lang)
   }
 
   const url = params && Object.keys(params).length > 0
