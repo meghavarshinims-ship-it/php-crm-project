@@ -116,13 +116,17 @@ export const getSmsType = async (id: number, type: string | any) => {
 };
 
 
-export const getTrigarModule = async () => {
-  const { data } = await axios.get(`/email-sequences/get-sequence-model`);
+export const getTrigarModule = async (lang: string) => {
+  const { data } = await axios.get(`/email-sequences/get-sequence-model`, {
+    params: { lang },
+  });
   return data.data;
 };
 
-export const getTrigarByModule = async (selectedmodule: any) => {
-  const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`);
+export const getTrigarByModule = async (selectedmodule: any, lang: string) => {
+  const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`, {
+    params: { lang },
+  });
   return data.data;
 };
 
@@ -149,10 +153,10 @@ export const addAccountRedirect = async (endpoint: string) => {
 };
 
 export const getConnectedAccountsByProvider = async (
-  provider: "gmail" | "outlook"
+  provider: "gmail" | "outlook", lang?: string
 ) => {
   const { data } = await axios.get("/connected-account", {
-    params: { provider },
+    params: { provider, lang },
   });
   return data.data;
 };

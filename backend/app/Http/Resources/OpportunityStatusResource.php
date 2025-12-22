@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Helpers\DynamicTranslator;
 
 class OpportunityStatusResource extends JsonResource
 {
@@ -14,9 +15,11 @@ class OpportunityStatusResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
-            "status" => $this->status,
+            "status" => $translate ? DynamicTranslator::auto_translate($this->status, $lang) : $this->status,
         ];
     }
 }

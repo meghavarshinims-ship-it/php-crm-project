@@ -38,11 +38,12 @@ export default function AddTrigger({
     // MODULE LIST
     const [modules, setModules] = useState<string[]>([]);
     const [loadingModules, setLoadingModules] = useState<boolean>(false);
+    const [kayModules, setKayModules] = useState<string[]>([]);
 
     // TRIGGERS LIST BASED ON SELECTED MODULE
     const [triggers, setTriggers] = useState<string[]>([]);
     const [loadingTriggers, setLoadingTriggers] = useState<boolean>(false);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [errors, setErrors] = useState({
         module: "",
         trigger: ""
@@ -76,8 +77,9 @@ export default function AddTrigger({
     const fetchModules = async () => {
         try {
             setLoadingModules(true);
-            const response = await getTrigarModule();
-            setModules(response || []);
+            const response = await getTrigarModule(i18n.language);
+            setModules(response.data || []);
+            setKayModules(response.key || []);
         } catch (error) {
             console.error("Failed to load modules", error);
         } finally {
@@ -90,12 +92,12 @@ export default function AddTrigger({
         if (selectedModule) {
             fetchTriggers(selectedModule);
         }
-    }, [selectedModule]);
+    }, [selectedModule,i18n.language]);
 
     const fetchTriggers = async (module: string) => {
         try {
             setLoadingTriggers(true);
-            const response = await getTrigarByModule(module);
+            const response = await getTrigarByModule(module ,i18n.language);
             setTriggers(response || []);
             return response;
         } catch (err) {
@@ -191,8 +193,8 @@ export default function AddTrigger({
                                             <SelectItem value="no-data" disabled>{t("sequence.module_not_found")}</SelectItem>
                                         )}
                                         {!loadingModules &&
-                                            modules.map((item) => (
-                                                <SelectItem key={item} value={item}>
+                                            modules.map((item, index) => (
+                                                <SelectItem key={item} value={kayModules[index]}>
                                                     {item}
                                                 </SelectItem>
                                             ))}

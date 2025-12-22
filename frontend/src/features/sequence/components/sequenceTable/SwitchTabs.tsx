@@ -256,7 +256,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                                     setActionMenuOpen(false); // ✅ use null, not false
                                 }}
                             >
-                                Edit
+                                {t("sequence.edit")}
                             </div>
                             {/* <div
                                                                             className="px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50 transition"
@@ -275,7 +275,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
 
             <div className="p-4 bg-white text-gray-700 rounded-b-md">
                 <p className="text-sm">
-                    <strong>Subject:</strong> {seq.subject || "No subject"}
+                    <strong>{t("sequence.subject")}:</strong> {seq.subject || "No subject"}
                 </p>
             </div>
         </Card>
@@ -324,9 +324,11 @@ const WaitDurationSelector = ({
     seq,
     handleSequenceWaitChange,
 }: any) => {
+        const { t } = useTranslation();
+
     return (
         <div className="flex items-center gap-2">
-            <span className="text-gray-700 text-sm font-medium">Wait for</span>
+            <span className="text-gray-700 text-sm font-medium">{t("sequence.wait_for")}</span>
 
             {/* Wait Duration */}
             <input
@@ -862,7 +864,7 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 export default function SwitchTabs() {
-    const { t } = useTranslation();   // ← inside component (ok)
+    const { t, i18n } = useTranslation();   // ← inside component (ok)
 
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1139,7 +1141,7 @@ export default function SwitchTabs() {
             if (updateArray.length) await updateEmailSequenceStep(updateArray);
             if (createArray.length) await sequenceSteps(createArray);
 
-            toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
+            toast.success(`t("sequence.workflow") ${sequenceId ? t("sequence.updated") : t("sequence.created")}  t("sequence.sucessfullly")`, { duration: 1000 });
             handleCancel()
 
 
@@ -1197,7 +1199,7 @@ export default function SwitchTabs() {
 
             try {
                 console.log("📡 Fetching sequence from backend...");
-                const response = await getSequenceById(sequenceId);
+                const response = await getSequenceById(sequenceId, i18n.language);
                 const timezonedata = await gettimezones();
                 settimezones(timezonedata)
                 //  console.log("🌍 Timezones:", timezonedata);
@@ -1270,7 +1272,7 @@ export default function SwitchTabs() {
 
 
         fetchSequence();
-    }, [sequenceId]);
+    }, [sequenceId, i18n.language]);
 
 
     // ✅ Add Trigger

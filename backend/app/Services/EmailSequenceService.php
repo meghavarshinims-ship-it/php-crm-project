@@ -726,10 +726,11 @@ class EmailSequenceService
         }
     }
 
-    public function SequenceModel(): array
+     public function SequenceModel(string $lang = null): array
     {
-        return ['Contacts', 'Opportunities', 'Appointments'];
+        return $this->translateTriggers(['Contacts', 'Opportunities', 'Appointments'], $lang);
     }
+ 
     public function SequenceModellist(string $model, ?string $lang = null): array
 {
     // If language not provided, get from authenticated user

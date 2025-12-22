@@ -47,9 +47,11 @@ export const getAllTemplet = async (lang?: string) => {
   return data;
 };
 
-export const getSequenceById = async (seqId?: number) => {
+export const getSequenceById = async (seqId?: number, lang?: string) => {
   if (!seqId) return; // optional safety
-  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`);
+  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`, {
+    params: { lang },
+  });
   return data.data;
 };
 

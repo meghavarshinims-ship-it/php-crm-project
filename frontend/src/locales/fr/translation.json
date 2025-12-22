@@ -158,9 +158,26 @@
     "delete_phone_no": "Supprimer le numéro de téléphone",
     "sure_to_delete": "Êtes-vous sûr de vouloir supprimer ce numéro ? Cette action est irréversible.",
     "deleting": "Suppression en cours...",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+      "buy_number": "Achetez votre Numéro",
+  "buy_desc": "Vous devez compléter quelques étapes faciles pour commencer avec un nouveau",
+  "label_number": "numéro",
+  "learn_more": "En savoir plus",
+  "select_country": "Sélectionner le Pays et Choisir un Numéro",
+  "placeholder_country": "Rechercher un pays...",
+  "no_country": "Aucun pays trouvé.",
+  "failed_load": "Échec du chargement des états",
+  "select_state": "Sélectionner l'État",
+  "no_state": "Aucun état trouvé.",
+  "numbers": "Numéros",
+  "type": "Type",
+  "region": "Région",
+  "monthly_price": "Prix Mensuel",
+  "no_numbers": "Aucun numéro trouvé",
+  "proceed": "Procéder à l'Achat"
   },
   "dashboard": {
+     "main_menu": "MENU PRINCIPAL",
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
@@ -198,6 +215,7 @@
     }
   },
   "menu": {
+    "main_menu": "Menu Principal",
     "dashboard": "Tableau de bord",
     "contact": "Contacts",
     "buyer": "Acheteur",
@@ -238,7 +256,8 @@
     "reseller": "Revendeur",
     "reseller_billing": "Facturation",
     "reseller_invoice": "Facture",
-    "beta": "Bêta"
+    "beta": "Bêta",
+    "campaign": "Campagne"
   },
   "contact": {
     "last_contacted": "Dernier contact",
@@ -1259,7 +1278,17 @@
     "retrieve_failed": "Impossible de récupérer l’ID de la séquence",
     "trigger_require": "Le déclencheur est requis !",
     "sequence_require": "La séquence est requise !",
-    "save_workflow_fail": "Échec de l’enregistrement du workflow !"
+    "save_workflow_fail": "Échec de l’enregistrement du workflow !",
+     "error_select_module": "Veuillez sélectionner un module valide",
+  "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
+  "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cci",
+    "invalid_email": "Adresse e-mail invalide",
+    "workflow": "Flux de travail",
+  "updated": "mis à jour",
+  "created": "créé",
+  "successfully": "avec succès",
+  "valid_email_address": "Veuillez entrer une adresse e-mail valide"
   },
   "billing": {
     "title": "Facturation",
@@ -1617,7 +1646,10 @@
       "signout": "Supprimer",
       "add_account_send_receive_mail": "Ajouter un compte pour commencer à envoyer et recevoir des e-mails",
       "add_other_account": "Ajouter un autre compte",
-      "signout_all_account": "Supprimer tous les comptes"
+      "signout_all_account": "Supprimer tous les comptes",
+      "switching": "Changement en cours...",
+  "manage_account": "Gérer les comptes",
+  "switch_account": "Changement de compte..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2103,7 +2135,22 @@
     "folder_required": "Le dossier est requis",
     "main_required": "Le contenu principal est requis",
     "email_subject_required": "Le sujet de l'e-mail est requis",
-"folder_select": "La sélection du dossier est requise"
+"folder_select": "La sélection du dossier est requise",
+"email_marketing": "Marketing par e-mail",
+"template_lists": "Listes de modèles",
+"failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
+"no_template": "Aucun modèle trouvé",
+"edit_email_template": "Modifier le modèle d'e-mail",
+"loading_template_data": "Chargement des données du modèle...",
+"placeholder_subject": "Entrez l'objet",
+"no_folders": "Aucun dossier trouvé",
+"enter_subject": "Entrez l'objet",
+"enter_description": "Entrez la description",
+"loading": "Chargement...",
+"ready": "Prêt",
+"title": "Titre",
+"updated_on": "Mis à jour le",
+"updated_by": "Mis à jour par"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",

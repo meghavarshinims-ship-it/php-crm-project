@@ -8,6 +8,7 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import { useQuery } from "@tanstack/react-query"
 import { getTeamMemberById, listTeamMembers } from "@/features/calendar/api/list-team-members"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "react-i18next";
 
 type Props = {
   value: number[]
@@ -106,6 +107,8 @@ export const TeamMemberMultiSelect = ({
 
   const selectedLabels = mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
 
+          const { t } = useTranslation();
+  
   return (
     <div className="space-y-2">
       {/* {!hideLabel && (label || <Label>{`Team Members ${required ? "*" : ""}`}</Label>)} */}
@@ -138,7 +141,7 @@ export const TeamMemberMultiSelect = ({
               onClick={handleSelectAll}
             >
               <Checkbox checked={allSelected} />
-              <span className="text-sm font-medium text-blue-600">{allSelected ? "Clear All" : "Select All"}</span>
+              <span className="text-sm font-medium text-blue-600">{allSelected ?  t("report.clear_all") : t("report.select_all")}</span>
             </div>
           )}
 

@@ -391,7 +391,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         if (!$resp->successful()) {
             return null;
         }
-        Log::info("GMAIL RAW RESPONSE", [$resp->json()]);
+        
         foreach ($resp['payload']['headers'] as $header) {
             if (strtolower($header['name']) === 'message-id') {
                 return $header['value'];  // ✓ REAL Message-ID header
@@ -403,13 +403,22 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     private static function fetchThreadHeaders($accessToken, $gmailApiMessageId)
     {
         //$gmailApiMessageId = '19aa12667e1df01a';
+        // $response = Http::get(
+        //   'https://oauth2.googleapis.com/tokeninfo',
+        //   ['access_token' => $accessToken]
+        // );
+
         $resp = Http::withToken($accessToken)->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$gmailApiMessageId}",
-             [
-                'format' => 'full',
-               // 'metadataHeaders' => 'Message-ID,In-Reply-To,References'
+            //  [
+            //     'format' => 'full',
+            //   // 'metadataHeaders' => 'Message-ID,In-Reply-To,References'
+            // ]
+            [
+                'format' => 'metadata',
+                'metadataHeaders' => ['Message-ID', 'In-Reply-To', 'References']
             ]
         );
-        
+        logger()->info("accessToken 1", [$accessToken]);
         
         if (!$resp->successful()) {
             
@@ -425,7 +434,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $references = null;
     
         foreach ($headers as $header) {
-            Log::info('Response Data1', [$header['name']]);
+            
             switch (strtolower($header['name'])) {
                 case 'message-id':
                     $messageIdHeader = $header['value'];
@@ -447,7 +456,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         try {
             $accessToken = $integration->value;
            
-             Log::info('$accessToken', [$accessToken]);
             // $accessToken = 'ya29.a0ATi6K2sYXjC386CmwLFc-tHiAofRjbq9zU7cvxtBuJs11YdmQNl66a3_WrARAWB5K43DaSn5ctWUHBlKF0K6Kv2hewrbwEv22mLqgbq8tp1kOKn6HL9Qfk7TPFk6SEgWKBBLVwhTSNyST3ni_PC7yofd0Y7zi58Tp1eRLnP968K0fZzvL7t-Uk8PAP1v05QOiDFnJJiPaCgYKARgSARASFQHGX2MiMsI9om4Pj2bCUlaENJKEEA0207';
             $id = $emailLog->id;
             $gmailThreadId = "";
@@ -462,7 +470,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 $messageIdHeader = $ret_d[0] ?? null;
                 $inReplyTo = $ret_d[1] ?? null;
                 $references = $ret_d[2] ?? null;
-                Log::info('$messageIdHeaderss', [$messageIdHeader]);
             }
             
             // Ensure <...> wrapper exists
@@ -555,7 +562,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     
             $response = Http::withToken($accessToken)
                 ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
-            Log::info('$response response', [$response]);
             // Refresh token on error
             
             if ($response->status() === 401) {
@@ -812,7 +818,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     
             $graphMessageId = $parent?->references;
             $status = $parent?->status;
-            Log::info('parent_id', [$emailLog->parent_id,$graphMessageId]);
             // ----------------------------------------------------
             // REPLY MODE
             // ----------------------------------------------------
@@ -839,8 +844,6 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 $createReply = Http::withToken($accessToken)
                     ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
                     ->json();
-    
-                Log::info('Outlook createReply response', $createReply);
     
                 $draftId = $createReply['id'] ?? null;
                  // STEP 2: Fetch Outlook auto-generated reply body
@@ -1060,8 +1063,17 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     private static function sendViaGmail($user, $emailLog, $request, $integration)
     {
         try {
-            $accessToken = $integration->value;
-    
+            $form_email = null;
+            if($request->has('from_email_address')){
+                $form_email = $request->from_email_address;
+            } else if($request->has('from_email')){
+                $form_email = $request->from_email;
+            }
+            $accessToken = self::refreshGmailToken($user,$form_email);
+           // $accessToken = $integration->value;
+            logger()->info("Integration", [
+                        $integration
+                    ]);
             $gmailThreadId   = "";
             $inReplyTo       = null;
             $references      = null;
@@ -1070,14 +1082,17 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             // ------------------ Threading ------------------
             if ($request->parent_id) {
                 $emailLog1 = EmailLog::find($request->parent_id);
-    
+                
                 if ($emailLog1) {
                     $threadMessageId = $emailLog1->message_id;
-    
+                    
                     [$messageIdHeader, $inReplyTo, $references] =
                         self::fetchThreadHeaders($accessToken, $threadMessageId);
     
                     $gmailThreadId = $emailLog1->thread_id;
+                    // logger()->info("messageIdHeader", [
+                    //     $messageIdHeader, $references
+                    // ]);
                 }
             }
     
@@ -1146,33 +1161,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
             
-            // // Method 2: Get from query parameter (tenantname - for email tracking)
-            // if (!$tenantIdentifier && $request->has('tenantname')) {
-            //     $tenantIdentifier = $request->input('tenantname');
-            //     $company = Company::on('mysql')->where('identifier', $tenantIdentifier)->first();
-            //     if ($company) {
-            //         $tenantId = $company->id;
-            //     }
-            // }
             
-            // // Method 3: Get from user's company relationship
-            // if (!$tenantIdentifier && $user && $user->company_id) {
-            //     $company = Company::on('mysql')->find($user->company_id);
-            //     if ($company) {
-            //         $tenantId = $company->id;
-            //         $tenantIdentifier = $company->identifier;
-            //     }
-            // }
-            
-            // // Method 4: Get from emailLog
-            // if (!$tenantIdentifier && $emailLog && $emailLog->company_id) {
-            //     $company = Company::on('mysql')->find($emailLog->company_id);
-            //     if ($company) {
-            //         $tenantId = $company->id;
-            //         $tenantIdentifier = $company->identifier;
-            //     }
-            // }
-    
             if (!$tenantIdentifier || !$company) {
                 logger()->warning("Tenant context not found for large attachments", [
                     'user_id' => $user->id ?? null,
@@ -1283,7 +1272,10 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
             if ($response->status() === 401) {
                 $accessToken = self::refreshGmailToken($user,$form_email);
-    
+                
+                logger()->info("accessToken - 2", [
+                        $accessToken
+                    ]);
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $accessToken,
                     'Content-Type' => 'application/json',
