@@ -12,6 +12,7 @@ import { deleteMailLog } from "@/api/contact"
 import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 
 type Props = {
     open: boolean
@@ -22,17 +23,18 @@ type Props = {
 
 const ConfirmDeleteMailLog = ({ open, setOpen, deleteMailId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
+    const { t } = useTranslation();
 
     const handleDelete = async () => {
         setLoading(true)
         try {
             await deleteMailLog(deleteMailId as number)
-            toast.success('Mail log deleted successfully', {
+            toast.success(t('contact.details.email_box.mail_log_delete_success'), {
                 duration: 3000
             })
             refreshData();
         } catch (error) {
-            toast.error('Failed to delete mail log', {
+            toast.error(t('contact.details.email_box.mail_log_delete_failed'), {
                 duration: 3000
             })
         } finally {

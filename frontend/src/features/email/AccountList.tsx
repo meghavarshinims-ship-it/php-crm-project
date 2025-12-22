@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTranslation } from "react-i18next"
-import { Check } from "lucide-react";
 
 // Generate consistent random background color
 function generateColor(str: string) {

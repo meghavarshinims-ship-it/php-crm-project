@@ -448,6 +448,16 @@
     "apply": "Aplicar",
     "contacts_page_title": "Contacto",
     "buyer_page_title": "Comprador",
+    "status_change_failed": "Error al cambiar el estado",
+    "status_change_success": "Estado cambiado a \"{{status}}\"",
+    "tags_update_no_tags": "No se encontraron etiquetas para actualizar en los contactos seleccionados.",
+    "tags_update_success_add": "Etiquetas agregadas correctamente a los contactos seleccionados",
+    "tags_update_success_remove": "Etiquetas eliminadas correctamente de los contactos seleccionados",
+    "tags_update_failed": "Error al actualizar las etiquetas. Por favor, inténtalo de nuevo.",
+    "tag_create_failed": "Error al agregar la etiqueta.",
+    "source_created_success": "Fuente creada correctamente",
+    "filters_cleared": "Filtros borrados",
+    "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar contacto",
       "msg": "¿Está seguro de que desea eliminar este contacto?",
@@ -455,7 +465,9 @@
       "single_contact": "contacto",
       "multiple_contact": "contactos",
       "cancelButton": "Cancelar",
-      "deleteButton": "Eliminar"
+      "deleteButton": "Eliminar",
+      "delete_success_toast": "Contactos eliminados correctamente",
+      "delete_failed_toast": "Error al eliminar los contactos. Por favor, inténtalo de nuevo."
     },
     "details": {
       "page_title": "Detalles del contacto",
@@ -476,6 +488,8 @@
       "placeholder_secondary_no": "Ingrese número de móvil",
       "primary_email": "Correo Principal",
       "placeholder_primary_email": "Ingrese correo principal",
+      "email_invalid_toast": "El correo electrónico no es válido.",
+      "email_verify_failed": "Error al verificar el correo electrónico.",
       "verify": "Verificar",
       "owner": "Propietario",
       "select_owner": "Seleccione propietario",
@@ -559,25 +573,35 @@
         "docs": "Documento"
       },
       "calls": {
-        "search": "Rechercher",
-        "no_call_found": "Aucun appel trouvé.",
-        "message": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
-        "dial_button": "Appeler maintenant",
+        "search": "Buscar",
+        "no_call_found": "No se encontraron llamadas.",
+        "message": "Registra o programa una llamada para seguir tus interacciones.",
+        "dial_button": "Llamar ahora",
         "connect_twilio": "Conectar Twilio",
-        "no_number": "Sin número"
+        "no_number": "Sin número",
+        "call_disconnected": "La llamada se ha desconectado",
+        "call_log_delete_success": "Registro de llamada eliminado correctamente",
+        "call_log_delete_failed": "Error al eliminar el registro de llamada"
       },
       "sms": {
         "title": "Mensaje",
         "from": "De",
         "to": "Para",
         "empty_message": "Inicia un nuevo chat para mantenerte conectado.",
-        "phone_no_miss": "Por favor agrega un número de teléfono para enviar mensajes."
+        "phone_no_miss": "Por favor agrega un número de teléfono para enviar mensajes.",
+        "enter_message": "Por favor, ingresa un mensaje",
+        "message_sent_success": "Mensaje enviado correctamente.",
+        "message_send_failed": "Error al enviar el mensaje.",
+        "check_message_details": "Por favor, revisa los detalles del mensaje."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Asegúrate de usar la plantilla antes de comenzar un chat.",
         "use_template": "Usar plantilla",
-        "connect_whatsapp": "Conectar WhatsApp"
+        "connect_whatsapp": "Conectar WhatsApp",
+        "select_template_first": "Por favor, selecciona primero una plantilla.",
+        "template_sent_success": "Mensaje de plantilla enviado correctamente.",
+        "template_send_failed": "Error al enviar el mensaje de plantilla."
       },
       "email_tab": {
         "no_inbox": "La bandeja de entrada está vacía",
@@ -599,7 +623,13 @@
         "change_tone": "Cambiar Tono",
         "make_longer": "Hacer Más Largo",
         "make_shorter": "Hacer Más Corto",
-        "ai_assist_text": "Guía de asistencia sobre cómo editar…"
+        "ai_assist_text": "Guía de asistencia sobre cómo editar…",
+        "fill_all_fields": "Por favor, completa todos los campos",
+        "send_success": "Correo enviado correctamente",
+        "send_failed": "Error al enviar el correo",
+        "body_required": "Por favor, ingresa el cuerpo del correo",
+        "mail_log_delete_success": "Registro de correo eliminado correctamente",
+        "mail_log_delete_failed": "Error al eliminar el registro de correo"
       },
       "client_notes_tab": {
         "no_notes_title": "Aún no hay notas",
@@ -756,6 +786,30 @@
     "confirm_action": "Confirmar Acción",
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
     "confirm": "Confirmar",
+    "tags_dialog": {
+      "title": {
+        "add": "Agregar Etiquetas",
+        "remove": "Eliminar Etiquetas"
+      },
+      "description": {
+        "add": "Las etiquetas especificadas se agregarán a todos los contactos seleccionados.",
+        "remove": "Las etiquetas especificadas se eliminarán de todos los contactos seleccionados."
+      },
+      "loading": "Cargando datos de contacto...",
+      "no_tags": "No se encontraron etiquetas",
+      "contacts_description": {
+        "add": "Agregar etiquetas a los siguientes contactos",
+        "remove": "Eliminar etiquetas de los siguientes contactos"
+      },
+      "remove_all_label": "Eliminar todas las etiquetas",
+      "remove_all_description": "Todas las etiquetas se eliminarán de los contactos seleccionados",
+      "tags_label": "Etiquetas",
+      "cancel": "Cancelar",
+      "button": {
+        "add": "Agregar Etiquetas",
+        "remove": "Eliminar Etiquetas"
+      }
+    },
     "protect": "Proteger",
     "unprotect": "Desproteger"
   },

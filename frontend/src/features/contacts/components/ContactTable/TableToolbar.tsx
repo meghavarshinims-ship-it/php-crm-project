@@ -98,7 +98,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     const handleImportExport = (mode: string) => {
         if (mode === 'export') {
-            handleExport('csv')
+            handleExport('csv', t)
         } else {
             // setOpenImportExport(true)
             setMode(mode)
@@ -186,15 +186,15 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setTags([...tags, { id: response.id, name: response.name }])
-                    toast.success('Tag created successfully!', { duration: 3000 })
+                    toast.success(t('contact.created_tag'), { duration: 3000 })
                     setLastCreatedTag(tag.name)
                 }
             } catch (error) {
-                toast.error('Failed to add tag.', { duration: 3000 })
+                toast.error(t('contact.tag_create_failed'), { duration: 3000 })
             }
         }
         createTagReq(tag)
-    }, [tag, lastCreatedTag])
+    }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
         setSearchInput('')
