@@ -2153,7 +2153,19 @@
     "location_name_required": "El nombre de la ubicación es obligatorio",
     "location_address_required": "La dirección es obligatoria",
     "button_text_required": "El texto del botón es obligatorio",
-    "url_required": "La URL es obligatoria"
+    "url_required": "La URL es obligatoria",
+    "send_template": "Enviar plantilla de WhatsApp",
+    "select_template": "Seleccionar una plantilla",
+    "configure_message": "Configurar tu mensaje",
+    "select_template_hint": "Selecciona una plantilla preaprobada para ver su contenido.",
+    "button_predefined": "El texto del botón está predefinido por la plantilla.",
+    "template_preview": "Vista previa de la plantilla",
+    "preview_hint": "Selecciona una plantilla para ver la vista previa en vivo aquí",
+    "default_button": "Ponerse en contacto",
+    "body_required": "El texto del mensaje es obligatorio",
+    "button_required": "El texto del botón es obligatorio",
+    "error_prepare": "Error al preparar los datos de la plantilla",
+    "error_generic": "Ocurrió un error al preparar la plantilla"
   },
   "software_integration": {
     "title": "Integración de Software",

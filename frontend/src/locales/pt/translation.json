@@ -2173,7 +2173,19 @@
         "location_name_required": "Nome da localização é obrigatório",
         "location_address_required": "Endereço da localização é obrigatório",
         "button_text_required": "Preencha o texto do botão",
-        "url_required": "Preencha o URL"
+        "url_required": "Preencha o URL",
+        "send_template": "Enviar modelo do WhatsApp",
+        "select_template": "Selecionar um modelo",
+        "configure_message": "Configurar a sua mensagem",
+        "select_template_hint": "Selecione um modelo pré-aprovado para visualizar o respetivo conteúdo.",
+        "button_predefined": "O texto do botão é pré-definido pelo modelo.",
+        "template_preview": "Pré-visualização do modelo",
+        "preview_hint": "Selecione um modelo para ver a pré-visualização em tempo real aqui",
+        "default_button": "Entrar em contacto",
+        "body_required": "O texto da mensagem é obrigatório",
+        "button_required": "O texto do botão é obrigatório",
+        "error_prepare": "Erro ao preparar os dados do modelo",
+        "error_generic": "Ocorreu um erro ao preparar o modelo"
       },
       "software_integration": {
         "title": "Integração de Software",
