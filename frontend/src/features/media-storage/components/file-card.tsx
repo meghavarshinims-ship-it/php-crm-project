@@ -164,7 +164,7 @@ export const FileCard = ({
               </p> 
             </div>
           <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
-              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? file.type : t('common.folder')}
+              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? t(`common.fileTypes.${file.type}`) : t('common.folder')}
             </span> 
           </div>
         </div>
