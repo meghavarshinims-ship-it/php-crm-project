@@ -490,10 +490,10 @@ export default function KanbanBoard() {
 
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
-        queryKey: ['opportunity-stages', selectedPipeline],
+        queryKey: ['opportunity-stages', selectedPipeline, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline) return [];
-            return await getOpportunityStages(selectedPipeline);
+            return await getOpportunityStages(selectedPipeline, "all", i18n.language);
         },
         enabled: !!selectedPipeline,
     });
