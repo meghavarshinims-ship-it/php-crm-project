@@ -55,7 +55,7 @@ setUploadProgress: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
 
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
-  const { i18n } = useTranslation();
+  const { i18n,t } = useTranslation();
   const { folderId: rawFolderId,storage} = useParams({
     from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
   })
@@ -181,25 +181,25 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     try {
       if (!value.trim().length) return
       await setStorageProvider(value)
-      toast.success(`t("assets.updated") to ${value}`, {duration:3000})
+      toast.success(`${t("assets.updated")} to ${value}`, {duration:3000})
     } catch {
-      toast.error(`Error while updating storage provider`)
+      toast.error(t('common.error_update_storge_provider'))
     }
   }
 
   const handleCreateFolder = async (name: string) => {
     try {
       await createFolder({ name, parentId: lastFolder })
-      toast.success('Folder created successfully!', {duration:3000})
+      toast.success(t('common.folder_created_succesfully'), {duration:3000})
     } catch {
-      toast.error('Failed to create folder.', {duration:3000})
+      toast.error(t('common.failed_to_create_folder'), {duration:3000})
     }
   }
 
   const handleUploadFiles = async (files: FileList, parentIds: string[] = []) => {
   const fileArray = Array.from(files);
   if (fileArray.length > 20) {
-    toast.error("You can upload a maximum of 20 files at once.", {
+    toast.error(t('common.max_upload_file_limit'), {
       duration: 4000,
     });
     return;
@@ -219,7 +219,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   }
 
   if (invalidFiles.length > 0) {
-    toast.error(`Unsupported files: ${invalidFiles.join(", ")}`, {
+    toast.error(`${t('common.un_supported_files')} ${invalidFiles.join(", ")}`, {
       duration: 4000,
     });
   }
@@ -327,7 +327,8 @@ const folderParams = { ...params, page: 1, per_page: 0 }
 }
 
 export const useMediaStorage = () => {
+  const { t } = useTranslation()
   const ctx = useContext(MediaStorageContext)
-  if (!ctx) throw new Error('useMediaStorage must be inside provider')
+  if (!ctx) throw new Error(t('common.use_media_storage_inside_provoder'))
   return ctx
 }
