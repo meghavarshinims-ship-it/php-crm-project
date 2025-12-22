@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next"
 
 import {
   Form,
@@ -31,7 +32,6 @@ import {
 import { DeleteGeminiDetails } from "./DeleteGeminiDetails";
 import { useIntegration } from "./IntegrationContext"; // ✅ context import
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
-import { useTranslation } from "react-i18next";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -94,6 +94,7 @@ export const ConnectGemini = ({
 }: ConnectGeminiProps) => {
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const { t } = useTranslation()
 
   // ✅ get integration states
   const { openAIConnected, setGeminiConnected } =
@@ -167,7 +168,6 @@ export const ConnectGemini = ({
       })();
     }
   }, [configData, form, setGeminiConnected]);
-            const { t } = useTranslation();
 
   return (
     <>

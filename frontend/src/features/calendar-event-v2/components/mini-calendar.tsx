@@ -18,7 +18,7 @@ export default function MiniCalendar({
   onDateChange
 }: MiniCalendarProps) {
   const { t } = useTranslation()
-
+  const { i18n } = useTranslation();
   const [miniDate, setMiniDate] = useState(new Date(currentDate))
 
   const getDaysInMonth = (date: Date) =>
@@ -42,7 +42,10 @@ export default function MiniCalendar({
     onDateChange?.(`${y}-${m}-${d}`);
   }
 
-  const monthYear = miniDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const monthYear = new Intl.DateTimeFormat(i18n.language, {
+  month: "long",
+  year: "numeric",
+}).format(miniDate);
   const daysInMonth = getDaysInMonth(miniDate)
   const firstDay = getFirstDayOfMonth(miniDate)
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)

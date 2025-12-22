@@ -15,7 +15,6 @@ import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
 import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -479,13 +478,12 @@ export function KanbanBoardSkeleton() {
 
 // Main Board
 export default function KanbanBoard() {
-    const [openEditDialog, setOpenEditDialog] = useState(false);
     const [columns, setColumns] = useState<Column[]>([]);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
     const [columnData, setColumnData] = useState<any>(null);
     const { identifier } = useParams({ strict: false });
-
+    const { i18n } = useTranslation();
     const queryClient = useQueryClient();
 
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
@@ -502,7 +500,7 @@ export default function KanbanBoard() {
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
@@ -512,7 +510,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier,
-                1
+                1,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -574,7 +573,7 @@ export default function KanbanBoard() {
         });
 
         setColumns(newColumns);
-    }, [stages, opportunitiesData]);
+    }, [stages, opportunitiesData, i18n.language]);
 
     // Load more opportunities for a specific stage with throttling
     const loadMoreForStage = useCallback(async (stageName: string) => {
@@ -596,7 +595,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier as string,
-                nextPage
+                nextPage,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -640,7 +640,7 @@ export default function KanbanBoard() {
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier, activeFilters]);
+    }, [columns, selectedPipeline, identifier, activeFilters, i18n.language]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -970,7 +970,6 @@ export default function KanbanBoard() {
                 />
             )}
 
-            <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     );
 }

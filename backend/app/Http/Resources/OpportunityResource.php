@@ -24,7 +24,8 @@ class OpportunityResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $lang = auth()->user()->preferred_language ?? 'en';
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
         $timezone = getUserOrCompanyTimezone();
 
         if ($this->view == 'list') {

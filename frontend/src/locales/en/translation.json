@@ -216,7 +216,11 @@
     "edit_pipeline" : "Edit Pipeline",
     "add_pipeline" : "Add Pipeline",
     "pipeline_data" :"pipeline data...",
-    "initial_stage" : "Initial Stage"
+    "initial_stage" : "Initial Stage",
+    "contact" : "Contact",
+    "task" : "Task",
+    "more" : "More",
+    "dashboard_title":"Dashboard"
 
   },
   "import_export": {
@@ -368,6 +372,7 @@
     }
   },
   "menu": {
+    "main_menu": "Main Menu",
     "dashboard": "Dashboard",
     "contact": "Contact",
     "buyer": "Buyer",
