@@ -38,6 +38,11 @@ export function CreateFolderDialog({
       setError('Folder name is required')
       return false
     }
+
+    if (name.trim().length > 50) {
+      setError('Folder name cannot exceed 50 characters')
+      return false
+    }
     
     if (!regex.test(name)) {
       setError('Folder name can only contain letters, numbers, and spaces')

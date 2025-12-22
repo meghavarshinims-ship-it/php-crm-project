@@ -51,8 +51,9 @@
     "canceling": "रद्द किया जा रहा है...",
     "no_data_found": "कोई डेटा नहीं मिला",
     "noDataFound": "कोई डेटा नहीं मिला",
-    "invalid_image": "कृपया मान्य JPEG या PNG छवि अपलोड करें",
-    "invalid_file": "कृपया मान्य फ़ाइल अपलोड करें",
+    "invalid_image": "कृपया एक मान्य पी एन जी, जे पी जी, जे पी ई जी छवि अपलोड करें",
+    "invalid_image_size": "छवि का आकार 2 एमबी से कम होना चाहिए।",
+    "invalid_file": "कृपया एक मान्य फ़ाइल अपलोड करें",
     "pick_a_date": "तारीख चुनें",
     "pick_a_time": "समय चुनें",
     "failed_to_load_cities": "शहर लोड करने में विफल।",
@@ -77,7 +78,7 @@
     "no_results": "कोई परिणाम नहीं",
     "to": "से",
     "time": "समय",
-    "supported_file_types_png_jpg": "समर्थित फ़ाइल प्रकार: PNG, JPG",
+    "supported_file_types_png_jpg": "समर्थित फ़ाइल प्रकार: पी एन जी, जे पी जी, जे पी ई जी (अधिकतम आकार: 2 एमबी)",
     "exporting": "निर्यात किया जा रहा है...",
     "sending": "भेजा जा रहा है...",
     "learn_more": "और जानें",
@@ -120,9 +121,7 @@
     "buyer": "खरीदार",
     "male": "पुरुष",
     "female": "महिला",
-
     "source_url": "स्रोत यूआरएल",
-
     "intend_buy": "खरीदने का इरादा",
     "placeholder_intend_to_buy": "खरीदने का इरादा दर्ज करें",
     "friend_or_colleague": "मित्र या सहकर्मी",
@@ -189,21 +188,21 @@
     "failed_to_save_task": "कार्य सहेजने में विफल",
     "task_added_succesfully": "कार्य सफलतापूर्वक जोड़ा गया",
     "task_updated_succesfully": "कार्य सफलतापूर्वक अपडेट किया गया",
+    "description": "विवरण",
+    "of": "का",
+    "selected": "चयनित",
+    "na": "उप/नहीं",
+    "source_required": "स्रोत आवश्यक है",
+    "contact_created_success": "संपर्क सफलतापूर्वक बनाया गया",
+    "something_went_wrong_submit": "फॉर्म भेजने में एक समस्या हुई",
+    "invalid_phone_number": "अमान्य फोन नंबर",
+    "phone_no_required": "फोन नंबर आवश्यक है",
     "please_enter_title": "कृपया शीर्षक दर्ज करें",
     "please_enter_description": "कृपया विवरण दर्ज करें",
     "please_select_date": "कृपया तिथि चुनें",
     "please_assign_employee": "कृपया किसी कर्मचारी को असाइन करें",
     "please_select_start_time": "कृपया प्रारंभ समय चुनें",
     "please_select_end_time": "कृपया समाप्ति समय चुनें",
-    "description": "विवरण",
-    "of": "का",
-    "selected": "चयनित",
-    "na": "उपलब्ध नहीं",
-    "source_required": "स्रोत आवश्यक है",
-    "contact_created_success": "संपर्क सफलतापूर्वक बनाया गया",
-    "something_went_wrong_submit": "फ़ॉर्म सबमिट करते समय कुछ गलत हो गया।",
-    "invalid_phone_number": "अमान्य फ़ोन नंबर",
-    "phone_no_required": "फ़ोन नंबर आवश्यक है",
     "search_pipeline": "पाइपलाइन खोजें",
     "search_opportunity": "अवसर खोजें",
     "edit_pipeline": "पाइपलाइन संपादित करें",
@@ -355,24 +354,24 @@
     "deleting": "हटाया जा रहा है...",
     "cancel": "रद्द करें",
     "buy_number": "अपना नंबर खरीदें",
-  "buy_desc": "नया शुरू करने के लिए आपको कुछ आसान चरण पूरे करने होंगे",
-  "label_number": "नंबर",
-  "learn_more": "और जानें",
-  "select_country": "देश चुनें और नंबर चुनें",
-  "placeholder_country": "देश खोजें...",
-  "no_country": "कोई देश नहीं मिला।",
-  "failed_load": "राज्य लोड करने में विफल",
-  "select_state": "राज्य चुनें",
-  "no_state": "कोई राज्य नहीं मिला।",
-  "numbers": "नंबर",
-  "type": "प्रकार",
-  "region": "क्षेत्र",
-  "monthly_price": "मासिक कीमत",
-  "no_numbers": "कोई नंबर नहीं मिले",
-  "proceed": "खरीदारी के लिए आगे बढ़ें"
+    "buy_desc": "नया शुरू करने के लिए आपको कुछ आसान चरण पूरे करने होंगे",
+    "label_number": "नंबर",
+    "learn_more": "और जानें",
+    "select_country": "देश चुनें और नंबर चुनें",
+    "placeholder_country": "देश खोजें...",
+    "no_country": "कोई देश नहीं मिला।",
+    "failed_load": "राज्य लोड करने में विफल",
+    "select_state": "राज्य चुनें",
+    "no_state": "कोई राज्य नहीं मिला।",
+    "numbers": "नंबर",
+    "type": "प्रकार",
+    "region": "क्षेत्र",
+    "monthly_price": "मासिक कीमत",
+    "no_numbers": "कोई नंबर नहीं मिले",
+    "proceed": "खरीदारी के लिए आगे बढ़ें"
   },
   "dashboard": {
-      "main_menu": "मुख्य मेनू",
+    "main_menu": "मुख्य मेनू",
     "title": "डैशबोर्ड",
     "welcome": "स्वागत है",
     "pipelineValue": "पाइपलाइन मूल्य",
@@ -493,6 +492,16 @@
     "apply": "लागू करें",
     "contacts_page_title": "संपर्क",
     "buyer_page_title": "खरीदार",
+    "status_change_failed": "स्थिति बदलने में विफल",
+    "status_change_success": "स्थिति \"{{status}}\" में बदल गई",
+    "tags_update_no_tags": "चयनित संपर्कों के लिए अपडेट करने हेतु कोई टैग नहीं मिला।",
+    "tags_update_success_add": "टैग चयनित संपर्कों में सफलतापूर्वक जोड़े गए",
+    "tags_update_success_remove": "टैग चयनित संपर्कों से सफलतापूर्वक हटाए गए",
+    "tags_update_failed": "टैग अपडेट करने में विफल। कृपया पुनः प्रयास करें।",
+    "tag_create_failed": "टैग जोड़ने में विफल।",
+    "source_created_success": "स्रोत सफलतापूर्वक बनाया गया",
+    "filters_cleared": "फ़िल्टर साफ़ किए गए",
+    "filtered_by": "{{label}} से फ़िल्टर किया गया: {{value}}",
     "primary_contact": "प्राथमिक संपर्क",
     "profile_picture": "प्रोफ़ाइल चित्र",
     "upload": "अपलोड करें",
@@ -563,7 +572,9 @@
       "deleting_multiple_contacts": "संपर्क हटाए जा रहे हैं",
       "deleting_single_contacts": "संपर्क हटाया जा रहा है",
       "cancelButton": "रद्द करें",
-      "deleteButton": "हटाएं"
+      "deleteButton": "हटाएं",
+      "delete_success_toast": "संपर्क सफलतापूर्वक हटाए गए",
+      "delete_failed_toast": "संपर्क हटाने में विफल। कृपया पुनः प्रयास करें।"
     },
     "details": {
       "page_title": "संपर्क विवरण",
@@ -584,6 +595,8 @@
       "placeholder_secondary_no": "मोबाइल नंबर दर्ज करें",
       "primary_email": "प्राथमिक ईमेल",
       "placeholder_primary_email": "प्राथमिक ईमेल दर्ज करें",
+      "email_invalid_toast": "ईमेल मान्य नहीं है।",
+      "email_verify_failed": "ईमेल सत्यापित करने में विफल।",
       "verify": "सत्यापित करें",
       "owner": "स्वामी",
       "select_owner": "स्वामी चुनें",
@@ -672,7 +685,10 @@
         "message": "अपनी बातचीत को ट्रैक करने के लिए कॉल लॉग करें या शेड्यूल करें।",
         "dial_button": "अभी डायल करें",
         "connect_twilio": "ट्विलियो कनेक्ट करें",
-        "no_number": "कोई नंबर नहीं"
+        "no_number": "कोई नंबर नहीं",
+        "call_disconnected": "कॉल डिस्कनेक्ट हो गई है",
+        "call_log_delete_success": "कॉल लॉग सफलतापूर्वक हटाया गया",
+        "call_log_delete_failed": "कॉल लॉग हटाने में विफल"
       },
       "sms": {
         "title": "टेक्स्ट",
@@ -680,13 +696,20 @@
         "to": "को",
         "empty_message": "जुड़े रहने के लिए नई चैट शुरू करें।",
         "phone_no_miss": "संदेश भेजने के लिए कृपया फ़ोन नंबर जोड़ें।",
-        "select_from_email": "ईमेल से चुनें"
+        "select_from_email": "ईमेल से चुनें",
+        "enter_message": "कृपया संदेश दर्ज करें",
+        "message_sent_success": "संदेश सफलतापूर्वक भेजा गया।",
+        "message_send_failed": "संदेश भेजने में विफल।",
+        "check_message_details": "कृपया संदेश के विवरण जाँचें।"
       },
       "whatsapp_messanger": {
         "title": "व्हाट्सएप",
         "template_miss_msg": "कृपया चैट शुरू करने से पहले टेम्पलेट का उपयोग करना सुनिश्चित करें।",
         "use_template": "टेम्पलेट का उपयोग करें",
-        "connect_whatsapp": "व्हाट्सएप कनेक्ट करें"
+        "connect_whatsapp": "व्हाट्सएप कनेक्ट करें",
+        "select_template_first": "कृपया पहले एक टेम्पलेट चुनें।",
+        "template_sent_success": "टेम्पलेट संदेश सफलतापूर्वक भेजा गया।",
+        "template_send_failed": "टेम्पलेट संदेश भेजने में विफल।"
       },
       "email_tab": {
         "no_inbox": "इनबॉक्स साफ है",
@@ -708,7 +731,13 @@
         "change_tone": "स्वर बदलें",
         "make_longer": "लंबा करें",
         "make_shorter": "छोटा करें",
-        "ai_assist_text": "संपादन के लिए मार्गदर्शन सहायता..."
+        "ai_assist_text": "संपादन के लिए मार्गदर्शन सहायता...",
+        "fill_all_fields": "कृपया सभी फ़ील्ड भरें",
+        "send_success": "ईमेल सफलतापूर्वक भेजा गया",
+        "send_failed": "ईमेल भेजने में विफल",
+        "body_required": "कृपया ईमेल का बॉडी दर्ज करें",
+        "mail_log_delete_success": "मेल लॉग सफलतापूर्वक हटाया गया",
+        "mail_log_delete_failed": "मेल लॉग हटाने में विफल"
       },
       "client_notes_tab": {
         "no_notes_title": "अभी तक कोई नोट्स नहीं",
@@ -863,6 +892,33 @@
         "multiple_contact": "संपर्क",
         "deleting_multiple_contacts": "संपर्क हटाए जा रहे हैं",
         "deleting_single_contacts": "संपर्क हटाया जा रहा है"
+      }
+    },
+    "confirm_action": "क्रिया की पुष्टि करें",
+    "are_you_sure_u_want_to": "क्या आप वाकई इस क्रिया को करना चाहते हैं",
+    "confirm": "पुष्टि करें",
+    "tags_dialog": {
+      "title": {
+        "add": "टैग जोड़ें",
+        "remove": "टैग हटाएं"
+      },
+      "description": {
+        "add": "निर्दिष्ट टैग सभी चयनित संपर्कों में जोड़े जाएंगे।",
+        "remove": "निर्दिष्ट टैग सभी चयनित संपर्कों से हटाए जाएंगे।"
+      },
+      "loading": "संपर्क डेटा लोड हो रहा है...",
+      "no_tags": "कोई टैग नहीं मिला",
+      "contacts_description": {
+        "add": "निम्नलिखित संपर्कों में टैग जोड़ें",
+        "remove": "निम्नलिखित संपर्कों से टैग हटाएं"
+      },
+      "remove_all_label": "सभी टैग हटाएं",
+      "remove_all_description": "सभी टैग चयनित संपर्कों से हटा दिए जाएंगे",
+      "tags_label": "टैग",
+      "cancel": "रद्द करें",
+      "button": {
+        "add": "टैग जोड़ें",
+        "remove": "टैग हटाएं"
       }
     }
   },
@@ -1482,16 +1538,47 @@
     "trigger_require": "ट्रिगर आवश्यक है!",
     "sequence_require": "सीक्वेंस आवश्यक है!",
     "save_workflow_fail": "वर्कफ़्लो सहेजने में विफल!",
-     "error_select_module": "कृपया एक वैध मॉड्यूल चुनें",
-  "error_select_trigger": "कृपया एक वैध ट्रिगर चुनें",
-   "placeholder_cc": "सीसी",
+    "error_select_module": "कृपया एक वैध मॉड्यूल चुनें",
+    "error_select_trigger": "कृपया एक वैध ट्रिगर चुनें",
+    "placeholder_cc": "सीसी",
     "placeholder_bcc": "बीसीसी",
     "invalid_email": "अवैध ईमेल",
-     "workflow": "कार्यप्रवाह",
-  "updated": "अपडेट किया गया",
-  "created": "बनाया गया",
-  "successfully": "सफलतापूर्वक",
-  "valid_email_address": "कृपया एक वैध ईमेल पता दर्ज करें"
+    "workflow": "कार्यप्रवाह",
+    "updated": "अपडेट किया गया",
+    "created": "बनाया गया",
+    "successfully": "सफलतापूर्वक",
+    "valid_email_address": "कृपया एक वैध ईमेल पता दर्ज करें",
+    "allow_reentry": "पुनः प्रवेश की अनुमति दें",
+    "allow_reentry_description": "एक संपर्क को इस वर्कफ़्लो में पुनः प्रवेश करने की अनुमति देता है जब वह इसे छोड़ चुका हो।",
+    "label_multiple_opportunities": "एकाधिक अवसरों की अनुमति दें",
+    "multiple_opportunities_description": "एकाधिक अवसरों वाले संपर्क को वर्कफ़्लो में अलग-अलग निष्पादनों के रूप में प्रवेश करने की अनुमति देता है।",
+    "label_stop_on_response": "प्रतिक्रिया पर रोकें",
+    "label_communication": "संचार",
+    "stop_on_response_description": "संपर्क के लिए वर्कफ़्लो समाप्त करता है यदि वे इस वर्कफ़्लो से भेजे गए संदेश का जवाब देते हैं।",
+    "label_timezone": "समय क्षेत्र",
+    "placeholder_timezone": "समय क्षेत्र चुनें",
+    "timezone_description": "प्रतीक्षा चरण इस समय क्षेत्र के आधार पर आगे बढ़ेंगे।",
+    "label_time_window": "समय विंडो",
+    "label_specific_time": "विशिष्ट समय",
+    "specific_time_description": "परिभाषित विंडो के बाहर भेजे जाने वाले कार्यों को प्रतिबंधित करें।",
+    "start_time": "प्रारंभ समय",
+    "end_time": "समाप्ति समय",
+    "include_days": "दिन शामिल करें",
+    "label_mark_as_read": "पढ़ा हुआ चिह्नित करें",
+    "mark_as_read_description": "इसे चालू करें यदि आप चाहते हैं कि इस वर्कफ़्लो के साथ बातचीत करने वाली बातचीत को पढ़ा हुआ चिह्नित किया जाए।",
+    "learn_more": "और जानें",
+    "sender_details": "प्रेषक विवरण",
+    "contact": "संपर्क",
+    "queue": {
+      "monday": "सोमवार",
+      "tuesday": "मंगलवार",
+      "wednesday": "बुधवार",
+      "thursday": "गुरुवार",
+      "friday": "शुक्रवार",
+      "saturday": "शनिवार",
+      "sunday": "रविवार"
+    },
+    "email": "ईमेल"
   },
   "invoice": {
     "title": "चालान",
@@ -1875,9 +1962,9 @@
       "add_account_send_receive_mail": "ईमेल भेजने और प्राप्त करने के लिए एक खाता जोड़ें",
       "add_other_account": "एक और खाता जोड़ें",
       "signout_all_account": "सभी खातों को हटाएँ",
-       "switching": "स्विच कर रहे हैं...",
-  "manage_account": "खाते प्रबंधित करें",
-  "switch_account": "खाता स्विच कर रहे हैं..."
+      "switching": "स्विच कर रहे हैं...",
+      "manage_account": "खाते प्रबंधित करें",
+      "switch_account": "खाता स्विच कर रहे हैं..."
     },
     "linqhive": {
       "name": "लिंकहाइव",
@@ -2354,32 +2441,31 @@
     "close": "बंद करें",
     "placeholder_folder_select": "एक फ़ोल्डर चुनें",
     "rename_folder": "फ़ोल्डर का नाम बदलें",
-"folder_name": "फ़ोल्डर का नाम",
-"placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें",
-"cancel": "रद्द करें",
-"save": "सहेजें",
-"template_required": "टेम्पलेट का नाम आवश्यक है",
-"subject_required": "विषय आवश्यक है",
-"folder_required": "फ़ोल्डर आवश्यक है",
-"main_required": "मुख्य सामग्री आवश्यक है",
-"email_subject_required": "ईमेल विषय आवश्यक है",
-"folder_select": "फ़ोल्डर चयन आवश्यक है",
-"email_marketing": "ईमेल मार्केटिंग",
-"template_lists": "टेम्पलेट सूचियाँ",
-"failed_message": "ईमेल टेम्पलेट लोड करने में विफल। कृपया पुनः प्रयास करें।",
-"no_template": "कोई टेम्पलेट नहीं मिला",
-"edit_email_template": "ईमेल टेम्पलेट संपादित करें",
-"loading_template_data": "टेम्पलेट डेटा लोड हो रहा है...",
-"placeholder_subject": "विषय दर्ज करें",
-"no_folders": "कोई फ़ोल्डर नहीं मिला",
-"enter_subject": "विषय दर्ज करें",
-"enter_description": "विवरण दर्ज करें",
-"loading": "लोड हो रहा है...",
-"ready": "तैयार",
-"title": "शीर्षक",
-"updated_on": "अपडेट किया गया",
-"updated_by": "द्वारा अपडेट किया गया"
-    
+    "folder_name": "फ़ोल्डर का नाम",
+    "placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "template_required": "टेम्पलेट का नाम आवश्यक है",
+    "subject_required": "विषय आवश्यक है",
+    "folder_required": "फ़ोल्डर आवश्यक है",
+    "main_required": "मुख्य सामग्री आवश्यक है",
+    "email_subject_required": "ईमेल विषय आवश्यक है",
+    "folder_select": "फ़ोल्डर चयन आवश्यक है",
+    "email_marketing": "ईमेल मार्केटिंग",
+    "template_lists": "टेम्पलेट सूचियाँ",
+    "failed_message": "ईमेल टेम्पलेट लोड करने में विफल। कृपया पुनः प्रयास करें।",
+    "no_template": "कोई टेम्पलेट नहीं मिला",
+    "edit_email_template": "ईमेल टेम्पलेट संपादित करें",
+    "loading_template_data": "टेम्पलेट डेटा लोड हो रहा है...",
+    "placeholder_subject": "विषय दर्ज करें",
+    "no_folders": "कोई फ़ोल्डर नहीं मिला",
+    "enter_subject": "विषय दर्ज करें",
+    "enter_description": "विवरण दर्ज करें",
+    "loading": "लोड हो रहा है...",
+    "ready": "तैयार",
+    "title": "शीर्षक",
+    "updated_on": "अपडेट किया गया",
+    "updated_by": "द्वारा अपडेट किया गया"
   },
   "inbox": {
     "label_inbox": "इनबॉक्स",
@@ -2510,8 +2596,8 @@
     "button_create": "बनाएँ",
     "placeholder_folder_name": "फ़ोल्डर का नाम दर्ज करें",
     "search": "खोजें",
-   "name_asc": "नाम: ए से जेड",
-"name_desc": "नाम: जेड से ए",
+    "name_asc": "नाम: ए से जेड",
+    "name_desc": "नाम: जेड से ए",
     "add_file": "फ़ाइल जोड़ें",
     "add_folder": "फ़ोल्डर जोड़ें",
     "trash": "कचरा",
@@ -2535,7 +2621,7 @@
     "update_message": "स्टोरेज प्रदाता अपडेट हो रहा है",
     "update_desc": "कृपया प्रतीक्षा करें जब तक हम आपकी स्टोरेज कॉन्फ़िगरेशन अपडेट कर रहे हैं...",
     "link_copied": "लिंक क्लिपबोर्ड पर कॉपी किया गया",
-"updated": "स्टोरेज प्रदाता अपडेट किया गया: "
+    "updated": "स्टोरेज प्रदाता अपडेट किया गया: "
   },
   "opportunity": {
     "header_opportunity": "अवसर",
@@ -2605,11 +2691,11 @@
       "tag_name": "टैग नाम",
       "name_required": "नाम आवश्यक है",
       "add": "जोड़ें",
-"grid": "ग्रिड",
-"export": "निर्यात करें",
-"import": "आयात करें",
-"filters": "फ़िल्टर",
-"submitting_data": "Enviando datos de oportunidad..."
+      "grid": "ग्रिड",
+      "export": "निर्यात करें",
+      "import": "आयात करें",
+      "filters": "फ़िल्टर",
+      "submitting_data": "Enviando datos de oportunidad..."
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2695,7 +2781,7 @@
       "primary_email_required": "प्राथमिक संपर्क नाम आवश्यक है",
       "owner_required": "मालिक आवश्यक है",
       "add_contacts_addition": "अतिरिक्त संपर्क जोड़ें",
-            "pick_a_date": "एक तारीख चुनें",
+      "pick_a_date": "एक तारीख चुनें",
       "updated_on": "अपडेट किया गया"
     },
     "calls_opportunity": {
@@ -2771,7 +2857,7 @@
       "notes": "नोट्स",
       "task": "कार्य",
       "drop_here": "डील्स यहाँ छोड़ें",
-"leads": "लीड्स"
+      "leads": "लीड्स"
     },
     "settings": {
       "fields_in_table": "टेबल में फ़ील्ड्स",
@@ -3330,5 +3416,179 @@
       "yellow": "पीला",
       "red": "लाल"
     }
-  }
+  },
+  "upload": {
+    "page_title": "संपर्क अपलोड करें",
+    "wizard_title": "आयात",
+    "wizard_subtitle": "संपर्क आयात करें",
+    "steps": {
+      "start": "प्रारंभ",
+      "upload": "अपलोड",
+      "map": "मैप",
+      "done": "समाप्त"
+    },
+    "file_upload": {
+      "mode_label": "संपर्क आयात करने का तरीका चुनें",
+      "mode_placeholder": "आयात मोड चुनें",
+      "modes": {
+        "create_or_update_label": "संपर्क बनाएं और अपडेट करें",
+        "create_or_update_description": "नए संपर्क बनाए जाएंगे और मौजूदा संपर्क ईमेल या फोन नंबर के आधार पर अपडेट होंगे।",
+        "create_label": "संपर्क बनाएं",
+        "create_description": "केवल नए संपर्क बनाए जाएंगे। मौजूदा संपर्कों को छोड़ दिया जाएगा।",
+        "update_label": "संपर्क अपडेट करें",
+        "update_description": "केवल मौजूदा संपर्क अपडेट होंगे। नए संपर्कों को छोड़ दिया जाएगा।"
+      },
+      "errors": {
+        "file_size_exceeded": "फ़ाइल का आकार 1GB की सीमा से अधिक है। वर्तमान आकार: {{size}}GB",
+        "file_empty": "फ़ाइल खाली है। कृपया एक मान्य CSV फ़ाइल अपलोड करें।",
+        "invalid_type": "अमान्य फ़ाइल प्रकार। कृपया केवल CSV फ़ाइल (.csv) अपलोड करें।",
+        "upload_error_title": "अपलोड त्रुटि",
+        "upload_failed": "अपलोड असफल रहा। कृपया पुनः प्रयास करें।"
+      },
+      "progress": {
+        "uploading": "फ़ाइल अपलोड हो रही है..."
+      },
+      "drag_drop_title": "अपलोड करने के लिए क्लिक करें या फ़ाइल खींचकर छोड़ें",
+      "drag_drop_subtitle": "CSV (अधिकतम आकार 1GB)",
+      "select_file_button": "फ़ाइल चुनें",
+      "info": {
+        "title": "अपलोड करने से पहले:",
+        "points": {
+          "headers": "सुनिश्चित करें कि आपके CSV फ़ाइल की पहली पंक्ति में हेडर हों",
+          "no_special_chars": "कॉलम नामों से विशेष वर्ण हटा दें",
+          "proper_email_phone": "सुनिश्चित करें कि ईमेल पते और फ़ोन नंबर सही प्रारूप में हों",
+          "max_size": "फ़ाइल का अधिकतम आकार 1GB है"
+        }
+      }
+    },
+    "mapping": {
+      "title": "फ़ील्ड मैपिंग",
+      "file_label": "फ़ाइल:",
+      "guide": {
+        "title": "मैपिंग गाइड",
+        "description": "सुनिश्चित करें कि सभी आवश्यक फ़ील्ड सही तरीके से मैप हों ताकि आयात प्रक्रिया सुचारू रहे। आयात पूरा करने से पहले अपने डेटा की जाँच और अंतिम रूप दें।",
+        "note_title": "नोट:",
+        "note_body": "प्रत्येक फ़ील्ड को केवल एक बार ही मैप किया जा सकता है। पहले से मैप किए गए फ़ील्ड अन्य ड्रॉपडाउन में निष्क्रिय रहेंगे।"
+      },
+      "mandatory": {
+        "title": "मैप करने के लिए अनिवार्य फ़ील्ड",
+        "first_name": "प्रथम नाम",
+        "email": "ईमेल"
+      },
+      "table": {
+        "column_header": "फ़ाइल में कॉलम हेडर",
+        "preview_information": "पूर्वावलोकन जानकारी",
+        "status": "स्थिति",
+        "fields": "फ़ील्ड"
+      },
+      "select": {
+        "placeholder": "कृपया चुनें",
+        "search_placeholder": "फ़ील्ड खोजें...",
+        "empty_message": "कोई फ़ील्ड नहीं मिला"
+      },
+      "warnings": {
+        "mandatory_unmapped": "कृपया अनिवार्य फ़ील्ड: ईमेल और प्रथम नाम को मैप करने के बाद ही आगे बढ़ें।"
+      },
+      "success": {
+        "mandatory_mapped": "अनिवार्य फ़ील्ड सफलतापूर्वक मैप हो गए हैं! अब आप अगले चरण पर जा सकते हैं।"
+      },
+      "actions": {
+        "back": "वापस",
+        "continue": "जारी रखें",
+        "processing": "प्रक्रिया चल रही है..."
+      }
+    },
+    "progress": {
+      "complete_title": "आयात पूर्ण!",
+      "complete_message": "आपके संपर्क सहेज लिए गए हैं और आयात प्रक्रिया शीघ्र ही शुरू होगी।",
+      "processing_title": "आयात संसाधित हो रहा है",
+      "done_button": "समाप्त",
+      "initiated_message": "संपर्क आयात प्रक्रिया शुरू कर दी गई है।"
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "थोक कार्रवाई",
+      "subtitle": "अपनी थोक कार्रवाई के लिए विस्तृत आँकड़े और प्रगति की जानकारी देखें"
+    },
+    "filters": {
+      "all_status": "सभी स्थिति"
+    },
+    "table": {
+      "columns": {
+        "action_label": "कार्रवाई लेबल",
+        "type": "प्रकार",
+        "status": "स्थिति",
+        "user": "उपयोगकर्ता",
+        "created_at": "बनाया गया",
+        "completed_at": "पूरा हुआ",
+        "statistics": "सांख्यिकी"
+      },
+      "status": {
+        "completed": "पूर्ण",
+        "uploaded": "अपलोड किया गया",
+        "failed": "असफल",
+        "processing": "प्रसंस्करण",
+        "queued": "कतार में"
+      },
+      "type": {
+        "create": "बनाएँ",
+        "update": "अपडेट करें",
+        "create_or_update": "बनाएँ और अपडेट करें"
+      },
+      "empty": {
+        "title": "कोई थोक कार्रवाई नहीं मिली",
+        "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "थोक आयात सांख्यिकी"
+      },
+      "upload_details": {
+        "title": "अपलोड विवरण",
+        "file": "फ़ाइल",
+        "type": "प्रकार",
+        "status": "स्थिति"
+      },
+      "cards": {
+        "total_rows": "कुल पंक्तियाँ",
+        "success": "सफल",
+        "warning": "चेतावनी",
+        "error": "त्रुटि"
+      },
+      "tabs": {
+        "all": "सभी",
+        "success": "सफल",
+        "warning": "चेतावनियाँ",
+        "error": "त्रुटियाँ"
+      },
+      "table": {
+        "columns": {
+          "row": "पंक्ति",
+          "first_name": "पहला नाम",
+          "last_name": "अंतिम नाम",
+          "email": "ईमेल",
+          "status": "स्थिति",
+          "message": "संदेश",
+          "created_at": "बनाया गया"
+        }
+      },
+      "download": {
+        "button": "डाउनलोड",
+        "downloading": "डाउनलोड हो रहा है..."
+      },
+      "empty": "{{tab}} लॉग नहीं मिले",
+      "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
+    }
+  
+  },
+  "notification": {
+      "label_notification": "सूचना",
+      "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
+      "all": "सभी",
+      "unread": "अनपढ़ा",
+      "no_notification": "अभी तक कोई सूचना नहीं",
+      "no_unread": "कोई अनपढ़ी सूचना नहीं"
+    }
 }

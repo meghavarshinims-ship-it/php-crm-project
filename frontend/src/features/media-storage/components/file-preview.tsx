@@ -151,7 +151,7 @@ export function FilePreviewModal({
 
 
   const formattedDate = isValid(new Date(file.timestamp as string))
-    ? format(new Date(file.timestamp as string), 'MMMM dd, yyyy, hh:mm a')
+    ? format(new Date(file.timestamp as string), 'MMM dd, yyyy hh:mm a').replace(/AM|PM/, (match) => match.toLowerCase())
     : 'N/A'
 
   return (

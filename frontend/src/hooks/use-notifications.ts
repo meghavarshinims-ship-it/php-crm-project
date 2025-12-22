@@ -14,9 +14,9 @@ export function useNotifications() {
   const [activeTab, setActiveTab] = React.useState<'all' | 'unread'>('all');
   const [page, setPage] = React.useState(1);
   const [allNotifications, setAllNotifications] = React.useState<Notification[]>([]);
+  const { i18n } = useTranslation();
 
   const isReadFilter = activeTab === 'unread' ? 0 : undefined;
-  const { i18n } = useTranslation();
   
 const lang = i18n.language;
   const { data, isLoading, refetch } = useQuery({
@@ -33,7 +33,7 @@ const lang = i18n.language;
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
     // also trigger refetch for the current key
     refetch();
-  }, [activeTab, queryClient, refetch]);
+  }, [activeTab, queryClient, refetch, i18n.language]);
 
   React.useEffect(() => {
     if (data?.data) {

@@ -7,7 +7,8 @@ const generateUploadSessionId = () => crypto.randomUUID();
 export const uploadFile = async (
     file: File,
     importMode?: string,
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: number) => void,
+    lang?: string
 ): Promise<FileUploadResponse> => {
 
     const CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
@@ -33,6 +34,7 @@ export const uploadFile = async (
 
         // NEW: Required for backend temp folder uniqueness
         formData.append("upload_id", uploadSessionId);
+        formData.append("lang", lang || "en");
 
         try {
             const res = await axios.post<FileUploadResponse>(
@@ -67,13 +69,13 @@ export const uploadFile = async (
     };
 };
 
-export const uploadFieldMapping = async (upload_id: number, mapping: Record<string, string>) => {
-    const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, mapping);
+export const uploadFieldMapping = async (upload_id: number, mapping: Record<string, string>, lang?: string) => {
+    const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, { ...mapping, lang: lang || "en" });
     return res.data;
 };
 
-export const startImport = async (request: ImportRequest) => {
-    const res = await axios.post('/contacts/import', request);
+export const startImport = async (request: ImportRequest, lang?: string) => {
+    const res = await axios.post('/contacts/import', { ...request, lang: lang || "en" });
     return res.data;
 };
 

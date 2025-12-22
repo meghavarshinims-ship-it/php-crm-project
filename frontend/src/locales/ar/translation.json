@@ -51,10 +51,11 @@
     "canceling": "جارٍ الإلغاء...",
     "no_data_found": "لا توجد بيانات",
     "noDataFound": "لا توجد بيانات",
-    "invalid_image": "يرجى تحميل صورة JPEG أو PNG صالحة",
-    "invalid_file": "يرجى تحميل ملف صالح",
-    "pick_a_date": "اختر تاريخاً",
-    "pick_a_time": "اختر وقتاً",
+    "invalid_image": "يرجى رفع صورة صالحة من نوع بي إن جي، جاي بي جي، جاي بي إي جي",
+    "invalid_image_size": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت",
+    "invalid_file": "يرجى رفع ملف صالح",
+    "pick_a_date": "اختر التاريخ",
+    "pick_a_time": "اختر الوقت",
     "failed_to_load_cities": "فشل تحميل المدن.",
     "failed_to_load_countries": "فشل تحميل الدول.",
     "failed_to_load_states": "فشل تحميل الولايات.",
@@ -77,7 +78,7 @@
     "no_results": "لا توجد نتائج",
     "to": "إلى",
     "time": "الوقت",
-    "supported_file_types_png_jpg": "أنواع الملفات المدعومة: PNG، JPG",
+    "supported_file_types_png_jpg": "(الحد الأقصى للحجم: 2 ميجابايت) أنواع الملفات المدعومة: بي إن جي، جاي بي جي، جاي بي إي جي",
     "exporting": "جارٍ التصدير...",
     "sending": "جارٍ الإرسال...",
     "learn_more": "معرفة المزيد",
@@ -369,7 +370,7 @@
     "proceed": "المتابعة للشراء"
   },
   "dashboard": {
-     "main_menu": "القائمة الرئيسية",
+    "main_menu": "القائمة الرئيسية",
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
@@ -448,9 +449,10 @@
     "reseller_billing": "الفوترة",
     "reseller_invoice": "الفاتورة",
     "beta": "تجريبي",
-      "campaign": "حملة"
+    "campaign": "حملة"
   },
   "contact": {
+    "change_status": "تغيير الحالة",
     "last_contacted": "آخر تواصل",
     "phone_no": "رقم الهاتف",
     "name": "الاسم",
@@ -485,6 +487,16 @@
     "apply": "تطبيق",
     "contacts_page_title": "جهة اتصال",
     "buyer_page_title": "المشتري",
+    "status_change_failed": "فشل تغيير الحالة",
+    "status_change_success": "تم تغيير الحالة إلى \"{{status}}\"",
+    "tags_update_no_tags": "لا توجد وسوم لتحديثها لجهات الاتصال المحددة.",
+    "tags_update_success_add": "تمت إضافة الوسوم بنجاح إلى جهات الاتصال المحددة",
+    "tags_update_success_remove": "تمت إزالة الوسوم بنجاح من جهات الاتصال المحددة",
+    "tags_update_failed": "فشل تحديث الوسوم. يرجى المحاولة مرة أخرى.",
+    "tag_create_failed": "فشل في إضافة الوسم.",
+    "source_created_success": "تم إنشاء المصدر بنجاح",
+    "filters_cleared": "تم مسح الفلاتر",
+    "filtered_by": "تم التصفية حسب {{label}}: {{value}}",
     "primary_contact": "جهة الاتصال الأساسية",
     "profile_picture": "صورة الملف الشخصي",
     "upload": "رفع",
@@ -553,7 +565,9 @@
       "single_contact": "جهة اتصال",
       "multiple_contact": "جهات اتصال",
       "cancelButton": "إلغاء",
-      "deleteButton": "حذف"
+      "deleteButton": "حذف",
+      "delete_success_toast": "تم حذف جهات الاتصال بنجاح",
+      "delete_failed_toast": "فشل حذف جهات الاتصال. يرجى المحاولة مرة أخرى."
     },
     "details": {
       "page_title": "تفاصيل جهة الاتصال",
@@ -574,6 +588,8 @@
       "placeholder_secondary_no": "أدخل رقم الجوال",
       "primary_email": "البريد الإلكتروني الأساسي",
       "placeholder_primary_email": "أدخل البريد الإلكتروني الأساسي",
+      "email_invalid_toast": "البريد الإلكتروني غير صالح.",
+      "email_verify_failed": "فشل التحقق من البريد الإلكتروني.",
       "verify": "تحقق",
       "owner": "المالك",
       "select_owner": "اختر المالك",
@@ -662,7 +678,10 @@
         "message": "سجّل أو جدولة مكالمة لتتبع تفاعلاتك.",
         "dial_button": "اتصل الآن",
         "connect_twilio": "ربط Twilio",
-        "no_number": "لا يوجد رقم"
+        "no_number": "لا يوجد رقم",
+        "call_disconnected": "تم إنهاء المكالمة",
+        "call_log_delete_success": "تم حذف سجل المكالمة بنجاح",
+        "call_log_delete_failed": "فشل حذف سجل المكالمة"
       },
       "sms": {
         "title": "رسالة",
@@ -670,13 +689,20 @@
         "to": "إلى",
         "empty_message": "ابدأ محادثة جديدة للبقاء على اتصال.",
         "phone_no_miss": "يرجى إضافة رقم هاتف لإرسال الرسائل.",
-        "select_from_email": "اختر من البريد الإلكتروني"
+        "select_from_email": "اختر من البريد الإلكتروني",
+        "enter_message": "يرجى إدخال رسالة",
+        "message_sent_success": "تم إرسال الرسالة بنجاح.",
+        "message_send_failed": "فشل إرسال الرسالة.",
+        "check_message_details": "يرجى التحقق من تفاصيل الرسالة."
       },
       "whatsapp_messanger": {
         "title": "واتساب",
         "template_miss_msg": "يرجى التأكد من استخدام القالب قبل بدء المحادثة.",
         "use_template": "استخدم القالب",
-        "connect_whatsapp": "ربط واتساب"
+        "connect_whatsapp": "ربط واتساب",
+        "select_template_first": "يرجى اختيار قالب أولاً.",
+        "template_sent_success": "تم إرسال رسالة القالب بنجاح.",
+        "template_send_failed": "فشل إرسال رسالة القالب."
       },
       "email_tab": {
         "no_inbox": "علبة الوارد فارغة",
@@ -698,7 +724,13 @@
         "change_tone": "تغيير النبرة",
         "make_longer": "إطالة",
         "make_shorter": "اختصار",
-        "ai_assist_text": "إرشادات المساعدة حول كيفية التعديل…"
+        "ai_assist_text": "إرشادات المساعدة حول كيفية التعديل…",
+        "fill_all_fields": "يرجى تعبئة جميع الحقول",
+        "send_success": "تم إرسال البريد الإلكتروني بنجاح",
+        "send_failed": "فشل إرسال البريد الإلكتروني",
+        "body_required": "يرجى إدخال نص البريد الإلكتروني",
+        "mail_log_delete_success": "تم حذف سجل البريد بنجاح",
+        "mail_log_delete_failed": "فشل حذف سجل البريد"
       },
       "client_notes_tab": {
         "no_notes_title": "لا توجد ملاحظات بعد",
@@ -852,7 +884,37 @@
         "deleting_multiple_contacts": "جاري حذف جهات الاتصال",
         "deleting_single_contacts": "جاري حذف جهة الاتصال"
       }
-    }
+    },
+    "confirm_action": "تاكيد العملية",
+    "are_you_sure_u_want_to": "هل انت متاكد انك تريد",
+    "confirm": "تاكيد",
+    "tags_dialog": {
+      "title": {
+        "add": "إضافة وسوم",
+        "remove": "إزالة وسوم"
+      },
+      "description": {
+        "add": "سيتم إضافة الوسوم المحددة إلى جميع جهات الاتصال المحددة.",
+        "remove": "سيتم إزالة الوسوم المحددة من جميع جهات الاتصال المحددة."
+      },
+      "loading": "جارٍ تحميل بيانات جهة الاتصال...",
+      "no_tags": "لم يتم العثور على وسوم",
+      "contacts_description": {
+        "add": "إضافة وسوم إلى جهات الاتصال التالية",
+        "remove": "إزالة وسوم من جهات الاتصال التالية"
+      },
+      "remove_all_label": "إزالة جميع الوسوم",
+      "remove_all_description": "سيتم إزالة جميع الوسوم من جهات الاتصال المحددة",
+      "tags_label": "الوسوم",
+      "cancel": "إلغاء",
+      "button": {
+        "add": "إضافة وسوم",
+        "remove": "إزالة وسوم"
+      }
+    },
+    "protect": "حماية",
+    "unprotect": "الغاء الحماية"
+
   },
   "employee": {
     "title": "الموظف",
@@ -1395,14 +1457,44 @@
     "placeholder_cc": "نسخة",
     "placeholder_bcc": "نسخة مخفية",
     "error_select_module": "يرجى اختيار وحدة صالحة",
-  "error_select_trigger": "يرجى اختيار محفز صالح",
+    "error_select_trigger": "يرجى اختيار محفز صالح",
     "invalid_email": "بريد إلكتروني غير صالح",
     "workflow": "سير العمل",
-  "updated": "تم التحديث",
-  "created": "تم الإنشاء",
-  "successfully": "بنجاح",
-  "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح"
-
+    "updated": "تم التحديث",
+    "created": "تم الإنشاء",
+    "successfully": "بنجاح",
+    "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح",
+    "allow_reentry": "السماح بإعادة الدخول",
+    "allow_reentry_description": "يسمح للجهة بالدخول مرة أخرى إلى سير العمل هذا بمجرد مغادرتها له.",
+    "label_multiple_opportunities": "السماح بفرص متعددة",
+    "multiple_opportunities_description": "يسمح للجهة ذات الفرص المتعددة بالدخول إلى سير العمل كعمليات تنفيذ منفصلة.",
+    "label_stop_on_response": "التوقف عند الرد",
+    "label_communication": "الاتصال",
+    "stop_on_response_description": "ينهي سير العمل للجهة إذا ردت على رسالة مرسلة من هذا سير العمل.",
+    "label_timezone": "المنطقة الزمنية",
+    "placeholder_timezone": "اختر المنطقة الزمنية",
+    "timezone_description": "ستتقدم خطوات الانتظار بناءً على هذه المنطقة الزمنية.",
+    "label_time_window": "نافذة الوقت",
+    "label_specific_time": "وقت محدد",
+    "specific_time_description": "تقييد الإجراءات من الإرسال خارج النافذة المحددة.",
+    "start_time": "وقت البدء",
+    "end_time": "وقت الانتهاء",
+    "include_days": "تضمين الأيام",
+    "label_mark_as_read": "وضع علامة مقروء",
+    "mark_as_read_description": "قم بتشغيل هذا إذا كنت تريد وضع علامة مقروء على المحادثات التي يتفاعل معها سير العمل هذا.",
+    "learn_more": "تعلم المزيد",
+    "sender_details": "تفاصيل المرسل",
+    "contact": "جهة اتصال",
+    "queue": {
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت",
+      "sunday": "الأحد"
+    },
+    "email": "البريد الإلكتروني"
   },
   "invoice": {
     "title": "الفاتورة",
@@ -1797,9 +1889,9 @@
       "add_account_send_receive_mail": "أضف حسابًا لبدء إرسال واستقبال رسائل البريد الإلكتروني",
       "add_other_account": "إضافة حساب آخر",
       "signout_all_account": "تسجيل الخروج من جميع الحسابات",
-       "switching": "جاري التبديل...",
-  "manage_account": "إدارة الحسابات",
-  "switch_account": "جاري تبديل الحساب..."
+      "switching": "جاري التبديل...",
+      "manage_account": "إدارة الحسابات",
+      "switch_account": "جاري تبديل الحساب..."
     },
     "linqhive": {
       "name": "لينكهايف",
@@ -2513,23 +2605,22 @@
     "folder_required": "المجلد مطلوب",
     "main_required": "المحتوى الرئيسي مطلوب",
     "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
-"folder_select": "اختيار المجلد مطلوب",
-"email_marketing": "التسويق عبر البريد الإلكتروني",
-"template_lists": "قوالب القوالب",
-"failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
-"no_template": "لم يتم العثور على قوالب",
-"edit_email_template": "تحرير قالب البريد الإلكتروني",
-"loading_template_data": "جارٍ تحميل بيانات القالب...",
-"placeholder_subject": "أدخل الموضوع",
-"no_folders": "لم يتم العثور على مجلدات",
-"enter_subject": "أدخل الموضوع",
-"enter_description": "أدخل الوصف",
-"loading": "جارٍ التحميل...",
-"ready": "جاهز",
-"title": "العنوان",
-"updated_on": "تم التحديث في",
-"updated_by": "تم التحديث بواسطة"
-
+    "folder_select": "اختيار المجلد مطلوب",
+    "email_marketing": "التسويق عبر البريد الإلكتروني",
+    "template_lists": "قوالب القوالب",
+    "failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
+    "no_template": "لم يتم العثور على قوالب",
+    "edit_email_template": "تحرير قالب البريد الإلكتروني",
+    "loading_template_data": "جارٍ تحميل بيانات القالب...",
+    "placeholder_subject": "أدخل الموضوع",
+    "no_folders": "لم يتم العثور على مجلدات",
+    "enter_subject": "أدخل الموضوع",
+    "enter_description": "أدخل الوصف",
+    "loading": "جارٍ التحميل...",
+    "ready": "جاهز",
+    "title": "العنوان",
+    "updated_on": "تم التحديث في",
+    "updated_by": "تم التحديث بواسطة"
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",
@@ -2753,12 +2844,11 @@
       "select_tags": "اختر العلامات",
       "tag_name": "اسم العلامة",
       "add": "إضافة",
-"grid": "شبكة",
-"export": "تصدير",
-"import": "استيراد",
-"filters": "مرشحات",
-"submitting_data": "جارٍ إرسال بيانات الفرصة..."
-      
+      "grid": "شبكة",
+      "export": "تصدير",
+      "import": "استيراد",
+      "filters": "مرشحات",
+      "submitting_data": "جارٍ إرسال بيانات الفرصة..."
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -3460,6 +3550,179 @@
       "green": "أخضر",
       "yellow": "أصفر",
       "red": "أحمر"
+    }
+  },
+  "upload": {
+    "page_title": "تحميل جهات الاتصال",
+    "wizard_title": "الاستيراد",
+    "wizard_subtitle": "استيراد جهات الاتصال",
+    "steps": {
+      "start": "ابدأ",
+      "upload": "تحميل",
+      "map": "تعيين",
+      "done": "تم"
+    },
+    "file_upload": {
+      "mode_label": "اختر كيفية استيراد جهات الاتصال",
+      "mode_placeholder": "اختر وضع الاستيراد",
+      "modes": {
+        "create_or_update_label": "إنشاء جهات الاتصال وتحديثها",
+        "create_or_update_description": "سيتم إنشاء جهات اتصال جديدة وتحديث الموجودة استنادًا إلى البريد الإلكتروني أو رقم الهاتف.",
+        "create_label": "إنشاء جهات اتصال",
+        "create_description": "سيتم إنشاء جهات الاتصال الجديدة فقط. سيتم تخطي الموجود منها.",
+        "update_label": "تحديث جهات الاتصال",
+        "update_description": "سيتم تحديث جهات الاتصال الموجودة فقط. سيتم تخطي الجديدة."
+      },
+      "errors": {
+        "file_size_exceeded": "يتجاوز حجم الملف الحد الأقصى 1 جيجابايت. الحجم الحالي: {{size}} جيجابايت",
+        "file_empty": "الملف فارغ. يرجى تحميل ملف CSV صالح.",
+        "invalid_type": "نوع ملف غير صالح. يرجى تحميل ملف CSV (.csv)",
+        "upload_error_title": "خطأ في التحميل",
+        "upload_failed": "فشل التحميل. يرجى المحاولة مرة أخرى."
+      },
+      "progress": {
+        "uploading": "جاري تحميل الملف..."
+      },
+      "drag_drop_title": "انقر للتحميل أو اسحب الملف وأفلته",
+      "drag_drop_subtitle": "CSV (الحد الأقصى للحجم 1 جيجابايت)",
+      "select_file_button": "اختيار ملف",
+      "info": {
+        "title": "قبل التحميل:",
+        "points": {
+          "headers": "تأكد من أن ملف CSV يحتوي على عناوين في الصف الأول",
+          "no_special_chars": "أزل أي أحرف خاصة من أسماء الأعمدة",
+          "proper_email_phone": "تأكد من تنسيق عناوين البريد الإلكتروني وأرقام الهاتف بشكل صحيح",
+          "max_size": "الحد الأقصى لحجم الملف هو 1 جيجابايت"
+        }
+      }
+    },
+    "mapping": {
+      "title": "تعيين الحقول",
+      "file_label": "الملف:",
+      "guide": {
+        "title": "دليل التعيين",
+        "description": "تأكد من تعيين جميع الحقول المطلوبة بشكل صحيح للحصول على عملية استيراد سلسة. راجع بياناتك واعتمدها قبل إكمال الاستيراد.",
+        "note_title": "ملاحظة:",
+        "note_body": "يمكن تعيين كل حقل مرة واحدة فقط. سيتم تعطيل الحقول المعينة بالفعل في القوائم الأخرى."
+      },
+      "mandatory": {
+        "title": "الحقول الإلزامية للتعيين",
+        "first_name": "الاسم الأول",
+        "email": "البريد الإلكتروني"
+      },
+      "table": {
+        "column_header": "عنوان العمود في الملف",
+        "preview_information": "معلومات المعاينة",
+        "status": "الحالة",
+        "fields": "الحقول"
+      },
+      "select": {
+        "placeholder": "الرجاء الاختيار",
+        "search_placeholder": "ابحث عن الحقول...",
+        "empty_message": "لم يتم العثور على حقول"
+      },
+      "warnings": {
+        "mandatory_unmapped": "يرجى تعيين الحقول الإلزامية: البريد الإلكتروني والاسم الأول قبل المتابعة."
+      },
+      "success": {
+        "mandatory_mapped": "تم تعيين الحقول الإلزامية بنجاح! يمكنك الآن الانتقال إلى الخطوة التالية."
+      },
+      "actions": {
+        "back": "رجوع",
+        "continue": "متابعة",
+        "processing": "جارٍ المعالجة..."
+      }
+    },
+    "progress": {
+      "complete_title": "اكتمل الاستيراد!",
+      "complete_message": "تم حفظ جهات الاتصال الخاصة بك، وستبدأ عملية الاستيراد قريبًا.",
+      "processing_title": "جارٍ معالجة الاستيراد",
+      "done_button": "تم",
+      "initiated_message": "تم بدء استيراد جهات الاتصال."
+    }
+  },
+  "notification": {
+    "label_notification": "إشعار",
+    "mark_ad_read": "تحديد الكل كمقروء",
+    "all": "الكل",
+    "unread": "غير المقروء",
+    "no_notification": "لا توجد إشعارات حتى الآن",
+    "no_unread": "لا توجد إشعارات غير مقروءة"
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "إجراءات جماعية",
+      "subtitle": "اطّلع على إحصائيات مفصلة ومعلومات التقدم لطلبات الإجراءات الجماعية الخاصة بك"
+    },
+    "filters": {
+      "all_status": "كل الحالات"
+    },
+    "table": {
+      "columns": {
+        "action_label": "اسم الإجراء",
+        "type": "النوع",
+        "status": "الحالة",
+        "user": "المستخدم",
+        "created_at": "تاريخ الإنشاء",
+        "completed_at": "تاريخ الاكتمال",
+        "statistics": "الإحصائيات"
+      },
+      "status": {
+        "completed": "مكتمل",
+        "uploaded": "تم الرفع",
+        "failed": "فشل",
+        "processing": "جارٍ المعالجة",
+        "queued": "في قائمة الانتظار"
+      },
+      "type": {
+        "create": "إنشاء",
+        "update": "تحديث",
+        "create_or_update": "إنشاء وتحديث"
+      },
+      "empty": {
+        "title": "لم يتم العثور على إجراءات جماعية",
+        "description": "ابدأ باستيراد أو تصدير جهات الاتصال"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "إحصائيات الاستيراد الجماعي"
+      },
+      "upload_details": {
+        "title": "تفاصيل التحميل",
+        "file": "الملف",
+        "type": "النوع",
+        "status": "الحالة"
+      },
+      "cards": {
+        "total_rows": "إجمالي الصفوف",
+        "success": "ناجحة",
+        "warning": "تحذيرات",
+        "error": "أخطاء"
+      },
+      "tabs": {
+        "all": "الكل",
+        "success": "ناجحة",
+        "warning": "تحذيرات",
+        "error": "أخطاء"
+      },
+      "table": {
+        "columns": {
+          "row": "الصف",
+          "first_name": "الاسم الأول",
+          "last_name": "اسم العائلة",
+          "email": "البريد الإلكتروني",
+          "status": "الحالة",
+          "message": "الرسالة",
+          "created_at": "تاريخ الإنشاء"
+        }
+      },
+      "download": {
+        "button": "تنزيل",
+        "downloading": "جارٍ التنزيل..."
+      },
+      "empty": "لا توجد سجلات {{tab}}",
+      "no_data": "لا توجد إحصائيات متاحة"
     }
   }
 }
