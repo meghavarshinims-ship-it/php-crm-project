@@ -33,7 +33,7 @@ export const contactKeys = {
     activities: (id: number, lang?: string) => [...contactKeys.all, 'activities', id, lang] as const,
     callLogs: (id: number, lang?: string) => [...contactKeys.all, 'callLogs', id, lang] as const,
     emailLogs: (id: number, lang?: string) => [...contactKeys.all, 'emailLogs', id, lang] as const,
-    messageLogs: (id: number, type: string) => [...contactKeys.all, 'messageLogs', id, type] as const,
+    messageLogs: (id: number, type: string, lang?: string) => [...contactKeys.all, 'messageLogs', id, type, lang] as const,
     notes: (id: number, lang?: string) => [...contactKeys.all, 'notes', id, lang] as const,
     tasks: (id: number, lang?: string) => [...contactKeys.all, 'tasks', id, lang] as const,
     canSendCustom: (id: number) => [...contactKeys.all, 'canSendCustom', id] as const,
@@ -116,11 +116,12 @@ export const useEmailLogs = (contactId: number, lang?: string) => {
 export const useMessageLogs = (
     contactId: number,
     type: 'SMS' | 'WHATSAPP',
-    enabled = true
+    enabled = true,
+    lang?: string
 ) => {
     return useQuery({
-        queryKey: contactKeys.messageLogs(contactId, type),
-        queryFn: () => getMessagesLogs(contactId, type),
+        queryKey: contactKeys.messageLogs(contactId, type, lang),
+        queryFn: () => getMessagesLogs(contactId, type, lang),
         staleTime: 30 * 1000, // 30 seconds (for real-time messaging)
         refetchInterval: 30 * 1000, // Poll every 30 seconds
         enabled: !!contactId && enabled,
