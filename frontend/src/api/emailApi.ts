@@ -1,14 +1,19 @@
 import axios from 'axios'
 
-export const getInboxEmail = async (fromEmail?: string, lang?: string ) => {
-  const { data } = await axios.get(`inbox`, {
+export const getInboxEmail = async (
+  fromEmail?: string,
+  lang?: string,
+  page = 1
+) => {
+  const { data } = await axios.get("inbox", {
     params: {
-      ...(fromEmail && { from_email_address: fromEmail }),
+      page,
+      from_email_address: fromEmail,
       lang,
     },
   });
 
-  return data.data;
+  return data;
 };
 
 
@@ -26,7 +31,7 @@ export const sentEmail = async (fromEmail?: string, lang?: string) => {
 
 export const readmail = async (fromEmail?: string, lang?: string) => {
   const { data } = await axios.get(`read`, {
-   params: {
+    params: {
       ...(fromEmail && { from_email_address: fromEmail }),
       lang,
     },
@@ -69,17 +74,35 @@ export const fetchContactEmails = async ({
 };
 
 export const markAsReadEmail = async (email_log_id?: number, fromEmail?: string) => {
-  const { data } = await axios.patch(`mark-read/${email_log_id}`, null, {
-    params: fromEmail ? { from_email_address: fromEmail } : {},
-  });
+  console.log("markAsReadEmail called with:", email_log_id, fromEmail);
+
+  const { data } = await axios.patch(
+    `mark-read/${email_log_id}`,
+    null,
+    {
+      params: fromEmail ? { from_email_address: fromEmail } : {},
+    }
+  );
   return data.data;
 };
 
 
-export const markAsUnReadEmail = async (email_log_id?: number, fromEmail?: string) => {
-  const { data } = await axios.patch(`mark-unread/${email_log_id}`, null, {
-    params: fromEmail ? { from_email_address: fromEmail } : {},
+export const markAsUnReadEmail = async (
+  email_log_id?: number,
+  fromEmail?: string
+) => {
+  console.log("🔄 markAsUnReadEmail:", {
+    email_log_id,
+    fromEmail,
   });
+  const { data } = await axios.patch(
+    `mark-unread/${email_log_id}`,
+    null,
+    {
+      params: fromEmail ? { from_email_address: fromEmail } : {},
+    }
+  );
+
   return data.data;
 };
 
@@ -90,8 +113,8 @@ export const toggleFavorite = async (emailId: number) => {
 
 export const ThreadEmail = async (email_log_id: number, lang?: string, fromEmail?: string) => {
   const { data } = await axios.get(`/thread/${email_log_id}`, {
-      params: { lang, from_email_address: fromEmail },
-    });
+    params: { lang, from_email_address: fromEmail },
+  });
   return data.data;
 };
 

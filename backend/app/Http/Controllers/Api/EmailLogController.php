@@ -227,11 +227,9 @@ class EmailLogController extends Controller
     public function markAsRead(Request $request, EmailLog $emailLog)
     {
         $provider = EmailLog::getProvider($request);
-        Log::error('Email Log Provider', [
-            $provider,$request
-        ]);
+       
         
-        if ($emailLog->provider !== $provider) {
+        if (!empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
