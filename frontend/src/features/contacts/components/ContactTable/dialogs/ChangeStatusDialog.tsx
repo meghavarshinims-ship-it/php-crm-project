@@ -46,6 +46,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
   const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
   const selectedStatus = useContactStore((state) => state.selectedStatus)
   const selectedRows = useContactStore((state) => state.selectedRows)
+  const { t } = useTranslation()
 
   useEffect(() => {
     if (selected.length === 0) return
@@ -78,9 +79,9 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
         </DialogClose>
 
         <DialogHeader>
-          <DialogTitle>Confirm Action</DialogTitle>
+          <DialogTitle>{t("contact.confirm_action")}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to <b>{selected}</b>?
+            {t("contact.are_you_sure_u_want_to")} <b>{t(`contact.${selected}`)}</b>?
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-end gap-2">
@@ -89,7 +90,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
             setOpenDialog(false)
             setSelectedStatus(null)
           }}>
-            Cancel
+            {t("contact.cancel")}
           </Button>
           {/* <Button onClick={() => {
             setSelectedStatus(selected[0])
@@ -115,7 +116,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
             }}
             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
           >
-            Confirm
+            {t("contact.confirm")}
           </Button>
         </div>
       </DialogContent>

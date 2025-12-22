@@ -2,6 +2,7 @@
 
 import { useMutation, UseMutationResult } from '@tanstack/react-query';
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { uploadFile } from '../api/workingAPI';
 
 // ============================================
@@ -55,13 +56,14 @@ interface UseUploadFileMutationReturn {
 export const useUploadFileMutation = (): UseUploadFileMutationReturn => {
     const [progress, setProgress] = useState<number>(0);
     const [initiatedResponse, setInitiatedResponse] = useState<FileUploadResponse | null>(null);
+    const { i18n } = useTranslation();
 
     const mutation = useMutation<FileUploadResponse, Error, UploadMutationVariables>({
         mutationFn: async ({ file, importMode, onProgress }) => {
             const response = await uploadFile(file, importMode, (currentProgress) => {
                 setProgress(currentProgress);
                 onProgress?.(currentProgress);
-            });
+            }, i18n.language);
 
             // Ensure response matches FileUploadResponse type
             return {

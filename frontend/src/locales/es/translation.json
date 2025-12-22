@@ -413,6 +413,7 @@
     "campaign": "Campaña"
   },
   "contact": {
+    "change_status": "Cambiar estado",
     "last_contacted": "Último contacto",
     "phone_no": "Número de teléfono",
     "name": "Nombre",
@@ -751,7 +752,12 @@
         "deleting_multiple_contacts": "Eliminando contactos",
         "deleting_single_contacts": "Eliminando contacto"
       }
-    }
+    },
+    "confirm_action": "Confirmar Acción",
+    "are_you_sure_u_want_to": "¿Está seguro de que desea",
+    "confirm": "Confirmar",
+    "protect": "Proteger",
+    "unprotect": "Desproteger"
   },
   "employee": {
     "title": "Empleado",
@@ -3254,12 +3260,177 @@
       "red": "ROJO"
     }
   },
-  "notification": {
-    "label_notification": "Notificación",
-    "mark_ad_read": "Marcar todo como leído",
-    "all": "Todo",
-    "unread": "No leído",
-    "no_notification": "Aún no hay notificaciones",
-    "no_unread": "No hay notificaciones no leídas"
+  "upload": {
+    "page_title": "Subir contactos",
+    "wizard_title": "Importaciones",
+    "wizard_subtitle": "Importar contactos",
+    "steps": {
+      "start": "Comenzar",
+      "upload": "Subir",
+      "map": "Mapear",
+      "done": "Listo"
+    },
+    "file_upload": {
+      "mode_label": "Elige cómo importar los contactos",
+      "mode_placeholder": "Selecciona el modo de importación",
+      "modes": {
+        "create_or_update_label": "Crear y actualizar contactos",
+        "create_or_update_description": "Se crearán nuevos contactos y se actualizarán los existentes según el correo electrónico o el número de teléfono.",
+        "create_label": "Crear contactos",
+        "create_description": "Solo se crearán nuevos contactos. Los existentes se omitirán.",
+        "update_label": "Actualizar contactos",
+        "update_description": "Solo se actualizarán los contactos existentes. Los nuevos se omitirán."
+      },
+      "errors": {
+        "file_size_exceeded": "El tamaño del archivo supera el límite de 1 GB. Tamaño actual: {{size}} GB",
+        "file_empty": "El archivo está vacío. Sube un archivo CSV válido.",
+        "invalid_type": "Tipo de archivo no válido. Sube un archivo CSV (.csv)",
+        "upload_error_title": "Error de carga",
+        "upload_failed": "La carga ha fallado. Inténtalo de nuevo."
+      },
+      "progress": {
+        "uploading": "Subiendo archivo..."
+      },
+      "drag_drop_title": "Haz clic para subir o arrastra y suelta",
+      "drag_drop_subtitle": "CSV (tamaño máximo 1 GB)",
+      "select_file_button": "Seleccionar archivo",
+      "info": {
+        "title": "Antes de subir:",
+        "points": {
+          "headers": "Asegúrate de que tu archivo CSV tenga encabezados en la primera fila",
+          "no_special_chars": "Elimina caracteres especiales de los nombres de las columnas",
+          "proper_email_phone": "Verifica que los correos electrónicos y teléfonos tengan el formato correcto",
+          "max_size": "El tamaño máximo del archivo es de 1 GB"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Asignación de campos",
+      "file_label": "Archivo:",
+      "guide": {
+        "title": "Guía de asignación",
+        "description": "Asegúrate de que todos los campos requeridos estén correctamente asignados para un proceso de importación sin problemas. Valida y finaliza tus datos antes de completar la importación.",
+        "note_title": "Nota:",
+        "note_body": "Cada campo solo puede asignarse una vez. Los campos ya asignados se desactivarán en los demás desplegables."
+      },
+      "mandatory": {
+        "title": "Campos obligatorios para asignar",
+        "first_name": "Nombre",
+        "email": "Correo electrónico"
+      },
+      "table": {
+        "column_header": "Encabezado de columna en el archivo",
+        "preview_information": "Información de vista previa",
+        "status": "Estado",
+        "fields": "Campos"
+      },
+      "select": {
+        "placeholder": "Seleccionar",
+        "search_placeholder": "Buscar campos...",
+        "empty_message": "No se encontraron campos"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Asigna los campos obligatorios: Correo electrónico y Nombre antes de continuar."
+      },
+      "success": {
+        "mandatory_mapped": "¡Los campos obligatorios se han asignado correctamente! Ahora puedes continuar con el siguiente paso."
+      },
+      "actions": {
+        "back": "Atrás",
+        "continue": "Continuar",
+        "processing": "Procesando..."
+      }
+    },
+    "progress": {
+      "complete_title": "¡Importación completada!",
+      "complete_message": "Tus contactos se han guardado y el proceso de importación comenzará en breve.",
+      "processing_title": "Procesando importación",
+      "done_button": "Listo",
+      "initiated_message": "Se ha iniciado la importación de contactos."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Acciones en masa",
+      "subtitle": "Consulta estadísticas detalladas e información de progreso para tu solicitud de acción en masa"
+    },
+    "filters": {
+      "all_status": "Todos los estados"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Etiqueta de la acción",
+        "type": "Tipo",
+        "status": "Estado",
+        "user": "Usuario",
+        "created_at": "Creado",
+        "completed_at": "Completado",
+        "statistics": "Estadísticas"
+      },
+      "status": {
+        "completed": "Completado",
+        "uploaded": "Subido",
+        "failed": "Fallido",
+        "processing": "Procesando",
+        "queued": "En cola"
+      },
+      "type": {
+        "create": "Crear",
+        "update": "Actualizar",
+        "create_or_update": "Crear y actualizar"
+      },
+      "empty": {
+        "title": "No se encontraron acciones en masa",
+        "description": "Comienza importando o exportando contactos"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Estadísticas de importación en masa"
+      },
+      "upload_details": {
+        "title": "Detalles de la carga",
+        "file": "Archivo",
+        "type": "Tipo",
+        "status": "Estado"
+      },
+      "cards": {
+        "total_rows": "Total de filas",
+        "success": "Correctas",
+        "warning": "Advertencias",
+        "error": "Errores"
+      },
+      "tabs": {
+        "all": "Todas",
+        "success": "Correctas",
+        "warning": "Advertencias",
+        "error": "Errores"
+      },
+      "table": {
+        "columns": {
+          "row": "Fila",
+          "first_name": "Nombre",
+          "last_name": "Apellido",
+          "email": "Correo electrónico",
+          "status": "Estado",
+          "message": "Mensaje",
+          "created_at": "Creado el"
+        }
+      },
+      "download": {
+        "button": "Descargar",
+        "downloading": "Descargando..."
+      },
+      "empty": "No se encontraron registros de {{tab}}",
+      "no_data": "No hay estadísticas disponibles"
+    },
+    "notification": {
+      "label_notification": "Notificación",
+      "mark_ad_read": "Marcar todo como leído",
+      "all": "Todo",
+      "unread": "No leído",
+      "no_notification": "Aún no hay notificaciones",
+      "no_unread": "No hay notificaciones no leídas"
+    }
   }
 }
