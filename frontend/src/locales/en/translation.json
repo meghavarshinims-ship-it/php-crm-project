@@ -322,7 +322,12 @@
       "region":"Region",
       "monthly_price":" Monthly Price",
       "no_numbers":" No numbers found",
-      "proceed":"   Proceed to Buy"             
+      "proceed":"   Proceed to Buy",
+      "name":"Name",
+      "message_limit":"Messaging Limit",
+      "status":"Status",
+   "activate":"Activate",
+   "deactivate":"Deactivate"
   },
   "dashboard": {
     "main_menu":"MAIN MENU",
@@ -1575,7 +1580,39 @@
 "created":"created",
 "sucessfullly":"successfully",
 "valid_email_address":"Please enter a valid email address.",
-    "edit": "Edit"
+    "edit": "Edit",
+     "allow_reentry": "Allow Re-entry",
+    "allow_reentry_description": "Allows a contact to re-enter this workflow once they have left it.",
+    "label_multiple_opportunities":"Allow Multiple Opportunities",
+    "multiple_opportunities_description": "Allows a contact with multiple opportunities to enter the workflow as separate executions.",
+    "label_stop_on_response":"stop_on_response",
+    "label_communication":"Communication",
+        "stop_on_response_description": "Ends workflow for a contact if they respond to a message sent from this workflow.",
+        "label_timezone": "Timezone",
+        "placeholder_timezone":"Select Timezone",
+    "timezone_description": "Wait steps will proceed based on this timezone.",
+    "label_time_window":"Time Window",
+     "label_specific_time": "Specific Time",
+    "specific_time_description": "Restrict actions from being sent outside the defined window.",
+    "start_time": "Start Time",
+    "end_time": "End Time",
+    "include_days": "Include Days",
+       "label_mark_as_read": "Mark as Read",
+    "mark_as_read_description": "Toggle this on if you want conversations that this workflow interacts with to be marked as read.",
+    "learn_more": "Learn More",
+  "sender_details": "Sender Details",
+  "contact":"Contact",
+  "queue": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+"email": "email"
+
     },
     
   "route_planner": {

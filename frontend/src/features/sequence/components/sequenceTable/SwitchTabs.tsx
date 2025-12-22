@@ -117,6 +117,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
 
+  const { t } = useTranslation();
 
     return (
         <div className="flex flex-col gap-1">
@@ -137,7 +138,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
                     <div className="flex gap-4">
                         {/* Hours */}
                         <div className="flex-1">
-                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Hours</p>
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">{t("sequence.hours")} </p>
                             <div className="h-[150px] border rounded-md overflow-auto">
                                 <div className="flex flex-col">
                                     {hours.map((h) => (
@@ -156,7 +157,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
                         {/* Minutes */}
                         <div className="flex-1">
-                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Minutes</p>
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">{t("sequence.minutes")}</p>
                             <div className="h-[150px] border rounded-md overflow-auto">
                                 <div className="flex flex-col">
                                     {minutes.map((m) => (
@@ -368,9 +369,9 @@ const WaitDurationSelector = ({
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem value="Minutes">Minutes</SelectItem>
-                        <SelectItem value="Hours">Hours</SelectItem>
-                        <SelectItem value="Days">Days</SelectItem>
+                        <SelectItem value="Minutes">{t("sequence.minutes")}</SelectItem>
+                        <SelectItem value="Hours">{t("sequence.hours")}</SelectItem>
+                        <SelectItem value="Days">{t("sequence.days")}</SelectItem>
                         {/* <SelectItem value="Scheduled Days">Scheduled Days</SelectItem> */}
                     </SelectGroup>
                 </SelectContent>
@@ -504,7 +505,7 @@ const WorkflowSettings = ({
         <div className="flex flex-col gap-10 py-3 px-1">
             {/* CONTACT SECTION */}
             <section className="flex flex-col gap-6">
-                <h2 className="text-lg font-semibold text-gray-800">Contact</h2>
+                <h2 className="text-lg font-semibold text-gray-800">{t("sequence.contact")}   </h2>
 
                 {/* Allow Re-entry */}
                 <div className="flex items-start gap-3">
@@ -516,12 +517,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
-                            Allow re-entry
+                          {t("sequence.allow_reentry")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Allows a Contact to re-enter once it has left this workflow.{" "}
+                        {t("sequence.allow_reentry_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+                               {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -537,12 +538,10 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
-                            Allow multiple Opportunities
-                        </Label>
+{t("sequence.label_multiple_opportunities")}                        </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Allows a Contact with multiple Opportunities to enter the workflow as separate executions.{" "}
-                            <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+{t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
+                              {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -558,12 +557,11 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
-                            Stop on response
+                             {t("sequence.label_stop_on_response")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Ends workflow for a Contact if they respond to a message sent from this workflow.{" "}
-                            <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+ {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
+                              {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -572,11 +570,11 @@ const WorkflowSettings = ({
 
             {/* COMMUNICATION SECTION */}
             <section className="flex flex-col gap-6">
-                <h2 className="text-lg font-semibold text-gray-800">Communication</h2>
+                <h2 className="text-lg font-semibold text-gray-800"> {t("sequence.label_communication")}</h2>
 
                 {/* Timezone */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-1">Timezone</Label>
+                    <Label className="text-sm font-medium text-gray-800 block mb-1"> {t("sequence.label_timezone")}</Label>
 
                     <Select
                         value={taskReq?.timezone_id || ""}           // selected value
@@ -588,7 +586,7 @@ const WorkflowSettings = ({
                         }
                     >
                         <SelectTrigger className="w-[260px] bg-white border-gray-300">
-                            <SelectValue placeholder="Select Timezone" />
+                            <SelectValue placeholder={t("sequence.placeholder_timezone")} />
                         </SelectTrigger>
 
                         <SelectContent className="z-[3000] max-h-[300px] overflow-y-auto">
@@ -603,15 +601,15 @@ const WorkflowSettings = ({
                     </Select>
 
                     <p className="text-sm text-gray-600 mt-1">
-                        Wait steps will proceed based on this timezone.{" "}
-                        <a className="text-blue-600 hover:underline">Learn More</a>
+                       {t("sequence.timezone_description")}{" "}
+                        <a className="text-blue-600 hover:underline">  {t("sequence.learn_more")}</a>
                     </p>
                 </div>
 
 
                 {/* Time Window */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-2">Time Window</Label>
+                    <Label className="text-sm font-medium text-gray-800 block mb-2">{t("sequence.label_time_window")}</Label>
                     <div className="flex gap-2">
                         <Switch
                             id="specific-time"
@@ -621,12 +619,11 @@ const WorkflowSettings = ({
                         />
                         <div>
                             <Label htmlFor="specific-time" className="text-sm text-gray-700">
-                                Specific Time
+                               {t("sequence.label_specific_time")}
                             </Label>
                             <p className="text-sm text-gray-600 mt-1">
-                                Restrict actions from being sent outside the defined window.{" "}
-                                <a href="#" className="text-blue-600 hover:underline">
-                                    Learn More
+ {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
+                                 {t("sequence.learn_more")}    
                                 </a>
                             </p>
                         </div>
@@ -642,7 +639,7 @@ const WorkflowSettings = ({
                                     <div className="flex gap-6">
                                         {/* Start Time */}
                                         <div className="flex flex-col">
-                                            <Label className="mb-1">Start Time</Label>
+                                            <Label className="mb-1">   {t("sequence.start_time")}    </Label>
                                             <TimePicker
                                                 value={taskReq.slot.start_time}
                                                 onChange={(val: Date) => {
@@ -661,7 +658,7 @@ const WorkflowSettings = ({
 
                                         {/* End Time */}
                                         <div className="flex flex-col">
-                                            <Label className="mb-1">End Time</Label>
+                                            <Label className="mb-1"> {t("sequence.end_time")} </Label>
                                             <TimePicker
                                                 value={taskReq.slot.end_time}
                                                 onChange={(val: Date) => {
@@ -687,7 +684,7 @@ const WorkflowSettings = ({
 
                         </div>
 
-                        <Label className="block text-sm font-medium mb-2 text-gray-800">Include Days</Label>
+                        <Label className="block text-sm font-medium mb-2 text-gray-800"> {t("sequence.include_days")}</Label>
                         <div className="flex flex-wrap gap-3">
                             {days.map((day: any) => {
                                 const isSelected = selectedDays.includes(day);
@@ -709,7 +706,9 @@ const WorkflowSettings = ({
                                         >
                                             {isSelected && <Check className="h-3 w-3 text-blue-500" />}
                                         </span>
-                                        {day}
+                                        {/*day*/}
+                                       {t(`sequence.queue.${day.toLowerCase()}`)}
+
                                     </Toggle>
                                 );
                             })}
@@ -719,10 +718,10 @@ const WorkflowSettings = ({
 
                 {/* Sender Details */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-2">Sender Details</Label>
+                    <Label className="text-sm font-medium text-gray-800 block mb-2">{t("sequence.sender_details")}</Label>
                     <div className="flex items-center gap-3 mb-2">
                         <Input
-                            placeholder="From Name"
+                            placeholder={t("sequence.placeholder_from_name")}
                             className="w-[240px] border-gray-300 text-sm"
                             value={taskReq?.from_name || ""}
                             onChange={(e) =>
@@ -733,7 +732,7 @@ const WorkflowSettings = ({
                             }
                         />
                         <Input
-                            placeholder="From Email"
+                            placeholder={t("sequence.placeholder_from_email")}
                             className="w-[240px] border-gray-300 text-sm"
                             value={taskReq?.from_email || ""}
                             onChange={(e) =>
@@ -780,12 +779,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="mark-read" className="text-sm font-medium text-gray-800">
-                            Mark as read
+                            {t("sequence.label_mark_as_read")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Toggle this on if you want conversations that this workflow interacts with to be marked as read.{" "}
+                             {t("sequence.mark_as_read_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+                            {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -800,7 +799,7 @@ const WorkflowSettings = ({
                             onClick={() => setActiveTab("overview")}
                             className="bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 px-5 py-2 rounded-md"
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </Button>
 
                         {/* Apply Button */}
@@ -808,7 +807,7 @@ const WorkflowSettings = ({
                             onClick={handleApply}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                         >
-                            Apply
+                             {t("common.apply")}
                         </Button>
 
                     </div>
@@ -827,9 +826,11 @@ const WorkflowSettings = ({
 
 
 const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
+      const { t } = useTranslation();
+
     return (
         <div className="flex items-center gap-2">
-            <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+            <span className="text-gray-700 text-sm font-medium">{t("sequence.execution_time")}</span>
 
             <Select value={value} onValueChange={onChange}>
                 <SelectTrigger className="w-auto shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
