@@ -223,9 +223,9 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
   const handleRestore = async (file: FileItem) => {
     try {
       await restore(file.id)
-      toast.success('File restored successfully!.', {duration:3000})
+      toast.success(t('common.file_restore_success'), {duration:3000})
     } catch (_) {
-      toast.error('Failed to restore folder. Please try again.', {
+      toast.error(t('common.failed_to_restore_folder'), {
         duration: 3000,
       })
     } finally {
@@ -237,11 +237,11 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
     try {
       if (!selectedFile) return
       await deletePermanent(selectedFile.id)
-      toast.success(`File ${selectedFile?.name} deleted permanently!`, {
+      toast.success(`${t('common.file')} ${selectedFile?.name} ${t('common.deleted_permenently')}`, {
         duration: 3000,
       })
     } catch (_) {
-      toast.error('Failed to delete folder permanently. Please try again.', {
+      toast.error(t('common.failed_to_delete_folder_permenant'), {
         duration: 3000,
       })
     } finally {
@@ -542,9 +542,9 @@ export function FileRow({
                     try {
                       setLoading(true)
                       await deleteFile(file.id)
-                      toast.success('File moved to trash', { duration: 3000 })
+                      toast.success(t('common.file_move_to_trash'), { duration: 3000 })
                     } catch (_) {
-                      toast.error('Failed to move file to trash', {
+                      toast.error(t('common.failed_to_move_trash'), {
                         duration: 3000,
                       })
                     } finally {

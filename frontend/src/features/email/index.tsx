@@ -2,7 +2,7 @@ import { FC, useState, useEffect, useMemo } from 'react'
 import { Mail, MessageCircle, Search } from 'lucide-react'
 import {
   getInboxEmail,
-  sentEmail,
+  // sentEmail,
   markAsReadEmail,
   ThreadEmail,
   // getSmsType,
@@ -55,7 +55,6 @@ const Email: FC = () => {
   const { t, i18n } = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
-  const [sentEmails, setSentEmails] = useState<Email[]>([])
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState<'email' | 'chat'>('email')
@@ -74,6 +73,10 @@ const Email: FC = () => {
   const [contactId, setContactId] = useState<number>(1);
   const [contactData, setContactData] = useState<any>(null);
   const setChatsLoading = useContactStore((state) => state.setChatsLoading)
+  const [inboxPage, setInboxPage] = useState(1);
+  const [hasMoreInbox, setHasMoreInbox] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [readUpdatingIds, setReadUpdatingIds] = useState<Set<number>>(new Set());
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
@@ -137,20 +140,49 @@ const Email: FC = () => {
 
 
   const refreshEmails = async () => {
-    setIsLoadingEmails(true)
+    setIsLoadingEmails(true);
     try {
-      const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
-        sentEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
-      ]);
-      setInboxEmails(inboxData)
-      setSentEmails(sentData)
+      const res = await getInboxEmail(
+        activeEmailFromSwitcher ?? undefined,
+        i18n.language,
+        1
+      );
+
+      setInboxEmails(res.data);
+      setInboxPage(1);
+      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
     } catch (err) {
-      console.error('Error fetching emails:', err)
+      console.error("Inbox load failed:", err);
     } finally {
-      setIsLoadingEmails(false)
+      setIsLoadingEmails(false);
     }
-  }
+  };
+
+  const loadMoreInboxEmails = async () => {
+    if (!hasMoreInbox || isFetchingMore) return;
+
+    setIsFetchingMore(true);
+
+    try {
+      const nextPage = inboxPage + 1;
+
+      console.log("📥 Loading inbox page:", nextPage);
+
+      const res = await getInboxEmail(
+        activeEmailFromSwitcher ?? undefined,
+        i18n.language,
+        nextPage
+      );
+
+      setInboxEmails((prev) => [...prev, ...res.data]);
+      setInboxPage(nextPage);
+      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
+    } catch (err) {
+      console.error("Load more inbox failed:", err);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
@@ -180,7 +212,6 @@ const Email: FC = () => {
     )
 
   const filteredInbox = filterEmails(inboxEmails)
-  const filteredSent = filterEmails(sentEmails)
 
   const handleSelectEmail = async (email: Email | null) => {
     setShowCompose(false);
@@ -223,6 +254,30 @@ const Email: FC = () => {
   useEffect(() => {
     setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
   }, [isWhatsApp, smsLoading, whatsappLoading, setChatsLoading]);
+
+  const handleToggleRead = async (emailId: number, isRead: boolean) => {
+    // ⏳ start loader
+    setReadUpdatingIds((prev) => new Set(prev).add(emailId));
+
+    try {
+      setInboxEmails((prev) =>
+        prev.map((e) =>
+          e.id === emailId ? { ...e, is_read: isRead } : e
+        )
+      );
+
+      setSelectedEmail((prev) =>
+        prev?.id === emailId ? { ...prev, is_read: isRead } : prev
+      );
+    } finally {
+      // ✅ stop loader
+      setReadUpdatingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(emailId);
+        return next;
+      });
+    }
+  };
 
   return (
     <>
@@ -331,11 +386,15 @@ const Email: FC = () => {
                             emails={filteredInbox}
                             selectedEmail={selectedEmail}
                             setSelectedEmail={handleSelectEmail}
+                            isFetchingMore={isFetchingMore}
+                            onLoadMore={loadMoreInboxEmails}
                             setShowCompose={setShowCompose}
+                            onToggleRead={handleToggleRead}
+                            readUpdatingIds={readUpdatingIds}
                           />
                         ) : (
                           <SentEmailViewer
-                            sentEmails={filteredSent}
+                            sentEmails={[]}
                             setSelectedEmail={(email: Email) =>
                               setSelectedEmail(email)
                             }

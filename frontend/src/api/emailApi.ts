@@ -1,14 +1,19 @@
 import axios from 'axios'
 
-export const getInboxEmail = async (fromEmail?: string, lang?: string) => {
-  const { data } = await axios.get(`inbox`, {
+export const getInboxEmail = async (
+  fromEmail?: string,
+  lang?: string,
+  page = 1
+) => {
+  const { data } = await axios.get("inbox", {
     params: {
-      ...(fromEmail && { from_email_address: fromEmail }),
+      page,
+      from_email_address: fromEmail,
       lang,
     },
   });
 
-  return data.data;
+  return data;
 };
 
 

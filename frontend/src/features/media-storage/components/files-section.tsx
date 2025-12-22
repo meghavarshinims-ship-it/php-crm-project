@@ -86,7 +86,7 @@ export const FilesSection = ({
       {/* Header with title left and toggle right */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold">
-          {isTrashEnabled ? 'Trash' :  t("assets.files")}
+          {isTrashEnabled ? t("common.trash") :  t("assets.files")}
         </h2>
 
         <ToggleGroup
