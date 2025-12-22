@@ -52,14 +52,17 @@ export const buildApiParams = (
     pipelineId: string,
     view: string,
     identifier: string,
-    page: number = 1
+    page: number = 1,
+    lang?: string
 ) => {
     const params: Record<string, string | string[] | number> = {}
     params['pipeline_id'] = pipelineId;
     params['view'] = view;
     params['tenantname'] = identifier;
     params['page'] = page;
-
+    if (lang) {
+        params['lang'] = lang;
+    }
     Object.entries(filters).forEach(([label, values]) => {
         if (values.length > 0) {
             const apiKey = apiKeyMap[label]
@@ -75,7 +78,7 @@ export const buildApiParams = (
 export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
 
     const params = buildApiParams(filters, pipelineId, viewValue, identifier)
-    
+    const { i18n } = useTranslation();
     //const { identifier } = useParams({ strict: false });
 
     try {
@@ -88,7 +91,7 @@ export const handleFilterChange = async (filters: { [key: string]: string[] }, s
                 page: 1,
                 view: 'grid',
                 pipeline_id: pipelineId,
-
+                lang: i18n.language,
             };
             Object.entries(filters).forEach(([label, values]) => {
                 if (values.length > 0) {

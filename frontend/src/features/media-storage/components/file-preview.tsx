@@ -53,7 +53,7 @@ export function FilePreviewModal({
       await navigator.clipboard.writeText(file.url as string)
       toast.success( t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
-      toast.error('Failed to copy link', { duration: 2000 })
+      toast.error(t('common.failed_to_copy_link'), { duration: 2000 })
     }
   }
 
@@ -231,14 +231,14 @@ export function FilePreviewModal({
             className='flex items-center gap-2 bg-transparent'
           >
             <Download className='h-4 w-4' />
-            Download
+            {t('common.download')}
           </Button>
           <Button
             onClick={handleCopyLink}
             className='flex items-center gap-2 bg-blue-600 hover:bg-blue-700'
           >
             <Link className='h-4 w-4' />
-            Copy Link
+            {t('common.copy_link')}
           </Button>
         </div>
       </DialogContent>
