@@ -1413,44 +1413,43 @@
     "error_select_trigger": "Por favor, selecione um gatilho válido",
     "placeholder_cc": "Cc",
     "placeholder_bcc": "Cco",
-     "invalid_email": "E-mail inválido",
-     "workflow": "Fluxo de trabalho",
-  "updated": "atualizado",
-  "created": "criado",
-  "successfully": "com sucesso",
-  "valid_email_address": "Por favor, insira um endereço de e-mail válido",
-   "allow_reentry": "Permitir Reentrada",
-  "allow_reentry_description": "Permite que um contato reentre neste fluxo de trabalho depois de tê-lo deixado.",
-  "label_multiple_opportunities": "Permitir Múltiplas Oportunidades",
-  "multiple_opportunities_description": "Permite que um contato com múltiplas oportunidades entre no fluxo de trabalho como execuções separadas.",
-  "label_stop_on_response": "Parar ao Responder",
-  "label_communication": "Comunicação",
-  "stop_on_response_description": "Encerra o fluxo de trabalho para um contato se ele responder a uma mensagem enviada deste fluxo de trabalho.",
-  "label_timezone": "Fuso Horário",
-  "placeholder_timezone": "Selecionar Fuso Horário",
-  "timezone_description": "As etapas de espera procederão com base neste fuso horário.",
-  "label_time_window": "Janela de Tempo",
-  "label_specific_time": "Horário Específico",
-  "specific_time_description": "Restringir ações de serem enviadas fora da janela definida.",
-  "start_time": "Horário de Início",
-  "end_time": "Horário de Término",
-  "include_days": "Incluir Dias",
-  "label_mark_as_read": "Marcar como Lido",
-  "mark_as_read_description": "Ative isto se você quer que as conversas com as quais este fluxo de trabalho interage sejam marcadas como lidas.",
-  "learn_more": "Saiba Mais",
-  "sender_details": "Detalhes do Remetente",
-  "contact": "Contato",
- "queue": {
-    "monday": "Segunda-feira",
-    "tuesday": "Terça-feira",
-    "wednesday": "Quarta-feira",
-    "thursday": "Quinta-feira",
-    "friday": "Sexta-feira",
-    "saturday": "Sábado",
-    "sunday": "Domingo"
-  },
-   "email": "e-mail"
-
+    "invalid_email": "E-mail inválido",
+    "workflow": "Fluxo de trabalho",
+    "updated": "atualizado",
+    "created": "criado",
+    "successfully": "com sucesso",
+    "valid_email_address": "Por favor, insira um endereço de e-mail válido",
+    "allow_reentry": "Permitir Reentrada",
+    "allow_reentry_description": "Permite que um contato reentre neste fluxo de trabalho depois de tê-lo deixado.",
+    "label_multiple_opportunities": "Permitir Múltiplas Oportunidades",
+    "multiple_opportunities_description": "Permite que um contato com múltiplas oportunidades entre no fluxo de trabalho como execuções separadas.",
+    "label_stop_on_response": "Parar ao Responder",
+    "label_communication": "Comunicação",
+    "stop_on_response_description": "Encerra o fluxo de trabalho para um contato se ele responder a uma mensagem enviada deste fluxo de trabalho.",
+    "label_timezone": "Fuso Horário",
+    "placeholder_timezone": "Selecionar Fuso Horário",
+    "timezone_description": "As etapas de espera procederão com base neste fuso horário.",
+    "label_time_window": "Janela de Tempo",
+    "label_specific_time": "Horário Específico",
+    "specific_time_description": "Restringir ações de serem enviadas fora da janela definida.",
+    "start_time": "Horário de Início",
+    "end_time": "Horário de Término",
+    "include_days": "Incluir Dias",
+    "label_mark_as_read": "Marcar como Lido",
+    "mark_as_read_description": "Ative isto se você quer que as conversas com as quais este fluxo de trabalho interage sejam marcadas como lidas.",
+    "learn_more": "Saiba Mais",
+    "sender_details": "Detalhes do Remetente",
+    "contact": "Contato",
+    "queue": {
+      "monday": "Segunda-feira",
+      "tuesday": "Terça-feira",
+      "wednesday": "Quarta-feira",
+      "thursday": "Quinta-feira",
+      "friday": "Sexta-feira",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "email": "e-mail"
   },
   "email_template": {
     "header_email": "Modelos de Email",
@@ -3217,14 +3216,89 @@
       "done_button": "Concluir",
       "initiated_message": "A importação de contatos foi iniciada."
     }
-  
-},
-"notification":{
-"label_notification":"Notificação",
-"mark_ad_read":"Marcar tudo como lido",
-"all":"Tudo",
-"unread":"Não lido",
-"no_notification":"Nenhuma notificação ainda",
-"no_unread":"Nenhuma notificação não lida"
-}
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Ações em massa",
+      "subtitle": "Veja estatísticas detalhadas e informações de progresso para sua solicitação de ação em massa"
+    },
+    "filters": {
+      "all_status": "Todos os status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Rótulo da ação",
+        "type": "Tipo",
+        "status": "Status",
+        "user": "Usuário",
+        "created_at": "Criado em",
+        "completed_at": "Concluído em",
+        "statistics": "Estatísticas"
+      },
+      "status": {
+        "completed": "Concluído",
+        "uploaded": "Enviado",
+        "failed": "Falhou",
+        "processing": "Processando",
+        "queued": "Na fila"
+      },
+      "type": {
+        "create": "Criar",
+        "update": "Atualizar",
+        "create_or_update": "Criar e atualizar"
+      },
+      "empty": {
+        "title": "Nenhuma ação em massa encontrada",
+        "description": "Comece importando ou exportando contatos"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Estatísticas de importação em massa"
+      },
+      "upload_details": {
+        "title": "Detalhes do envio",
+        "file": "Arquivo",
+        "type": "Tipo",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total de linhas",
+        "success": "Sucesso",
+        "warning": "Aviso",
+        "error": "Erro"
+      },
+      "tabs": {
+        "all": "Todos",
+        "success": "Sucesso",
+        "warning": "Avisos",
+        "error": "Erros"
+      },
+      "table": {
+        "columns": {
+          "row": "Linha",
+          "first_name": "Nome",
+          "last_name": "Sobrenome",
+          "email": "E-mail",
+          "status": "Status",
+          "message": "Mensagem",
+          "created_at": "Criado em"
+        }
+      },
+      "download": {
+        "button": "Baixar",
+        "downloading": "Baixando..."
+      },
+      "empty": "Nenhum registro de {{tab}} encontrado",
+      "no_data": "Nenhuma estatística disponível"
+    }
+  },
+  "notification": {
+    "label_notification": "Notificação",
+    "mark_ad_read": "Marcar tudo como lido",
+    "all": "Tudo",
+    "unread": "Não lido",
+    "no_notification": "Nenhuma notificação ainda",
+    "no_unread": "Nenhuma notificação não lida"
+  }
 }

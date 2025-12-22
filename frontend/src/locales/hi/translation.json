@@ -202,7 +202,6 @@
     "please_assign_employee": "कृपया किसी कर्मचारी को असाइन करें",
     "please_select_start_time": "कृपया प्रारंभ समय चुनें",
     "please_select_end_time": "कृपया समाप्ति समय चुनें",
-    
     "search_pipeline": "पाइपलाइन खोजें",
     "edit_pipeline": "पाइपलाइन संपादित करें",
     "add_pipeline": "पाइपलाइन जोड़ें",
@@ -3429,12 +3428,88 @@
       "initiated_message": "संपर्क आयात प्रक्रिया शुरू कर दी गई है।"
     }
   },
+  "bulk_actions": {
+    "header": {
+      "title": "थोक कार्रवाई",
+      "subtitle": "अपनी थोक कार्रवाई के लिए विस्तृत आँकड़े और प्रगति की जानकारी देखें"
+    },
+    "filters": {
+      "all_status": "सभी स्थिति"
+    },
+    "table": {
+      "columns": {
+        "action_label": "कार्रवाई लेबल",
+        "type": "प्रकार",
+        "status": "स्थिति",
+        "user": "उपयोगकर्ता",
+        "created_at": "बनाया गया",
+        "completed_at": "पूरा हुआ",
+        "statistics": "सांख्यिकी"
+      },
+      "status": {
+        "completed": "पूर्ण",
+        "uploaded": "अपलोड किया गया",
+        "failed": "असफल",
+        "processing": "प्रसंस्करण",
+        "queued": "कतार में"
+      },
+      "type": {
+        "create": "बनाएँ",
+        "update": "अपडेट करें",
+        "create_or_update": "बनाएँ और अपडेट करें"
+      },
+      "empty": {
+        "title": "कोई थोक कार्रवाई नहीं मिली",
+        "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "थोक आयात सांख्यिकी"
+      },
+      "upload_details": {
+        "title": "अपलोड विवरण",
+        "file": "फ़ाइल",
+        "type": "प्रकार",
+        "status": "स्थिति"
+      },
+      "cards": {
+        "total_rows": "कुल पंक्तियाँ",
+        "success": "सफल",
+        "warning": "चेतावनी",
+        "error": "त्रुटि"
+      },
+      "tabs": {
+        "all": "सभी",
+        "success": "सफल",
+        "warning": "चेतावनियाँ",
+        "error": "त्रुटियाँ"
+      },
+      "table": {
+        "columns": {
+          "row": "पंक्ति",
+          "first_name": "पहला नाम",
+          "last_name": "अंतिम नाम",
+          "email": "ईमेल",
+          "status": "स्थिति",
+          "message": "संदेश",
+          "created_at": "बनाया गया"
+        }
+      },
+      "download": {
+        "button": "डाउनलोड",
+        "downloading": "डाउनलोड हो रहा है..."
+      },
+      "empty": "{{tab}} लॉग नहीं मिले",
+      "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
+    },
   "notification": {
-    "label_notification": "सूचना",
-    "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
-    "all": "सभी",
-    "unread": "अनपढ़ा",
-    "no_notification": "अभी तक कोई सूचना नहीं",
-    "no_unread": "कोई अनपढ़ी सूचना नहीं"
+      "label_notification": "सूचना",
+      "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
+      "all": "सभी",
+      "unread": "अनपढ़ा",
+      "no_notification": "अभी तक कोई सूचना नहीं",
+      "no_unread": "कोई अनपढ़ी सूचना नहीं"
+    }
   }
 }

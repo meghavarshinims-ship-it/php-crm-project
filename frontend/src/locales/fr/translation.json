@@ -3375,12 +3375,88 @@
       "initiated_message": "L'importation des contacts a été lancée."
     }
   },
-  "notification": {
-    "label_notification": "Notification",
-    "mark_ad_read": "Tout marquer comme lu",
-    "all": "Tout",
-    "unread": "Non lu",
-    "no_notification": "Aucune notification pour le moment",
-    "no_unread": "Aucune notification non lue"
+  "bulk_actions": {
+    "header": {
+      "title": "Actions en masse",
+      "subtitle": "Consultez des statistiques détaillées et les informations de progression de vos actions en masse"
+    },
+    "filters": {
+      "all_status": "Tous les statuts"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Libellé de l'action",
+        "type": "Type",
+        "status": "Statut",
+        "user": "Utilisateur",
+        "created_at": "Créé le",
+        "completed_at": "Terminé le",
+        "statistics": "Statistiques"
+      },
+      "status": {
+        "completed": "Terminé",
+        "uploaded": "Téléversé",
+        "failed": "Échec",
+        "processing": "En cours",
+        "queued": "En file d'attente"
+      },
+      "type": {
+        "create": "Créer",
+        "update": "Mettre à jour",
+        "create_or_update": "Créer et mettre à jour"
+      },
+      "empty": {
+        "title": "Aucune action en masse trouvée",
+        "description": "Commencez par importer ou exporter des contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Statistiques d'import en masse"
+      },
+      "upload_details": {
+        "title": "Détails de l'import",
+        "file": "Fichier",
+        "type": "Type",
+        "status": "Statut"
+      },
+      "cards": {
+        "total_rows": "Total de lignes",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "tabs": {
+        "all": "Tous",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "table": {
+        "columns": {
+          "row": "Ligne",
+          "first_name": "Prénom",
+          "last_name": "Nom",
+          "email": "E-mail",
+          "status": "Statut",
+          "message": "Message",
+          "created_at": "Créé le"
+        }
+      },
+      "download": {
+        "button": "Télécharger",
+        "downloading": "Téléchargement..."
+      },
+      "empty": "Aucun enregistrement {{tab}} trouvé",
+      "no_data": "Aucune statistique disponible"
+    },
+    "notification": {
+      "label_notification": "Notification",
+      "mark_ad_read": "Tout marquer comme lu",
+      "all": "Tout",
+      "unread": "Non lu",
+      "no_notification": "Aucune notification pour le moment",
+      "no_unread": "Aucune notification non lue"
+    }
   }
 }
