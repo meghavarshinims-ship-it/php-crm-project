@@ -3360,5 +3360,94 @@
       "yellow": "YELLOW",
       "red": "RED"
     }
+  },
+  "upload": {
+    "page_title": "Upload Contacts",
+    "wizard_title": "Imports",
+    "wizard_subtitle": "Import contacts",
+    "steps": {
+      "start": "Start",
+      "upload": "Upload",
+      "map": "Map",
+      "done": "Done"
+    },
+    "file_upload": {
+      "mode_label": "Choose how to import contacts",
+      "mode_placeholder": "Select import mode",
+      "modes": {
+        "create_or_update_label": "Create and update contacts",
+        "create_or_update_description": "New contacts will be created and existing contacts will be updated based on email or phone number.",
+        "create_label": "Create contacts",
+        "create_description": "Only new contacts will be created. Existing contacts will be skipped.",
+        "update_label": "Update contacts",
+        "update_description": "Only existing contacts will be updated. New contacts will be skipped."
+      },
+      "errors": {
+        "file_size_exceeded": "File size exceeds 1GB limit. Current size: {{size}}GB",
+        "file_empty": "File is empty. Please upload a valid CSV file.",
+        "invalid_type": "Invalid file type. Please upload a CSV file (.csv)",
+        "upload_error_title": "Upload Error",
+        "upload_failed": "Upload failed. Please try again."
+      },
+      "progress": {
+        "uploading": "Uploading file..."
+      },
+      "drag_drop_title": "Click to upload or drag and drop",
+      "drag_drop_subtitle": "CSV (max size 1GB)",
+      "select_file_button": "Select File",
+      "info": {
+        "title": "Before uploading:",
+        "points": {
+          "headers": "Ensure your CSV file has headers in the first row",
+          "no_special_chars": "Remove any special characters from column names",
+          "proper_email_phone": "Make sure email addresses and phone numbers are properly formatted",
+          "max_size": "Maximum file size is 1GB"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Field Mapping",
+      "file_label": "File:",
+      "guide": {
+        "title": "Mapping guide",
+        "description": "Ensure all required fields are correctly mapped for a smooth import process. Validate and finalize your data before completing the import.",
+        "note_title": "Note:",
+        "note_body": "Each field can only be mapped once. Already mapped fields will be disabled in other dropdowns."
+      },
+      "mandatory": {
+        "title": "Mandatory fields to map",
+        "first_name": "First Name",
+        "email": "Email"
+      },
+      "table": {
+        "column_header": "Column header in file",
+        "preview_information": "Preview Information",
+        "status": "Status",
+        "fields": "Fields"
+      },
+      "select": {
+        "placeholder": "Please Select",
+        "search_placeholder": "Search fields...",
+        "empty_message": "No fields found"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Please map the mandatory fields: Email and First Name before continuing."
+      },
+      "success": {
+        "mandatory_mapped": "Mandatory fields are mapped successfully! You can now proceed to the next step."
+      },
+      "actions": {
+        "back": "Back",
+        "continue": "Continue",
+        "processing": "Processing..."
+      }
+    },
+    "progress": {
+      "complete_title": "Import Complete!",
+      "complete_message": "Your contacts have been saved, and the import process will begin shortly.",
+      "processing_title": "Processing Import",
+      "done_button": "Done",
+      "initiated_message": "Contacts import has been initiated."
+    }
   }
 }

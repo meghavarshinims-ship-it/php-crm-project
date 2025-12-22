@@ -3185,63 +3185,152 @@
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
-        "part1": "Integre o WhatsApp para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez WhatsApp pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       },
-      "connected_to": "Conectado a",
-      "switch_account": "Trocar conta",
+      "connected_to": "Connecté à",
+      "switch_account": "Changer de compte",
       "messages": {
-        "connected_successfully": "WhatsApp conectado com sucesso",
-        "connected_to": "Conectado a {{businessName}}",
-        "disconnected_successfully": "WhatsApp desconectado com sucesso"
+        "connected_successfully": "WhatsApp connecté avec succès",
+        "connected_to": "Connecté à {{businessName}}",
+        "disconnected_successfully": "WhatsApp déconnecté avec succès"
       },
       "errors": {
-        "failed_to_get_waba": "Falha ao obter contas empresariais",
-        "no_waba_found": "Nenhuma conta empresarial encontrada",
-        "failed_to_get_waba_info": "Falha ao obter informações da conta",
-        "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
-        "facebook_login_failed": "Falha no login do Facebook",
-        "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
-        "failed_to_load_waba": "Falha ao carregar contas empresariais",
-        "failed_to_connect": "Falha ao conectar o WhatsApp",
-        "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
-        "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+        "failed_to_get_waba": "Échec de la récupération des comptes professionnels",
+        "no_waba_found": "Aucun compte professionnel trouvé",
+        "failed_to_get_waba_info": "Échec de la récupération des informations du compte",
+        "facebook_sdk_not_loaded": "Le service Facebook n'a pas été chargé. Actualisez la page.",
+        "facebook_login_failed": "Échec de la connexion Facebook",
+        "failed_to_select_waba": "Échec de la sélection du compte professionnel",
+        "failed_to_load_waba": "Échec du chargement des comptes professionnels",
+        "failed_to_connect": "Échec de la connexion à WhatsApp",
+        "failed_to_connect_retry": "Échec de la connexion à WhatsApp. Réessayez.",
+        "failed_to_disconnect": "Échec de la déconnexion de WhatsApp"
       }
     },
     "twilio": {
       "name": "Twilio",
       "description": {
-        "part1": "Integre o Twilio para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez Twilio pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       }
     },
     "openai": {
       "name": "OpenAI",
       "description": {
-        "part1": "Integre o OpenAI para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez OpenAI pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "gemini": {
       "name": "Gemini",
       "description": {
-        "part1": "Integre o Gemini para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez Gemini pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "sendgrid": {
       "name": "SendGrid",
-      "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+      "description": "Connectez SendGrid pour envoyer des e-mails sécurisés et vérifiés."
     },
     "status": {
-      "active": "ATIVO",
-      "green": "VERDE",
-      "yellow": "AMARELO",
-      "red": "VERMELHO"
+      "active": "ACTIF",
+      "green": "VERT",
+      "yellow": "JAUNE",
+      "red": "ROUGE"
+    }
+  },
+  "upload": {
+    "page_title": "Importer des contacts",
+    "wizard_title": "Importations",
+    "wizard_subtitle": "Importer des contacts",
+    "steps": {
+      "start": "Démarrer",
+      "upload": "Téléverser",
+      "map": "Mapper",
+      "done": "Terminé"
+    },
+    "file_upload": {
+      "mode_label": "Choisissez comment importer les contacts",
+      "mode_placeholder": "Sélectionnez le mode d'import",
+      "modes": {
+        "create_or_update_label": "Créer et mettre à jour les contacts",
+        "create_or_update_description": "De nouveaux contacts seront créés et les contacts existants seront mis à jour selon l'e-mail ou le numéro de téléphone.",
+        "create_label": "Créer des contacts",
+        "create_description": "Seuls les nouveaux contacts seront créés. Les contacts existants seront ignorés.",
+        "update_label": "Mettre à jour les contacts",
+        "update_description": "Seuls les contacts existants seront mis à jour. Les nouveaux contacts seront ignorés."
+      },
+      "errors": {
+        "file_size_exceeded": "La taille du fichier dépasse la limite de 1 Go. Taille actuelle : {{size}} Go",
+        "file_empty": "Le fichier est vide. Veuillez téléverser un fichier CSV valide.",
+        "invalid_type": "Type de fichier invalide. Veuillez téléverser un fichier CSV (.csv)",
+        "upload_error_title": "Erreur de téléversement",
+        "upload_failed": "Le téléversement a échoué. Veuillez réessayer."
+      },
+      "progress": {
+        "uploading": "Téléversement du fichier..."
+      },
+      "drag_drop_title": "Cliquez pour téléverser ou faites glisser le fichier",
+      "drag_drop_subtitle": "CSV (taille max. 1 Go)",
+      "select_file_button": "Sélectionner un fichier",
+      "info": {
+        "title": "Avant de téléverser :",
+        "points": {
+          "headers": "Assurez-vous que votre fichier CSV possède des en-têtes sur la première ligne",
+          "no_special_chars": "Supprimez les caractères spéciaux des noms de colonnes",
+          "proper_email_phone": "Vérifiez que les e-mails et numéros de téléphone sont correctement formatés",
+          "max_size": "La taille maximale du fichier est de 1 Go"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Correspondance des champs",
+      "file_label": "Fichier :",
+      "guide": {
+        "title": "Guide de correspondance",
+        "description": "Assurez-vous que tous les champs requis sont correctement associés pour un import fluide. Validez et finalisez vos données avant de terminer l'import.",
+        "note_title": "Remarque :",
+        "note_body": "Chaque champ ne peut être mappé qu'une seule fois. Les champs déjà associés seront désactivés dans les autres listes."
+      },
+      "mandatory": {
+        "title": "Champs obligatoires à mapper",
+        "first_name": "Prénom",
+        "email": "E-mail"
+      },
+      "table": {
+        "column_header": "En-tête de colonne du fichier",
+        "preview_information": "Aperçu des informations",
+        "status": "Statut",
+        "fields": "Champs"
+      },
+      "select": {
+        "placeholder": "Veuillez sélectionner",
+        "search_placeholder": "Rechercher des champs...",
+        "empty_message": "Aucun champ trouvé"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Veuillez mapper les champs obligatoires : E-mail et Prénom avant de continuer."
+      },
+      "success": {
+        "mandatory_mapped": "Les champs obligatoires sont mappés avec succès ! Vous pouvez passer à l'étape suivante."
+      },
+      "actions": {
+        "back": "Retour",
+        "continue": "Continuer",
+        "processing": "Traitement..."
+      }
+    },
+    "progress": {
+      "complete_title": "Import terminé !",
+      "complete_message": "Vos contacts ont été enregistrés et le processus d'import va bientôt commencer.",
+      "processing_title": "Traitement de l'import",
+      "done_button": "Terminé",
+      "initiated_message": "L'importation des contacts a été lancée."
     }
   }
 }
