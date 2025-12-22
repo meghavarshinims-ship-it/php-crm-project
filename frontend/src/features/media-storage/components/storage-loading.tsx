@@ -6,7 +6,7 @@ export function StorageLoading() {
     const { t } = useTranslation();
 
   return (
-    <div className='bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm'>
+    <div className='bg-background/80 fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm h-full'>
       <div className='bg-card mx-4 w-full max-w-sm rounded-lg border p-8 shadow-lg'>
         <div className='flex flex-col items-center space-y-4'>
           <div className='relative'>

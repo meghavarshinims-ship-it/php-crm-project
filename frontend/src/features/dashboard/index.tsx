@@ -34,7 +34,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
+// import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
 import {TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -67,6 +67,7 @@ import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
 import { NotificationPopup } from "@/components/notifications/notification-popup"
+import { CustomCalendar } from "./components/DashboardCalendar";
 
 interface CalendarFormValues {
   type: string;
@@ -811,12 +812,19 @@ const handleSelectToSales = (date: Date | undefined) => {
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto p-0">
-                              <Calendar
+                              {/* <Calendar
                                 mode="single"
                                 selected={fromDateTR}
                                 onSelect={handleSelectFromTR}
                                 defaultMonth={fromDateTR}
                                  disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
+                              /> */}
+                              <CustomCalendar
+                                selected={fromDateTR}
+                                onSelect={handleSelectFromTR}
+                                disabled={(date) =>
                                   date < new Date(2020, 0, 1) || date > new Date()
                                 }
                               />
@@ -837,12 +845,19 @@ const handleSelectToSales = (date: Date | undefined) => {
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-auto p-0">
-                              <Calendar
+                              {/* <Calendar
                                 mode="single"
                                 selected={toDateTR}
                                 onSelect={handleSelectToTR}
                                 defaultMonth={toDateTR}
                                   disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
+                              /> */}
+                              <CustomCalendar
+                                selected={toDateTR}
+                                onSelect={handleSelectToTR}
+                                disabled={(date) =>
                                   date < new Date(2020, 0, 1) || date > new Date()
                                 }
                               />
@@ -943,11 +958,18 @@ const handleSelectToSales = (date: Date | undefined) => {
                                     </Button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-auto p-0">
-                                    <Calendar
+                                    {/* <Calendar
                                       mode="single"
                                       selected={fromDateSales}
                                       onSelect={handleSelectFromSales}
                                       defaultMonth={fromDateSales}
+                                      disabled={(date) =>
+                                        date < new Date(2020, 0, 1) || date > new Date()
+                                      }
+                                    /> */}
+                                    <CustomCalendar
+                                      selected={fromDateSales}
+                                      onSelect={handleSelectFromSales}
                                       disabled={(date) =>
                                         date < new Date(2020, 0, 1) || date > new Date()
                                       }
@@ -970,12 +992,19 @@ const handleSelectToSales = (date: Date | undefined) => {
                                     </Button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-auto p-0">
-                                    <Calendar
+                                    {/* <Calendar
                                       mode="single"
                                       selected={toDateSales}
                                       onSelect={handleSelectToSales}
                                       defaultMonth={toDateSales}
                                         disabled={(date) =>
+                                        date < new Date(2020, 0, 1) || date > new Date()
+                                      }
+                                    /> */}
+                                    <CustomCalendar
+                                      selected={toDateSales}
+                                      onSelect={handleSelectToSales}
+                                      disabled={(date) =>
                                         date < new Date(2020, 0, 1) || date > new Date()
                                       }
                                     />
