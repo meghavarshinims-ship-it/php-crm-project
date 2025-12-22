@@ -243,7 +243,19 @@
     "failed_to_delete_folder_permenant": "Error al eliminar la carpeta permanentemente. Por favor intente nuevamente.",
     "assetes_delete_title": "Eliminar Elemento",
     "assetes_delete_description": "¿Está seguro de que desea eliminar este elemento? Esta acción no se puede deshacer.",
-    "assetes_delete_description_with_name": "¿Está seguro de que desea eliminar \"{{name}}\"? Esta acción no se puede deshacer."
+    "assetes_delete_description_with_name": "¿Está seguro de que desea eliminar \"{{name}}\"? Esta acción no se puede deshacer.",
+    "upload_files": "Cargando archivos...",
+    "show_details": "Mostrar detalles",
+    "file_renamed_succesfully": "¡Archivo renombrado con éxito!",
+    "failed_to_rename_file": "No se pudo renombrar el archivo. Por favor, inténtelo de nuevo.",
+    "folder": "Carpeta",
+    "fileTypes": {
+      "Image": "Imagen",
+      "Video": "Video",
+      "Audio": "Audio",
+      "Document": "Documento",
+      "Other": "Otro"
+    }
   },
   "import_export": {
     "export": "Exportar",
