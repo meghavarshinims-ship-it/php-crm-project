@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X, FileText, AlertCircle } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useTranslation } from 'react-i18next';
 import { useUploadFileMutation, FileUploadResponse } from '../hooks/useUploadFileMutation';
 
 // ============================================
@@ -14,60 +15,8 @@ interface FileUploadStepProps {
     setInitiatedResponse: (response: FileUploadResponse['data']) => void;
 }
 
-// ============================================
-// CONSTANTS
-// ============================================
-const IMPORT_MODES = [
-    {
-        value: 'create-or-update',
-        label: 'Create and update contacts',
-        description: 'New contacts will be created and existing contacts will be updated based on email or phone number.',
-    },
-    {
-        value: 'create',
-        label: 'Create contacts',
-        description: 'Only new contacts will be created. Existing contacts will be skipped.',
-    },
-    {
-        value: 'update',
-        label: 'Update contacts',
-        description: 'Only existing contacts will be updated. New contacts will be skipped.',
-    },
-];
-
 const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
 const ALLOWED_EXTENSIONS = ['.csv'];
-
-// ============================================
-// UTILITY FUNCTIONS
-// ============================================
-const validateFile = (file: File): { valid: boolean; error?: string } => {
-    if (file.size > MAX_FILE_SIZE) {
-        return {
-            valid: false,
-            error: `File size exceeds 1GB limit. Current size: ${(file.size / 1024 / 1024 / 1024).toFixed(2)}GB`,
-        };
-    }
-
-    if (file.size === 0) {
-        return {
-            valid: false,
-            error: 'File is empty. Please upload a valid CSV file.',
-        };
-    }
-
-    const fileName = file.name.toLowerCase();
-    const hasValidExtension = ALLOWED_EXTENSIONS.some((ext) => fileName.endsWith(ext));
-
-    if (!hasValidExtension) {
-        return {
-            valid: false,
-            error: 'Invalid file type. Please upload a CSV file (.csv)',
-        };
-    }
-
-    return { valid: true };
-};
 
 const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
@@ -84,6 +33,62 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
     setCurrentStep,
     setInitiatedResponse,
 }) => {
+    const { t } = useTranslation();
+
+    // ============================================
+    // TRANSLATED CONSTANTS
+    // ============================================
+    const IMPORT_MODES = [
+        {
+            value: 'create-or-update',
+            label: t('upload.file_upload.modes.create_or_update_label'),
+            description: t('upload.file_upload.modes.create_or_update_description'),
+        },
+        {
+            value: 'create',
+            label: t('upload.file_upload.modes.create_label'),
+            description: t('upload.file_upload.modes.create_description'),
+        },
+        {
+            value: 'update',
+            label: t('upload.file_upload.modes.update_label'),
+            description: t('upload.file_upload.modes.update_description'),
+        },
+    ];
+
+    // ============================================
+    // UTILITY FUNCTIONS (WITH TRANSLATIONS)
+    // ============================================
+    const validateFile = (file: File): { valid: boolean; error?: string } => {
+        if (file.size > MAX_FILE_SIZE) {
+            return {
+                valid: false,
+                error: t('upload.file_upload.errors.file_size_exceeded', {
+                    size: (file.size / 1024 / 1024 / 1024).toFixed(2),
+                }),
+            };
+        }
+
+        if (file.size === 0) {
+            return {
+                valid: false,
+                error: t('upload.file_upload.errors.file_empty'),
+            };
+        }
+
+        const fileName = file.name.toLowerCase();
+        const hasValidExtension = ALLOWED_EXTENSIONS.some((ext) => fileName.endsWith(ext));
+
+        if (!hasValidExtension) {
+            return {
+                valid: false,
+                error: t('upload.file_upload.errors.invalid_type'),
+            };
+        }
+
+        return { valid: true };
+    };
+
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [dragActive, setDragActive] = useState(false);
@@ -168,9 +173,9 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
     // Handle errors
     useEffect(() => {
         if (mutation.isError && mutation.error) {
-            setFileError(mutation.error.message || 'Upload failed. Please try again.');
+            setFileError(mutation.error.message || t('upload.file_upload.errors.upload_failed'));
         }
-    }, [mutation.isError, mutation.error]);
+    }, [mutation.isError, mutation.error, t]);
 
     // Get import mode description
     const importModeDescription =
@@ -181,12 +186,12 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
             {/* Import Mode Selection */}
             <div className="space-y-3">
                 <Label className="text-sm font-medium text-gray-700">
-                    Choose how to import contacts
+                    {t('upload.file_upload.mode_label')}
                 </Label>
 
                 <Select value={importMode} onValueChange={setImportMode} disabled={isUploading}>
                     <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
-                        <SelectValue placeholder="Select import mode" />
+                        <SelectValue placeholder={t('upload.file_upload.mode_placeholder')} />
                     </SelectTrigger>
                     <SelectContent>
                         {IMPORT_MODES.map((mode) => (
@@ -231,14 +236,18 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                                 }`}
                         />
                         <div className="space-y-2">
-                            <p className="text-sm text-gray-600">Click to upload or drag and drop</p>
-                            <p className="text-xs text-gray-500">CSV (max size 1GB)</p>
+                            <p className="text-sm text-gray-600">
+                                {t('upload.file_upload.drag_drop_title')}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                                {t('upload.file_upload.drag_drop_subtitle')}
+                            </p>
                         </div>
                         <label
                             htmlFor="file-upload"
                             className="mt-4 inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700 transition-colors font-medium"
                         >
-                            Select File
+                            {t('upload.file_upload.select_file_button')}
                         </label>
                     </>
                 ) : (
@@ -268,7 +277,9 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start">
                     <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
-                        <p className="text-sm font-medium text-red-800">Upload Error</p>
+                        <p className="text-sm font-medium text-red-800">
+                            {t('upload.file_upload.errors.upload_error_title')}
+                        </p>
                         <p className="text-sm text-red-700 mt-1">{fileError}</p>
                     </div>
                 </div>
@@ -280,7 +291,9 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
             {isUploading && progress > 0 && (
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                        <span className="text-sm font-medium text-gray-700">Uploading file...</span>
+                        <span className="text-sm font-medium text-gray-700">
+                            {t('upload.file_upload.progress.uploading')}
+                        </span>
                         <span className="text-sm font-medium text-gray-700">{Math.round(progress)}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
@@ -294,12 +307,14 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
 
             {/* Info Box */}
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h4 className="text-sm font-medium text-blue-900 mb-2">Before uploading:</h4>
+                <h4 className="text-sm font-medium text-blue-900 mb-2">
+                    {t('upload.file_upload.info.title')}
+                </h4>
                 <ul className="text-sm text-blue-800 space-y-1">
-                    <li>• Ensure your CSV file has headers in the first row</li>
-                    <li>• Remove any special characters from column names</li>
-                    <li>• Make sure email addresses and phone numbers are properly formatted</li>
-                    <li>• Maximum file size is 1GB</li>
+                    <li>• {t('upload.file_upload.info.points.headers')}</li>
+                    <li>• {t('upload.file_upload.info.points.no_special_chars')}</li>
+                    <li>• {t('upload.file_upload.info.points.proper_email_phone')}</li>
+                    <li>• {t('upload.file_upload.info.points.max_size')}</li>
                 </ul>
             </div>
         </div>
