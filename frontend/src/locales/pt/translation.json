@@ -476,6 +476,16 @@
     "apply": "Aplicar",
     "contacts_page_title": "Contato",
     "buyer_page_title": "Comprador",
+    "status_change_failed": "Falha ao alterar o status",
+    "status_change_success": "Status alterado para \"{{status}}\"",
+    "tags_update_no_tags": "Nenhuma tag encontrada para atualizar nos contatos selecionados.",
+    "tags_update_success_add": "Tags adicionadas com sucesso aos contatos selecionados",
+    "tags_update_success_remove": "Tags removidas com sucesso dos contatos selecionados",
+    "tags_update_failed": "Falha ao atualizar as tags. Tente novamente.",
+    "tag_create_failed": "Falha ao adicionar a tag.",
+    "source_created_success": "Fonte criada com sucesso",
+    "filters_cleared": "Filtros limpos",
+    "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Excluir Contato",
       "msg": "Tem certeza de que deseja excluir este contato?",
@@ -483,7 +493,9 @@
       "single_contact": "contato",
       "multiple_contact": "contatos",
       "cancelButton": "Cancelar",
-      "deleteButton": "Excluir"
+      "deleteButton": "Excluir",
+      "delete_success_toast": "Contatos excluídos com sucesso",
+      "delete_failed_toast": "Falha ao excluir contatos. Tente novamente."
     },
     "details": {
       "page_title": "Detalhes do contato",
@@ -504,6 +516,8 @@
       "placeholder_secondary_no": "Digite o número de celular",
       "primary_email": "Email Principal",
       "placeholder_primary_email": "Digite o email principal",
+      "email_invalid_toast": "O e-mail não é válido.",
+      "email_verify_failed": "Falha ao verificar o e-mail.",
       "verify": "Verificar",
       "owner": "Proprietário",
       "select_owner": "Selecione o proprietário",
@@ -592,20 +606,30 @@
         "message": "Registre ou agende uma chamada para acompanhar suas interações.",
         "dial_button": "Ligar agora",
         "connect_twilio": "Conectar Twilio",
-        "no_number": "Nenhum número"
+        "no_number": "Nenhum número",
+        "call_disconnected": "A chamada foi desconectada",
+        "call_log_delete_success": "Registro de chamada excluído com sucesso",
+        "call_log_delete_failed": "Falha ao excluir o registro de chamada"
       },
       "sms": {
         "title": "Mensagem",
         "from": "De",
         "to": "Para",
         "empty_message": "Inicie um novo chat para continuar conectado.",
-        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens."
+        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens.",
+        "enter_message": "Por favor, digite uma mensagem",
+        "message_sent_success": "Mensagem enviado com sucesso.",
+        "message_send_failed": "Falha ao enviar a mensagem.",
+        "check_message_details": "Por favor, verifique os detalhes da mensagem."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Certifique-se de usar o modelo antes de iniciar um chat.",
         "use_template": "Usar modelo",
-        "connect_whatsapp": "Conectar WhatsApp"
+        "connect_whatsapp": "Conectar WhatsApp",
+        "select_template_first": "Selecione um modelo primeiro.",
+        "template_sent_success": "Mensagem de modelo enviada com sucesso.",
+        "template_send_failed": "Falha ao enviar a mensagem de modelo."
       },
       "email_tab": {
         "no_inbox": "A caixa de entrada está vazia",
@@ -627,7 +651,13 @@
         "change_tone": "Mudar Tom",
         "make_longer": "Aumentar",
         "make_shorter": "Encurtar",
-        "ai_assist_text": "Guia de assistência sobre como editar…"
+        "ai_assist_text": "Guia de assistência sobre como editar…",
+        "fill_all_fields": "Preencha todos os campos",
+        "send_success": "E-mail enviado com sucesso",
+        "send_failed": "Falha ao enviar o e-mail",
+        "body_required": "Digite o corpo do e-mail",
+        "mail_log_delete_success": "Registro de e-mail excluído com sucesso",
+        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Ainda não há notas",

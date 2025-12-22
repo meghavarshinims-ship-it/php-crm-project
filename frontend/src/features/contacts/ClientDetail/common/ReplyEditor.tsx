@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react"
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton"
 import { useQueryClient } from "@tanstack/react-query"
 import { contactKeys } from "@/hooks/queries/useContactQueries"
+import { useTranslation } from "react-i18next"
 
 export function ReplyEditor({
   open,
@@ -25,6 +26,7 @@ export function ReplyEditor({
   const [attachedFileData, setAttachedFileData] = useState<any[]>([])
   const queryClient = useQueryClient()
   const [loading, setLoading] = useState<boolean>(false)
+  const { t } = useTranslation();
   if (!open) return null // don't render until triggered
 
   const cleanEmailObj = (obj: any) => {
@@ -43,7 +45,7 @@ export function ReplyEditor({
 
   const handleSentEmail = async () => {
     if (textRef.current?.textContent?.trim() === '') {
-      toast.error('Please enter body of the email', { duration: 3000 })
+      toast.error(t('contact.details.email_box.body_required'), { duration: 3000 })
       return
     }
     const user = JSON.parse(localStorage.getItem('user_data') || '{}');
@@ -99,14 +101,14 @@ export function ReplyEditor({
     try {
       await sendMail(formData);
       queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(email.contactId) });
-      toast.success("Email sent successfully", { duration: 3000 });
+      toast.success(t('contact.details.email_box.send_success'), { duration: 3000 });
       // setRequestEmailObj((prev: any) => resetObj(prev))
       setAttachedFileData([]);
       if (textRef.current) {
         textRef.current.textContent = "";
       }
     } catch (error) {
-      toast.error("Failed to send email", { duration: 3000 });
+      toast.error(t('contact.details.email_box.send_failed'), { duration: 3000 });
       console.log(error);
     } finally {
       setLoading(false);

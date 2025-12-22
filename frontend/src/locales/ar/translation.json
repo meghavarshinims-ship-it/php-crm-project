@@ -481,6 +481,16 @@
     "apply": "تطبيق",
     "contacts_page_title": "جهة اتصال",
     "buyer_page_title": "المشتري",
+    "status_change_failed": "فشل تغيير الحالة",
+    "status_change_success": "تم تغيير الحالة إلى \"{{status}}\"",
+    "tags_update_no_tags": "لا توجد وسوم لتحديثها لجهات الاتصال المحددة.",
+    "tags_update_success_add": "تمت إضافة الوسوم بنجاح إلى جهات الاتصال المحددة",
+    "tags_update_success_remove": "تمت إزالة الوسوم بنجاح من جهات الاتصال المحددة",
+    "tags_update_failed": "فشل تحديث الوسوم. يرجى المحاولة مرة أخرى.",
+    "tag_create_failed": "فشل في إضافة الوسم.",
+    "source_created_success": "تم إنشاء المصدر بنجاح",
+    "filters_cleared": "تم مسح الفلاتر",
+    "filtered_by": "تم التصفية حسب {{label}}: {{value}}",
     "primary_contact": "جهة الاتصال الأساسية",
     "profile_picture": "صورة الملف الشخصي",
     "upload": "رفع",
@@ -549,7 +559,9 @@
       "single_contact": "جهة اتصال",
       "multiple_contact": "جهات اتصال",
       "cancelButton": "إلغاء",
-      "deleteButton": "حذف"
+      "deleteButton": "حذف",
+      "delete_success_toast": "تم حذف جهات الاتصال بنجاح",
+      "delete_failed_toast": "فشل حذف جهات الاتصال. يرجى المحاولة مرة أخرى."
     },
     "details": {
       "page_title": "تفاصيل جهة الاتصال",
@@ -570,6 +582,8 @@
       "placeholder_secondary_no": "أدخل رقم الجوال",
       "primary_email": "البريد الإلكتروني الأساسي",
       "placeholder_primary_email": "أدخل البريد الإلكتروني الأساسي",
+      "email_invalid_toast": "البريد الإلكتروني غير صالح.",
+      "email_verify_failed": "فشل التحقق من البريد الإلكتروني.",
       "verify": "تحقق",
       "owner": "المالك",
       "select_owner": "اختر المالك",
@@ -658,20 +672,30 @@
         "message": "سجّل أو جدولة مكالمة لتتبع تفاعلاتك.",
         "dial_button": "اتصل الآن",
         "connect_twilio": "ربط Twilio",
-        "no_number": "لا يوجد رقم"
+        "no_number": "لا يوجد رقم",
+        "call_disconnected": "تم إنهاء المكالمة",
+        "call_log_delete_success": "تم حذف سجل المكالمة بنجاح",
+        "call_log_delete_failed": "فشل حذف سجل المكالمة"
       },
       "sms": {
         "title": "رسالة",
         "from": "من",
         "to": "إلى",
         "empty_message": "ابدأ محادثة جديدة للبقاء على اتصال.",
-        "phone_no_miss": "يرجى إضافة رقم هاتف لإرسال الرسائل."
+        "phone_no_miss": "يرجى إضافة رقم هاتف لإرسال الرسائل.",
+        "enter_message": "يرجى إدخال رسالة",
+        "message_sent_success": "تم إرسال الرسالة بنجاح.",
+        "message_send_failed": "فشل إرسال الرسالة.",
+        "check_message_details": "يرجى التحقق من تفاصيل الرسالة."
       },
       "whatsapp_messanger": {
         "title": "واتساب",
         "template_miss_msg": "يرجى التأكد من استخدام القالب قبل بدء المحادثة.",
         "use_template": "استخدم القالب",
-        "connect_whatsapp": "ربط واتساب"
+        "connect_whatsapp": "ربط واتساب",
+        "select_template_first": "يرجى اختيار قالب أولاً.",
+        "template_sent_success": "تم إرسال رسالة القالب بنجاح.",
+        "template_send_failed": "فشل إرسال رسالة القالب."
       },
       "email_tab": {
         "no_inbox": "علبة الوارد فارغة",
@@ -693,7 +717,13 @@
         "change_tone": "تغيير النبرة",
         "make_longer": "إطالة",
         "make_shorter": "اختصار",
-        "ai_assist_text": "إرشادات المساعدة حول كيفية التعديل…"
+        "ai_assist_text": "إرشادات المساعدة حول كيفية التعديل…",
+        "fill_all_fields": "يرجى تعبئة جميع الحقول",
+        "send_success": "تم إرسال البريد الإلكتروني بنجاح",
+        "send_failed": "فشل إرسال البريد الإلكتروني",
+        "body_required": "يرجى إدخال نص البريد الإلكتروني",
+        "mail_log_delete_success": "تم حذف سجل البريد بنجاح",
+        "mail_log_delete_failed": "فشل حذف سجل البريد"
       },
       "client_notes_tab": {
         "no_notes_title": "لا توجد ملاحظات بعد",

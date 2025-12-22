@@ -26,32 +26,36 @@ type Props = {
   moduleName?: string
 }
  
+// Deprecated standalone export handler (kept for backward compatibility, without i18n)
 export const handleExport = async (format: 'csv' | 'pdf') => {
-  // setLoading(true)
   try {
-    const blob = await downloadContacts({ type: format.toUpperCase() },
-      { responseType: 'blob', });
+    const blob = await downloadContacts(
+      { type: format.toUpperCase() },
+      { responseType: "blob" }
+    );
     const mimeType =
-      format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
-    const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
- 
+      format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
+    const filename =
+      format === "csv" ? "contacts-sample.csv" : "contacts-sample.pdf";
+
     const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.setAttribute('download', filename);
+    link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
- 
-    toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
-    // setOpen(false);
+
+    toast.success(`Contacts exported as ${format.toUpperCase()}`, {
+      duration: 3000,
+    });
   } catch (error) {
-    toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
-  } finally {
-    // setLoading(false)
+    toast.error(`Failed to export contacts as ${format.toUpperCase()}`, {
+      duration: 3000,
+    });
   }
-}
+};
  
 const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
@@ -61,7 +65,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
   const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
   const { mutate: uploadEmployees, isPending } = useImportEmployees();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -96,10 +100,16 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
  
-      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.success(
+        t("import_export.export_success", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      )
       setOpen(false);
     } catch (error) {
-      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.error(
+        t("import_export.export_failed", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      )
     } finally {
       setLoading(false)
     }
@@ -108,7 +118,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const importContacts = async () => {
     if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error("File size should be less than 25 MB", { duration: 3000 });
+      return toast.error(t("import_export.file_size_error"), { duration: 3000 });
     }
     setLoading(true)
  
@@ -119,16 +129,23 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       const response = await getContacts({ lang: i18n.language });
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
-      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
+      toast.success(t("import_export.import_success"), { duration: 3000 })
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
     } catch (error: any) {
       const resData = error.response.data;
       if (resData && resData.message) {
-        toast.error(resData.failures_count ? `${resData.failures_count} contacts failed to import` : resData.message, { duration: 3000 })
+        toast.error(
+          resData.failures_count
+            ? t("import_export.import_failed_with_count", {
+                count: resData.failures_count,
+              })
+            : resData.message,
+          { duration: 3000 }
+        )
       } else {
-        toast.error("Failed to import contacts", { duration: 3000 })
+        toast.error(t("import_export.import_failed"), { duration: 3000 })
       }
     } finally {
       setLoading(false)
@@ -138,7 +155,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const importEmployees = async () => {
     if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error("File size should be less than 25 MB", { duration: 3000 });
+      return toast.error(t("import_export.file_size_error"), { duration: 3000 });
     }
     // setLoading(true)
  

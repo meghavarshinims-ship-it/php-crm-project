@@ -480,6 +480,16 @@
     "apply": "Appliquer",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Acheteur",
+    "status_change_failed": "Échec du changement de statut",
+    "status_change_success": "Statut changé en \"{{status}}\"",
+    "tags_update_no_tags": "Aucune étiquette à mettre à jour pour les contacts sélectionnés.",
+    "tags_update_success_add": "Étiquettes ajoutées avec succès aux contacts sélectionnés",
+    "tags_update_success_remove": "Étiquettes supprimées avec succès des contacts sélectionnés",
+    "tags_update_failed": "Échec de la mise à jour des étiquettes. Veuillez réessayer.",
+    "tag_create_failed": "Échec de l’ajout de l’étiquette.",
+    "source_created_success": "Source créée avec succès",
+    "filters_cleared": "Filtres réinitialisés",
+    "filtered_by": "Filtré par {{label}} : {{value}}",
     "primary_contact": "Contact principal",
     "profile_picture": "Photo de profil",
     "upload": "Télécharger",
@@ -547,7 +557,9 @@
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "cancelButton": "Annuler",
-      "deleteButton": "Supprimer"
+      "deleteButton": "Supprimer",
+      "delete_success_toast": "Contacts supprimés avec succès",
+      "delete_failed_toast": "Échec de la suppression des contacts. Veuillez réessayer."
     },
     "details": {
       "page_title": "Détails du contact",
@@ -568,6 +580,8 @@
       "placeholder_secondary_no": "Entrez le numéro de mobile",
       "primary_email": "Email Principal",
       "placeholder_primary_email": "Entrez l’email principal",
+      "email_invalid_toast": "L’adresse e-mail n’est pas valide.",
+      "email_verify_failed": "Échec de la vérification de l’e-mail.",
       "verify": "Vérifier",
       "owner": "Propriétaire",
       "select_owner": "Sélectionnez un propriétaire",
@@ -656,20 +670,30 @@
         "message": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
         "dial_button": "Appeler maintenant",
         "connect_twilio": "Connecter Twilio",
-        "no_number": "Aucun numéro"
+        "no_number": "Aucun numéro",
+        "call_disconnected": "L’appel a été terminé",
+        "call_log_delete_success": "Journal d’appel supprimé avec succès",
+        "call_log_delete_failed": "Échec de la suppression du journal d’appel"
       },
       "sms": {
         "title": "Message",
         "from": "De",
         "to": "À",
         "empty_message": "Commencez une nouvelle discussion pour rester connecté.",
-        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages."
+        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages.",
+        "enter_message": "Veuillez saisir un message",
+        "message_sent_success": "Message envoyé avec succès.",
+        "message_send_failed": "Échec de l’envoi du message.",
+        "check_message_details": "Veuillez vérifier les détails du message."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Veuillez utiliser le modèle avant de commencer une discussion.",
         "use_template": "Utiliser le modèle",
-        "connect_whatsapp": "Connecter WhatsApp"
+        "connect_whatsapp": "Connecter WhatsApp",
+        "select_template_first": "Veuillez d’abord sélectionner un modèle.",
+        "template_sent_success": "Message modèle envoyé avec succès.",
+        "template_send_failed": "Échec de l’envoi du message modèle."
       },
       "email_tab": {
         "no_inbox": "La boîte de réception est vide",
@@ -691,7 +715,13 @@
         "change_tone": "Changer le Ton",
         "make_longer": "Allonger",
         "make_shorter": "Raccourcir",
-        "ai_assist_text": "Aide et guide sur la façon de modifier…"
+        "ai_assist_text": "Aide et guide sur la façon de modifier…",
+        "fill_all_fields": "Veuillez remplir tous les champs",
+        "send_success": "E-mail envoyé avec succès",
+        "send_failed": "Échec de l’envoi de l’e-mail",
+        "body_required": "Veuillez saisir le corps de l’e-mail",
+        "mail_log_delete_success": "Journal d’e-mail supprimé avec succès",
+        "mail_log_delete_failed": "Échec de la suppression du journal d’e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Aucune note pour le moment",

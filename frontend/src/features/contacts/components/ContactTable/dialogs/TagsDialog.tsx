@@ -40,7 +40,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore(
     (state) => state.isAnyThingChangedInContactDetails
   )
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const filteredTagsData =
     mode === 'remove'
       ? (() => {
@@ -123,7 +123,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
         (url === 'contacts-tags' && (!request.data || request.data.length === 0)) ||
         (url === 'remove-contacts-tags' && (!request.ids || request.ids.length === 0))
       ) {
-        toast.error('No tags found to update for selected contacts.', { duration: 3000 })
+        toast.error(t('contact.tags_update_no_tags'), { duration: 3000 })
         setLoading(false)
         return
       }
@@ -136,15 +136,17 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
       )
       useContactStore.getState().setContacts(data)
 
-      toast.success(
-        `Tags successfully ${mode === 'add' ? 'added to' : 'removed from'} selected contacts`,
-        { duration: 3000 }
-      )
+      const successMessage =
+        mode === 'add'
+          ? t('contact.tags_update_success_add')
+          : t('contact.tags_update_success_remove')
+
+      toast.success(successMessage, { duration: 3000 })
 
       setOpen(false)
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
     } catch (error) {
-      toast.error('Failed to update tags. Please try again.', { duration: 3000 })
+      toast.error(t('contact.tags_update_failed'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
