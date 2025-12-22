@@ -15,7 +15,6 @@ import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
 import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -365,6 +364,7 @@ function Column({
             }
         };
     }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
+     const { t } = useTranslation();
 
     return (
         <Card
@@ -393,7 +393,7 @@ function Column({
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
                                             <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
-                                        <span className="text-[#64748B]">{column.count} Leads</span>
+                                        <span className="text-[#64748B]">{column.count}  {t("opportunity.list_opportunity.leads")}</span>
                                     </div>
                                 </h3>
                             </div>
@@ -410,7 +410,7 @@ function Column({
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
-                        Drop deals here
+                      {t("opportunity.list_opportunity.drop_here")}
                     </div>
                 ) : (
                     <>
@@ -478,30 +478,29 @@ export function KanbanBoardSkeleton() {
 
 // Main Board
 export default function KanbanBoard() {
-    const [openEditDialog, setOpenEditDialog] = useState(false);
     const [columns, setColumns] = useState<Column[]>([]);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
     const [columnData, setColumnData] = useState<any>(null);
     const { identifier } = useParams({ strict: false });
-
+    const { i18n } = useTranslation();
     const queryClient = useQueryClient();
 
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
 
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
-        queryKey: ['opportunity-stages', selectedPipeline],
+        queryKey: ['opportunity-stages', selectedPipeline, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline) return [];
-            return await getOpportunityStages(selectedPipeline);
+            return await getOpportunityStages(selectedPipeline, "all", i18n.language);
         },
         enabled: !!selectedPipeline,
     });
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
@@ -511,7 +510,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier,
-                1
+                1,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -573,7 +573,7 @@ export default function KanbanBoard() {
         });
 
         setColumns(newColumns);
-    }, [stages, opportunitiesData]);
+    }, [stages, opportunitiesData, i18n.language]);
 
     // Load more opportunities for a specific stage with throttling
     const loadMoreForStage = useCallback(async (stageName: string) => {
@@ -595,7 +595,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier as string,
-                nextPage
+                nextPage,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -639,7 +640,7 @@ export default function KanbanBoard() {
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier, activeFilters]);
+    }, [columns, selectedPipeline, identifier, activeFilters, i18n.language]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -969,7 +970,6 @@ export default function KanbanBoard() {
                 />
             )}
 
-            <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     );
 }

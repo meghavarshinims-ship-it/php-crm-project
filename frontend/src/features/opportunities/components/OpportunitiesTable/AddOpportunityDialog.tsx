@@ -424,7 +424,7 @@ export function AddOpportunityDialog({
       await Promise.allSettled([
         safeFetch(getPipelines, setPipelines, i18n.language),
         safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
-        safeFetch(getTags, setTags, "getTags",),
+        safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),
@@ -496,11 +496,11 @@ export function AddOpportunityDialog({
                     className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
                   >
                     <CirclePlus className='h-4 w-4' />
-                    {type === 'grid' ? 'Add' : ''}
+                    {type === t("opportunity.add_opportunity.grid") ? t("opportunity.add_opportunity.add") : ''}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Add Opportunity</p>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

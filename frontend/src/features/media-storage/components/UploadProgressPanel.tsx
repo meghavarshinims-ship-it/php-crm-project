@@ -9,6 +9,8 @@ import {
 
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
+
 
 export function UploadProgressPanel({
   progress,
@@ -17,6 +19,8 @@ export function UploadProgressPanel({
   progress: object;
   onClose: () => void;
 }) {
+
+  const { t } = useTranslation();
   const entries = Object.entries(progress);
   
   const totalFiles = entries.length;
@@ -41,9 +45,9 @@ export function UploadProgressPanel({
 
         {/* Header with conditional close button */}
         <div className="flex justify-between items-center px-4 py-2 border-b">
-          <span className="text-sm font-medium">Uploading Files...</span>
+          <span className="text-sm font-medium">{t("common.upload_files")}</span>
           <span className="text-xs text-gray-500">
-            {completedFiles}/{totalFiles} done
+            {completedFiles}/{totalFiles} {t("common.done")}
           </span>
 
           {/* Show close button only when all files are uploaded */}
@@ -62,7 +66,7 @@ export function UploadProgressPanel({
         <Accordion type="single" collapsible defaultValue="upload-panel">
           <AccordionItem value="upload-panel" className="border-b-0">
             <AccordionTrigger className="w-full px-4 py-2 text-sm flex justify-between items-center hover:no-underline">
-              Show Details
+              {t('common.show_details')}
             </AccordionTrigger>
           <AccordionContent className="overflow-visible">
             <CardContent className="pt-2">
@@ -77,7 +81,7 @@ export function UploadProgressPanel({
                           {fileName}
                         </span>
                         <span className="text-sm font-medium text-gray-700">
-                          {safePct >= 100 ? "Completed" : `${safePct}%`}
+                          {safePct >= 100 ? t('common.completed') : `${safePct}%`}
                         </span>
                       </div>
 

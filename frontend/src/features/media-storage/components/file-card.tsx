@@ -11,6 +11,8 @@ import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
+import { useTranslation } from "react-i18next";
+
 
 export const FileCard = ({
   file,
@@ -65,9 +67,9 @@ export const FileCard = ({
       setLoading(true)
       await rename({ id: file.id, name: newName })
       setIsRenameOpen(false)
-      toast.success('File renamed successfully!', { duration: 3000 })
+      toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to rename file. Please try again.', {
+      toast.error(t('common.failed_to_rename_file'), {
         duration: 3000,
       })
     } finally {
@@ -79,9 +81,9 @@ export const FileCard = ({
       setLoading(true)
     try {
       await deleteFile(file.id)
-      toast.success('File moved to trash', { duration: 3000 })
+      toast.success(t('common.file_move_to_trash'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to move file to trash', { duration: 3000 })
+      toast.error(t('common.failed_to_move_trash_file') ,{ duration: 3000 })
     } finally {
       setActionsOpen(false)
       setLoading(false)
@@ -91,9 +93,9 @@ export const FileCard = ({
   const handleRestore = async () => {
     try {
       await restore(file.id)
-      toast.success('File restored successfully!', { duration: 3000 })
+      toast.success(t('common.file_restore_success'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to restore file. Please try again.', {
+      toast.error(t('common.failed_to_restore_folder'), {
         duration: 3000,
       })
     } finally {
@@ -105,17 +107,19 @@ export const FileCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(file.id)
-      toast.success(`File ${file?.name} deleted permanently!`, {
+      toast.success(`${t('common.file')} ${file?.name} ${t('common.deleted_permenently')}`, {
         duration: 3000,
       })
     } catch (_) {
-      toast.error('Failed to delete folder permanently. Please try again.', {
+      toast.error(t('common.failed_to_delete_folder_permenant'), {
         duration: 3000,
       })
     } finally {
        setActionsOpen(false)
     }
   }
+
+    const { t } = useTranslation();
 
 
   return (
@@ -160,7 +164,7 @@ export const FileCard = ({
               </p> 
             </div>
           <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
-              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? file.type : 'Folder'}
+              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? t(`common.fileTypes.${file.type}`) : t('common.folder')}
             </span> 
           </div>
         </div>
@@ -191,7 +195,7 @@ export const FileCard = ({
                     setIsRenameOpen(true)
                   }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50">
-                  <PencilLine className="h-4 w-4" /> Rename
+                  <PencilLine className="h-4 w-4" />{t("assets.rename")}
                 </button>
                 <button
                   onClick={() => {
@@ -201,7 +205,7 @@ export const FileCard = ({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
                   <Copy className="h-4 w-4" />
-                  Copy URL
+                  {t("assets.copy_url")}
                 </button>
                 <button
                   onClick={async () => {
@@ -211,7 +215,7 @@ export const FileCard = ({
                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
                 >
                   <Download className="h-4 w-4" />
-                  Download
+                     {t("assets.download")}
                 </button>
                 <button
                   onClick={handleDelete}
@@ -223,7 +227,7 @@ export const FileCard = ({
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
-                  Move to trash
+                 {t("assets.move_to_trash")}
                 </button>
               </>
             ) : (
@@ -242,7 +246,7 @@ export const FileCard = ({
                   ) : (
                     <RotateCcw className='h-4 w-4 rotate-18' />
                   )}
-                  Restore
+                   {t("assets.restore")}
                 </button>
 
                 <button
@@ -258,7 +262,7 @@ export const FileCard = ({
                      <Trash2 className='h-4 w-4' />
                   )}
                  
-                  Delete
+                   {t("assets.delete")}
                 </button>
               </>
             )}

@@ -172,7 +172,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             setDateRange({ from: firstDay, to: lastDay });
             setVisibleMonth(firstDay);
 
-            const members = (await listTeamMembers({ page: 1, limit: 500 }, i18n.language))?.data || [];
+            const members = (await listTeamMembers({ page: 1, limit: 500, lang: i18n.language }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
             const src = await listSources({ page: 1, limit: 500 }, i18n.language);

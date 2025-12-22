@@ -74,7 +74,7 @@ export default function AddEditDefaultTemplateDialog({
 
     const validateForm = () => {
         const newErrors: Record<string, string> = {}
-        if (!templateName.trim()) newErrors.templateName = "Template Name is required"
+        if (!templateName.trim()) newErrors.templateName = "Template Name is required12"
         if (!htmlCode.trim() || htmlCode === "<p><br></p>")
             newErrors.htmlCode = "Template content is required"
         setErrors(newErrors)

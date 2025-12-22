@@ -17,41 +17,48 @@ import { transformContactData } from "../table"
 import { useContactStore } from "@/stores/contactStore"
 import { toast } from "sonner"
 import { useImportEmployees } from "@/hooks/useEmployees"
- 
+import { useTranslation } from "react-i18next"
+
 type Props = {
   open: boolean
   setOpen: React.Dispatch<React.SetStateAction<boolean>>
   mode: string
   moduleName?: string
 }
- 
-export const handleExport = async (format: 'csv' | 'pdf') => {
-  // setLoading(true)
+
+// Deprecated standalone export handler (kept for backward compatibility, without i18n)
+export const handleExport = async (format: 'csv' | 'pdf', t: any) => {
   try {
-    const blob = await downloadContacts({ type: format.toUpperCase() },
-      { responseType: 'blob', });
+    const blob = await downloadContacts(
+      { type: format.toUpperCase() },
+      { responseType: "blob" }
+    );
     const mimeType =
-      format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
-    const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
- 
+      format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
+    const filename =
+      format === "csv" ? "contacts-sample.csv" : "contacts-sample.pdf";
+
     const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.setAttribute('download', filename);
+    link.setAttribute("download", filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
- 
-    toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
-    // setOpen(false);
+
+    toast.success(
+      t("import_export.export_success", { format: format.toUpperCase() }),
+      { duration: 3000 }
+    )
   } catch (error) {
-    toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
-  } finally {
-    // setLoading(false)
+    toast.error(
+      t("import_export.export_failed", { format: format.toUpperCase() }),
+      { duration: 3000 }
+    )
   }
-}
- 
+};
+
 const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -60,14 +67,14 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
   const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
   const { mutate: uploadEmployees, isPending } = useImportEmployees();
- 
+  const { t, i18n } = useTranslation();
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
       setFile(selected)
     }
   }
- 
+
   const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
     e.preventDefault()
     setIsDragging(false)
@@ -76,7 +83,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       setFile(droppedFile)
     }
   }
- 
+
   const handleExport = async (format: 'csv' | 'pdf') => {
     setLoading(true)
     try {
@@ -85,7 +92,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
       const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
- 
+
       const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
       const link = document.createElement('a');
       link.href = url;
@@ -94,53 +101,66 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
- 
-      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+
+      toast.success(
+        t("import_export.export_success", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      )
       setOpen(false);
     } catch (error) {
-      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.error(
+        t("import_export.export_failed", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      )
     } finally {
       setLoading(false)
     }
   }
- 
+
   const importContacts = async () => {
     if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error("File size should be less than 25 MB", { duration: 3000 });
+      return toast.error(t("import_export.file_size_error"), { duration: 3000 });
     }
     setLoading(true)
- 
+
     const formData = new FormData()
     formData.append('file', file as File)
     try {
       await uploadContacts(formData)
-      const response = await getContacts()
+      const response = await getContacts({ lang: i18n.language });
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
-      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
+      toast.success(t("import_export.import_success"), { duration: 3000 })
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
     } catch (error: any) {
       const resData = error.response.data;
       if (resData && resData.message) {
-        toast.error(resData.failures_count ? `${resData.failures_count} contacts failed to import` : resData.message, { duration: 3000 })
+        toast.error(
+          resData.failures_count
+            ? t("import_export.import_failed_with_count", {
+              count: resData.failures_count,
+            })
+            : resData.message,
+          { duration: 3000 }
+        )
       } else {
-        toast.error("Failed to import contacts", { duration: 3000 })
+        toast.error(t("import_export.import_failed"), { duration: 3000 })
       }
     } finally {
       setLoading(false)
     }
   }
- 
+
   const importEmployees = async () => {
     if (!file) return
     if (file.size > 25 * 1024 * 1024) {
-      return toast.error("File size should be less than 25 MB", { duration: 3000 });
+      return toast.error(t("import_export.file_size_error"), { duration: 3000 });
     }
     // setLoading(true)
- 
+
     const formData = new FormData()
     formData.append('file', file as File)
     uploadEmployees(formData, {
@@ -150,7 +170,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       },
     });
   }
- 
+
   const downloadSampleCSV = (moduleName: any) => {
     const link = document.createElement("a");
     if (moduleName === 'employees') {
@@ -161,7 +181,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
     link.download = "sample.csv";
     link.click();
   }
- 
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white">
@@ -186,7 +206,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
               : `Import ${moduleName === 'employees' ? 'employees' : 'contacts'} from CSV`}
           </DialogDescription>
         </DialogHeader>
- 
+
         {(isPending || loading) ? (
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
@@ -225,7 +245,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                     ref={fileRef}
                   />
                 </label>
- 
+
                 {/* File Preview */}
                 {file && (
                   <div className="flex items-center justify-between mt-4 p-3 bg-white border rounded shadow-sm">
@@ -253,7 +273,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                 <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => downloadSampleCSV(moduleName)}>Sample CSV format</span>
               </>
             )}
- 
+
             {mode === 'export' && (
               <div className="flex justify-center items-center gap-3 mt-4">
                 <Button
@@ -303,5 +323,5 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
     </Dialog>
   )
 }
- 
+
 export default ExportImportDialog

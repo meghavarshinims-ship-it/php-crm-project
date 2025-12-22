@@ -22,6 +22,7 @@ import { useRestoreFile } from "../hooks/useRestoreFile";
 import { Folder } from "../types";
 import { DeleteConfirmDialog } from "./delete-confirm-dialog";
 import { RenameDialog } from "./rename-dialog";
+import { useTranslation } from "react-i18next";
 
 export const FolderCard = ({
   folder,
@@ -31,6 +32,7 @@ export const FolderCard = ({
   onSelect?: (folder: Folder) => void;
   isTrashEnabled?: boolean;
 }) => {
+  const { t } = useTranslation();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -54,9 +56,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await rename({ id: folder.id, name: newName });
-      toast.success("Folder renamed successfully!",{duration:3000});
+      toast.success(t('common.folder_renamed_success'),{duration:3000});
     } catch {
-      toast.error("Failed to rename folder. Please try again.",{duration:3000});
+      toast.error(t('common.folder_rename_failed'),{duration:3000});
     } finally {
       setLoading(false);
       setIsRenameOpen(false);
@@ -68,9 +70,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await deleteFile(folder.id);
-      toast.success("Folder moved to trash successfully!",{duration:3000});
+      toast.success(t('common.folder_move_trash_success'),{duration:3000});
     } catch {
-      toast.error("Failed to move folder to trash.",{duration:3000});
+      toast.error(t('common.failed_to_move_trash'),{duration:3000});
     } finally {
       setLoading(false);
       setActionsOpen(false);
@@ -80,9 +82,9 @@ export const FolderCard = ({
   const handleRestore = async () => {
     try {
       await restore(folder.id);
-      toast.success("Folder restored successfully!",{duration:3000});
+      toast.success(t('common.folder_restore_success'),{duration:3000});
     } catch {
-      toast.error("Failed to restore folder.",{duration:3000});
+      toast.error(t('common.folder_restore_failed'),{duration:3000});
     } finally {
       setActionsOpen(false);
     }
@@ -91,9 +93,9 @@ export const FolderCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(folder.id);
-      toast.success("Folder deleted permanently!",{duration:3000});;
+      toast.success(t('common.folder_delete_success'),{duration:3000});;
     } catch {
-      toast.error("Failed to delete permanently.",{duration:3000});
+      toast.error(t('common.folder_delete_failed'),{duration:3000});
     } finally {
       setActionsOpen(false);
       setConfirmDeleteDialog(false);
@@ -131,7 +133,7 @@ export const FolderCard = ({
                     className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"
                     onClick={openRenameDialog}
                   >
-                    <PencilLine className="h-4 w-4" /> Rename
+                    <PencilLine className="h-4 w-4" /> {t('common.rename')}
                   </button>
 
                   <button
@@ -144,7 +146,7 @@ export const FolderCard = ({
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}
-                    Move to trash
+                    {t('common.move_to_trash')}
                   </button>
                 </>
               ) : (
@@ -159,14 +161,14 @@ export const FolderCard = ({
                     ) : (
                       <RotateCcw className="h-4 w-4" />
                     )}
-                    Restore
+                    {t('common.restore')}
                   </button>
 
                   <button
                     className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-500 hover:bg-gray-50"
                     onClick={() => setConfirmDeleteDialog(true)}
                   >
-                    <Trash2 className="h-4 w-4" /> Delete
+                    <Trash2 className="h-4 w-4" /> {t('common.delete')}
                   </button>
                 </>
               )}

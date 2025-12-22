@@ -2517,14 +2517,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         // interestedRes,
         sourcesRes,
       ] = await Promise.all([
-        getPipelines(),
-        getStatuses(),
+        getPipelines({}, i18n.language),
+        getStatuses(i18n.language),
         // getEmployees(),
-        getContact(),
-        getTags(),
+        getContact(i18n.language),
+        getTags({}, i18n.language),
         // getIndustryTypes(),
-        getFollowUps(),
-        getIndustries(),
+        getFollowUps(i18n.language),
+        getIndustries(i18n.language),
         // getInterested(),
         getSources(i18n.language),
       ])
@@ -2555,7 +2555,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
   useEffect(() => {
     fetchSelectData()
-  }, [open])
+  }, [open, i18n.language])
 
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
@@ -2571,7 +2571,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       return;
     }
 
-    getOpportunityStages(pipelineId)
+    getOpportunityStages(pipelineId, "all", i18n.language)
       .then((res: Stage[]) => {
         let stagesFromApi: Stage[] = res || [];
 
@@ -2591,7 +2591,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, data, setValue]);
+  }, [pipelineId, i18n.language, data, setValue, ]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -3561,7 +3561,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchTasks}
                   onChange={(e) => setSearchTasks(e.target.value)}
                 />
@@ -3666,7 +3666,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchNotes}
                   onChange={(e) => setSearchNotes(e.target.value)}
                 />
@@ -3761,7 +3761,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchCallLogs}
                   onChange={(e) => setSearchCallLogs(e.target.value)}
                 />
@@ -3787,7 +3787,7 @@ const EditOpportunities = ({ }) => {
                     disabled={!opportunityData?.contact?.phone_no}
                   >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? 'No Number' : 'Dial Now' : 'Connect Twilio'}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('phone.connect_twillio')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -3988,7 +3988,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchEmailLogs}
                   onChange={(e) => setSearchEmailLogs(e.target.value)}
                 />

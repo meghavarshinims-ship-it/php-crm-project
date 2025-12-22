@@ -40,7 +40,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
     // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     const [tags, setTags] = useState<{ id: number, name: string }[]>([])
-    const { i18n } = useTranslation()
+    const { t, i18n } = useTranslation()
 
     const fetchAllTags = async () => {
         try {
@@ -75,14 +75,14 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setAllTags([...allTags, { id: response.id, name: response.name }])
-                    toast.success('Tag created successfully!', { duration: 3000 })
+                    toast.success(t('contact.created_tag'), { duration: 3000 })
                 }
             } catch (error) {
-                toast.error('Failed to add tag.', { duration: 3000 })
+                toast.error(t('contact.tag_create_failed'), { duration: 3000 })
             }
         }
         createTagReq(tag)
-    }, [tag])
+    }, [tag, allTags, t])
 
     const handleAddTag = async () => {
 
@@ -104,14 +104,14 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
 
         try {
             await updateContactTags(request, 'contacts-tags')
-            const refreshed = await getContacts()
+            const refreshed = await getContacts({ lang: i18n.language })
             const data: FormattedContact[] = transformContactData(refreshed as unknown as RawContact[]);
             useContactStore.getState().setContacts(data)
-            toast.success(`Tags successfully Added`, { duration: 3000 })
+            toast.success(t('contact.tags_update_success_add'), { duration: 3000 })
             setOpen(false)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
         } catch (error) {
-            toast.error("Failed to update tags. Please try again.", { duration: 3000 })
+            toast.error(t('contact.tags_update_failed'), { duration: 3000 })
         }
     }
     return (

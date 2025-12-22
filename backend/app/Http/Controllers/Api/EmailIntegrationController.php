@@ -255,7 +255,7 @@ class EmailIntegrationController extends Controller
             ]);
 
             // Setup Gmail webhook for this employee's account
-            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId);
+            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId, $providerName);
 
             $employeeData = [
                 'access_token' => $accessToken,
@@ -390,7 +390,7 @@ class EmailIntegrationController extends Controller
     /**
      * Setup Gmail webhook for specific employee
      */
-    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId)
+    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId, $providerName=null)
     {
         try {
             $projectId = config('services.google_email.project_id');
@@ -404,7 +404,7 @@ class EmailIntegrationController extends Controller
             }
             
             $topicName = "projects/{$projectId}/topics/{$topicId}";
-            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}";
+            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}-{$providerName}";
             $webhookUrl = config('app.url') . "/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             //$webhookUrl = "https://api.archesconstructioncrm.com/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             

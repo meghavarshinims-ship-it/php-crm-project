@@ -46,14 +46,15 @@ class EmailLogController extends Controller
         $provider = EmailLog::getProvider($request);
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
-            //->where('provider', $provider)   // filter by provider from route
-            ->where('status', EmailLog::STATUS_RECEIVED)
-            //->where("agent_id", $user->id)
-            // ->when($from_email_address, function ($query) use ($from_email_address) {
-            //     $query->where("connected_email", $from_email_address);
-            // })
-            ->orderBy('received_at', 'desc')
-            ->paginateData($limit);
+        ->where('status', EmailLog::STATUS_RECEIVED)
+        ->whereIn('id', function ($q) {
+            $q->selectRaw('MAX(id)')
+              ->from('email_logs')
+              ->where('status', EmailLog::STATUS_RECEIVED)
+              ->groupBy('thread_id');
+        })
+        ->orderByDesc('id')
+        ->paginateData($limit);
 
         $emailLogs = EmailLogResource::collection($emailLogs);
 
@@ -226,8 +227,9 @@ class EmailLogController extends Controller
     public function markAsRead(Request $request, EmailLog $emailLog)
     {
         $provider = EmailLog::getProvider($request);
-
-        if ($emailLog->provider !== $provider) {
+       
+        
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
@@ -241,7 +243,7 @@ class EmailLogController extends Controller
     {
         $provider = EmailLog::getProvider($request);
 
-        if ($emailLog->provider !== $provider) {
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
@@ -261,6 +263,12 @@ class EmailLogController extends Controller
         // if ($emailLog->provider !== $provider) {
         //     return apiResponse(404, "Email not found for provider {$provider}");
         // }
+ $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English, or use request parameter
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
 
         $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
         $thread = EmailLog::where('provider', $provider)

@@ -145,7 +145,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: 'MAIN MENU',
+        title: t("dashboard.main_menu"),
         items: [
           {
             title: t("menu.dashboard"),
@@ -243,12 +243,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
-              {
-                title:"Campaign",
-                url: `/${identifier}/Campaign`,
-                icon: Emailsidebaricon,
-              },
-              
+              // {
+              //   title: t("menu.campaign"),
+              //   url: `/${identifier}/Campaign`,
+              //   icon: Emailsidebaricon,
+              // },
             ],
           },
           // {

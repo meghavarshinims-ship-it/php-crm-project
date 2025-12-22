@@ -6,6 +6,7 @@
     "inactive": "Inactif",
     "all": "Tous",
     "completed": "Terminé",
+    "community_gallery": "Galerie",
     "activate": "Activer",
     "inactivate": "Désactiver",
     "save": "Enregistrer",
@@ -29,11 +30,11 @@
     "inactivating": "Désactivation...",
     "enter": "Entrer",
     "select": "Sélectionner",
-    "select_state": "Sélectionner un État",
-    "select_country": "Sélectionner un pays",
-    "select_city": "Sélectionner une ville",
-    "select_employee": "Sélectionner un employé",
-    "select_timezone": "Sélectionner un fuseau horaire",
+    "select_state": "Sélectionner l'État",
+    "select_country": "Sélectionner le Pays",
+    "select_city": "Sélectionner la Ville",
+    "select_employee": "Sélectionner l'Employé",
+    "select_timezone": "Sélectionner le Fuseau Horaire",
     "yes": "Oui",
     "no": "Non",
     "close": "Fermer",
@@ -44,7 +45,7 @@
     "view": "Voir",
     "details": "Détails",
     "updating": "Mise à jour...",
-    "submitting": "Soumission...",
+    "submitting": "Envoi...",
     "deleting": "Suppression...",
     "please_wait": "Veuillez patienter...",
     "canceling": "Annulation...",
@@ -57,43 +58,43 @@
     "pick_a_time": "Choisir une heure",
     "failed_to_load_cities": "Échec du chargement des villes.",
     "failed_to_load_countries": "Échec du chargement des pays.",
-    "failed_to_load_states": "Échec du chargement des États.",
+    "failed_to_load_states": "Échec du chargement des états.",
     "failed_to_load_phone_nos": "Échec du chargement des numéros de téléphone.",
-    "failed_to_load_employee_data": "Échec du chargement des données des employés.",
-    "user_name": "Nom d'utilisateur",
+    "failed_to_load_employee_data": "Échec du chargement des données de l'employé.",
+    "user_name": "Nom d'Utilisateur",
     "first_name": "Prénom",
-    "last_name": "Nom de famille",
-    "primary_email": "E-mail principal",
-    "secondary_email": "E-mail secondaire",
-    "primary_number": "Numéro principal",
-    "secondary_number": "Numéro secondaire",
-    "secondary_phone_number": "Numéro de téléphone secondaire",
+    "last_name": "Nom de Famille",
+    "primary_email": "Email Principal",
+    "secondary_email": "Email Secondaire",
+    "primary_number": "Numéro Principal",
+    "secondary_number": "Numéro Secondaire",
+    "secondary_phone_number": "Numéro de Téléphone Secondaire",
     "today": "Aujourd'hui",
     "day": "Jour",
     "week": "Semaine",
     "month": "Mois",
     "year": "Année",
-    "discard": "Annuler",
+    "discard": "Abandonner",
     "no_results": "Aucun résultat",
     "to": "à",
     "time": "Heure",
     "supported_file_types_png_jpg": "Types de fichiers pris en charge : pé énné gé, ji pé gé, ji pé é gé (taille maximale : 2 Mo)",
     "exporting": "Exportation...",
     "sending": "Envoi...",
-    "learn_more": "En savoir plus",
+    "learn_more": "En Savoir Plus",
     "slNo": "N°",
     "title": "Titre",
     "file": "Fichier",
     "category": "Catégorie",
-    "sortOrder": "Ordre de tri",
+    "sortOrder": "Ordre de Tri",
     "saving": "Enregistrement...",
-    "online": "En ligne",
-    "offline": "Hors ligne",
+    "online": "En Ligne",
+    "offline": "Hors Ligne",
     "options": "Options",
     "no_results_found": "Aucun résultat trouvé",
     "yes_delete": "Oui, supprimer",
     "select_date_range": "Sélectionner une plage de dates",
-    "placeholder_employee": "Sélectionner un employé",
+    "placeholder_employee": "Sélectionner l'Employé",
     "clear": "Effacer",
     "label_export": "Exporter",
     "label_excel": "Excel",
@@ -102,43 +103,229 @@
     "upload": "Télécharger",
     "published": "Publié",
     "draft": "Brouillon",
-    "my_profile": "Mon profil",
-    "logout": "Deconnexion",
-    "previous": "Précedent",
+    "my_profile": "Mon Profil",
+    "logout": "Se Déconnecter",
+    "previous": "Précédent",
     "page": "Page",
     "next": "Suivant",
     "showing": "Affichage",
-    "result": "Rезультат"
+    "result": "Résultat",
+    "email": "Email",
+    "call": "Appeler",
+    "chat": "Chat",
+    "documents": "Documents",
+    "tags": "Étiquettes",
+    "tasks": "Tâches",
+    "whatsapp": "WhatsApp",
+    "appointments": "Rendez-vous",
+    "buyer": "Acheteur",
+    "male": "Masculin",
+    "female": "Féminin",
+    "source_url": "URL Source",
+    "intend_buy": "Intention d'Achat",
+    "placeholder_intend_to_buy": "Entrer l'Intention d'Achat",
+    "friend_or_colleague": "Ami ou Collègue",
+    "google_search": "Recherche Google",
+    "social_media": "Réseaux Sociaux",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
+    "event_or_conference": "Événement ou Conférence",
+    "partner_referral": "Référence Partenaire",
+    "website_signup": "Inscription au Site Web",
+    "other": "Autre",
+    "downtown": "Centre-ville",
+    "suburbs": "Banlieue",
+    "countryside": "Campagne",
+    "secondary_name": "Nom Secondaire",
+    "secondary_contact_no": "Numéro de Contact Secondaire",
+    "placeholder_secondary_name": "Entrer le Nom Secondaire",
+    "placeholder_secondary_contact_no": "Entrer le Numéro de Contact Secondaire",
+    "placeholder_secondary_email": "Entrer l'Email Secondaire",
+    "relationship": "Relation",
+    "placeholder_relationship": "Sélectionner la Relation",
+    "estimated_move_in": "Date d'Emménagement Estimée",
+    "placeholder_estimated_move_in": "Sélectionner la Date d'Emménagement Estimée",
+    "about_client": "À Propos du Client",
+    "placeholder_about_client": "Entrer des informations sur le client",
+    "special_instruction": "Instruction Spéciale",
+    "placeholder_special_instruction": "Entrer l'instruction spéciale",
+    "total_family_members": "Nombre Total de Membres de la Famille",
+    "placeholder_total_family_members": "Entrer le Nombre Total de Membres de la Famille",
+    "validation_5_digts": "Minimum 5 chiffres requis.",
+    "only_allow_number": "Seuls les chiffres sont autorisés.",
+    "validation_40_digts": "Maximum 40 chiffres autorisés.",
+    "no_message_yet": "Aucun message pour le moment.",
+    "do_not_complete_api": "Vous êtes en mode Ne Pas Déranger. Vous ne pouvez pas envoyer de messages.",
+    "source": "Source",
+    "no_team_member_found": "Aucun membre de l'équipe trouvé.",
+    "start_date": "Date de Début",
+    "to_do": "À Faire",
+    "inprogress": "En Cours",
+    "done": "Terminé",
+    "select_status": "Sélectionner le Statut",
+    "priority": "Priorité",
+    "select_priority": "Sélectionner la Priorité",
+    "low": "Basse",
+    "medium": "Moyenne",
+    "high": "Haute",
+    "select_time": "Sélectionner l'Heure",
+    "hour": "Heure",
+    "minute": "Minute",
+    "delete_title": "Supprimer la Tâche",
+    "delete_confirmation": "Êtes-vous sûr de vouloir supprimer cette tâche ?",
+    "delete_success": "Tâche supprimée avec succès",
+    "delete_error": "Échec de la suppression de la tâche",
+    "delete_note_title": "Supprimer la Note",
+    "delete_note_confirmation": "Êtes-vous sûr de vouloir supprimer cette note ?",
+    "delete_note_success": "Note supprimée avec succès",
+    "delete_note_error": "Échec de la suppression de la note",
+    "dial_now": "Composer Maintenant",
+    "start_chart": "Démarrer le Graphique",
+    "compose": "Composer",
+    "add_note": "Ajouter une Note",
+    "add_task": "Ajouter une Tâche",
+    "failed_to_save_task": "Échec de l'Enregistrement de la Tâche",
+    "task_added_succesfully": "Tâche Ajoutée avec Succès",
+    "task_updated_succesfully": "Tâche Mise à Jour avec Succès",
+    "please_enter_title": "Veuillez entrer le titre",
+    "please_enter_description": "Veuillez entrer la description",
+    "please_select_date": "Veuillez sélectionner la date",
+    "please_assign_employee": "Veuillez assigner à un employé",
+    "please_select_start_time": "Veuillez sélectionner l'heure de début",
+    "please_select_end_time": "Veuillez sélectionner l'heure de fin",
+    "description": "Description",
+    "of": "de",
+    "selected": "sélectionné",
+    "na": "N/A",
+    "source_required": "La source est requise",
+    "contact_created_success": "Contact créé avec succès",
+    "something_went_wrong_submit": "Une erreur s'est produite lors de l'envoi du formulaire.",
+    "invalid_phone_number": "Numéro de téléphone invalide",
+    "phone_no_required": "Le numéro de téléphone est requis",
+    "search_pipeline": "Rechercher le Pipeline",
+    "edit_pipeline": "Modifier le Pipeline",
+    "add_pipeline": "Ajouter un Pipeline",
+    "pipeline_data": "données du pipeline...",
+    "initial_stage": "Étape Initiale",
+    "contact": "Contact",
+    "task": "Tâche",
+    "more": "Plus",
+    "dashboard_title": "Tableau de Bord",
+    "error_update_storge_provider": "Erreur lors de la mise à jour du fournisseur de stockage",
+    "folder_created_succesfully": "Dossier créé avec succès !",
+    "failed_to_create_folder": "Échec de la création du dossier.",
+    "max_upload_file_limit": "Vous pouvez télécharger un maximum de 20 fichiers à la fois.",
+    "un_supported_files": "Fichiers non pris en charge :",
+    "use_media_storage_inside_provoder": "useMediaStorage doit être à l'intérieur du fournisseur",
+    "folders": "Dossiers",
+    "trash": "Corbeille",
+    "items_in_trash": "Éléments dans la corbeille",
+    "restore_selected": "Restaurer les Sélectionnés",
+    "delete_forever": "Supprimer Définitivement",
+    "failed_to_copy_link": "Échec de la copie du lien",
+    "download": "Télécharger",
+    "copy_link": "Copier le Lien",
+    "folder_renamed_success": "Dossier renommé avec succès !",
+    "folder_rename_failed": "Échec du renommage du dossier. Veuillez réessayer.",
+    "folder_move_trash_success": "Dossier déplacé vers la corbeille avec succès !",
+    "failed_to_move_trash": "Échec du déplacement du fichier vers la corbeille",
+    "folder_restore_success": "Dossier restauré avec succès !",
+    "folder_restore_failed": "Échec de la restauration du dossier.",
+    "folder_delete_success": "Dossier supprimé définitivement !",
+    "folder_delete_failed": "Échec de la suppression définitive.",
+    "rename": "Renommer",
+    "move_to_trash": "Déplacer vers la corbeille",
+    "restore": "Restaurer",
+    "file_move_to_trash": "Fichier déplacé vers la corbeille",
+    "failed_to_move_trash_file": "Échec du déplacement du fichier vers la corbeille",
+    "file_restore_success": "Fichier restauré avec succès !",
+    "failed_to_restore_folder": "Échec de la restauration du dossier. Veuillez réessayer.",
+    "deleted_permenently": "Supprimé définitivement !",
+    "failed_to_delete_folder_permenant": "Échec de la suppression définitive du dossier. Veuillez réessayer.",
+    "assetes_delete_title": "Supprimer l'Élément",
+    "assetes_delete_description": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action ne peut pas être annulée.",
+    "assetes_delete_description_with_name": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée.",
+    "upload_files": "Téléchargement des fichiers...",
+    "show_details": "Afficher les détails",
+    "file_renamed_succesfully": "Fichier renommé avec succès !",
+    "failed_to_rename_file": "Échec du renommage du fichier. Veuillez réessayer.",
+    "folder": "Dossier",
+    "fileTypes": {
+      "Image": "Image",
+      "Video": "Vidéo",
+      "Audio": "Audio",
+      "Document": "Document",
+      "Other": "Autre"
+    }
+  },
+  "import_export": {
+    "export": "Exporter",
+    "import": "Importer",
+    "export_description": "Exporter {{module}} vers CSV ou PDF",
+    "import_description": "Importer {{module}} depuis CSV",
+    "export_csv": "Exporter en CSV",
+    "export_pdf": "Exporter en PDF",
+    "click_upload": "Cliquez pour télécharger",
+    "drag_drop": "ou glissez-déposez un fichier CSV",
+    "sample_csv": "Format CSV d'exemple",
+    "importing": "Importation...",
+    "preparing": "Préparation du téléchargement...",
+    "file_size_error": "La taille du fichier doit être inférieure à 25 Mo",
+    "import_success": "Fichier téléchargé avec succès. Traitement en arrière-plan.",
+    "import_failed": "Échec de l'importation du fichier",
+    "export_success": "Exporté avec succès en {{format}}",
+    "export_failed": "Échec de l'exportation en {{format}}",
+    "contacts_csv": "contacts-exemple.csv",
+    "contacts_pdf": "contacts-exemple.pdf"
+  },
+  "form": {
+    "validation": {
+      "required": "{{field}} est requis",
+      "thisField": "Ce champ",
+      "numbersOnly": "Seuls les chiffres ou les valeurs décimales sont autorisés",
+      "invalidEmail": "Adresse email invalide"
+    },
+    "datePicker": {
+      "placeholder": "Choisir une date",
+      "iconAlt": "icône de calendrier"
+    },
+    "multiSelect": {
+      "selected": "{{count}} sélectionné"
+    },
+    "noDataFound": "Aucune donnée trouvée",
+    "console": {
+      "ipDetectionFailed": "La détection basée sur l'IP a échoué, recours à l'emplacement du serveur"
+    }
   },
   "user_role": {
-    "title": "Rôles et autorisations",
+    "title": "Rôles et Permissions",
     "failed_to_load_roles": "Échec du chargement des rôles",
-    "search_failed": "La recherche a échoué",
-    "error_loading_permission": "Erreur lors du chargement des autorisations",
-    "role_name_validation": "Veuillez saisir le nom du rôle",
-    "permission_validation": "Veuillez sélectionner au moins une autorisation",
+    "search_failed": "Échec de la recherche",
+    "error_loading_permission": "Erreur lors du chargement des permissions",
+    "role_name_validation": "Veuillez entrer un nom de rôle",
+    "permission_validation": "Veuillez sélectionner au moins une permission",
     "role_updated": "Rôle mis à jour",
     "role_added": "Rôle ajouté",
     "update_failed": "Échec de la mise à jour",
-    "add_failed": "Échec de l’ajout",
+    "add_failed": "Échec de l'ajout",
     "role_deleted": "Rôle supprimé",
     "failed_to_delete": "Échec de la suppression",
     "search_roles": "Rechercher des rôles...",
-    "add_role": "Ajouter un rôle",
+    "add_role": "Ajouter un Rôle",
     "no_result_found_search": "Aucun résultat trouvé pour {search_output}",
     "no_role_found": "Aucun rôle trouvé",
-    "user_role": "Rôle utilisateur",
+    "user_role": "Rôle Utilisateur",
     "action": "Action",
     "edit": "Modifier",
     "delete": "Supprimer",
-    "edit_user_role": "Modifier le rôle utilisateur",
-    "add_user_role": "Ajouter un rôle utilisateur",
-    "role_name": "Nom du rôle",
-    "enter_role_name": "Saisir le nom du rôle",
-    "protected_role_renamed": "Ce rôle est protégé et ne peut pas être renommé.",
-    "module_permission": "Autorisations du module",
+    "edit_user_role": "Modifier le Rôle Utilisateur",
+    "add_user_role": "Ajouter un Rôle Utilisateur",
+    "role_name": "Nom du Rôle",
+    "enter_role_name": "Entrer le nom du rôle",
+    "protected_role_renamed": "Ceci est un rôle protégé et ne peut pas être renommé.",
+    "module_permission": "Permissions de Module",
     "add": "Ajouter",
-    "view": "Afficher",
+    "view": "Voir",
     "all": "Tous",
     "cancel": "Annuler",
     "update": "Mettre à jour"
@@ -147,20 +334,37 @@
     "title": "Téléphone",
     "faile_to_load_numbers": "Échec du chargement des numéros",
     "number": "Numéros",
-    "friendly_name": "Nom convivial",
-    "capabilities": "Fonctionnalités",
+    "friendly_name": "Nom Convivial",
+    "capabilities": "Capacités",
     "action": "Action",
     "add_number": "Ajouter un numéro",
     "no_data_found": "Aucune donnée trouvée",
     "delete": "Supprimer",
     "connect_twillio": "Connecter Twilio",
-    "fail_delete_phone_no": "Échec de la suppression du numéro",
-    "delete_phone_no": "Supprimer le numéro de téléphone",
-    "sure_to_delete": "Êtes-vous sûr de vouloir supprimer ce numéro ? Cette action est irréversible.",
-    "deleting": "Suppression en cours...",
-    "cancel": "Annuler"
+    "fail_delete_phone_no": "Échec de la suppression du numéro de téléphone",
+    "delete_phone_no": "Supprimer le Numéro de Téléphone",
+    "sure_to_delete": "Êtes-vous sûr de vouloir supprimer ce numéro ? Cette action ne peut pas être annulée.",
+    "deleting": "Suppression...",
+    "cancel": "Annuler",
+    "buy_number": "Acheter votre Numéro",
+    "buy_desc": "Vous devez suivre quelques étapes simples pour commencer avec un nouveau",
+    "label_number": "numéro",
+    "learn_more": "En Savoir Plus",
+    "select_country": "Sélectionner le Pays et Choisir le Numéro",
+    "placeholder_country": "Rechercher un pays...",
+    "no_country": "Aucun pays trouvé.",
+    "failed_load": "Échec du chargement des états",
+    "select_state": "Sélectionner l'État",
+    "no_state": "Aucun état trouvé.",
+    "numbers": "Numéros",
+    "type": "Type",
+    "region": "Région",
+    "monthly_price": "Prix Mensuel",
+    "no_numbers": "Aucun numéro trouvé",
+    "proceed": "Procéder à l'Achat"
   },
   "dashboard": {
+    "main_menu": "MENU PRINCIPAL",
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
@@ -238,9 +442,11 @@
     "reseller": "Revendeur",
     "reseller_billing": "Facturation",
     "reseller_invoice": "Facture",
-    "beta": "Bêta"
+    "beta": "Bêta",
+    "campaign": "Campagne"
   },
   "contact": {
+    "change_status": "Changer le statut",
     "last_contacted": "Dernier contact",
     "phone_no": "Numéro de téléphone",
     "name": "Nom",
@@ -275,6 +481,16 @@
     "apply": "Appliquer",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Acheteur",
+    "status_change_failed": "Échec du changement de statut",
+    "status_change_success": "Statut changé en \"{{status}}\"",
+    "tags_update_no_tags": "Aucune étiquette à mettre à jour pour les contacts sélectionnés.",
+    "tags_update_success_add": "Étiquettes ajoutées avec succès aux contacts sélectionnés",
+    "tags_update_success_remove": "Étiquettes supprimées avec succès des contacts sélectionnés",
+    "tags_update_failed": "Échec de la mise à jour des étiquettes. Veuillez réessayer.",
+    "tag_create_failed": "Échec de l’ajout de l’étiquette.",
+    "source_created_success": "Source créée avec succès",
+    "filters_cleared": "Filtres réinitialisés",
+    "filtered_by": "Filtré par {{label}} : {{value}}",
     "primary_contact": "Contact principal",
     "profile_picture": "Photo de profil",
     "upload": "Télécharger",
@@ -342,7 +558,9 @@
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "cancelButton": "Annuler",
-      "deleteButton": "Supprimer"
+      "deleteButton": "Supprimer",
+      "delete_success_toast": "Contacts supprimés avec succès",
+      "delete_failed_toast": "Échec de la suppression des contacts. Veuillez réessayer."
     },
     "details": {
       "page_title": "Détails du contact",
@@ -363,6 +581,8 @@
       "placeholder_secondary_no": "Entrez le numéro de mobile",
       "primary_email": "Email Principal",
       "placeholder_primary_email": "Entrez l’email principal",
+      "email_invalid_toast": "L’adresse e-mail n’est pas valide.",
+      "email_verify_failed": "Échec de la vérification de l’e-mail.",
       "verify": "Vérifier",
       "owner": "Propriétaire",
       "select_owner": "Sélectionnez un propriétaire",
@@ -451,20 +671,30 @@
         "message": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
         "dial_button": "Appeler maintenant",
         "connect_twilio": "Connecter Twilio",
-        "no_number": "Aucun numéro"
+        "no_number": "Aucun numéro",
+        "call_disconnected": "L’appel a été terminé",
+        "call_log_delete_success": "Journal d’appel supprimé avec succès",
+        "call_log_delete_failed": "Échec de la suppression du journal d’appel"
       },
       "sms": {
         "title": "Message",
         "from": "De",
         "to": "À",
         "empty_message": "Commencez une nouvelle discussion pour rester connecté.",
-        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages."
+        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages.",
+        "enter_message": "Veuillez saisir un message",
+        "message_sent_success": "Message envoyé avec succès.",
+        "message_send_failed": "Échec de l’envoi du message.",
+        "check_message_details": "Veuillez vérifier les détails du message."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Veuillez utiliser le modèle avant de commencer une discussion.",
         "use_template": "Utiliser le modèle",
-        "connect_whatsapp": "Connecter WhatsApp"
+        "connect_whatsapp": "Connecter WhatsApp",
+        "select_template_first": "Veuillez d’abord sélectionner un modèle.",
+        "template_sent_success": "Message modèle envoyé avec succès.",
+        "template_send_failed": "Échec de l’envoi du message modèle."
       },
       "email_tab": {
         "no_inbox": "La boîte de réception est vide",
@@ -486,7 +716,13 @@
         "change_tone": "Changer le Ton",
         "make_longer": "Allonger",
         "make_shorter": "Raccourcir",
-        "ai_assist_text": "Aide et guide sur la façon de modifier…"
+        "ai_assist_text": "Aide et guide sur la façon de modifier…",
+        "fill_all_fields": "Veuillez remplir tous les champs",
+        "send_success": "E-mail envoyé avec succès",
+        "send_failed": "Échec de l’envoi de l’e-mail",
+        "body_required": "Veuillez saisir le corps de l’e-mail",
+        "mail_log_delete_success": "Journal d’e-mail supprimé avec succès",
+        "mail_log_delete_failed": "Échec de la suppression du journal d’e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Aucune note pour le moment",
@@ -640,7 +876,36 @@
         "deleting_multiple_contacts": "Suppression des contacts",
         "deleting_single_contacts": "Suppression du contact"
       }
-    }
+    },
+    "confirm_action": "Confirmer l'action",
+    "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
+    "confirm": "Confirmer",
+    "tags_dialog": {
+      "title": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      },
+      "description": {
+        "add": "Les étiquettes spécifiées seront ajoutées à tous les contacts sélectionnés.",
+        "remove": "Les étiquettes spécifiées seront supprimées de tous les contacts sélectionnés."
+      },
+      "loading": "Chargement des données de contact...",
+      "no_tags": "Aucune étiquette trouvée",
+      "contacts_description": {
+        "add": "Ajouter des étiquettes aux contacts suivants",
+        "remove": "Supprimer des étiquettes des contacts suivants"
+      },
+      "remove_all_label": "Supprimer toutes les étiquettes",
+      "remove_all_description": "Toutes les étiquettes seront supprimées des contacts sélectionnés",
+      "tags_label": "Étiquettes",
+      "cancel": "Annuler",
+      "button": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      }
+    },
+    "protect": "Protéger",
+    "unprotect": "Déprotéger"
   },
   "employee": {
     "title": "Employé",
@@ -1259,7 +1524,48 @@
     "retrieve_failed": "Impossible de récupérer l’ID de la séquence",
     "trigger_require": "Le déclencheur est requis !",
     "sequence_require": "La séquence est requise !",
-    "save_workflow_fail": "Échec de l’enregistrement du workflow !"
+    "save_workflow_fail": "Échec de l’enregistrement du workflow !",
+    "error_select_module": "Veuillez sélectionner un module valide",
+    "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
+    "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cci",
+    "invalid_email": "Adresse e-mail invalide",
+    "workflow": "Flux de travail",
+    "updated": "mis à jour",
+    "created": "créé",
+    "successfully": "avec succès",
+    "valid_email_address": "Veuillez entrer une adresse e-mail valide",
+    "allow_reentry": "Autoriser la Réentrée",
+    "allow_reentry_description": "Permet à un contact de réentrer dans ce flux de travail une fois qu'il l'a quitté.",
+    "label_multiple_opportunities": "Autoriser les Opportunités Multiples",
+    "multiple_opportunities_description": "Permet à un contact avec plusieurs opportunités d'entrer dans le flux de travail en tant qu'exécutions séparées.",
+    "label_stop_on_response": "Arrêter sur Réponse",
+    "label_communication": "Communication",
+    "stop_on_response_description": "Met fin au flux de travail pour un contact s'il répond à un message envoyé depuis ce flux de travail.",
+    "label_timezone": "Fuseau Horaire",
+    "placeholder_timezone": "Sélectionner le Fuseau Horaire",
+    "timezone_description": "Les étapes d'attente se dérouleront en fonction de ce fuseau horaire.",
+    "label_time_window": "Fenêtre Horaire",
+    "label_specific_time": "Heure Spécifique",
+    "specific_time_description": "Restreindre l'envoi d'actions en dehors de la fenêtre définie.",
+    "start_time": "Heure de Début",
+    "end_time": "Heure de Fin",
+    "include_days": "Inclure les Jours",
+    "label_mark_as_read": "Marquer comme Lu",
+    "mark_as_read_description": "Activez cette option si vous voulez que les conversations avec lesquelles ce flux de travail interagit soient marquées comme lues.",
+    "learn_more": "En savoir plus",
+    "sender_details": "Détails de l'Expéditeur",
+    "contact": "Contact",
+    "queue": {
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "email": "e-mail"
   },
   "billing": {
     "title": "Facturation",
@@ -1617,7 +1923,10 @@
       "signout": "Supprimer",
       "add_account_send_receive_mail": "Ajouter un compte pour commencer à envoyer et recevoir des e-mails",
       "add_other_account": "Ajouter un autre compte",
-      "signout_all_account": "Supprimer tous les comptes"
+      "signout_all_account": "Supprimer tous les comptes",
+      "switching": "Changement en cours...",
+      "manage_account": "Gérer les comptes",
+      "switch_account": "Changement de compte..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2101,7 +2410,24 @@
     "template_required": "Le nom du modèle est requis",
     "subject_required": "Le sujet est requis",
     "folder_required": "Le dossier est requis",
-    "main_required": "Le contenu principal est requis"
+    "main_required": "Le contenu principal est requis",
+    "email_subject_required": "Le sujet de l'e-mail est requis",
+    "folder_select": "La sélection du dossier est requise",
+    "email_marketing": "Marketing par e-mail",
+    "template_lists": "Listes de modèles",
+    "failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
+    "no_template": "Aucun modèle trouvé",
+    "edit_email_template": "Modifier le modèle d'e-mail",
+    "loading_template_data": "Chargement des données du modèle...",
+    "placeholder_subject": "Entrez l'objet",
+    "no_folders": "Aucun dossier trouvé",
+    "enter_subject": "Entrez l'objet",
+    "enter_description": "Entrez la description",
+    "loading": "Chargement...",
+    "ready": "Prêt",
+    "title": "Titre",
+    "updated_on": "Mis à jour le",
+    "updated_by": "Mis à jour par"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",
@@ -2254,7 +2580,9 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "update_message": "Mise à jour du fournisseur de stockage",
-    "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage..."
+    "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage...",
+    "link_copied": "Lien copié dans le presse-papiers",
+    "updated": "Fournisseur de stockage mis à jour vers: "
   },
   "opportunity": {
     "header_opportunity": "Opportunité",
@@ -2954,63 +3282,236 @@
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
-        "part1": "Integre o WhatsApp para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez WhatsApp pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       },
-      "connected_to": "Conectado a",
-      "switch_account": "Trocar conta",
+      "connected_to": "Connecté à",
+      "switch_account": "Changer de compte",
       "messages": {
-        "connected_successfully": "WhatsApp conectado com sucesso",
-        "connected_to": "Conectado a {{businessName}}",
-        "disconnected_successfully": "WhatsApp desconectado com sucesso"
+        "connected_successfully": "WhatsApp connecté avec succès",
+        "connected_to": "Connecté à {{businessName}}",
+        "disconnected_successfully": "WhatsApp déconnecté avec succès"
       },
       "errors": {
-        "failed_to_get_waba": "Falha ao obter contas empresariais",
-        "no_waba_found": "Nenhuma conta empresarial encontrada",
-        "failed_to_get_waba_info": "Falha ao obter informações da conta",
-        "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
-        "facebook_login_failed": "Falha no login do Facebook",
-        "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
-        "failed_to_load_waba": "Falha ao carregar contas empresariais",
-        "failed_to_connect": "Falha ao conectar o WhatsApp",
-        "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
-        "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+        "failed_to_get_waba": "Échec de la récupération des comptes professionnels",
+        "no_waba_found": "Aucun compte professionnel trouvé",
+        "failed_to_get_waba_info": "Échec de la récupération des informations du compte",
+        "facebook_sdk_not_loaded": "Le service Facebook n'a pas été chargé. Actualisez la page.",
+        "facebook_login_failed": "Échec de la connexion Facebook",
+        "failed_to_select_waba": "Échec de la sélection du compte professionnel",
+        "failed_to_load_waba": "Échec du chargement des comptes professionnels",
+        "failed_to_connect": "Échec de la connexion à WhatsApp",
+        "failed_to_connect_retry": "Échec de la connexion à WhatsApp. Réessayez.",
+        "failed_to_disconnect": "Échec de la déconnexion de WhatsApp"
       }
     },
     "twilio": {
       "name": "Twilio",
       "description": {
-        "part1": "Integre o Twilio para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez Twilio pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       }
     },
     "openai": {
       "name": "OpenAI",
       "description": {
-        "part1": "Integre o OpenAI para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez OpenAI pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "gemini": {
       "name": "Gemini",
       "description": {
-        "part1": "Integre o Gemini para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez Gemini pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "sendgrid": {
       "name": "SendGrid",
-      "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+      "description": "Connectez SendGrid pour envoyer des e-mails sécurisés et vérifiés."
     },
     "status": {
-      "active": "ATIVO",
-      "green": "VERDE",
-      "yellow": "AMARELO",
-      "red": "VERMELHO"
+      "active": "ACTIF",
+      "green": "VERT",
+      "yellow": "JAUNE",
+      "red": "ROUGE"
     }
-  }
+  },
+  "upload": {
+    "page_title": "Importer des contacts",
+    "wizard_title": "Importations",
+    "wizard_subtitle": "Importer des contacts",
+    "steps": {
+      "start": "Démarrer",
+      "upload": "Téléverser",
+      "map": "Mapper",
+      "done": "Terminé"
+    },
+    "file_upload": {
+      "mode_label": "Choisissez comment importer les contacts",
+      "mode_placeholder": "Sélectionnez le mode d'import",
+      "modes": {
+        "create_or_update_label": "Créer et mettre à jour les contacts",
+        "create_or_update_description": "De nouveaux contacts seront créés et les contacts existants seront mis à jour selon l'e-mail ou le numéro de téléphone.",
+        "create_label": "Créer des contacts",
+        "create_description": "Seuls les nouveaux contacts seront créés. Les contacts existants seront ignorés.",
+        "update_label": "Mettre à jour les contacts",
+        "update_description": "Seuls les contacts existants seront mis à jour. Les nouveaux contacts seront ignorés."
+      },
+      "errors": {
+        "file_size_exceeded": "La taille du fichier dépasse la limite de 1 Go. Taille actuelle : {{size}} Go",
+        "file_empty": "Le fichier est vide. Veuillez téléverser un fichier CSV valide.",
+        "invalid_type": "Type de fichier invalide. Veuillez téléverser un fichier CSV (.csv)",
+        "upload_error_title": "Erreur de téléversement",
+        "upload_failed": "Le téléversement a échoué. Veuillez réessayer."
+      },
+      "progress": {
+        "uploading": "Téléversement du fichier..."
+      },
+      "drag_drop_title": "Cliquez pour téléverser ou faites glisser le fichier",
+      "drag_drop_subtitle": "CSV (taille max. 1 Go)",
+      "select_file_button": "Sélectionner un fichier",
+      "info": {
+        "title": "Avant de téléverser :",
+        "points": {
+          "headers": "Assurez-vous que votre fichier CSV possède des en-têtes sur la première ligne",
+          "no_special_chars": "Supprimez les caractères spéciaux des noms de colonnes",
+          "proper_email_phone": "Vérifiez que les e-mails et numéros de téléphone sont correctement formatés",
+          "max_size": "La taille maximale du fichier est de 1 Go"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Correspondance des champs",
+      "file_label": "Fichier :",
+      "guide": {
+        "title": "Guide de correspondance",
+        "description": "Assurez-vous que tous les champs requis sont correctement associés pour un import fluide. Validez et finalisez vos données avant de terminer l'import.",
+        "note_title": "Remarque :",
+        "note_body": "Chaque champ ne peut être mappé qu'une seule fois. Les champs déjà associés seront désactivés dans les autres listes."
+      },
+      "mandatory": {
+        "title": "Champs obligatoires à mapper",
+        "first_name": "Prénom",
+        "email": "E-mail"
+      },
+      "table": {
+        "column_header": "En-tête de colonne du fichier",
+        "preview_information": "Aperçu des informations",
+        "status": "Statut",
+        "fields": "Champs"
+      },
+      "select": {
+        "placeholder": "Veuillez sélectionner",
+        "search_placeholder": "Rechercher des champs...",
+        "empty_message": "Aucun champ trouvé"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Veuillez mapper les champs obligatoires : E-mail et Prénom avant de continuer."
+      },
+      "success": {
+        "mandatory_mapped": "Les champs obligatoires sont mappés avec succès ! Vous pouvez passer à l'étape suivante."
+      },
+      "actions": {
+        "back": "Retour",
+        "continue": "Continuer",
+        "processing": "Traitement..."
+      }
+    },
+    "progress": {
+      "complete_title": "Import terminé !",
+      "complete_message": "Vos contacts ont été enregistrés et le processus d'import va bientôt commencer.",
+      "processing_title": "Traitement de l'import",
+      "done_button": "Terminé",
+      "initiated_message": "L'importation des contacts a été lancée."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Actions en masse",
+      "subtitle": "Consultez des statistiques détaillées et les informations de progression de vos actions en masse"
+    },
+    "filters": {
+      "all_status": "Tous les statuts"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Libellé de l'action",
+        "type": "Type",
+        "status": "Statut",
+        "user": "Utilisateur",
+        "created_at": "Créé le",
+        "completed_at": "Terminé le",
+        "statistics": "Statistiques"
+      },
+      "status": {
+        "completed": "Terminé",
+        "uploaded": "Téléversé",
+        "failed": "Échec",
+        "processing": "En cours",
+        "queued": "En file d'attente"
+      },
+      "type": {
+        "create": "Créer",
+        "update": "Mettre à jour",
+        "create_or_update": "Créer et mettre à jour"
+      },
+      "empty": {
+        "title": "Aucune action en masse trouvée",
+        "description": "Commencez par importer ou exporter des contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Statistiques d'import en masse"
+      },
+      "upload_details": {
+        "title": "Détails de l'import",
+        "file": "Fichier",
+        "type": "Type",
+        "status": "Statut"
+      },
+      "cards": {
+        "total_rows": "Total de lignes",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "tabs": {
+        "all": "Tous",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "table": {
+        "columns": {
+          "row": "Ligne",
+          "first_name": "Prénom",
+          "last_name": "Nom",
+          "email": "E-mail",
+          "status": "Statut",
+          "message": "Message",
+          "created_at": "Créé le"
+        }
+      },
+      "download": {
+        "button": "Télécharger",
+        "downloading": "Téléchargement..."
+      },
+      "empty": "Aucun enregistrement {{tab}} trouvé",
+      "no_data": "Aucune statistique disponible"
+    }
+  },
+   "notification": {
+      "label_notification": "Notification",
+      "mark_ad_read": "Tout marquer comme lu",
+      "all": "Tout",
+      "unread": "Non lu",
+      "no_notification": "Aucune notification pour le moment",
+      "no_unread": "Aucune notification non lue"
+    }
 }

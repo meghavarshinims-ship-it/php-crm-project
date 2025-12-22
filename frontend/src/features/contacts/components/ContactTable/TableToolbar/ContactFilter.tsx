@@ -28,9 +28,10 @@ const prepareRequestParams = (obj: Record<string, any>) => {
   return params
 }
 
-const handleApplyFilter = async (advancedFilter: any) => {
+const handleApplyFilter = async (advancedFilter: any, lang: string) => {
   const obj = getFilledFields(advancedFilter)
   const params = prepareRequestParams(obj)
+  params.append("lang", lang);
   try {
     const response = await getContacts(params)
     const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
@@ -62,7 +63,7 @@ export function FilterBlock() {
   const advancedFilter = useContactStore((state) => state.advancedFilters)
   const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
   const industryType = usePermissionStore((state) => state.industryType)
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <>
       {/* Filter Toggle Button */}
@@ -169,7 +170,7 @@ export function FilterBlock() {
         </div>
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
+          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter, i18n.language) }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
           {/* <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[36px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button> */}
         </div>
       </div>

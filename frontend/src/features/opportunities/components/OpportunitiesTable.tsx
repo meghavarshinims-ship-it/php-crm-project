@@ -1,3 +1,6 @@
+
+
+
 import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
@@ -92,6 +95,8 @@ export default function OpportunitiesTable() {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const { i18n } = useTranslation();
+      const { t } = useTranslation();
+
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
@@ -222,7 +227,7 @@ export default function OpportunitiesTable() {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Export</p>
+                                            <p>{t("opportunity.add_opportunity.export")}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                     <Tooltip>
@@ -234,7 +239,7 @@ export default function OpportunitiesTable() {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Import</p>
+                                            <p>{t("opportunity.add_opportunity.import")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
