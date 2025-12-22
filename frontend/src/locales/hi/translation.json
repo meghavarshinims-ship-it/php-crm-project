@@ -250,7 +250,14 @@
     "show_details": "विवरण दिखाएँ",
     "file_renamed_succesfully": "फ़ाइल का नाम सफलतापूर्वक बदल दिया गया!",
     "failed_to_rename_file": "फ़ाइल का नाम बदलने में विफल। कृपया पुनः प्रयास करें।",
-    "folder": "फ़ोल्डर"
+    "folder": "फ़ोल्डर",
+    "fileTypes": {
+      "Image": "छवि",
+      "Video": "वीडियो",
+      "Audio": "ऑडियो",
+      "Document": "दस्तावेज़",
+      "Other": "अन्य"
+    }
   },
   "import_export": {
     "export": "निर्यात",

@@ -248,7 +248,14 @@
     "show_details": "عرض التفاصيل",
     "file_renamed_succesfully": "تمت إعادة تسمية الملف بنجاح!",
     "failed_to_rename_file": "فشل في إعادة تسمية الملف. يرجى المحاولة مرة أخرى.",
-    "folder": "مجلد"
+    "folder": "مجلد",
+    "fileTypes": {
+      "Image": "صورة",
+      "Video": "فيديو",
+      "Audio": "صوت",
+      "Document": "مستند",
+      "Other": "أخرى"
+    }
 
   },
   "import_export": {

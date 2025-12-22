@@ -248,7 +248,14 @@
     "show_details": "Mostrar detalhes",
     "file_renamed_succesfully": "Arquivo renomeado com sucesso!",
     "failed_to_rename_file": "Falha ao renomear o arquivo. Tente novamente.",
-    "folder": "Pasta"
+    "folder": "Pasta",
+    "fileTypes": {
+      "Image": "Imagem",
+      "Video": "Vídeo",
+      "Audio": "Áudio",
+      "Document": "Documento",
+      "Other": "Outro"
+    }
   },
   "import_export": {
     "export": "Exportar",

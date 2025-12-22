@@ -248,7 +248,14 @@
     "show_details": "Mostrar detalles",
     "file_renamed_succesfully": "¡Archivo renombrado con éxito!",
     "failed_to_rename_file": "No se pudo renombrar el archivo. Por favor, inténtelo de nuevo.",
-    "folder": "Carpeta"
+    "folder": "Carpeta",
+    "fileTypes": {
+      "Image": "Imagen",
+      "Video": "Video",
+      "Audio": "Audio",
+      "Document": "Documento",
+      "Other": "Otro"
+    }
   },
   "import_export": {
     "export": "Exportar",

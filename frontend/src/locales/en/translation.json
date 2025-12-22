@@ -249,9 +249,14 @@
     "show_details": "Show Details",
     "file_renamed_succesfully": "File renamed successfully!",
     "failed_to_rename_file": "Failed to rename file. Please try again.",
-    "folder": "Folder"
-
-
+    "folder": "Folder",
+    "fileTypes" : {
+      "Image" : "Image",
+      "Video" : "Video",
+      "Audio" : "Audio",
+      "Document" : "Document",
+      "Other" : "Other"
+    }
   },
   "import_export": {
     "export": "Export",
