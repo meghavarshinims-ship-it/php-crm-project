@@ -140,8 +140,16 @@ export const BusinessProfile = () => {
   }
 
   const handleSelectCountry = (c: any) => {
-    setSelectedCountry(c.id.toString())
-    setSelectedCountryName(c.name)
+    if (selectedCountry !== c.id.toString()) {
+      setSelectedCountry(c.id.toString())
+      setSelectedCountryName(c.name)
+      setSelectedState('')
+      setSelectedStateName('')
+      setSelectedCity('')
+      setSelectedCityName('')
+      setStates([])
+      setCities([])
+    }
     setIsCountryDropdownOpen(false)
   }
 
@@ -183,8 +191,13 @@ export const BusinessProfile = () => {
   };
 
   const handleSelectState = (s: any) => {
-    setSelectedState(s.id.toString())
-    setSelectedStateName(s.name)
+    if (selectedState !== s.id.toString()) {
+      setSelectedState(s.id.toString())
+      setSelectedStateName(s.name)
+      setSelectedCity('')
+      setSelectedCityName('')
+      setCities([])
+    }
     setIsStateDropdownOpen(false)
   }
 
@@ -442,13 +455,30 @@ const getCroppedImg = (
     getAllBusinessIndustry().then(setBusinessIndustry)
     getAllBusinessRegIdTypes().then(setBusinessReg)
     // getAllBusinessRegions().then(setRegions)
-    getAllCountries(i18n.language).then(setCountries)
-  }, [saveStatus, i18n.language])
+  }, [saveStatus])
 
+  // Recall Country API on language change
   useEffect(() => {
-    if (selectedCountry) getAllState(selectedCountry, i18n.language).then(setStates)
-    if (selectedState) getAllCity(selectedState, i18n.language).then(setCities)
-  }, [selectedCountry, selectedState, i18n.language])
+    getAllCountries(i18n.language).then(setCountries)
+  }, [i18n.language])
+
+  // Recall State API on country or language change
+  useEffect(() => {
+    if (selectedCountry) {
+      getAllState(selectedCountry, i18n.language).then(setStates)
+    } else {
+      setStates([])
+    }
+  }, [selectedCountry, i18n.language])
+
+  // Recall City API on state or language change
+  useEffect(() => {
+    if (selectedState) {
+      getAllCity(selectedState, i18n.language).then(setCities)
+    } else {
+      setCities([])
+    }
+  }, [selectedState, i18n.language])
 
   const validateProfileFields = () => {
     let isValid = true

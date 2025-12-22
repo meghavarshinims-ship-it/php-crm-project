@@ -152,9 +152,27 @@
     "delete_phone_no": "حذف رقم الهاتف",
     "sure_to_delete": "هل أنت متأكد أنك تريد حذف هذا الرقم؟ هذا الإجراء لا يمكن التراجع عنه.",
     "deleting": "جارٍ الحذف...",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "buy_number": "اشتري رقمك",
+  "buy_desc": "تحتاج إلى إكمال بعض الخطوات السهلة للبدء برقم جديد",
+  "label_number": "رقم",
+  "learn_more": "تعلم المزيد",
+  "select_country": "اختر الدولة واختر الرقم",
+  "placeholder_country": "ابحث عن دولة...",
+  "no_country": "لم يتم العثور على دولة.",
+  "failed_load": "فشل تحميل الولايات",
+  "select_state": "اختر الولاية",
+  "no_state": "لم يتم العثور على ولاية.",
+  "numbers": "أرقام",
+  "type": "النوع",
+  "region": "المنطقة",
+  "monthly_price": "السعر الشهري",
+  "no_numbers": "لم يتم العثور على أرقام",
+  "proceed": "المضي قدماً للشراء"
+
   },
   "dashboard": {
+     "main_menu": "القائمة الرئيسية",
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
@@ -232,7 +250,8 @@
     "reseller": "الموزّع",
     "reseller_billing": "الفوترة",
     "reseller_invoice": "الفاتورة",
-    "beta": "تجريبي"
+    "beta": "تجريبي",
+      "campaign": "حملة"
   },
   "contact": {
     "last_contacted": "آخر تواصل",
@@ -1174,7 +1193,18 @@
     "retrieve_failed": "غير قادر على استرجاع معرف التسلسل",
     "trigger_require": "المُحفّز مطلوب!",
     "sequence_require": "التسلسل مطلوب!",
-    "save_workflow_fail": "فشل في حفظ سير العمل!"
+    "save_workflow_fail": "فشل في حفظ سير العمل!",
+    "placeholder_cc": "نسخة",
+    "placeholder_bcc": "نسخة مخفية",
+    "error_select_module": "يرجى اختيار وحدة صالحة",
+  "error_select_trigger": "يرجى اختيار محفز صالح",
+    "invalid_email": "بريد إلكتروني غير صالح",
+    "workflow": "سير العمل",
+  "updated": "تم التحديث",
+  "created": "تم الإنشاء",
+  "successfully": "بنجاح",
+  "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح"
+
   },
   "invoice": {
     "title": "الفاتورة",
@@ -1568,7 +1598,10 @@
       "signout": "تسجيل الخروج",
       "add_account_send_receive_mail": "أضف حسابًا لبدء إرسال واستقبال رسائل البريد الإلكتروني",
       "add_other_account": "إضافة حساب آخر",
-      "signout_all_account": "تسجيل الخروج من جميع الحسابات"
+      "signout_all_account": "تسجيل الخروج من جميع الحسابات",
+       "switching": "جاري التبديل...",
+  "manage_account": "إدارة الحسابات",
+  "switch_account": "جاري تبديل الحساب..."
     },
     "linqhive": {
       "name": "لينكهايف",
@@ -2280,7 +2313,25 @@
     "template_required": "اسم القالب مطلوب",
     "subject_required": "الموضوع مطلوب",
     "folder_required": "المجلد مطلوب",
-    "main_required": "المحتوى الرئيسي مطلوب"
+    "main_required": "المحتوى الرئيسي مطلوب",
+    "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
+"folder_select": "اختيار المجلد مطلوب",
+"email_marketing": "التسويق عبر البريد الإلكتروني",
+"template_lists": "قوالب القوالب",
+"failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
+"no_template": "لم يتم العثور على قوالب",
+"edit_email_template": "تحرير قالب البريد الإلكتروني",
+"loading_template_data": "جارٍ تحميل بيانات القالب...",
+"placeholder_subject": "أدخل الموضوع",
+"no_folders": "لم يتم العثور على مجلدات",
+"enter_subject": "أدخل الموضوع",
+"enter_description": "أدخل الوصف",
+"loading": "جارٍ التحميل...",
+"ready": "جاهز",
+"title": "العنوان",
+"updated_on": "تم التحديث في",
+"updated_by": "تم التحديث بواسطة"
+
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",

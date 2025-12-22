@@ -1446,11 +1446,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 getPipelines(),
                 getStatuses(),
                 getEmployees(i18n.language),
-                getContact(),
+                getContact(i18n.language),
                 getTags(),
                 getIndustryTypes(),
-                getFollowUps(),
-                getIndustries(),
+                getFollowUps(i18n.language),
+                getIndustries(i18n.language),
                 getInterested(),
             ]);
             setPipelines(pipelinesRes);

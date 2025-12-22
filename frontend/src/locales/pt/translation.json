@@ -158,9 +158,26 @@
     "delete_phone_no": "Excluir número de telefone",
     "s,ure_to_delete": "Tem certeza de que deseja excluir este número? Esta ação não pode ser desfeita.",
     "deleting": "Excluindo...",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "buy_number": "Compre seu Número",
+  "buy_desc": "Você precisa completar alguns passos fáceis para começar com um novo",
+  "label_number": "número",
+  "learn_more": "Saiba Mais",
+  "select_country": "Selecionar País e Escolher Número",
+  "placeholder_country": "Pesquisar país...",
+  "no_country": "Nenhum país encontrado.",
+  "failed_load": "Falha ao carregar estados",
+  "select_state": "Selecionar Estado",
+  "no_state": "Nenhum estado encontrado.",
+  "numbers": "Números",
+  "type": "Tipo",
+  "region": "Região",
+  "monthly_price": "Preço Mensal",
+  "no_numbers": "Nenhum número encontrado",
+  "proceed": "Prosseguir para Comprar"
   },
   "dashboard": {
+      "main_menu": "MENU PRINCIPAL",
     "title": "Painel de Controle",
     "welcome": "Bem-vindo",
     "pipelineValue": "Valor do Pipeline",
@@ -234,7 +251,8 @@
     "companies": "Empresas",
     "reseller": "Revendedor",
     "reseller_billing": "Cobrança",
-    "reseller_invoice": "Fatura"
+    "reseller_invoice": "Fatura",
+     "campaign": "Campanha"
   },
   "contact": {
     "last_contacted": "Último contato",
@@ -1198,7 +1216,17 @@
     "retrieve_failed": "Não foi possível recuperar o ID da sequência",
     "trigger_require": "O gatilho é obrigatório!",
     "sequence_require": "A sequência é obrigatória!",
-    "save_workflow_fail": "Falha ao salvar o fluxo de trabalho!"
+    "save_workflow_fail": "Falha ao salvar o fluxo de trabalho!",
+    "error_select_module": "Por favor, selecione um módulo válido",
+  "error_select_trigger": "Por favor, selecione um gatilho válido",
+  "placeholder_cc": "Cc",
+    "placeholder_bcc": "Cco",
+     "invalid_email": "E-mail inválido",
+     "workflow": "Fluxo de trabalho",
+  "updated": "atualizado",
+  "created": "criado",
+  "successfully": "com sucesso",
+  "valid_email_address": "Por favor, insira um endereço de e-mail válido"
   },
   "email_template": {
     "header_email": "Modelos de Email",
@@ -1240,7 +1268,24 @@
     "template_required": "O nome do modelo é obrigatório",
     "subject_required": "O assunto é obrigatório",
     "folder_required": "A pasta é obrigatória",
-    "main_required": "O conteúdo principal é obrigatório"
+    "main_required": "O conteúdo principal é obrigatório",
+    "email_subject_required": "O assunto do e-mail é obrigatório",
+"folder_select": "A seleção da pasta é obrigatória",
+"email_marketing": "Marketing por e-mail",
+"template_lists": "Listas de modelos",
+"failed_message": "Falha ao carregar modelos de e-mail. Por favor, tente novamente.",
+"no_template": "Nenhum modelo encontrado",
+"edit_email_template": "Editar modelo de e-mail",
+"loading_template_data": "Carregando dados do modelo...",
+"placeholder_subject": "Digite o assunto",
+"no_folders": "Nenhuma pasta encontrada",
+"enter_subject": "Digite o assunto",
+"enter_description": "Digite a descrição",
+"loading": "Carregando...",
+"ready": "Pronto",
+"title": "Título",
+"updated_on": "Atualizado em",
+"updated_by": "Atualizado por"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",
@@ -2027,7 +2072,10 @@
           "signout": "Remover",
           "add_account_send_receive_mail": "Adicionar uma conta para começar a enviar e receber e-mails",
           "add_other_account": "Adicionar outra conta",
-          "signout_all_account": "Remover todas as contas"
+          "signout_all_account": "Remover todas as contas",
+           "switching": "Alternando...",
+  "manage_account": "Gerenciar contas",
+  "switch_account": "Alternando conta..."
         },
         "linqhive": {
           "name": "Linqhive",
