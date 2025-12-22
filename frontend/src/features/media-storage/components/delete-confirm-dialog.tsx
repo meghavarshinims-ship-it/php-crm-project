@@ -1,5 +1,5 @@
-import { AlertTriangle, LoaderCircle, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle, LoaderCircle, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,78 +7,87 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
 
 interface DeleteConfirmDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-  title?: string
-  description?: string
-  itemName?: string
-  isLoading?: boolean
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+  title?: string;
+  description?: string;
+  itemName?: string;
+  isLoading?: boolean;
 }
 
 export function DeleteConfirmDialog({
   open,
   onOpenChange,
   onConfirm,
-  title = 'Delete Item',
+  title,
   description,
   itemName,
   isLoading = false,
 }: DeleteConfirmDialogProps) {
-  const defaultDescription = itemName
-    ? `Are you sure you want to delete "${itemName}"? This action cannot be undone.`
-    : 'Are you sure you want to delete this item? This action cannot be undone.'
+  const { t } = useTranslation();
+
+  const defaultTitle = title ?? t("common.assetes_delete_title");
+
+  const defaultDescription = description
+    ? description
+    : itemName
+    ? t("common.assetes_delete_description_with_name", { name: itemName })
+    : t("common.assetes_delete_description");
 
   const handleConfirm = () => {
-    onConfirm()
-  }
+    onConfirm();
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className='sm:max-w-md'
-        onClick={(e) => {
-          e.stopPropagation()
-        }}
+        className="sm:max-w-md"
+        onClick={(e) => e.stopPropagation()}
       >
         <DialogHeader>
-          <div className='flex items-center gap-3'>
-            <div className='bg-destructive/10 flex h-10 w-10 items-center justify-center rounded-full'>
-              <AlertTriangle className='text-destructive h-5 w-5' />
+          <div className="flex items-center gap-3">
+            <div className="bg-destructive/10 flex h-10 w-10 items-center justify-center rounded-full">
+              <AlertTriangle className="text-destructive h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className='text-left'>{title}</DialogTitle>
+              <DialogTitle className="text-left">
+                {defaultTitle}
+              </DialogTitle>
             </div>
           </div>
-          <DialogDescription className='pt-2 text-left'>
-            {description || defaultDescription}
+          <DialogDescription className="pt-2 text-left">
+            {defaultDescription}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className='flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2'>
+
+        <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
           <Button
-            variant='outline'
+            variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isLoading}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
+
           <Button
-            variant='destructive'
+            variant="destructive"
             onClick={handleConfirm}
             disabled={isLoading}
           >
             {isLoading ? (
-              <LoaderCircle className='h-4 w-4 animate-spin' />
+              <LoaderCircle className="h-4 w-4 animate-spin" />
             ) : (
-              <Trash2 className='h-4 w-4' />
+              <Trash2 className="h-4 w-4" />
             )}
-            Delete
+            <span className="ml-1">{t("common.delete")}</span>
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

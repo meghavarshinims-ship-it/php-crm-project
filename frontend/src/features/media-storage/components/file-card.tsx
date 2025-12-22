@@ -81,9 +81,9 @@ export const FileCard = ({
       setLoading(true)
     try {
       await deleteFile(file.id)
-      toast.success('File moved to trash', { duration: 3000 })
+      toast.success(t('common.file_move_to_trash'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to move file to trash', { duration: 3000 })
+      toast.error(t('common.failed_to_move_trash_file') ,{ duration: 3000 })
     } finally {
       setActionsOpen(false)
       setLoading(false)

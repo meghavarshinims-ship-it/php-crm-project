@@ -2453,9 +2453,9 @@
     "header_assets": "الأصول",
     "connect_storage": "اتصل بالتخزين الخاص بك",
     "storage_desc": "اختر مزود تخزين للبدء في إدارة الملفات",
-    "connect_google_drive": "اتصل بـ Google Drive",
-    "filesentry": "FilesEntry",
-    "google_drive": "Google Drive",
+    "connect_google_drive": "اتصل بـ جوجل درايف",
+    "filesentry": "إدخال الملفات",
+    "google_drive": "جوجل درايف",
     "create_folder": "إنشاء مجلد",
     "folder_name": "اسم المجلد",
     "button_create": "إنشاء",
@@ -2486,7 +2486,7 @@
     "update_message": "جارٍ تحديث مزود التخزين",
     "update_desc": "يرجى الانتظار بينما نقوم بتحديث تكوين التخزين الخاص بك...",
     "link_copied": "تم نسخ الرابط إلى الحافظة",
-"updated": "تم تحديث مزود التخزين إلى: "
+    "updated": "تم تحديث مزود التخزين إلى: "
   },
   "opportunity": {
     "header_opportunity": "الفرصة",
