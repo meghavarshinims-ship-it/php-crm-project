@@ -815,6 +815,30 @@
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
     "confirm": "Confirmar",
     "protect": "Proteger",
+    "tags_dialog": {
+      "title": {
+        "add": "Adicionar Tags",
+        "remove": "Remover Tags"
+      },
+      "description": {
+        "add": "As tags especificadas serão adicionadas a todos os contactos selecionados.",
+        "remove": "As tags especificadas serão removidas de todos os contactos selecionados."
+      },
+      "loading": "Carregando dados de contacto...",
+      "no_tags": "Nenhuma tag encontrada",
+      "contacts_description": {
+        "add": "Adicionar tags aos seguintes contactos",
+        "remove": "Remover tags dos seguintes contactos"
+      },
+      "remove_all_label": "Remover todas as tags",
+      "remove_all_description": "Todas as tags serão removidas dos contactos selecionados",
+      "tags_label": "Tags",
+      "cancel": "Cancelar",
+      "button": {
+        "add": "Adicionar Tags",
+        "remove": "Remover Tags"
+      }
+    },
     "unprotect": "Desproteger"
   },
   "employee": {

@@ -98,7 +98,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     const handleImportExport = (mode: string) => {
         if (mode === 'export') {
-            handleExport('csv')
+            handleExport('csv', t)
         } else {
             // setOpenImportExport(true)
             setMode(mode)

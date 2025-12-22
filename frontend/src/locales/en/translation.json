@@ -894,7 +894,31 @@
     },
     "confirm_action": "Confirm Action",
     "are_you_sure_u_want_to": "Are you sure you want to",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "tags_dialog": {
+      "title": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      },
+      "description": {
+        "add": "Specified tags will be added to all selected contacts.",
+        "remove": "Specified tags will be removed from all selected contacts."
+      },
+      "loading": "Loading contact data...",
+      "no_tags": "No tags found",
+      "contacts_description": {
+        "add": "Add tags to the following contacts",
+        "remove": "Remove tags from the following contacts"
+      },
+      "remove_all_label": "Remove all tags",
+      "remove_all_description": "All tags will be removed from the selected contacts",
+      "tags_label": "Tags",
+      "cancel": "Cancel",
+      "button": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      }
+    }
   },
   "employee": {
     "title": "Employee",

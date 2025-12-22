@@ -879,6 +879,30 @@
     "confirm_action": "Confirmer l'action",
     "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
     "confirm": "Confirmer",
+    "tags_dialog": {
+      "title": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      },
+      "description": {
+        "add": "Les étiquettes spécifiées seront ajoutées à tous les contacts sélectionnés.",
+        "remove": "Les étiquettes spécifiées seront supprimées de tous les contacts sélectionnés."
+      },
+      "loading": "Chargement des données de contact...",
+      "no_tags": "Aucune étiquette trouvée",
+      "contacts_description": {
+        "add": "Ajouter des étiquettes aux contacts suivants",
+        "remove": "Supprimer des étiquettes des contacts suivants"
+      },
+      "remove_all_label": "Supprimer toutes les étiquettes",
+      "remove_all_description": "Toutes les étiquettes seront supprimées des contacts sélectionnés",
+      "tags_label": "Étiquettes",
+      "cancel": "Annuler",
+      "button": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      }
+    },
     "protect": "Protéger",
     "unprotect": "Déprotéger"
   },
