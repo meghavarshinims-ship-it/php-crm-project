@@ -303,17 +303,51 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     setCitySearchTerm('')
   }
 
+  // const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0]
+  //   if (!file) return
+  //   if (!['image/jpeg', 'image/png'].includes(file.type)) {
+  //     toast.error(t('common:invalid_image'), { duration: 3000 })
+  //     return
+  //   }
+  //   setRemoveProfile(false)
+  //   setProfileFile(file)
+  //   const previewUrl = URL.createObjectURL(file)
+  //   setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
+  // }
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      toast.error(t('common:invalid_image'), { duration: 3000 })
+
+    // ✅ Allowed types
+    const allowedTypes = ['image/jpeg', 'image/png']
+    if (!allowedTypes.includes(file.type)) {
+      toast.error(t('common.invalid_image') || 'Only JPG or PNG files are allowed.', {
+        duration: 3000,
+      })
+      e.target.value = ''
       return
     }
+
+    // ✅ Max size 2MB
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(t('common.invalid_image_size') || 'Image size must be under 2MB.', {
+        duration: 3000,
+      })
+      e.target.value = ''
+      return
+    }
+
+    // ✅ Valid image
     setRemoveProfile(false)
     setProfileFile(file)
+
     const previewUrl = URL.createObjectURL(file)
-    setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
+    setFormData((prev: any) => ({
+      ...prev,
+      profile_picture: previewUrl,
+    }))
   }
 
   const fetchPhoneOptionsbySearch = async (val: string) => {
@@ -944,7 +978,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   placeholder={t('employee.enter_address')}
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
-                  className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
+                  className={`h-20 w-full resize-none px-3 py-2 text-sm leading-tight`}
                   aria-invalid={!!errors.address}
                   aria-describedby='address-error'
                   maxLength={300}
