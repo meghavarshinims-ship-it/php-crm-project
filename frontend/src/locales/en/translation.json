@@ -254,7 +254,14 @@
     "failed_to_delete_folder_permenant": "Failed to delete folder permanently. Please try again.",
     "assetes_delete_title": "Delete Item",
     "assetes_delete_description": "Are you sure you want to delete this item? This action cannot be undone.",
-    "assetes_delete_description_with_name": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
+    "assetes_delete_description_with_name": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "search_employee": "Search Employee",
+    "upload_files": "Uploading Files...",
+    "show_details": "Show Details",
+    "file_renamed_succesfully": "File renamed successfully!",
+    "failed_to_rename_file": "Failed to rename file. Please try again.",
+    "folder": "Folder"
+
 
   },
   "import_export": {

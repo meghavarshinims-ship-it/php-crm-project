@@ -243,7 +243,13 @@
     "failed_to_delete_folder_permenant": "فشل حذف المجلد نهائياً. يرجى المحاولة مرة أخرى.",
     "assetes_delete_title": "حذف العنصر",
     "assetes_delete_description": "هل أنت متأكد من أنك تريد حذف هذا العنصر؟ لا يمكن التراجع عن هذا الإجراء.",
-    "assetes_delete_description_with_name": "هل أنت متأكد من أنك تريد حذف \"{{name}}\"؟ لا يمكن التراجع عن هذا الإجراء."
+    "assetes_delete_description_with_name": "هل أنت متأكد من أنك تريد حذف \"{{name}}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+    "upload_files": "جارٍ تحميل الملفات...",
+    "show_details": "عرض التفاصيل",
+    "file_renamed_succesfully": "تمت إعادة تسمية الملف بنجاح!",
+    "failed_to_rename_file": "فشل في إعادة تسمية الملف. يرجى المحاولة مرة أخرى.",
+    "folder": "مجلد"
+
   },
   "import_export": {
     "export": "تصدير",

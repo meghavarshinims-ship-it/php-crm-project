@@ -67,9 +67,9 @@ export const FileCard = ({
       setLoading(true)
       await rename({ id: file.id, name: newName })
       setIsRenameOpen(false)
-      toast.success('File renamed successfully!', { duration: 3000 })
+      toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to rename file. Please try again.', {
+      toast.error(t('common.failed_to_rename_file'), {
         duration: 3000,
       })
     } finally {
@@ -93,9 +93,9 @@ export const FileCard = ({
   const handleRestore = async () => {
     try {
       await restore(file.id)
-      toast.success('File restored successfully!', { duration: 3000 })
+      toast.success(t('common.file_restore_success'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to restore file. Please try again.', {
+      toast.error(t('common.failed_to_restore_folder'), {
         duration: 3000,
       })
     } finally {
@@ -107,11 +107,11 @@ export const FileCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(file.id)
-      toast.success(`File ${file?.name} deleted permanently!`, {
+      toast.success(`${t('common.file')} ${file?.name} ${t('common.deleted_permenently')}`, {
         duration: 3000,
       })
     } catch (_) {
-      toast.error('Failed to delete folder permanently. Please try again.', {
+      toast.error(t('common.failed_to_delete_folder_permenant'), {
         duration: 3000,
       })
     } finally {
@@ -164,7 +164,7 @@ export const FileCard = ({
               </p> 
             </div>
           <span className="ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block">
-              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? file.type : 'Folder'}
+              {ext !== 'unknown' && ext !== 'vnd.google-apps.folder' ? file.type : t('common.folder')}
             </span> 
           </div>
         </div>

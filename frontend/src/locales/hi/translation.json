@@ -246,7 +246,12 @@
     "failed_to_delete_folder_permenant": "फ़ोल्डर को स्थायी रूप से हटाने में विफल। कृपया पुनः प्रयास करें।",
     "assetes_delete_title": "आइटम हटाएं",
     "assetes_delete_description": "क्या आप वाकई इस आइटम को हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।",
-    "assetes_delete_description_with_name": "क्या आप वाकई \"{{name}}\" को हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।"
+    "assetes_delete_description_with_name": "क्या आप वाकई \"{{name}}\" को हटाना चाहते हैं? यह क्रिया वापस नहीं की जा सकती।",
+    "upload_files": "फ़ाइलें अपलोड हो रही हैं...",
+    "show_details": "विवरण दिखाएँ",
+    "file_renamed_succesfully": "फ़ाइल का नाम सफलतापूर्वक बदल दिया गया!",
+    "failed_to_rename_file": "फ़ाइल का नाम बदलने में विफल। कृपया पुनः प्रयास करें।",
+    "folder": "फ़ोल्डर"
   },
   "import_export": {
     "export": "निर्यात",
