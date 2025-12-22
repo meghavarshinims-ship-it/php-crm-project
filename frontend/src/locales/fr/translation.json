@@ -1205,6 +1205,20 @@
     "saturday": "Samedi",
     "sunday": "Dimanche"
   },
+  "months": {
+    "jan": "JAN",
+    "feb": "FÉV",
+    "mar": "MAR",
+    "apr": "AVR",
+    "may": "MAI",
+    "jun": "JUIN",
+    "jul": "JUIL",
+    "aug": "AOÛ",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DÉC"
+  },
   "sites": {
     "title": "Site Web",
     "description": "Créez des sites Web pour présenter vos produits et développer une marque de confiance",

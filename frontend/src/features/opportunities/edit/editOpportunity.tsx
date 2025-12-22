@@ -450,22 +450,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[]) {
+function transformNotes(rawData: any[],t: any) {
   return rawData.reduce(
     (acc, item) => {
+
+      
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
 
-      // Format readable date ("Aug 17, 2025")
-      const formattedDate = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric',
-      })
+          const year = dateObj.getFullYear()
+          const day = dateObj.getDate()
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase()
+
+       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+
+       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -3365,7 +3366,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response)
+      const formattedData = transformNotes(response,t)
       setNotesData(formattedData)
     } catch (error) { }
   }

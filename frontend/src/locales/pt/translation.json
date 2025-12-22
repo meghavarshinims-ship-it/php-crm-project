@@ -1140,6 +1140,20 @@
     "saturday": "Sábado",
     "sunday": "Domingo"
   },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEV",
+    "mar": "MAR",
+    "apr": "ABR",
+    "may": "MAI",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AGO",
+    "sep": "SET",
+    "oct": "OUT",
+    "nov": "NOV",
+    "dec": "DEZ"
+  },
   "sites": {
     "title": "Website",
     "description": "Crie websites para apresentar seus produtos e construir uma marca confiável",
