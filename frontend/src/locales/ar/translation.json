@@ -364,7 +364,7 @@
     "proceed": "المتابعة للشراء"
   },
   "dashboard": {
-     "main_menu": "القائمة الرئيسية",
+    "main_menu": "القائمة الرئيسية",
     "title": "لوحة التحكم",
     "welcome": "مرحبًا",
     "pipelineValue": "قيمة خط المبيعات",
@@ -443,9 +443,10 @@
     "reseller_billing": "الفوترة",
     "reseller_invoice": "الفاتورة",
     "beta": "تجريبي",
-      "campaign": "حملة"
+    "campaign": "حملة"
   },
   "contact": {
+    "change_status": "تغيير الحالة",
     "last_contacted": "آخر تواصل",
     "phone_no": "رقم الهاتف",
     "name": "الاسم",
@@ -846,7 +847,13 @@
         "deleting_multiple_contacts": "جاري حذف جهات الاتصال",
         "deleting_single_contacts": "جاري حذف جهة الاتصال"
       }
-    }
+    },
+    "confirm_action": "تاكيد العملية",
+    "are_you_sure_u_want_to": "هل انت متاكد انك تريد",
+    "confirm": "تاكيد",
+    "protect": "حماية",
+    "unprotect": "الغاء الحماية"
+
   },
   "employee": {
     "title": "الموظف",
@@ -1389,14 +1396,44 @@
     "placeholder_cc": "نسخة",
     "placeholder_bcc": "نسخة مخفية",
     "error_select_module": "يرجى اختيار وحدة صالحة",
-  "error_select_trigger": "يرجى اختيار محفز صالح",
+    "error_select_trigger": "يرجى اختيار محفز صالح",
     "invalid_email": "بريد إلكتروني غير صالح",
     "workflow": "سير العمل",
-  "updated": "تم التحديث",
-  "created": "تم الإنشاء",
-  "successfully": "بنجاح",
-  "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح"
-
+    "updated": "تم التحديث",
+    "created": "تم الإنشاء",
+    "successfully": "بنجاح",
+    "valid_email_address": "يرجى إدخال عنوان بريد إلكتروني صالح",
+    "allow_reentry": "السماح بإعادة الدخول",
+    "allow_reentry_description": "يسمح للجهة بالدخول مرة أخرى إلى سير العمل هذا بمجرد مغادرتها له.",
+    "label_multiple_opportunities": "السماح بفرص متعددة",
+    "multiple_opportunities_description": "يسمح للجهة ذات الفرص المتعددة بالدخول إلى سير العمل كعمليات تنفيذ منفصلة.",
+    "label_stop_on_response": "التوقف عند الرد",
+    "label_communication": "الاتصال",
+    "stop_on_response_description": "ينهي سير العمل للجهة إذا ردت على رسالة مرسلة من هذا سير العمل.",
+    "label_timezone": "المنطقة الزمنية",
+    "placeholder_timezone": "اختر المنطقة الزمنية",
+    "timezone_description": "ستتقدم خطوات الانتظار بناءً على هذه المنطقة الزمنية.",
+    "label_time_window": "نافذة الوقت",
+    "label_specific_time": "وقت محدد",
+    "specific_time_description": "تقييد الإجراءات من الإرسال خارج النافذة المحددة.",
+    "start_time": "وقت البدء",
+    "end_time": "وقت الانتهاء",
+    "include_days": "تضمين الأيام",
+    "label_mark_as_read": "وضع علامة مقروء",
+    "mark_as_read_description": "قم بتشغيل هذا إذا كنت تريد وضع علامة مقروء على المحادثات التي يتفاعل معها سير العمل هذا.",
+    "learn_more": "تعلم المزيد",
+    "sender_details": "تفاصيل المرسل",
+    "contact": "جهة اتصال",
+    "queue": {
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت",
+      "sunday": "الأحد"
+    },
+    "email": "البريد الإلكتروني"
   },
   "invoice": {
     "title": "الفاتورة",
@@ -1791,9 +1828,9 @@
       "add_account_send_receive_mail": "أضف حسابًا لبدء إرسال واستقبال رسائل البريد الإلكتروني",
       "add_other_account": "إضافة حساب آخر",
       "signout_all_account": "تسجيل الخروج من جميع الحسابات",
-       "switching": "جاري التبديل...",
-  "manage_account": "إدارة الحسابات",
-  "switch_account": "جاري تبديل الحساب..."
+      "switching": "جاري التبديل...",
+      "manage_account": "إدارة الحسابات",
+      "switch_account": "جاري تبديل الحساب..."
     },
     "linqhive": {
       "name": "لينكهايف",
@@ -2507,23 +2544,22 @@
     "folder_required": "المجلد مطلوب",
     "main_required": "المحتوى الرئيسي مطلوب",
     "email_subject_required": "موضوع البريد الإلكتروني مطلوب",
-"folder_select": "اختيار المجلد مطلوب",
-"email_marketing": "التسويق عبر البريد الإلكتروني",
-"template_lists": "قوالب القوالب",
-"failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
-"no_template": "لم يتم العثور على قوالب",
-"edit_email_template": "تحرير قالب البريد الإلكتروني",
-"loading_template_data": "جارٍ تحميل بيانات القالب...",
-"placeholder_subject": "أدخل الموضوع",
-"no_folders": "لم يتم العثور على مجلدات",
-"enter_subject": "أدخل الموضوع",
-"enter_description": "أدخل الوصف",
-"loading": "جارٍ التحميل...",
-"ready": "جاهز",
-"title": "العنوان",
-"updated_on": "تم التحديث في",
-"updated_by": "تم التحديث بواسطة"
-
+    "folder_select": "اختيار المجلد مطلوب",
+    "email_marketing": "التسويق عبر البريد الإلكتروني",
+    "template_lists": "قوالب القوالب",
+    "failed_message": "فشل تحميل قوالب البريد الإلكتروني. يرجى المحاولة مرة أخرى.",
+    "no_template": "لم يتم العثور على قوالب",
+    "edit_email_template": "تحرير قالب البريد الإلكتروني",
+    "loading_template_data": "جارٍ تحميل بيانات القالب...",
+    "placeholder_subject": "أدخل الموضوع",
+    "no_folders": "لم يتم العثور على مجلدات",
+    "enter_subject": "أدخل الموضوع",
+    "enter_description": "أدخل الوصف",
+    "loading": "جارٍ التحميل...",
+    "ready": "جاهز",
+    "title": "العنوان",
+    "updated_on": "تم التحديث في",
+    "updated_by": "تم التحديث بواسطة"
   },
   "inbox": {
     "label_inbox": "صندوق الوارد",
@@ -2747,12 +2783,11 @@
       "select_tags": "اختر العلامات",
       "tag_name": "اسم العلامة",
       "add": "إضافة",
-"grid": "شبكة",
-"export": "تصدير",
-"import": "استيراد",
-"filters": "مرشحات",
-"submitting_data": "جارٍ إرسال بيانات الفرصة..."
-      
+      "grid": "شبكة",
+      "export": "تصدير",
+      "import": "استيراد",
+      "filters": "مرشحات",
+      "submitting_data": "جارٍ إرسال بيانات الفرصة..."
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -3439,5 +3474,13 @@
       "yellow": "أصفر",
       "red": "أحمر"
     }
+  },
+  "notification": {
+    "label_notification": "إشعار",
+    "mark_ad_read": "تحديد الكل كمقروء",
+    "all": "الكل",
+    "unread": "غير المقروء",
+    "no_notification": "لا توجد إشعارات حتى الآن",
+    "no_unread": "لا توجد إشعارات غير مقروءة"
   }
 }

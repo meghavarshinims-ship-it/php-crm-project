@@ -400,7 +400,7 @@ const BulkActionsPage: React.FC = () => {
                                         month={visibleMonth}
                                         onMonthChange={setVisibleMonth}
                                         initialFocus
-                                        showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                                        showOutsideDays={false}
                                     />
                                 </PopoverContent>
                             </Popover>

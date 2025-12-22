@@ -6,6 +6,8 @@ import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import Warning from "@/assets/whatsappNumber/warning.svg";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { useTranslation } from "react-i18next";
+
 
 export interface PhoneRow {
     id: number;
@@ -18,6 +20,8 @@ export interface PhoneRow {
     qualityRating: string;
     status: "Active" | "Inactive";
 }
+  const { t } = useTranslation();
+
 export const getNumberColumns = ({
     onDelete,
     onActivate,
@@ -28,7 +32,7 @@ export const getNumberColumns = ({
     {
         accessorKey: "number",
         header: () => (
-            <div className="font-semibold w-[180px] ">Numbers</div>
+            <div className="font-semibold w-[180px] "> {t("phone.numbers")}</div>
         ),
         cell: ({ row }) => {
             const data = row.original;
@@ -50,7 +54,7 @@ export const getNumberColumns = ({
     },
     {
         accessorKey: "company",
-        header: () => <div className="font-semibold flex items-center gap-2 w-[180px]">Name <img src={Warning} alt="Warning" className="w-4 h-4" /></div>,
+        header: () => <div className="font-semibold flex items-center gap-2 w-[180px]"> {t("phone.name")} <img src={Warning} alt="Warning" className="w-4 h-4" /></div>,
         cell: ({ row }) => {
             const { company, companyStatus } = row.original;
             return (
@@ -73,13 +77,13 @@ export const getNumberColumns = ({
     {
         accessorKey: "messagingLimit",
         header: () => (
-            <div className="font-semibold text-center flex items-center gap-2 w-[180px]">Messaging Limit <img src={Warning} alt="Warning" className="w-4 h-4" /></div>
+            <div className="font-semibold text-center flex items-center gap-2 w-[180px]"> {t("phone.name")} <img src={Warning} alt="Warning" className="w-4 h-4" /></div>
         ),
         cell: ({ row }) => <div className="text-start">{row.original.messagingLimit}</div>,
     },
     {
         accessorKey: "status",
-        header: () => <div className="font-semibold text-start w-[180px]">Status</div>,
+        header: () => <div className="font-semibold text-start w-[180px]"> {t("phone.status")} </div>,
         cell: ({ row }) => {
             const status = row.original.status;
             const isActive = status === "Active";
@@ -111,7 +115,7 @@ export const getNumberColumns = ({
     // },
     {
         id: "action",
-        header: () => <div className="font-semibold ">Action</div>,
+        header: () => <div className="font-semibold "> {t("phone.action")} </div>,
         cell: ({ row }) => {
             const [open, setOpen] = useState(false);
             const [deleting, setDeleting] = useState(false);
@@ -146,7 +150,7 @@ export const getNumberColumns = ({
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                         onClick={() => onActivate(row.original.id, row.original.status)}
                                     >
-                                        Activate
+                                         {t("phone.activate")} 
                                     </button>
                                 )}
                                 {onActivate && row.original.status === 'Active' && (
@@ -154,14 +158,14 @@ export const getNumberColumns = ({
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                         onClick={() => onActivate(row.original.id, row.original.status)}
                                     >
-                                        Deactivate
+                                         {t("phone.deactivate")} 
                                     </button>
                                 )}
                                 <button
                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                     onClick={() => setConfirmOpen(true)}
                                 >
-                                    {deleting ? 'Deleting...' : 'Delete number'}
+                                    {deleting ?t("common.delete") : 'Delete number'}
                                 </button>
                             </div>
                         </PopoverContent>
@@ -169,19 +173,19 @@ export const getNumberColumns = ({
                     <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                         <DialogContent>
                             <DialogHeader>
-                                <DialogTitle>Delete Phone Number</DialogTitle>
+                                <DialogTitle>{t("phone.delete_phone_no")} </DialogTitle>
                             </DialogHeader>
-                            <div>Are you sure you want to delete this phone number?</div>
+                            <div>{t("phone.sure_to_delete")}</div>
                             <DialogFooter>
                                 <Button variant="secondary" onClick={() => setConfirmOpen(false)}>
-                                    Cancel
+                                  {t("common.cancel")}
                                 </Button>
                                 <Button
                                     variant="destructive"
                                     onClick={handleDelete}
                                     disabled={deleting}
                                 >
-                                    {deleting ? 'Deleting...' : 'Delete'}
+                                    {deleting ?    t("common.delete") : 'Delete'}
                                 </Button>
                             </DialogFooter>
                         </DialogContent>

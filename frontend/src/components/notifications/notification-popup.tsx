@@ -10,6 +10,8 @@ import { useNotifications } from '@/hooks/use-notifications';
 import { NotificationItem } from './notification-item';
 import { useParams } from '@tanstack/react-router';
 import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
+  import { useTranslation } from "react-i18next"
+
 export function NotificationPopup() {
   const {
     notifications,
@@ -22,6 +24,7 @@ export function NotificationPopup() {
     markAsRead,
     markAllAsRead,
   } = useNotifications();
+
 
   const [open, setOpen] = React.useState(false);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
@@ -86,6 +89,7 @@ export function NotificationPopup() {
       console.error('Failed to handle notification click', err);
     }
   };
+  const { t } = useTranslation()
 
   return (
     
@@ -104,7 +108,7 @@ export function NotificationPopup() {
       </PopoverTrigger>
       <PopoverContent className="w-[420px] p-0" align="end">
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="font-semibold text-lg">Notification</h3>
+          <h3 className="font-semibold text-lg">{t("notification.label_notification")}</h3>
           {unreadCount > 0 && (
             <Button
               variant="link"
@@ -112,7 +116,7 @@ export function NotificationPopup() {
               className="h-auto p-0 text-sm"
               onClick={markAllAsRead}
             >
-              Mark all as read
+              {t("notification.mark_ad_read")}
             </Button>
           )}
         </div>
@@ -126,7 +130,7 @@ export function NotificationPopup() {
                 'py-3 font-medium'
               )}
             >
-              All
+                 {t("notification.all")}
             </TabsTrigger>
             <TabsTrigger
               value="unread"
@@ -135,7 +139,7 @@ export function NotificationPopup() {
                 'py-3 font-medium'
               )}
             >
-              Unread
+                {t("notification.unread")}
             </TabsTrigger>
           </TabsList>
 
@@ -160,7 +164,7 @@ export function NotificationPopup() {
               ) : notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Bell className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <p className="text-sm text-muted-foreground">No notifications yet</p>
+                  <p className="text-sm text-muted-foreground"> {t("notification.no_notification")}</p>
                 </div>
               ) : (
                 <>
@@ -201,7 +205,7 @@ export function NotificationPopup() {
               ) : notifications.filter(n => !n.is_read).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Bell className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <p className="text-sm text-muted-foreground">No unread notifications</p>
+                  <p className="text-sm text-muted-foreground"> {t("notification.no_unread")}</p>
                 </div>
               ) : (
                 <>
