@@ -106,6 +106,7 @@ const DocumentListView: React.FC = () => {
       () => getDocumentColumns({ folderId, onDelete: handleRefresh }) as ColumnDef<DocumentItem, any>[],
       [folderId, page, search]
   )
+    const { t } = useTranslation();
 
   function EmailTemplatesTableSkeleton() {
       return (
@@ -123,7 +124,7 @@ const DocumentListView: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton>Email Marketing</PageHeader>
+      <PageHeader showBackButton>{t("email_template.email_marketing")}</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
               <div className="space-y-1 rounded-md bg-white">
@@ -145,7 +146,7 @@ const DocumentListView: React.FC = () => {
                                       <BreadcrumbLink href={emailMarketingUrl}>
                                           <div className="flex gap-2 items-center flex-shrink-0">
                                               <Folder className="h-4 w-4" />
-                                              {isFolderLoading ? "Loading..." : folderName}
+                                              {isFolderLoading ?t("common.loading") : folderName}
                                           </div>
                                       </BreadcrumbLink>
                                   </BreadcrumbItem>
@@ -153,7 +154,7 @@ const DocumentListView: React.FC = () => {
                                   <BreadcrumbItem>
                                       <div className="flex gap-2 items-center text-[var(--crm-btn-color)]">
                                           <List className="h-4 w-4" />
-                                          Template Lists
+                                      {t("email_template.template_lists")}
                                       </div>
                                   </BreadcrumbItem>
                               </BreadcrumbList>
@@ -181,13 +182,13 @@ const DocumentListView: React.FC = () => {
                           ) : isTemplatesError ? (
                             <Card>
                               <p className="py-6 text-center text-red-500">
-                                Failed to load email templates. Please try again.
+                                {t("sequence.failed_message")}
                               </p>
                             </Card>
                           ) : templates.length === 0 ? (
                             <Card className="ml-3 mr-4 mt-3">
                               <p className="py-6 text-center text-gray-500">
-                                No templates found
+                               {t("sequence.no_template")}
                               </p>
                             </Card>
                           ) : (

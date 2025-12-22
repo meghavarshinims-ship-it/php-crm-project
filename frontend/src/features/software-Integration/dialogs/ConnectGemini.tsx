@@ -175,11 +175,11 @@ export const ConnectGemini = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>{t('software_integration.gemini.connect_title')}</DialogTitle>
+            <DialogTitle>{t("gemini.connect_title")}</DialogTitle>
           </DialogHeader>
           {openAIConnected ? (
             <p className="text-red-500 text-sm">
-              OpenAI is already connected. Disconnect it first to enable Gemini.
+            {t("gemini.openai_connected_warning")}
             </p>
           ) : (
             <Form {...form}>
