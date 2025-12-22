@@ -3423,8 +3423,9 @@
       },
       "empty": "No se encontraron registros de {{tab}}",
       "no_data": "No hay estadísticas disponibles"
-    },
-    "notification": {
+    }
+  },
+      "notification": {
       "label_notification": "Notificación",
       "mark_ad_read": "Marcar todo como leído",
       "all": "Todo",
@@ -3432,5 +3433,4 @@
       "no_notification": "Aún no hay notificaciones",
       "no_unread": "No hay notificaciones no leídas"
     }
-  }
 }
