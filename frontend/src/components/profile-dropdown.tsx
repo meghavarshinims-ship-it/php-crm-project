@@ -159,25 +159,10 @@ export function ProfileDropdown() {
 
 
   useEffect(() => {
-  const lang = i18n.language;
-  const storageKey = `company_name_${lang}`;
-
-  // 1️⃣ Check localStorage first
-  const storedCompanyName = localStorage.getItem(storageKey);
-
-  if (storedCompanyName) {
-    setCompanyName(storedCompanyName);
-    return; 
-  }
-
-  // 2️⃣ Call API only if not stored
-  getCompanyName(lang)
+  getCompanyName(i18n.language)
     .then((data) => {
       const name = data?.name || '';
       setCompanyName(name);
-
-      // 3️⃣ Store per language
-      localStorage.setItem(storageKey, name);
     })
     .catch((err) => {
       console.error('Failed to fetch company name', err);

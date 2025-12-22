@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next"
 
 import {
   Form,
@@ -93,6 +94,7 @@ export const ConnectGemini = ({
 }: ConnectGeminiProps) => {
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const { t } = useTranslation()
 
   // ✅ get integration states
   const { openAIConnected, setGeminiConnected } =
@@ -173,7 +175,7 @@ export const ConnectGemini = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Connect Gemini</DialogTitle>
+            <DialogTitle>{t('software_integration.gemini.connect_title')}</DialogTitle>
           </DialogHeader>
           {openAIConnected ? (
             <p className="text-red-500 text-sm">
