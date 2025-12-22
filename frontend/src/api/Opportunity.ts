@@ -44,7 +44,7 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
   return data;
 };
 
-export const getContact = async (lang: string) => {
+export const getContact = async (lang?: string) => {
   const { data } = await axios.get(`/contacts`, {params: { lang }});
   return data.data;
 };

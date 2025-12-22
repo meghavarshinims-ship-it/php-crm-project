@@ -15,7 +15,6 @@ import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
 import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -479,7 +478,6 @@ export function KanbanBoardSkeleton() {
 
 // Main Board
 export default function KanbanBoard() {
-    const [openEditDialog, setOpenEditDialog] = useState(false);
     const [columns, setColumns] = useState<Column[]>([]);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
@@ -970,7 +968,6 @@ export default function KanbanBoard() {
                 />
             )}
 
-            <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     );
 }
