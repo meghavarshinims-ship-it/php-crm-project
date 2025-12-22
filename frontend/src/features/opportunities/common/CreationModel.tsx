@@ -268,12 +268,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     // const [slots, setSlots] = useState<Slot[]>([])
     // const [slotLoading, setSlotLoading] = useState(false)
     const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
+    const { t, i18n } = useTranslation();
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
         useListTeamMembers({
             q: debouncedSearchValue,
             limit: 10,
+            lang: i18n.language
         })
 
     const handleAddTask = async (editMode?: boolean) => {
@@ -506,7 +508,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             </div>
         );
     }
-    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-4">
@@ -524,9 +525,9 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         }))
                         // setSlots([])
                     }}
-                    placeholder='Select Employee...'
-                    searchPlaceholder='Search employee...'
-                    emptyMessage='No employees found.'
+                    placeholder={t('common.select_employee')}
+                    searchPlaceholder={t('common.search_employee')}
+                    emptyMessage={t('common.no_employee_found')}
                     className={cn('w-full')}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)

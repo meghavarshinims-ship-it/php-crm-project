@@ -120,12 +120,9 @@
     "buyer": "Buyer",
     "male": "Male",
     "female": "Female",
-
     "source_url": "Source Url",
-
     "intend_buy": "Intend to Buy",
     "placeholder_intend_to_buy": "Enter Intend to Buy",
-
     "friend_or_colleague": "Friend or Colleague",
     "google_search": "Google Search",
     "social_media": "Social Media",
@@ -135,30 +132,22 @@
     "partner_referral": "Partner Referral",
     "website_signup": "Website Signup",
     "other": "Other",
-
     "downtown": "Downtown",
     "suburbs": "Suburbs",
     "countryside": "Countryside",
-
     "secondary_name": "Secondary Name",
     "secondary_contact_no": "Secondary Contact No",
     "placeholder_secondary_name": "Enter Secondary Name",
     "placeholder_secondary_contact_no": "Enter Secondary Contact No",
-
     "placeholder_secondary_email": "Enter Secondary Email",
-
     "relationship": "Relationship",
     "placeholder_relationship": "Select Relationship",
-
     "estimated_move_in": "Estimated Move in Date",
     "placeholder_estimated_move_in": "Select Estimated Move in Date",
-
     "about_client": "About Client",
     "placeholder_about_client": "Enter about client",
-
     "special_instruction": "Special Instruction",
     "placeholder_special_instruction": "Enter special instruction",
-
     "total_family_members": "Total Family Members",
     "placeholder_total_family_members": "Enter Total Family Members",
     "validation_5_digts": "Minimum 5 digits required.",
@@ -168,19 +157,19 @@
     "do_not_complete_api": "You are on Do Not Disturb mode. You can't send messages.",
     "source": "Source",
     "no_team_member_found": "No team member found.",
-    "start_date" :"Start Date" ,
-    "to_do" :"To Do",
-    "inprogress" : "In Progress",
-    "done" : "Done",
-    "select_status" : "Select Status",
-    "priority" : "Priority",
-    "select_priority" : "Select Priority",
-    "low" : "Low",
+    "start_date": "Start Date",
+    "to_do": "To Do",
+    "inprogress": "In Progress",
+    "done": "Done",
+    "select_status": "Select Status",
+    "priority": "Priority",
+    "select_priority": "Select Priority",
+    "low": "Low",
     "medium": "Medium",
-    "high" : "High",
-    "select_time" : "Select Time",
-    "hour" : "Hour",
-    "minute" : "Minute",
+    "high": "High",
+    "select_time": "Select Time",
+    "hour": "Hour",
+    "minute": "Minute",
     "delete_title": "Delete Task",
     "delete_confirmation": "Are you sure you want to delete this task?",
     "delete_success": "Task deleted successfully",
@@ -194,17 +183,17 @@
     "compose": "Compose",
     "add_note": "Add Note",
     "add_task": "Add Task",
-    "failed_to_save_task" : "Failed To Save Task",
-    "task_added_succesfully" : "Task Added Successfully",
-    "task_updated_succesfully" : "Task Updated Successfully",
-    "please_enter_title" : "Please enter title",
-    "please_enter_description" : "Please enter description",
-    "please_select_date" : "Please select date",
-    "please_assign_employee" : "Please assign to an employee",
-    "please_select_start_time" : "Please select start time",
-    "please_select_end_time" : "Please select end time",
-    "description" : "Description",
-    "of" : "of",
+    "failed_to_save_task": "Failed To Save Task",
+    "task_added_succesfully": "Task Added Successfully",
+    "task_updated_succesfully": "Task Updated Successfully",
+    "please_enter_title": "Please enter title",
+    "please_enter_description": "Please enter description",
+    "please_select_date": "Please select date",
+    "please_assign_employee": "Please assign to an employee",
+    "please_select_start_time": "Please select start time",
+    "please_select_end_time": "Please select end time",
+    "description": "Description",
+    "of": "of",
     "selected": "selected",
     "na": "N/A",
     "source_required" : "Source is required",
@@ -254,8 +243,20 @@
     "failed_to_delete_folder_permenant": "Failed to delete folder permanently. Please try again.",
     "assetes_delete_title": "Delete Item",
     "assetes_delete_description": "Are you sure you want to delete this item? This action cannot be undone.",
-    "assetes_delete_description_with_name": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone."
-
+    "assetes_delete_description_with_name": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+    "search_employee": "Search Employee",
+    "upload_files": "Uploading Files...",
+    "show_details": "Show Details",
+    "file_renamed_succesfully": "File renamed successfully!",
+    "failed_to_rename_file": "Failed to rename file. Please try again.",
+    "folder": "Folder",
+    "fileTypes" : {
+      "Image" : "Image",
+      "Video" : "Video",
+      "Audio" : "Audio",
+      "Document" : "Document",
+      "Other" : "Other"
+    }
   },
   "import_export": {
     "export": "Export",
@@ -345,25 +346,30 @@
     "sure_to_delete": "Are you sure you want to delete this number? This action cannot be undone.",
     "deleting": "Deleting...",
     "cancel": "Cancel",
-    "buy_number":"Buy your Number",
-    "buy_desc":"You need to complete few easy steps to get started with new",
-    "label_number":"number",
-    "learn_more":"Learn More",
-    "select_country":"  Select Country And Choose Number",
-    "placeholder_country":"Search country...",
-    "no_country":"No country found.",
-    "failed_load":" Failed to load states",
-    "select_state":"Select State",
-      "no_state":" No state found.",
-      "numbers":"Numbers",
-       "type":"Type",
-      "region":"Region",
-      "monthly_price":" Monthly Price",
-      "no_numbers":" No numbers found",
-      "proceed":"   Proceed to Buy"             
+    "buy_number": "Buy your Number",
+    "buy_desc": "You need to complete few easy steps to get started with new",
+    "label_number": "number",
+    "learn_more": "Learn More",
+    "select_country": "  Select Country And Choose Number",
+    "placeholder_country": "Search country...",
+    "no_country": "No country found.",
+    "failed_load": " Failed to load states",
+    "select_state": "Select State",
+    "no_state": " No state found.",
+    "numbers": "Numbers",
+    "type": "Type",
+    "region": "Region",
+    "monthly_price": " Monthly Price",
+    "no_numbers": " No numbers found",
+    "proceed": "   Proceed to Buy",
+    "name": "Name",
+    "message_limit": "Messaging Limit",
+    "status": "Status",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
   },
   "dashboard": {
-    "main_menu":"MAIN MENU",
+    "main_menu": "MAIN MENU",
     "title": "Dashboard",
     "welcome": "Welcome",
     "pipelineValue": "Pipeline Value",
@@ -443,7 +449,7 @@
     "reseller_billing": "Billing",
     "reseller_invoice": "Invoice",
     "beta": "Beta",
-    "campaign":"Campaign"
+    "campaign": "Campaign"
   },
   "contact": {
     "change_status": "Change Status",
@@ -855,7 +861,10 @@
         "deleting_multiple_contacts": "Deleting contacts",
         "deleting_single_contacts": "Deleting contact"
       }
-    }
+    },
+    "confirm_action": "Confirm Action",
+    "are_you_sure_u_want_to": "Are you sure you want to",
+    "confirm": "Confirm"
   },
   "employee": {
     "title": "Employee",
@@ -1544,8 +1553,8 @@
     "event_trigger": " Trigger Module",
     "placeholder_select_module": "Select Module",
     "module_not_found": " No modules found",
-    "error_select_module":"Please select a valid module",
-    "error_select_trigger":"Please select a valid trigger",
+    "error_select_module": "Please select a valid module",
+    "error_select_trigger": "Please select a valid trigger",
     "label_event": " Trigger Events",
     "loading": "  Loading...",
     "no_triggers_found": "No triggers found",
@@ -1565,7 +1574,7 @@
     "bcc": " Bcc",
     "placeholder_cc": "Enter Cc emails (comma separated)",
     "placeholder_bcc": "Enter Bcc emails (comma separated)",
-    "step_type":" Step Type",
+    "step_type": " Step Type",
     "placeholder_step_type": "Select Step Type",
     "send_email": "Send Email",
     "wait_for": "Wait for",
@@ -1608,15 +1617,45 @@
     "trigger_require": "Trigger required!",
     "sequence_require": " Sequence required!",
     "save_workflow_fail": "Failed to save workflow!",
-    "invalid_email":"Invalid email",
-    "workflow":"Workflow",
-"updated":"updated",
-"created":"created",
-"sucessfullly":"successfully",
-"valid_email_address":"Please enter a valid email address.",
-    "edit": "Edit"
+    "invalid_email": "Invalid email",
+    "workflow": "Workflow",
+    "updated": "updated",
+    "created": "created",
+    "sucessfullly": "successfully",
+    "valid_email_address": "Please enter a valid email address.",
+    "edit": "Edit",
+    "allow_reentry": "Allow Re-entry",
+    "allow_reentry_description": "Allows a contact to re-enter this workflow once they have left it.",
+    "label_multiple_opportunities": "Allow Multiple Opportunities",
+    "multiple_opportunities_description": "Allows a contact with multiple opportunities to enter the workflow as separate executions.",
+    "label_stop_on_response": "stop_on_response",
+    "label_communication": "Communication",
+    "stop_on_response_description": "Ends workflow for a contact if they respond to a message sent from this workflow.",
+    "label_timezone": "Timezone",
+    "placeholder_timezone": "Select Timezone",
+    "timezone_description": "Wait steps will proceed based on this timezone.",
+    "label_time_window": "Time Window",
+    "label_specific_time": "Specific Time",
+    "specific_time_description": "Restrict actions from being sent outside the defined window.",
+    "start_time": "Start Time",
+    "end_time": "End Time",
+    "include_days": "Include Days",
+    "label_mark_as_read": "Mark as Read",
+    "mark_as_read_description": "Toggle this on if you want conversations that this workflow interacts with to be marked as read.",
+    "learn_more": "Learn More",
+    "sender_details": "Sender Details",
+    "contact": "Contact",
+    "queue": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
     },
-    
+    "email": "email"
+  },
   "route_planner": {
     "search_placeholder": "Search contact, company...",
     "re_optimize": "Re-optimize",
@@ -1884,11 +1923,9 @@
       "add_account_send_receive_mail": "Add an account to start sending and receiving emails",
       "add_other_account": "Add another account",
       "signout_all_account": "Remove all account",
-      "switching":"Switching...",
-      "manage_account":"Manage accounts",
-      "switch_account":" Switching account..."
-     
-
+      "switching": "Switching...",
+      "manage_account": "Manage accounts",
+      "switch_account": " Switching account..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2387,35 +2424,29 @@
     "folder_required": "Folder is required",
     "main_required": "Main content is required",
     "email_subject_required": "Email Subject is required",
-    "folder_select":"Folder selection is required",
-       "email_marketing":"Email Marketing",
-    "template_lists":"Template Lists",
-    "failed_message":"Failed to load email templates. Please try again.",
-   "no_template": "No templates found",
-  "edit_email_template": "Edit Email Template",
-  "loading_template_data": "Loading template data...",
-  "placeholder_subject": "Enter subject",
-  "loading_folders": "Loading folders...",
-  "no_folders": "No folders found",
-  "enter_subject": "Enter subject",
-  "enter_description": "Enter Description",
-  "loading": "Loading...",
-  "ready": "Ready",
-  "title":"Title",
-  "updated_on":"Updated On",
-  "updated_by":"Updated By",
-  "loading_content":"Loading content...",
-  "no_template_found":" No template found",
-  "delete_template":"Delete Template",
-  "desc_template":" Are you sure you want to delete",
-  "yes_delete":"Yes, Delete"
-
-
- 
-
-
-
- },
+    "folder_select": "Folder selection is required",
+    "email_marketing": "Email Marketing",
+    "template_lists": "Template Lists",
+    "failed_message": "Failed to load email templates. Please try again.",
+    "no_template": "No templates found",
+    "edit_email_template": "Edit Email Template",
+    "loading_template_data": "Loading template data...",
+    "placeholder_subject": "Enter subject",
+    "loading_folders": "Loading folders...",
+    "no_folders": "No folders found",
+    "enter_subject": "Enter subject",
+    "enter_description": "Enter Description",
+    "loading": "Loading...",
+    "ready": "Ready",
+    "title": "Title",
+    "updated_on": "Updated On",
+    "updated_by": "Updated By",
+    "loading_content": "Loading content...",
+    "no_template_found": " No template found",
+    "delete_template": "Delete Template",
+    "desc_template": " Are you sure you want to delete",
+    "yes_delete": "Yes, Delete"
+  },
   "inbox": {
     "label_inbox": "Inbox",
     "label_chat_text_box": " Chat Text Box",
@@ -2532,7 +2563,6 @@
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"
-  
   },
   "assets": {
     "header_assets": "Assets",
@@ -2570,8 +2600,8 @@
     "save": "Save",
     "update_message": "Updating Storage Provider",
     "update_desc": "   Please wait while we update your storage configuration...",
-      "link_copied":"Link copied to clipboard",
-    "updated":"Updated storage provider to "
+    "link_copied": "Link copied to clipboard",
+    "updated": "Updated storage provider to "
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
@@ -2641,11 +2671,11 @@
       "tag_name": " Tag Name",
       "name_required": "Name is Required",
       "submitting_data": " Submitting Opportunity data...",
-      "add":"Add"  ,
-               "grid":"grid",
-               "export":"Export",
-               "import":"Import",
-               "filters":"Filters"
+      "add": "Add",
+      "grid": "grid",
+      "export": "Export",
+      "import": "Import",
+      "filters": "Filters"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2811,8 +2841,8 @@
       "email": "Email",
       "notes": "Notes",
       "task": "Task",
-        "drop_here":" Drop deals here",
-        "leads":"Leads"
+      "drop_here": " Drop deals here",
+      "leads": "Leads"
     },
     "settings": {
       "fields_in_table": "Fields in Table",
@@ -3001,7 +3031,6 @@
     "invoice_statuses": {
       "paid": "Paid",
       "partially_paid": "Partially Paid"
-    
     },
     "validation": {
       "payment_date_required": "Payment Date is required",
@@ -3357,5 +3386,178 @@
       "yellow": "YELLOW",
       "red": "RED"
     }
+  },
+  "upload": {
+    "page_title": "Upload Contacts",
+    "wizard_title": "Imports",
+    "wizard_subtitle": "Import contacts",
+    "steps": {
+      "start": "Start",
+      "upload": "Upload",
+      "map": "Map",
+      "done": "Done"
+    },
+    "file_upload": {
+      "mode_label": "Choose how to import contacts",
+      "mode_placeholder": "Select import mode",
+      "modes": {
+        "create_or_update_label": "Create and update contacts",
+        "create_or_update_description": "New contacts will be created and existing contacts will be updated based on email or phone number.",
+        "create_label": "Create contacts",
+        "create_description": "Only new contacts will be created. Existing contacts will be skipped.",
+        "update_label": "Update contacts",
+        "update_description": "Only existing contacts will be updated. New contacts will be skipped."
+      },
+      "errors": {
+        "file_size_exceeded": "File size exceeds 1GB limit. Current size: {{size}}GB",
+        "file_empty": "File is empty. Please upload a valid CSV file.",
+        "invalid_type": "Invalid file type. Please upload a CSV file (.csv)",
+        "upload_error_title": "Upload Error",
+        "upload_failed": "Upload failed. Please try again."
+      },
+      "progress": {
+        "uploading": "Uploading file..."
+      },
+      "drag_drop_title": "Click to upload or drag and drop",
+      "drag_drop_subtitle": "CSV (max size 1GB)",
+      "select_file_button": "Select File",
+      "info": {
+        "title": "Before uploading:",
+        "points": {
+          "headers": "Ensure your CSV file has headers in the first row",
+          "no_special_chars": "Remove any special characters from column names",
+          "proper_email_phone": "Make sure email addresses and phone numbers are properly formatted",
+          "max_size": "Maximum file size is 1GB"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Field Mapping",
+      "file_label": "File:",
+      "guide": {
+        "title": "Mapping guide",
+        "description": "Ensure all required fields are correctly mapped for a smooth import process. Validate and finalize your data before completing the import.",
+        "note_title": "Note:",
+        "note_body": "Each field can only be mapped once. Already mapped fields will be disabled in other dropdowns."
+      },
+      "mandatory": {
+        "title": "Mandatory fields to map",
+        "first_name": "First Name",
+        "email": "Email"
+      },
+      "table": {
+        "column_header": "Column header in file",
+        "preview_information": "Preview Information",
+        "status": "Status",
+        "fields": "Fields"
+      },
+      "select": {
+        "placeholder": "Please Select",
+        "search_placeholder": "Search fields...",
+        "empty_message": "No fields found"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Please map the mandatory fields: Email and First Name before continuing."
+      },
+      "success": {
+        "mandatory_mapped": "Mandatory fields are mapped successfully! You can now proceed to the next step."
+      },
+      "actions": {
+        "back": "Back",
+        "continue": "Continue",
+        "processing": "Processing..."
+      }
+    },
+    "progress": {
+      "complete_title": "Import Complete!",
+      "complete_message": "Your contacts have been saved, and the import process will begin shortly.",
+      "processing_title": "Processing Import",
+      "done_button": "Done",
+      "initiated_message": "Contacts import has been initiated."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Bulk Actions",
+      "subtitle": "View detailed statistics and progress information for your bulk action request"
+    },
+    "filters": {
+      "all_status": "All Status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Action Label",
+        "type": "Type",
+        "status": "Status",
+        "user": "User",
+        "created_at": "Created",
+        "completed_at": "Completed",
+        "statistics": "Statistics"
+      },
+      "status": {
+        "completed": "Completed",
+        "uploaded": "Uploaded",
+        "failed": "Failed",
+        "processing": "Processing",
+        "queued": "Queued"
+      },
+      "type": {
+        "create": "Create",
+        "update": "Update",
+        "create_or_update": "Create and Update"
+      },
+      "empty": {
+        "title": "No bulk actions found",
+        "description": "Start by importing or exporting contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Bulk Import Stats"
+      },
+      "upload_details": {
+        "title": "Upload Details",
+        "file": "File",
+        "type": "Type",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total Rows",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "tabs": {
+        "all": "All",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "table": {
+        "columns": {
+          "row": "Row",
+          "first_name": "First Name",
+          "last_name": "Last Name",
+          "email": "Email",
+          "status": "Status",
+          "message": "Message",
+          "created_at": "Created At"
+        }
+      },
+      "download": {
+        "button": "Download",
+        "downloading": "Downloading..."
+      },
+      "empty": "No {{tab}} logs found",
+      "no_data": "No statistics available"
+    }
+    },
+  "notification": {
+    "label_notification": "Notification",
+    "mark_ad_read": "Mark all as read",
+    "all": "  All",
+    "unread": "Unread",
+    "no_notification": "No notifications yet",
+    "no_unread": "No unread notifications"
   }
 }

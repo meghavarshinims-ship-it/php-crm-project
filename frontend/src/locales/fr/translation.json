@@ -243,7 +243,19 @@
     "failed_to_delete_folder_permenant": "Échec de la suppression définitive du dossier. Veuillez réessayer.",
     "assetes_delete_title": "Supprimer l'Élément",
     "assetes_delete_description": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action ne peut pas être annulée.",
-    "assetes_delete_description_with_name": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée."
+    "assetes_delete_description_with_name": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée.",
+    "upload_files": "Téléchargement des fichiers...",
+    "show_details": "Afficher les détails",
+    "file_renamed_succesfully": "Fichier renommé avec succès !",
+    "failed_to_rename_file": "Échec du renommage du fichier. Veuillez réessayer.",
+    "folder": "Dossier",
+    "fileTypes": {
+      "Image": "Image",
+      "Video": "Vidéo",
+      "Audio": "Audio",
+      "Document": "Document",
+      "Other": "Autre"
+    }
   },
   "import_export": {
     "export": "Exporter",
@@ -351,7 +363,7 @@
     "proceed": "Procéder à l'Achat"
   },
   "dashboard": {
-     "main_menu": "MENU PRINCIPAL",
+    "main_menu": "MENU PRINCIPAL",
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
@@ -389,7 +401,6 @@
     }
   },
   "menu": {
-    "main_menu": "Menu Principal",
     "dashboard": "Tableau de bord",
     "contact": "Contacts",
     "buyer": "Acheteur",
@@ -434,6 +445,7 @@
     "campaign": "Campagne"
   },
   "contact": {
+    "change_status": "Changer le statut",
     "last_contacted": "Dernier contact",
     "phone_no": "Numéro de téléphone",
     "name": "Nom",
@@ -833,7 +845,12 @@
         "deleting_multiple_contacts": "Suppression des contacts",
         "deleting_single_contacts": "Suppression du contact"
       }
-    }
+    },
+    "confirm_action": "Confirmer l'action",
+    "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
+    "confirm": "Confirmer",
+    "protect": "Protéger",
+    "unprotect": "Déprotéger"
   },
   "employee": {
     "title": "Employé",
@@ -1453,16 +1470,47 @@
     "trigger_require": "Le déclencheur est requis !",
     "sequence_require": "La séquence est requise !",
     "save_workflow_fail": "Échec de l’enregistrement du workflow !",
-     "error_select_module": "Veuillez sélectionner un module valide",
-  "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
-  "placeholder_cc": "Cc",
+    "error_select_module": "Veuillez sélectionner un module valide",
+    "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
+    "placeholder_cc": "Cc",
     "placeholder_bcc": "Cci",
     "invalid_email": "Adresse e-mail invalide",
     "workflow": "Flux de travail",
-  "updated": "mis à jour",
-  "created": "créé",
-  "successfully": "avec succès",
-  "valid_email_address": "Veuillez entrer une adresse e-mail valide"
+    "updated": "mis à jour",
+    "created": "créé",
+    "successfully": "avec succès",
+    "valid_email_address": "Veuillez entrer une adresse e-mail valide",
+    "allow_reentry": "Autoriser la Réentrée",
+    "allow_reentry_description": "Permet à un contact de réentrer dans ce flux de travail une fois qu'il l'a quitté.",
+    "label_multiple_opportunities": "Autoriser les Opportunités Multiples",
+    "multiple_opportunities_description": "Permet à un contact avec plusieurs opportunités d'entrer dans le flux de travail en tant qu'exécutions séparées.",
+    "label_stop_on_response": "Arrêter sur Réponse",
+    "label_communication": "Communication",
+    "stop_on_response_description": "Met fin au flux de travail pour un contact s'il répond à un message envoyé depuis ce flux de travail.",
+    "label_timezone": "Fuseau Horaire",
+    "placeholder_timezone": "Sélectionner le Fuseau Horaire",
+    "timezone_description": "Les étapes d'attente se dérouleront en fonction de ce fuseau horaire.",
+    "label_time_window": "Fenêtre Horaire",
+    "label_specific_time": "Heure Spécifique",
+    "specific_time_description": "Restreindre l'envoi d'actions en dehors de la fenêtre définie.",
+    "start_time": "Heure de Début",
+    "end_time": "Heure de Fin",
+    "include_days": "Inclure les Jours",
+    "label_mark_as_read": "Marquer comme Lu",
+    "mark_as_read_description": "Activez cette option si vous voulez que les conversations avec lesquelles ce flux de travail interagit soient marquées comme lues.",
+    "learn_more": "En savoir plus",
+    "sender_details": "Détails de l'Expéditeur",
+    "contact": "Contact",
+    "queue": {
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "email": "e-mail"
   },
   "billing": {
     "title": "Facturation",
@@ -1822,8 +1870,8 @@
       "add_other_account": "Ajouter un autre compte",
       "signout_all_account": "Supprimer tous les comptes",
       "switching": "Changement en cours...",
-  "manage_account": "Gérer les comptes",
-  "switch_account": "Changement de compte..."
+      "manage_account": "Gérer les comptes",
+      "switch_account": "Changement de compte..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2309,22 +2357,22 @@
     "folder_required": "Le dossier est requis",
     "main_required": "Le contenu principal est requis",
     "email_subject_required": "Le sujet de l'e-mail est requis",
-"folder_select": "La sélection du dossier est requise",
-"email_marketing": "Marketing par e-mail",
-"template_lists": "Listes de modèles",
-"failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
-"no_template": "Aucun modèle trouvé",
-"edit_email_template": "Modifier le modèle d'e-mail",
-"loading_template_data": "Chargement des données du modèle...",
-"placeholder_subject": "Entrez l'objet",
-"no_folders": "Aucun dossier trouvé",
-"enter_subject": "Entrez l'objet",
-"enter_description": "Entrez la description",
-"loading": "Chargement...",
-"ready": "Prêt",
-"title": "Titre",
-"updated_on": "Mis à jour le",
-"updated_by": "Mis à jour par"
+    "folder_select": "La sélection du dossier est requise",
+    "email_marketing": "Marketing par e-mail",
+    "template_lists": "Listes de modèles",
+    "failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
+    "no_template": "Aucun modèle trouvé",
+    "edit_email_template": "Modifier le modèle d'e-mail",
+    "loading_template_data": "Chargement des données du modèle...",
+    "placeholder_subject": "Entrez l'objet",
+    "no_folders": "Aucun dossier trouvé",
+    "enter_subject": "Entrez l'objet",
+    "enter_description": "Entrez la description",
+    "loading": "Chargement...",
+    "ready": "Prêt",
+    "title": "Titre",
+    "updated_on": "Mis à jour le",
+    "updated_by": "Mis à jour par"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",
@@ -2479,7 +2527,7 @@
     "update_message": "Mise à jour du fournisseur de stockage",
     "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage...",
     "link_copied": "Lien copié dans le presse-papiers",
-"updated": "Fournisseur de stockage mis à jour vers: "
+    "updated": "Fournisseur de stockage mis à jour vers: "
   },
   "opportunity": {
     "header_opportunity": "Opportunité",
@@ -3179,63 +3227,236 @@
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
-        "part1": "Integre o WhatsApp para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez WhatsApp pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       },
-      "connected_to": "Conectado a",
-      "switch_account": "Trocar conta",
+      "connected_to": "Connecté à",
+      "switch_account": "Changer de compte",
       "messages": {
-        "connected_successfully": "WhatsApp conectado com sucesso",
-        "connected_to": "Conectado a {{businessName}}",
-        "disconnected_successfully": "WhatsApp desconectado com sucesso"
+        "connected_successfully": "WhatsApp connecté avec succès",
+        "connected_to": "Connecté à {{businessName}}",
+        "disconnected_successfully": "WhatsApp déconnecté avec succès"
       },
       "errors": {
-        "failed_to_get_waba": "Falha ao obter contas empresariais",
-        "no_waba_found": "Nenhuma conta empresarial encontrada",
-        "failed_to_get_waba_info": "Falha ao obter informações da conta",
-        "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
-        "facebook_login_failed": "Falha no login do Facebook",
-        "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
-        "failed_to_load_waba": "Falha ao carregar contas empresariais",
-        "failed_to_connect": "Falha ao conectar o WhatsApp",
-        "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
-        "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+        "failed_to_get_waba": "Échec de la récupération des comptes professionnels",
+        "no_waba_found": "Aucun compte professionnel trouvé",
+        "failed_to_get_waba_info": "Échec de la récupération des informations du compte",
+        "facebook_sdk_not_loaded": "Le service Facebook n'a pas été chargé. Actualisez la page.",
+        "facebook_login_failed": "Échec de la connexion Facebook",
+        "failed_to_select_waba": "Échec de la sélection du compte professionnel",
+        "failed_to_load_waba": "Échec du chargement des comptes professionnels",
+        "failed_to_connect": "Échec de la connexion à WhatsApp",
+        "failed_to_connect_retry": "Échec de la connexion à WhatsApp. Réessayez.",
+        "failed_to_disconnect": "Échec de la déconnexion de WhatsApp"
       }
     },
     "twilio": {
       "name": "Twilio",
       "description": {
-        "part1": "Integre o Twilio para se conectar com mais de",
-        "customers_count": "dois bilhões de clientes",
-        "part2": "em todo o mundo."
+        "part1": "Intégrez Twilio pour vous connecter avec",
+        "customers_count": "plus de deux milliards de clients",
+        "part2": "dans le monde entier."
       }
     },
     "openai": {
       "name": "OpenAI",
       "description": {
-        "part1": "Integre o OpenAI para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez OpenAI pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "gemini": {
       "name": "Gemini",
       "description": {
-        "part1": "Integre o Gemini para impulsionar",
-        "ai_workflows": "processos com inteligência artificial",
-        "part2": ", chatbots e automação."
+        "part1": "Intégrez Gemini pour alimenter",
+        "ai_workflows": "des flux de travail basés sur l'IA",
+        "part2": ", des chatbots et l'automatisation."
       }
     },
     "sendgrid": {
       "name": "SendGrid",
-      "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+      "description": "Connectez SendGrid pour envoyer des e-mails sécurisés et vérifiés."
     },
     "status": {
-      "active": "ATIVO",
-      "green": "VERDE",
-      "yellow": "AMARELO",
-      "red": "VERMELHO"
+      "active": "ACTIF",
+      "green": "VERT",
+      "yellow": "JAUNE",
+      "red": "ROUGE"
+    }
+  },
+  "upload": {
+    "page_title": "Importer des contacts",
+    "wizard_title": "Importations",
+    "wizard_subtitle": "Importer des contacts",
+    "steps": {
+      "start": "Démarrer",
+      "upload": "Téléverser",
+      "map": "Mapper",
+      "done": "Terminé"
+    },
+    "file_upload": {
+      "mode_label": "Choisissez comment importer les contacts",
+      "mode_placeholder": "Sélectionnez le mode d'import",
+      "modes": {
+        "create_or_update_label": "Créer et mettre à jour les contacts",
+        "create_or_update_description": "De nouveaux contacts seront créés et les contacts existants seront mis à jour selon l'e-mail ou le numéro de téléphone.",
+        "create_label": "Créer des contacts",
+        "create_description": "Seuls les nouveaux contacts seront créés. Les contacts existants seront ignorés.",
+        "update_label": "Mettre à jour les contacts",
+        "update_description": "Seuls les contacts existants seront mis à jour. Les nouveaux contacts seront ignorés."
+      },
+      "errors": {
+        "file_size_exceeded": "La taille du fichier dépasse la limite de 1 Go. Taille actuelle : {{size}} Go",
+        "file_empty": "Le fichier est vide. Veuillez téléverser un fichier CSV valide.",
+        "invalid_type": "Type de fichier invalide. Veuillez téléverser un fichier CSV (.csv)",
+        "upload_error_title": "Erreur de téléversement",
+        "upload_failed": "Le téléversement a échoué. Veuillez réessayer."
+      },
+      "progress": {
+        "uploading": "Téléversement du fichier..."
+      },
+      "drag_drop_title": "Cliquez pour téléverser ou faites glisser le fichier",
+      "drag_drop_subtitle": "CSV (taille max. 1 Go)",
+      "select_file_button": "Sélectionner un fichier",
+      "info": {
+        "title": "Avant de téléverser :",
+        "points": {
+          "headers": "Assurez-vous que votre fichier CSV possède des en-têtes sur la première ligne",
+          "no_special_chars": "Supprimez les caractères spéciaux des noms de colonnes",
+          "proper_email_phone": "Vérifiez que les e-mails et numéros de téléphone sont correctement formatés",
+          "max_size": "La taille maximale du fichier est de 1 Go"
+        }
+      }
+    },
+    "mapping": {
+      "title": "Correspondance des champs",
+      "file_label": "Fichier :",
+      "guide": {
+        "title": "Guide de correspondance",
+        "description": "Assurez-vous que tous les champs requis sont correctement associés pour un import fluide. Validez et finalisez vos données avant de terminer l'import.",
+        "note_title": "Remarque :",
+        "note_body": "Chaque champ ne peut être mappé qu'une seule fois. Les champs déjà associés seront désactivés dans les autres listes."
+      },
+      "mandatory": {
+        "title": "Champs obligatoires à mapper",
+        "first_name": "Prénom",
+        "email": "E-mail"
+      },
+      "table": {
+        "column_header": "En-tête de colonne du fichier",
+        "preview_information": "Aperçu des informations",
+        "status": "Statut",
+        "fields": "Champs"
+      },
+      "select": {
+        "placeholder": "Veuillez sélectionner",
+        "search_placeholder": "Rechercher des champs...",
+        "empty_message": "Aucun champ trouvé"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Veuillez mapper les champs obligatoires : E-mail et Prénom avant de continuer."
+      },
+      "success": {
+        "mandatory_mapped": "Les champs obligatoires sont mappés avec succès ! Vous pouvez passer à l'étape suivante."
+      },
+      "actions": {
+        "back": "Retour",
+        "continue": "Continuer",
+        "processing": "Traitement..."
+      }
+    },
+    "progress": {
+      "complete_title": "Import terminé !",
+      "complete_message": "Vos contacts ont été enregistrés et le processus d'import va bientôt commencer.",
+      "processing_title": "Traitement de l'import",
+      "done_button": "Terminé",
+      "initiated_message": "L'importation des contacts a été lancée."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Actions en masse",
+      "subtitle": "Consultez des statistiques détaillées et les informations de progression de vos actions en masse"
+    },
+    "filters": {
+      "all_status": "Tous les statuts"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Libellé de l'action",
+        "type": "Type",
+        "status": "Statut",
+        "user": "Utilisateur",
+        "created_at": "Créé le",
+        "completed_at": "Terminé le",
+        "statistics": "Statistiques"
+      },
+      "status": {
+        "completed": "Terminé",
+        "uploaded": "Téléversé",
+        "failed": "Échec",
+        "processing": "En cours",
+        "queued": "En file d'attente"
+      },
+      "type": {
+        "create": "Créer",
+        "update": "Mettre à jour",
+        "create_or_update": "Créer et mettre à jour"
+      },
+      "empty": {
+        "title": "Aucune action en masse trouvée",
+        "description": "Commencez par importer ou exporter des contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Statistiques d'import en masse"
+      },
+      "upload_details": {
+        "title": "Détails de l'import",
+        "file": "Fichier",
+        "type": "Type",
+        "status": "Statut"
+      },
+      "cards": {
+        "total_rows": "Total de lignes",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "tabs": {
+        "all": "Tous",
+        "success": "Réussites",
+        "warning": "Avertissements",
+        "error": "Erreurs"
+      },
+      "table": {
+        "columns": {
+          "row": "Ligne",
+          "first_name": "Prénom",
+          "last_name": "Nom",
+          "email": "E-mail",
+          "status": "Statut",
+          "message": "Message",
+          "created_at": "Créé le"
+        }
+      },
+      "download": {
+        "button": "Télécharger",
+        "downloading": "Téléchargement..."
+      },
+      "empty": "Aucun enregistrement {{tab}} trouvé",
+      "no_data": "Aucune statistique disponible"
+    },
+    "notification": {
+      "label_notification": "Notification",
+      "mark_ad_read": "Tout marquer comme lu",
+      "all": "Tout",
+      "unread": "Non lu",
+      "no_notification": "Aucune notification pour le moment",
+      "no_unread": "Aucune notification non lue"
     }
   }
 }

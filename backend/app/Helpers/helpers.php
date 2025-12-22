@@ -650,10 +650,15 @@ function refactorDateTimezone( $date, $format)
 
     return $translate ? DynamicTranslator::auto_translate($carbon->timezone($timezone)->format($format),$lang) : $carbon->timezone($timezone)->format($format);
 }
-function refactorDateTimezoneHuman($date, $format = 'human')
+function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {
     if (empty($date)) {
         return null;
+    }
+
+    // Get language from request if not provided
+    if ($lang === null) {
+        $lang = app('request')->get('lang', 'en');
     }
 
     $timezone = getUserOrCompanyTimezone();
@@ -671,7 +676,14 @@ function refactorDateTimezoneHuman($date, $format = 'human')
 
     // Human friendly relative time (e.g., "2 days ago", "5 minutes ago")
     if (in_array(strtolower((string)$format), ['human', 'relative', 'diff', 'ago'])) {
-        return $carbon->diffForHumans(); // e.g. "1 hour ago"
+        $relativeTime = $carbon->diffForHumans(); // e.g. "1 hour ago"
+        
+        // Translate using DynamicTranslator if not English
+        if ($lang !== 'en') {
+            return \App\Helpers\DynamicTranslator::auto_translate($relativeTime, $lang);
+        }
+        
+        return $relativeTime;
     }
 
     // Backward compatible: when a concrete PHP date format is provided

@@ -3561,7 +3561,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchTasks}
                   onChange={(e) => setSearchTasks(e.target.value)}
                 />
@@ -3666,7 +3666,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchNotes}
                   onChange={(e) => setSearchNotes(e.target.value)}
                 />
@@ -3761,7 +3761,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchCallLogs}
                   onChange={(e) => setSearchCallLogs(e.target.value)}
                 />
@@ -3787,7 +3787,7 @@ const EditOpportunities = ({ }) => {
                     disabled={!opportunityData?.contact?.phone_no}
                   >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? 'No Number' : 'Dial Now' : 'Connect Twilio'}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('phone.connect_twillio')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -3988,7 +3988,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchEmailLogs}
                   onChange={(e) => setSearchEmailLogs(e.target.value)}
                 />

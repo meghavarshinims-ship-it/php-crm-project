@@ -117,7 +117,7 @@ export function MultiSelectDropdown({
       ? placeholder
       : selected.length === 1
         ? options.find((o) => o.value === selected[0])?.label
-        : `${selected.length} selected`
+        : t("form.multiSelect.selected", { count: selected.length })
   const disableBtn = selectedRows !== undefined && !selectedRows
   const hideInput = selectedRows !== undefined && selectedRows
   return (

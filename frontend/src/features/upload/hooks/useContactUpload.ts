@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     uploadFile,
     uploadFieldMapping,
@@ -52,9 +53,10 @@ export const useFileUpload = () => {
  */
 export const useImportContacts = () => {
     const queryClient = useQueryClient();
+    const { i18n } = useTranslation();
 
     return useMutation({
-        mutationFn: (request: ImportRequest) => startImport(request),
+        mutationFn: (request: ImportRequest) => startImport(request, i18n.language),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['contacts'] });
             queryClient.invalidateQueries({ queryKey: ['bulk-actions'] });
@@ -180,9 +182,10 @@ export const useDownloadTemplate = () => {
  * Hook for saving field mappings
  */
 export const useSaveFieldMapping = () => {
+  const { i18n } = useTranslation();
   return useMutation({
     mutationFn: ({ uploadId, mapping }: { uploadId: number; mapping: any }) =>
-      uploadFieldMapping(uploadId, mapping),
+      uploadFieldMapping(uploadId, mapping, i18n.language),
   });
 };
 
