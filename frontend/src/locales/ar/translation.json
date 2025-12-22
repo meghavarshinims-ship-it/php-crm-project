@@ -255,6 +255,7 @@
       "campaign": "حملة"
   },
   "contact": {
+    "change_status": "تغيير الحالة",
     "last_contacted": "آخر تواصل",
     "phone_no": "رقم الهاتف",
     "name": "الاسم",
@@ -655,7 +656,13 @@
         "deleting_multiple_contacts": "جاري حذف جهات الاتصال",
         "deleting_single_contacts": "جاري حذف جهة الاتصال"
       }
-    }
+    },
+    "confirm_action": "تاكيد العملية",
+    "are_you_sure_u_want_to": "هل انت متاكد انك تريد",
+    "confirm": "تاكيد",
+    "protect": "حماية",
+    "unprotect": "الغاء الحماية"
+
   },
   "employee": {
     "title": "الموظف",

@@ -195,6 +195,7 @@
      "campaign": "Campaña"
   },
   "contact": {
+    "change_status": "Cambiar estado",
     "last_contacted": "Último contacto",
     "phone_no": "Número de teléfono",
     "name": "Nombre",
@@ -533,7 +534,12 @@
         "deleting_multiple_contacts": "Eliminando contactos",
         "deleting_single_contacts": "Eliminando contacto"
       }
-    }
+    },
+    "confirm_action": "Confirmar Acción",
+    "are_you_sure_u_want_to": "¿Está seguro de que desea",
+    "confirm": "Confirmar",
+    "protect": "Proteger",
+    "unprotect": "Desproteger"
   },
   "employee": {
     "title": "Empleado",

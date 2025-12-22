@@ -821,7 +821,10 @@
         "deleting_multiple_contacts": "Deleting contacts",
         "deleting_single_contacts": "Deleting contact"
       }
-    }
+    },
+    "confirm_action": "Confirm Action",
+    "are_you_sure_u_want_to": "Are you sure you want to",
+    "confirm": "Confirm"
   },
   "employee": {
     "title": "Employee",

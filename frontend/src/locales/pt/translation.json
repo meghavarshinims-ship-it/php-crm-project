@@ -256,6 +256,7 @@
      "campaign": "Campanha"
   },
   "contact": {
+    "change_status": "Alterar estado",
     "last_contacted": "Último contato",
     "phone_no": "Número de telefone",
     "name": "Nome",
@@ -594,7 +595,12 @@
         "deleting_multiple_contacts": "Excluindo contatos",
         "deleting_single_contacts": "Excluindo contato"
       }
-    }
+    },
+    "confirm_action": "Confirmar Acción",
+    "are_you_sure_u_want_to": "¿Está seguro de que desea",
+    "confirm": "Confirmar",
+    "protect": "Proteger",
+    "unprotect": "Desproteger"
   },
   "employee": {
     "title": "Funcionário",

@@ -261,6 +261,7 @@
     "campaign": "Campagne"
   },
   "contact": {
+    "change_status": "Changer le statut",
     "last_contacted": "Dernier contact",
     "phone_no": "Numéro de téléphone",
     "name": "Nom",
@@ -660,7 +661,12 @@
         "deleting_multiple_contacts": "Suppression des contacts",
         "deleting_single_contacts": "Suppression du contact"
       }
-    }
+    },
+    "confirm_action": "Confirmer l'action",
+    "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
+    "confirm": "Confirmer",
+    "protect": "Protéger",
+    "unprotect": "Déprotéger"
   },
   "employee": {
     "title": "Employé",
