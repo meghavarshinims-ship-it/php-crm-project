@@ -25,12 +25,15 @@ import {
 } from '@/components/ui/table'
 import { useTrashFiles } from '../hooks/useTrashList'
 import { TrashFilesResponse } from '../types'
+import { useTranslation } from "react-i18next";
 
 interface TrashFilesTableProps {
   data?: TrashFilesResponse
   onRestore?: (fileId: string) => void
   onPermanentDelete?: (fileId: string) => void
 }
+
+const { t } = useTranslation();
 
 const getFileIcon = (mimetype: string) => {
   if (mimetype === 'application/vnd.google-apps.folder') {
@@ -107,17 +110,17 @@ export function TrashFilesTable({
     <div className='space-y-4'>
       <div className='flex items-center justify-between'>
         <div>
-          <h2 className='text-2xl font-semibold'>Trash</h2>
-          <p className='text-muted-foreground'>{data?.total} items in trash</p>
+          <h2 className='text-2xl font-semibold'>{t('common.trash')}</h2>
+          <p className='text-muted-foreground'>{data?.total} {t('common.items_in_trash')}</p>
         </div>
         <div className='flex gap-2'>
           <Button variant='outline' size='sm'>
             <RotateCcw className='mr-2 h-4 w-4' />
-            Restore Selected
+            {t('common.restore_selected')}
           </Button>
           <Button variant='destructive' size='sm'>
             <Trash2 className='mr-2 h-4 w-4' />
-            Delete Forever
+            {t('common.delete_forever')}
           </Button>
         </div>
       </div>

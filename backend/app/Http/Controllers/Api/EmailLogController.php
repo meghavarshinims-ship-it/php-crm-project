@@ -229,7 +229,7 @@ class EmailLogController extends Controller
         $provider = EmailLog::getProvider($request);
        
         
-        if (!empty($emailLog->provider)) {
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
@@ -243,7 +243,7 @@ class EmailLogController extends Controller
     {
         $provider = EmailLog::getProvider($request);
 
-        if ($emailLog->provider !== $provider) {
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 

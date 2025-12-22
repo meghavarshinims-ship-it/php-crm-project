@@ -26,7 +26,7 @@ type Props = {
 
 const useListTeamMembers = (params: any, lang: string) => {
   return useQuery({
-    queryKey: ['team-members', params],
+    queryKey: ['team-members', params, lang],
     queryFn: async () => listTeamMembers({ ...params, lang }),
   })
 }
