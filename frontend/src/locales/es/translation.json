@@ -108,7 +108,8 @@
     "next": "Siguiente",
     "showing": "Mostrando",
     "result": "Resultado",
-    "na": "N/D"
+    "na": "N/D",
+    "dashboard_title": "Panel"
   },
   "dashboard": {
      "main_menu": "MENÚ PRINCIPAL",
