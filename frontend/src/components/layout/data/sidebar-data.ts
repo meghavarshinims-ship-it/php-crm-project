@@ -145,7 +145,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: 'MAIN MENU',
+        title: t("dashboard.main_menu"),
         items: [
           {
             title: t("menu.dashboard"),

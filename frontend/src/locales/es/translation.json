@@ -111,6 +111,7 @@
     "na": "N/D"
   },
   "dashboard": {
+     "main_menu": "MENÚ PRINCIPAL",
     "title": "Panel de Control",
     "welcome": "Bienvenido",
     "pipelineValue": "Valor del Pipeline",
@@ -148,6 +149,7 @@
     }
   },
   "menu": {
+    "main_menu": "Menu Principal",
     "dashboard": "Panel",
     "contact": "Contactos",
     "buyer": "Comprador",
@@ -1205,7 +1207,22 @@
     "folder_required": "La carpeta es obligatoria",
     "main_required": "El contenido principal es obligatorio",
     "email_subject_required": "El asunto del correo es obligatorio",
-"folder_select": "La selección de carpeta es obligatoria"
+"folder_select": "La selección de carpeta es obligatoria",
+"email_marketing": "Marketing por correo electrónico",
+"template_lists": "Listas de plantillas",
+"failed_message": "Error al cargar las plantillas de correo electrónico. Inténtalo de nuevo.",
+"no_template": "No se encontraron plantillas",
+"edit_email_template": "Editar plantilla de correo electrónico",
+"loading_template_data": "Cargando datos de la plantilla...",
+"placeholder_subject": "Ingresar asunto",
+"no_folders": "No se encontraron carpetas",
+"enter_subject": "Ingresar asunto",
+"enter_description": "Ingresar descripción",
+"loading": "Cargando...",
+"ready": "Listo",
+"title": "Título",
+"updated_on": "Actualizado el",
+"updated_by": "Actualizado por"
   },
   "inbox": {
     "label_inbox": "Bandeja de entrada",
@@ -2003,7 +2020,10 @@
       "signout": "Eliminar",
       "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
       "add_other_account": "Agregar otra cuenta",
-      "signout_all_account": "Eliminar todas las cuentas"
+      "signout_all_account": "Eliminar todas las cuentas",
+       "switching": "Cambiando...",
+  "manage_account": "Gestionar cuentas",
+  "switch_account": "Cambiando cuenta..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2728,6 +2748,39 @@
         "favicon_size": "El tamaño del favicon no debe exceder 512KB"
       }
     }
+  },
+   "phone": {
+    "title": "Telefone",
+    "faile_to_load_numbers": "Falha ao carregar números",
+    "number": "Números",
+    "friendly_name": "Nome amigável",
+    "capabilities": "Capacidades",
+    "action": "Ação",
+    "add_number": "Adicionar número",
+    "no_data_found": "Nenhum dado encontrado",
+    "delete": "Excluir",
+    "connect_twillio": "Conectar Twilio",
+    "fail_delete_phone_no": "Falha ao excluir o número",
+    "delete_phone_no": "Excluir número de telefone",
+    "sure_to_delete": "Tem certeza de que deseja excluir este número? Esta ação não pode ser desfeita.",
+    "deleting": "Excluindo...",
+    "cancel": "Cancelar",
+    "buy_number": "Compre seu Número",
+    "buy_desc": "Você precisa completar alguns passos fáceis para começar com um novo",
+    "label_number": "número",
+    "learn_more": "Saiba Mais",
+    "select_country": "Selecionar País e Escolher Número",
+    "placeholder_country": "Pesquisar país...",
+    "no_country": "Nenhum país encontrado.",
+    "failed_load": "Falha ao carregar estados",
+    "select_state": "Selecionar Estado",
+    "no_state": "Nenhum estado encontrado.",
+    "numbers": "Números",
+    "type": "Tipo",
+    "region": "Região",
+    "monthly_price": "Preço Mensal",
+    "no_numbers": "Nenhum número encontrado",
+    "proceed": "Prosseguir para Comprar"
   },
   "reseller": {
     "title": "Revendedores",

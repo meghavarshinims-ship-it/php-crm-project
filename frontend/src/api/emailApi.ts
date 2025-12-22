@@ -171,10 +171,10 @@ export const addAccountRedirect = async (endpoint: string) => {
 };
 
 export const getConnectedAccountsByProvider = async (
-  provider: "gmail" | "outlook"
+  provider: "gmail" | "outlook", lang?: string
 ) => {
   const { data } = await axios.get("/connected-account", {
-    params: { provider },
+    params: { provider, lang },
   });
   return data.data;
 };

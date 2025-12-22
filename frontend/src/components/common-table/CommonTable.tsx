@@ -19,7 +19,6 @@ import {
   TableCell,
   TableRow,
 } from '@/components/ui/table'
-import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
 import { Button } from '../ui/button'
 
 // interface CommonTableProps<TData extends RowData> {
@@ -106,7 +105,7 @@ export function CommonTable<TData extends RowData>({
   emptyState,
 }: CommonTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([])
-  const [openEditDialog, setOpenEditDialog] = useState(false)
+  // const [openEditDialog, setOpenEditDialog] = useState(false)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
 
@@ -237,10 +236,6 @@ export function CommonTable<TData extends RowData>({
           </TableBody>
         </Table>
       </div>
-      {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id ===
-        'Opportunity Name' && (
-          <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
-        )}
     </div>
   )
 }

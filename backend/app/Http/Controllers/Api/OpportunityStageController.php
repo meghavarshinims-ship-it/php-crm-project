@@ -19,6 +19,11 @@ class OpportunityStageController extends Controller
         $user = $request->user();
         $roleSlug = $user?->role?->slug;
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+         $lang = $request->get('lang', 'en');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
 
         $opportunityStages = OpportunityStage::withSum('opportunities', 'opportunity_value')->applyFilters($request->all())
             ->orderBy('order')

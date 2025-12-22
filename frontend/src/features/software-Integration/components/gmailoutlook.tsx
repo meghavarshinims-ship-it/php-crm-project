@@ -19,8 +19,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 
+
 export default function EmailIntegration() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [gmailStatus, setGmailStatus] = useState<GmailStatusResponse | null>(null)
     const [loading, setLoading] = useState(true)
     const [gmailConnecting, setGmailConnecting] = useState(false)
@@ -38,7 +39,7 @@ export default function EmailIntegration() {
 
     const loadGmailAccounts = async () => {
         try {
-            const list = await getConnectedAccountsByProvider("gmail");
+            const list = await getConnectedAccountsByProvider("gmail", i18n.language);
 
             if (!list || list.length === 0) {
                 setAccounts([]);
@@ -62,6 +63,10 @@ export default function EmailIntegration() {
             console.error("Failed to load Gmail accounts", err);
         }
     };
+
+    useEffect(() => {
+        loadGmailAccounts();
+    }, [i18n.language]);
 
     const confirmDisconnect = async () => {
         if (!selectedAccount) return;
@@ -398,8 +403,8 @@ export default function EmailIntegration() {
                                             className="flex items-center gap-2"
                                         >
                                             {switching
-                                                ? "Switching..."
-                                                : `Manage accounts (${accounts.length})`}
+                                                ? t("software_integration.gmail_outlook.switching")
+                                                : `${t("software_integration.gmail_outlook.manage_account")} (${accounts.length})`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>
@@ -412,7 +417,7 @@ export default function EmailIntegration() {
                                                 accounts={accounts}
                                                 onActivate={async (acc) => {
                                                     setSwitching(true);
-                                                    toast.loading("Switching account...", { id: "switch" });
+                                                    toast.loading(t("software_integration.gmail_outlook.switch_account"), { id: "switch" });
 
                                                     try {
                                                         await activateEmail(acc.email);

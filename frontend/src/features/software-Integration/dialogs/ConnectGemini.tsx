@@ -31,6 +31,7 @@ import {
 import { DeleteGeminiDetails } from "./DeleteGeminiDetails";
 import { useIntegration } from "./IntegrationContext"; // ✅ context import
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
+import { useTranslation } from "react-i18next";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -166,6 +167,7 @@ export const ConnectGemini = ({
       })();
     }
   }, [configData, form, setGeminiConnected]);
+            const { t } = useTranslation();
 
   return (
     <>
@@ -173,11 +175,11 @@ export const ConnectGemini = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Connect Gemini</DialogTitle>
+            <DialogTitle>{t("gemini.connect_title")}</DialogTitle>
           </DialogHeader>
           {openAIConnected ? (
             <p className="text-red-500 text-sm">
-              OpenAI is already connected. Disconnect it first to enable Gemini.
+            {t("gemini.openai_connected_warning")}
             </p>
           ) : (
             <Form {...form}>
