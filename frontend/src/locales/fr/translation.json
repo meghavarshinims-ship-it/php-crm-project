@@ -262,7 +262,8 @@
     "note_added_successfully": "Note ajoutée avec succès",
     "failed_to_add_note": "Échec de l'ajout de la note",
     "notes_updated_successfully": "Notes mises à jour avec succès",
-    "failed_to_update_notes": "Échec de la mise à jour des notes"
+    "failed_to_update_notes": "Échec de la mise à jour des notes",
+    "send" : "Envoyer"
   },
   "import_export": {
     "export": "Exporter",
