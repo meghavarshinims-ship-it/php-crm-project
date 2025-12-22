@@ -149,6 +149,7 @@
     }
   },
   "menu": {
+    "main_menu": "Menu Principal",
     "dashboard": "Panel",
     "contact": "Contactos",
     "buyer": "Comprador",

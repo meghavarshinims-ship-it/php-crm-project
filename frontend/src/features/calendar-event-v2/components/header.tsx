@@ -31,6 +31,7 @@ export default function Header({
 }: HeaderProps) {
 
   const { t } = useTranslation()
+  const { i18n } = useTranslation();
   const [_miniDate, setMiniDate] = useState(new Date(currentDate))
 
   useEffect(() => {
@@ -58,10 +59,10 @@ export default function Header({
   }
 
   const getDisplayMonthLabel = () => {
-    const monthLabel = currentDate.toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    })
+    const monthLabel = Intl.DateTimeFormat(i18n.language, {
+    month: "long",
+    year: "numeric",
+  }).format(currentDate);
 
     // Month view → ALWAYS show only the selected month
     if (view === "month") return monthLabel

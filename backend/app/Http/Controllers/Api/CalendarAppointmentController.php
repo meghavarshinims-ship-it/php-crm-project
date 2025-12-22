@@ -37,7 +37,7 @@ class CalendarAppointmentController extends Controller
 {
     try {
 
-        $lang = $request->get('lang', 'ar');
+        $lang = $request->get('lang', 'en');
         $request->merge([
                 'translation' => true,
                 'lang' => $lang,

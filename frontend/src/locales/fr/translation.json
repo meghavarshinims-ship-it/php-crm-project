@@ -215,6 +215,7 @@
     }
   },
   "menu": {
+    "main_menu": "Menu Principal",
     "dashboard": "Tableau de bord",
     "contact": "Contacts",
     "buyer": "Acheteur",

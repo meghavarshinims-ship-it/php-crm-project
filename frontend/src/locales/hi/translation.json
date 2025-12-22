@@ -198,6 +198,7 @@
     "failed_to_save_task" : "कार्य सहेजने में विफल",
     "task_added_succesfully" : "कार्य सफलतापूर्वक जोड़ा गया",
     "task_updated_succesfully" : "कार्य सफलतापूर्वक अपडेट किया गया",
+    "description": "विवरण",
     "of" : "का",
     "selected": "चयनित",
     "na": "उप/नहीं",
@@ -210,7 +211,10 @@
     "edit_pipeline" : "पाइपलाइन संपादित करें",
     "add_pipeline" : "पाइपलाइन जोड़ें",
     "pipeline_data" :"पाइपलाइन डेटा...",
-    "initial_stage" : "प्राथमिक स्टेज"
+    "initial_stage" : "प्राथमिक स्टेज",
+    "contact" : "संपर्क",
+    "task" : "कार्य",
+    "more" : "अधिक"
   },
   "import_export": {
     "export": "निर्यात",
@@ -356,6 +360,7 @@
     }
   },
   "menu": {
+    "main_menu": "मुख्य मेनू",
     "dashboard": "डैशबोर्ड",
     "contact": "संपर्क",
     "buyer": "खरीदार",
@@ -558,12 +563,12 @@
       "placeholder_business_name": "व्यवसाय का नाम दर्ज करें",
       "industry": "उद्योग",
       "placeholder_industry": "उद्योग दर्ज करें",
-      "linkedin_url": "लिंक्डइन URL",
-      "placeholder_linkedin_url": "लिंक्डइन URL दर्ज करें",
-      "facebook_url": "फेसबुक URL",
-      "placeholder_facebook_url": "फेसबुक URL दर्ज करें",
-      "instagram_url": "इंस्टाग्राम URL",
-      "placeholder_instagram_url": "इंस्टाग्राम URL दर्ज करें",
+      "linkedin_url": "लिंक्डइन यूआरएल",
+      "placeholder_linkedin_url": "लिंक्डइन यूआरएल दर्ज करें",
+      "facebook_url": "फेसबुक यूआरएल",
+      "placeholder_facebook_url": "फेसबुक यूआरएल दर्ज करें",
+      "instagram_url": "इंस्टाग्राम यूआरएल",
+      "placeholder_instagram_url": "इंस्टाग्राम यूआरएल दर्ज करें",
       "general_infor": "सामान्य जानकारी",
       "first_contact_date": "पहली संपर्क तिथि",
       "placeholder_first_contact_date": "पहली संपर्क तिथि चुनें",
