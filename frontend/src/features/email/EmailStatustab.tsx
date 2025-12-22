@@ -3,6 +3,8 @@ import EmailCard from "./EmailNotificationCard";
 import { Mail, MailOpen } from "lucide-react";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import { useTranslation } from "react-i18next"
+import { useRef } from "react";
+import EmailRowSkeleton from "./EmailRowSkeleton";
 
 // import EmptyNoEmail from "@/assets/Contact/1email.png"
 
@@ -26,15 +28,37 @@ interface Props {
   selectedEmail: Email | null;
   setSelectedEmail: (email: Email | null) => void;
   setShowCompose: (show: boolean) => void; // 👈 add this
+  onLoadMore?: () => void;
+  isFetchingMore?: boolean;
+  onToggleRead: (emailId: number, isRead: boolean) => void;
+  readUpdatingIds: Set<number>;
 }
 export default function EmailStatustab({
   emails,
   selectedEmail,
   setSelectedEmail,
+  onLoadMore,
+  isFetchingMore,
+  onToggleRead,
+  readUpdatingIds
   // setShowCompose, // 👈 add this
 }: Props) {
   const unreadEmails = emails.filter((email) => !email.is_read);
-        const { t } = useTranslation();
+  const { t } = useTranslation();
+
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+
+    const nearBottom =
+      el.scrollTop + el.clientHeight >= el.scrollHeight - 100;
+
+    if (nearBottom) {
+      onLoadMore?.();
+    }
+  };
 
   return (
     <div className="relative w-full">
@@ -44,7 +68,7 @@ export default function EmailStatustab({
         className="w-full"
         onValueChange={() => setSelectedEmail(null)} // clear selected email when switching tabs
       >
-          <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-2 w-full">
+        <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-2 w-full">
           <TabsTrigger
             value="all"
             className="w-full text-center px-4 py-4 font-medium !shadow-none text-gray-700 bg-white border-0 rounded-none
@@ -88,16 +112,25 @@ export default function EmailStatustab({
         <TabsContent value="all">
           <div
             className="overflow-y-auto"
+            ref={listRef}
+            onScroll={handleScroll}
             style={{ maxHeight: "calc(100vh - 281px)" }}
           >
             {emails.length > 0 && emails.map((email) => (
               <EmailCard
+                className="fade-in"
                 key={email.id}
                 email={email}
                 selectedEmail={selectedEmail}
                 setSelectedEmail={setSelectedEmail}
+                onToggleRead={onToggleRead}
+                isUpdating={readUpdatingIds.has(email.id)}
               />
             ))}
+            {isFetchingMore &&
+              Array.from({ length: 1 }).map((_, idx) => (
+                <EmailRowSkeleton key={`skeleton-${idx}`} />
+              ))}
             {emails.length === 0 && (
               <div className="mt-40">   {/* 20px = 1.25rem (approx) */}
                 <EmptyCardState
@@ -111,6 +144,7 @@ export default function EmailStatustab({
         </TabsContent>
 
         {/* Unread Emails */}
+
         <TabsContent value="unread">
           <div
             className="overflow-y-auto"
@@ -119,25 +153,34 @@ export default function EmailStatustab({
             {unreadEmails.length > 0 ? (
               unreadEmails.map((email) => (
                 <EmailCard
+                  className="fade-in"
                   key={email.id}
                   email={email}
                   selectedEmail={selectedEmail}
                   setSelectedEmail={setSelectedEmail}
+                  onToggleRead={onToggleRead}
+                  isUpdating={readUpdatingIds.has(email.id)}
                 />
               ))
             ) : (
-              <div className="mt-40">   {/* 20px = 1.25rem (approx) */}
-                <EmptyCardState
-                  // imageSrc={EmptyNoEmail}
-                   title={t("inbox.inbox_title")}
-                         description={t("inbox.inbox_desc")}
-                />
-              </div>
-
-
+              !isFetchingMore && (
+                <div className="mt-40">
+                  <EmptyCardState
+                    title={t("inbox.inbox_title")}
+                    description={t("inbox.inbox_desc")}
+                  />
+                </div>
+              )
             )}
+
+            {/* 🔄 Skeletons while fetching more inbox emails */}
+            {isFetchingMore &&
+              Array.from({ length: 1 }).map((_, idx) => (
+                <EmailRowSkeleton key={`unread-skeleton-${idx}`} />
+              ))}
           </div>
         </TabsContent>
+
       </Tabs>
     </div>
   );

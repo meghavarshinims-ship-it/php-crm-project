@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Mail, MailOpen } from 'lucide-react';
 import { markAsReadEmail, markAsUnReadEmail } from '@/api/emailApi';
 
-const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
+const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpdating }: any) => {
   // Initialize translation hook
   const { t } = useTranslation();
 
@@ -93,28 +93,23 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   }, [email.id]); // ✅ Runs once per card when it mounts or email changes
 
   const toggleReadStatus = async (
-    e: React.MouseEvent,
-    email: any
+    e: React.MouseEvent
   ) => {
-    e.stopPropagation(); // 🚨 VERY IMPORTANT
+    e.stopPropagation();
+    if (isUpdating) return; // 🚫 prevent double click
 
     try {
       if (email.is_read) {
         await markAsUnReadEmail(email.id, email.connected_email);
-        setSelectedEmail((prev: any) =>
-          prev?.id === email.id ? { ...prev, is_read: false } : prev
-        );
       } else {
         await markAsReadEmail(email.id, email.connected_email);
       }
 
-      // 🔁 Update inbox list UI
-      email.is_read = !email.is_read;
+      onToggleRead(email.id, !email.is_read);
     } catch (err) {
       console.error("Toggle read/unread failed:", err);
     }
   };
-
 
   return (
     <div
@@ -191,11 +186,31 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
               </span>
 
               <span
-                onClick={(e) => toggleReadStatus(e, email)}
+                onClick={toggleReadStatus}
                 title={email.is_read ? "Mark as unread" : "Mark as read"}
                 className="cursor-pointer text-gray-500 hover:text-blue-600 ml-1"
               >
-                {email.is_read ? (
+                {isUpdating ? (
+                  <svg
+                    className="w-[14px] h-[14px] animate-spin text-gray-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    />
+                  </svg>
+                ) : email.is_read ? (
                   <MailOpen className="w-[14px] h-[14px]" />
                 ) : (
                   <Mail className="w-[14px] h-[14px]" />
