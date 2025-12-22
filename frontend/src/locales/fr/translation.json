@@ -927,6 +927,8 @@
   },
   "calendar": {
     "title": "Calendrier",
+    "share_calendar": "Partager le calendrier",
+    "scheduling_link": "Lien de planification",
     "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
     "add_schedule": "Ajouter un horaire",
     "edit_schedule": "Modifier l’horaire",

@@ -941,6 +941,8 @@
   },
   "calendar": {
     "title": "Calendar",
+    "share_calendar" : "Share Calendar",
+    "scheduling_link" : "Scheduling Link",
     "no_calendar_appointments_found": "No calendar appointments found.",
     "add_schedule": "Add Schedule",
     "edit_schedule": "Edit Schedule",

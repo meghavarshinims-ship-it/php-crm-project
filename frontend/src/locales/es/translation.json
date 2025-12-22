@@ -834,6 +834,8 @@
   },
   "calendar": {
     "title": "Calendario",
+    "share_calendar": "Compartir Calendario",
+    "scheduling_link": "Enlace de Programación",
     "no_calendar_appointments_found": "No se encontraron citas en el calendario.",
     "add_schedule": "Agregar horario",
     "edit_schedule": "Editar horario",
