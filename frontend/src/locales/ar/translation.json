@@ -3594,6 +3594,14 @@
       "initiated_message": "تم بدء استيراد جهات الاتصال."
     }
   },
+  "notification": {
+    "label_notification": "إشعار",
+    "mark_ad_read": "تحديد الكل كمقروء",
+    "all": "الكل",
+    "unread": "غير المقروء",
+    "no_notification": "لا توجد إشعارات حتى الآن",
+    "no_unread": "لا توجد إشعارات غير مقروءة"
+  },
   "bulk_actions": {
     "header": {
       "title": "إجراءات جماعية",
