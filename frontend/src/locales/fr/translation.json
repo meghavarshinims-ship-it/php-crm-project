@@ -363,7 +363,7 @@
     "proceed": "Procéder à l'Achat"
   },
   "dashboard": {
-     "main_menu": "MENU PRINCIPAL",
+    "main_menu": "MENU PRINCIPAL",
     "title": "Tableau de Bord",
     "welcome": "Bienvenue",
     "pipelineValue": "Valeur du Pipeline",
@@ -401,7 +401,6 @@
     }
   },
   "menu": {
-    "main_menu": "Menu Principal",
     "dashboard": "Tableau de bord",
     "contact": "Contacts",
     "buyer": "Acheteur",
@@ -1471,16 +1470,47 @@
     "trigger_require": "Le déclencheur est requis !",
     "sequence_require": "La séquence est requise !",
     "save_workflow_fail": "Échec de l’enregistrement du workflow !",
-     "error_select_module": "Veuillez sélectionner un module valide",
-  "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
-  "placeholder_cc": "Cc",
+    "error_select_module": "Veuillez sélectionner un module valide",
+    "error_select_trigger": "Veuillez sélectionner un déclencheur valide",
+    "placeholder_cc": "Cc",
     "placeholder_bcc": "Cci",
     "invalid_email": "Adresse e-mail invalide",
     "workflow": "Flux de travail",
-  "updated": "mis à jour",
-  "created": "créé",
-  "successfully": "avec succès",
-  "valid_email_address": "Veuillez entrer une adresse e-mail valide"
+    "updated": "mis à jour",
+    "created": "créé",
+    "successfully": "avec succès",
+    "valid_email_address": "Veuillez entrer une adresse e-mail valide",
+    "allow_reentry": "Autoriser la Réentrée",
+    "allow_reentry_description": "Permet à un contact de réentrer dans ce flux de travail une fois qu'il l'a quitté.",
+    "label_multiple_opportunities": "Autoriser les Opportunités Multiples",
+    "multiple_opportunities_description": "Permet à un contact avec plusieurs opportunités d'entrer dans le flux de travail en tant qu'exécutions séparées.",
+    "label_stop_on_response": "Arrêter sur Réponse",
+    "label_communication": "Communication",
+    "stop_on_response_description": "Met fin au flux de travail pour un contact s'il répond à un message envoyé depuis ce flux de travail.",
+    "label_timezone": "Fuseau Horaire",
+    "placeholder_timezone": "Sélectionner le Fuseau Horaire",
+    "timezone_description": "Les étapes d'attente se dérouleront en fonction de ce fuseau horaire.",
+    "label_time_window": "Fenêtre Horaire",
+    "label_specific_time": "Heure Spécifique",
+    "specific_time_description": "Restreindre l'envoi d'actions en dehors de la fenêtre définie.",
+    "start_time": "Heure de Début",
+    "end_time": "Heure de Fin",
+    "include_days": "Inclure les Jours",
+    "label_mark_as_read": "Marquer comme Lu",
+    "mark_as_read_description": "Activez cette option si vous voulez que les conversations avec lesquelles ce flux de travail interagit soient marquées comme lues.",
+    "learn_more": "En savoir plus",
+    "sender_details": "Détails de l'Expéditeur",
+    "contact": "Contact",
+    "queue": {
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "email": "e-mail"
   },
   "billing": {
     "title": "Facturation",
@@ -1840,8 +1870,8 @@
       "add_other_account": "Ajouter un autre compte",
       "signout_all_account": "Supprimer tous les comptes",
       "switching": "Changement en cours...",
-  "manage_account": "Gérer les comptes",
-  "switch_account": "Changement de compte..."
+      "manage_account": "Gérer les comptes",
+      "switch_account": "Changement de compte..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2327,22 +2357,22 @@
     "folder_required": "Le dossier est requis",
     "main_required": "Le contenu principal est requis",
     "email_subject_required": "Le sujet de l'e-mail est requis",
-"folder_select": "La sélection du dossier est requise",
-"email_marketing": "Marketing par e-mail",
-"template_lists": "Listes de modèles",
-"failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
-"no_template": "Aucun modèle trouvé",
-"edit_email_template": "Modifier le modèle d'e-mail",
-"loading_template_data": "Chargement des données du modèle...",
-"placeholder_subject": "Entrez l'objet",
-"no_folders": "Aucun dossier trouvé",
-"enter_subject": "Entrez l'objet",
-"enter_description": "Entrez la description",
-"loading": "Chargement...",
-"ready": "Prêt",
-"title": "Titre",
-"updated_on": "Mis à jour le",
-"updated_by": "Mis à jour par"
+    "folder_select": "La sélection du dossier est requise",
+    "email_marketing": "Marketing par e-mail",
+    "template_lists": "Listes de modèles",
+    "failed_message": "Échec du chargement des modèles d'e-mail. Veuillez réessayer.",
+    "no_template": "Aucun modèle trouvé",
+    "edit_email_template": "Modifier le modèle d'e-mail",
+    "loading_template_data": "Chargement des données du modèle...",
+    "placeholder_subject": "Entrez l'objet",
+    "no_folders": "Aucun dossier trouvé",
+    "enter_subject": "Entrez l'objet",
+    "enter_description": "Entrez la description",
+    "loading": "Chargement...",
+    "ready": "Prêt",
+    "title": "Titre",
+    "updated_on": "Mis à jour le",
+    "updated_by": "Mis à jour par"
   },
   "inbox": {
     "label_inbox": "Boîte de réception",
@@ -2497,7 +2527,7 @@
     "update_message": "Mise à jour du fournisseur de stockage",
     "update_desc": "Veuillez patienter pendant que nous mettons à jour votre configuration de stockage...",
     "link_copied": "Lien copié dans le presse-papiers",
-"updated": "Fournisseur de stockage mis à jour vers: "
+    "updated": "Fournisseur de stockage mis à jour vers: "
   },
   "opportunity": {
     "header_opportunity": "Opportunité",
@@ -3419,6 +3449,14 @@
       },
       "empty": "Aucun enregistrement {{tab}} trouvé",
       "no_data": "Aucune statistique disponible"
+    },
+    "notification": {
+      "label_notification": "Notification",
+      "mark_ad_read": "Tout marquer comme lu",
+      "all": "Tout",
+      "unread": "Non lu",
+      "no_notification": "Aucune notification pour le moment",
+      "no_unread": "Aucune notification non lue"
     }
   }
 }

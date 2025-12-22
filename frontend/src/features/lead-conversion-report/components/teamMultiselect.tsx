@@ -32,7 +32,6 @@ export const TeamMemberMultiSelect = ({
   value = [],
   onValueChange,
   errorMessage,
-  placeholder = "Select...",
   className,
 }: Props) => {
   const [open, setOpen] = useState(false)
@@ -122,7 +121,7 @@ export const TeamMemberMultiSelect = ({
               className
             )}
           >
-            <span className="truncate">{selectedLabels || placeholder}</span>
+            <span className="truncate">{selectedLabels || t("common.select")}</span>
             <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
           </Button>
         </PopoverTrigger>
