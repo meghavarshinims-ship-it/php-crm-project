@@ -263,7 +263,7 @@ export default function OpportunitiesTable() {
                                                     onClick={() => { handleDirectExport() }}
                                                 >
                                                     <Upload className="w-5 h-5 text-muted-foreground" />
-                                                    <span className="text-sm text-muted-foreground font-medium text-start">Export</span>
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.export")}</span>
                                                 </div>
                                             </div>
                                             <div className="flex flex-col gap-2">
@@ -272,7 +272,7 @@ export default function OpportunitiesTable() {
                                                     onClick={() => { handleImportExport("import") }}
                                                 >
                                                     <Download className="w-5 h-5 text-muted-foreground" />
-                                                    <span className="text-sm text-muted-foreground font-medium text-start">Import</span>
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.import")}</span>
                                                 </div>
                                             </div>
                                             <div className='flex flex-col gap-2'>
@@ -298,7 +298,7 @@ export default function OpportunitiesTable() {
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Export</p>
+                                        <p>{t("opportunity.add_opportunity.export")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                                 <Tooltip>
@@ -310,7 +310,7 @@ export default function OpportunitiesTable() {
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Import</p>
+                                        <p>{t("opportunity.add_opportunity.import")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                                 <FiltersPanel type={viewValue} data={opportunitiesData} />

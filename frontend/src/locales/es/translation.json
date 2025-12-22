@@ -203,6 +203,7 @@
     "invalid_phone_number": "Número de teléfono inválido",
     "phone_no_required": "El número de teléfono es obligatorio",
     "search_pipeline": "Buscar Pipeline",
+    "search_opportunity": "Buscar Oportunidad",
     "edit_pipeline": "Editar Pipeline",
     "add_pipeline": "Agregar Pipeline",
     "pipeline_data": "datos de pipeline...",
@@ -256,7 +257,12 @@
       "Audio": "Audio",
       "Document": "Documento",
       "Other": "Otro"
-    }
+    },
+    "smart_assist": "Asistencia inteligente",
+    "note_added_successfully": "Nota agregada con éxito",
+    "failed_to_add_note": "Error al agregar la nota",
+    "notes_updated_successfully": "Notas actualizadas con éxito",
+    "failed_to_update_notes": "Error al actualizar las notas"
   },
   "import_export": {
     "export": "Exportar",
@@ -590,6 +596,7 @@
         "to": "Para",
         "empty_message": "Inicia un nuevo chat para mantenerte conectado.",
         "phone_no_miss": "Por favor agrega un número de teléfono para enviar mensajes.",
+        "select_from_email": "Seleccionar desde correo electrónico",
         "enter_message": "Por favor, ingresa un mensaje",
         "message_sent_success": "Mensaje enviado correctamente.",
         "message_send_failed": "Error al enviar el mensaje.",
@@ -1106,6 +1113,20 @@
     "friday": "Viernes",
     "saturday": "Sábado",
     "sunday": "Domingo"
+  },
+  "months": {
+    "jan": "ENE",
+    "feb": "FEB",
+    "mar": "MAR",
+    "apr": "ABR",
+    "may": "MAY",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AGO",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DIC"
   },
   "sites": {
     "title": "Sitio Web",
@@ -1947,7 +1968,23 @@
       "calls": "Llamadas",
       "text": "Texto",
       "email": "Correo Electrónico"
-    }
+    },
+    "export_title": "Exportar",
+    "import_title": "Importar",
+    "export_description": "Exportar oportunidades a CSV o PDF",
+    "import_description": "Importar oportunidades desde CSV",
+    "importing": "Importando oportunidades...",
+    "preparing_download": "Preparando descarga...",
+    "sample_csv": "Formato CSV de ejemplo",
+    "export_csv": "Exportar como CSV",
+    "export_pdf": "Exportar como PDF",
+    "export_success": "Oportunidades exportadas como {{format}}",
+    "export_failed": "Error al exportar oportunidades como {{format}}",
+    "import_success": "Archivo cargado correctamente. La importación se procesará pronto.",
+    "import_failed": "Error al importar la oportunidad. Inténtelo de nuevo.",
+     "click_to_upload": "Haga clic para cargar",
+    "drag_and_drop": "o arrastre y suelte",
+    "csv_max_size": "CSV (máx. 1 MB)"
   },
   "invoice": {
     "title": "Factura",

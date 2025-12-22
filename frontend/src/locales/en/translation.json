@@ -257,7 +257,12 @@
       "Audio" : "Audio",
       "Document" : "Document",
       "Other" : "Other"
-    }
+    },
+    "smart_assist": "Smart Assist",
+    "note_added_successfully": "Note added successfully",
+    "failed_to_add_note": "Failed to add note",
+     "notes_updated_successfully": "Notes updated successfully",
+     "failed_to_update_notes": "Failed to update notes"
   },
   "import_export": {
     "export": "Export",
@@ -696,6 +701,7 @@
         "to": "To",
         "empty_message": "Start a new chat to stay connected.",
         "phone_no_miss": "Please add a phone number to send messages.",
+        "select_from_email": "Select From Email",
         "enter_message": "Please enter message",
         "message_sent_success": "Message sent successfully!",
         "message_send_failed": "Failed to send message!",
@@ -1213,6 +1219,20 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEB",
+    "mar": "MAR",
+    "apr": "APR",
+    "may": "MAY",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AUG",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DEC"
   },
   "sites": {
     "title": "Website",
@@ -2937,7 +2957,23 @@
     "switch_tab": {
       "tab_opportunity": "Opportunity",
       "tab_pipeline": "Pipeline"
-    }
+    },
+    "export_title": "Export",
+    "import_title": "Import",
+    "export_description": "Export opportunities to CSV or PDF",
+    "import_description": "Import opportunities from CSV",
+    "importing": "Importing opportunities...",
+    "preparing_download": "Preparing download...",
+    "sample_csv": "Sample CSV format",
+    "export_csv": "Export as CSV",
+    "export_pdf": "Export as PDF",
+    "export_success": "Opportunities exported as {{format}}",
+    "export_failed": "Failed to export opportunities as {{format}}",
+    "import_success": "File uploaded successfully. The import will be processed shortly.",
+    "import_failed": "Failed to import opportunity. Please try again.",
+     "click_to_upload": "Click to upload",
+    "drag_and_drop": "or drag and drop",
+    "csv_max_size": "CSV (max 1MB)"
   },
   "user_profile": {
     "header_user_profile": " User Profile",
