@@ -219,7 +219,8 @@
     "initial_stage" : "Initial Stage",
     "contact" : "Contact",
     "task" : "Task",
-    "more" : "More"
+    "more" : "More",
+    "dashboard_title":"Dashboard"
 
   },
   "import_export": {

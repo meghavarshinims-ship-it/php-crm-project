@@ -214,7 +214,8 @@
     "initial_stage" : "प्राथमिक स्टेज",
     "contact" : "संपर्क",
     "task" : "कार्य",
-    "more" : "अधिक"
+    "more" : "अधिक",
+    "dashboard_title": "डैशबोर्ड"
   },
   "import_export": {
     "export": "निर्यात",

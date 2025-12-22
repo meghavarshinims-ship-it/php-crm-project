@@ -605,7 +605,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     <>
       <div>
         <Header className="bg-white rounded-none border-b">
-          <h1 className='text-1xl font-bold tracking-tight hidden sm:block'>Dashboard</h1>
+          <h1 className='text-1xl font-bold tracking-tight hidden sm:block'>{t("common.dashboard_title")}</h1>
           <div className='ml-auto flex items-center space-x-4'>
              <NotificationPopup />
             <ProfileDropdown />

@@ -108,7 +108,8 @@
     "next": "Suivant",
     "showing": "Affichage",
     "result": "Résultat",
-    "na": "N/D"
+    "na": "N/D",
+    "dashboard_title": "Tableau de bord"
   },
   "user_role": {
     "title": "Rôles et autorisations",

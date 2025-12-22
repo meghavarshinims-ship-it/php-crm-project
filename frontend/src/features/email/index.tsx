@@ -4,7 +4,6 @@ import {
   getInboxEmail,
   sentEmail,
   markAsReadEmail,
-  markAsUnReadEmail,
   ThreadEmail,
   // getSmsType,
   getListMessage,
@@ -184,35 +183,42 @@ const Email: FC = () => {
   const filteredSent = filterEmails(sentEmails)
 
   const handleSelectEmail = async (email: Email | null) => {
-    // 👇 Close compose when opening any email
-    setShowCompose(false)
+    setShowCompose(false);
+    if (!email) return;
 
-    if (!email) return
-
-    setIsLoadingEmailDetails(true)      // START loader
-    setSelectedEmail(null)
+    setIsLoadingEmailDetails(true);
+    setSelectedEmail(null);
 
     try {
-      const threadResponse = await ThreadEmail(email.id, i18n.language, email.connected_email)
-      // 🔹 Set the selected email with full thread data
-      setSelectedEmail(threadResponse)
+      const threadResponse = await ThreadEmail(
+        email.id,
+        i18n.language,
+        email.connected_email
+      );
+
+      setSelectedEmail(threadResponse);
+
+      // ✅ READ ONLY (no toggle here)
       if (!email.is_read) {
-        await markAsReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
+        console.log("📩 Marking email as READ (click)", {
+          id: email.id,
+          from: email.connected_email,
+        });
+
+        await markAsReadEmail(email.id, email.connected_email);
+
         setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
-        )
-      } else {
-        await markAsUnReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
-        setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
-        )
+          prev.map((e) =>
+            e.id === email.id ? { ...e, is_read: true } : e
+          )
+        );
       }
     } catch (err) {
-      console.error('Failed to update read/unread state:', err)
+      console.error("Failed to open email:", err);
     } finally {
-      setIsLoadingEmailDetails(false)   // STOP loader
+      setIsLoadingEmailDetails(false);
     }
-  }
+  };
 
   useEffect(() => {
     setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
@@ -317,7 +323,7 @@ const Email: FC = () => {
 
                       {/* Email List */}
                       {/* Email List */}
-                      <div className='mt-2 flex-1 overflow-auto'>
+                      <div className='flex-1 overflow-auto'>
                         {isLoadingEmails ? (
                           <EmailListSkeleton />
                         ) : emailSubTab === 'inbox' ? (
@@ -391,7 +397,7 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title={t("inbox.empty_card_title")}
                           description={t("inbox.empty_card_desc")}
-                          primaryButton={{ label:  t('common.compose'), onClick: () => setShowCompose(true) }}
+                          primaryButton={{ label: t('common.compose'), onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
@@ -442,7 +448,7 @@ const Email: FC = () => {
                         <input
                           type="text"
                           placeholder={t("inbox.placeholder_chat")}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                         />
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>

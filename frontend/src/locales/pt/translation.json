@@ -108,7 +108,8 @@
     "next": "Próximo",
     "showing": "Mostrando",
     "result": "Resultado",
-    "na": "N/D"
+    "na": "N/D",
+    "dashboard_title": "Painel"
   },
   "user_role": {
     "title": "Funções e permissões",
