@@ -41,6 +41,7 @@ export interface NotificationsResponse {
 export const getNotifications = async (params?: {
   page?: number;
   is_read?: 0 | 1;
+  lang?: string;
 }): Promise<NotificationsResponse> => {
   const { data } = await axios.get<NotificationsResponse>('/notifications', {
     params,
