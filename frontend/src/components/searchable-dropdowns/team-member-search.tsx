@@ -153,7 +153,6 @@ export const TeamMemberMultiSelect = ({
   label,
   required,
   hideLabel = false,
-  placeholder = 'Select...',
   className,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -161,7 +160,7 @@ export const TeamMemberMultiSelect = ({
     Map<string, { label: string; value: string }>
   >(new Map())
   const fetchingRef = useRef<Set<string>>(new Set())
-  const {i18n} = useTranslation();
+  const {t, i18n} = useTranslation();
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -277,8 +276,8 @@ export const TeamMemberMultiSelect = ({
       <SearchableMultiSelect
         value={normalizedValue}
         onValueChange={onValueChange}
-        placeholder={placeholder}
-        searchPlaceholder="Search..."
+        placeholder={t('common.search')}
+        searchPlaceholder={t('common.search')}
         emptyMessage="No team members found."
         className={cn('w-full', errorMessage && 'border-destructive', className)}
         onSearch={async (searchValue) => {
