@@ -3185,5 +3185,81 @@
       "done_button": "Concluir",
       "initiated_message": "A importação de contatos foi iniciada."
     }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Ações em massa",
+      "subtitle": "Veja estatísticas detalhadas e informações de progresso para sua solicitação de ação em massa"
+    },
+    "filters": {
+      "all_status": "Todos os status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Rótulo da ação",
+        "type": "Tipo",
+        "status": "Status",
+        "user": "Usuário",
+        "created_at": "Criado em",
+        "completed_at": "Concluído em",
+        "statistics": "Estatísticas"
+      },
+      "status": {
+        "completed": "Concluído",
+        "uploaded": "Enviado",
+        "failed": "Falhou",
+        "processing": "Processando",
+        "queued": "Na fila"
+      },
+      "type": {
+        "create": "Criar",
+        "update": "Atualizar",
+        "create_or_update": "Criar e atualizar"
+      },
+      "empty": {
+        "title": "Nenhuma ação em massa encontrada",
+        "description": "Comece importando ou exportando contatos"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Estatísticas de importação em massa"
+      },
+      "upload_details": {
+        "title": "Detalhes do envio",
+        "file": "Arquivo",
+        "type": "Tipo",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total de linhas",
+        "success": "Sucesso",
+        "warning": "Aviso",
+        "error": "Erro"
+      },
+      "tabs": {
+        "all": "Todos",
+        "success": "Sucesso",
+        "warning": "Avisos",
+        "error": "Erros"
+      },
+      "table": {
+        "columns": {
+          "row": "Linha",
+          "first_name": "Nome",
+          "last_name": "Sobrenome",
+          "email": "E-mail",
+          "status": "Status",
+          "message": "Mensagem",
+          "created_at": "Criado em"
+        }
+      },
+      "download": {
+        "button": "Baixar",
+        "downloading": "Baixando..."
+      },
+      "empty": "Nenhum registro de {{tab}} encontrado",
+      "no_data": "Nenhuma estatística disponível"
+    }
   }
 }

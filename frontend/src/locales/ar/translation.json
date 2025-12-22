@@ -3535,5 +3535,81 @@
       "done_button": "تم",
       "initiated_message": "تم بدء استيراد جهات الاتصال."
     }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "إجراءات جماعية",
+      "subtitle": "اطّلع على إحصائيات مفصلة ومعلومات التقدم لطلبات الإجراءات الجماعية الخاصة بك"
+    },
+    "filters": {
+      "all_status": "كل الحالات"
+    },
+    "table": {
+      "columns": {
+        "action_label": "اسم الإجراء",
+        "type": "النوع",
+        "status": "الحالة",
+        "user": "المستخدم",
+        "created_at": "تاريخ الإنشاء",
+        "completed_at": "تاريخ الاكتمال",
+        "statistics": "الإحصائيات"
+      },
+      "status": {
+        "completed": "مكتمل",
+        "uploaded": "تم الرفع",
+        "failed": "فشل",
+        "processing": "جارٍ المعالجة",
+        "queued": "في قائمة الانتظار"
+      },
+      "type": {
+        "create": "إنشاء",
+        "update": "تحديث",
+        "create_or_update": "إنشاء وتحديث"
+      },
+      "empty": {
+        "title": "لم يتم العثور على إجراءات جماعية",
+        "description": "ابدأ باستيراد أو تصدير جهات الاتصال"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "إحصائيات الاستيراد الجماعي"
+      },
+      "upload_details": {
+        "title": "تفاصيل التحميل",
+        "file": "الملف",
+        "type": "النوع",
+        "status": "الحالة"
+      },
+      "cards": {
+        "total_rows": "إجمالي الصفوف",
+        "success": "ناجحة",
+        "warning": "تحذيرات",
+        "error": "أخطاء"
+      },
+      "tabs": {
+        "all": "الكل",
+        "success": "ناجحة",
+        "warning": "تحذيرات",
+        "error": "أخطاء"
+      },
+      "table": {
+        "columns": {
+          "row": "الصف",
+          "first_name": "الاسم الأول",
+          "last_name": "اسم العائلة",
+          "email": "البريد الإلكتروني",
+          "status": "الحالة",
+          "message": "الرسالة",
+          "created_at": "تاريخ الإنشاء"
+        }
+      },
+      "download": {
+        "button": "تنزيل",
+        "downloading": "جارٍ التنزيل..."
+      },
+      "empty": "لا توجد سجلات {{tab}}",
+      "no_data": "لا توجد إحصائيات متاحة"
+    }
   }
 }

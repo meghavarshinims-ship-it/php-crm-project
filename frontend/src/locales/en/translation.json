@@ -3461,5 +3461,81 @@
       "done_button": "Done",
       "initiated_message": "Contacts import has been initiated."
     }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Bulk Actions",
+      "subtitle": "View detailed statistics and progress information for your bulk action request"
+    },
+    "filters": {
+      "all_status": "All Status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Action Label",
+        "type": "Type",
+        "status": "Status",
+        "user": "User",
+        "created_at": "Created",
+        "completed_at": "Completed",
+        "statistics": "Statistics"
+      },
+      "status": {
+        "completed": "Completed",
+        "uploaded": "Uploaded",
+        "failed": "Failed",
+        "processing": "Processing",
+        "queued": "Queued"
+      },
+      "type": {
+        "create": "Create",
+        "update": "Update",
+        "create_or_update": "Create and Update"
+      },
+      "empty": {
+        "title": "No bulk actions found",
+        "description": "Start by importing or exporting contacts"
+      }
+    },
+    "stats": {
+      "header": {
+        "title": "Bulk Import Stats"
+      },
+      "upload_details": {
+        "title": "Upload Details",
+        "file": "File",
+        "type": "Type",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total Rows",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "tabs": {
+        "all": "All",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error"
+      },
+      "table": {
+        "columns": {
+          "row": "Row",
+          "first_name": "First Name",
+          "last_name": "Last Name",
+          "email": "Email",
+          "status": "Status",
+          "message": "Message",
+          "created_at": "Created At"
+        }
+      },
+      "download": {
+        "button": "Download",
+        "downloading": "Downloading..."
+      },
+      "empty": "No {{tab}} logs found",
+      "no_data": "No statistics available"
+    }
   }
 }
