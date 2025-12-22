@@ -257,7 +257,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                                     setActionMenuOpen(false); // ✅ use null, not false
                                 }}
                             >
-                                {t("sequence.edit")}
+                                {t("common.edit")}
                             </div>
                             {/* <div
                                                                             className="px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50 transition"
