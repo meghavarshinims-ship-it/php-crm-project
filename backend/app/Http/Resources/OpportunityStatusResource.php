@@ -16,7 +16,7 @@ class OpportunityStatusResource extends JsonResource
     public function toArray(Request $request): array
     {
         $lang = $request->get('lang', 'en');
-        $translate = $request->get('translation', false);
+        $translate = $request->get('translation', true);
         return [
             "id" => $this->id,
             "status" => $translate ? DynamicTranslator::auto_translate($this->status, $lang) : $this->status,
