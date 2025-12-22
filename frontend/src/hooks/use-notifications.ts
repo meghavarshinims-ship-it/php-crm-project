@@ -7,6 +7,7 @@ import {
   type Notification,
 } from '@/api/notifications';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 export function useNotifications() {
   const queryClient = useQueryClient();
@@ -15,10 +16,12 @@ export function useNotifications() {
   const [allNotifications, setAllNotifications] = React.useState<Notification[]>([]);
 
   const isReadFilter = activeTab === 'unread' ? 0 : undefined;
-
+  const { i18n } = useTranslation();
+  
+const lang = i18n.language;
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['notifications', page, isReadFilter],
-    queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined }),
+    queryKey: ['notifications', page, isReadFilter, lang],
+    queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined, lang }),
     refetchInterval: 30000,
   });
 

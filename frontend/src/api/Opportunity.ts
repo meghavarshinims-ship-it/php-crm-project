@@ -322,6 +322,7 @@ interface GetOpportunitiesParams {
   view: string;
   pipeline_id: number;
   stage_id: number;
+  lang?: string;
 }
 
 export const getOpportunitiesByStage = async (params: GetOpportunitiesParams) => {
