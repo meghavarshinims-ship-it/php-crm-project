@@ -10,11 +10,10 @@ type Params = {
   lang?: string
 }
 
-export const listTeamMembers = async (params: Params, lang?: string) => {
+export const listTeamMembers = async (params: Params) => {
   const { data } = await axios.get<TeamMemberResponse>(`/employees`, {
     params: {
       ...params,
-      lang,
     },
   })
   return data

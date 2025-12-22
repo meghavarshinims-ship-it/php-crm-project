@@ -243,7 +243,19 @@
     "failed_to_delete_folder_permenant": "Falha ao excluir pasta permanentemente. Por favor, tente novamente.",
     "assetes_delete_title": "Excluir Item",
     "assetes_delete_description": "Tem certeza de que deseja excluir este item? Esta ação não pode ser desfeita.",
-    "assetes_delete_description_with_name": "Tem certeza de que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita."
+    "assetes_delete_description_with_name": "Tem certeza de que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita.",
+    "upload_files": "Enviando arquivos...",
+    "show_details": "Mostrar detalhes",
+    "file_renamed_succesfully": "Arquivo renomeado com sucesso!",
+    "failed_to_rename_file": "Falha ao renomear o arquivo. Tente novamente.",
+    "folder": "Pasta",
+    "fileTypes": {
+      "Image": "Imagem",
+      "Video": "Vídeo",
+      "Audio": "Áudio",
+      "Document": "Documento",
+      "Other": "Outro"
+    }
   },
   "import_export": {
     "export": "Exportar",

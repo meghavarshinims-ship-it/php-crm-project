@@ -209,9 +209,9 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       setLoading(true)
       await rename({ id: selectedFile.id, name: newName })
       setIsRenameOpen(false)
-      toast.success('File renamed successfully!', { duration: 3000 })
+      toast.success(t('common.file_renamed_succesfully'), { duration: 3000 })
     } catch (_) {
-      toast.error('Failed to rename file. Please try again.', {
+      toast.error(t('common.failed_to_rename_file'), {
         duration: 3000,
       })
     } finally {

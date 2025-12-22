@@ -243,7 +243,19 @@
     "failed_to_delete_folder_permenant": "Échec de la suppression définitive du dossier. Veuillez réessayer.",
     "assetes_delete_title": "Supprimer l'Élément",
     "assetes_delete_description": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action ne peut pas être annulée.",
-    "assetes_delete_description_with_name": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée."
+    "assetes_delete_description_with_name": "Êtes-vous sûr de vouloir supprimer \"{{name}}\" ? Cette action ne peut pas être annulée.",
+    "upload_files": "Téléchargement des fichiers...",
+    "show_details": "Afficher les détails",
+    "file_renamed_succesfully": "Fichier renommé avec succès !",
+    "failed_to_rename_file": "Échec du renommage du fichier. Veuillez réessayer.",
+    "folder": "Dossier",
+    "fileTypes": {
+      "Image": "Image",
+      "Video": "Vidéo",
+      "Audio": "Audio",
+      "Document": "Document",
+      "Other": "Autre"
+    }
   },
   "import_export": {
     "export": "Exporter",
