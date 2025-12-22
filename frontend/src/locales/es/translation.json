@@ -330,7 +330,7 @@
     "update": "Actualizar"
   },
   "dashboard": {
-     "main_menu": "MENÚ PRINCIPAL",
+    "main_menu": "MENÚ PRINCIPAL",
     "title": "Panel de Control",
     "welcome": "Bienvenido",
     "pipelineValue": "Valor del Pipeline",
@@ -410,7 +410,7 @@
     "reseller_billing": "Facturación",
     "reseller_invoice": "Factura",
     "beta": "Beta",
-     "campaign": "Campaña"
+    "campaign": "Campaña"
   },
   "contact": {
     "change_status": "Cambiar estado",
@@ -1378,17 +1378,47 @@
     "trigger_require": "¡El disparador es obligatorio!",
     "sequence_require": "¡La secuencia es obligatoria!",
     "save_workflow_fail": "¡Error al guardar el flujo de trabajo!",
-      "error_select_module": "Por favor, selecciona un módulo válido",
-  "error_select_trigger": "Por favor, selecciona un disparador válido",
-  "placeholder_cc": "Cc",
+    "error_select_module": "Por favor, selecciona un módulo válido",
+    "error_select_trigger": "Por favor, selecciona un disparador válido",
+    "placeholder_cc": "Cc",
     "placeholder_bcc": "Cco",
     "invalid_email": "Correo electrónico inválido",
     "workflow": "Flujo de trabajo",
-  "updated": "actualizado",
-  "created": "creado",
-  "successfully": "exitosamente",
-  "valid_email_address": "Por favor, introduce una dirección de correo electrónico válida"
-
+    "updated": "actualizado",
+    "created": "creado",
+    "successfully": "exitosamente",
+    "valid_email_address": "Por favor, introduce una dirección de correo electrónico válida",
+    "allow_reentry": "Permitir Reingreso",
+    "allow_reentry_description": "Permite que un contacto reingrese a este flujo de trabajo una vez que lo haya abandonado.",
+    "label_multiple_opportunities": "Permitir Múltiples Oportunidades",
+    "multiple_opportunities_description": "Permite que un contacto con múltiples oportunidades ingrese al flujo de trabajo como ejecuciones separadas.",
+    "label_stop_on_response": "Detener al Responder",
+    "label_communication": "Comunicación",
+    "stop_on_response_description": "Termina el flujo de trabajo para un contacto si responde a un mensaje enviado desde este flujo de trabajo.",
+    "label_timezone": "Zona Horaria",
+    "placeholder_timezone": "Seleccionar Zona Horaria",
+    "timezone_description": "Los pasos de espera procederán basándose en esta zona horaria.",
+    "label_time_window": "Ventana de Tiempo",
+    "label_specific_time": "Tiempo Específico",
+    "specific_time_description": "Restringir que las acciones se envíen fuera de la ventana definida.",
+    "start_time": "Hora de Inicio",
+    "end_time": "Hora de Fin",
+    "include_days": "Incluir Días",
+    "label_mark_as_read": "Marcar como Leído",
+    "mark_as_read_description": "Activa esto si quieres que las conversaciones con las que interactúa este flujo de trabajo se marquen como leídas.",
+    "learn_more": "Aprender Más",
+    "sender_details": "Detalles del Remitente",
+    "contact": "Contacto",
+    "queue": {
+      "monday": "Lunes",
+      "tuesday": "Martes",
+      "wednesday": "Miércoles",
+      "thursday": "Jueves",
+      "friday": "Viernes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "email": "correo electrónico"
   },
   "email_template": {
     "header_email": "Plantillas de Correo",
@@ -1432,22 +1462,22 @@
     "folder_required": "La carpeta es obligatoria",
     "main_required": "El contenido principal es obligatorio",
     "email_subject_required": "El asunto del correo es obligatorio",
-"folder_select": "La selección de carpeta es obligatoria",
-"email_marketing": "Marketing por correo electrónico",
-"template_lists": "Listas de plantillas",
-"failed_message": "Error al cargar las plantillas de correo electrónico. Inténtalo de nuevo.",
-"no_template": "No se encontraron plantillas",
-"edit_email_template": "Editar plantilla de correo electrónico",
-"loading_template_data": "Cargando datos de la plantilla...",
-"placeholder_subject": "Ingresar asunto",
-"no_folders": "No se encontraron carpetas",
-"enter_subject": "Ingresar asunto",
-"enter_description": "Ingresar descripción",
-"loading": "Cargando...",
-"ready": "Listo",
-"title": "Título",
-"updated_on": "Actualizado el",
-"updated_by": "Actualizado por"
+    "folder_select": "La selección de carpeta es obligatoria",
+    "email_marketing": "Marketing por correo electrónico",
+    "template_lists": "Listas de plantillas",
+    "failed_message": "Error al cargar las plantillas de correo electrónico. Inténtalo de nuevo.",
+    "no_template": "No se encontraron plantillas",
+    "edit_email_template": "Editar plantilla de correo electrónico",
+    "loading_template_data": "Cargando datos de la plantilla...",
+    "placeholder_subject": "Ingresar asunto",
+    "no_folders": "No se encontraron carpetas",
+    "enter_subject": "Ingresar asunto",
+    "enter_description": "Ingresar descripción",
+    "loading": "Cargando...",
+    "ready": "Listo",
+    "title": "Título",
+    "updated_on": "Actualizado el",
+    "updated_by": "Actualizado por"
   },
   "inbox": {
     "label_inbox": "Bandeja de entrada",
@@ -1602,7 +1632,7 @@
     "update_message": "Actualizando proveedor de almacenamiento",
     "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento...",
     "link_copied": "Enlace copiado al portapapeles",
-"updated": "Proveedor de almacenamiento actualizado a: "
+    "updated": "Proveedor de almacenamiento actualizado a: "
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",
@@ -2246,9 +2276,9 @@
       "add_account_send_receive_mail": "Agrega una cuenta para comenzar a enviar y recibir correos electrónicos",
       "add_other_account": "Agregar otra cuenta",
       "signout_all_account": "Eliminar todas las cuentas",
-       "switching": "Cambiando...",
-  "manage_account": "Gestionar cuentas",
-  "switch_account": "Cambiando cuenta..."
+      "switching": "Cambiando...",
+      "manage_account": "Gestionar cuentas",
+      "switch_account": "Cambiando cuenta..."
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2974,7 +3004,7 @@
       }
     }
   },
-   "phone": {
+  "phone": {
     "title": "Telefone",
     "faile_to_load_numbers": "Falha ao carregar números",
     "number": "Números",
@@ -3318,5 +3348,14 @@
       "done_button": "Listo",
       "initiated_message": "Se ha iniciado la importación de contactos."
     }
+  },
+  "notification": {
+    "label_notification": "Notificación",
+    "mark_ad_read": "Marcar todo como leído",
+    "all": "Todo",
+    "unread": "No leído",
+    "no_notification": "Aún no hay notificaciones",
+    "no_unread": "No hay notificaciones no leídas"
   }
+
 }
