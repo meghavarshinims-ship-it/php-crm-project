@@ -8,7 +8,6 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import { useQuery } from "@tanstack/react-query"
 import { getTeamMemberById, listTeamMembers } from "@/features/calendar/api/list-team-members"
 import { cn } from "@/lib/utils"
-import i18n from "@/i18n"
 import { useTranslation } from "react-i18next";
 
 
@@ -26,7 +25,7 @@ type Props = {
 const useListTeamMembers = (params: any) => {
   return useQuery({
     queryKey: ["team-members", params],
-    queryFn: async () => listTeamMembers(params,i18n.language),
+    queryFn: async () => listTeamMembers(params,),
   })
 }
 
@@ -34,7 +33,6 @@ export const TeamMemberMultiSelect = ({
   value = [],
   onValueChange,
   errorMessage,
-  placeholder = "Select...",
   className,
 }: Props) => {
   const [open, setOpen] = useState(false)
@@ -134,7 +132,7 @@ const selectedLabels =
               className
             )}
           >
-            <span className="truncate">{selectedLabels || placeholder}</span>
+            <span className="truncate">{selectedLabels || t("common.select")}</span>
             <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
           </Button>
         </PopoverTrigger>
