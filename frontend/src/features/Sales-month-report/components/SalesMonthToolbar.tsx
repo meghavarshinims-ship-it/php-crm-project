@@ -81,7 +81,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 }, i18n.language);
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch (err) {
                 console.error("Team members fetch error:", err);

@@ -83,7 +83,7 @@ const { t, i18n } = useTranslation();
         setLoading(true)
         const fetchTeamMembers = async () => {
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 }, i18n.language);
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language });
                 const members = res?.data || [];
                 const allOwnerIds = members.map((m: any) => m.id);
                 setOwnerIds(allOwnerIds);
