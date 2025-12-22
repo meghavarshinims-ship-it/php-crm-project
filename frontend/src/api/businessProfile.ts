@@ -47,18 +47,18 @@ export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> 
     return data.data;
 };
 
-export const getAllBusinessType = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-types`);
+export const getAllBusinessType = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-types?lang=${lang}`);
     return data.data;
 };
 
-export const getAllBusinessIndustry = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-industries`);
+export const getAllBusinessIndustry = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-industries?lang=${lang}`);
     return data.data;
 };
 
-export const getAllBusinessRegIdTypes = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-registration-types`);
+export const getAllBusinessRegIdTypes = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-registration-types?lang=${lang}`);
     return data.data;
 };
 
