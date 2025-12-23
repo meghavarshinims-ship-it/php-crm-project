@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react';
 import { SearchableSingleSelect } from '@/components/SearchableSingleSelect';
+import { useTranslation } from 'react-i18next';
 import { useSaveFieldMapping } from '../hooks/useContactUpload';
 
 // ============================================
@@ -44,6 +45,8 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
   onContinue,
   onBack,
 }) => {
+  const { t } = useTranslation();
+
   const [fields, setFields] = useState<UploadField[]>([]);
   const saveMapping = useSaveFieldMapping();
 
@@ -77,7 +80,6 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
   // Handle mapping changes
   const handleMappingChange = (index: number, value: string) => {
-    debugger
     setFields((prevFields) =>
       prevFields.map((field, i) =>
         i === index
@@ -126,31 +128,37 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Field Mapping</h2>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          {t('upload.mapping.title')}
+        </h2>
         <p className="text-sm text-gray-600">
-          File: <span className="font-medium">{initiatedResponse?.file_name}</span>
+          {t('upload.mapping.file_label')}{' '}
+          <span className="font-medium">{initiatedResponse?.file_name}</span>
         </p>
       </div>
 
       {/* Mapping Guide */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="text-sm font-medium text-blue-900 mb-1">Mapping guide</h3>
+        <h3 className="text-sm font-medium text-blue-900 mb-1">
+          {t('upload.mapping.guide.title')}
+        </h3>
         <p className="text-sm text-blue-700">
-          Ensure all required fields are correctly mapped for a smooth import process. Validate
-          and finalize your data before completing the import.
+          {t('upload.mapping.guide.description')}
         </p>
         <p className="text-sm text-blue-700 mt-2">
-          <strong>Note:</strong> Each field can only be mapped once. Already mapped fields will be
-          disabled in other dropdowns.
+          <strong>{t('upload.mapping.guide.note_title')}</strong>{' '}
+          {t('upload.mapping.guide.note_body')}
         </p>
       </div>
 
       {/* Required Fields Info */}
       <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-        <h4 className="text-sm font-medium text-gray-700">Mandatory fields to map</h4>
+        <h4 className="text-sm font-medium text-gray-700">
+          {t('upload.mapping.mandatory.title')}
+        </h4>
         <div className="space-y-1">
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">•</span> First Name
+            <span className="mr-2">•</span> {t('upload.mapping.mandatory.first_name')}
             {isFirstNameMapped ? (
               <CheckCircle className="w-4 h-4 text-green-600 ml-2" />
             ) : (
@@ -158,7 +166,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
             )}
           </div>
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">•</span> Email
+            <span className="mr-2">•</span> {t('upload.mapping.mandatory.email')}
             {isEmailMapped ? (
               <CheckCircle className="w-4 h-4 text-green-600 ml-2" />
             ) : (
@@ -175,19 +183,19 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Column header in file
+                  {t('upload.mapping.table.column_header')}
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Preview Information
+                  {t('upload.mapping.table.preview_information')}
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
+                  {t('upload.mapping.table.status')}
                 </th>
                 {/* <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Object
                 </th> */}
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Fields
+                  {t('upload.mapping.table.fields')}
                 </th>
               </tr>
             </thead>
@@ -225,9 +233,9 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
                         }))}
                         value={field.mappedTo || ''}
                         onValueChange={(value) => handleMappingChange(index, value)}
-                        placeholder="Please Select"
-                        searchPlaceholder="Search fields..."
-                        emptyMessage="No fields found"
+                        placeholder={t('upload.mapping.select.placeholder')}
+                        searchPlaceholder={t('upload.mapping.select.search_placeholder')}
+                        emptyMessage={t('upload.mapping.select.empty_message')}
                         className="w-full"
                       />
                     </td>
@@ -244,7 +252,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start">
           <AlertCircle className="w-5 h-5 text-yellow-600 mr-3 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-yellow-800">
-            Please map the mandatory fields: Email and First Name before continuing.
+            {t('upload.mapping.warnings.mandatory_unmapped')}
           </p>
         </div>
       )}
@@ -254,7 +262,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
           <CheckCircle className="w-5 h-5 text-green-600 mr-3 mt-0.5 flex-shrink-0" />
           <p className="text-sm text-green-800">
-            Mandatory fields are mapped successfully! You can now proceed to the next step.
+            {t('upload.mapping.success.mandatory_mapped')}
           </p>
         </div>
       )}
@@ -266,7 +274,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
           disabled={saveMapping.isPending}
           className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Back
+          {t('upload.mapping.actions.back')}
         </button>
         <button
           onClick={handleContinue}
@@ -276,11 +284,11 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
           {saveMapping.isPending ? (
             <>
               <span className="animate-spin mr-2">⏳</span>
-              Processing...
+              {t('upload.mapping.actions.processing')}
             </>
           ) : (
             <>
-              Continue
+              {t('upload.mapping.actions.continue')}
               <ArrowRight className="w-4 h-4 ml-2" />
             </>
           )}

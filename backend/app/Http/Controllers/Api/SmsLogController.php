@@ -42,7 +42,11 @@ class SmsLogController extends Controller
     public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+        ]);
         $user = $request->user();
 
         // Build base filter (used for determining groups)

@@ -34,8 +34,6 @@ import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useCont
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
 
-
-
 type Email = {
   id: number
   sender: string
@@ -81,8 +79,8 @@ const Email: FC = () => {
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
-  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp);
-  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp);
+  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp,i18n.language);
+  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp,i18n.language);
 
 
   type ChatMessage = { text: string; fromMe?: boolean }
@@ -116,7 +114,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (activeTab === 'chat') {
       setIsLoadingChats(true)
-      getListMessage()
+      getListMessage({ lang: i18n.language})
         .then((res) => {
           setchatDetails(res)
         })

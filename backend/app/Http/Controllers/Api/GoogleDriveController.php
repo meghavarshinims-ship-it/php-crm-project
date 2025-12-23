@@ -14,6 +14,7 @@ use Google\Service\Drive\DriveFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
+use App\Helpers\DynamicTranslator;
 
 class GoogleDriveController extends Controller
 {
@@ -80,7 +81,7 @@ class GoogleDriveController extends Controller
 public function listFolders(Request $request)
 {
     $lang = $request->input('lang', 'en');
-    $translate = $lang !== 'en';
+    $translate = true;
     
     $status = $this->resolver->status();
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -136,8 +137,7 @@ public function listFolders(Request $request)
             
             $formattedFolders[] = [
                 'id' => $folder->getId(),
-                'name' => $folderName,
-                'name_display' => $translate ? DynamicTranslator::auto_translate($folderName, $lang) : $folderName,
+                'name' => $translate ? DynamicTranslator::auto_translate($folderName,$lang) : $folderName,
                 'timestamp' => $folder->getModifiedTime(),
                 'webViewLink' => $folder->getWebViewLink(),
                 'thumbnailLink' => $folder->getThumbnailLink(),
@@ -146,7 +146,13 @@ public function listFolders(Request $request)
         }
         
         $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId, $lang);
+        
 
+        return response()->json([
+            'folders'        => $formattedFolders,
+            'current_folder' => $folderId,
+            'breadcrumbs' =>  $breadcrumbs,
+        ]);
         return response()->json([
             'code' => 200,
             'message' => $translate ? DynamicTranslator::auto_translate("Folders retrieved successfully", $lang) : "Folders retrieved successfully",
@@ -167,8 +173,9 @@ public function listFolders(Request $request)
         ]);
     }
 }
-protected function getFolderBreadcrumbs($drive, $folderId)
+protected function getFolderBreadcrumbs($drive, $folderId,$lang)
 {
+    $translate = true;
     $breadcrumbs = [];
 
     while ($folderId && $folderId !== 'root') {
@@ -177,7 +184,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
         array_unshift($breadcrumbs, [
             'id' => $folder->getId(),
-            'name' => $folder->getName(),
+            'name' => $translate ? DynamicTranslator::auto_translate($folder->getName(),$lang) : $folder->getName()
         ]);
 
         $parents = $folder->getParents();
@@ -198,6 +205,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
     public function listFiles(Request $request)
     {
+         $lang = $request->input('lang', 'en');
         $status = $this->resolver->status();
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             return response()->json(['error' => 'Provider not supported'], 400);
@@ -251,16 +259,39 @@ protected function getFolderBreadcrumbs($drive, $folderId)
             // Format files
             $formatted = [];
             foreach ($files as $file) {
-                $mimeType = $file->getMimeType();
-                $shortType = explode('/', $mimeType)[1] ?? null;
-
-                 if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+                 $mimeType  = $file->getMimeType();
+                  $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
+                }
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
                 }
                 
                 $formatted[] = [
                     'id' => $file->getId(),
-                    'name' => $file->getName(),
+                    'name' => DynamicTranslator::auto_translate($file->getName(),$lang),
                     'mimetype'       => $shortType,
                     'size' => $file->getSize() ? (int)$file->getSize() : 0,
                     'size_formatted' => $this->formatFileSize($file->getSize()),
@@ -792,40 +823,77 @@ protected function getFolderBreadcrumbs($drive, $folderId)
     }
 
     public function downloadFile($id)
-    {
-        $status = $this->resolver->status();
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            [$client, $drive] = $this->googleClientFromTenant();
+    if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        [$client, $drive] = $this->googleClientFromTenant();
 
-            // Get file metadata
-            $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
-            $filename = $file->getName();
+        // 1️⃣ Get metadata
+        $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
+        $mimeType = $file->getMimeType();
+        $filename = $file->getName();
 
-            // Download file content
+        // 2️⃣ Google Docs → EXPORT map
+        $exportMap = [
+            'application/vnd.google-apps.document'
+                => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+
+            'application/vnd.google-apps.spreadsheet'
+                => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+
+            'application/vnd.google-apps.presentation'
+                => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        ];
+
+        // 3️⃣ Download OR Export
+        if (isset($exportMap[$mimeType])) {
+            // ✅ EXPORT (Google Docs/Sheets/Slides)
+            $response = $drive->files->export(
+                $id,
+                $exportMap[$mimeType],
+                ['alt' => 'media']
+            );
+
+            // Fix filename extension
+            $filename = pathinfo($filename, PATHINFO_FILENAME);
+            $filename .= match ($mimeType) {
+                'application/vnd.google-apps.document' => '.docx',
+                'application/vnd.google-apps.spreadsheet' => '.xlsx',
+                'application/vnd.google-apps.presentation' => '.pptx',
+            };
+
+            $downloadMime = $exportMap[$mimeType];
+        } else {
+            // ✅ NORMAL FILE
             $response = $drive->files->get($id, ['alt' => 'media']);
-            $content = $response->getBody()->getContents();
-
-            return response($content, 200)
-                ->header('Content-Type', $file->getMimeType())
-                ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+            $downloadMime = $mimeType;
         }
 
-        // Default implementation for other providers
-        $disk = $this->resolver->disk();
-        $filename = Str::of($id)->afterLast('/')->value();
-        $stream = $disk->readStream($id);
+        // 4️⃣ Stream content
+        $content = $response->getBody()->getContents();
 
-        return Response::stream(function () use ($stream) {
-            fpassthru($stream);
-        }, 200, [
-            'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ]);
+        return response($content, 200)
+            ->header('Content-Type', $downloadMime)
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
     }
+
+    // 🔹 Non-Google providers (unchanged)
+    $disk = $this->resolver->disk();
+    $filename = Str::of($id)->afterLast('/')->value();
+    $stream = $disk->readStream($id);
+
+    return Response::stream(function () use ($stream) {
+        fpassthru($stream);
+    }, 200, [
+        'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
+        'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+    ]);
+}
 
    public function listTrash(Request $request)
 {
+    $lang = $request->input('lang', 'en');
     $status = $this->resolver->status();
 
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -886,16 +954,40 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         if ($isFolder) $totalFolders++;
         else $totalFiles++;
 
-        $mimeType = $file->getMimeType();
-        $shortType = explode('/', $mimeType)[1] ?? null;
-         if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+        $mimeType  = $file->getMimeType();
+        $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
                 }
-
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
+                }
+          
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),
-            'name'          => $file->getName(),
+            'name'          => DynamicTranslator::auto_translate($file->getName(),$lang),
             'size'          => $file->getSize() ? (int)$file->getSize() : 0,
             'size_formatted'=> $this->formatFileSize($file->getSize()),
             'timestamp'     => $file->getModifiedTime(),

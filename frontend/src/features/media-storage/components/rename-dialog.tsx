@@ -54,6 +54,11 @@ export function RenameDialog({
       setError(isFolder ? 'Folder name is required' : 'File name is required')
       return false
     }
+
+    if (name.trim().length > 50) {
+      setError(isFolder ? 'Folder name cannot exceed 50 characters' : 'File name cannot exceed 50 characters')
+      return false
+    }
     
     if (!regex.test(name)) {
       setError(isFolder 

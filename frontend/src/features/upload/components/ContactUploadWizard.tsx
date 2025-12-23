@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { CheckCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import FileUploadStep from './FileUploadStep';
 import { FieldMappingStep, ApiResponse } from './FieldMappingStep';
 import ImportProgressStep from './ProgressStep';
@@ -14,11 +15,13 @@ interface StepIndicatorProps {
 }
 
 const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
+  const { t } = useTranslation();
+
   const steps = [
-    { id: 'upload', label: 'Start', step: 1 },
-    { id: 'upload-complete', label: 'Upload', step: 2 },
-    { id: 'mapping', label: 'Map', step: 3 },
-    { id: 'progress', label: 'Done', step: 4 },
+    { id: 'upload', label: t('upload.steps.start'), step: 1 },
+    { id: 'upload-complete', label: t('upload.steps.upload'), step: 2 },
+    { id: 'mapping', label: t('upload.steps.map'), step: 3 },
+    { id: 'progress', label: t('upload.steps.done'), step: 4 },
   ];
 
   // Map step IDs to indices
@@ -86,6 +89,8 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
 // MAIN WIZARD COMPONENT
 // ============================================
 const ContactUploadWizard: React.FC = () => {
+  const { t } = useTranslation();
+
   const [currentStep, setCurrentStep] = useState<'upload' | 'mapping' | 'progress'>('upload');
   const [initiatedResponse, setInitiatedResponse] = useState<ApiResponse>({
     upload_id: 0,
@@ -100,8 +105,12 @@ const ContactUploadWizard: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Imports</h1>
-          <p className="text-gray-600">Import contacts</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            {t('upload.wizard_title')}
+          </h1>
+          <p className="text-gray-600">
+            {t('upload.wizard_subtitle')}
+          </p>
 
           {/* Progress Steps */}
           <StepIndicator currentStep={currentStep} />
@@ -129,7 +138,7 @@ const ContactUploadWizard: React.FC = () => {
               progress={{
                 stage: 'complete',
                 percentage: 100,
-                message: 'Contacts import has been initiated.',
+                message: t('upload.progress.initiated_message'),
               }}
             />
           )}

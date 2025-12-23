@@ -316,11 +316,11 @@ useEffect(() => {
 
                 if (response)
                     await updatePipelineStages(reorderPayload);
-                toast.success("Pipeline updated successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_updated_successfully"), { duration: 3000 });
                 setSelectedPipeline(editDataId)
             } else {
                 await CreatePiplines(payload)
-                toast.success("Pipeline added successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_added_successfully"), { duration: 3000 });
             }
 
             resetForm();
@@ -483,7 +483,7 @@ useEffect(() => {
                                             >
                                                 <Trash2 className="w-4 h-4 flex-shrink-0" />
                                                 <span className="text-sm">
-                                                    {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? 'Deleting...' : 'Delete'}
+                                                    {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? t("common.deleting") : t("common.delete")}
                                                 </span>
                                             </Button>
                                         )}

@@ -315,7 +315,7 @@ function AddContact(): React.ReactElement {
 
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       form.setError('profilePicture', {
-        message: 'Please upload a valid image file (JPEG or PNG)',
+        message: t("common.invalid_image"),
       })
       return
     }
@@ -470,9 +470,19 @@ function AddContact(): React.ReactElement {
         )
         // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
+        // setRelationshipOptions(
+        //   relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        // )
+        const options: any = Object.entries(relationshipsRes).map(
+          ([key, value]) => ({
+            label: value,
+            value: key,
+          })
+        );
+
+        setRelationshipOptions(options);
+
+
       } catch (err) {
         console.error('Failed to load form options:', err)
       }
@@ -738,15 +748,15 @@ function AddContact(): React.ReactElement {
     })
   }, [])
 
- 
-  
+
+
   // Re-validate form when language changes to update error messages
   useEffect(() => {
     if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
       form.trigger() // Re-validate all fields to update error messages
     }
   }, [i18n.language, form])
-  
+
   return (
     <>
       {isSubmitting && (
@@ -1017,19 +1027,19 @@ function AddContact(): React.ReactElement {
                   placeholder={t("common.source_url")}
                   type="url"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     isValidUrl: (value: string) => {
-                  //       if (!value) return true; // allow empty if not required
-                  //       try {
-                  //         new URL(value);
-                  //         return true;
-                  //       } catch {
-                  //         return 'Please enter a valid URL.';
-                  //       }
-                  //     }
-                  //   }
-                  // }}
+                // rules={{
+                //   validate: {
+                //     isValidUrl: (value: string) => {
+                //       if (!value) return true; // allow empty if not required
+                //       try {
+                //         new URL(value);
+                //         return true;
+                //       } catch {
+                //         return 'Please enter a valid URL.';
+                //       }
+                //     }
+                //   }
+                // }}
                 />
 
 

@@ -14,6 +14,7 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { contactKeys } from "@/hooks/queries/useContactQueries"
+import { useTranslation } from "react-i18next"
 
 type Props = {
     open: boolean
@@ -25,6 +26,7 @@ type Props = {
 const ConfirmDeleteDocument = ({ open, setOpen, deleteDocumentId, contactId }: Props) => {
     const [loading, setLoading] = useState(false)
     const queryClient = useQueryClient()
+    const { t } = useTranslation();
 
 
     const handleDelete = async () => {
@@ -33,11 +35,11 @@ const ConfirmDeleteDocument = ({ open, setOpen, deleteDocumentId, contactId }: P
             await deleteDocument(contactId, { "media_id": Number(deleteDocumentId) })
             queryClient.invalidateQueries({ queryKey: contactKeys.detail(contactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(contactId) });
-            toast.success('Document deleted successfully', {
+            toast.success(t('contact.details.docs_tab.delete_success'), {
                 duration: 3000
             })
         } catch (error) {
-            toast.error('Failed to delete Document', {
+            toast.error(t('contact.details.docs_tab.delete_failed'), {
                 duration: 3000
             })
         } finally {

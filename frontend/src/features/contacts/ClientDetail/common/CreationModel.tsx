@@ -161,7 +161,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     const handleSentEmail = async () => {
         const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
         if (isEmpty) {
-            toast.error("Please fill all the fields", { duration: 3000 });
+            toast.error(t("contact.details.email_box.fill_all_fields"), { duration: 3000 });
             return;
         }
 
@@ -239,7 +239,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         try {
             await sendMail(formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(contact_id) });
-            toast.success("Email sent successfully", { duration: 3000 });
+            toast.success(t("contact.details.email_box.send_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
             onCloseEmail?.();
@@ -247,7 +247,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                 textRef.current.textContent = "";
             }
         } catch (error) {
-            toast.error("Failed to send email", { duration: 3000 });
+            toast.error(t("contact.details.email_box.send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);

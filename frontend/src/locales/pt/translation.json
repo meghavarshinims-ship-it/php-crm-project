@@ -6,6 +6,7 @@
     "inactive": "Inativo",
     "all": "Todos",
     "completed": "Concluído",
+    "community_gallery": "Galeria",
     "activate": "Ativar",
     "inactivate": "Desativar",
     "save": "Salvar",
@@ -24,16 +25,16 @@
     "state": "Estado",
     "employee": "Funcionário",
     "users": "Usuários",
-    "are_you_sure_u_want_to": "Você tem certeza que deseja",
+    "are_you_sure_u_want_to": "Tem certeza de que deseja",
     "activating": "Ativando...",
     "inactivating": "Desativando...",
-    "enter": "Digite",
+    "enter": "Inserir",
     "select": "Selecionar",
-    "select_state": "Selecionar estado",
-    "select_country": "Selecionar país",
-    "select_city": "Selecionar cidade",
-    "select_employee": "Selecionar funcionário",
-    "select_timezone": "Selecionar fuso horário",
+    "select_state": "Selecionar Estado",
+    "select_country": "Selecionar País",
+    "select_city": "Selecionar Cidade",
+    "select_employee": "Selecionar Funcionário",
+    "select_timezone": "Selecionar Fuso Horário",
     "yes": "Sim",
     "no": "Não",
     "close": "Fechar",
@@ -41,16 +42,17 @@
     "add": "Adicionar",
     "searching": "Pesquisando...",
     "update": "Atualizar",
-    "view": "Ver",
+    "view": "Visualizar",
     "details": "Detalhes",
     "updating": "Atualizando...",
     "submitting": "Enviando...",
     "deleting": "Excluindo...",
-    "please_wait": "Aguarde...",
+    "please_wait": "Por favor, aguarde...",
     "canceling": "Cancelando...",
     "no_data_found": "Nenhum dado encontrado",
     "noDataFound": "Nenhum dado encontrado",
     "invalid_image": "Envie uma imagem válida: pê en gê, jê pê gê, jê pê ê gê",
+    "invalid_image_size": "O tamanho da imagem deve ser inferior a 2 MB",
     "invalid_file": "Envie um arquivo válido",
     "pick_a_date": "Escolha uma data",
     "pick_a_time": "Escolha um horário",
@@ -58,33 +60,33 @@
     "failed_to_load_countries": "Falha ao carregar países.",
     "failed_to_load_states": "Falha ao carregar estados.",
     "failed_to_load_phone_nos": "Falha ao carregar números de telefone.",
-    "failed_to_load_employee_data": "Falha ao carregar dados de funcionários.",
-    "user_name": "Nome de usuário",
-    "first_name": "Primeiro nome",
+    "failed_to_load_employee_data": "Falha ao carregar dados do funcionário.",
+    "user_name": "Nome de Usuário",
+    "first_name": "Primeiro Nome",
     "last_name": "Sobrenome",
-    "primary_email": "E-mail principal",
-    "secondary_email": "E-mail secundário",
-    "primary_number": "Número principal",
-    "secondary_number": "Número secundário",
-    "secondary_phone_number": "Número de telefone secundário",
+    "primary_email": "Email Principal",
+    "secondary_email": "Email Secundário",
+    "primary_number": "Número Principal",
+    "secondary_number": "Número Secundário",
+    "secondary_phone_number": "Número de Telefone Secundário",
     "today": "Hoje",
     "day": "Dia",
     "week": "Semana",
     "month": "Mês",
     "year": "Ano",
     "discard": "Descartar",
-    "no_results": "Nenhum resultado",
+    "no_results": "Sem resultados",
     "to": "para",
     "time": "Hora",
-    "supported_file_types_png_jpg": "Tipos de arquivo suportados: pê en gê, jê pê gê, jê pê ê gê",
+    "supported_file_types_png_jpg": "Tipos de arquivo suportados: pê en gê, jê pê gê, jê pê ê gê (tamanho máximo: 2 MB)",
     "exporting": "Exportando...",
     "sending": "Enviando...",
-    "learn_more": "Saiba mais",
+    "learn_more": "Saiba Mais",
     "slNo": "Nº",
     "title": "Título",
     "file": "Arquivo",
     "category": "Categoria",
-    "sortOrder": "Ordem de classificação",
+    "sortOrder": "Ordem de Classificação",
     "saving": "Salvando...",
     "online": "Online",
     "offline": "Offline",
@@ -92,52 +94,244 @@
     "no_results_found": "Nenhum resultado encontrado",
     "yes_delete": "Sim, excluir",
     "select_date_range": "Selecionar intervalo de datas",
-    "placeholder_employee": "Selecionar funcionário",
+    "placeholder_employee": "Selecionar Funcionário",
     "clear": "Limpar",
     "label_export": "Exportar",
     "label_excel": "Excel",
     "search_placeholder": "Pesquisar...",
     "operation_failed": "A operação falhou.",
-    "upload": "Enviar",
+    "upload": "Carregar",
     "published": "Publicado",
     "draft": "Rascunho",
-    "my_profile": "Meu perfil",
+    "my_profile": "Meu Perfil",
     "logout": "Sair",
     "previous": "Anterior",
     "page": "Página",
     "next": "Próximo",
     "showing": "Mostrando",
     "result": "Resultado",
-    "na": "N/D",
-    "dashboard_title": "Painel"
+    "email": "Email",
+    "call": "Ligar",
+    "chat": "Chat",
+    "documents": "Documentos",
+    "tags": "Etiquetas",
+    "tasks": "Tarefas",
+    "whatsapp": "WhatsApp",
+    "appointments": "Agendamentos",
+    "buyer": "Comprador",
+    "male": "Masculino",
+    "female": "Feminino",
+    "source_url": "URL de Origem",
+    "intend_buy": "Intenção de Compra",
+    "placeholder_intend_to_buy": "Inserir Intenção de Compra",
+    "friend_or_colleague": "Amigo ou Colega",
+    "google_search": "Pesquisa no Google",
+    "social_media": "Redes Sociais",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
+    "event_or_conference": "Evento ou Conferência",
+    "partner_referral": "Indicação de Parceiro",
+    "website_signup": "Cadastro no Site",
+    "other": "Outro",
+    "downtown": "Centro",
+    "suburbs": "Subúrbios",
+    "countryside": "Campo",
+    "secondary_name": "Nome Secundário",
+    "secondary_contact_no": "Número de Contato Secundário",
+    "placeholder_secondary_name": "Inserir Nome Secundário",
+    "placeholder_secondary_contact_no": "Inserir Número de Contato Secundário",
+    "placeholder_secondary_email": "Inserir Email Secundário",
+    "relationship": "Relacionamento",
+    "placeholder_relationship": "Selecionar Relacionamento",
+    "estimated_move_in": "Data Estimada de Mudança",
+    "placeholder_estimated_move_in": "Selecionar Data Estimada de Mudança",
+    "about_client": "Sobre o Cliente",
+    "placeholder_about_client": "Inserir informações sobre o cliente",
+    "special_instruction": "Instrução Especial",
+    "placeholder_special_instruction": "Inserir instrução especial",
+    "total_family_members": "Total de Membros da Família",
+    "placeholder_total_family_members": "Inserir Total de Membros da Família",
+    "validation_5_digts": "Mínimo de 5 dígitos necessário.",
+    "only_allow_number": "Apenas números são permitidos.",
+    "validation_40_digts": "Máximo de 40 dígitos permitidos.",
+    "no_message_yet": "Ainda não há mensagens.",
+    "do_not_complete_api": "Você está no modo Não Perturbe. Você não pode enviar mensagens.",
+    "source": "Fonte",
+    "no_team_member_found": "Nenhum membro da equipe encontrado.",
+    "start_date": "Data de Início",
+    "to_do": "A Fazer",
+    "inprogress": "Em Andamento",
+    "done": "Concluído",
+    "select_status": "Selecionar Status",
+    "priority": "Prioridade",
+    "select_priority": "Selecionar Prioridade",
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "select_time": "Selecionar Hora",
+    "hour": "Hora",
+    "minute": "Minuto",
+    "delete_title": "Excluir Tarefa",
+    "delete_confirmation": "Tem certeza de que deseja excluir esta tarefa?",
+    "delete_success": "Tarefa excluída com sucesso",
+    "delete_error": "Falha ao excluir tarefa",
+    "delete_note_title": "Excluir Nota",
+    "delete_note_confirmation": "Tem certeza de que deseja excluir esta nota?",
+    "delete_note_success": "Nota excluída com sucesso",
+    "delete_note_error": "Falha ao excluir nota",
+    "dial_now": "Discar Agora",
+    "start_chart": "Iniciar Gráfico",
+    "compose": "Compor",
+    "add_note": "Adicionar Nota",
+    "add_task": "Adicionar Tarefa",
+    "failed_to_save_task": "Falha ao Salvar Tarefa",
+    "task_added_succesfully": "Tarefa Adicionada com Sucesso",
+    "task_updated_succesfully": "Tarefa Atualizada com Sucesso",
+    "please_enter_title": "Por favor, insira o título",
+    "please_enter_description": "Por favor, insira a descrição",
+    "please_select_date": "Por favor, selecione a data",
+    "please_assign_employee": "Por favor, atribua a um funcionário",
+    "please_select_start_time": "Por favor, selecione o horário de início",
+    "please_select_end_time": "Por favor, selecione o horário de término",
+    "description": "Descrição",
+    "of": "de",
+    "selected": "selecionado",
+    "na": "N/A",
+    "source_required": "A fonte é obrigatória",
+    "contact_created_success": "Contato criado com sucesso",
+    "something_went_wrong_submit": "Algo deu errado ao enviar o formulário.",
+    "invalid_phone_number": "Número de telefone inválido",
+    "phone_no_required": "O número de telefone é obrigatório",
+    "search_pipeline": "Pesquisar Pipeline",
+    "search_opportunity": "Pesquisar Oportunidade",
+    "edit_pipeline": "Editar Pipeline",
+    "add_pipeline": "Adicionar Pipeline",
+    "pipeline_data": "dados do pipeline...",
+    "initial_stage": "Estágio Inicial",
+    "contact": "Contato",
+    "task": "Tarefa",
+    "more": "Mais",
+    "dashboard_title": "Painel",
+    "error_update_storge_provider": "Erro ao atualizar o provedor de armazenamento",
+    "folder_created_succesfully": "Pasta criada com sucesso!",
+    "failed_to_create_folder": "Falha ao criar pasta.",
+    "max_upload_file_limit": "Você pode enviar no máximo 20 arquivos de uma vez.",
+    "un_supported_files": "Arquivos não suportados:",
+    "use_media_storage_inside_provoder": "useMediaStorage deve estar dentro do provedor",
+    "folders": "Pastas",
+    "trash": "Lixeira",
+    "items_in_trash": "Itens na lixeira",
+    "restore_selected": "Restaurar Selecionados",
+    "delete_forever": "Excluir Permanentemente",
+    "failed_to_copy_link": "Falha ao copiar link",
+    "download": "Baixar",
+    "copy_link": "Copiar Link",
+    "folder_renamed_success": "Pasta renomeada com sucesso!",
+    "folder_rename_failed": "Falha ao renomear pasta. Por favor, tente novamente.",
+    "folder_move_trash_success": "Pasta movida para a lixeira com sucesso!",
+    "failed_to_move_trash": "Falha ao mover arquivo para a lixeira",
+    "folder_restore_success": "Pasta restaurada com sucesso!",
+    "folder_restore_failed": "Falha ao restaurar pasta.",
+    "folder_delete_success": "Pasta excluída permanentemente!",
+    "folder_delete_failed": "Falha ao excluir permanentemente.",
+    "rename": "Renomear",
+    "move_to_trash": "Mover para a lixeira",
+    "restore": "Restaurar",
+    "file_move_to_trash": "Arquivo movido para a lixeira",
+    "failed_to_move_trash_file": "Falha ao mover arquivo para a lixeira",
+    "file_restore_success": "Arquivo restaurado com sucesso!",
+    "failed_to_restore_folder": "Falha ao restaurar pasta. Por favor, tente novamente.",
+    "deleted_permenently": "Excluído permanentemente!",
+    "failed_to_delete_folder_permenant": "Falha ao excluir pasta permanentemente. Por favor, tente novamente.",
+    "assetes_delete_title": "Excluir Item",
+    "assetes_delete_description": "Tem certeza de que deseja excluir este item? Esta ação não pode ser desfeita.",
+    "assetes_delete_description_with_name": "Tem certeza de que deseja excluir \"{{name}}\"? Esta ação não pode ser desfeita.",
+    "upload_files": "Enviando arquivos...",
+    "show_details": "Mostrar detalhes",
+    "file_renamed_succesfully": "Arquivo renomeado com sucesso!",
+    "failed_to_rename_file": "Falha ao renomear o arquivo. Tente novamente.",
+    "folder": "Pasta",
+    "fileTypes": {
+      "Image": "Imagem",
+      "Video": "Vídeo",
+      "Audio": "Áudio",
+      "Document": "Documento",
+      "Other": "Outro"
+    },
+    "smart_assist": "Assistência Inteligente",
+    "note_added_successfully": "Nota adicionada com sucesso",
+    "failed_to_add_note": "Falha ao adicionar a nota",
+    "notes_updated_successfully": "Notas atualizadas com sucesso",
+    "failed_to_update_notes": "Falha ao atualizar as notas",
+    "manage_fields": "Gerenciar Campos",
+    "send": "Enviar"
+  },
+  "import_export": {
+    "export": "Exportar",
+    "import": "Importar",
+    "export_description": "Exportar {{module}} para CSV ou PDF",
+    "import_description": "Importar {{module}} de CSV",
+    "export_csv": "Exportar como CSV",
+    "export_pdf": "Exportar como PDF",
+    "click_upload": "Clique para carregar",
+    "drag_drop": "ou arraste e solte o arquivo CSV",
+    "sample_csv": "Formato CSV de exemplo",
+    "importing": "Importando...",
+    "preparing": "Preparando download...",
+    "file_size_error": "O tamanho do arquivo deve ser menor que 25 MB",
+    "import_success": "Arquivo carregado com sucesso. Processando em segundo plano.",
+    "import_failed": "Falha ao importar arquivo",
+    "export_success": "Exportado com sucesso como {{format}}",
+    "export_failed": "Falha ao exportar como {{format}}",
+    "contacts_csv": "contatos-exemplo.csv",
+    "contacts_pdf": "contatos-exemplo.pdf"
+  },
+  "form": {
+    "validation": {
+      "required": "{{field}} é obrigatório",
+      "thisField": "Este campo",
+      "numbersOnly": "Apenas números ou valores decimais são permitidos",
+      "invalidEmail": "Endereço de email inválido"
+    },
+    "datePicker": {
+      "placeholder": "Escolher uma data",
+      "iconAlt": "ícone de calendário"
+    },
+    "multiSelect": {
+      "selected": "{{count}} selecionado"
+    },
+    "noDataFound": "Nenhum dado encontrado",
+    "console": {
+      "ipDetectionFailed": "A detecção baseada em IP falhou, recorrendo à localização do servidor"
+    }
   },
   "user_role": {
-    "title": "Funções e permissões",
+    "title": "Funções e Permissões",
     "failed_to_load_roles": "Falha ao carregar funções",
-    "search_failed": "Falha na pesquisa",
+    "search_failed": "Pesquisa falhou",
     "error_loading_permission": "Erro ao carregar permissões",
-    "role_name_validation": "Por favor, insira o nome da função",
-    "permission_validation": "Selecione pelo menos uma permissão",
+    "role_name_validation": "Por favor, insira um nome de função",
+    "permission_validation": "Por favor, selecione pelo menos uma permissão",
     "role_updated": "Função atualizada",
     "role_added": "Função adicionada",
-    "update_failed": "Falha na atualização",
+    "update_failed": "Atualização falhou",
     "add_failed": "Falha ao adicionar",
     "role_deleted": "Função excluída",
     "failed_to_delete": "Falha ao excluir",
     "search_roles": "Pesquisar funções...",
-    "add_role": "Adicionar função",
+    "add_role": "Adicionar Função",
     "no_result_found_search": "Nenhum resultado encontrado para {search_output}",
     "no_role_found": "Nenhuma função encontrada",
-    "user_role": "Função do usuário",
+    "user_role": "Função do Usuário",
     "action": "Ação",
     "edit": "Editar",
     "delete": "Excluir",
-    "edit_user_role": "Editar função do usuário",
-    "add_user_role": "Adicionar função do usuário",
-    "role_name": "Nome da função",
-    "enter_role_name": "Digite o nome da função",
+    "edit_user_role": "Editar Função do Usuário",
+    "add_user_role": "Adicionar Função do Usuário",
+    "role_name": "Nome da Função",
+    "enter_role_name": "Inserir nome da função",
     "protected_role_renamed": "Esta é uma função protegida e não pode ser renomeada.",
-    "module_permission": "Permissões do módulo",
+    "module_permission": "Permissões de Módulo",
     "add": "Adicionar",
     "view": "Visualizar",
     "all": "Todos",
@@ -148,37 +342,37 @@
     "title": "Telefone",
     "faile_to_load_numbers": "Falha ao carregar números",
     "number": "Números",
-    "friendly_name": "Nome amigável",
+    "friendly_name": "Nome Amigável",
     "capabilities": "Capacidades",
     "action": "Ação",
     "add_number": "Adicionar número",
     "no_data_found": "Nenhum dado encontrado",
     "delete": "Excluir",
     "connect_twillio": "Conectar Twilio",
-    "fail_delete_phone_no": "Falha ao excluir o número de telefone",
-    "delete_phone_no": "Excluir número de telefone",
-    "s,ure_to_delete": "Tem certeza de que deseja excluir este número? Esta ação não pode ser desfeita.",
+    "fail_delete_phone_no": "Falha ao excluir número de telefone",
+    "delete_phone_no": "Excluir Número de Telefone",
+    "sure_to_delete": "Tem certeza de que deseja excluir este número? Esta ação não pode ser desfeita.",
     "deleting": "Excluindo...",
     "cancel": "Cancelar",
-    "buy_number": "Compre seu Número",
-  "buy_desc": "Você precisa completar alguns passos fáceis para começar com um novo",
-  "label_number": "número",
-  "learn_more": "Saiba Mais",
-  "select_country": "Selecionar País e Escolher Número",
-  "placeholder_country": "Pesquisar país...",
-  "no_country": "Nenhum país encontrado.",
-  "failed_load": "Falha ao carregar estados",
-  "select_state": "Selecionar Estado",
-  "no_state": "Nenhum estado encontrado.",
-  "numbers": "Números",
-  "type": "Tipo",
-  "region": "Região",
-  "monthly_price": "Preço Mensal",
-  "no_numbers": "Nenhum número encontrado",
-  "proceed": "Prosseguir para Comprar"
+    "buy_number": "Comprar seu Número",
+    "buy_desc": "Você precisa completar alguns passos fáceis para começar com um novo",
+    "label_number": "número",
+    "learn_more": "Saiba Mais",
+    "select_country": "Selecionar País e Escolher Número",
+    "placeholder_country": "Pesquisar país...",
+    "no_country": "Nenhum país encontrado.",
+    "failed_load": "Falha ao carregar estados",
+    "select_state": "Selecionar Estado",
+    "no_state": "Nenhum estado encontrado.",
+    "numbers": "Números",
+    "type": "Tipo",
+    "region": "Região",
+    "monthly_price": "Preço Mensal",
+    "no_numbers": "Nenhum número encontrado",
+    "proceed": "Prosseguir para Comprar"
   },
   "dashboard": {
-      "main_menu": "MENU PRINCIPAL",
+    "main_menu": "MENU PRINCIPAL",
     "title": "Painel de Controle",
     "welcome": "Bem-vindo",
     "pipelineValue": "Valor do Pipeline",
@@ -253,9 +447,10 @@
     "reseller": "Revendedor",
     "reseller_billing": "Cobrança",
     "reseller_invoice": "Fatura",
-     "campaign": "Campanha"
+    "campaign": "Campanha"
   },
   "contact": {
+    "change_status": "Alterar estado",
     "last_contacted": "Último contato",
     "phone_no": "Número de telefone",
     "name": "Nome",
@@ -290,6 +485,16 @@
     "apply": "Aplicar",
     "contacts_page_title": "Contato",
     "buyer_page_title": "Comprador",
+    "status_change_failed": "Falha ao alterar o status",
+    "status_change_success": "Status alterado para \"{{status}}\"",
+    "tags_update_no_tags": "Nenhuma tag encontrada para atualizar nos contatos selecionados.",
+    "tags_update_success_add": "Tags adicionadas com sucesso aos contatos selecionados",
+    "tags_update_success_remove": "Tags removidas com sucesso dos contatos selecionados",
+    "tags_update_failed": "Falha ao atualizar as tags. Tente novamente.",
+    "tag_create_failed": "Falha ao adicionar a tag.",
+    "source_created_success": "Fonte criada com sucesso",
+    "filters_cleared": "Filtros limpos",
+    "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Excluir Contato",
       "msg": "Tem certeza de que deseja excluir este contato?",
@@ -297,7 +502,9 @@
       "single_contact": "contato",
       "multiple_contact": "contatos",
       "cancelButton": "Cancelar",
-      "deleteButton": "Excluir"
+      "deleteButton": "Excluir",
+      "delete_success_toast": "Contatos excluídos com sucesso",
+      "delete_failed_toast": "Falha ao excluir contatos. Tente novamente."
     },
     "details": {
       "page_title": "Detalhes do contato",
@@ -318,6 +525,8 @@
       "placeholder_secondary_no": "Digite o número de celular",
       "primary_email": "Email Principal",
       "placeholder_primary_email": "Digite o email principal",
+      "email_invalid_toast": "O e-mail não é válido.",
+      "email_verify_failed": "Falha ao verificar o e-mail.",
       "verify": "Verificar",
       "owner": "Proprietário",
       "select_owner": "Selecione o proprietário",
@@ -406,20 +615,31 @@
         "message": "Registre ou agende uma chamada para acompanhar suas interações.",
         "dial_button": "Ligar agora",
         "connect_twilio": "Conectar Twilio",
-        "no_number": "Nenhum número"
+        "no_number": "Nenhum número",
+        "call_disconnected": "A chamada foi desconectada",
+        "call_log_delete_success": "Registro de chamada excluído com sucesso",
+        "call_log_delete_failed": "Falha ao excluir o registro de chamada"
       },
       "sms": {
         "title": "Mensagem",
         "from": "De",
         "to": "Para",
         "empty_message": "Inicie um novo chat para continuar conectado.",
-        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens."
+        "phone_no_miss": "Por favor, adicione um número de telefone para enviar mensagens.",
+        "select_from_email": "Selecione no e-mail",
+        "enter_message": "Por favor, digite uma mensagem",
+        "message_sent_success": "Mensagem enviado com sucesso.",
+        "message_send_failed": "Falha ao enviar a mensagem.",
+        "check_message_details": "Por favor, verifique os detalhes da mensagem."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Certifique-se de usar o modelo antes de iniciar um chat.",
         "use_template": "Usar modelo",
-        "connect_whatsapp": "Conectar WhatsApp"
+        "connect_whatsapp": "Conectar WhatsApp",
+        "select_template_first": "Selecione um modelo primeiro.",
+        "template_sent_success": "Mensagem de modelo enviada com sucesso.",
+        "template_send_failed": "Falha ao enviar a mensagem de modelo."
       },
       "email_tab": {
         "no_inbox": "A caixa de entrada está vazia",
@@ -441,7 +661,13 @@
         "change_tone": "Mudar Tom",
         "make_longer": "Aumentar",
         "make_shorter": "Encurtar",
-        "ai_assist_text": "Guia de assistência sobre como editar…"
+        "ai_assist_text": "Guia de assistência sobre como editar…",
+        "fill_all_fields": "Preencha todos os campos",
+        "send_success": "E-mail enviado com sucesso",
+        "send_failed": "Falha ao enviar o e-mail",
+        "body_required": "Digite o corpo do e-mail",
+        "mail_log_delete_success": "Registro de e-mail excluído com sucesso",
+        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Ainda não há notas",
@@ -594,7 +820,39 @@
         "deleting_multiple_contacts": "Excluindo contatos",
         "deleting_single_contacts": "Excluindo contato"
       }
-    }
+    },
+    "create_or_search_tags": "Criar ou procurar tags",
+    "search_tags": "Procurar tags...",
+    "no_match_found": "Nenhum resultado encontrado.",
+    "confirm_action": "Confirmar Acción",
+    "are_you_sure_u_want_to": "¿Está seguro de que desea",
+    "confirm": "Confirmar",
+    "protect": "Proteger",
+    "tags_dialog": {
+      "title": {
+        "add": "Adicionar Tags",
+        "remove": "Remover Tags"
+      },
+      "description": {
+        "add": "As tags especificadas serão adicionadas a todos os contactos selecionados.",
+        "remove": "As tags especificadas serão removidas de todos os contactos selecionados."
+      },
+      "loading": "Carregando dados de contacto...",
+      "no_tags": "Nenhuma tag encontrada",
+      "contacts_description": {
+        "add": "Adicionar tags aos seguintes contactos",
+        "remove": "Remover tags dos seguintes contactos"
+      },
+      "remove_all_label": "Remover todas as tags",
+      "remove_all_description": "Todas as tags serão removidas dos contactos selecionados",
+      "tags_label": "Tags",
+      "cancel": "Cancelar",
+      "button": {
+        "add": "Adicionar Tags",
+        "remove": "Remover Tags"
+      }
+    },
+    "unprotect": "Desproteger"
   },
   "employee": {
     "title": "Funcionário",
@@ -671,6 +929,8 @@
   },
   "calendar": {
     "title": "Calendário",
+    "share_calendar": "Compartilhar calendário",
+    "scheduling_link": "Link de agendamento",
     "no_calendar_appointments_found": "Nenhum compromisso encontrado no calendário.",
     "add_schedule": "Adicionar agenda",
     "edit_schedule": "Editar agenda",
@@ -886,6 +1146,20 @@
     "friday": "Sexta-feira",
     "saturday": "Sábado",
     "sunday": "Domingo"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEV",
+    "mar": "MAR",
+    "apr": "ABR",
+    "may": "MAI",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AGO",
+    "sep": "SET",
+    "oct": "OUT",
+    "nov": "NOV",
+    "dec": "DEZ"
   },
   "sites": {
     "title": "Website",
@@ -1219,15 +1493,46 @@
     "sequence_require": "A sequência é obrigatória!",
     "save_workflow_fail": "Falha ao salvar o fluxo de trabalho!",
     "error_select_module": "Por favor, selecione um módulo válido",
-  "error_select_trigger": "Por favor, selecione um gatilho válido",
-  "placeholder_cc": "Cc",
+    "error_select_trigger": "Por favor, selecione um gatilho válido",
+    "placeholder_cc": "Cc",
     "placeholder_bcc": "Cco",
-     "invalid_email": "E-mail inválido",
-     "workflow": "Fluxo de trabalho",
-  "updated": "atualizado",
-  "created": "criado",
-  "successfully": "com sucesso",
-  "valid_email_address": "Por favor, insira um endereço de e-mail válido"
+    "invalid_email": "E-mail inválido",
+    "workflow": "Fluxo de trabalho",
+    "updated": "atualizado",
+    "created": "criado",
+    "successfully": "com sucesso",
+    "valid_email_address": "Por favor, insira um endereço de e-mail válido",
+    "allow_reentry": "Permitir Reentrada",
+    "allow_reentry_description": "Permite que um contato reentre neste fluxo de trabalho depois de tê-lo deixado.",
+    "label_multiple_opportunities": "Permitir Múltiplas Oportunidades",
+    "multiple_opportunities_description": "Permite que um contato com múltiplas oportunidades entre no fluxo de trabalho como execuções separadas.",
+    "label_stop_on_response": "Parar ao Responder",
+    "label_communication": "Comunicação",
+    "stop_on_response_description": "Encerra o fluxo de trabalho para um contato se ele responder a uma mensagem enviada deste fluxo de trabalho.",
+    "label_timezone": "Fuso Horário",
+    "placeholder_timezone": "Selecionar Fuso Horário",
+    "timezone_description": "As etapas de espera procederão com base neste fuso horário.",
+    "label_time_window": "Janela de Tempo",
+    "label_specific_time": "Horário Específico",
+    "specific_time_description": "Restringir ações de serem enviadas fora da janela definida.",
+    "start_time": "Horário de Início",
+    "end_time": "Horário de Término",
+    "include_days": "Incluir Dias",
+    "label_mark_as_read": "Marcar como Lido",
+    "mark_as_read_description": "Ative isto se você quer que as conversas com as quais este fluxo de trabalho interage sejam marcadas como lidas.",
+    "learn_more": "Saiba Mais",
+    "sender_details": "Detalhes do Remetente",
+    "contact": "Contato",
+    "queue": {
+      "monday": "Segunda-feira",
+      "tuesday": "Terça-feira",
+      "wednesday": "Quarta-feira",
+      "thursday": "Quinta-feira",
+      "friday": "Sexta-feira",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "email": "e-mail"
   },
   "email_template": {
     "header_email": "Modelos de Email",
@@ -1271,22 +1576,22 @@
     "folder_required": "A pasta é obrigatória",
     "main_required": "O conteúdo principal é obrigatório",
     "email_subject_required": "O assunto do e-mail é obrigatório",
-"folder_select": "A seleção da pasta é obrigatória",
-"email_marketing": "Marketing por e-mail",
-"template_lists": "Listas de modelos",
-"failed_message": "Falha ao carregar modelos de e-mail. Por favor, tente novamente.",
-"no_template": "Nenhum modelo encontrado",
-"edit_email_template": "Editar modelo de e-mail",
-"loading_template_data": "Carregando dados do modelo...",
-"placeholder_subject": "Digite o assunto",
-"no_folders": "Nenhuma pasta encontrada",
-"enter_subject": "Digite o assunto",
-"enter_description": "Digite a descrição",
-"loading": "Carregando...",
-"ready": "Pronto",
-"title": "Título",
-"updated_on": "Atualizado em",
-"updated_by": "Atualizado por"
+    "folder_select": "A seleção da pasta é obrigatória",
+    "email_marketing": "Marketing por e-mail",
+    "template_lists": "Listas de modelos",
+    "failed_message": "Falha ao carregar modelos de e-mail. Por favor, tente novamente.",
+    "no_template": "Nenhum modelo encontrado",
+    "edit_email_template": "Editar modelo de e-mail",
+    "loading_template_data": "Carregando dados do modelo...",
+    "placeholder_subject": "Digite o assunto",
+    "no_folders": "Nenhuma pasta encontrada",
+    "enter_subject": "Digite o assunto",
+    "enter_description": "Digite a descrição",
+    "loading": "Carregando...",
+    "ready": "Pronto",
+    "title": "Título",
+    "updated_on": "Atualizado em",
+    "updated_by": "Atualizado por"
   },
   "inbox": {
     "label_inbox": "Caixa de entrada",
@@ -1398,8 +1703,8 @@
     "clear_all": "Limpar Tudo",
     "select_all": "Selecionar Tudo",
     "clear_selection": "Limpar Seleção",
-    "converted": "Convertido",
-    "not_converted": "Não Convertido",
+    "Converted": "Convertido",
+    "Not Converted": "Não Convertido",
     "no_status_found": "Nenhum status encontrado",
     "placeholder_select_status": "Selecionar Status",
     "all": "Tudo"
@@ -1408,8 +1713,8 @@
     "header_assets": "Ativos",
     "connect_storage": "Conectar Seu Armazenamento",
     "storage_desc": "Escolha um provedor de armazenamento para começar com o gerenciamento de arquivos",
-    "connect_google_drive": "Conectar Google Drive",
-    "filesentry": "FilesEntry",
+    "connect_google_drive": "Conectar o Google Drive",
+    "filesentry": "Entrada de arquivos",
     "google_drive": "Google Drive",
     "create_folder": "Criar Pasta",
     "folder_name": "Nome da Pasta",
@@ -1441,7 +1746,7 @@
     "update_message": "Atualizando provedor de armazenamento",
     "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento...",
     "link_copied": "Link copiado para a área de transferência",
-"updated": "Provedor de armazenamento atualizado para: "
+    "updated": "Provedor de armazenamento atualizado para: "
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",
@@ -1452,6 +1757,8 @@
     "share_pipeline": "Compartilhar pipeline",
     "search_users": "Buscar usuários",
     "save_changes": "Salvar alterações",
+    "pipeline_added_successfully": "Pipeline adicionado com sucesso",
+    "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
     "header_add_opportunity": "Adicionar oportunidade",
     "add_opportunity": {
       "header_contact_details": "Detalhes do Contato",
@@ -1509,10 +1816,12 @@
       "search_placeholder": "Pesquisar contatos...",
       "select_tags": "Selecionar etiquetas",
       "add": "Adicionar",
-"grid": "Grade",
-"export": "Exportar",
-"import": "Importar",
-"filters": "Filtros"
+      "grid": "Grade",
+      "export": "Exportar",
+      "import": "Importar",
+      "filters": "Filtros",
+      "submitting_data": "Enviando dados...",
+      "no_opportunities_found": "Nenhuma oportunidade encontrada."
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -1686,7 +1995,23 @@
         "switch_tab": {
           "tab_opportunity": "Oportunidade",
           "tab_pipeline": "Pipeline"
-        }
+        },
+         "export_title": "Exportar",
+          "import_title": "Importar",
+          "export_description": "Exportar oportunidades para CSV ou PDF",
+          "import_description": "Importar oportunidades de CSV",
+          "importing": "Importando oportunidades...",
+          "preparing_download": "Preparando download...",
+          "sample_csv": "Formato CSV de exemplo",
+          "export_csv": "Exportar como CSV",
+          "export_pdf": "Exportar como PDF",
+          "export_success": "Oportunidades exportadas como {{format}}",
+          "export_failed": "Falha ao exportar oportunidades como {{format}}",
+          "import_success": "Arquivo enviado com sucesso. A importação será processada em breve.",
+          "import_failed": "Falha ao importar oportunidade. Tente novamente.",
+           "click_to_upload": "Clique para enviar",
+          "drag_and_drop": "ou arraste e solte",
+          "csv_max_size": "CSV (máx. 1MB)"
       },
       "invoice": {
         "title": "Fatura",
@@ -1894,7 +2219,19 @@
         "location_name_required": "Nome da localização é obrigatório",
         "location_address_required": "Endereço da localização é obrigatório",
         "button_text_required": "Preencha o texto do botão",
-        "url_required": "Preencha o URL"
+        "url_required": "Preencha o URL",
+        "send_template": "Enviar modelo do WhatsApp",
+        "select_template": "Selecionar um modelo",
+        "configure_message": "Configurar a sua mensagem",
+        "select_template_hint": "Selecione um modelo pré-aprovado para visualizar o respetivo conteúdo.",
+        "button_predefined": "O texto do botão é pré-definido pelo modelo.",
+        "template_preview": "Pré-visualização do modelo",
+        "preview_hint": "Selecione um modelo para ver a pré-visualização em tempo real aqui",
+        "default_button": "Entrar em contacto",
+        "body_required": "O texto da mensagem é obrigatório",
+        "button_required": "O texto do botão é obrigatório",
+        "error_prepare": "Erro ao preparar os dados do modelo",
+        "error_generic": "Ocorreu um erro ao preparar o modelo"
       },
       "software_integration": {
         "title": "Integração de Software",
@@ -2074,9 +2411,9 @@
           "add_account_send_receive_mail": "Adicionar uma conta para começar a enviar e receber e-mails",
           "add_other_account": "Adicionar outra conta",
           "signout_all_account": "Remover todas as contas",
-           "switching": "Alternando...",
-  "manage_account": "Gerenciar contas",
-  "switch_account": "Alternando conta..."
+          "switching": "Alternando...",
+          "manage_account": "Gerenciar contas",
+          "switch_account": "Alternando conta..."
         },
         "linqhive": {
           "name": "Linqhive",
@@ -2164,7 +2501,7 @@
             "notes": "Notas",
             "task": "Tarefa",
             "drop_here": "Soltar negócios aqui",
-"leads": "Leads"
+            "leads": "Leads"
           },
           "settings": {
             "fields_in_table": "Campos na Tabela",
@@ -2187,645 +2524,951 @@
             "days_since_last_update": "Dias Desde a Última Atualização",
             "business_name": "Nome da Empresa"
           },
-               "switch_tab": {
-    "tab_opportunity": "Oportunidade",
-    "tab_pipeline": "Pipeline"
-  }
-
-        
-    },
-    "invoice": {
-      "title": "Fatura",
-      "no_invoice_found": "Nenhuma fatura encontrada",
-      "invoice_id": "ID da Fatura",
-      "company_name": "Empresa",
-      "billing_frequency": "Frequência de Cobrança",
-      "total_cost": "Custo Total",
-      "paid": "Pago",
-      "due": "Em aberto",
-      "status": "Status",
-      "pending": "Pendente",
-      "partially_paid": "Parcialmente Pago",
-      "over_due": "Atrasado",
-      "payment_date": "Data de Pagamento",
-      "due_date": "Data de Vencimento",
-      "invoice_exported": "Fatura exportada em PDF com sucesso",
-      "invoice_export_failed": "Falha ao exportar o PDF. Tente novamente.",
-      "remainder_to_invoice": "Lembrete enviado para esta fatura",
-      "remainder_to_invoice_failed": "Falha ao enviar o lembrete. Tente novamente.",
-      "send_reminder": "Enviar Lembrete",
-      "send_reminder1": "Enviar Lembrete?",
-      "add_payment": "Adicionar Pagamento",
-      "export_as_pdf": "Exportar em PDF?",
-      "about_export_invoice": "Você está prestes a exportar a fatura para",
-      "as_a_pdf": "como um PDF.",
-      "send_payment_reminder": "Você está prestes a enviar um lembrete de pagamento para"
-    },
-    "billing": {
-      "title": "Cobrança",
-      "companies": "Empresas",
-      "frequency": "Frequência",
-      "type": "Tipo",
-      "cost": "Custo",
-      "tax_percentage": "Taxa %",
-      "total": "Total",
-      "billing_date": "Data de Cobrança",
-      "due_days": "Dias de Vencimento",
-      "action": "Ação",
-      "edit": "Editar",
-      "delete": "Excluir",
-      "search_placeholder": "Pesquisar...",
-      "add_billing": "Adicionar Cobrança",
-      "failed_load": "Falha ao carregar dados de cobrança. Tente novamente mais tarde.",
-      "no_records": "Nenhum registro de cobrança encontrado.",
-      "stop_invoice": "Parar Fatura",
-      "start_invoice": "Iniciar Fatura",
-      "delete_title": "Excluir Cobrança",
-      "delete_confirmation": "Tem certeza de que deseja excluir a cobrança de <1>{{name}}</1>?",
-      "start_confirmation": "Tem certeza de que deseja iniciar a geração de faturas para <1>{{name}}</1>?",
-      "stop_confirmation": "Tem certeza de que deseja parar a geração de faturas para <1>{{name}}</1>?",
-      "deleting": "Excluindo...",
-      "processing": "Processando...",
-      "confirm": "Confirmar",
-      "cancel": "Cancelar",
-      "invoices": "Faturas",
-      "all": "Todas",
-      "paid": "Pagas",
-      "pending": "Pendentes",
-      "search_clients": "Pesquisar clientes...",
-      "no_invoice_records": "Nenhum registro de faturas encontrado.",
-      "bill_amount": "Valor da Fatura",
-      "due_date_label": "Data de vencimento:",
-      "pay_now": "Pagar Agora",
-      "payment_status": "Status do Pagamento:",
-      "no_invoice": "Nenhuma Fatura",
-      "total_invoice_paid": "Total de Faturas Pagas",
-      "last_payment": "Último Pagamento",
-      "loading": "Carregando...",
-      "edit_billing": "Editar Cobrança",
-      "add_billing_page": "Adicionar Cobrança",
-      "type_label": "Tipo",
-      "select_type_placeholder": "Selecione o Tipo",
-      "company_option": "Empresa",
-      "reseller_option": "Revendedor",
-      "company_label": "Empresa",
-      "select_company_placeholder": "Selecione a Empresa",
-      "no_company_available": "Nenhuma empresa disponível",
-      "billing_frequency_label": "Frequência de Cobrança",
-      "billing_type_label": "Tipo de Cobrança",
-      "billing_month_label": "Mês de Cobrança",
-      "billing_generation_date": "Data de Geração da Fatura",
-      "select_day": "Selecione o Dia",
-      "cost_label": "Custo ($)",
-      "enter_cost": "Digite o Custo",
-      "per_employee": "Por Funcionário",
-      "total_employees": "Total de Funcionários",
-      "due_days_label": "Dias de Vencimento (máx 365)",
-      "tax_percentage_label": "Percentual de Taxa (%)",
-      "total_cost_label": "Custo Total ($)",
-      "invoice_notes_label": "Notas da Fatura",
-      "invoice_notes_placeholder": "Digite suas notas da fatura...",
-      "submit_btn": "Enviar",
-      "update_btn": "Atualizar",
-      "submitting": "Enviando...",
-      "updating": "Atualizando...",
-      "billing_updated_success": "Cobrança atualizada com sucesso",
-      "billing_created_success": "Cobrança criada com sucesso",
-      "failed_save_billing": "Falha ao salvar a cobrança. Tente novamente.",
-      "failed_load_form": "Falha ao carregar os dados do formulário",
-      "form_validation": {
-        "company_required": "A empresa é obrigatória",
-        "billing_frequency_required": "A frequência de cobrança é obrigatória",
-        "billing_type_required": "O tipo de cobrança é obrigatório",
-        "cost_required": "O custo é obrigatório",
-        "cost_valid_number": "O custo deve ser um número válido",
-        "cost_greater_zero": "O custo deve ser maior que 0",
-        "billing_day_required": "O dia de cobrança é obrigatório",
-        "billing_due_days_required": "Os dias de vencimento são obrigatórios",
-        "billing_due_days_valid": "Os dias de vencimento devem ser um número válido",
-        "billing_due_days_greater_zero": "Os dias de vencimento devem ser maiores que 0",
-        "billing_due_days_max": "Os dias de vencimento não podem exceder 365",
-        "tax_percentage_required": "O percentual de taxa é obrigatório",
-        "tax_percentage_valid": "O percentual de taxa deve ser um número válido",
-        "tax_percentage_max": "O percentual de taxa não pode exceder 100%",
-        "billing_month_required": "O mês de cobrança é obrigatório"
+          "switch_tab": {
+            "tab_opportunity": "Oportunidade",
+            "tab_pipeline": "Pipeline"
+          }
+        },
+        "invoice": {
+          "title": "Fatura",
+          "no_invoice_found": "Nenhuma fatura encontrada",
+          "invoice_id": "ID da Fatura",
+          "company_name": "Empresa",
+          "billing_frequency": "Frequência de Cobrança",
+          "total_cost": "Custo Total",
+          "paid": "Pago",
+          "due": "Em aberto",
+          "status": "Status",
+          "pending": "Pendente",
+          "partially_paid": "Parcialmente Pago",
+          "over_due": "Atrasado",
+          "payment_date": "Data de Pagamento",
+          "due_date": "Data de Vencimento",
+          "invoice_exported": "Fatura exportada em PDF com sucesso",
+          "invoice_export_failed": "Falha ao exportar o PDF. Tente novamente.",
+          "remainder_to_invoice": "Lembrete enviado para esta fatura",
+          "remainder_to_invoice_failed": "Falha ao enviar o lembrete. Tente novamente.",
+          "send_reminder": "Enviar Lembrete",
+          "send_reminder1": "Enviar Lembrete?",
+          "add_payment": "Adicionar Pagamento",
+          "export_as_pdf": "Exportar em PDF?",
+          "about_export_invoice": "Você está prestes a exportar a fatura para",
+          "as_a_pdf": "como um PDF.",
+          "send_payment_reminder": "Você está prestes a enviar um lembrete de pagamento para"
+        },
+        "billing": {
+          "title": "Cobrança",
+          "companies": "Empresas",
+          "frequency": "Frequência",
+          "type": "Tipo",
+          "cost": "Custo",
+          "tax_percentage": "Taxa %",
+          "total": "Total",
+          "billing_date": "Data de Cobrança",
+          "due_days": "Dias de Vencimento",
+          "action": "Ação",
+          "edit": "Editar",
+          "delete": "Excluir",
+          "search_placeholder": "Pesquisar...",
+          "add_billing": "Adicionar Cobrança",
+          "failed_load": "Falha ao carregar dados de cobrança. Tente novamente mais tarde.",
+          "no_records": "Nenhum registro de cobrança encontrado.",
+          "stop_invoice": "Parar Fatura",
+          "start_invoice": "Iniciar Fatura",
+          "delete_title": "Excluir Cobrança",
+          "delete_confirmation": "Tem certeza de que deseja excluir a cobrança de <1>{{name}}</1>?",
+          "start_confirmation": "Tem certeza de que deseja iniciar a geração de faturas para <1>{{name}}</1>?",
+          "stop_confirmation": "Tem certeza de que deseja parar a geração de faturas para <1>{{name}}</1>?",
+          "deleting": "Excluindo...",
+          "processing": "Processando...",
+          "confirm": "Confirmar",
+          "cancel": "Cancelar",
+          "invoices": "Faturas",
+          "all": "Todas",
+          "paid": "Pagas",
+          "pending": "Pendentes",
+          "search_clients": "Pesquisar clientes...",
+          "no_invoice_records": "Nenhum registro de faturas encontrado.",
+          "bill_amount": "Valor da Fatura",
+          "due_date_label": "Data de vencimento:",
+          "pay_now": "Pagar Agora",
+          "payment_status": "Status do Pagamento:",
+          "no_invoice": "Nenhuma Fatura",
+          "total_invoice_paid": "Total de Faturas Pagas",
+          "last_payment": "Último Pagamento",
+          "loading": "Carregando...",
+          "edit_billing": "Editar Cobrança",
+          "add_billing_page": "Adicionar Cobrança",
+          "type_label": "Tipo",
+          "select_type_placeholder": "Selecione o Tipo",
+          "company_option": "Empresa",
+          "reseller_option": "Revendedor",
+          "company_label": "Empresa",
+          "select_company_placeholder": "Selecione a Empresa",
+          "no_company_available": "Nenhuma empresa disponível",
+          "billing_frequency_label": "Frequência de Cobrança",
+          "billing_type_label": "Tipo de Cobrança",
+          "billing_month_label": "Mês de Cobrança",
+          "billing_generation_date": "Data de Geração da Fatura",
+          "select_day": "Selecione o Dia",
+          "cost_label": "Custo ($)",
+          "enter_cost": "Digite o Custo",
+          "per_employee": "Por Funcionário",
+          "total_employees": "Total de Funcionários",
+          "due_days_label": "Dias de Vencimento (máx 365)",
+          "tax_percentage_label": "Percentual de Taxa (%)",
+          "total_cost_label": "Custo Total ($)",
+          "invoice_notes_label": "Notas da Fatura",
+          "invoice_notes_placeholder": "Digite suas notas da fatura...",
+          "submit_btn": "Enviar",
+          "update_btn": "Atualizar",
+          "submitting": "Enviando...",
+          "updating": "Atualizando...",
+          "billing_updated_success": "Cobrança atualizada com sucesso",
+          "billing_created_success": "Cobrança criada com sucesso",
+          "failed_save_billing": "Falha ao salvar a cobrança. Tente novamente.",
+          "failed_load_form": "Falha ao carregar os dados do formulário",
+          "form_validation": {
+            "company_required": "A empresa é obrigatória",
+            "billing_frequency_required": "A frequência de cobrança é obrigatória",
+            "billing_type_required": "O tipo de cobrança é obrigatório",
+            "cost_required": "O custo é obrigatório",
+            "cost_valid_number": "O custo deve ser um número válido",
+            "cost_greater_zero": "O custo deve ser maior que 0",
+            "billing_day_required": "O dia de cobrança é obrigatório",
+            "billing_due_days_required": "Os dias de vencimento são obrigatórios",
+            "billing_due_days_valid": "Os dias de vencimento devem ser um número válido",
+            "billing_due_days_greater_zero": "Os dias de vencimento devem ser maiores que 0",
+            "billing_due_days_max": "Os dias de vencimento não podem exceder 365",
+            "tax_percentage_required": "O percentual de taxa é obrigatório",
+            "tax_percentage_valid": "O percentual de taxa deve ser um número válido",
+            "tax_percentage_max": "O percentual de taxa não pode exceder 100%",
+            "billing_month_required": "O mês de cobrança é obrigatório"
+          }
+        },
+        "user_profile": {
+          "header_user_profile": "Perfil do Usuário",
+          "image_support": "Suportamos PNGs e JPEGs menores que 2MB",
+          "first_name": "Primeiro Nome",
+          "placeholder_first_name": "Digite o primeiro nome",
+          "last_name": "Sobrenome",
+          "placeholder_last_name": "Digite o sobrenome",
+          "account_detail": "Detalhes da Conta",
+          "label_email": "E-mail",
+          "placeholder_email": "Digite o e-mail",
+          "label_mobile": "Número do Celular",
+          "placeholder_mobile": "Digite o número de telefone",
+          "placeholder_mobile_required": "Digite um número de celular válido de 10 dígitos",
+          "label_phone": "Número de Telefone",
+          "placeholder_phone": "Digite o número de telefone",
+          "language_and_event_detail": "Detalhes de Idioma e Evento",
+          "calendar": "Calendário",
+          "placeholder_calendar": "Pesquisar ou selecionar calendário",
+          "label_platform": "Idioma da Plataforma",
+          "placeholder_language": "Pesquisar ou selecionar idioma",
+          "no_results": "Nenhum resultado encontrado",
+          "time_zone": "Fuso Horário",
+          "placeholder_timezone": "Pesquisar ou selecionar fuso horário",
+          "header_account": "Segurança da Conta",
+          "label_password": "Senha atual",
+          "placeholder_password": "Digite a senha atual",
+          "label_new_password": "Nova Senha",
+          "placeholder_new_password": "Digite a nova senha",
+          "requirements": "8-15 caracteres",
+          "requirements_char": "Letras maiúsculas, minúsculas e caracteres especiais",
+          "label_confirm": "Confirmar senha",
+          "placeholder_confirm": "Confirmar nova senha",
+          "label_signature": "Assinatura",
+          "enable_all": "Habilitar assinatura em todas as mensagens de saída",
+          "include_before_quoted": "Incluir esta assinatura antes do texto citado nas respostas",
+          "updating": "Atualizando...",
+          "confirm_update": "Confirmar Atualização",
+          "confirmation_message": "Tem certeza de que deseja aplicar as alterações à sua conta da empresa?",
+          "cancel": "Cancelar",
+          "confirm_button": "Sim, Aplicar",
+          "apply_changes": "Aplicar Alterações",
+          "prompt_apply_changes": "Tem certeza de que deseja aplicar as alterações à sua conta da empresa?",
+          "email_required": "Por favor, insira um endereço de e-mail válido",
+          "body_text": "Texto do corpo",
+          "upload": "Carregar",
+          "remove": "Remover",
+          "notification": "Notificação",
+          "mark_as_read": "Marcar todas como lidas",
+          "all": "Todas",
+          "unread": "Não lidas",
+          "unread_notifcation": "Nenhuma notificação não lida",
+          "no_notification": "Nenhuma notificação ainda"
+        },
+        "reseller_billing": {
+          "add_billing": "Adicionar Faturamento",
+          "edit_billing": "Editar Faturamento",
+          "fields": {
+            "type": "Tipo",
+            "company": "Empresa",
+            "billing_frequency": "Frequência de Faturamento",
+            "billing_type": "Tipo de Faturamento",
+            "billing_month": "Mês de Faturamento",
+            "billing_generation_date": "Data de Geração da Fatura",
+            "cost": "Custo ($)",
+            "due_days": "Dias de Vencimento (máx 365)",
+            "tax_percentage": "Percentual de Imposto (%)",
+            "total_cost": "Custo Total ($)",
+            "invoice_notes": "Notas da Fatura"
+          },
+          "placeholders": {
+            "select_type": "Selecionar Tipo",
+            "select_company": "Selecionar Empresa",
+            "select_billing_frequency": "Selecionar Frequência de Faturamento",
+            "select_billing_type": "Selecionar Tipo de Faturamento",
+            "select_billing_month": "Selecionar Mês de Faturamento",
+            "select_day": "Selecionar Dia",
+            "enter_cost": "Inserir Custo",
+            "enter_due_days": "Inserir Dias de Vencimento",
+            "enter_tax_percentage": "Inserir Percentual de Imposto",
+            "enter_invoice_notes": "Insira suas Notas da Fatura..."
+          },
+          "options": {
+            "company": "Empresa",
+            "reseller": "Revendedor",
+            "per_employee": "Por Funcionário"
+          },
+          "validation": {
+            "company_required": "A empresa é obrigatória",
+            "billing_frequency_required": "A frequência de faturamento é obrigatória",
+            "billing_type_required": "O tipo de faturamento é obrigatório",
+            "cost_required": "O custo é obrigatório",
+            "cost_valid_number": "O custo deve ser um número válido",
+            "cost_greater_than_zero": "O custo deve ser maior que 0",
+            "billing_day_required": "O dia de faturamento é obrigatório",
+            "billing_due_days_required": "Os dias de vencimento são obrigatórios",
+            "billing_due_days_valid_number": "Os dias de vencimento devem ser um número válido",
+            "billing_due_days_greater_than_zero": "Os dias de vencimento devem ser maiores que 0",
+            "due_days_max_365": "Os dias de vencimento não podem exceder 365",
+            "tax_percentage_required": "O percentual de imposto é obrigatório",
+            "tax_percentage_valid_number": "O percentual de imposto deve ser um número válido",
+            "tax_percentage_max_100": "O percentual de imposto não pode exceder 100%",
+            "billing_month_required": "O mês de faturamento é obrigatório"
+          },
+          "messages": {
+            "failed_to_load": "Falha ao carregar os dados do formulário",
+            "updated_successfully": "Faturamento atualizado com sucesso",
+            "created_successfully": "Faturamento criado com sucesso",
+            "failed_to_save": "Falha ao salvar o faturamento. Por favor, tente novamente.",
+            "deleted_successfully": "Faturamento excluído com sucesso",
+            "failed_to_create": "Falha ao criar o faturamento. Por favor, tente novamente.",
+            "failed_to_update": "Falha ao atualizar o faturamento. Por favor, tente novamente.",
+            "failed_to_delete": "Falha ao excluir o faturamento. Por favor, tente novamente.",
+            "invoice_stopped_successfully": "Geração de faturas interrompida com sucesso",
+            "invoice_resumed_successfully": "Geração de faturas iniciada com sucesso",
+            "failed_to_stop_invoice": "Falha ao interromper a geração de faturas. Por favor, tente novamente.",
+            "failed_to_resume_invoice": "Falha ao retomar a geração de faturas. Por favor, tente novamente."
+          },
+          "cost_per": "Custo por {{frequency}}",
+          "total_employees": "Total de Funcionários",
+          "no_company_available": "Nenhuma empresa disponível"
+        },
+        "payment": {
+          "loading": "Carregando...",
+          "not_found": "Página não encontrada.",
+          "success_title": "Pagamento Bem-sucedido!",
+          "company": "Empresa:",
+          "billing_details": "Detalhes de Faturamento",
+          "billing_type": "Tipo de Faturamento",
+          "frequency": "Frequência",
+          "amount": "Valor",
+          "total": "Total",
+          "subtotal": "Subtotal",
+          "tax": "Imposto",
+          "grand_total": "Total Geral",
+          "note": "Esta é uma confirmação do seu pagamento. Por favor, guarde este registro para sua referência.",
+          "add_payment_for": "Adicionar Pagamento para {{clientName}}",
+          "fields": {
+            "payment_date": "Data de Pagamento",
+            "payment_mode": "Modo de Pagamento",
+            "transaction_id": "ID da Transação",
+            "amount_paid": "Valor Pago",
+            "invoice_status": "Status da Fatura",
+            "notes": "Notas / Comentários"
+          },
+          "placeholders": {
+            "select_payment_date": "Selecionar Data de Pagamento",
+            "select_payment_mode": "Selecionar Modo de Pagamento",
+            "enter_transaction_id": "Inserir ID da Transação",
+            "enter_amount_paid": "Inserir valor pago",
+            "select_invoice_status": "Selecionar Status da Fatura",
+            "enter_notes": "Insira observações ou comentários..."
+          },
+          "payment_modes": {
+            "cash": "Dinheiro",
+            "bank_transfer": "Transferência Bancária",
+            "upi": "UPI",
+            "cheque": "Cheque"
+          },
+          "invoice_statuses": {
+            "paid": "Pago",
+            "partially_paid": "Parcialmente Pago"
+          },
+          "validation": {
+            "payment_date_required": "A data de pagamento é obrigatória",
+            "payment_mode_required": "O modo de pagamento é obrigatório",
+            "transaction_id_required": "O ID da transação é obrigatório",
+            "amount_required": "O valor pago é obrigatório",
+            "amount_greater_than_zero": "O valor deve ser maior que 0",
+            "amount_cannot_exceed": "O valor não pode exceder ${{amount}}",
+            "invoice_status_required": "O status da fatura é obrigatório"
+          }
+        },
+        "invoiceSummary": {
+          "totalInvoices": "Total de Faturas",
+          "totalPaid": "Total Pago",
+          "totalUnpaid": "Total Não Pago",
+          "dueInNext7Days": "Vencimento nos Próximos 7 Dias",
+          "lastUpdate": "Última atualização"
+        },
+        "company": {
+          "createSuccess": "Empresa criada com sucesso",
+          "createError": "Falha ao criar a empresa. Por favor, tente novamente.",
+          "updateSuccess": "Empresa atualizada com sucesso",
+          "updateError": "Falha ao atualizar a empresa. Por favor, tente novamente.",
+          "deleteSuccess": "Empresa excluída com sucesso",
+          "deleteError": "Falha ao excluir a empresa. Por favor, tente novamente.",
+          "title": "Empresas",
+          "errors": {
+            "load_failed": "Falha ao carregar os dados da empresa. Por favor, tente novamente mais tarde."
+          },
+          "empty": "Nenhuma empresa encontrada.",
+          "actions": {
+            "add": "Adicionar Empresa"
+          },
+          "columns": {
+            "company_name": "Nome da Empresa",
+            "reseller_name": "Nome do Revendedor",
+            "company_email": "E-mail da Empresa",
+            "contact_person": "Pessoa de Contato",
+            "mobile_number": "Número de Celular",
+            "user_count": "Número de Usuários",
+            "status": "Status",
+            "action": "Ação"
+          },
+          "delete": {
+            "title": "Você tem certeza?",
+            "description": "Você deseja excluir esta empresa. Esta ação não pode ser desfeita."
+          },
+          "form": {
+            "title_add": "Adicionar Empresa",
+            "title_edit": "Editar Empresa",
+            "logo_alt": "Logotipo da Empresa",
+            "logo_label": "Logotipo da Empresa",
+            "logo_help": "Suporta PNG, JPG, GIF de menos de 2 MB.",
+            "favicon_alt": "Favicon da Empresa",
+            "favicon_label": "Favicon da Empresa",
+            "favicon_help": "Suporta PNG, JPG, GIF de menos de 512 KB.",
+            "reseller_label": "Nome do Revendedor",
+            "reseller_placeholder": "Selecionar Revendedor",
+            "reseller_search": "Pesquisar Revendedor...",
+            "reseller_loading": "Carregando revendedores...",
+            "reseller_error": "Falha ao carregar revendedores",
+            "reseller_empty": "Nenhum revendedor disponível",
+            "fields": {
+              "name": {
+                "label": "Nome da Empresa",
+                "placeholder": "Inserir Nome da Empresa"
+              },
+              "email": {
+                "label": "E-mail da Empresa",
+                "placeholder": "Inserir E-mail da Empresa"
+              },
+              "contact_person": {
+                "label": "Pessoa de Contato",
+                "placeholder": "Inserir Pessoa de Contato"
+              },
+              "phone": {
+                "label": "Número de Telefone",
+                "placeholder": "Inserir Número de Contato"
+              },
+              "address": {
+                "label": "Endereço da Empresa",
+                "placeholder": "Inserir Endereço da Empresa"
+              },
+              "industry": {
+                "label": "Indústria",
+                "placeholder": "Selecionar Indústria",
+                "general": "Geral",
+                "home_builder": "Construtor de Casas"
+              },
+              "password": {
+                "label": "Senha",
+                "placeholder": "Inserir Senha"
+              },
+              "confirm_password": {
+                "label": "Confirmar Senha",
+                "placeholder": "Confirmar Senha"
+              }
+            },
+            "validation": {
+              "name_required": "O nome da empresa é obrigatório",
+              "name_min": "O nome da empresa deve ter pelo menos 3 caracteres",
+              "name_max": "O nome da empresa deve ter no máximo 50 caracteres",
+              "email_required": "O endereço de e-mail da empresa é obrigatório",
+              "email_invalid": "O endereço de e-mail da empresa não é válido",
+              "phone_required": "O número de telefone é obrigatório",
+              "phone_length": "O número de telefone deve ter entre 7 e 15 dígitos",
+              "address_required": "O endereço da empresa é obrigatório",
+              "address_min": "O endereço da empresa deve ter pelo menos 3 caracteres",
+              "password_max": "A senha não pode exceder 50 caracteres",
+              "password_strength": "A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um caractere especial",
+              "password_match": "As senhas não correspondem",
+              "contact_required": "A pessoa de contato é obrigatória",
+              "contact_min": "A pessoa de contato deve ter pelo menos 3 caracteres",
+              "contact_max": "A pessoa de contato deve ter no máximo 50 caracteres",
+              "logo_type": "O logotipo deve ser um arquivo PNG, JPG ou GIF",
+              "logo_size": "O tamanho do logotipo não deve exceder 2 MB",
+              "favicon_type": "O favicon deve ser um arquivo PNG ou ICO",
+              "favicon_size": "O tamanho do favicon não deve exceder 512 KB"
+            }
+          }
+        },
+        "reseller": {
+          "title": "Revendedores",
+          "errors": {
+            "load_failed": "Falha ao carregar os dados do revendedor. Por favor, tente novamente mais tarde."
+          },
+          "empty": "Nenhum registro de revendedor encontrado.",
+          "actions": {
+            "add": "Adicionar Revendedor"
+          },
+          "columns": {
+            "name": "Nome do Revendedor",
+            "contact_person": "Pessoa de Contato",
+            "email": "E-mail",
+            "phone": "Telefone",
+            "created_at": "Criado em",
+            "action": "Ação"
+          },
+          "delete": {
+            "title": "Excluir Revendedor",
+            "description": "Você tem certeza de que deseja excluir {{name}}? Esta ação não pode ser desfeita."
+          },
+          "deactivate": {
+            "title": "Desativar Revendedor",
+            "description": "Você tem certeza de que deseja desativar {{name}}?",
+            "loading": "Desativando...",
+            "action": "Desativar"
+          },
+          "toast": {
+            "create_success": "Revendedor criado com sucesso",
+            "create_error": "Falha ao criar o revendedor.",
+            "update_success": "Revendedor atualizado com sucesso",
+            "update_error": "Falha ao atualizar o revendedor.",
+            "delete_success": "Revendedor excluído com sucesso",
+            "delete_error": "Falha ao excluir o revendedor."
+          },
+          "form": {
+            "title_add": "Adicionar Revendedor",
+            "title_edit": "Editar Revendedor",
+            "logo_alt": "Logotipo do Revendedor",
+            "logo_label": "Logotipo do Revendedor",
+            "logo_help": "Suportamos PNG, JPG, GIF de menos de 2 MB.",
+            "favicon_alt": "Favicon do Revendedor",
+            "favicon_label": "Favicon do Revendedor",
+            "favicon_help": "Suportamos PNG, JPG de menos de 512 KB.",
+            "sections": {
+              "business_details": "Detalhes do Negócio"
+            },
+            "fields": {
+              "name": {
+                "label": "Nome do Revendedor",
+                "placeholder": "Inserir Nome do Revendedor"
+              },
+              "contact_person": {
+                "label": "Pessoa de Contato",
+                "placeholder": "Inserir Pessoa de Contato"
+              },
+              "phone": {
+                "label": "Número de Telefone",
+                "placeholder": "Inserir Número de Contato"
+              },
+              "email": {
+                "label": "E-mail",
+                "placeholder": "Inserir Endereço de E-mail"
+              },
+              "password": {
+                "label": "Senha",
+                "placeholder": "Inserir Senha"
+              },
+              "confirm_password": {
+                "label": "Confirmar Senha",
+                "placeholder": "Confirmar Senha"
+              },
+              "business_name": {
+                "label": "Nome do Negócio",
+                "placeholder": "Inserir Nome do Negócio"
+              },
+              "business_niche": {
+                "label": "Nicho do Negócio",
+                "placeholder": "Inserir Nicho do Negócio"
+              },
+              "business_phone": {
+                "label": "Telefone do Negócio",
+                "placeholder": "Inserir Telefone do Negócio"
+              },
+              "address": {
+                "label": "Endereço",
+                "placeholder": "Inserir Endereço"
+              },
+              "country": {
+                "label": "País",
+                "placeholder": "Selecionar País",
+                "search": "Pesquisar País...",
+                "empty": "Nenhum país disponível"
+              },
+              "state": {
+                "label": "Estado",
+                "placeholder": "Selecionar Estado",
+                "search": "Pesquisar Estado...",
+                "empty": "Nenhum estado disponível"
+              },
+              "city": {
+                "label": "Cidade",
+                "placeholder": "Selecionar Cidade",
+                "search": "Pesquisar Cidade...",
+                "empty": "Nenhuma cidade disponível"
+              },
+              "zip": {
+                "label": "Código Postal",
+                "placeholder": "Inserir Código Postal"
+              }
+            },
+            "validation": {
+              "name_required": "O nome do revendedor é obrigatório",
+              "name_min": "O nome do revendedor deve ter pelo menos 3 caracteres",
+              "name_max": "O nome do revendedor deve ter no máximo 50 caracteres",
+              "name_letters": "O nome do revendedor deve conter apenas letras",
+              "contact_required": "A pessoa de contato é obrigatória",
+              "contact_min": "A pessoa de contato deve ter pelo menos 3 caracteres",
+              "contact_max": "A pessoa de contato deve ter no máximo 50 caracteres",
+              "contact_letters": "O nome da pessoa de contato deve conter apenas letras",
+              "phone_required": "O número de telefone é obrigatório",
+              "phone_digits": "O número de telefone deve conter apenas dígitos",
+              "phone_length": "O número de telefone deve ter entre 7 e 15 dígitos",
+              "email_required": "O e-mail é obrigatório",
+              "email_invalid": "Endereço de e-mail inválido",
+              "business_name_required": "O nome do negócio é obrigatório",
+              "business_name_min": "O nome do negócio deve ter pelo menos 3 caracteres",
+              "business_name_max": "O nome do negócio deve ter no máximo 50 caracteres",
+              "business_name_letters": "O nome do negócio deve conter apenas letras",
+              "business_niche_required": "O nicho do negócio é obrigatório",
+              "business_niche_min": "O nicho do negócio deve ter pelo menos 3 caracteres",
+              "business_niche_max": "O nicho do negócio deve ter no máximo 50 caracteres",
+              "business_phone_required": "O telefone do negócio é obrigatório",
+              "business_phone_digits": "O telefone do negócio deve conter apenas dígitos",
+              "business_phone_length": "O telefone do negócio deve ter entre 7 e 15 dígitos",
+              "address_required": "O endereço é obrigatório",
+              "address_min": "O endereço deve ter pelo menos 3 caracteres",
+              "city_required": "A cidade é obrigatória",
+              "state_required": "O estado é obrigatório",
+              "country_required": "O país é obrigatório",
+              "zip_required": "O código postal é obrigatório",
+              "zip_min": "O código postal deve ter pelo menos 5 caracteres",
+              "zip_max": "O código postal não deve exceder 10 caracteres",
+              "password_max": "A senha não pode exceder 50 caracteres",
+              "password_strength": "A senha deve conter pelo menos uma letra maiúscula e um caractere especial",
+              "password_match": "As senhas não correspondem",
+              "logo_type": "O logotipo deve ser um arquivo PNG, JPG ou GIF",
+              "logo_size": "O tamanho do logotipo não deve exceder 2 MB",
+              "favicon_type": "O favicon deve ser um arquivo PNG ou ICO",
+              "favicon_size": "O tamanho do favicon não deve exceder 512 KB"
+            }
+          }
+        },
+        "pagination": {
+          "go_back": "Voltar",
+          "next": "Próximo",
+          "showing": "Exibindo",
+          "results": "resultados",
+          "no_results": "Nenhum resultado"
+        },
+        "integrations": {
+          "whatsapp": {
+            "name": "WhatsApp",
+            "description": {
+              "part1": "Integre o WhatsApp para se conectar com mais de",
+              "customers_count": "dois bilhões de clientes",
+              "part2": "em todo o mundo."
+            },
+            "connected_to": "Conectado a",
+            "switch_account": "Trocar conta",
+            "messages": {
+              "connected_successfully": "WhatsApp conectado com sucesso",
+              "connected_to": "Conectado a {{businessName}}",
+              "disconnected_successfully": "WhatsApp desconectado com sucesso"
+            },
+            "errors": {
+              "failed_to_get_waba": "Falha ao obter contas empresariais",
+              "no_waba_found": "Nenhuma conta empresarial encontrada",
+              "failed_to_get_waba_info": "Falha ao obter informações da conta",
+              "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
+              "facebook_login_failed": "Falha no login do Facebook",
+              "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
+              "failed_to_load_waba": "Falha ao carregar contas empresariais",
+              "failed_to_connect": "Falha ao conectar o WhatsApp",
+              "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
+              "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
+            }
+          },
+          "twilio": {
+            "name": "Twilio",
+            "description": {
+              "part1": "Integre o Twilio para se conectar com mais de",
+              "customers_count": "dois bilhões de clientes",
+              "part2": "em todo o mundo."
+            }
+          },
+          "openai": {
+            "name": "OpenAI",
+            "description": {
+              "part1": "Integre o OpenAI para impulsionar",
+              "ai_workflows": "processos com inteligência artificial",
+              "part2": ", chatbots e automação."
+            }
+          },
+          "gemini": {
+            "name": "Gemini",
+            "description": {
+              "part1": "Integre o Gemini para impulsionar",
+              "ai_workflows": "processos com inteligência artificial",
+              "part2": ", chatbots e automação."
+            }
+          },
+          "sendgrid": {
+            "name": "SendGrid",
+            "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+          },
+          "status": {
+            "active": "ATIVO",
+            "green": "VERDE",
+            "yellow": "AMARELO",
+            "red": "VERMELHO"
+          }
+        }
+      },
+      "upload": {
+        "page_title": "Carregar contatos",
+        "wizard_title": "Importações",
+        "wizard_subtitle": "Importar contatos",
+        "steps": {
+          "start": "Iniciar",
+          "upload": "Carregar",
+          "map": "Mapear",
+          "done": "Concluído"
+        },
+        "file_upload": {
+          "mode_label": "Escolha como importar os contatos",
+          "mode_placeholder": "Selecione o modo de importação",
+          "modes": {
+            "create_or_update_label": "Criar e atualizar contatos",
+            "create_or_update_description": "Novos contatos serão criados e os existentes serão atualizados com base no e-mail ou telefone.",
+            "create_label": "Criar contatos",
+            "create_description": "Apenas novos contatos serão criados. Os existentes serão ignorados.",
+            "update_label": "Atualizar contatos",
+            "update_description": "Apenas contatos existentes serão atualizados. Novos contatos serão ignorados."
+          },
+          "errors": {
+            "file_size_exceeded": "O tamanho do arquivo excede o limite de 1 GB. Tamanho atual: {{size}} GB",
+            "file_empty": "O arquivo está vazio. Envie um arquivo CSV válido.",
+            "invalid_type": "Tipo de arquivo inválido. Envie um arquivo CSV (.csv)",
+            "upload_error_title": "Erro no envio",
+            "upload_failed": "Falha ao enviar o arquivo. Tente novamente."
+          },
+          "progress": {
+            "uploading": "Enviando arquivo..."
+          },
+          "drag_drop_title": "Clique para enviar ou arraste e solte",
+          "drag_drop_subtitle": "CSV (tamanho máximo de 1 GB)",
+          "select_file_button": "Selecionar arquivo",
+          "info": {
+            "title": "Antes de enviar:",
+            "points": {
+              "headers": "Verifique se o arquivo CSV possui cabeçalhos na primeira linha",
+              "no_special_chars": "Remova caracteres especiais dos nomes das colunas",
+              "proper_email_phone": "Certifique-se de que e-mails e telefones estejam corretamente formatados",
+              "max_size": "O tamanho máximo do arquivo é 1 GB"
+            }
+          }
+        },
+        "mapping": {
+          "title": "Mapeamento de campos",
+          "file_label": "Arquivo:",
+          "guide": {
+            "title": "Guia de mapeamento",
+            "description": "Certifique-se de que todos os campos obrigatórios estejam mapeados corretamente para um processo de importação sem problemas. Valide e finalize seus dados antes de concluir a importação.",
+            "note_title": "Observação:",
+            "note_body": "Cada campo só pode ser mapeado uma vez. Campos já mapeados serão desativados em outros seletores."
+          },
+          "mandatory": {
+            "title": "Campos obrigatórios para mapear",
+            "first_name": "Nome",
+            "email": "E-mail"
+          },
+          "table": {
+            "column_header": "Cabeçalho da coluna no arquivo",
+            "preview_information": "Informações de pré-visualização",
+            "status": "Status",
+            "fields": "Campos"
+          },
+          "select": {
+            "placeholder": "Selecione",
+            "search_placeholder": "Pesquisar campos...",
+            "empty_message": "Nenhum campo encontrado"
+          },
+          "warnings": {
+            "mandatory_unmapped": "Mapeie os campos obrigatórios: E-mail e Nome antes de continuar."
+          },
+          "success": {
+            "mandatory_mapped": "Campos obrigatórios mapeados com sucesso! Você já pode avançar para a próxima etapa."
+          },
+          "actions": {
+            "back": "Voltar",
+            "continue": "Continuar",
+            "processing": "Processando..."
+          }
+        },
+        "progress": {
+          "complete_title": "Importação concluída!",
+          "complete_message": "Seus contatos foram salvos e o processo de importação começará em breve.",
+          "processing_title": "Processando importação",
+          "done_button": "Concluir",
+          "initiated_message": "A importação de contatos foi iniciada."
+        }
       }
-    },
-    "user_profile": {
-      "header_user_profile": "Perfil do Usuário",
-      "image_support": "Suportamos PNGs e JPEGs menores que 2MB",
-      "first_name": "Primeiro Nome",
-      "placeholder_first_name": "Digite o primeiro nome",
-      "last_name": "Sobrenome",
-      "placeholder_last_name": "Digite o sobrenome",
-      "account_detail": "Detalhes da Conta",
-      "label_email": "E-mail",
-      "placeholder_email": "Digite o e-mail",
-      "label_mobile": "Número do Celular",
-      "placeholder_mobile": "Digite o número de telefone",
-      "placeholder_mobile_required": "Digite um número de celular válido de 10 dígitos",
-      "label_phone": "Número de Telefone",
-      "placeholder_phone": "Digite o número de telefone",
-      "language_and_event_detail": "Detalhes de Idioma e Evento",
-      "calendar": "Calendário",
-      "placeholder_calendar": "Pesquisar ou selecionar calendário",
-      "label_platform": "Idioma da Plataforma",
-      "placeholder_language": "Pesquisar ou selecionar idioma",
-      "no_results": "Nenhum resultado encontrado",
-      "time_zone": "Fuso Horário",
-      "placeholder_timezone": "Pesquisar ou selecionar fuso horário",
-      "header_account": "Segurança da Conta",
-      "label_password": "Senha atual",
-      "placeholder_password": "Digite a senha atual",
-      "label_new_password": "Nova Senha",
-      "placeholder_new_password": "Digite a nova senha",
-      "requirements": "8-15 caracteres",
-      "requirements_char": "Letras maiúsculas, minúsculas e caracteres especiais",
-      "label_confirm": "Confirmar senha",
-      "placeholder_confirm": "Confirmar nova senha",
-      "label_signature": "Assinatura",
-      "enable_all": "Habilitar assinatura em todas as mensagens de saída",
-      "include_before_quoted": "Incluir esta assinatura antes do texto citado nas respostas",
-      "updating": "Atualizando...",
-      "confirm_update": "Confirmar Atualização",
-      "confirmation_message": "Tem certeza de que deseja aplicar as alterações à sua conta da empresa?",
-      "cancel": "Cancelar",
-      "confirm_button": "Sim, Aplicar",
-      "apply_changes": "Aplicar Alterações",
-      "prompt_apply_changes": "Tem certeza de que deseja aplicar as alterações à sua conta da empresa?",
-      "email_required": "Por favor, insira um endereço de e-mail válido",
-      "body_text": "Texto do corpo",
-      "upload": "Carregar",
-      "remove": "Remover",
-      "notification": "Notificação",
-      "mark_as_read": "Marcar todas como lidas",
-      "all": "Todas",
-      "unread": "Não lidas",
-      "unread_notifcation": "Nenhuma notificação não lida",
-      "no_notification": "Nenhuma notificação ainda"
-    },
-    "reseller_billing": {
-      "add_billing": "Adicionar Faturamento",
-      "edit_billing": "Editar Faturamento",
-      "fields": {
-        "type": "Tipo",
-        "company": "Empresa",
-        "billing_frequency": "Frequência de Faturamento",
-        "billing_type": "Tipo de Faturamento",
-        "billing_month": "Mês de Faturamento",
-        "billing_generation_date": "Data de Geração da Fatura",
-        "cost": "Custo ($)",
-        "due_days": "Dias de Vencimento (máx 365)",
-        "tax_percentage": "Percentual de Imposto (%)",
-        "total_cost": "Custo Total ($)",
-        "invoice_notes": "Notas da Fatura"
-      },
-      "placeholders": {
-        "select_type": "Selecionar Tipo",
-        "select_company": "Selecionar Empresa",
-        "select_billing_frequency": "Selecionar Frequência de Faturamento",
-        "select_billing_type": "Selecionar Tipo de Faturamento",
-        "select_billing_month": "Selecionar Mês de Faturamento",
-        "select_day": "Selecionar Dia",
-        "enter_cost": "Inserir Custo",
-        "enter_due_days": "Inserir Dias de Vencimento",
-        "enter_tax_percentage": "Inserir Percentual de Imposto",
-        "enter_invoice_notes": "Insira suas Notas da Fatura..."
-      },
-      "options": {
-        "company": "Empresa",
-        "reseller": "Revendedor",
-        "per_employee": "Por Funcionário"
-      },
-      "validation": {
-        "company_required": "A empresa é obrigatória",
-        "billing_frequency_required": "A frequência de faturamento é obrigatória",
-        "billing_type_required": "O tipo de faturamento é obrigatório",
-        "cost_required": "O custo é obrigatório",
-        "cost_valid_number": "O custo deve ser um número válido",
-        "cost_greater_than_zero": "O custo deve ser maior que 0",
-        "billing_day_required": "O dia de faturamento é obrigatório",
-        "billing_due_days_required": "Os dias de vencimento são obrigatórios",
-        "billing_due_days_valid_number": "Os dias de vencimento devem ser um número válido",
-        "billing_due_days_greater_than_zero": "Os dias de vencimento devem ser maiores que 0",
-        "due_days_max_365": "Os dias de vencimento não podem exceder 365",
-        "tax_percentage_required": "O percentual de imposto é obrigatório",
-        "tax_percentage_valid_number": "O percentual de imposto deve ser um número válido",
-        "tax_percentage_max_100": "O percentual de imposto não pode exceder 100%",
-        "billing_month_required": "O mês de faturamento é obrigatório"
-      },
-      "messages": {
-        "failed_to_load": "Falha ao carregar os dados do formulário",
-        "updated_successfully": "Faturamento atualizado com sucesso",
-        "created_successfully": "Faturamento criado com sucesso",
-        "failed_to_save": "Falha ao salvar o faturamento. Por favor, tente novamente.",
-        "deleted_successfully": "Faturamento excluído com sucesso",
-        "failed_to_create": "Falha ao criar o faturamento. Por favor, tente novamente.",
-        "failed_to_update": "Falha ao atualizar o faturamento. Por favor, tente novamente.",
-        "failed_to_delete": "Falha ao excluir o faturamento. Por favor, tente novamente.",
-        "invoice_stopped_successfully": "Geração de faturas interrompida com sucesso",
-        "invoice_resumed_successfully": "Geração de faturas iniciada com sucesso",
-        "failed_to_stop_invoice": "Falha ao interromper a geração de faturas. Por favor, tente novamente.",
-        "failed_to_resume_invoice": "Falha ao retomar a geração de faturas. Por favor, tente novamente."
-      },
-      "cost_per": "Custo por {{frequency}}",
-      "total_employees": "Total de Funcionários",
-      "no_company_available": "Nenhuma empresa disponível"
-    },
-    "payment": {
-      "loading": "Carregando...",
-      "not_found": "Página não encontrada.",
-      "success_title": "Pagamento Bem-sucedido!",
-      "company": "Empresa:",
-      "billing_details": "Detalhes de Faturamento",
-      "billing_type": "Tipo de Faturamento",
-      "frequency": "Frequência",
-      "amount": "Valor",
-      "total": "Total",
-      "subtotal": "Subtotal",
-      "tax": "Imposto",
-      "grand_total": "Total Geral",
-      "note": "Esta é uma confirmação do seu pagamento. Por favor, guarde este registro para sua referência.",
-      "add_payment_for": "Adicionar Pagamento para {{clientName}}",
-      "fields": {
-        "payment_date": "Data de Pagamento",
-        "payment_mode": "Modo de Pagamento",
-        "transaction_id": "ID da Transação",
-        "amount_paid": "Valor Pago",
-        "invoice_status": "Status da Fatura",
-        "notes": "Notas / Comentários"
-      },
-      "placeholders": {
-        "select_payment_date": "Selecionar Data de Pagamento",
-        "select_payment_mode": "Selecionar Modo de Pagamento",
-        "enter_transaction_id": "Inserir ID da Transação",
-        "enter_amount_paid": "Inserir valor pago",
-        "select_invoice_status": "Selecionar Status da Fatura",
-        "enter_notes": "Insira observações ou comentários..."
-      },
-      "payment_modes": {
-        "cash": "Dinheiro",
-        "bank_transfer": "Transferência Bancária",
-        "upi": "UPI",
-        "cheque": "Cheque"
-      },
-      "invoice_statuses": {
-        "paid": "Pago",
-        "partially_paid": "Parcialmente Pago"
-      },
-      "validation": {
-        "payment_date_required": "A data de pagamento é obrigatória",
-        "payment_mode_required": "O modo de pagamento é obrigatório",
-        "transaction_id_required": "O ID da transação é obrigatório",
-        "amount_required": "O valor pago é obrigatório",
-        "amount_greater_than_zero": "O valor deve ser maior que 0",
-        "amount_cannot_exceed": "O valor não pode exceder ${{amount}}",
-        "invoice_status_required": "O status da fatura é obrigatório"
-      }
-    },
-    "invoiceSummary": {
-      "totalInvoices": "Total de Faturas",
-      "totalPaid": "Total Pago",
-      "totalUnpaid": "Total Não Pago",
-      "dueInNext7Days": "Vencimento nos Próximos 7 Dias",
-      "lastUpdate": "Última atualização"
-    },
-    "company": {
-      "createSuccess": "Empresa criada com sucesso",
-      "createError": "Falha ao criar a empresa. Por favor, tente novamente.",
-      "updateSuccess": "Empresa atualizada com sucesso",
-      "updateError": "Falha ao atualizar a empresa. Por favor, tente novamente.",
-      "deleteSuccess": "Empresa excluída com sucesso",
-      "deleteError": "Falha ao excluir a empresa. Por favor, tente novamente.",
-      "title": "Empresas",
-      "errors": {
-        "load_failed": "Falha ao carregar os dados da empresa. Por favor, tente novamente mais tarde."
-      },
-      "empty": "Nenhuma empresa encontrada.",
-      "actions": {
-        "add": "Adicionar Empresa"
-      },
-      "columns": {
-        "company_name": "Nome da Empresa",
-        "reseller_name": "Nome do Revendedor",
-        "company_email": "E-mail da Empresa",
-        "contact_person": "Pessoa de Contato",
-        "mobile_number": "Número de Celular",
-        "user_count": "Número de Usuários",
+    }
+  },
+  "tasks": {
+        "assigned_to": "Atribuído a",
+        "start_time": "Hora de Início",
+        "end_time": "Hora de Término",
         "status": "Status",
-        "action": "Ação"
+        "select_status": "Selecionar Status",
+        "todo": "A Fazer",
+        "in_progress": "Em Andamento",
+        "done": "Concluído",
+        "priority": "Prioridade",
+        "select_priority": "Selecionar Prioridade",
+        "low": "Baixa",
+        "medium": "Média",
+        "high": "Alta",
+        "title": "Título",
+        "placeholder_title": "Digite o Título...",
+        "description": "Descrição",
+        "placeholder_description": "Digite a Descrição",
+        "update_task": "Atualizar Tarefa",
+        "add_task": "Adicionar Tarefa",
+        "adding": "Adicionando...",
+        "task_title": "Você está em dia. Nenhuma tarefa aguardando ação.",
+        "task_desc": "Mantenha-se no topo, adicione sua próxima tarefa para manter o fluxo."
       },
-      "delete": {
-        "title": "Você tem certeza?",
-        "description": "Você deseja excluir esta empresa. Esta ação não pode ser desfeita."
-      },
-      "form": {
-        "title_add": "Adicionar Empresa",
-        "title_edit": "Editar Empresa",
-        "logo_alt": "Logotipo da Empresa",
-        "logo_label": "Logotipo da Empresa",
-        "logo_help": "Suporta PNG, JPG, GIF de menos de 2 MB.",
-        "favicon_alt": "Favicon da Empresa",
-        "favicon_label": "Favicon da Empresa",
-        "favicon_help": "Suporta PNG, JPG, GIF de menos de 512 KB.",
-        "reseller_label": "Nome do Revendedor",
-        "reseller_placeholder": "Selecionar Revendedor",
-        "reseller_search": "Pesquisar Revendedor...",
-        "reseller_loading": "Carregando revendedores...",
-        "reseller_error": "Falha ao carregar revendedores",
-        "reseller_empty": "Nenhum revendedor disponível",
-        "fields": {
-          "name": {
-            "label": "Nome da Empresa",
-            "placeholder": "Inserir Nome da Empresa"
-          },
-          "email": {
-            "label": "E-mail da Empresa",
-            "placeholder": "Inserir E-mail da Empresa"
-          },
-          "contact_person": {
-            "label": "Pessoa de Contato",
-            "placeholder": "Inserir Pessoa de Contato"
-          },
-          "phone": {
-            "label": "Número de Telefone",
-            "placeholder": "Inserir Número de Contato"
-          },
-          "address": {
-            "label": "Endereço da Empresa",
-            "placeholder": "Inserir Endereço da Empresa"
-          },
-          "industry": {
-            "label": "Indústria",
-            "placeholder": "Selecionar Indústria",
-            "general": "Geral",
-            "home_builder": "Construtor de Casas"
-          },
-          "password": {
-            "label": "Senha",
-            "placeholder": "Inserir Senha"
-          },
-          "confirm_password": {
-            "label": "Confirmar Senha",
-            "placeholder": "Confirmar Senha"
-          }
+      "list_opportunity": {
+          "opportunity_source": "Fonte da Oportunidade",
+          "opportunity_amount": "Valor da Oportunidade",
+          "name": "Nome",
+          "call": "Chamada",
+          "message": "Mensagem",
+          "email": "E-mail",
+          "notes": "Notas",
+          "task": "Tarefa"
         },
-        "validation": {
-          "name_required": "O nome da empresa é obrigatório",
-          "name_min": "O nome da empresa deve ter pelo menos 3 caracteres",
-          "name_max": "O nome da empresa deve ter no máximo 50 caracteres",
-          "email_required": "O endereço de e-mail da empresa é obrigatório",
-          "email_invalid": "O endereço de e-mail da empresa não é válido",
-          "phone_required": "O número de telefone é obrigatório",
-          "phone_length": "O número de telefone deve ter entre 7 e 15 dígitos",
-          "address_required": "O endereço da empresa é obrigatório",
-          "address_min": "O endereço da empresa deve ter pelo menos 3 caracteres",
-          "password_max": "A senha não pode exceder 50 caracteres",
-          "password_strength": "A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um caractere especial",
-          "password_match": "As senhas não correspondem",
-          "contact_required": "A pessoa de contato é obrigatória",
-          "contact_min": "A pessoa de contato deve ter pelo menos 3 caracteres",
-          "contact_max": "A pessoa de contato deve ter no máximo 50 caracteres",
-          "logo_type": "O logotipo deve ser um arquivo PNG, JPG ou GIF",
-          "logo_size": "O tamanho do logotipo não deve exceder 2 MB",
-          "favicon_type": "O favicon deve ser um arquivo PNG ou ICO",
-          "favicon_size": "O tamanho do favicon não deve exceder 512 KB"
-        }
-      }
+      "settings": {
+        "fields_in_table": "Campos na Tabela",
+        "opportunity_name": "Nome da Oportunidade",
+        "contact": "Contato",
+        "stage": "Estágio",
+        "opportunity_value": "Valor da Oportunidade",
+        "status": "Status",
+        "opportunity_owner": "Proprietário da Oportunidade",
+        "tags": "Tags",
+        "created_on": "Criado em",
+        "updated_on": "Atualizado em",
+        "add_fields": "Adicionar Campos",
+        "other_details": "Outros Detalhes",
+        "industry_type": "Tipo de Indústria",
+        "last_status_change_date": "Data da Última Alteração de Status",
+        "last_stage_change_date": "Data da Última Alteração de Estágio",
+        "days_since_last_stage_change_date": "Dias Desde a Última Alteração de Estágio",
+        "days_since_last_status_change_date": "Dias Desde a Última Alteração de Status",
+        "days_since_last_update": "Dias Desde a Última Atualização",
+        "business_name": "Nome da Empresa"
+      },
+  "upload": {
+    "page_title": "Carregar contatos",
+    "wizard_title": "Importações",
+    "wizard_subtitle": "Importar contatos",
+    "steps": {
+      "start": "Iniciar",
+      "upload": "Carregar",
+      "map": "Mapear",
+      "done": "Concluído"
     },
-    "reseller": {
-      "title": "Revendedores",
+    "file_upload": {
+      "mode_label": "Escolha como importar os contatos",
+      "mode_placeholder": "Selecione o modo de importação",
+      "modes": {
+        "create_or_update_label": "Criar e atualizar contatos",
+        "create_or_update_description": "Novos contatos serão criados e os existentes serão atualizados com base no e-mail ou telefone.",
+        "create_label": "Criar contatos",
+        "create_description": "Apenas novos contatos serão criados. Os existentes serão ignorados.",
+        "update_label": "Atualizar contatos",
+        "update_description": "Apenas contatos existentes serão atualizados. Novos contatos serão ignorados."
+      },
       "errors": {
-        "load_failed": "Falha ao carregar os dados do revendedor. Por favor, tente novamente mais tarde."
+        "file_size_exceeded": "O tamanho do arquivo excede o limite de 1 GB. Tamanho atual: {{size}} GB",
+        "file_empty": "O arquivo está vazio. Envie um arquivo CSV válido.",
+        "invalid_type": "Tipo de arquivo inválido. Envie um arquivo CSV (.csv)",
+        "upload_error_title": "Erro no envio",
+        "upload_failed": "Falha ao enviar o arquivo. Tente novamente."
       },
-      "empty": "Nenhum registro de revendedor encontrado.",
-      "actions": {
-        "add": "Adicionar Revendedor"
+      "progress": {
+        "uploading": "Enviando arquivo..."
       },
-      "columns": {
-        "name": "Nome do Revendedor",
-        "contact_person": "Pessoa de Contato",
-        "email": "E-mail",
-        "phone": "Telefone",
-        "created_at": "Criado em",
-        "action": "Ação"
-      },
-      "delete": {
-        "title": "Excluir Revendedor",
-        "description": "Você tem certeza de que deseja excluir {{name}}? Esta ação não pode ser desfeita."
-      },
-      "deactivate": {
-        "title": "Desativar Revendedor",
-        "description": "Você tem certeza de que deseja desativar {{name}}?",
-        "loading": "Desativando...",
-        "action": "Desativar"
-      },
-      "toast": {
-        "create_success": "Revendedor criado com sucesso",
-        "create_error": "Falha ao criar o revendedor.",
-        "update_success": "Revendedor atualizado com sucesso",
-        "update_error": "Falha ao atualizar o revendedor.",
-        "delete_success": "Revendedor excluído com sucesso",
-        "delete_error": "Falha ao excluir o revendedor."
-      },
-      "form": {
-        "title_add": "Adicionar Revendedor",
-        "title_edit": "Editar Revendedor",
-        "logo_alt": "Logotipo do Revendedor",
-        "logo_label": "Logotipo do Revendedor",
-        "logo_help": "Suportamos PNG, JPG, GIF de menos de 2 MB.",
-        "favicon_alt": "Favicon do Revendedor",
-        "favicon_label": "Favicon do Revendedor",
-        "favicon_help": "Suportamos PNG, JPG de menos de 512 KB.",
-        "sections": {
-          "business_details": "Detalhes do Negócio"
-        },
-        "fields": {
-          "name": {
-            "label": "Nome do Revendedor",
-            "placeholder": "Inserir Nome do Revendedor"
-          },
-          "contact_person": {
-            "label": "Pessoa de Contato",
-            "placeholder": "Inserir Pessoa de Contato"
-          },
-          "phone": {
-            "label": "Número de Telefone",
-            "placeholder": "Inserir Número de Contato"
-          },
-          "email": {
-            "label": "E-mail",
-            "placeholder": "Inserir Endereço de E-mail"
-          },
-          "password": {
-            "label": "Senha",
-            "placeholder": "Inserir Senha"
-          },
-          "confirm_password": {
-            "label": "Confirmar Senha",
-            "placeholder": "Confirmar Senha"
-          },
-          "business_name": {
-            "label": "Nome do Negócio",
-            "placeholder": "Inserir Nome do Negócio"
-          },
-          "business_niche": {
-            "label": "Nicho do Negócio",
-            "placeholder": "Inserir Nicho do Negócio"
-          },
-          "business_phone": {
-            "label": "Telefone do Negócio",
-            "placeholder": "Inserir Telefone do Negócio"
-          },
-          "address": {
-            "label": "Endereço",
-            "placeholder": "Inserir Endereço"
-          },
-          "country": {
-            "label": "País",
-            "placeholder": "Selecionar País",
-            "search": "Pesquisar País...",
-            "empty": "Nenhum país disponível"
-          },
-          "state": {
-            "label": "Estado",
-            "placeholder": "Selecionar Estado",
-            "search": "Pesquisar Estado...",
-            "empty": "Nenhum estado disponível"
-          },
-          "city": {
-            "label": "Cidade",
-            "placeholder": "Selecionar Cidade",
-            "search": "Pesquisar Cidade...",
-            "empty": "Nenhuma cidade disponível"
-          },
-          "zip": {
-            "label": "Código Postal",
-            "placeholder": "Inserir Código Postal"
-          }
-        },
-        "validation": {
-          "name_required": "O nome do revendedor é obrigatório",
-          "name_min": "O nome do revendedor deve ter pelo menos 3 caracteres",
-          "name_max": "O nome do revendedor deve ter no máximo 50 caracteres",
-          "name_letters": "O nome do revendedor deve conter apenas letras",
-          "contact_required": "A pessoa de contato é obrigatória",
-          "contact_min": "A pessoa de contato deve ter pelo menos 3 caracteres",
-          "contact_max": "A pessoa de contato deve ter no máximo 50 caracteres",
-          "contact_letters": "O nome da pessoa de contato deve conter apenas letras",
-          "phone_required": "O número de telefone é obrigatório",
-          "phone_digits": "O número de telefone deve conter apenas dígitos",
-          "phone_length": "O número de telefone deve ter entre 7 e 15 dígitos",
-          "email_required": "O e-mail é obrigatório",
-          "email_invalid": "Endereço de e-mail inválido",
-          "business_name_required": "O nome do negócio é obrigatório",
-          "business_name_min": "O nome do negócio deve ter pelo menos 3 caracteres",
-          "business_name_max": "O nome do negócio deve ter no máximo 50 caracteres",
-          "business_name_letters": "O nome do negócio deve conter apenas letras",
-          "business_niche_required": "O nicho do negócio é obrigatório",
-          "business_niche_min": "O nicho do negócio deve ter pelo menos 3 caracteres",
-          "business_niche_max": "O nicho do negócio deve ter no máximo 50 caracteres",
-          "business_phone_required": "O telefone do negócio é obrigatório",
-          "business_phone_digits": "O telefone do negócio deve conter apenas dígitos",
-          "business_phone_length": "O telefone do negócio deve ter entre 7 e 15 dígitos",
-          "address_required": "O endereço é obrigatório",
-          "address_min": "O endereço deve ter pelo menos 3 caracteres",
-          "city_required": "A cidade é obrigatória",
-          "state_required": "O estado é obrigatório",
-          "country_required": "O país é obrigatório",
-          "zip_required": "O código postal é obrigatório",
-          "zip_min": "O código postal deve ter pelo menos 5 caracteres",
-          "zip_max": "O código postal não deve exceder 10 caracteres",
-          "password_max": "A senha não pode exceder 50 caracteres",
-          "password_strength": "A senha deve conter pelo menos uma letra maiúscula e um caractere especial",
-          "password_match": "As senhas não correspondem",
-          "logo_type": "O logotipo deve ser um arquivo PNG, JPG ou GIF",
-          "logo_size": "O tamanho do logotipo não deve exceder 2 MB",
-          "favicon_type": "O favicon deve ser um arquivo PNG ou ICO",
-          "favicon_size": "O tamanho do favicon não deve exceder 512 KB"
+      "drag_drop_title": "Clique para enviar ou arraste e solte",
+      "drag_drop_subtitle": "CSV (tamanho máximo de 1 GB)",
+      "select_file_button": "Selecionar arquivo",
+      "info": {
+        "title": "Antes de enviar:",
+        "points": {
+          "headers": "Verifique se o arquivo CSV possui cabeçalhos na primeira linha",
+          "no_special_chars": "Remova caracteres especiais dos nomes das colunas",
+          "proper_email_phone": "Certifique-se de que e-mails e telefones estejam corretamente formatados",
+          "max_size": "O tamanho máximo do arquivo é 1 GB"
         }
       }
     },
-    "pagination": {
-      "go_back": "Voltar",
-      "next": "Próximo",
-      "showing": "Exibindo",
-      "results": "resultados",
-      "no_results": "Nenhum resultado"
+    "mapping": {
+      "title": "Mapeamento de campos",
+      "file_label": "Arquivo:",
+      "guide": {
+        "title": "Guia de mapeamento",
+        "description": "Certifique-se de que todos os campos obrigatórios estejam mapeados corretamente para um processo de importação sem problemas. Valide e finalize seus dados antes de concluir a importação.",
+        "note_title": "Observação:",
+        "note_body": "Cada campo só pode ser mapeado uma vez. Campos já mapeados serão desativados em outros seletores."
+      },
+      "mandatory": {
+        "title": "Campos obrigatórios para mapear",
+        "first_name": "Nome",
+        "email": "E-mail"
+      },
+      "table": {
+        "column_header": "Cabeçalho da coluna no arquivo",
+        "preview_information": "Informações de pré-visualização",
+        "status": "Status",
+        "fields": "Campos"
+      },
+      "select": {
+        "placeholder": "Selecione",
+        "search_placeholder": "Pesquisar campos...",
+        "empty_message": "Nenhum campo encontrado"
+      },
+      "warnings": {
+        "mandatory_unmapped": "Mapeie os campos obrigatórios: E-mail e Nome antes de continuar."
+      },
+      "success": {
+        "mandatory_mapped": "Campos obrigatórios mapeados com sucesso! Você já pode avançar para a próxima etapa."
+      },
+      "actions": {
+        "back": "Voltar",
+        "continue": "Continuar",
+        "processing": "Processando..."
+      }
     },
-    "integrations": {
-      "whatsapp": {
-        "name": "WhatsApp",
-        "description": {
-          "part1": "Integre o WhatsApp para se conectar com mais de",
-          "customers_count": "dois bilhões de clientes",
-          "part2": "em todo o mundo."
-        },
-        "connected_to": "Conectado a",
-        "switch_account": "Trocar conta",
-        "messages": {
-          "connected_successfully": "WhatsApp conectado com sucesso",
-          "connected_to": "Conectado a {{businessName}}",
-          "disconnected_successfully": "WhatsApp desconectado com sucesso"
-        },
-        "errors": {
-          "failed_to_get_waba": "Falha ao obter contas empresariais",
-          "no_waba_found": "Nenhuma conta empresarial encontrada",
-          "failed_to_get_waba_info": "Falha ao obter informações da conta",
-          "facebook_sdk_not_loaded": "O serviço do Facebook não foi carregado. Atualize a página.",
-          "facebook_login_failed": "Falha no login do Facebook",
-          "failed_to_select_waba": "Falha ao selecionar a conta empresarial",
-          "failed_to_load_waba": "Falha ao carregar contas empresariais",
-          "failed_to_connect": "Falha ao conectar o WhatsApp",
-          "failed_to_connect_retry": "Falha ao conectar o WhatsApp. Tente novamente.",
-          "failed_to_disconnect": "Falha ao desconectar o WhatsApp"
-        }
-      },
-      "twilio": {
-        "name": "Twilio",
-        "description": {
-          "part1": "Integre o Twilio para se conectar com mais de",
-          "customers_count": "dois bilhões de clientes",
-          "part2": "em todo o mundo."
-        }
-      },
-      "openai": {
-        "name": "OpenAI",
-        "description": {
-          "part1": "Integre o OpenAI para impulsionar",
-          "ai_workflows": "processos com inteligência artificial",
-          "part2": ", chatbots e automação."
-        }
-      },
-      "gemini": {
-        "name": "Gemini",
-        "description": {
-          "part1": "Integre o Gemini para impulsionar",
-          "ai_workflows": "processos com inteligência artificial",
-          "part2": ", chatbots e automação."
-        }
-      },
-      "sendgrid": {
-        "name": "SendGrid",
-        "description": "Conecte o SendGrid para enviar e-mails seguros e verificados."
+    "progress": {
+      "complete_title": "Importação concluída!",
+      "complete_message": "Seus contatos foram salvos e o processo de importação começará em breve.",
+      "processing_title": "Processando importação",
+      "done_button": "Concluir",
+      "initiated_message": "A importação de contatos foi iniciada."
+    }
+  },
+  "bulk_actions": {
+    "header": {
+      "title": "Ações em massa",
+      "subtitle": "Veja estatísticas detalhadas e informações de progresso para sua solicitação de ação em massa"
+    },
+    "filters": {
+      "all_status": "Todos os status"
+    },
+    "table": {
+      "columns": {
+        "action_label": "Rótulo da ação",
+        "type": "Tipo",
+        "status": "Status",
+        "user": "Usuário",
+        "created_at": "Criado em",
+        "completed_at": "Concluído em",
+        "statistics": "Estatísticas"
       },
       "status": {
-        "active": "ATIVO",
-        "green": "VERDE",
-        "yellow": "AMARELO",
-        "red": "VERMELHO"
+        "completed": "Concluído",
+        "uploaded": "Enviado",
+        "failed": "Falhou",
+        "processing": "Processando",
+        "queued": "Na fila"
+      },
+      "type": {
+        "create": "Criar",
+        "update": "Atualizar",
+        "create_or_update": "Criar e atualizar"
+      },
+      "empty": {
+        "title": "Nenhuma ação em massa encontrada",
+        "description": "Comece importando ou exportando contatos"
       }
     },
-    "opportunity_tab": {
-      "opportunity_details": "Detalhes da Oportunidade",
-      "manage_appointment": "Gerenciar Compromisso",
-      "tasks": "Tarefas",
-      "notes": "Notas",
-      "calls": "Chamadas",
-      "text": "Texto",
-      "email": "E-mail"
+    "stats": {
+      "header": {
+        "title": "Estatísticas de importação em massa"
+      },
+      "upload_details": {
+        "title": "Detalhes do envio",
+        "file": "Arquivo",
+        "type": "Tipo",
+        "status": "Status"
+      },
+      "cards": {
+        "total_rows": "Total de linhas",
+        "success": "Sucesso",
+        "warning": "Aviso",
+        "error": "Erro"
+      },
+      "tabs": {
+        "all": "Todos",
+        "success": "Sucesso",
+        "warning": "Avisos",
+        "error": "Erros"
+      },
+      "table": {
+        "columns": {
+          "row": "Linha",
+          "first_name": "Nome",
+          "last_name": "Sobrenome",
+          "email": "E-mail",
+          "status": "Status",
+          "message": "Mensagem",
+          "created_at": "Criado em"
+        }
+      },
+      "download": {
+        "button": "Baixar",
+        "downloading": "Baixando..."
+      },
+      "empty": "Nenhum registro de {{tab}} encontrado",
+      "no_data": "Nenhuma estatística disponível"
     }
+  },
+  "notification": {
+    "label_notification": "Notificação",
+    "mark_ad_read": "Marcar tudo como lido",
+    "all": "Tudo",
+    "unread": "Não lido",
+    "no_notification": "Nenhuma notificação ainda",
+    "no_unread": "Nenhuma notificação não lida"
   }
-}
-}
 }

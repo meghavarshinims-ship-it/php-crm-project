@@ -74,7 +74,7 @@ export function SourceSelect({
 
 const selectedLabels =
   allSelected
-    ? "All"
+    ? t("common.all")
     : selectedList.length > 2
     ? `${selectedList.slice(0, 2).map(m => m.name).join(", ")}...`
     : selectedList.map(m => m.name).join(", ");
