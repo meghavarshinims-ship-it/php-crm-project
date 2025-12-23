@@ -258,6 +258,20 @@
       "Document": "مستند",
       "Other": "أخرى"
     },
+    "months": {
+      "january": "يناير",
+      "february": "فبراير",
+      "march": "مارس",
+      "april": "أبريل",
+      "may": "مايو",
+      "june": "يونيو",
+      "july": "يوليو",
+      "august": "أغسطس",
+      "september": "سبتمبر",
+      "october": "أكتوبر",
+      "november": "نوفمبر",
+      "december": "ديسمبر"
+    },
     "smart_assist": "مساعد ذكي",
     "note_added_successfully": "تمت إضافة الملاحظة بنجاح",
     "failed_to_add_note": "فشل في إضافة الملاحظة",
@@ -1228,6 +1242,20 @@
     "nov": "نوفمبر",
     "dec": "ديسمبر"
   },
+  "full_month": {
+  "january": "يناير",
+  "february": "فبراير",
+  "march": "مارس",
+  "april": "أبريل",
+  "may": "مايو",
+  "june": "يونيو",
+  "july": "يوليو",
+  "august": "أغسطس",
+  "september": "سبتمبر",
+  "october": "أكتوبر",
+  "november": "نوفمبر",
+  "december": "ديسمبر"
+},
   "sites": {
     "title": "الموقع الإلكتروني",
     "description": "قم ببناء مواقع إلكترونية لعرض منتجاتك وبناء علامة تجارية موثوقة",
@@ -3220,7 +3248,23 @@
     "import_failed": "فشل استيراد الفرصة. يرجى المحاولة مرة أخرى.",
     "click_to_upload": "انقر للتحميل",
     "drag_and_drop": "أو اسحب وأفلت",
-    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)"
+    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)",
+    "opportunity_name": "اسم الفرصة",
+    "contact": "جهة الاتصال",
+    "stage": "المرحلة",
+    "opportunity_value": "قيمة الفرصة",
+    "status": "الحالة",
+    "opportunity_owner": "مالك الفرصة",
+    "tags": "الوسوم",
+    "created_at_formatted_date": "تاريخ الإنشاء",
+    "updated_at_formatted_date": "تاريخ التحديث",
+    "industry_type": "نوع الصناعة",
+    "last_status_changed_at_formatted_date": "تاريخ آخر تغيير للحالة",
+    "last_stage_changed_at_formatted_date": "تاريخ آخر تغيير للمرحلة",
+    "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
+    "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
+    "days_since_last_update": "الأيام منذ آخر تحديث",
+    "business_name": "اسم الشركة"
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",

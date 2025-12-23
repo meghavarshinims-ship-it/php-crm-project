@@ -258,6 +258,20 @@
       "Document": "Document",
       "Other": "Other"
     },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
     "smart_assist": "Smart Assist",
     "note_added_successfully": "Note added successfully",
     "failed_to_add_note": "Failed to add note",
@@ -1242,6 +1256,20 @@
     "oct": "OCT",
     "nov": "NOV",
     "dec": "DEC"
+  },
+  "full_month": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
   },
   "sites": {
     "title": "Website",
@@ -2989,7 +3017,23 @@
     "import_failed": "Failed to import opportunity. Please try again.",
     "click_to_upload": "Click to upload",
     "drag_and_drop": "or drag and drop",
-    "csv_max_size": "CSV (max 1MB)"
+    "csv_max_size": "CSV (max 1MB)",
+    "opportunity_name": "Opportunity Name",
+    "contact": "Contact",
+    "stage": "Stage",
+    "opportunity_value": "Opportunity Value",
+    "status": "Status",
+    "opportunity_owner": "Opportunity Owner",
+    "tags": "Tags",
+    "created_at_formatted_date": "Created On",
+    "updated_at_formatted_date": "Updated On",
+    "industry_type": "Industry Type",
+    "last_status_changed_at_formatted_date": "Last Status Change Date",
+    "last_stage_changed_at_formatted_date": "Last Stage Change Date",
+    "days_since_last_stage_change_date": "Days Since Last Stage Change",
+    "days_since_last_status_change_date": "Days Since Last Status Change",
+    "days_since_last_update": "Days Since Last Update",
+    "business_name": "Business Name"
   },
   "user_profile": {
     "header_user_profile": " User Profile",

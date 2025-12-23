@@ -34,8 +34,8 @@ interface Employee {
   phone_no: string;
 }
 
-export const getEmployees = async () => {
-  const { data } = await axios.get(`/employees`);
+export const getEmployees = async (lang?: string) => {
+  const { data } = await axios.get(`/employees`, { params: { lang } });
   return data.data;
 };
 export const getEmployeeById = async (id: number) => {

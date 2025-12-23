@@ -649,9 +649,9 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
 
     const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
     const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ]
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+    ].map(month => t(`common.months.${month}`))
 
     // Handle selecting date
     const handleSelect = (selected: Date | undefined) => {

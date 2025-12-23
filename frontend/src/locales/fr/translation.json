@@ -258,6 +258,20 @@
       "Document": "Document",
       "Other": "Autre"
     },
+    "months": {
+      "january": "Janvier",
+      "february": "Février",
+      "march": "Mars",
+      "april": "Avril",
+      "may": "Mai",
+      "june": "Juin",
+      "july": "Juillet",
+      "august": "Août",
+      "september": "Septembre",
+      "october": "Octobre",
+      "november": "Novembre",
+      "december": "Décembre"
+    },
     "smart_assist": "Assistance intelligente",
     "note_added_successfully": "Note ajoutée avec succès",
     "failed_to_add_note": "Échec de l'ajout de la note",
@@ -1228,6 +1242,20 @@
     "nov": "NOV",
     "dec": "DÉC"
   },
+  "full_month": {
+  "january": "Janvier",
+  "february": "Février",
+  "march": "Mars",
+  "april": "Avril",
+  "may": "Mai",
+  "june": "Juin",
+  "july": "Juillet",
+  "august": "Août",
+  "september": "Septembre",
+  "october": "Octobre",
+  "november": "Novembre",
+  "december": "Décembre"
+},
   "sites": {
     "title": "Site Web",
     "description": "Créez des sites Web pour présenter vos produits et développer une marque de confiance",
@@ -2956,7 +2984,23 @@
     "import_failed": "Échec de l'importation de l'opportunité. Veuillez réessayer.",
     "click_to_upload": "Cliquez pour télécharger",
     "drag_and_drop": "ou glisser-déposer",
-    "csv_max_size": "CSV (1 Mo max)"
+    "csv_max_size": "CSV (1 Mo max)",
+    "opportunity_name": "Nom de l’opportunité",
+    "contact": "Contact",
+    "stage": "Étape",
+    "opportunity_value": "Valeur de l’opportunité",
+    "status": "Statut",
+    "opportunity_owner": "Responsable",
+    "tags": "Tags",
+    "created_at_formatted_date": "Créé le",
+    "updated_at_formatted_date": "Mis à jour le",
+    "industry_type": "Type d’industrie",
+    "last_status_changed_at_formatted_date": "Dernier changement de statut",
+    "last_stage_changed_at_formatted_date": "Dernier changement d’étape",
+    "days_since_last_stage_change_date": "Jours depuis le dernier changement d’étape",
+    "days_since_last_status_change_date": "Jours depuis le dernier changement de statut",
+    "days_since_last_update": "Jours depuis la dernière mise à jour",
+    "business_name": "Nom de l’entreprise"
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",

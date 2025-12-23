@@ -258,6 +258,20 @@
       "Document": "Documento",
       "Other": "Otro"
     },
+    "months": {
+      "january": "Enero",
+      "february": "Febrero",
+      "march": "Marzo",
+      "april": "Abril",
+      "may": "Mayo",
+      "june": "Junio",
+      "july": "Julio",
+      "august": "Agosto",
+      "september": "Septiembre",
+      "october": "Octubre",
+      "november": "Noviembre",
+      "december": "Diciembre"
+    },
     "smart_assist": "Asistencia inteligente",
     "note_added_successfully": "Nota agregada con éxito",
     "failed_to_add_note": "Error al agregar la nota",
@@ -1135,6 +1149,20 @@
     "nov": "NOV",
     "dec": "DIC"
   },
+  "full_month": {
+  "january": "Enero",
+  "february": "Febrero",
+  "march": "Marzo",
+  "april": "Abril",
+  "may": "Mayo",
+  "june": "Junio",
+  "july": "Julio",
+  "august": "Agosto",
+  "september": "Septiembre",
+  "october": "Octubre",
+  "november": "Noviembre",
+  "december": "Diciembre"
+},
   "sites": {
     "title": "Sitio Web",
     "description": "Cree sitios web para mostrar sus productos y construir una marca confiable",
@@ -2049,7 +2077,23 @@
     "import_failed": "Error al importar la oportunidad. Inténtelo de nuevo.",
     "click_to_upload": "Haga clic para cargar",
     "drag_and_drop": "o arrastre y suelte",
-    "csv_max_size": "CSV (máx. 1 MB)"
+    "csv_max_size": "CSV (máx. 1 MB)",
+    "opportunity_name": "Nombre de la oportunidad",
+    "contact": "Contacto",
+    "stage": "Etapa",
+    "opportunity_value": "Valor de la oportunidad",
+    "status": "Estado",
+    "opportunity_owner": "Propietario",
+    "tags": "Etiquetas",
+    "created_at_formatted_date": "Creado el",
+    "updated_at_formatted_date": "Actualizado el",
+    "industry_type": "Tipo de industria",
+    "last_status_changed_at_formatted_date": "Último cambio de estado",
+    "last_stage_changed_at_formatted_date": "Último cambio de etapa",
+    "days_since_last_stage_change_date": "Días desde el último cambio de etapa",
+    "days_since_last_status_change_date": "Días desde el último cambio de estado",
+    "days_since_last_update": "Días desde la última actualización",
+    "business_name": "Nombre del negocio"
   },
   "invoice": {
     "title": "Factura",
