@@ -793,6 +793,9 @@
         "deleting_single_contacts": "Eliminando contacto"
       }
     },
+    "create_or_search_tags": "Crear o buscar etiquetas",
+    "search_tags": "Buscar etiquetas...",
+    "no_match_found": "No se encontraron resultados.",
     "confirm_action": "Confirmar Acción",
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
     "confirm": "Confirmar",
@@ -1669,8 +1672,8 @@
     "clear_all": "Limpiar Todo",
     "select_all": "Seleccionar Todo",
     "clear_selection": "Limpiar Selección",
-    "converted": "Convertido",
-    "not_converted": "No Convertido",
+    "Converted": "Convertido",
+    "Not Converted": "No Convertido",
     "no_status_found": "No se encontraron estados",
     "placeholder_select_status": "Seleccionar Estado",
     "all": "Todo"

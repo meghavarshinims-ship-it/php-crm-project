@@ -144,7 +144,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
     // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
-    const { t , i18n} = useTranslation();
+    const { t, i18n } = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
@@ -187,7 +187,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
             social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
-            owner_id: 0, followers: [], dob: null, source_url:''
+            owner_id: 0, followers: [], dob: null, source_url: ''
 
 
 
@@ -227,10 +227,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     }));
 
 
-    const relationshipOptions: SelectOption[] = relationships.map((rel: string) => ({
-        label: rel,
-        value: rel
-    }));
+    const relationshipOptions: any = Object.entries(relationships).map(
+        ([key, value]) => ({
+            label: value,
+            value: key,
+        })
+    );
 
     const genderOptions: SelectOption[] = [
         { value: 'MALE', label: t('common.male') },
@@ -246,8 +248,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         { value: 'linkedin', label: t('common.linkedin') },
         { value: 'event_or_conference', label: t('common.event_or_conference') },
         { value: 'partner_referral', label: t('common.partner_referral') },
-        { value: 'website_signup', label:  t('common.website_signup') },
-        { value: 'other', label:  t('common.other') },
+        { value: 'website_signup', label: t('common.website_signup') },
+        { value: 'other', label: t('common.other') },
     ];
 
     const areaOptions: SelectOption[] = [
@@ -713,13 +715,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 }}
                             />
                             <FormInput
-                                    control={form.control}
-                                    name="source_url"
-                                    label={t("common.source_url")}
-                                    placeholder={t("common.source_url")}
-                                    onChangeFn={() => setVerifiedPersonalEmail(false)}
-                                    externalError={verifyingPersonalEmailError}
-                                />
+                                control={form.control}
+                                name="source_url"
+                                label={t("common.source_url")}
+                                placeholder={t("common.source_url")}
+                                onChangeFn={() => setVerifiedPersonalEmail(false)}
+                                externalError={verifyingPersonalEmailError}
+                            />
 
                             <TeamMemberSearch
                                 label={

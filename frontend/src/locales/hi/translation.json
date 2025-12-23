@@ -896,6 +896,9 @@
         "deleting_single_contacts": "संपर्क हटाया जा रहा है"
       }
     },
+    "create_or_search_tags": "टैग बनाएं या खोजें",
+    "search_tags": "टैग खोजें...",
+    "no_match_found": "कोई मिलान नहीं मिला।",
     "confirm_action": "क्रिया की पुष्टि करें",
     "are_you_sure_u_want_to": "क्या आप वाकई इस क्रिया को करना चाहते हैं",
     "confirm": "पुष्टि करें",
@@ -2608,8 +2611,8 @@
     "clear_all": "सब साफ़ करें",
     "select_all": "सब चुनें",
     "clear_selection": "चयन साफ़ करें",
-    "converted": "रूपांतरित",
-    "not_converted": "रूपांतरित नहीं",
+    "Converted": "रूपांतरित",
+    "Not Converted": "रूपांतरित नहीं",
     "no_status_found": "कोई स्थिति नहीं मिली",
     "placeholder_select_status": "स्थिति चुनें",
     "all": "सभी"
