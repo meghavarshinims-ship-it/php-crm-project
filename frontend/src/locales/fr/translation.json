@@ -886,6 +886,9 @@
         "deleting_single_contacts": "Suppression du contact"
       }
     },
+    "create_or_search_tags": "Créer ou rechercher des tags",
+    "search_tags": "Rechercher des tags...",
+    "no_match_found": "Aucun résultat trouvé.",
     "confirm_action": "Confirmer l'action",
     "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
     "confirm": "Confirmer",
@@ -2576,8 +2579,8 @@
     "clear_all": "Tout Effacer",
     "select_all": "Tout Sélectionner",
     "clear_selection": "Effacer la Sélection",
-    "converted": "Converti",
-    "not_converted": "Non Converti",
+    "Converted": "Converti",
+    "Not Converted": "Non Converti",
     "no_status_found": "Aucun statut trouvé",
     "placeholder_select_status": "Sélectionner le Statut",
     "all": "Tout"

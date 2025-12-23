@@ -901,6 +901,10 @@
         "deleting_single_contacts": "Deleting contact"
       }
     },
+    "create_or_search_tags": "Create or Search Tags",
+    "create_new_tag": "Create New Tag",
+    "search_tags": "Search Tags...",
+    "no_match_found": "No results found.",
     "confirm_action": "Confirm Action",
     "are_you_sure_u_want_to": "Are you sure you want to",
     "confirm": "Confirm",
@@ -2649,8 +2653,8 @@
     "clear_all": "Clear All",
     "select_all": "Select All",
     "clear_selection": "Clear Selection",
-    "converted": "Converted",
-    "not_converted": "Not Converted",
+    "Converted": "Converted",
+    "Not Converted": "Not Converted",
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"

@@ -232,7 +232,7 @@ const EmployeeListView = () => {
                     {showNotFound ? (
                         <Card>
                             <p className="text-center text-gray-500 py-6">
-                                {`No results found for "${searchedValue}"`}
+                                {t('common.no_results_found')} "{searchedValue}"
                             </p>
                         </Card>
                     ) : employeeData.length === 0 && !loading ? (
@@ -277,6 +277,7 @@ const EmployeeListView = () => {
                                 q: filters.search || undefined,
                                 is_active: filters.status === "Active" ? 1 :
                                     filters.status === "Inactive" ? 0 : undefined,
+                                lang: i18n.language
                             }),
                         });
                         
@@ -287,6 +288,7 @@ const EmployeeListView = () => {
                         q: currentFilters?.search || undefined,
                         is_active: currentFilters?.status === "Active" ? 1 :
                             currentFilters?.status === "Inactive" ? 0 : undefined,
+                        lang: i18n.language
                     });
                     if (res?.meta) {
                         setMetaData({ meta: res.meta, links: res.links });
@@ -300,6 +302,7 @@ const EmployeeListView = () => {
                             q: currentFilters?.search || undefined,
                             is_active: currentFilters?.status === "Active" ? 1 :
                                 currentFilters?.status === "Inactive" ? 0 : undefined,
+                            lang: i18n.language
                         });
                         setEmployeeData(res.map(mapEmployeeStatus));
                         return res;

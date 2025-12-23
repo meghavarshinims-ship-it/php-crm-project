@@ -128,7 +128,7 @@ export const getEmployeesByPage = async (
 };
 
 export const getEmployeesMetaData = async (
-  params?: { q?: string; is_active?: number }
+  params?: { q?: string; is_active?: number, lang?: string}
 ) => {
   const queryParams = new URLSearchParams();
 

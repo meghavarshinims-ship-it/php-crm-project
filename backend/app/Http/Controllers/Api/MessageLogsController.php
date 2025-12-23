@@ -236,6 +236,11 @@ class MessageLogsController extends Controller
 
     public function getMessageLogs(Request $request, Contact $contact)
     {
+        $lang = $request->get('lang', 'ar');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $logs = MessageLog::where("loggable_id", $contact->id)
             ->where("loggable_type", get_class($contact))
             ->when($request->filled('type'), function ($query) use ($request) {
