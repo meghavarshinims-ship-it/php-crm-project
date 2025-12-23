@@ -468,15 +468,18 @@ const getCroppedImg = (
     fetchInitialData()
 
     // getAllTime().then(setTimeZones)
-    getAllBusinessType().then(setBusinessTypes)
-    getAllBusinessIndustry().then(setBusinessIndustry)
-    getAllBusinessRegIdTypes().then(setBusinessReg)
+    getAllBusinessType(i18n.language).then(setBusinessTypes)
+    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
+    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
     // getAllBusinessRegions().then(setRegions)
   }, [saveStatus])
 
   // Recall Country API on language change
   useEffect(() => {
     getAllCountries(i18n.language).then(setCountries)
+    getAllBusinessType(i18n.language).then(setBusinessTypes)
+    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
+    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
   }, [i18n.language])
 
   // Recall State API on country or language change

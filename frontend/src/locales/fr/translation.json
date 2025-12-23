@@ -203,6 +203,7 @@
     "invalid_phone_number": "Numéro de téléphone invalide",
     "phone_no_required": "Le numéro de téléphone est requis",
     "search_pipeline": "Rechercher le Pipeline",
+    "search_opportunity": "Rechercher l'Opportunité",
     "edit_pipeline": "Modifier le Pipeline",
     "add_pipeline": "Ajouter un Pipeline",
     "pipeline_data": "données du pipeline...",
@@ -256,7 +257,14 @@
       "Audio": "Audio",
       "Document": "Document",
       "Other": "Autre"
-    }
+    },
+    "smart_assist": "Assistance intelligente",
+    "note_added_successfully": "Note ajoutée avec succès",
+    "failed_to_add_note": "Échec de l'ajout de la note",
+    "notes_updated_successfully": "Notes mises à jour avec succès",
+    "failed_to_update_notes": "Échec de la mise à jour des notes",
+    "manage_fields": "Gérer les champs",
+    "send" : "Envoyer"
   },
   "import_export": {
     "export": "Exporter",
@@ -682,6 +690,7 @@
         "to": "À",
         "empty_message": "Commencez une nouvelle discussion pour rester connecté.",
         "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages.",
+        "select_from_email": "Sélectionnez dans l'e-mail",
         "enter_message": "Veuillez saisir un message",
         "message_sent_success": "Message envoyé avec succès.",
         "message_send_failed": "Échec de l’envoi du message.",
@@ -982,6 +991,8 @@
   },
   "calendar": {
     "title": "Calendrier",
+    "share_calendar": "Partager le calendrier",
+    "scheduling_link": "Lien de planification",
     "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
     "add_schedule": "Ajouter un horaire",
     "edit_schedule": "Modifier l’horaire",
@@ -1197,6 +1208,20 @@
     "friday": "Vendredi",
     "saturday": "Samedi",
     "sunday": "Dimanche"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FÉV",
+    "mar": "MAR",
+    "apr": "AVR",
+    "may": "MAI",
+    "jun": "JUIN",
+    "jul": "JUIL",
+    "aug": "AOÛ",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DÉC"
   },
   "sites": {
     "title": "Site Web",
@@ -1744,7 +1769,19 @@
     "location_name_required": "Le nom du lieu est obligatoire",
     "location_address_required": "L’adresse du lieu est obligatoire",
     "button_text_required": "Veuillez remplir le texte du bouton",
-    "url_required": "Veuillez remplir l’URL"
+    "url_required": "Veuillez remplir l’URL",
+    "send_template": "Envoyer un modèle WhatsApp",
+    "select_template": "Sélectionner un modèle",
+    "configure_message": "Configurer votre message",
+    "select_template_hint": "Sélectionnez un modèle préapprouvé pour afficher son contenu.",
+    "button_predefined": "Le texte du bouton est prédéfini par le modèle.",
+    "template_preview": "Aperçu du modèle",
+    "preview_hint": "Sélectionnez un modèle pour voir l’aperçu en direct ici",
+    "default_button": "Nous contacter",
+    "body_required": "Le texte du message est requis",
+    "button_required": "Le texte du bouton est requis",
+    "error_prepare": "Erreur lors de la préparation des données du modèle",
+    "error_generic": "Une erreur s’est produite lors de la préparation du modèle"
   },
   "software_integration": {
     "title": "Intégration de logiciels",
@@ -2822,6 +2859,61 @@
         }
       }
     },
+    "tasks": {
+        "assigned_to": "Assigné à",
+        "start_time": "Heure de Début",
+        "end_time": "Heure de Fin",
+        "status": "Statut",
+        "select_status": "Sélectionner un Statut",
+        "todo": "À Faire",
+        "in_progress": "En Cours",
+        "done": "Terminé",
+        "priority": "Priorité",
+        "select_priority": "Sélectionner une Priorité",
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "title": "Titre",
+        "placeholder_title": "Entrez un titre...",
+        "description": "Description",
+        "placeholder_description": "Entrez une description",
+        "update_task": "Mettre à Jour la Tâche",
+        "add_task": "Ajouter une Tâche",
+        "adding": "Ajout en cours...",
+        "task_title": "Vous êtes à jour. Aucune tâche n'attend d'action.",
+        "task_desc": "Restez au top, ajoutez votre prochaine tâche pour maintenir le flux."
+      },
+      "list_opportunity": {
+          "opportunity_source": "Source de l'Opportunité",
+          "opportunity_amount": "Montant de l'Opportunité",
+          "name": "Nom",
+          "call": "Appel",
+          "message": "Message",
+          "email": "E-mail",
+          "notes": "Notes",
+          "task": "Tâche"
+        },
+       "settings": {
+          "fields_in_table": "Champs dans le Tableau",
+          "opportunity_name": "Nom de l'Opportunité",
+          "contact": "Contact",
+          "stage": "Étape",
+          "opportunity_value": "Valeur de l'Opportunité",
+          "status": "Statut",
+          "opportunity_owner": "Propriétaire de l'Opportunité",
+          "tags": "Étiquettes",
+          "created_on": "Créé le",
+          "updated_on": "Mis à jour le",
+          "add_fields": "Ajouter des Champs",
+          "other_details": "Autres Détails",
+          "industry_type": "Type d'Industrie",
+          "last_status_change_date": "Date du Dernier Changement de Statut",
+          "last_stage_change_date": "Date du Dernier Changement d'Étape",
+          "days_since_last_stage_change_date": "Jours Depuis le Dernier Changement d'Étape",
+          "days_since_last_status_change_date": "Jours Depuis le Dernier Changement de Statut",
+          "days_since_last_update": "Jours Depuis la Dernière Mise à Jour",
+          "business_name": "Nom de l'Entreprise"
+        },
     "switch_tab": {
       "tab_opportunity": "Opportunité",
       "tab_pipeline": "Pipeline"
@@ -2834,7 +2926,23 @@
       "calls": "Appels",
       "text": "Texte",
       "email": "E-mail"
-    }
+    },
+    "export_title": "Exporter",
+    "import_title": "Importer",
+    "export_description": "Exporter les opportunités en CSV ou PDF",
+    "import_description": "Importer des opportunités depuis un fichier CSV",
+    "importing": "Importation des opportunités...",
+    "preparing_download": "Préparation du téléchargement...",
+    "sample_csv": "Format CSV d'exemple",
+    "export_csv": "Exporter en CSV",
+    "export_pdf": "Exporter en PDF",
+    "export_success": "Opportunités exportées en {{format}}",
+    "export_failed": "Échec de l’exportation des opportunités en {{format}}",
+    "import_success": "Fichier téléchargé avec succès. L'importation sera traitée prochainement.",
+    "import_failed": "Échec de l'importation de l'opportunité. Veuillez réessayer.",
+     "click_to_upload": "Cliquez pour télécharger",
+    "drag_and_drop": "ou glisser-déposer",
+    "csv_max_size": "CSV (1 Mo max)"
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",

@@ -253,7 +253,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                                     onClick={() => handleDeleteStage(stage.id)}
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    Delete
+                                    {t("common.delete")}
                                 </Button>
                             )}
                         </div>

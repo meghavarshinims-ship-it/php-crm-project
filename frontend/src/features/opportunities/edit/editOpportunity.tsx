@@ -450,22 +450,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[]) {
+function transformNotes(rawData: any[],t: any) {
   return rawData.reduce(
     (acc, item) => {
+
+      
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
 
-      // Format readable date ("Aug 17, 2025")
-      const formattedDate = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric',
-      })
+          const year = dateObj.getFullYear()
+          const day = dateObj.getDate()
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase()
+
+       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+
+       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -1498,7 +1499,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -2866,7 +2867,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
-                    ? `${additionalContactsSelected.length} selected`
+                    ? `${additionalContactsSelected.length} ${t("common.selected")}`
                     : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
@@ -3365,7 +3366,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response)
+      const formattedData = transformNotes(response,t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3593,7 +3594,7 @@ const EditOpportunities = ({ }) => {
                   }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
@@ -3684,7 +3685,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  {t("opportunity.notes.add_note")}
+                  {t("common.add_note")}
                 </Button>
               ) : (
                 <Button
@@ -3693,7 +3694,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  {t("opportunity.notes.discard")}
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
