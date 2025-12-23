@@ -396,7 +396,12 @@
     "region": "क्षेत्र",
     "monthly_price": "मासिक कीमत",
     "no_numbers": "कोई नंबर नहीं मिले",
-    "proceed": "खरीदारी के लिए आगे बढ़ें"
+    "proceed": "खरीदारी के लिए आगे बढ़ें",
+    "name": "नाम",
+    "message_limit": "संदेश सीमा",
+    "status": "स्थिति",
+    "activate": "सक्रिय करें",
+    "deactivate": "निष्क्रिय करें"
   },
   "dashboard": {
     "main_menu": "मुख्य मेनू",
@@ -765,7 +770,11 @@
         "send_failed": "ईमेल भेजने में विफल",
         "body_required": "कृपया ईमेल का बॉडी दर्ज करें",
         "mail_log_delete_success": "मेल लॉग सफलतापूर्वक हटाया गया",
-        "mail_log_delete_failed": "मेल लॉग हटाने में विफल"
+        "mail_log_delete_failed": "मेल लॉग हटाने में विफल",
+        "validation_add_recipient": "कृपया कम से कम एक प्राप्तकर्ता जोड़ें",
+        "validation_invalid_email": "कृपया एक मान्य ईमेल पता दर्ज करें",
+        "email_sent_successfully": "ईमेल सफलतापूर्वक भेजा गया",
+        "validation_add_subject": "कृपया ईमेल का विषय दर्ज करें"
       },
       "client_notes_tab": {
         "no_notes_title": "अभी तक कोई नोट्स नहीं",

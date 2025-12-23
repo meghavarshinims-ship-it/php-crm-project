@@ -395,7 +395,12 @@
     "region": "المنطقة",
     "monthly_price": "السعر الشهري",
     "no_numbers": "لم يتم العثور على أرقام",
-    "proceed": "المتابعة للشراء"
+    "proceed": "المتابعة للشراء",
+    "name": "الاسم",
+    "message_limit": "حد الرسائل",
+    "status": "الحالة",
+    "activate": "تفعيل",
+    "deactivate": "إلغاء التفعيل"
   },
   "dashboard": {
     "main_menu": "القائمة الرئيسية",

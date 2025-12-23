@@ -129,12 +129,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       (!!selectedTo && typeof selectedTo === "object");
 
     if (!hasTo) {
-      toast.error("Please add at least one recipient", { duration: 1000 });
+      toast.error(t("contact.details.email_box.validation_add_recipient"), { duration: 2000 });
       return;
     }
 
     if (!subject.trim()) {
-      toast.error("Please add a subject", { duration: 1000 });
+      toast.error(t("contact.details.email_box.validation_add_subject"), { duration: 2000 });
       return;
     }
 
@@ -169,11 +169,11 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Email sent successfully!", { duration: 1000 });
+      toast.success(t("contact.details.email_box.email_sent_successfully"), { duration: 1000 });
       resetForm();
       onClose?.();
     } catch (_) {
-      toast.error(t("details.email_box.send_failed"), { duration: 1000 });
+      toast.error(t("contact.details.email_box.send_failed"), { duration: 1000 });
     } finally {
       setIsSending(false);
     }

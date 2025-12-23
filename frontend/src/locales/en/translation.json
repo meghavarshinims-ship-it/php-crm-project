@@ -771,7 +771,11 @@
         "send_failed": "Failed to send email",
         "body_required": "Please enter body of the email",
         "mail_log_delete_success": "Mail log deleted successfully",
-        "mail_log_delete_failed": "Failed to delete mail log"
+        "mail_log_delete_failed": "Failed to delete mail log",
+        "validation_add_recipient": "Please add at least one recipient",
+        "validation_invalid_email": "One or more email addresses are invalid",
+        "email_sent_successfully": "Email sent successfully",
+        "validation_add_subject": "Please add subject"
       },
       "client_notes_tab": {
         "no_notes_title": "No notes yet",

@@ -395,7 +395,12 @@
     "region": "Região",
     "monthly_price": "Preço Mensal",
     "no_numbers": "Nenhum número encontrado",
-    "proceed": "Prosseguir para Comprar"
+    "proceed": "Prosseguir para Comprar",
+    "name": "Nome",
+    "message_limit": "Limite de mensagens",
+    "status": "Status",
+    "activate": "Ativar",
+    "deactivate": "Desativar"
   },
   "dashboard": {
     "main_menu": "MENU PRINCIPAL",
@@ -693,7 +698,11 @@
         "send_failed": "Falha ao enviar o e-mail",
         "body_required": "Digite o corpo do e-mail",
         "mail_log_delete_success": "Registro de e-mail excluído com sucesso",
-        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail"
+        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail",
+        "validation_add_recipient": "Por favor, adicione pelo menos um destinatário",
+        "validation_invalid_email": "Por favor, insira um endereço de e-mail válido",
+        "email_sent_successfully": "E-mail enviado com sucesso",
+        "validation_add_subject": "Por favor, insira o assunto do e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Ainda não há notas",
