@@ -42,6 +42,11 @@ class EmailLogController extends Controller
     public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
         $provider = EmailLog::getProvider($request);
         $user = $request->user();

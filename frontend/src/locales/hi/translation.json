@@ -2608,8 +2608,8 @@
     "clear_all": "सब साफ़ करें",
     "select_all": "सब चुनें",
     "clear_selection": "चयन साफ़ करें",
-    "converted": "रूपांतरित",
-    "not_converted": "रूपांतरित नहीं",
+    "Converted": "रूपांतरित",
+    "Not Converted": "रूपांतरित नहीं",
     "no_status_found": "कोई स्थिति नहीं मिली",
     "placeholder_select_status": "स्थिति चुनें",
     "all": "सभी"

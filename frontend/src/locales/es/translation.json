@@ -1669,8 +1669,8 @@
     "clear_all": "Limpiar Todo",
     "select_all": "Seleccionar Todo",
     "clear_selection": "Limpiar Selección",
-    "converted": "Convertido",
-    "not_converted": "No Convertido",
+    "Converted": "Convertido",
+    "Not Converted": "No Convertido",
     "no_status_found": "No se encontraron estados",
     "placeholder_select_status": "Seleccionar Estado",
     "all": "Todo"
