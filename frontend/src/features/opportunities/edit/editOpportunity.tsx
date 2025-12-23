@@ -2462,7 +2462,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        Opportunity Details
+       {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -3277,8 +3277,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           />
         </div>
 
-        <div className='mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between'>
-          <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
+        <div className='mt-6 flex flex-col sm:flex-row sm:items-center justify-end px-2'>
+          {/* <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
               {t("opportunity.edit_opportunity.created_by")}:{' '}
               <span className='text-[#455DE4] capitalize'>
@@ -3298,7 +3298,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 {data?.updated_at_formatted_date || 'N/A'}
               </span>
             </p>
-          </div>
+          </div> */}
           <div className='mt-4 flex gap-4 sm:mt-0'>
             <Button className='' variant='outline' onClick={(e) => {
               e.preventDefault()
@@ -3706,7 +3706,7 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {setShowCreationModel(false);setEditMode(false);setSelectedTask(null);setSelectedNoteId(null);}}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   {t("common.discard")}

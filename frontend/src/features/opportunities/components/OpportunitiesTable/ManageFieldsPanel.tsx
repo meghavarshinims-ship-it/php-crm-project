@@ -64,7 +64,7 @@ function SortableList({
     onToggle: (field: string) => void;
 }) {
     const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
-
+    const { t } = useTranslation();
     const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
         setDraggingIndex(index);
         e.dataTransfer.effectAllowed = "move";
@@ -124,7 +124,7 @@ function SortableList({
                               checked:after:opacity-100 after:opacity-0
                             "
                         />
-                        <span className="text-sm font-medium">{field}</span>
+                        <span className="text-sm font-medium"> {t(`opportunity.${FIELD_MAPPING[field] ??field.trim().toLowerCase().replace(/\s+/g, "_")}`)}</span>
                     </label>
                 </div>
             ))}
@@ -330,7 +330,7 @@ export function ManageFieldsPanel({
             >
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
-                    <h2 className="text-lg font-semibold">Manage Fields</h2>
+                    <h2 className="text-lg font-semibold">{t("common.manage_fields")}</h2>
                     <button onClick={() => {
                         setIsOpen(false);
                         setSelectedFields(() => {
@@ -362,7 +362,7 @@ export function ManageFieldsPanel({
                 {/* Search */}
                 <div className="p-4 border-b">
                     <Input
-                        placeholder="Search"
+                        placeholder={t("common.search")}
                         className="w-full px-3 py-2 "
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -385,11 +385,11 @@ export function ManageFieldsPanel({
                     {/* Add Fields */}
                     {Object.keys(filteredAddFields).length > 0 && (
                         <div>
-                            <h3 className="text-md font-semibold mb-3 pb-3 border-b">Add Fields</h3>
+                            <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("opportunity.settings.add_fields")}</h3>
                             {Object.entries(filteredAddFields).map(([section, fields]) => (
                                 <div key={section} className="mb-4">
                                     <p className="text-xs font-medium text-gray-500 mb-2">
-                                        {section}
+                                         {t(section === "Other Details" ? "opportunity.settings.other_details" : section)}
                                     </p>
                                     <div className="space-y-2">
                                         {fields.map((field) => (
@@ -403,7 +403,7 @@ export function ManageFieldsPanel({
                                                     onCheckedChange={() => toggleField(field)}
                                                     className="w-4 h-4"
                                                 />
-                                                {field}
+                                                 {t(`opportunity.${FIELD_MAPPING[field] ??field.trim().toLowerCase().replace(/\s+/g, "_")}`)}
                                             </label>
                                         ))}
                                     </div>
@@ -436,10 +436,10 @@ export function ManageFieldsPanel({
                             ]
                         })
                     }} className="w-[155px] h-12">
-                        Cancel
+                        {t("common.cancel")}
                     </Button>
                     <Button className="w-[155px] h-12 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)" onClick={handleApply}>
-                        Apply
+                        {t("common.apply")}
                     </Button>
                 </div>
             </div>

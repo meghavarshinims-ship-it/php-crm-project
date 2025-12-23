@@ -409,7 +409,7 @@ export function AddOpportunityDialog({
     setIsStagesLoading(true)
     try {
       if (pipelineId) {
-        const res = await getOpportunityStages(pipelineId)
+        const res = await getOpportunityStages(pipelineId, "all", i18n.language)
         setStages(res)
       }
     } catch (error) {

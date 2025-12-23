@@ -68,7 +68,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             setVisibleMonth(firstDay);
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language});
+                const res = await listTeamMembers({ page: 1, limit: 500},  i18n.language);
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch { }
 
@@ -195,6 +195,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         }
     };
 
+    const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
@@ -203,12 +207,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                    dateRange.to!,
-                                    "dd MMM yyyy"
-                                )}`
-                                : t("common.select_date_range")}
+                           {dateInfo}
                         </Button>
                     </PopoverTrigger>
 

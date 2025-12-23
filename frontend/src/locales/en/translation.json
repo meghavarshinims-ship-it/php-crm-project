@@ -197,20 +197,20 @@
     "of": "of",
     "selected": "selected",
     "na": "N/A",
-    "source_required" : "Source is required",
-    "contact_created_success" : "Contact created successfully",
-    "something_went_wrong_submit" : "Something went wrong while submitting the form.",
-    "invalid_phone_number" : "Invalid phone number",
-    "phone_no_required" : "Phone number is required",
-    "search_pipeline" : "Search Pipeline",
-    "edit_pipeline" : "Edit Pipeline",
-    "add_pipeline" : "Add Pipeline",
-    "pipeline_data" :"pipeline data...",
-    "initial_stage" : "Initial Stage",
-    "contact" : "Contact",
-    "task" : "Task",
-    "more" : "More",
-    "dashboard_title":"Dashboard",
+    "source_required": "Source is required",
+    "contact_created_success": "Contact created successfully",
+    "something_went_wrong_submit": "Something went wrong while submitting the form.",
+    "invalid_phone_number": "Invalid phone number",
+    "phone_no_required": "Phone number is required",
+    "search_pipeline": "Search Pipeline",
+    "edit_pipeline": "Edit Pipeline",
+    "add_pipeline": "Add Pipeline",
+    "pipeline_data": "pipeline data...",
+    "initial_stage": "Initial Stage",
+    "contact": "Contact",
+    "task": "Task",
+    "more": "More",
+    "dashboard_title": "Dashboard",
     "error_update_storge_provider": "Error while updating storage provider",
     "folder_created_succesfully": "Folder created successfully!",
     "failed_to_create_folder": "Failed to create folder.",
@@ -251,21 +251,35 @@
     "file_renamed_succesfully": "File renamed successfully!",
     "failed_to_rename_file": "Failed to rename file. Please try again.",
     "folder": "Folder",
-    "fileTypes" : {
-      "Image" : "Image",
-      "Video" : "Video",
-      "Audio" : "Audio",
-      "Document" : "Document",
-      "Other" : "Other"
+    "fileTypes": {
+      "Image": "Image",
+      "Video": "Video",
+      "Audio": "Audio",
+      "Document": "Document",
+      "Other": "Other"
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
     },
     "smart_assist": "Smart Assist",
     "note_added_successfully": "Note added successfully",
     "note_updated_successfully": "Note updated successfully",
     "failed_to_add_note": "Failed to add note",
-     "notes_updated_successfully": "Notes updated successfully",
-     "failed_to_update_notes": "Failed to update notes",
-     "manage_fields": "Manage Fields",
-     "send" : "Send",
+    "notes_updated_successfully": "Notes updated successfully",
+    "failed_to_update_notes": "Failed to update notes",
+    "manage_fields": "Manage Fields",
+    "send": "Send",
      "updated_successfully": "Updated successfully"
   },
   "import_export": {
@@ -439,6 +453,7 @@
     "inbox": "Inbox",
     "products": "Products",
     "sites": "Sites",
+    "marketing": "Marketing",
     "automation": "Automation",
     "sequence": "Sequence",
     "emailtemplates": "Email templates",
@@ -913,6 +928,10 @@
         "deleting_single_contacts": "Deleting contact"
       }
     },
+    "create_or_search_tags": "Create or Search Tags",
+    "create_new_tag": "Create New Tag",
+    "search_tags": "Search Tags...",
+    "no_match_found": "No results found.",
     "confirm_action": "Confirm Action",
     "are_you_sure_u_want_to": "Are you sure you want to",
     "confirm": "Confirm",
@@ -939,7 +958,9 @@
         "add": "Add Tags",
         "remove": "Remove Tags"
       }
-    }
+    },
+    "all_tags_listed_below": "All tags listed below",
+    "no_tags_found": "No tags found"
   },
   "employee": {
     "title": "Employee",
@@ -1016,8 +1037,8 @@
   },
   "calendar": {
     "title": "Calendar",
-    "share_calendar" : "Share Calendar",
-    "scheduling_link" : "Scheduling Link",
+    "share_calendar": "Share Calendar",
+    "scheduling_link": "Scheduling Link",
     "no_calendar_appointments_found": "No calendar appointments found.",
     "add_schedule": "Add Schedule",
     "edit_schedule": "Edit Schedule",
@@ -1247,6 +1268,20 @@
     "oct": "OCT",
     "nov": "NOV",
     "dec": "DEC"
+  },
+  "full_month": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
   },
   "sites": {
     "title": "Website",
@@ -2661,11 +2696,14 @@
     "clear_all": "Clear All",
     "select_all": "Select All",
     "clear_selection": "Clear Selection",
-    "converted": "Converted",
-    "not_converted": "Not Converted",
+    "Converted": "Converted",
+    "Not Converted": "Not Converted",
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"
+  },
+  "marketing": {
+    "header_marketing": "Marketing"
   },
   "assets": {
     "header_assets": "Assets",
@@ -2713,6 +2751,8 @@
     "sucess_pipeline": "Pipeline deleted successfully",
     "fail_pipeline": "  Failed to delete pipeline",
     "share_pipeline": "Share Pipeline",
+    "pipeline_added_successfully": "Pipeline added successfully",
+    "pipeline_updated_successfully": "Pipeline updated successfully",
     "search_users": "select search users",
     "save_changes": "save changes",
     "header_add_opportunity": "Add Opportunity",
@@ -2778,7 +2818,8 @@
       "grid": "grid",
       "export": "Export",
       "import": "Import",
-      "filters": "Filters"
+      "filters": "Filters",
+      "no_opportunities_found": "No opportunities found"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2900,7 +2941,8 @@
       "placeholder_note": "Enter your note here...",
       "smart_assist": "Smart Assist",
       "adding": "Adding...",
-      "update_note": "Update Note"
+      "update_note": "Update Note",
+      "updating": "Updating..."
     },
     "opportunity_tab": {
       "opportunity_details": " Opportunity Details",
@@ -2985,9 +3027,25 @@
     "export_failed": "Failed to export opportunities as {{format}}",
     "import_success": "File uploaded successfully. The import will be processed shortly.",
     "import_failed": "Failed to import opportunity. Please try again.",
-     "click_to_upload": "Click to upload",
+    "click_to_upload": "Click to upload",
     "drag_and_drop": "or drag and drop",
-    "csv_max_size": "CSV (max 1MB)"
+    "csv_max_size": "CSV (max 1MB)",
+    "opportunity_name": "Opportunity Name",
+    "contact": "Contact",
+    "stage": "Stage",
+    "opportunity_value": "Opportunity Value",
+    "status": "Status",
+    "opportunity_owner": "Opportunity Owner",
+    "tags": "Tags",
+    "created_at_formatted_date": "Created On",
+    "updated_at_formatted_date": "Updated On",
+    "industry_type": "Industry Type",
+    "last_status_changed_at_formatted_date": "Last Status Change Date",
+    "last_stage_changed_at_formatted_date": "Last Stage Change Date",
+    "days_since_last_stage_change_date": "Days Since Last Stage Change",
+    "days_since_last_status_change_date": "Days Since Last Status Change",
+    "days_since_last_update": "Days Since Last Update",
+    "business_name": "Business Name"
   },
   "user_profile": {
     "header_user_profile": " User Profile",
@@ -3670,7 +3728,7 @@
       "empty": "No {{tab}} logs found",
       "no_data": "No statistics available"
     }
-    },
+  },
   "notification": {
     "label_notification": "Notification",
     "mark_ad_read": "Mark all as read",
@@ -3678,5 +3736,26 @@
     "unread": "Unread",
     "no_notification": "No notifications yet",
     "no_unread": "No unread notifications"
+  },
+  "richTextEditor": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikethrough": "Strikethrough",
+    "textColor": "Text Color",
+    "textAlignment": "Text Alignment",
+    "alignLeft": "Align Left",
+    "center": "Center",
+    "alignRight": "Align Right",
+    "insertLink": "Insert Link",
+    "insertImage": "Insert Image",
+    "enterImageUrl": "Enter image URL",
+    "insert": "Insert",
+    "attachFile": "Attach File",
+    "insertEmoji": "Insert Emoji",
+    "clearAllContent": "Clear All Content",
+    "displayAs": "Display as",
+    "textToDisplay": "Text to display",
+    "webAddress": "Web address (URL)"
   }
 }

@@ -305,7 +305,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         onValueChange={(value) => setFromEmail(value)}
                     >
                         <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
-                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                            <SelectValue className="text-[#62748e]" placeholder={t('contact.details.sms.select_from_email')} />
                         </SelectTrigger>
 
                         <SelectContent>
@@ -649,9 +649,9 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
 
     const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
     const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ]
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+    ].map(month => t(`common.months.${month}`))
 
     // Handle selecting date
     const handleSelect = (selected: Date | undefined) => {

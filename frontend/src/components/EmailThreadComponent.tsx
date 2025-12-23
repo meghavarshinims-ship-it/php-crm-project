@@ -827,17 +827,18 @@ export const EmailCard: React.FC<EmailThreadConfig & {
         // Expanded Thread View
         <div>
           {showSubjectHeader && (
-            <div className="px-6 py-4 border-b bg-gray-50 flex items-center justify-between">
-              <div>
+            <div className="px-6 py-4 border-b bg-gray-50 flex items-center justify-between gap-2">
+              <div className='overflow-hidden'>
                 <h2
                 className="text-xl font-semibold text-gray-900 flex items-center gap-3 truncate"
                 title={email.subject || "No Subject"}
                 >
-                {email.subject
-                    ? email.subject.split(" ").slice(0, 4).join(" ") +
-                    (email.subject.split(" ").length > 4 ? "..." : "")
-                    : "No Subject"}
-
+                  <div className='truncate'>
+                  {email.subject
+                      ? email.subject.split(" ").slice(0, 4).join(" ") +
+                      (email.subject.split(" ").length > 4 ? "..." : "")
+                      : "No Subject"}
+                  </div>
 
                   {/* 🧠 AI Assistant Toggle Button */}
                   <button

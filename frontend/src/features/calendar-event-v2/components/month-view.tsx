@@ -145,11 +145,16 @@ export default function MonthView({ date }: MonthViewProps) {
                         return (
                           <div
                             key={event.id}
-                            className="flex items-center truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition-all hover:scale-[1.02] hover:shadow-md"
+                            className="flex items-center cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition-all hover:scale-[1.02] hover:shadow-md"
                             style={{
                               background: colors.bg,
                               border: `1px solid ${colors.border}`,
                               color: colors.text,
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation() // ✅ THIS IS THE FIX
+                              setSelectedEventId(event.id)
+                              setOpenViewDialog(true)
                             }}
                           >
                             {/* 🎯 Icon follows appointment_color */}
