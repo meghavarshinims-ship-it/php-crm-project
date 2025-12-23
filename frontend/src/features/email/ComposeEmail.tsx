@@ -172,9 +172,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       toast.success("Email sent successfully!", { duration: 1000 });
       resetForm();
       onClose?.();
-    } catch (err) {
-      console.error("Failed to send email:", err);
-      toast.error("Failed to send email.", { duration: 1000 });
+    } catch (_) {
+      toast.error(t("details.email_box.send_failed"), { duration: 1000 });
     } finally {
       setIsSending(false);
     }

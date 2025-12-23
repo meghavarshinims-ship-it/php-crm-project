@@ -88,7 +88,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     // Set subject with "Re: " prefix
     const replySubject = originalEmail.subject.startsWith('Re: ')
       ? originalEmail.subject
-      : `t("inbox.re"): ${originalEmail.subject}`;
+      : `${t("common.re")}: ${originalEmail.subject}`;
     setSubject(replySubject);
 
     if (originalEmail.to_email) {
@@ -216,7 +216,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Reply sent successfully!", { duration: 3000 });
+      toast.success(t("common.reply_send_success"), { duration: 3000 });
 
       // --- Reset form fields ---
       setSelectedTo(null);
@@ -342,7 +342,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
+        {replyType === 'replyAll' ? t("common.reply_all") : t("common.reply")}
       </div>
 
       <div className="flex items-center gap-0 py-2">
@@ -351,7 +351,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         ) : ( */}
           <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
             <span className="text-md font-medium text-gray-500 whitespace-nowrap">
-              From:
+             {t("common.from")}
             </span>
 
             <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
@@ -364,7 +364,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       {/* To */}
       <div className="px-4 py-3 border-b">
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-gray-500 font-medium">To:</span>
+          <span className="text-gray-500 font-medium">{t("common.To")}</span>
 
           <span className="bg-gray-100 px-2 py-1 rounded text-gray-800">
             {selectedTo?.label}
@@ -389,7 +389,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              placeholder={t("common.cc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -399,7 +399,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder={t("common.bcc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
