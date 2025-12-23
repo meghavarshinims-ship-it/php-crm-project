@@ -471,7 +471,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             await addNotes(formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
-            toast.success("Note added successfully", { duration: 3000 });
+            toast.success(t('common.note_added_successfully'), { duration: 3000 });
             clearForm();
             onClose?.();
         } catch (error) {
@@ -516,7 +516,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             await axios.post(`/notes/${noteId}`, formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
-            toast.success("Note updated successfully", { duration: 3000 });
+            toast.success(t('common.note_updated_successfully'), { duration: 3000 });
 
             clearForm();
             onClose?.();

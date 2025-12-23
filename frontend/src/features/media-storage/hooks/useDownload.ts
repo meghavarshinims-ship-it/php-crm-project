@@ -16,7 +16,7 @@ export function useDownloadFile() {
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
       // ⭐ Show the loading toast before download begins
-      toast.loading(`Downloading "${name}"...`, { id: "download-toast" });
+      toast.loading(`t("assets.downloading") "${name}"...`, { id: "download-toast" });
 
       const blob = await downloadFile(parsedStorage, id);
       return { blob, name };

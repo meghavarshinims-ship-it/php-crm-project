@@ -274,11 +274,13 @@
     },
     "smart_assist": "Smart Assist",
     "note_added_successfully": "Note added successfully",
+    "note_updated_successfully": "Note updated successfully",
     "failed_to_add_note": "Failed to add note",
     "notes_updated_successfully": "Notes updated successfully",
     "failed_to_update_notes": "Failed to update notes",
     "manage_fields": "Manage Fields",
-    "send": "Send"
+    "send": "Send",
+     "updated_successfully": "Updated successfully"
   },
   "import_export": {
     "export": "Export",
@@ -298,7 +300,17 @@
     "export_success": "Exported successfully as {{format}}",
     "export_failed": "Failed to export as {{format}}",
     "contacts_csv": "contacts-sample.csv",
-    "contacts_pdf": "contacts-sample.pdf"
+    "contacts_pdf": "contacts-sample.pdf",
+    "csv_max_size": "CSV (max 25MB)",
+    "kb_uploaded": "KB – 100% uploaded",
+    "cancel": "Cancel",
+    "upload": "Upload",
+    "import_failed_with_count": "Failed to import {{count}} records",
+    "file_upload_success_message" : "File uploaded successfully. The import will be processed in the background shortly.",
+    "failed_import_opportunity" : "Failed to import Opportunity. Please try again.",
+    "failed_to_import_employee" : "Failed to import employees. Please try again.",
+    "employee_exported_as" : "Employees exported as",
+    "failed_to_export" : "Failed to export"
   },
   "form": {
     "validation": {
@@ -2642,7 +2654,14 @@
     "unable_inbox": "Unable to generate summary at this time.",
     "draft_inbox": "Draft content not available",
     "unknown": "Unknown",
-    "connect_twillo": "Connect Twillio"
+    "connect_twillo": "Connect Twillio",
+    "ai_message": "AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features."   ,
+    "fail_send":"Failed to send email" ,
+    "on":"On",
+    "wrote":"wrote",
+    "hide_cc/bcc":"   Hide Cc/Bcc",
+    "show_cc/bcc":" Show Cc/Bcc",
+    "re":"RE"
   },
   "report": {
     "lead_conversion_header": "Lead Conversion Report",
@@ -2731,7 +2750,11 @@
     "update_message": "Updating Storage Provider",
     "update_desc": "   Please wait while we update your storage configuration...",
     "link_copied": "Link copied to clipboard",
-    "updated": "Updated storage provider to "
+    "updated": "Updated storage provider to ",
+    "downloading": "Downloading...",
+    "folder_name_required":"Folder name is required",
+    "folder_name_exceeds":"Folder name cannot exceed 50 characters",
+    "capital_folder_name":"Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
     "header_opportunity": "Opportunity",

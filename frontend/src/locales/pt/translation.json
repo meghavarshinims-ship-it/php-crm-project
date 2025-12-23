@@ -274,11 +274,13 @@
     },
     "smart_assist": "Assistência Inteligente",
     "note_added_successfully": "Nota adicionada com sucesso",
+    "note_updated_successfully": "Nota atualizada com sucesso",
     "failed_to_add_note": "Falha ao adicionar a nota",
     "notes_updated_successfully": "Notas atualizadas com sucesso",
     "failed_to_update_notes": "Falha ao atualizar as notas",
     "manage_fields": "Gerenciar Campos",
-    "send": "Enviar"
+    "send": "Enviar",
+    "updated_successfully": "Atualizado com sucesso"
   },
   "import_export": {
     "export": "Exportar",
@@ -298,7 +300,17 @@
     "export_success": "Exportado com sucesso como {{format}}",
     "export_failed": "Falha ao exportar como {{format}}",
     "contacts_csv": "contatos-exemplo.csv",
-    "contacts_pdf": "contatos-exemplo.pdf"
+    "contacts_pdf": "contatos-exemplo.pdf",
+    "csv_max_size": "CSV (máx. 25 MB)",
+    "kb_uploaded": "KB – 100% carregado",
+    "cancel": "Cancelar",
+    "upload": "Carregar",
+    "import_failed_with_count": "Falha ao importar {{count}} registos",
+    "file_upload_success_message": "O arquivo foi carregado com sucesso. A importação será processada em segundo plano em breve.",
+    "failed_import_opportunity": "Falha ao importar a oportunidade. Por favor, tente novamente.",
+    "failed_to_import_employee": "Falha ao importar os funcionários. Por favor, tente novamente.",
+    "employee_exported_as": "Funcionários exportados como",
+    "failed_to_export": "Falha ao exportar"
   },
   "form": {
     "validation": {
@@ -1178,19 +1190,19 @@
     "dec": "DEZ"
   },
   "full_month": {
-  "january": "Janeiro",
-  "february": "Fevereiro",
-  "march": "Março",
-  "april": "Abril",
-  "may": "Maio",
-  "june": "Junho",
-  "july": "Julho",
-  "august": "Agosto",
-  "september": "Setembro",
-  "october": "Outubro",
-  "november": "Novembro",
-  "december": "Dezembro"
-},
+    "january": "Janeiro",
+    "february": "Fevereiro",
+    "march": "Março",
+    "april": "Abril",
+    "may": "Maio",
+    "june": "Junho",
+    "july": "Julho",
+    "august": "Agosto",
+    "september": "Setembro",
+    "october": "Outubro",
+    "november": "Novembro",
+    "december": "Dezembro"
+  },
   "sites": {
     "title": "Website",
     "description": "Crie websites para apresentar seus produtos e construir uma marca confiável",
@@ -1691,7 +1703,14 @@
     "select_email_to_view": "Selecione um e-mail para visualizar",
     "unable_inbox": "Não foi possível gerar o resumo neste momento.",
     "draft_inbox": "Conteúdo do rascunho não disponível",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "ai_message": "AI Assist não está configurado. Configure o OpenAI ou Gemini para ativar os recursos de IA.",
+    "fail_send": "Falha ao enviar e-mail",
+    "on": "Em",
+    "wrote": "escreveu",
+    "hide_cc/bcc": "Ocultar Cc/Cco",
+    "show_cc/bcc": "Mostrar Cc/Cco",
+    "re": "RE"
   },
   "report": {
     "lead_conversion_header": "Relatório de Conversão de Leads",
@@ -1777,7 +1796,11 @@
     "update_message": "Atualizando provedor de armazenamento",
     "update_desc": "Por favor, aguarde enquanto atualizamos sua configuração de armazenamento...",
     "link_copied": "Link copiado para a área de transferência",
-    "updated": "Provedor de armazenamento atualizado para: "
+    "updated": "Provedor de armazenamento atualizado para: ",
+    "downloading": "Baixando...",
+    "folder_name_required": "O nome da pasta é obrigatório",
+    "folder_name_exceeds": "O nome da pasta não pode exceder 50 caracteres",
+    "capital_folder_name": "O nome da pasta só pode conter letras, números e espaços"
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",

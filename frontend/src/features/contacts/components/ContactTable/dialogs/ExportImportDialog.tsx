@@ -36,7 +36,7 @@ export const handleExport = async (format: 'csv' | 'pdf', t: any) => {
     const mimeType =
       format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
     const filename =
-      format === "csv" ? "contacts-sample.csv" : "contacts-sample.pdf";
+      format === "csv" ? t("import_export.contacts_csv") : t("import_export.contacts_pdf");
 
     const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
     const link = document.createElement("a");
@@ -68,6 +68,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
   const { mutate: uploadEmployees, isPending } = useImportEmployees();
   const { t, i18n } = useTranslation();
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -91,7 +92,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
         { responseType: 'blob', });
       const mimeType =
         format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
-      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+      const filename = format === 'csv' ? t("import_export.contacts_csv") : t("import_export.contacts_pdf");
 
       const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
       const link = document.createElement('a');
@@ -182,6 +183,10 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
     link.click();
   }
 
+  const getModuleName = () => {
+    return moduleName === 'employees' ? 'employees' : 'contacts';
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white">
@@ -199,11 +204,13 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
           </Button>
         </DialogClose>
         <DialogHeader>
-          <DialogTitle>{mode === 'export' ? 'Export' : 'Import'}</DialogTitle>
+          <DialogTitle>
+            {mode === 'export' ? t("import_export.export") : t("import_export.import")}
+          </DialogTitle>
           <DialogDescription>
             {mode === 'export'
-              ? `Export ${moduleName === 'employees' ? 'employees' : 'contacts'} to CSV or PDF`
-              : `Import ${moduleName === 'employees' ? 'employees' : 'contacts'} from CSV`}
+              ? t("import_export.export_description", { module: getModuleName() })
+              : t("import_export.import_description", { module: getModuleName() })}
           </DialogDescription>
         </DialogHeader>
 
@@ -211,7 +218,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
             <p className="mt-2 text-gray-600 text-sm">
-              {mode === 'import' ? `Importing ${moduleName === 'employees' ? 'employees' : 'contacts'}...` : 'Preparing download...'}
+              {mode === 'import' ? t("import_export.importing") : t("import_export.preparing")}
             </p>
           </div>
         ) : (
@@ -232,10 +239,10 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                 >
                   <UploadCloud className="w-6 h-6 text-gray-400" />
                   <div className="flex items-center gap-1">
-                    <p className="font-medium">Click to upload</p>
-                    <p className="text-gray-500">or drag and drop</p>
+                    <p className="font-medium">{t("import_export.click_upload")}</p>
+                    <p className="text-gray-500">{t("import_export.drag_drop")}</p>
                   </div>
-                  <p className="text-gray-400 text-xs">CSV (max 1MB)</p>
+                  <p className="text-gray-400 text-xs">{t("import_export.csv_max_size")}</p>
                   <input
                     id="fileInput"
                     type="file"
@@ -255,7 +262,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                         <div className="">
                           <p className="font-medium">{file.name}</p>
                           <p className="text-xs text-gray-500">
-                            {(file.size / 1024).toFixed(0)} KB – 100% uploaded
+                            {(file.size / 1024).toFixed(0)} {t("import_export.kb_uploaded")}
                           </p>
                         </div>
                       </div>
@@ -270,7 +277,9 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                     </button>
                   </div>
                 )}
-                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => downloadSampleCSV(moduleName)}>Sample CSV format</span>
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => downloadSampleCSV(moduleName)}>
+                  {t('import_export.sample_csv')}
+                </span>
               </>
             )}
 
@@ -284,7 +293,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                   <div className="flex flex-col items-center gap-2">
                     <FileText className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
                     <p>
-                      Export as CSV
+                      {t("import_export.export_csv")}
                     </p>
                   </div>
                 </Button>
@@ -296,7 +305,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                   <div className="flex flex-col items-center gap-2">
                     <FileDown className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
                     <p>
-                      Export as PDF
+                      {t("import_export.export_pdf")}
                     </p>
                   </div>
                 </Button>
@@ -309,7 +318,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
             <Button variant="outline" onClick={() => {
               setOpen(false)
               setFile(null)
-            }}>Cancel</Button>
+            }}>{t("import_export.cancel")}</Button>
           </DialogClose>
           {mode === 'import' && <Button disabled={!file} onClick={() => {
             if (moduleName === 'employees') {
@@ -317,7 +326,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
             } else {
               importContacts()
             }
-          }} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Upload</Button>}
+          }} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">{t("import_export.upload")}</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
