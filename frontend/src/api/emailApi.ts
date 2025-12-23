@@ -128,8 +128,8 @@ export const composeEmail = async (formData: FormData) => {
 };
 
 // Chat Api
-export const getListMessage = async (): Promise<any> => {
-  const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`);
+export const getListMessage = async (params?: Record<string, string>): Promise<any> => {
+  const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`, { params });
   return data.data;
 };
 
