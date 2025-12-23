@@ -823,37 +823,73 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
     }
 
     public function downloadFile($id)
-    {
-        $status = $this->resolver->status();
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            [$client, $drive] = $this->googleClientFromTenant();
+    if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        [$client, $drive] = $this->googleClientFromTenant();
 
-            // Get file metadata
-            $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
-            $filename = $file->getName();
+        // 1️⃣ Get metadata
+        $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
+        $mimeType = $file->getMimeType();
+        $filename = $file->getName();
 
-            // Download file content
+        // 2️⃣ Google Docs → EXPORT map
+        $exportMap = [
+            'application/vnd.google-apps.document'
+                => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+
+            'application/vnd.google-apps.spreadsheet'
+                => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+
+            'application/vnd.google-apps.presentation'
+                => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        ];
+
+        // 3️⃣ Download OR Export
+        if (isset($exportMap[$mimeType])) {
+            // ✅ EXPORT (Google Docs/Sheets/Slides)
+            $response = $drive->files->export(
+                $id,
+                $exportMap[$mimeType],
+                ['alt' => 'media']
+            );
+
+            // Fix filename extension
+            $filename = pathinfo($filename, PATHINFO_FILENAME);
+            $filename .= match ($mimeType) {
+                'application/vnd.google-apps.document' => '.docx',
+                'application/vnd.google-apps.spreadsheet' => '.xlsx',
+                'application/vnd.google-apps.presentation' => '.pptx',
+            };
+
+            $downloadMime = $exportMap[$mimeType];
+        } else {
+            // ✅ NORMAL FILE
             $response = $drive->files->get($id, ['alt' => 'media']);
-            $content = $response->getBody()->getContents();
-
-            return response($content, 200)
-                ->header('Content-Type', $file->getMimeType())
-                ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+            $downloadMime = $mimeType;
         }
 
-        // Default implementation for other providers
-        $disk = $this->resolver->disk();
-        $filename = Str::of($id)->afterLast('/')->value();
-        $stream = $disk->readStream($id);
+        // 4️⃣ Stream content
+        $content = $response->getBody()->getContents();
 
-        return Response::stream(function () use ($stream) {
-            fpassthru($stream);
-        }, 200, [
-            'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ]);
+        return response($content, 200)
+            ->header('Content-Type', $downloadMime)
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
     }
+
+    // 🔹 Non-Google providers (unchanged)
+    $disk = $this->resolver->disk();
+    $filename = Str::of($id)->afterLast('/')->value();
+    $stream = $disk->readStream($id);
+
+    return Response::stream(function () use ($stream) {
+        fpassthru($stream);
+    }, 200, [
+        'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
+        'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+    ]);
+}
 
    public function listTrash(Request $request)
 {
