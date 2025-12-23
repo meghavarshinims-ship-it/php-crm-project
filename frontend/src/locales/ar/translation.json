@@ -886,6 +886,9 @@
         "deleting_single_contacts": "جاري حذف جهة الاتصال"
       }
     },
+    "create_or_search_tags": "انشاء او بحث عن وسوم",
+    "search_tags": "بحث عن وسوم...",
+    "no_match_found": "لم يتم العثور على نتايج",
     "confirm_action": "تاكيد العملية",
     "are_you_sure_u_want_to": "هل انت متاكد انك تريد",
     "confirm": "تاكيد",

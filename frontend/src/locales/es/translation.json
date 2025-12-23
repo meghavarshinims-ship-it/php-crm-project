@@ -793,6 +793,9 @@
         "deleting_single_contacts": "Eliminando contacto"
       }
     },
+    "create_or_search_tags": "Crear o buscar etiquetas",
+    "search_tags": "Buscar etiquetas...",
+    "no_match_found": "No se encontraron resultados.",
     "confirm_action": "Confirmar Acción",
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
     "confirm": "Confirmar",
