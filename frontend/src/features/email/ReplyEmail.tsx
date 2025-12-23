@@ -13,6 +13,8 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
+
 // import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
@@ -78,13 +80,15 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   // const [fromEmailLoading, setFromEmailLoading] = useState(true);
   // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
   const [fromEmail, setFromEmail] = useState<string>("");
+                      const { t } = useTranslation();
+  
 
   // Initialize reply data
   useEffect(() => {
     // Set subject with "Re: " prefix
     const replySubject = originalEmail.subject.startsWith('Re: ')
       ? originalEmail.subject
-      : `Re: ${originalEmail.subject}`;
+      : `t("inbox.re"): ${originalEmail.subject}`;
     setSubject(replySubject);
 
     if (originalEmail.to_email) {
@@ -142,7 +146,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     return `
       <div style="border-left: 3px solid #ccc; padding-left: 10px; margin-top: 20px; color: #666;">
         <p style="margin: 0; font-size: 12px;">
-          <strong style="font-style: italic;">On ${date}, ${email.employee?.first_name || email.fromName || email.from} <span style="font-style: normal;">wrote:</span></strong>
+          <strong style="font-style: italic;"> ${t("inbox.on")} ${date}, ${email.employee?.first_name || email.fromName || email.from}
+      <span style="font-style: normal;">${t("inbox.wrote")}:</span></strong>
         </p>
         <div style="margin-top: 8px;">
           ${email.body}
@@ -223,8 +228,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       setShowCcBcc(false);
       onClose?.();
     } catch (err) {
-      console.error("Failed to send reply:", err);
-      toast.error("Failed to send reply!", { duration: 3000 });
+      console.error(t("inbox.ai_message"), err);
+      toast.error(t("inbox.ai_message"), { duration: 3000 });
     } finally {
       setIsSending(false);
     }
@@ -373,7 +378,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
           className="text-xs text-blue-600 hover:underline"
           disabled={isSending}
         >
-          {showCcBcc ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+          {showCcBcc ? t("inbox.hide_cc/bcc") : t("inbox.show_cc/bcc")}
         </button>
       </div>
 
