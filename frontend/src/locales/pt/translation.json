@@ -3241,7 +3241,23 @@
           "initiated_message": "A importação de contatos foi iniciada."
         }
       }
-    }
+    },
+    "opportunity_name": "Nome da oportunidade",
+    "contact": "Contato",
+    "stage": "Estágio",
+    "opportunity_value": "Valor da oportunidade",
+    "status": "Status",
+    "opportunity_owner": "Responsável",
+    "tags": "Tags",
+    "created_at_formatted_date": "Criado em",
+    "updated_at_formatted_date": "Atualizado em",
+    "industry_type": "Tipo de indústria",
+    "last_status_changed_at_formatted_date": "Última alteração de status",
+    "last_stage_changed_at_formatted_date": "Última alteração de estágio",
+    "days_since_last_stage_change_date": "Dias desde a última alteração de estágio",
+    "days_since_last_status_change_date": "Dias desde a última alteração de status",
+    "days_since_last_update": "Dias desde a última atualização",
+    "business_name": "Nome da empresa"
   },
   "tasks": {
         "assigned_to": "Atribuído a",

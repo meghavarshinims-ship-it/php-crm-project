@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query"
 
 export function useFiltersData(lang?: string) {
     const ownersQuery = useQuery({
-        queryKey: ["filters", "owners"],
-        queryFn: getEmployees,
+        queryKey: ["filters", "owners", lang],
+        queryFn: () => getEmployees(lang),
         staleTime: 5 * 60 * 1000,
     })
 
