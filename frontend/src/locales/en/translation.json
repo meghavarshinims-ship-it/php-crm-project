@@ -2627,7 +2627,14 @@
     "unable_inbox": "Unable to generate summary at this time.",
     "draft_inbox": "Draft content not available",
     "unknown": "Unknown",
-    "connect_twillo": "Connect Twillio"
+    "connect_twillo": "Connect Twillio",
+    "ai_message": "AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features."   ,
+    "fail_send":"Failed to send email" ,
+    "on":"On",
+    "wrote":"wrote",
+    "hide_cc/bcc":"   Hide Cc/Bcc",
+    "show_cc/bcc":" Show Cc/Bcc",
+    "re":"RE"
   },
   "report": {
     "lead_conversion_header": "Lead Conversion Report",
@@ -2716,7 +2723,11 @@
     "update_message": "Updating Storage Provider",
     "update_desc": "   Please wait while we update your storage configuration...",
     "link_copied": "Link copied to clipboard",
-    "updated": "Updated storage provider to "
+    "updated": "Updated storage provider to ",
+    "downloading": "Downloading...",
+    "folder_name_required":"Folder name is required",
+    "folder_name_exceeds":"Folder name cannot exceed 50 characters",
+    "capital_folder_name":"Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
     "header_opportunity": "Opportunity",

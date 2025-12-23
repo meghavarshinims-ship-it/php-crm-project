@@ -309,7 +309,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
         )
       ) : (
         <div>
-          <p className="text-gray-600">AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features.</p>
+          <p className="text-gray-600">{t("inbox.ai_message")}</p>
           <div className="flex justify-end gap-2 mt-4 relative">
               {/* Discard */}
               <button

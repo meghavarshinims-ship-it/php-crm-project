@@ -181,3 +181,17 @@ export const fileIcons: Record<string, string> = {
   rar: rarFilesentryIcon,
   csv: csvFilesentryIcon,
 }
+// Translation function for storage providers
+export const translateStorageProvider = (
+  provider: STORAGE_PROVIDERS, 
+  t: (key: string, defaultValue?: string) => string
+): string => {
+  if (provider === STORAGE_PROVIDERS.GOOGLE_DRIVE) {
+    return t("assets.google_drive", "Google Drive");
+  }
+  if (provider === STORAGE_PROVIDERS.FILESENTRY) {
+    return t("assets.filesentry", "FileSentry");
+  }
+
+  return provider;
+};
