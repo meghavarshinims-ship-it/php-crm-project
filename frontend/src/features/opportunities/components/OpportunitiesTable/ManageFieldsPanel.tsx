@@ -362,7 +362,7 @@ export function ManageFieldsPanel({
                 {/* Search */}
                 <div className="p-4 border-b">
                     <Input
-                        placeholder="Search"
+                        placeholder={t("common.search")}
                         className="w-full px-3 py-2 "
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
