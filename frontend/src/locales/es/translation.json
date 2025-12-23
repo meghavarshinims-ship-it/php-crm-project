@@ -51,8 +51,9 @@
     "canceling": "Cancelando...",
     "no_data_found": "No se encontraron datos",
     "noDataFound": "No se encontraron datos",
-    "invalid_image": "Por favor cargue una imagen JPEG o PNG válida",
-    "invalid_file": "Por favor cargue un archivo válido",
+    "invalid_image": "Suba una imagen válida de tipo pe ene ge, je pe ge, je pe e ge",
+    "invalid_image_size": "El tamaño de la imagen debe ser inferior a 2 MB",
+    "invalid_file": "Suba un archivo válido",
     "pick_a_date": "Seleccione una fecha",
     "pick_a_time": "Seleccione una hora",
     "failed_to_load_cities": "Error al cargar ciudades.",
@@ -77,7 +78,7 @@
     "no_results": "Sin resultados",
     "to": "a",
     "time": "Hora",
-    "supported_file_types_png_jpg": "Tipos de archivo compatibles: PNG, JPG",
+    "supported_file_types_png_jpg": "Tipos de archivo compatibles: pe ene ge, je pe ge, je pe e ge (tamaño máximo: 2 MB)",
     "exporting": "Exportando...",
     "sending": "Enviando...",
     "learn_more": "Más Información",
@@ -202,6 +203,7 @@
     "invalid_phone_number": "Número de teléfono inválido",
     "phone_no_required": "El número de teléfono es obligatorio",
     "search_pipeline": "Buscar Pipeline",
+    "search_opportunity": "Buscar Oportunidad",
     "edit_pipeline": "Editar Pipeline",
     "add_pipeline": "Agregar Pipeline",
     "pipeline_data": "datos de pipeline...",
@@ -255,7 +257,14 @@
       "Audio": "Audio",
       "Document": "Documento",
       "Other": "Otro"
-    }
+    },
+    "smart_assist": "Asistencia inteligente",
+    "note_added_successfully": "Nota agregada con éxito",
+    "failed_to_add_note": "Error al agregar la nota",
+    "notes_updated_successfully": "Notas actualizadas con éxito",
+    "failed_to_update_notes": "Error al actualizar las notas",
+    "manage_fields": "Administrar campos",
+    "send" : "Enviar"
   },
   "import_export": {
     "export": "Exportar",
@@ -448,6 +457,16 @@
     "apply": "Aplicar",
     "contacts_page_title": "Contacto",
     "buyer_page_title": "Comprador",
+    "status_change_failed": "Error al cambiar el estado",
+    "status_change_success": "Estado cambiado a \"{{status}}\"",
+    "tags_update_no_tags": "No se encontraron etiquetas para actualizar en los contactos seleccionados.",
+    "tags_update_success_add": "Etiquetas agregadas correctamente a los contactos seleccionados",
+    "tags_update_success_remove": "Etiquetas eliminadas correctamente de los contactos seleccionados",
+    "tags_update_failed": "Error al actualizar las etiquetas. Por favor, inténtalo de nuevo.",
+    "tag_create_failed": "Error al agregar la etiqueta.",
+    "source_created_success": "Fuente creada correctamente",
+    "filters_cleared": "Filtros borrados",
+    "filtered_by": "Filtrado por {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Eliminar contacto",
       "msg": "¿Está seguro de que desea eliminar este contacto?",
@@ -455,7 +474,9 @@
       "single_contact": "contacto",
       "multiple_contact": "contactos",
       "cancelButton": "Cancelar",
-      "deleteButton": "Eliminar"
+      "deleteButton": "Eliminar",
+      "delete_success_toast": "Contactos eliminados correctamente",
+      "delete_failed_toast": "Error al eliminar los contactos. Por favor, inténtalo de nuevo."
     },
     "details": {
       "page_title": "Detalles del contacto",
@@ -476,6 +497,8 @@
       "placeholder_secondary_no": "Ingrese número de móvil",
       "primary_email": "Correo Principal",
       "placeholder_primary_email": "Ingrese correo principal",
+      "email_invalid_toast": "El correo electrónico no es válido.",
+      "email_verify_failed": "Error al verificar el correo electrónico.",
       "verify": "Verificar",
       "owner": "Propietario",
       "select_owner": "Seleccione propietario",
@@ -559,25 +582,36 @@
         "docs": "Documento"
       },
       "calls": {
-        "search": "Rechercher",
-        "no_call_found": "Aucun appel trouvé.",
-        "message": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
-        "dial_button": "Appeler maintenant",
+        "search": "Buscar",
+        "no_call_found": "No se encontraron llamadas.",
+        "message": "Registra o programa una llamada para seguir tus interacciones.",
+        "dial_button": "Llamar ahora",
         "connect_twilio": "Conectar Twilio",
-        "no_number": "Sin número"
+        "no_number": "Sin número",
+        "call_disconnected": "La llamada se ha desconectado",
+        "call_log_delete_success": "Registro de llamada eliminado correctamente",
+        "call_log_delete_failed": "Error al eliminar el registro de llamada"
       },
       "sms": {
         "title": "Mensaje",
         "from": "De",
         "to": "Para",
         "empty_message": "Inicia un nuevo chat para mantenerte conectado.",
-        "phone_no_miss": "Por favor agrega un número de teléfono para enviar mensajes."
+        "phone_no_miss": "Por favor agrega un número de teléfono para enviar mensajes.",
+        "select_from_email": "Seleccionar desde correo electrónico",
+        "enter_message": "Por favor, ingresa un mensaje",
+        "message_sent_success": "Mensaje enviado correctamente.",
+        "message_send_failed": "Error al enviar el mensaje.",
+        "check_message_details": "Por favor, revisa los detalles del mensaje."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Asegúrate de usar la plantilla antes de comenzar un chat.",
         "use_template": "Usar plantilla",
-        "connect_whatsapp": "Conectar WhatsApp"
+        "connect_whatsapp": "Conectar WhatsApp",
+        "select_template_first": "Por favor, selecciona primero una plantilla.",
+        "template_sent_success": "Mensaje de plantilla enviado correctamente.",
+        "template_send_failed": "Error al enviar el mensaje de plantilla."
       },
       "email_tab": {
         "no_inbox": "La bandeja de entrada está vacía",
@@ -599,7 +633,13 @@
         "change_tone": "Cambiar Tono",
         "make_longer": "Hacer Más Largo",
         "make_shorter": "Hacer Más Corto",
-        "ai_assist_text": "Guía de asistencia sobre cómo editar…"
+        "ai_assist_text": "Guía de asistencia sobre cómo editar…",
+        "fill_all_fields": "Por favor, completa todos los campos",
+        "send_success": "Correo enviado correctamente",
+        "send_failed": "Error al enviar el correo",
+        "body_required": "Por favor, ingresa el cuerpo del correo",
+        "mail_log_delete_success": "Registro de correo eliminado correctamente",
+        "mail_log_delete_failed": "Error al eliminar el registro de correo"
       },
       "client_notes_tab": {
         "no_notes_title": "Aún no hay notas",
@@ -756,6 +796,30 @@
     "confirm_action": "Confirmar Acción",
     "are_you_sure_u_want_to": "¿Está seguro de que desea",
     "confirm": "Confirmar",
+    "tags_dialog": {
+      "title": {
+        "add": "Agregar Etiquetas",
+        "remove": "Eliminar Etiquetas"
+      },
+      "description": {
+        "add": "Las etiquetas especificadas se agregarán a todos los contactos seleccionados.",
+        "remove": "Las etiquetas especificadas se eliminarán de todos los contactos seleccionados."
+      },
+      "loading": "Cargando datos de contacto...",
+      "no_tags": "No se encontraron etiquetas",
+      "contacts_description": {
+        "add": "Agregar etiquetas a los siguientes contactos",
+        "remove": "Eliminar etiquetas de los siguientes contactos"
+      },
+      "remove_all_label": "Eliminar todas las etiquetas",
+      "remove_all_description": "Todas las etiquetas se eliminarán de los contactos seleccionados",
+      "tags_label": "Etiquetas",
+      "cancel": "Cancelar",
+      "button": {
+        "add": "Agregar Etiquetas",
+        "remove": "Eliminar Etiquetas"
+      }
+    },
     "protect": "Proteger",
     "unprotect": "Desproteger"
   },
@@ -834,6 +898,8 @@
   },
   "calendar": {
     "title": "Calendario",
+    "share_calendar": "Compartir Calendario",
+    "scheduling_link": "Enlace de Programación",
     "no_calendar_appointments_found": "No se encontraron citas en el calendario.",
     "add_schedule": "Agregar horario",
     "edit_schedule": "Editar horario",
@@ -1049,6 +1115,20 @@
     "friday": "Viernes",
     "saturday": "Sábado",
     "sunday": "Domingo"
+  },
+  "months": {
+    "jan": "ENE",
+    "feb": "FEB",
+    "mar": "MAR",
+    "apr": "ABR",
+    "may": "MAY",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AGO",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DIC"
   },
   "sites": {
     "title": "Sitio Web",
@@ -1878,6 +1958,61 @@
         "business_name": "Nombre del Negocio"
       }
     },
+    "tasks": {
+        "assigned_to": "Asignado A",
+        "start_time": "Hora de Inicio",
+        "end_time": "Hora de Finalización",
+        "status": "Estado",
+        "select_status": "Seleccionar Estado",
+        "todo": "Por Hacer",
+        "in_progress": "En Progreso",
+        "done": "Hecho",
+        "priority": "Prioridad",
+        "select_priority": "Seleccionar Prioridad",
+        "low": "Baja",
+        "medium": "Media",
+        "high": "Alta",
+        "title": "Título",
+        "placeholder_title": "Ingresar Título...",
+        "description": "Descripción",
+        "placeholder_description": "Ingresar Descripción",
+        "update_task": "Actualizar Tarea",
+        "add_task": "Añadir Tarea",
+        "adding": "Añadiendo...",
+        "task_title": "Estás al día. No hay tareas esperando acción.",
+        "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+      },
+      "list_opportunity": {
+        "opportunity_source": "Fuente de la Oportunidad",
+        "opportunity_amount": "Monto de la Oportunidad",
+        "name": "Nombre",
+        "call": "Llamar",
+        "message": "Mensaje",
+        "email": "Correo Electrónico",
+        "notes": "Notas",
+        "task": "Tarea"
+      },
+      "settings": {
+        "fields_in_table": "Campos en la Tabla",
+        "opportunity_name": "Nombre de la Oportunidad",
+        "contact": "Contacto",
+        "stage": "Etapa",
+        "opportunity_value": "Valor de la Oportunidad",
+        "status": "Estado",
+        "opportunity_owner": "Propietario de la Oportunidad",
+        "tags": "Etiquetas",
+        "created_on": "Creado el",
+        "updated_on": "Actualizado el",
+        "add_fields": "Agregar Campos",
+        "other_details": "Otros Detalles",
+        "industry_type": "Tipo de Industria",
+        "last_status_change_date": "Fecha del Último Cambio de Estado",
+        "last_stage_change_date": "Fecha del Último Cambio de Etapa",
+        "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
+        "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
+        "days_since_last_update": "Días Desde la Última Actualización",
+        "business_name": "Nombre del Negocio"
+      },
     "switch_tab": {
       "tab_opportunity": "Oportunidad",
       "tab_pipeline": "Pipeline"
@@ -1890,7 +2025,23 @@
       "calls": "Llamadas",
       "text": "Texto",
       "email": "Correo Electrónico"
-    }
+    },
+    "export_title": "Exportar",
+    "import_title": "Importar",
+    "export_description": "Exportar oportunidades a CSV o PDF",
+    "import_description": "Importar oportunidades desde CSV",
+    "importing": "Importando oportunidades...",
+    "preparing_download": "Preparando descarga...",
+    "sample_csv": "Formato CSV de ejemplo",
+    "export_csv": "Exportar como CSV",
+    "export_pdf": "Exportar como PDF",
+    "export_success": "Oportunidades exportadas como {{format}}",
+    "export_failed": "Error al exportar oportunidades como {{format}}",
+    "import_success": "Archivo cargado correctamente. La importación se procesará pronto.",
+    "import_failed": "Error al importar la oportunidad. Inténtelo de nuevo.",
+     "click_to_upload": "Haga clic para cargar",
+    "drag_and_drop": "o arrastre y suelte",
+    "csv_max_size": "CSV (máx. 1 MB)"
   },
   "invoice": {
     "title": "Factura",
@@ -2096,7 +2247,19 @@
     "location_name_required": "El nombre de la ubicación es obligatorio",
     "location_address_required": "La dirección es obligatoria",
     "button_text_required": "El texto del botón es obligatorio",
-    "url_required": "La URL es obligatoria"
+    "url_required": "La URL es obligatoria",
+    "send_template": "Enviar plantilla de WhatsApp",
+    "select_template": "Seleccionar una plantilla",
+    "configure_message": "Configurar tu mensaje",
+    "select_template_hint": "Selecciona una plantilla preaprobada para ver su contenido.",
+    "button_predefined": "El texto del botón está predefinido por la plantilla.",
+    "template_preview": "Vista previa de la plantilla",
+    "preview_hint": "Selecciona una plantilla para ver la vista previa en vivo aquí",
+    "default_button": "Ponerse en contacto",
+    "body_required": "El texto del mensaje es obligatorio",
+    "button_required": "El texto del botón es obligatorio",
+    "error_prepare": "Error al preparar los datos de la plantilla",
+    "error_generic": "Ocurrió un error al preparar la plantilla"
   },
   "software_integration": {
     "title": "Integración de Software",
@@ -3423,8 +3586,9 @@
       },
       "empty": "No se encontraron registros de {{tab}}",
       "no_data": "No hay estadísticas disponibles"
-    },
-    "notification": {
+    }
+  },
+      "notification": {
       "label_notification": "Notificación",
       "mark_ad_read": "Marcar todo como leído",
       "all": "Todo",
@@ -3432,5 +3596,4 @@
       "no_notification": "Aún no hay notificaciones",
       "no_unread": "No hay notificaciones no leídas"
     }
-  }
 }

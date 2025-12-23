@@ -209,50 +209,65 @@ type TaskCardProps = {
   onEdit?: () => void
 }
 
-function transformTasks(rawTasks: any[]) {
+function transformTasks(rawTasks: any[], t: any) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
       new Date(a.start_date ?? a.created_at).getTime() -
       new Date(b.start_date ?? b.created_at).getTime()
-  )
+  );
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date ?? task.created_at)
+      const dateObj = new Date(task.start_date ?? task.created_at);
 
-      // Month-Year header (e.g. "Aug, 2025")
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
+      const year = dateObj.getFullYear();
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase();
 
-      // Simplified task
+      // Month-Year header (translated)
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+
+      // Translated due date (same format as notes)
+      const dueDateObj = task.due_date
+        ? new Date(task.due_date)
+        : null;
+
+      const formattedDueDate = dueDateObj
+        ? `${dueDateObj.getDate()} ${t(
+            `months.${dueDateObj
+              .toLocaleString('en-US', { month: 'short' })
+              .toLowerCase()}`
+          )}, ${dueDateObj.getFullYear()}`
+        : '';
+
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
+        user: `${task.contact?.first_name || ''} ${
+          task.contact?.last_name || ''
+        }`.trim(),
         startDate: task.formatted_start_date,
-        dueDate: task.formatted_due_date,
-        status: task.status || 'Upcoming', // fallback if null
+        dueDate: formattedDueDate,
+        status: task.status || 'Upcoming',
         description: task.description,
         attachments: task.attachments,
-      }
+      };
 
       if (!acc[monthYear]) {
-        acc[monthYear] = []
+        acc[monthYear] = [];
       }
-      acc[monthYear].push(formattedTask)
 
-      return acc
+      acc[monthYear].push(formattedTask);
+
+      return acc;
     },
-    {} as Record<
-      string,
-      { title: string; user: string; date: string; status: string }[]
-    >
-  )
+    {} as Record<string, any[]>
+  );
 }
+
 
 
 function TaskCard({
@@ -268,7 +283,7 @@ function TaskCard({
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   const descriptionElement = useRef<HTMLParagraphElement>(null);
-
+  const { t } = useTranslation();
   useEffect(() => {
     if (descriptionElement.current) {
       descriptionElement.current.innerHTML = description;
@@ -284,10 +299,10 @@ function TaskCard({
   const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
   const statusLabelMap = {
-    todo: 'To Do',
-    in_progress: 'In Progress',
-    done: 'Done',
-  } as const
+    todo: t('opportunity.tasks.todo'),
+    in_progress: t('opportunity.tasks.in_progress'),
+    done: t('common.done'),
+  } as const;
 
   const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
@@ -318,7 +333,7 @@ function TaskCard({
                     alt='calendar'
                     className='h-4 w-4'
                   />
-                  <span className='mt-[2px]'>Start Date:</span>
+                  <span className='mt-[2px]'>{t("common.start_date")}:</span>
                   <span className='mt-[2px] font-medium text-black'>
                     {date.startDate}
                   </span>
@@ -450,22 +465,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[]) {
+function transformNotes(rawData: any[],t: any) {
   return rawData.reduce(
     (acc, item) => {
+
+      
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
 
-      // Format readable date ("Aug 17, 2025")
-      const formattedDate = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric',
-      })
+          const year = dateObj.getFullYear()
+          const day = dateObj.getDate()
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase()
+
+       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+
+       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -1498,7 +1514,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -2866,7 +2882,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
-                    ? `${additionalContactsSelected.length} selected`
+                    ? `${additionalContactsSelected.length} ${t("common.selected")}`
                     : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
@@ -3365,7 +3381,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response)
+      const formattedData = transformNotes(response,t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3374,7 +3390,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (!contact_id) return
       const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res)
+      const formattedData = transformTasks(res,t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)
@@ -3593,7 +3609,7 @@ const EditOpportunities = ({ }) => {
                   }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
@@ -3684,7 +3700,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  {t("opportunity.notes.add_note")}
+                  {t("common.add_note")}
                 </Button>
               ) : (
                 <Button
@@ -3693,7 +3709,7 @@ const EditOpportunities = ({ }) => {
                   onClick={() => setShowCreationModel(false)}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  {t("opportunity.notes.discard")}
+                  {t("common.discard")}
                 </Button>
               )}
             </div>

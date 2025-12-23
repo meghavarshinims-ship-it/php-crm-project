@@ -300,23 +300,23 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             setPage(p);
                             // ✅ Invalidate current page query
                             queryClient.invalidateQueries({
-                                queryKey: ["opportunities", "page", p, oppFilters],
+                                queryKey: ["opportunities", "page", p, oppFilters , i18n.language],
                             });
                             // ✅ Prefetch next page
                             const lastPage = metaData?.meta?.last_page ?? 1;
                             if (p < lastPage) {
                                 queryClient.prefetchQuery({
-                                    queryKey: ["opportunities", "page", p + 1, oppFilters],
+                                    queryKey: ["opportunities", "page", p + 1, oppFilters, i18n.language],
                                     queryFn: () => {
                                         const params = buildOpportunityParams(oppFilters);
-                                        return getOpportunityByPage(p + 1, params);
+                                        return getOpportunityByPage(p + 1, params, i18n.language);
                                     },
                                 });
                             }
                         }}
                         fetchMeta={async (currentFilters) => {
                             const params = buildOpportunityParams(currentFilters);
-                            const res = await getOpportunityMetaData(params);
+                            const res = await getOpportunityMetaData(params, i18n.language);
                             if (res?.meta) {
                                 setMetaData({ meta: res.meta, links: res.links });
                             }
@@ -325,7 +325,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
-                                const res = await getOpportunityByPage(p, params);
+                                const res = await getOpportunityByPage(p, params, i18n.language);
                                 setOpportunities(res);
                                 return res;
                             } catch (error) {

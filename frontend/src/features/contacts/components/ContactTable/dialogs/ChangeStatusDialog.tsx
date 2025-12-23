@@ -24,8 +24,14 @@ type Props = {
   setSelectedRows: any
 }
 
-const createChangeStatus = async (status: string, id: number[], setSelected: React.Dispatch<React.SetStateAction<string[]>>, onSuccess: () => void) => {
-  const { i18n } = useTranslation();
+const createChangeStatus = async (
+  status: string,
+  id: number[],
+  setSelected: React.Dispatch<React.SetStateAction<string[]>>,
+  onSuccess: () => void,
+  t: (key: string, params?: Record<string, any>) => string,
+  i18n: any
+) => {
   try {
     const res = await changeStatus({ status, ids: id });
     if (res.length === 0) {
@@ -38,7 +44,7 @@ const createChangeStatus = async (status: string, id: number[], setSelected: Rea
     }
   } catch (error) {
     console.log(error)
-    toast.error("Failed to change status", { duration: 3000 });
+    toast.error(t("contact.status_change_failed"), { duration: 3000 });
   }
 }
 
@@ -46,7 +52,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
   const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
   const selectedStatus = useContactStore((state) => state.selectedStatus)
   const selectedRows = useContactStore((state) => state.selectedRows)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   useEffect(() => {
     if (selected.length === 0) return
@@ -55,7 +61,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
       const status = selected[0].toUpperCase()
       createChangeStatus(status, ids, setSelected, () => {
         // toast.success(`Status changed to "${status}" for ${ids.length} contact${ids.length > 1 ? 's' : ''}`);
-      })
+      }, t, i18n)
       setSelectedStatus(status)
     }
   }, [selectedStatus])
@@ -105,12 +111,20 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
 
               setOpenDialog(false);
 
-              createChangeStatus(status, ids, setSelected, () => {
-                toast.success(`Status changed to "${status}"`, {
-                  duration: 3000
-                });
-                setSelectedRows({});
-              });
+              createChangeStatus(
+                status,
+                ids,
+                setSelected,
+                () => {
+                  toast.success(
+                    t("contact.status_change_success", { status }),
+                    { duration: 3000 }
+                  );
+                  setSelectedRows({});
+                },
+                t,
+                i18n
+              );
 
               setSelectedStatus(status);
             }}

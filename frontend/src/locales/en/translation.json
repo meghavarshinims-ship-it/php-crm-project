@@ -52,6 +52,7 @@
     "no_data_found": "No data found",
     "noDataFound": "No data found",
     "invalid_image": "Please upload a valid JPEG or PNG image",
+    "invalid_image_size": "Image size must be under 2MB",
     "invalid_file": "Please upload a valid file",
     "pick_a_date": "Pick a date",
     "pick_a_time": "Pick a time",
@@ -77,7 +78,7 @@
     "no_results": "No results",
     "to": "to",
     "time": "Time",
-    "supported_file_types_png_jpg": "Supported file types: PNG, JPG",
+    "supported_file_types_png_jpg": "Supported file types: PNG, JPG (maximum size: 2 MB)",
     "exporting": "Exporting...",
     "sending": "Sending...",
     "learn_more": "Learn More",
@@ -256,7 +257,14 @@
       "Audio" : "Audio",
       "Document" : "Document",
       "Other" : "Other"
-    }
+    },
+    "smart_assist": "Smart Assist",
+    "note_added_successfully": "Note added successfully",
+    "failed_to_add_note": "Failed to add note",
+     "notes_updated_successfully": "Notes updated successfully",
+     "failed_to_update_notes": "Failed to update notes",
+     "manage_fields": "Manage Fields",
+     "send" : "Send"
   },
   "import_export": {
     "export": "Export",
@@ -552,6 +560,16 @@
     "add": "Add",
     "select_source": "Select Source",
     "search_placeholder": "Search sources...",
+    "status_change_failed": "Failed to change status",
+    "status_change_success": "Status changed to \"{{status}}\"",
+    "tags_update_no_tags": "No tags found to update for selected contacts.",
+    "tags_update_success_add": "Tags successfully added to selected contacts",
+    "tags_update_success_remove": "Tags successfully removed from selected contacts",
+    "tags_update_failed": "Failed to update tags. Please try again.",
+    "tag_create_failed": "Failed to add tag.",
+    "source_created_success": "Source created successfully",
+    "filters_cleared": "Filters cleared",
+    "filtered_by": "Filtered by {{label}}: {{value}}",
     "delete_confirmation": {
       "title": "Delete Contact",
       "msg": "Are you sure you want to delete this contact?",
@@ -561,7 +579,9 @@
       "deleting_multiple_contacts": "Deleting contacts",
       "deleting_single_contacts": "Deleting contact",
       "cancelButton": "Cancel",
-      "deleteButton": "Delete"
+      "deleteButton": "Delete",
+      "delete_success_toast": "Contacts deleted successfully!",
+      "delete_failed_toast": "Failed to delete contacts. Please try again."
     },
     "details": {
       "page_title": "Contact Details",
@@ -582,6 +602,8 @@
       "placeholder_secondary_no": "Enter Mobile No",
       "primary_email": "Primary Email",
       "placeholder_primary_email": "Enter Primary Email",
+      "email_invalid_toast": "Email is not valid!",
+      "email_verify_failed": "Failed to verify email!",
       "verify": "Verify",
       "owner": "Owner",
       "select_owner": "Select Owner",
@@ -670,20 +692,31 @@
         "message": "Log or schedule a call to track your interactions.",
         "dial_button": "Dial Now",
         "connect_twilio": "Connect Twillio",
-        "no_number": "No Number"
+        "no_number": "No Number",
+        "call_disconnected": "Call has been disconnected",
+        "call_log_delete_success": "Call log deleted successfully",
+        "call_log_delete_failed": "Failed to delete call log"
       },
       "sms": {
         "title": "Text",
         "from": "From",
         "to": "To",
         "empty_message": "Start a new chat to stay connected.",
-        "phone_no_miss": "Please add a phone number to send messages."
+        "phone_no_miss": "Please add a phone number to send messages.",
+        "select_from_email": "Select From Email",
+        "enter_message": "Please enter message",
+        "message_sent_success": "Message sent successfully!",
+        "message_send_failed": "Failed to send message!",
+        "check_message_details": "Please check your message details!"
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Please make sure to use the template before starting a chat.",
         "use_template": "Use Template",
-        "connect_whatsapp": "Connect WhatsApp"
+        "connect_whatsapp": "Connect WhatsApp",
+        "select_template_first": "Please select a template first!",
+        "template_sent_success": "Template message sent successfully!",
+        "template_send_failed": "Failed to send template message!"
       },
       "email_tab": {
         "no_inbox": "Inbox is clear",
@@ -705,7 +738,13 @@
         "change_tone": "Change Tone",
         "make_longer": "Make Longer",
         "make_shorter": "Make Shorter",
-        "ai_assist_text": "Guide Assistance on how to edit…"
+        "ai_assist_text": "Guide Assistance on how to edit…",
+        "fill_all_fields": "Please fill all the fields",
+        "send_success": "Email sent successfully",
+        "send_failed": "Failed to send email",
+        "body_required": "Please enter body of the email",
+        "mail_log_delete_success": "Mail log deleted successfully",
+        "mail_log_delete_failed": "Failed to delete mail log"
       },
       "client_notes_tab": {
         "no_notes_title": "No notes yet",
@@ -864,7 +903,31 @@
     },
     "confirm_action": "Confirm Action",
     "are_you_sure_u_want_to": "Are you sure you want to",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "tags_dialog": {
+      "title": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      },
+      "description": {
+        "add": "Specified tags will be added to all selected contacts.",
+        "remove": "Specified tags will be removed from all selected contacts."
+      },
+      "loading": "Loading contact data...",
+      "no_tags": "No tags found",
+      "contacts_description": {
+        "add": "Add tags to the following contacts",
+        "remove": "Remove tags from the following contacts"
+      },
+      "remove_all_label": "Remove all tags",
+      "remove_all_description": "All tags will be removed from the selected contacts",
+      "tags_label": "Tags",
+      "cancel": "Cancel",
+      "button": {
+        "add": "Add Tags",
+        "remove": "Remove Tags"
+      }
+    }
   },
   "employee": {
     "title": "Employee",
@@ -941,6 +1004,8 @@
   },
   "calendar": {
     "title": "Calendar",
+    "share_calendar" : "Share Calendar",
+    "scheduling_link" : "Scheduling Link",
     "no_calendar_appointments_found": "No calendar appointments found.",
     "add_schedule": "Add Schedule",
     "edit_schedule": "Edit Schedule",
@@ -1157,6 +1222,20 @@
     "saturday": "Saturday",
     "sunday": "Sunday"
   },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEB",
+    "mar": "MAR",
+    "apr": "APR",
+    "may": "MAY",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AUG",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DEC"
+  },
   "sites": {
     "title": "Website",
     "description": "Build Websites to showcase your products and build trusted brand",
@@ -1305,15 +1384,15 @@
     "placeholder_company_email": "Enter Company Email",
     "placeholder_company_phone": "Enter Phone Number",
     "placeholder_company_website": "https://www.example.com",
-    "placeholder_industry": "select industry",
+    "placeholder_industry": "Select Industry",
     "placeholder_address": "Enter Street Address",
-    "placeholder_state": "search or select state",
-    "placeholder_city": "search or select city",
-    "placeholder_postal/zip_code": "Enter postal/zip_code",
+    "placeholder_state": "Search or Select State",
+    "placeholder_city": "Search or Select City",
+    "placeholder_postal/zip_code": "Enter Postal / Zip Code",
     "placeholder_timezone": "Select Timezone",
     "placeholder_representative_email": "Representative Email",
     "placeholder_job_position": "Job Position",
-    "placeholder_company_type": "select Company type",
+    "placeholder_company_type": "Select Company type",
     "placeholder_registration_id_type": "Select Company Registration Id",
     "placeholder_company_registration_number": " Company Registration Number",
     "label_company_name": "Company Name",
@@ -1323,9 +1402,9 @@
     "label_industry": "Industry",
     "label_address": "Street Address",
     "label_country": "Country",
-    "label_state": "State /Prov / Region",
+    "label_state": "State / Prov / Region",
     "label_city": "City",
-    "label_postal/zip_code": "Postal/Zip_code",
+    "label_postal/zip_code": "Postal / Zip Code",
     "label_timezone": "Timezone",
     "label_representative_email": "Representative Email",
     "label_phone_number": "Phone Number (With Country Code)",
@@ -1743,7 +1822,19 @@
     "location_name_required": "Location Name is required",
     "location_address_required": "Location Address is required",
     "button_text_required": "Please fill the button text",
-    "url_required": "Please fill URL"
+    "url_required": "Please fill URL",
+    "send_template": "Send WhatsApp Template",
+    "select_template": "Select a template",
+    "configure_message": "Configure Your Message",
+    "select_template_hint": "Select a pre-approved template to view its content.",
+    "button_predefined": "The button text is predefined by the template.",
+    "template_preview": "Template Preview",
+    "preview_hint": "Select a template to see live preview here",
+    "default_button": "Get In Touch",
+    "body_required": "Body text is required",
+    "button_required": "Button text is required",
+    "error_prepare": "Error preparing template data",
+    "error_generic": "An error occurred while preparing the template"
   },
   "software_integration": {
     "title": "Software Integration",
@@ -2868,7 +2959,23 @@
     "switch_tab": {
       "tab_opportunity": "Opportunity",
       "tab_pipeline": "Pipeline"
-    }
+    },
+    "export_title": "Export",
+    "import_title": "Import",
+    "export_description": "Export opportunities to CSV or PDF",
+    "import_description": "Import opportunities from CSV",
+    "importing": "Importing opportunities...",
+    "preparing_download": "Preparing download...",
+    "sample_csv": "Sample CSV format",
+    "export_csv": "Export as CSV",
+    "export_pdf": "Export as PDF",
+    "export_success": "Opportunities exported as {{format}}",
+    "export_failed": "Failed to export opportunities as {{format}}",
+    "import_success": "File uploaded successfully. The import will be processed shortly.",
+    "import_failed": "Failed to import opportunity. Please try again.",
+     "click_to_upload": "Click to upload",
+    "drag_and_drop": "or drag and drop",
+    "csv_max_size": "CSV (max 1MB)"
   },
   "user_profile": {
     "header_user_profile": " User Profile",

@@ -14,6 +14,7 @@ import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { contactKeys } from "@/hooks/queries/useContactQueries"
+import { useTranslation } from "react-i18next"
 
 type Props = {
     open: boolean
@@ -26,6 +27,7 @@ type Props = {
 const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData, contactId }: Props) => {
     const [loading, setLoading] = useState(false)
     const queryClient = useQueryClient()
+    const { t } = useTranslation();
 
     const handleDelete = async () => {
         setLoading(true)
@@ -33,11 +35,11 @@ const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData, con
             await deleteCallLog(deleteCallLogId as number)
             refreshData();
             queryClient.invalidateQueries({ queryKey: contactKeys.callLogs(Number(contactId)) });
-            toast.success('call log deleted successfully', {
+            toast.success(t('contact.details.calls.call_log_delete_success'), {
                 duration: 3000
             })
         } catch (error) {
-            toast.error('Failed to delete call log', {
+            toast.error(t('contact.details.calls.call_log_delete_failed'), {
                 duration: 3000
             })
         } finally {

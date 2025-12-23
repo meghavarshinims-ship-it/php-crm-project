@@ -688,7 +688,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
 
     const handleTemplateSend = async () => {
         if (!selectedWhatsAppTemplate) {
-            toast.error('Please select a template first!', { duration: 3000 });
+            toast.error(t('contact.details.whatsapp_messanger.select_template_first'), { duration: 3000 });
             return;
         }
 
@@ -711,7 +711,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
 
             invalidateContactQueries(contactId);
-            toast.success('Template message sent successfully!', { duration: 3000 });
+            toast.success(t('contact.details.whatsapp_messanger.template_sent_success'), { duration: 3000 });
 
             setSelectedWhatsAppTemplate(null as any);
             setOpenStartWithTemplate(false);
@@ -720,7 +720,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
         } catch (error: any) {
             console.error('Error sending template:', error);
             updateMessageStatus(messageId, 'failed');
-            let errorMsg = 'Failed to send template message!';
+            let errorMsg = t('contact.details.whatsapp_messanger.template_send_failed');
             if (error?.response?.data?.message) {
                 errorMsg = error.response.data.message;
             } else if (error?.message) {
@@ -734,7 +734,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
 
     const handleSend = async (number: string, inputValue?: any) => {
         const text = inputValue || input;
-        if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
+        if (!text.trim() && attachments.length === 0) return toast.error(t('contact.details.sms.enter_message'), { duration: 3000 });
 
         const messageId = Date.now();
         const type = isWhatsApp ? "WHATSAPP" : "SMS";
@@ -773,12 +773,12 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                 setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
 
                 invalidateContactQueries(contactId);
-                toast.success("Message sent successfully!", { duration: 3000 });
+                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
             } catch (error: any) {
                 console.error("Error sending message:", error);
                 updateMessageStatus(messageId, "failed");
 
-                let errorMsg = "Failed to send message!";
+                let errorMsg = t('contact.details.sms.message_send_failed');
                 if (error?.response?.data?.message) {
                     errorMsg = error.response.data.message;
                 } else if (error?.message) {
@@ -792,7 +792,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
 
             setInput("");
         } else {
-            toast.error("Please check your message details!", { duration: 3000 });
+            toast.error(t('contact.details.sms.check_message_details'), { duration: 3000 });
         }
     };
 
@@ -1184,7 +1184,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
         const normalizedContactId = resolveContactId(emailContactId);
         if (!normalizedContactId) {
-            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            toast.error(t('contact.details.unable_identify_contact_email'), { duration: 3000 });
             return;
         }
 

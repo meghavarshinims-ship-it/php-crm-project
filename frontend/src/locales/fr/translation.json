@@ -51,7 +51,8 @@
     "canceling": "Annulation...",
     "no_data_found": "Aucune donnée trouvée",
     "noDataFound": "Aucune donnée trouvée",
-    "invalid_image": "Veuillez télécharger une image JPEG ou PNG valide",
+    "invalid_image": "Veuillez télécharger une image valide : pé énné gé, ji pé gé, ji pé é gé",
+    "invalid_image_size": "La taille de l'image doit être inférieure à 2 Mo",
     "invalid_file": "Veuillez télécharger un fichier valide",
     "pick_a_date": "Choisir une date",
     "pick_a_time": "Choisir une heure",
@@ -77,7 +78,7 @@
     "no_results": "Aucun résultat",
     "to": "à",
     "time": "Heure",
-    "supported_file_types_png_jpg": "Types de fichiers pris en charge : PNG, JPG",
+    "supported_file_types_png_jpg": "Types de fichiers pris en charge : pé énné gé, ji pé gé, ji pé é gé (taille maximale : 2 Mo)",
     "exporting": "Exportation...",
     "sending": "Envoi...",
     "learn_more": "En Savoir Plus",
@@ -202,6 +203,7 @@
     "invalid_phone_number": "Numéro de téléphone invalide",
     "phone_no_required": "Le numéro de téléphone est requis",
     "search_pipeline": "Rechercher le Pipeline",
+    "search_opportunity": "Rechercher l'Opportunité",
     "edit_pipeline": "Modifier le Pipeline",
     "add_pipeline": "Ajouter un Pipeline",
     "pipeline_data": "données du pipeline...",
@@ -255,7 +257,14 @@
       "Audio": "Audio",
       "Document": "Document",
       "Other": "Autre"
-    }
+    },
+    "smart_assist": "Assistance intelligente",
+    "note_added_successfully": "Note ajoutée avec succès",
+    "failed_to_add_note": "Échec de l'ajout de la note",
+    "notes_updated_successfully": "Notes mises à jour avec succès",
+    "failed_to_update_notes": "Échec de la mise à jour des notes",
+    "manage_fields": "Gérer les champs",
+    "send" : "Envoyer"
   },
   "import_export": {
     "export": "Exporter",
@@ -480,6 +489,16 @@
     "apply": "Appliquer",
     "contacts_page_title": "Contact",
     "buyer_page_title": "Acheteur",
+    "status_change_failed": "Échec du changement de statut",
+    "status_change_success": "Statut changé en \"{{status}}\"",
+    "tags_update_no_tags": "Aucune étiquette à mettre à jour pour les contacts sélectionnés.",
+    "tags_update_success_add": "Étiquettes ajoutées avec succès aux contacts sélectionnés",
+    "tags_update_success_remove": "Étiquettes supprimées avec succès des contacts sélectionnés",
+    "tags_update_failed": "Échec de la mise à jour des étiquettes. Veuillez réessayer.",
+    "tag_create_failed": "Échec de l’ajout de l’étiquette.",
+    "source_created_success": "Source créée avec succès",
+    "filters_cleared": "Filtres réinitialisés",
+    "filtered_by": "Filtré par {{label}} : {{value}}",
     "primary_contact": "Contact principal",
     "profile_picture": "Photo de profil",
     "upload": "Télécharger",
@@ -547,7 +566,9 @@
       "single_contact": "contact",
       "multiple_contact": "contacts",
       "cancelButton": "Annuler",
-      "deleteButton": "Supprimer"
+      "deleteButton": "Supprimer",
+      "delete_success_toast": "Contacts supprimés avec succès",
+      "delete_failed_toast": "Échec de la suppression des contacts. Veuillez réessayer."
     },
     "details": {
       "page_title": "Détails du contact",
@@ -568,6 +589,8 @@
       "placeholder_secondary_no": "Entrez le numéro de mobile",
       "primary_email": "Email Principal",
       "placeholder_primary_email": "Entrez l’email principal",
+      "email_invalid_toast": "L’adresse e-mail n’est pas valide.",
+      "email_verify_failed": "Échec de la vérification de l’e-mail.",
       "verify": "Vérifier",
       "owner": "Propriétaire",
       "select_owner": "Sélectionnez un propriétaire",
@@ -656,20 +679,31 @@
         "message": "Enregistrez ou planifiez un appel pour suivre vos interactions.",
         "dial_button": "Appeler maintenant",
         "connect_twilio": "Connecter Twilio",
-        "no_number": "Aucun numéro"
+        "no_number": "Aucun numéro",
+        "call_disconnected": "L’appel a été terminé",
+        "call_log_delete_success": "Journal d’appel supprimé avec succès",
+        "call_log_delete_failed": "Échec de la suppression du journal d’appel"
       },
       "sms": {
         "title": "Message",
         "from": "De",
         "to": "À",
         "empty_message": "Commencez une nouvelle discussion pour rester connecté.",
-        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages."
+        "phone_no_miss": "Veuillez ajouter un numéro de téléphone pour envoyer des messages.",
+        "select_from_email": "Sélectionnez dans l'e-mail",
+        "enter_message": "Veuillez saisir un message",
+        "message_sent_success": "Message envoyé avec succès.",
+        "message_send_failed": "Échec de l’envoi du message.",
+        "check_message_details": "Veuillez vérifier les détails du message."
       },
       "whatsapp_messanger": {
         "title": "WhatsApp",
         "template_miss_msg": "Veuillez utiliser le modèle avant de commencer une discussion.",
         "use_template": "Utiliser le modèle",
-        "connect_whatsapp": "Connecter WhatsApp"
+        "connect_whatsapp": "Connecter WhatsApp",
+        "select_template_first": "Veuillez d’abord sélectionner un modèle.",
+        "template_sent_success": "Message modèle envoyé avec succès.",
+        "template_send_failed": "Échec de l’envoi du message modèle."
       },
       "email_tab": {
         "no_inbox": "La boîte de réception est vide",
@@ -691,7 +725,13 @@
         "change_tone": "Changer le Ton",
         "make_longer": "Allonger",
         "make_shorter": "Raccourcir",
-        "ai_assist_text": "Aide et guide sur la façon de modifier…"
+        "ai_assist_text": "Aide et guide sur la façon de modifier…",
+        "fill_all_fields": "Veuillez remplir tous les champs",
+        "send_success": "E-mail envoyé avec succès",
+        "send_failed": "Échec de l’envoi de l’e-mail",
+        "body_required": "Veuillez saisir le corps de l’e-mail",
+        "mail_log_delete_success": "Journal d’e-mail supprimé avec succès",
+        "mail_log_delete_failed": "Échec de la suppression du journal d’e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Aucune note pour le moment",
@@ -849,6 +889,30 @@
     "confirm_action": "Confirmer l'action",
     "are_you_sure_u_want_to": "Êtes-vous sûr de vouloir",
     "confirm": "Confirmer",
+    "tags_dialog": {
+      "title": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      },
+      "description": {
+        "add": "Les étiquettes spécifiées seront ajoutées à tous les contacts sélectionnés.",
+        "remove": "Les étiquettes spécifiées seront supprimées de tous les contacts sélectionnés."
+      },
+      "loading": "Chargement des données de contact...",
+      "no_tags": "Aucune étiquette trouvée",
+      "contacts_description": {
+        "add": "Ajouter des étiquettes aux contacts suivants",
+        "remove": "Supprimer des étiquettes des contacts suivants"
+      },
+      "remove_all_label": "Supprimer toutes les étiquettes",
+      "remove_all_description": "Toutes les étiquettes seront supprimées des contacts sélectionnés",
+      "tags_label": "Étiquettes",
+      "cancel": "Annuler",
+      "button": {
+        "add": "Ajouter des Étiquettes",
+        "remove": "Supprimer des Étiquettes"
+      }
+    },
     "protect": "Protéger",
     "unprotect": "Déprotéger"
   },
@@ -927,6 +991,8 @@
   },
   "calendar": {
     "title": "Calendrier",
+    "share_calendar": "Partager le calendrier",
+    "scheduling_link": "Lien de planification",
     "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
     "add_schedule": "Ajouter un horaire",
     "edit_schedule": "Modifier l’horaire",
@@ -1142,6 +1208,20 @@
     "friday": "Vendredi",
     "saturday": "Samedi",
     "sunday": "Dimanche"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FÉV",
+    "mar": "MAR",
+    "apr": "AVR",
+    "may": "MAI",
+    "jun": "JUIN",
+    "jul": "JUIL",
+    "aug": "AOÛ",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DÉC"
   },
   "sites": {
     "title": "Site Web",
@@ -1689,7 +1769,19 @@
     "location_name_required": "Le nom du lieu est obligatoire",
     "location_address_required": "L’adresse du lieu est obligatoire",
     "button_text_required": "Veuillez remplir le texte du bouton",
-    "url_required": "Veuillez remplir l’URL"
+    "url_required": "Veuillez remplir l’URL",
+    "send_template": "Envoyer un modèle WhatsApp",
+    "select_template": "Sélectionner un modèle",
+    "configure_message": "Configurer votre message",
+    "select_template_hint": "Sélectionnez un modèle préapprouvé pour afficher son contenu.",
+    "button_predefined": "Le texte du bouton est prédéfini par le modèle.",
+    "template_preview": "Aperçu du modèle",
+    "preview_hint": "Sélectionnez un modèle pour voir l’aperçu en direct ici",
+    "default_button": "Nous contacter",
+    "body_required": "Le texte du message est requis",
+    "button_required": "Le texte du bouton est requis",
+    "error_prepare": "Erreur lors de la préparation des données du modèle",
+    "error_generic": "Une erreur s’est produite lors de la préparation du modèle"
   },
   "software_integration": {
     "title": "Intégration de logiciels",
@@ -2767,6 +2859,61 @@
         }
       }
     },
+    "tasks": {
+        "assigned_to": "Assigné à",
+        "start_time": "Heure de Début",
+        "end_time": "Heure de Fin",
+        "status": "Statut",
+        "select_status": "Sélectionner un Statut",
+        "todo": "À Faire",
+        "in_progress": "En Cours",
+        "done": "Terminé",
+        "priority": "Priorité",
+        "select_priority": "Sélectionner une Priorité",
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "title": "Titre",
+        "placeholder_title": "Entrez un titre...",
+        "description": "Description",
+        "placeholder_description": "Entrez une description",
+        "update_task": "Mettre à Jour la Tâche",
+        "add_task": "Ajouter une Tâche",
+        "adding": "Ajout en cours...",
+        "task_title": "Vous êtes à jour. Aucune tâche n'attend d'action.",
+        "task_desc": "Restez au top, ajoutez votre prochaine tâche pour maintenir le flux."
+      },
+      "list_opportunity": {
+          "opportunity_source": "Source de l'Opportunité",
+          "opportunity_amount": "Montant de l'Opportunité",
+          "name": "Nom",
+          "call": "Appel",
+          "message": "Message",
+          "email": "E-mail",
+          "notes": "Notes",
+          "task": "Tâche"
+        },
+       "settings": {
+          "fields_in_table": "Champs dans le Tableau",
+          "opportunity_name": "Nom de l'Opportunité",
+          "contact": "Contact",
+          "stage": "Étape",
+          "opportunity_value": "Valeur de l'Opportunité",
+          "status": "Statut",
+          "opportunity_owner": "Propriétaire de l'Opportunité",
+          "tags": "Étiquettes",
+          "created_on": "Créé le",
+          "updated_on": "Mis à jour le",
+          "add_fields": "Ajouter des Champs",
+          "other_details": "Autres Détails",
+          "industry_type": "Type d'Industrie",
+          "last_status_change_date": "Date du Dernier Changement de Statut",
+          "last_stage_change_date": "Date du Dernier Changement d'Étape",
+          "days_since_last_stage_change_date": "Jours Depuis le Dernier Changement d'Étape",
+          "days_since_last_status_change_date": "Jours Depuis le Dernier Changement de Statut",
+          "days_since_last_update": "Jours Depuis la Dernière Mise à Jour",
+          "business_name": "Nom de l'Entreprise"
+        },
     "switch_tab": {
       "tab_opportunity": "Opportunité",
       "tab_pipeline": "Pipeline"
@@ -2779,7 +2926,23 @@
       "calls": "Appels",
       "text": "Texte",
       "email": "E-mail"
-    }
+    },
+    "export_title": "Exporter",
+    "import_title": "Importer",
+    "export_description": "Exporter les opportunités en CSV ou PDF",
+    "import_description": "Importer des opportunités depuis un fichier CSV",
+    "importing": "Importation des opportunités...",
+    "preparing_download": "Préparation du téléchargement...",
+    "sample_csv": "Format CSV d'exemple",
+    "export_csv": "Exporter en CSV",
+    "export_pdf": "Exporter en PDF",
+    "export_success": "Opportunités exportées en {{format}}",
+    "export_failed": "Échec de l’exportation des opportunités en {{format}}",
+    "import_success": "Fichier téléchargé avec succès. L'importation sera traitée prochainement.",
+    "import_failed": "Échec de l'importation de l'opportunité. Veuillez réessayer.",
+     "click_to_upload": "Cliquez pour télécharger",
+    "drag_and_drop": "ou glisser-déposer",
+    "csv_max_size": "CSV (1 Mo max)"
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",
@@ -3449,8 +3612,9 @@
       },
       "empty": "Aucun enregistrement {{tab}} trouvé",
       "no_data": "Aucune statistique disponible"
-    },
-    "notification": {
+    }
+  },
+   "notification": {
       "label_notification": "Notification",
       "mark_ad_read": "Tout marquer comme lu",
       "all": "Tout",
@@ -3458,5 +3622,4 @@
       "no_notification": "Aucune notification pour le moment",
       "no_unread": "Aucune notification non lue"
     }
-  }
 }
