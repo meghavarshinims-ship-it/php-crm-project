@@ -316,11 +316,11 @@ useEffect(() => {
 
                 if (response)
                     await updatePipelineStages(reorderPayload);
-                toast.success("Pipeline updated successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_updated_successfully"), { duration: 3000 });
                 setSelectedPipeline(editDataId)
             } else {
                 await CreatePiplines(payload)
-                toast.success("Pipeline added successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_added_successfully"), { duration: 3000 });
             }
 
             resetForm();

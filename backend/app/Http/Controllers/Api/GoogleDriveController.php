@@ -259,11 +259,34 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             // Format files
             $formatted = [];
             foreach ($files as $file) {
-                $mimeType = $file->getMimeType();
-                $shortType = explode('/', $mimeType)[1] ?? null;
-
-                 if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+                 $mimeType  = $file->getMimeType();
+                  $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
+                }
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
                 }
                 
                 $formatted[] = [
@@ -800,37 +823,73 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
     }
 
     public function downloadFile($id)
-    {
-        $status = $this->resolver->status();
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            [$client, $drive] = $this->googleClientFromTenant();
+    if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        [$client, $drive] = $this->googleClientFromTenant();
 
-            // Get file metadata
-            $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
-            $filename = $file->getName();
+        // 1️⃣ Get metadata
+        $file = $drive->files->get($id, ['fields' => 'name, mimeType']);
+        $mimeType = $file->getMimeType();
+        $filename = $file->getName();
 
-            // Download file content
+        // 2️⃣ Google Docs → EXPORT map
+        $exportMap = [
+            'application/vnd.google-apps.document'
+                => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+
+            'application/vnd.google-apps.spreadsheet'
+                => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+
+            'application/vnd.google-apps.presentation'
+                => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        ];
+
+        // 3️⃣ Download OR Export
+        if (isset($exportMap[$mimeType])) {
+            // ✅ EXPORT (Google Docs/Sheets/Slides)
+            $response = $drive->files->export(
+                $id,
+                $exportMap[$mimeType],
+                ['alt' => 'media']
+            );
+
+            // Fix filename extension
+            $filename = pathinfo($filename, PATHINFO_FILENAME);
+            $filename .= match ($mimeType) {
+                'application/vnd.google-apps.document' => '.docx',
+                'application/vnd.google-apps.spreadsheet' => '.xlsx',
+                'application/vnd.google-apps.presentation' => '.pptx',
+            };
+
+            $downloadMime = $exportMap[$mimeType];
+        } else {
+            // ✅ NORMAL FILE
             $response = $drive->files->get($id, ['alt' => 'media']);
-            $content = $response->getBody()->getContents();
-
-            return response($content, 200)
-                ->header('Content-Type', $file->getMimeType())
-                ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+            $downloadMime = $mimeType;
         }
 
-        // Default implementation for other providers
-        $disk = $this->resolver->disk();
-        $filename = Str::of($id)->afterLast('/')->value();
-        $stream = $disk->readStream($id);
+        // 4️⃣ Stream content
+        $content = $response->getBody()->getContents();
 
-        return Response::stream(function () use ($stream) {
-            fpassthru($stream);
-        }, 200, [
-            'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ]);
+        return response($content, 200)
+            ->header('Content-Type', $downloadMime)
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
     }
+
+    // 🔹 Non-Google providers (unchanged)
+    $disk = $this->resolver->disk();
+    $filename = Str::of($id)->afterLast('/')->value();
+    $stream = $disk->readStream($id);
+
+    return Response::stream(function () use ($stream) {
+        fpassthru($stream);
+    }, 200, [
+        'Content-Type' => $disk->mimeType($id) ?? 'application/octet-stream',
+        'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+    ]);
+}
 
    public function listTrash(Request $request)
 {
@@ -895,12 +954,36 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
         if ($isFolder) $totalFolders++;
         else $totalFiles++;
 
-        $mimeType = $file->getMimeType();
-        $shortType = explode('/', $mimeType)[1] ?? null;
-         if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+        $mimeType  = $file->getMimeType();
+        $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
                 }
-
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
+                }
+          
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),
