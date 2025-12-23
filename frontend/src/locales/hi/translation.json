@@ -2665,6 +2665,8 @@
     "share_pipeline": "पाइपलाइन साझा करें",
     "search_users": "उपयोगकर्ताओं की खोज करें",
     "save_changes": "परिवर्तन सहेजें",
+    "pipeline_added_successfully": "पाइपलाइन सफलतापूर्वक जोड़ी गई",
+    "pipeline_updated_successfully": "पाइपलाइन सफलतापूर्वक अपडेट की गई",
     "header_add_opportunity": "अवसर जोड़ें",
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
@@ -2728,7 +2730,8 @@
       "export": "निर्यात करें",
       "import": "आयात करें",
       "filters": "फ़िल्टर",
-      "submitting_data": "Enviando datos de oportunidad..."
+      "submitting_data": "डेटा सबमिट किया जा रहा है...",
+      "no_opportunities_found": "कोई अवसर नहीं मिला।"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

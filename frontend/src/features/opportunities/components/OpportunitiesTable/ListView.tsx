@@ -92,7 +92,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
-    const { i18n } = useTranslation();
+    const { i18n , t} = useTranslation();
     // Page and metadata state
     const [page, setPage] = useState(1);
     const [metaData, setMetaData] = useState<{
@@ -286,7 +286,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
                             {opportunitiesData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                    <p className="text-sm mt-2">No opportunities found.</p>
+                                    <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
                                 </div>
                             ) : (
                                 <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />
@@ -346,7 +346,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                                 <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     <EmptyCardState
                                         imageSrc={showEmptyIconPipeline}
-                                        title="No pipeline found"
+                                        title={t("common.no_data_found")}
                                     />
                                 </div>
                             ) : (

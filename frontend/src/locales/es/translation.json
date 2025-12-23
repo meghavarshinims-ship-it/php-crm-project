@@ -1726,6 +1726,8 @@
     "share_pipeline": "Compartir pipeline",
     "search_users": "Buscar usuarios",
     "save_changes": "Guardar cambios",
+    "pipeline_added_successfully": "Pipeline agregado con éxito",
+    "pipeline_updated_successfully": "Pipeline actualizado con éxito",
     "header_add_opportunity": "Agregar oportunidad",
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
@@ -1787,7 +1789,8 @@
       "export": "Exportar",
       "import": "Importar",
       "filters": "Filtros",
-      "submitting_data": "Enviando datos de oportunidad..."
+      "submitting_data": "Enviando datos de oportunidad...",
+      "no_opportunities_found": "No se encontraron oportunidades" 
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
