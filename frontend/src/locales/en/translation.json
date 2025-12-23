@@ -197,20 +197,20 @@
     "of": "of",
     "selected": "selected",
     "na": "N/A",
-    "source_required" : "Source is required",
-    "contact_created_success" : "Contact created successfully",
-    "something_went_wrong_submit" : "Something went wrong while submitting the form.",
-    "invalid_phone_number" : "Invalid phone number",
-    "phone_no_required" : "Phone number is required",
-    "search_pipeline" : "Search Pipeline",
-    "edit_pipeline" : "Edit Pipeline",
-    "add_pipeline" : "Add Pipeline",
-    "pipeline_data" :"pipeline data...",
-    "initial_stage" : "Initial Stage",
-    "contact" : "Contact",
-    "task" : "Task",
-    "more" : "More",
-    "dashboard_title":"Dashboard",
+    "source_required": "Source is required",
+    "contact_created_success": "Contact created successfully",
+    "something_went_wrong_submit": "Something went wrong while submitting the form.",
+    "invalid_phone_number": "Invalid phone number",
+    "phone_no_required": "Phone number is required",
+    "search_pipeline": "Search Pipeline",
+    "edit_pipeline": "Edit Pipeline",
+    "add_pipeline": "Add Pipeline",
+    "pipeline_data": "pipeline data...",
+    "initial_stage": "Initial Stage",
+    "contact": "Contact",
+    "task": "Task",
+    "more": "More",
+    "dashboard_title": "Dashboard",
     "error_update_storge_provider": "Error while updating storage provider",
     "folder_created_succesfully": "Folder created successfully!",
     "failed_to_create_folder": "Failed to create folder.",
@@ -251,20 +251,50 @@
     "file_renamed_succesfully": "File renamed successfully!",
     "failed_to_rename_file": "Failed to rename file. Please try again.",
     "folder": "Folder",
-    "fileTypes" : {
-      "Image" : "Image",
-      "Video" : "Video",
-      "Audio" : "Audio",
-      "Document" : "Document",
-      "Other" : "Other"
+    "fileTypes": {
+      "Image": "Image",
+      "Video": "Video",
+      "Audio": "Audio",
+      "Document": "Document",
+      "Other": "Other"
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
     },
     "smart_assist": "Smart Assist",
     "note_added_successfully": "Note added successfully",
+    "note_updated_successfully": "Note updated successfully",
     "failed_to_add_note": "Failed to add note",
-     "notes_updated_successfully": "Notes updated successfully",
-     "failed_to_update_notes": "Failed to update notes",
-     "manage_fields": "Manage Fields",
-     "send" : "Send"
+    "notes_updated_successfully": "Notes updated successfully",
+    "failed_to_update_notes": "Failed to update notes",
+    "manage_fields": "Manage Fields",
+    "send": "Send",
+     "updated_successfully": "Updated successfully",
+     "from" : "From",
+     "To" : "To",
+     "re" : "Re",
+     "on" : "On",
+     "wrote" : "wrote",
+     "reply" : "Reply",
+     "cc" : "Cc",
+     "bcc" : "Bcc",
+     "reply_send_success" : "Reply sent successfully!",
+     "reply_all" : "Reply All",
+     "delete_mail_log" : "Delete Mail Log",
+     "delete_mail_log_confirmation" : "Are you sure you want to delete this mail log?",
+     "excel_dowload_success" : "Excel downloaded successfully!",
+     "excel_dowload_failed" : "Failed to export Excel."
   },
   "import_export": {
     "export": "Export",
@@ -284,7 +314,17 @@
     "export_success": "Exported successfully as {{format}}",
     "export_failed": "Failed to export as {{format}}",
     "contacts_csv": "contacts-sample.csv",
-    "contacts_pdf": "contacts-sample.pdf"
+    "contacts_pdf": "contacts-sample.pdf",
+    "csv_max_size": "CSV (max 25MB)",
+    "kb_uploaded": "KB – 100% uploaded",
+    "cancel": "Cancel",
+    "upload": "Upload",
+    "import_failed_with_count": "Failed to import {{count}} records",
+    "file_upload_success_message" : "File uploaded successfully. The import will be processed in the background shortly.",
+    "failed_import_opportunity" : "Failed to import Opportunity. Please try again.",
+    "failed_to_import_employee" : "Failed to import employees. Please try again.",
+    "employee_exported_as" : "Employees exported as",
+    "failed_to_export" : "Failed to export"
   },
   "form": {
     "validation": {
@@ -427,6 +467,7 @@
     "inbox": "Inbox",
     "products": "Products",
     "sites": "Sites",
+    "marketing": "Marketing",
     "automation": "Automation",
     "sequence": "Sequence",
     "emailtemplates": "Email templates",
@@ -931,7 +972,9 @@
         "add": "Add Tags",
         "remove": "Remove Tags"
       }
-    }
+    },
+    "all_tags_listed_below": "All tags listed below",
+    "no_tags_found": "No tags found"
   },
   "employee": {
     "title": "Employee",
@@ -1008,8 +1051,8 @@
   },
   "calendar": {
     "title": "Calendar",
-    "share_calendar" : "Share Calendar",
-    "scheduling_link" : "Scheduling Link",
+    "share_calendar": "Share Calendar",
+    "scheduling_link": "Scheduling Link",
     "no_calendar_appointments_found": "No calendar appointments found.",
     "add_schedule": "Add Schedule",
     "edit_schedule": "Edit Schedule",
@@ -1239,6 +1282,20 @@
     "oct": "OCT",
     "nov": "NOV",
     "dec": "DEC"
+  },
+  "full_month": {
+    "january": "January",
+    "february": "February",
+    "march": "March",
+    "april": "April",
+    "may": "May",
+    "june": "June",
+    "july": "July",
+    "august": "August",
+    "september": "September",
+    "october": "October",
+    "november": "November",
+    "december": "December"
   },
   "sites": {
     "title": "Website",
@@ -2610,7 +2667,14 @@
     "unable_inbox": "Unable to generate summary at this time.",
     "draft_inbox": "Draft content not available",
     "unknown": "Unknown",
-    "connect_twillo": "Connect Twillio"
+    "connect_twillo": "Connect Twillio",
+    "ai_message": "AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features."   ,
+    "fail_send":"Failed to send email" ,
+    "on":"On",
+    "wrote":"wrote",
+    "hide_cc/bcc":"   Hide Cc/Bcc",
+    "show_cc/bcc":" Show Cc/Bcc",
+    "re":"RE"
   },
   "report": {
     "lead_conversion_header": "Lead Conversion Report",
@@ -2653,11 +2717,14 @@
     "clear_all": "Clear All",
     "select_all": "Select All",
     "clear_selection": "Clear Selection",
-    "Converted": "Converted",
-    "Not Converted": "Not Converted",
+    "converted": "Converted",
+    "not_converted": "Not Converted",
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"
+  },
+  "marketing": {
+    "header_marketing": "Marketing"
   },
   "assets": {
     "header_assets": "Assets",
@@ -2696,7 +2763,11 @@
     "update_message": "Updating Storage Provider",
     "update_desc": "   Please wait while we update your storage configuration...",
     "link_copied": "Link copied to clipboard",
-    "updated": "Updated storage provider to "
+    "updated": "Updated storage provider to ",
+    "downloading": "Downloading...",
+    "folder_name_required":"Folder name is required",
+    "folder_name_exceeds":"Folder name cannot exceed 50 characters",
+    "capital_folder_name":"Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
@@ -2895,7 +2966,8 @@
       "placeholder_note": "Enter your note here...",
       "smart_assist": "Smart Assist",
       "adding": "Adding...",
-      "update_note": "Update Note"
+      "update_note": "Update Note",
+      "updating": "Updating..."
     },
     "opportunity_tab": {
       "opportunity_details": " Opportunity Details",
@@ -2980,9 +3052,25 @@
     "export_failed": "Failed to export opportunities as {{format}}",
     "import_success": "File uploaded successfully. The import will be processed shortly.",
     "import_failed": "Failed to import opportunity. Please try again.",
-     "click_to_upload": "Click to upload",
+    "click_to_upload": "Click to upload",
     "drag_and_drop": "or drag and drop",
-    "csv_max_size": "CSV (max 1MB)"
+    "csv_max_size": "CSV (max 1MB)",
+    "opportunity_name": "Opportunity Name",
+    "contact": "Contact",
+    "stage": "Stage",
+    "opportunity_value": "Opportunity Value",
+    "status": "Status",
+    "opportunity_owner": "Opportunity Owner",
+    "tags": "Tags",
+    "created_at_formatted_date": "Created On",
+    "updated_at_formatted_date": "Updated On",
+    "industry_type": "Industry Type",
+    "last_status_changed_at_formatted_date": "Last Status Change Date",
+    "last_stage_changed_at_formatted_date": "Last Stage Change Date",
+    "days_since_last_stage_change_date": "Days Since Last Stage Change",
+    "days_since_last_status_change_date": "Days Since Last Status Change",
+    "days_since_last_update": "Days Since Last Update",
+    "business_name": "Business Name"
   },
   "user_profile": {
     "header_user_profile": " User Profile",
@@ -3665,7 +3753,7 @@
       "empty": "No {{tab}} logs found",
       "no_data": "No statistics available"
     }
-    },
+  },
   "notification": {
     "label_notification": "Notification",
     "mark_ad_read": "Mark all as read",
@@ -3673,5 +3761,26 @@
     "unread": "Unread",
     "no_notification": "No notifications yet",
     "no_unread": "No unread notifications"
+  },
+  "richTextEditor": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikethrough": "Strikethrough",
+    "textColor": "Text Color",
+    "textAlignment": "Text Alignment",
+    "alignLeft": "Align Left",
+    "center": "Center",
+    "alignRight": "Align Right",
+    "insertLink": "Insert Link",
+    "insertImage": "Insert Image",
+    "enterImageUrl": "Enter image URL",
+    "insert": "Insert",
+    "attachFile": "Attach File",
+    "insertEmoji": "Insert Emoji",
+    "clearAllContent": "Clear All Content",
+    "displayAs": "Display as",
+    "textToDisplay": "Text to display",
+    "webAddress": "Web address (URL)"
   }
 }

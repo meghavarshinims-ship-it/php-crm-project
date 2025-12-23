@@ -118,9 +118,9 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[425px] bg-white">
                 <DialogHeader>
-                    <DialogTitle>Tags</DialogTitle>
+                    <DialogTitle>{t('common.tags')}</DialogTitle>
                     <DialogDescription>
-                        {tags.length > 0 && 'All tags listed below'}
+                        {tags.length > 0 && t('contact.all_tags_listed_below')}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
@@ -133,19 +133,19 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
                             <span className="font-semibold text-xs">{tag.name}</span>
                         </span>
                     ))}
-                    {tags.length === 0 && <p className="text-muted-foreground text-lg text-center w-full">No tags found</p>}
+                    {tags.length === 0 && <p className="text-muted-foreground text-lg text-center w-full">{t('contact.no_tags_found')}</p>}
                 </div>
                 <div className="flex justify-center gap-2 mt-4">
                     <SearchableSelect tagsData={allTags} />
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
+                        <Button variant="outline">{t('common.cancel')}</Button>
                     </DialogClose>
                     <Button onClick={() => {
                         handleAddTag()
                         setOpen(false)
-                    }} className="bg-[var(--crm-btn-color)]">Save</Button>
+                    }} className="bg-[var(--crm-btn-color)]">{t('common.save')}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

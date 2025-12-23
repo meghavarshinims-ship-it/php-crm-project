@@ -13,6 +13,8 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
+import { useTranslation } from "react-i18next"
+
 // import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
@@ -78,13 +80,15 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   // const [fromEmailLoading, setFromEmailLoading] = useState(true);
   // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
   const [fromEmail, setFromEmail] = useState<string>("");
+                      const { t } = useTranslation();
+  
 
   // Initialize reply data
   useEffect(() => {
     // Set subject with "Re: " prefix
     const replySubject = originalEmail.subject.startsWith('Re: ')
       ? originalEmail.subject
-      : `Re: ${originalEmail.subject}`;
+      : `${t("common.re")}: ${originalEmail.subject}`;
     setSubject(replySubject);
 
     if (originalEmail.to_email) {
@@ -142,7 +146,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     return `
       <div style="border-left: 3px solid #ccc; padding-left: 10px; margin-top: 20px; color: #666;">
         <p style="margin: 0; font-size: 12px;">
-          <strong style="font-style: italic;">On ${date}, ${email.employee?.first_name || email.fromName || email.from} <span style="font-style: normal;">wrote:</span></strong>
+          <strong style="font-style: italic;"> ${t("inbox.on")} ${date}, ${email.employee?.first_name || email.fromName || email.from}
+      <span style="font-style: normal;">${t("inbox.wrote")}:</span></strong>
         </p>
         <div style="margin-top: 8px;">
           ${email.body}
@@ -211,7 +216,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Reply sent successfully!", { duration: 3000 });
+      toast.success(t("common.reply_send_success"), { duration: 3000 });
 
       // --- Reset form fields ---
       setSelectedTo(null);
@@ -223,8 +228,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       setShowCcBcc(false);
       onClose?.();
     } catch (err) {
-      console.error("Failed to send reply:", err);
-      toast.error("Failed to send reply!", { duration: 3000 });
+      console.error(t("inbox.ai_message"), err);
+      toast.error(t("inbox.ai_message"), { duration: 3000 });
     } finally {
       setIsSending(false);
     }
@@ -337,7 +342,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
+        {replyType === 'replyAll' ? t("common.reply_all") : t("common.reply")}
       </div>
 
       <div className="flex items-center gap-0 py-2">
@@ -346,7 +351,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         ) : ( */}
           <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
             <span className="text-md font-medium text-gray-500 whitespace-nowrap">
-              From:
+             {t("common.from")}
             </span>
 
             <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
@@ -359,7 +364,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       {/* To */}
       <div className="px-4 py-3 border-b">
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-gray-500 font-medium">To:</span>
+          <span className="text-gray-500 font-medium">{t("common.To")}</span>
 
           <span className="bg-gray-100 px-2 py-1 rounded text-gray-800">
             {selectedTo?.label}
@@ -373,7 +378,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
           className="text-xs text-blue-600 hover:underline"
           disabled={isSending}
         >
-          {showCcBcc ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+          {showCcBcc ? t("inbox.hide_cc/bcc") : t("inbox.show_cc/bcc")}
         </button>
       </div>
 
@@ -384,7 +389,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              placeholder={t("common.cc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -394,7 +399,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder={t("common.bcc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />

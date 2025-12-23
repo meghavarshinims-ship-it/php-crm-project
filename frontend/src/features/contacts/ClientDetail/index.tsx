@@ -78,7 +78,7 @@ function ClientDetail() {
           <ProfileDropdown />
         </div>
       </Header>
-      <PageHeader className="z-[51]" showBackButton backTo={`/${identifier}/contacts/`}>
+      <PageHeader className="z-[50]" showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? t("common.buyer") : t("common.contact")} {t('common.details')}</p>
       </PageHeader>
       <Main className='pt-0 pb-0 bg-white pl-5'>
