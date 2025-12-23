@@ -217,8 +217,8 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
     const { identifier } = useParams({strict: false})
-    const { t } = useTranslation();
-    const { owners, statuses, sources } = useFiltersData()
+    const { t, i18n } = useTranslation();
+    const { owners, statuses, sources } = useFiltersData(i18n.language);
 
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         [t("opportunity.edit_opportunity.opportunity_value")]: (d) => d.opportunity_value,

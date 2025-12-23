@@ -26,6 +26,11 @@ class CalendarController extends Controller
     {
         try {
             $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $lang = $request->get('lang', 'en');
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
             $admin_user = 0;
             if(auth()->user()->role->slug == "super_admin" || auth()->user()->role->slug == "administrator"){
                 $admin_user = 1;

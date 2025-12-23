@@ -7,6 +7,7 @@ import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
 import AddScheduleModal from '@/features/calendar-event-v2/components/AddScheduleModal'
 import { useInvalidateContactQueries } from '@/hooks/queries/useContactQueries'
+import { useTranslation } from 'react-i18next'
 
 export function BookAppointmentDialog({
   open,
@@ -45,7 +46,7 @@ export function BookAppointmentDialog({
   const [date, setDate] = useState<Date | undefined>()
   const invalidateContactQueries = useInvalidateContactQueries()
   const normalizedContactId = contactId ? Number(contactId) : undefined
-
+  const {i18n} = useTranslation()
   const [formData, setFormData] = useState({
     calendar: '',
     calendarId: '',
@@ -103,7 +104,7 @@ export function BookAppointmentDialog({
     try {
       const [calendarsRes] = await Promise.allSettled([
         // getContact(),
-        getAllCalendarsList(),
+        getAllCalendarsList(i18n.language),
         // getEmployees(),
         // getAllTime(),
       ])
@@ -133,7 +134,7 @@ export function BookAppointmentDialog({
 
   useEffect(() => {
     fetchInitialData()
-  }, [])
+  }, [i18n.language])
 
   function extractTime(datetime: string): string {
     // Split by space and take the last 2 parts (hour + AM/PM)
