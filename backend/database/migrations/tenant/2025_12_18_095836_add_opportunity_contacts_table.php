@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        
+        DB::beginTransaction();
 
         try {
             // 1️⃣ Create pivot table if not exists
@@ -56,9 +56,9 @@ return new class extends Migration
                 }
             });
 
-            
+            DB::commit();
         } catch (\Throwable $e) {
-           
+            DB::rollBack();
 
             Log::error('Migration failed: opportunity_additional_contacts', [
                 'error' => $e->getMessage(),
@@ -74,14 +74,14 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::beginTransaction();
+        // DB::beginTransaction();
 
         try {
             Schema::dropIfExists('opportunity_additional_contacts');
 
-            DB::commit();
+            // DB::commit();
         } catch (\Throwable $e) {
-            DB::rollBack();
+            // DB::rollBack();
 
             Log::error('Rollback failed: opportunity_additional_contacts', [
                 'error' => $e->getMessage(),
