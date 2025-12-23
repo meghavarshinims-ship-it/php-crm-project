@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input"
 import { CalendarIcon } from "@radix-ui/react-icons"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { useTranslation } from "react-i18next"
 
 interface DatePickerDOBFormProps {
     control: any
@@ -23,6 +24,7 @@ export function DatePickerDOBForm({
     placeholder = "Select Date",
 }: DatePickerDOBFormProps) {
 
+    const { t } = useTranslation()
     const today = new Date()
 
     const {
@@ -43,9 +45,9 @@ export function DatePickerDOBForm({
 
     const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
     const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ]
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+    ].map(month => t(`common.months.${month}`))
 
     const handleSelect = (selected: Date | undefined) => {
         setDate(selected)

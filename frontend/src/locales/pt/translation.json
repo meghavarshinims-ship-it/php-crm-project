@@ -258,13 +258,29 @@
       "Document": "Documento",
       "Other": "Outro"
     },
+    "months": {
+      "january": "Janeiro",
+      "february": "Fevereiro",
+      "march": "Março",
+      "april": "Abril",
+      "may": "Maio",
+      "june": "Junho",
+      "july": "Julho",
+      "august": "Agosto",
+      "september": "Setembro",
+      "october": "Outubro",
+      "november": "Novembro",
+      "december": "Dezembro"
+    },
     "smart_assist": "Assistência Inteligente",
     "note_added_successfully": "Nota adicionada com sucesso",
+    "note_updated_successfully": "Nota atualizada com sucesso",
     "failed_to_add_note": "Falha ao adicionar a nota",
     "notes_updated_successfully": "Notas atualizadas com sucesso",
     "failed_to_update_notes": "Falha ao atualizar as notas",
     "manage_fields": "Gerenciar Campos",
-    "send": "Enviar"
+    "send": "Enviar",
+    "updated_successfully": "Atualizado com sucesso"
   },
   "import_export": {
     "export": "Exportar",
@@ -284,7 +300,17 @@
     "export_success": "Exportado com sucesso como {{format}}",
     "export_failed": "Falha ao exportar como {{format}}",
     "contacts_csv": "contatos-exemplo.csv",
-    "contacts_pdf": "contatos-exemplo.pdf"
+    "contacts_pdf": "contatos-exemplo.pdf",
+    "csv_max_size": "CSV (máx. 25 MB)",
+    "kb_uploaded": "KB – 100% carregado",
+    "cancel": "Cancelar",
+    "upload": "Carregar",
+    "import_failed_with_count": "Falha ao importar {{count}} registos",
+    "file_upload_success_message": "O arquivo foi carregado com sucesso. A importação será processada em segundo plano em breve.",
+    "failed_import_opportunity": "Falha ao importar a oportunidade. Por favor, tente novamente.",
+    "failed_to_import_employee": "Falha ao importar os funcionários. Por favor, tente novamente.",
+    "employee_exported_as": "Funcionários exportados como",
+    "failed_to_export": "Falha ao exportar"
   },
   "form": {
     "validation": {
@@ -3268,7 +3294,23 @@
           "initiated_message": "A importação de contatos foi iniciada."
         }
       }
-    }
+    },
+    "opportunity_name": "Nome da oportunidade",
+    "contact": "Contato",
+    "stage": "Estágio",
+    "opportunity_value": "Valor da oportunidade",
+    "status": "Status",
+    "opportunity_owner": "Responsável",
+    "tags": "Tags",
+    "created_at_formatted_date": "Criado em",
+    "updated_at_formatted_date": "Atualizado em",
+    "industry_type": "Tipo de indústria",
+    "last_status_changed_at_formatted_date": "Última alteração de status",
+    "last_stage_changed_at_formatted_date": "Última alteração de estágio",
+    "days_since_last_stage_change_date": "Dias desde a última alteração de estágio",
+    "days_since_last_status_change_date": "Dias desde a última alteração de status",
+    "days_since_last_update": "Dias desde a última atualização",
+    "business_name": "Nome da empresa"
   },
   "tasks": {
     "assigned_to": "Atribuído a",
@@ -3497,5 +3539,26 @@
     "unread": "Não lido",
     "no_notification": "Nenhuma notificação ainda",
     "no_unread": "Nenhuma notificação não lida"
+  },
+  "richTextEditor": {
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "strikethrough": "Tachado",
+    "textColor": "Cor do texto",
+    "textAlignment": "Alinhamento de texto",
+    "alignLeft": "Alinhar à esquerda",
+    "center": "Centralizar",
+    "alignRight": "Alinhar à direita",
+    "insertLink": "Inserir link",
+    "insertImage": "Inserir imagem",
+    "enterImageUrl": "Inserir URL da imagem",
+    "insert": "Inserir",
+    "attachFile": "Anexar arquivo",
+    "insertEmoji": "Inserir emoji",
+    "clearAllContent": "Limpar todo o conteúdo",
+    "displayAs": "Exibir como",
+    "textToDisplay": "Texto a exibir",
+    "webAddress": "Endereço web (URL)"
   }
 }

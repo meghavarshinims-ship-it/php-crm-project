@@ -258,12 +258,29 @@
       "Document": "مستند",
       "Other": "أخرى"
     },
+    "months": {
+      "january": "يناير",
+      "february": "فبراير",
+      "march": "مارس",
+      "april": "أبريل",
+      "may": "مايو",
+      "june": "يونيو",
+      "july": "يوليو",
+      "august": "أغسطس",
+      "september": "سبتمبر",
+      "october": "أكتوبر",
+      "november": "نوفمبر",
+      "december": "ديسمبر"
+    },
     "smart_assist": "مساعد ذكي",
     "note_added_successfully": "تمت إضافة الملاحظة بنجاح",
+    "note_updated_successfully": "تم تحديث الملاحظة بنجاح",
     "failed_to_add_note": "فشل في إضافة الملاحظة",
     "notes_updated_successfully": "تم تحديث الملاحظات بنجاح",
     "failed_to_update_notes": "فشل في تحديث الملاحظات",
-    "manage_fields": "إدارة الحقول"
+    "manage_fields": "إدارة الحقول",
+    "send" : "ارسال",
+    "updated_successfully": "تم التحديث بنجاح"
   },
   "import_export": {
     "export": "تصدير",
@@ -283,7 +300,17 @@
     "export_success": "تم التصدير بنجاح بصيغة {{format}}",
     "export_failed": "فشل التصدير بصيغة {{format}}",
     "contacts_csv": "جهات-الاتصال-نموذج.csv",
-    "contacts_pdf": "جهات-الاتصال-نموذج.pdf"
+    "contacts_pdf": "جهات-الاتصال-نموذج.pdf",
+    "csv_max_size": "CSV (بحد أقصى 25 ميجابايت)",
+    "kb_uploaded": "كيلوبايت – تم الرفع بنسبة 100٪",
+    "cancel": "إلغاء",
+    "upload": "رفع",
+    "import_failed_with_count": "فشل استيراد {{count}} سجل",
+    "file_upload_success_message": "تم تحميل الملف بنجاح. ستتم معالجة الاستيراد في الخلفية قريبًا.",
+    "failed_import_opportunity": "فشل استيراد الفرصة. يرجى المحاولة مرة أخرى.",
+    "failed_to_import_employee": "فشل استيراد الموظفين. يرجى المحاولة مرة أخرى.",
+    "employee_exported_as": "تم تصدير الموظفين بصيغة",
+    "failed_to_export": "فشل التصدير"
   },
   "form": {
     "validation": {
@@ -1838,7 +1865,8 @@
     "button_required": "نص الزر مطلوب",
     "error_prepare": "حدث خطأ أثناء إعداد بيانات القالب",
     "error_generic": "حدث خطأ أثناء إعداد القالب",
-    "send": "ارسال"
+    "send": "ارسال",
+    "updated_successfully": "تم التحديث بنجاح"
   },
   "software_integration": {
     "title": "تكامل البرمجيات",
@@ -3245,7 +3273,23 @@
     "import_failed": "فشل استيراد الفرصة. يرجى المحاولة مرة أخرى.",
     "click_to_upload": "انقر للتحميل",
     "drag_and_drop": "أو اسحب وأفلت",
-    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)"
+    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)",
+    "opportunity_name": "اسم الفرصة",
+    "contact": "جهة الاتصال",
+    "stage": "المرحلة",
+    "opportunity_value": "قيمة الفرصة",
+    "status": "الحالة",
+    "opportunity_owner": "مالك الفرصة",
+    "tags": "الوسوم",
+    "created_at_formatted_date": "تاريخ الإنشاء",
+    "updated_at_formatted_date": "تاريخ التحديث",
+    "industry_type": "نوع الصناعة",
+    "last_status_changed_at_formatted_date": "تاريخ آخر تغيير للحالة",
+    "last_stage_changed_at_formatted_date": "تاريخ آخر تغيير للمرحلة",
+    "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
+    "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
+    "days_since_last_update": "الأيام منذ آخر تحديث",
+    "business_name": "اسم الشركة"
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",
@@ -3922,5 +3966,26 @@
       "empty": "لا توجد سجلات {{tab}}",
       "no_data": "لا توجد إحصائيات متاحة"
     }
+  },
+  "richTextEditor": {
+    "bold": "عريض",
+    "italic": "مائل",
+    "underline": "تسطير",
+    "strikethrough": "شطب",
+    "textColor": "لون النص",
+    "textAlignment": "محاذاة النص",
+    "alignLeft": "محاذاة لليسار",
+    "center": "توسط",
+    "alignRight": "محاذاة لليمين",
+    "insertLink": "إدراج رابط",
+    "insertImage": "إدراج صورة",
+    "enterImageUrl": "أدخل رابط الصورة",
+    "insert": "إدراج",
+    "attachFile": "إرفاق ملف",
+    "insertEmoji": "إدراج رمز تعبيري",
+    "clearAllContent": "مسح كل المحتوى",
+    "displayAs": "عرض كـ",
+    "textToDisplay": "النص المراد عرضه",
+    "webAddress": "عنوان الويب (URL)"
   }
 }

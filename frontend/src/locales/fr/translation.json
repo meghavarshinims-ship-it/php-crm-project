@@ -258,13 +258,29 @@
       "Document": "Document",
       "Other": "Autre"
     },
+    "months": {
+      "january": "Janvier",
+      "february": "Février",
+      "march": "Mars",
+      "april": "Avril",
+      "may": "Mai",
+      "june": "Juin",
+      "july": "Juillet",
+      "august": "Août",
+      "september": "Septembre",
+      "october": "Octobre",
+      "november": "Novembre",
+      "december": "Décembre"
+    },
     "smart_assist": "Assistance intelligente",
     "note_added_successfully": "Note ajoutée avec succès",
+    "note_updated_successfully": "Note mise à jour avec succès",
     "failed_to_add_note": "Échec de l'ajout de la note",
     "notes_updated_successfully": "Notes mises à jour avec succès",
     "failed_to_update_notes": "Échec de la mise à jour des notes",
     "manage_fields": "Gérer les champs",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "updated_successfully": "Mis à jour avec succès"
   },
   "import_export": {
     "export": "Exporter",
@@ -284,7 +300,17 @@
     "export_success": "Exporté avec succès en {{format}}",
     "export_failed": "Échec de l'exportation en {{format}}",
     "contacts_csv": "contacts-exemple.csv",
-    "contacts_pdf": "contacts-exemple.pdf"
+    "contacts_pdf": "contacts-exemple.pdf",
+    "csv_max_size": "CSV (max 25 Mo)",
+    "kb_uploaded": "Ko – 100 % téléchargé",
+    "cancel": "Annuler",
+    "upload": "Téléverser",
+    "import_failed_with_count": "Échec de l’importation de {{count}} enregistrements",
+    "file_upload_success_message": "Le fichier a été téléversé avec succès. L’importation sera traitée en arrière-plan sous peu.",
+    "failed_import_opportunity": "Échec de l’importation de l’opportunité. Veuillez réessayer.",
+    "failed_to_import_employee": "Échec de l’importation des employés. Veuillez réessayer.",
+    "employee_exported_as": "Employés exportés en tant que",
+    "failed_to_export": "Échec de l’exportation"
   },
   "form": {
     "validation": {
@@ -2981,7 +3007,23 @@
     "import_failed": "Échec de l'importation de l'opportunité. Veuillez réessayer.",
     "click_to_upload": "Cliquez pour télécharger",
     "drag_and_drop": "ou glisser-déposer",
-    "csv_max_size": "CSV (1 Mo max)"
+    "csv_max_size": "CSV (1 Mo max)",
+    "opportunity_name": "Nom de l’opportunité",
+    "contact": "Contact",
+    "stage": "Étape",
+    "opportunity_value": "Valeur de l’opportunité",
+    "status": "Statut",
+    "opportunity_owner": "Responsable",
+    "tags": "Tags",
+    "created_at_formatted_date": "Créé le",
+    "updated_at_formatted_date": "Mis à jour le",
+    "industry_type": "Type d’industrie",
+    "last_status_changed_at_formatted_date": "Dernier changement de statut",
+    "last_stage_changed_at_formatted_date": "Dernier changement d’étape",
+    "days_since_last_stage_change_date": "Jours depuis le dernier changement d’étape",
+    "days_since_last_status_change_date": "Jours depuis le dernier changement de statut",
+    "days_since_last_update": "Jours depuis la dernière mise à jour",
+    "business_name": "Nom de l’entreprise"
   },
   "user_profile": {
     "header_user_profile": "Profil Utilisateur",
@@ -3660,5 +3702,26 @@
     "unread": "Non lu",
     "no_notification": "Aucune notification pour le moment",
     "no_unread": "Aucune notification non lue"
+  },
+  "richTextEditor": {
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "strikethrough": "Barré",
+    "textColor": "Couleur du texte",
+    "textAlignment": "Alignement du texte",
+    "alignLeft": "Aligner à gauche",
+    "center": "Centrer",
+    "alignRight": "Aligner à droite",
+    "insertLink": "Insérer un lien",
+    "insertImage": "Insérer une image",
+    "enterImageUrl": "Entrer l'URL de l'image",
+    "insert": "Insérer",
+    "attachFile": "Joindre un fichier",
+    "insertEmoji": "Insérer un émoji",
+    "clearAllContent": "Effacer tout le contenu",
+    "displayAs": "Afficher comme",
+    "textToDisplay": "Texte à afficher",
+    "webAddress": "Adresse web (URL)"
   }
 }
