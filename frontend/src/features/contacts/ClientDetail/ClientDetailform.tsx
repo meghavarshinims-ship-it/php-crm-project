@@ -557,7 +557,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             {
                 onSuccess: () => {
                     toast.success(
-                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} updated successfully`,
+                        `${permission === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.add_opportunity.header_contact_details")} ${t('common.updated_successfully')}`,
                         { duration: 3000 }
                     );
                 },

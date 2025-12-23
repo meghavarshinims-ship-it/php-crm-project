@@ -260,11 +260,13 @@
     },
     "smart_assist": "Assistance intelligente",
     "note_added_successfully": "Note ajoutée avec succès",
+    "note_updated_successfully": "Note mise à jour avec succès",
     "failed_to_add_note": "Échec de l'ajout de la note",
     "notes_updated_successfully": "Notes mises à jour avec succès",
     "failed_to_update_notes": "Échec de la mise à jour des notes",
     "manage_fields": "Gérer les champs",
-    "send" : "Envoyer"
+    "send" : "Envoyer",
+    "updated_successfully": "Mis à jour avec succès"
   },
   "import_export": {
     "export": "Exporter",
@@ -284,7 +286,17 @@
     "export_success": "Exporté avec succès en {{format}}",
     "export_failed": "Échec de l'exportation en {{format}}",
     "contacts_csv": "contacts-exemple.csv",
-    "contacts_pdf": "contacts-exemple.pdf"
+    "contacts_pdf": "contacts-exemple.pdf",
+    "csv_max_size": "CSV (max 25 Mo)",
+    "kb_uploaded": "Ko – 100 % téléchargé",
+    "cancel": "Annuler",
+    "upload": "Téléverser",
+    "import_failed_with_count": "Échec de l’importation de {{count}} enregistrements",
+    "file_upload_success_message": "Le fichier a été téléversé avec succès. L’importation sera traitée en arrière-plan sous peu.",
+    "failed_import_opportunity": "Échec de l’importation de l’opportunité. Veuillez réessayer.",
+    "failed_to_import_employee": "Échec de l’importation des employés. Veuillez réessayer.",
+    "employee_exported_as": "Employés exportés en tant que",
+    "failed_to_export": "Échec de l’exportation"
   },
   "form": {
     "validation": {

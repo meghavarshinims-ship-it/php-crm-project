@@ -261,11 +261,13 @@
     },
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
+    "note_updated_successfully" : "नोट सफलतापूर्वक अपडेट किया गया",
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
     "manage_fields": "फील्ड प्रबंधित करें",
-    "send" : "भेजें"
+    "send" : "भेजें",
+    "updated_successfully": "सफलतापूर्वक अपडेट किया गया"
   },
   "import_export": {
     "export": "निर्यात",
@@ -285,7 +287,17 @@
     "export_success": "{{format}} के रूप में सफलतापूर्वक निर्यात किया गया",
     "export_failed": "{{format}} के रूप में निर्यात करने में विफल",
     "contacts_csv": "contacts-sample.csv",
-    "contacts_pdf": "contacts-sample.pdf"
+    "contacts_pdf": "contacts-sample.pdf",
+    "csv_max_size": "CSV (अधिकतम 25 MB)",
+    "kb_uploaded": "KB – 100% अपलोड हो गया",
+    "cancel": "रद्द करें",
+    "upload": "अपलोड करें",
+    "import_failed_with_count": "{{count}} रिकॉर्ड आयात करने में विफल",
+    "file_upload_success_message": "फ़ाइल सफलतापूर्वक अपलोड हो गई है। आयात प्रक्रिया जल्द ही पृष्ठभूमि में की जाएगी।",
+    "failed_import_opportunity": "अवसर आयात करने में विफल। कृपया पुनः प्रयास करें।",
+    "failed_to_import_employee": "कर्मचारियों को आयात करने में विफल। कृपया पुनः प्रयास करें।",
+    "employee_exported_as": "कर्मचारियों को इस रूप में निर्यात किया गया",
+    "failed_to_export": "निर्यात करने में विफल"
   },
   "form": {
     "validation": {

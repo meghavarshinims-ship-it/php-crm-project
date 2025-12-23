@@ -260,11 +260,13 @@
     },
     "smart_assist": "Asistencia inteligente",
     "note_added_successfully": "Nota agregada con éxito",
+    "note_updated_successfully": "Nota actualizada con éxito",
     "failed_to_add_note": "Error al agregar la nota",
     "notes_updated_successfully": "Notas actualizadas con éxito",
     "failed_to_update_notes": "Error al actualizar las notas",
     "manage_fields": "Administrar campos",
-    "send" : "Enviar"
+    "send" : "Enviar",
+    "updated_successfully": "Actualizado con éxito"
   },
   "import_export": {
     "export": "Exportar",
@@ -284,7 +286,17 @@
     "export_success": "Exportado exitosamente como {{format}}",
     "export_failed": "Error al exportar como {{format}}",
     "contacts_csv": "contactos-muestra.csv",
-    "contacts_pdf": "contactos-muestra.pdf"
+    "contacts_pdf": "contactos-muestra.pdf",
+    "csv_max_size": "CSV (máx. 25 MB)",
+    "kb_uploaded": "KB – 100% cargado",
+    "cancel": "Cancelar",
+    "upload": "Subir",
+    "import_failed_with_count": "Error al importar {{count}} registros",
+    "file_upload_success_message": "El archivo se cargó correctamente. La importación se procesará en segundo plano en breve.",
+    "failed_import_opportunity": "No se pudo importar la oportunidad. Por favor, inténtelo de nuevo.",
+    "failed_to_import_employee": "No se pudo importar a los empleados. Por favor, inténtelo de nuevo.",
+    "employee_exported_as": "Empleados exportados como",
+    "failed_to_export": "Error al exportar"
   },
   "form": {
     "validation": {
