@@ -483,7 +483,7 @@ useEffect(() => {
                                             >
                                                 <Trash2 className="w-4 h-4 flex-shrink-0" />
                                                 <span className="text-sm">
-                                                    {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? 'Deleting...' : 'Delete'}
+                                                    {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? t("common.deleting") : t("common.delete")}
                                                 </span>
                                             </Button>
                                         )}

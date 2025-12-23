@@ -311,7 +311,7 @@ export function ManageFieldsPanel({
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Manage Fields</p>
+                    <p>{t("common.manage_fields")}</p>
                 </TooltipContent>
             </Tooltip>
 

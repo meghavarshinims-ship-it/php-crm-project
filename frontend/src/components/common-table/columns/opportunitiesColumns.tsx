@@ -507,7 +507,7 @@ export const getPipelineColumns = ({
                                 }}/>
                             </TooltipTrigger>
                             <TooltipContent>
-                                <p>Edit</p>
+                                <p>{t("common.edit")}</p>
                             </TooltipContent>
                         </Tooltip>
                     }    
@@ -520,7 +520,7 @@ export const getPipelineColumns = ({
                                 />
                             </TooltipTrigger>
                             <TooltipContent>
-                                <p>Delete</p>
+                                <p>{t("common.delete")}</p>
                             </TooltipContent>
                         </Tooltip>
                         }
@@ -531,7 +531,7 @@ export const getPipelineColumns = ({
                                     <Share2 className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={()=>{openShareDialog(setOpen)}}/>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Share</p>
+                                    <p>{t("calendar.share")}</p>
                                 </TooltipContent>
                             </Tooltip>
                         } 

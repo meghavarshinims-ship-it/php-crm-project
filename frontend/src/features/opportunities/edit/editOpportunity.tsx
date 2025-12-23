@@ -209,50 +209,65 @@ type TaskCardProps = {
   onEdit?: () => void
 }
 
-function transformTasks(rawTasks: any[]) {
+function transformTasks(rawTasks: any[], t: any) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
       new Date(a.start_date ?? a.created_at).getTime() -
       new Date(b.start_date ?? b.created_at).getTime()
-  )
+  );
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date ?? task.created_at)
+      const dateObj = new Date(task.start_date ?? task.created_at);
 
-      // Month-Year header (e.g. "Aug, 2025")
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
+      const year = dateObj.getFullYear();
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase();
 
-      // Simplified task
+      // Month-Year header (translated)
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+
+      // Translated due date (same format as notes)
+      const dueDateObj = task.due_date
+        ? new Date(task.due_date)
+        : null;
+
+      const formattedDueDate = dueDateObj
+        ? `${dueDateObj.getDate()} ${t(
+            `months.${dueDateObj
+              .toLocaleString('en-US', { month: 'short' })
+              .toLowerCase()}`
+          )}, ${dueDateObj.getFullYear()}`
+        : '';
+
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
+        user: `${task.contact?.first_name || ''} ${
+          task.contact?.last_name || ''
+        }`.trim(),
         startDate: task.formatted_start_date,
-        dueDate: task.formatted_due_date,
-        status: task.status || 'Upcoming', // fallback if null
+        dueDate: formattedDueDate,
+        status: task.status || 'Upcoming',
         description: task.description,
         attachments: task.attachments,
-      }
+      };
 
       if (!acc[monthYear]) {
-        acc[monthYear] = []
+        acc[monthYear] = [];
       }
-      acc[monthYear].push(formattedTask)
 
-      return acc
+      acc[monthYear].push(formattedTask);
+
+      return acc;
     },
-    {} as Record<
-      string,
-      { title: string; user: string; date: string; status: string }[]
-    >
-  )
+    {} as Record<string, any[]>
+  );
 }
+
 
 
 function TaskCard({
@@ -268,7 +283,7 @@ function TaskCard({
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   const descriptionElement = useRef<HTMLParagraphElement>(null);
-
+  const { t } = useTranslation();
   useEffect(() => {
     if (descriptionElement.current) {
       descriptionElement.current.innerHTML = description;
@@ -284,10 +299,10 @@ function TaskCard({
   const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
   const statusLabelMap = {
-    todo: 'To Do',
-    in_progress: 'In Progress',
-    done: 'Done',
-  } as const
+    todo: t('opportunity.tasks.todo'),
+    in_progress: t('opportunity.tasks.in_progress'),
+    done: t('common.done'),
+  } as const;
 
   const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
@@ -318,7 +333,7 @@ function TaskCard({
                     alt='calendar'
                     className='h-4 w-4'
                   />
-                  <span className='mt-[2px]'>Start Date:</span>
+                  <span className='mt-[2px]'>{t("common.start_date")}:</span>
                   <span className='mt-[2px] font-medium text-black'>
                     {date.startDate}
                   </span>
@@ -3375,7 +3390,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (!contact_id) return
       const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res)
+      const formattedData = transformTasks(res,t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)

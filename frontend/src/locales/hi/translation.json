@@ -264,6 +264,7 @@
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
+    "manage_fields": "फील्ड प्रबंधित करें",
     "send" : "भेजें"
   },
   "import_export": {
