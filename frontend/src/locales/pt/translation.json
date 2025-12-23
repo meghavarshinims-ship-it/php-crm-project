@@ -280,7 +280,21 @@
     "failed_to_update_notes": "Falha ao atualizar as notas",
     "manage_fields": "Gerenciar Campos",
     "send": "Enviar",
-    "updated_successfully": "Atualizado com sucesso"
+    "updated_successfully": "Atualizado com sucesso",
+    "from": "De",
+    "To": "Para",
+    "re": "Re",
+    "on": "Em",
+    "wrote": "escreveu",
+    "reply": "Responder",
+    "cc": "Cc",
+    "bcc": "Cco",
+    "reply_send_success": "Resposta enviada com sucesso!",
+    "reply_all": "Responder a todos",
+    "delete_mail_log": "Excluir registro de e-mail",
+    "delete_mail_log_confirmation": "Tem certeza de que deseja excluir este registro de e-mail?",
+    "excel_dowload_success": "Excel baixado com sucesso!",
+    "excel_dowload_failed": "Falha ao exportar o Excel."
   },
   "import_export": {
     "export": "Exportar",
@@ -1762,8 +1776,8 @@
     "clear_all": "Limpar Tudo",
     "select_all": "Selecionar Tudo",
     "clear_selection": "Limpar Seleção",
-    "Converted": "Convertido",
-    "Not Converted": "Não Convertido",
+    "converted": "Convertido",
+    "not_converted": "Não Convertido",
     "no_status_found": "Nenhum status encontrado",
     "placeholder_select_status": "Selecionar Status",
     "all": "Tudo"

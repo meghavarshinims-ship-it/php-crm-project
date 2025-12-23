@@ -211,10 +211,9 @@ const { t, i18n } = useTranslation();
             link.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded successfully!");
-        } catch (error) {
-            console.error("❌ Excel Export Error:", error);
-            toast.error("Failed to export Excel.");
+            toast.success(t("common.excel_dowload_success"));
+        } catch (_) {
+            toast.error(t("common.excel_dowload_failed"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);

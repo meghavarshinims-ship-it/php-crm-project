@@ -280,7 +280,21 @@
     "failed_to_update_notes": "Échec de la mise à jour des notes",
     "manage_fields": "Gérer les champs",
     "send": "Envoyer",
-    "updated_successfully": "Mis à jour avec succès"
+    "updated_successfully": "Mis à jour avec succès",
+    "from": "De",
+    "To": "À",
+    "re": "Re",
+    "on": "Le",
+    "wrote": "a écrit",
+    "reply": "Répondre",
+    "cc": "Cc",
+    "bcc": "Cci",
+    "reply_send_success": "Réponse envoyée avec succès !",
+    "reply_all": "Répondre à tous",
+    "delete_mail_log": "Supprimer le journal des e-mails",
+    "delete_mail_log_confirmation": "Êtes-vous sûr de vouloir supprimer ce journal d’e-mails ?",
+    "excel_dowload_success": "Excel téléchargé avec succès !",
+    "excel_dowload_failed": "Échec de l’exportation Excel."
   },
   "import_export": {
     "export": "Exporter",
@@ -2638,8 +2652,8 @@
     "clear_all": "Tout Effacer",
     "select_all": "Tout Sélectionner",
     "clear_selection": "Effacer la Sélection",
-    "Converted": "Converti",
-    "Not Converted": "Non Converti",
+    "converted": "Converti",
+    "not_converted": "Non Converti",
     "no_status_found": "Aucun statut trouvé",
     "placeholder_select_status": "Sélectionner le Statut",
     "all": "Tout"
