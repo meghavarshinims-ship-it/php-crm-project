@@ -64,7 +64,7 @@ export function CustomCalendar({
           className="border px-2 py-1 rounded text-sm h-[28px]"
         >
           {months.map((m, i) => (
-            <option key={m} value={i}>{m}</option>
+            <option key={m} value={i}>{t(`full_month.${m.toLowerCase()}`)}</option>
           ))}
         </select>
       </div>
