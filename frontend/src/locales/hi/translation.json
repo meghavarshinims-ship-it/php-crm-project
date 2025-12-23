@@ -291,7 +291,11 @@
     "cc": "प्रतिलिपि",
     "bcc": "गुप्त प्रतिलिपि",
     "reply_send_success": "उत्तर सफलतापूर्वक भेजा गया!",
-    "reply_all": "सभी को उत्तर दें"
+    "reply_all": "सभी को उत्तर दें",
+    "delete_mail_log": "मेल लॉग हटाएँ",
+    "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
+    "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
+    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।"
   },
   "import_export": {
     "export": "निर्यात",
@@ -2670,8 +2674,8 @@
     "clear_all": "सब साफ़ करें",
     "select_all": "सब चुनें",
     "clear_selection": "चयन साफ़ करें",
-    "Converted": "रूपांतरित",
-    "Not Converted": "रूपांतरित नहीं",
+    "converted": "रूपांतरित",
+    "not_converted": "रूपांतरित नहीं",
     "no_status_found": "कोई स्थिति नहीं मिली",
     "placeholder_select_status": "स्थिति चुनें",
     "all": "सभी"

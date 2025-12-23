@@ -290,7 +290,11 @@
     "cc": "نسخة",
     "bcc": "نسخة مخفية",
     "reply_send_success": "تم إرسال الرد بنجاح!",
-    "reply_all": "الرد على الكل"
+    "reply_all": "الرد على الكل",
+    "delete_mail_log": "حذف سجل البريد",
+    "delete_mail_log_confirmation": "هل أنت متأكد أنك تريد حذف سجل البريد هذا؟",
+    "excel_dowload_success": "تم تنزيل ملف إكسل بنجاح!",
+    "excel_dowload_failed": "فشل تصدير ملف إكسل."
   },
   "import_export": {
     "export": "تصدير",
@@ -2906,8 +2910,8 @@
     "clear_all": "مسح الكل",
     "select_all": "تحديد الكل",
     "clear_selection": "مسح التحديد",
-    "Converted": "تم التحويل",
-    "Not Converted": "لم يتم التحويل",
+    "converted": "تم التحويل",
+    "not_converted": "لم يتم التحويل",
     "no_status_found": "لم يتم العثور على حالة",
     "placeholder_select_status": "اختر الحالة",
     "all": "الكل"

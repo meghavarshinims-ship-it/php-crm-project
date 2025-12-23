@@ -290,7 +290,11 @@
     "cc": "Cc",
     "bcc": "Cco",
     "reply_send_success": "¡Respuesta enviada correctamente!",
-    "reply_all": "Responder a todos"
+    "reply_all": "Responder a todos",
+    "delete_mail_log": "Eliminar registro de correo",
+    "delete_mail_log_confirmation": "¿Está seguro de que desea eliminar este registro de correo?",
+    "excel_dowload_success": "¡Excel descargado correctamente!",
+    "excel_dowload_failed": "Error al exportar Excel."
   },
   "import_export": {
     "export": "Exportar",
@@ -1731,8 +1735,8 @@
     "clear_all": "Limpiar Todo",
     "select_all": "Seleccionar Todo",
     "clear_selection": "Limpiar Selección",
-    "Converted": "Convertido",
-    "Not Converted": "No Convertido",
+    "converted": "Convertido",
+    "not_converted": "No Convertido",
     "no_status_found": "No se encontraron estados",
     "placeholder_select_status": "Seleccionar Estado",
     "all": "Todo"
