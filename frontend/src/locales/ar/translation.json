@@ -280,7 +280,17 @@
     "failed_to_update_notes": "فشل في تحديث الملاحظات",
     "manage_fields": "إدارة الحقول",
     "send" : "ارسال",
-    "updated_successfully": "تم التحديث بنجاح"
+    "updated_successfully": "تم التحديث بنجاح",
+    "from": "من",
+    "To": "إلى",
+    "re": "بخصوص",
+    "on": "في",
+    "wrote": "كتب",
+    "reply": "رد",
+    "cc": "نسخة",
+    "bcc": "نسخة مخفية",
+    "reply_send_success": "تم إرسال الرد بنجاح!",
+    "reply_all": "الرد على الكل"
   },
   "import_export": {
     "export": "تصدير",

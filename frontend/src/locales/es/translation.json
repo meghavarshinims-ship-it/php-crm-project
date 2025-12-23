@@ -280,7 +280,17 @@
     "failed_to_update_notes": "Error al actualizar las notas",
     "manage_fields": "Administrar campos",
     "send": "Enviar",
-    "updated_successfully": "Actualizado con éxito"
+    "updated_successfully": "Actualizado con éxito",
+    "from": "De",
+    "To": "Para",
+    "re": "Re",
+    "on": "El",
+    "wrote": "escribió",
+    "reply": "Responder",
+    "cc": "Cc",
+    "bcc": "Cco",
+    "reply_send_success": "¡Respuesta enviada correctamente!",
+    "reply_all": "Responder a todos"
   },
   "import_export": {
     "export": "Exportar",

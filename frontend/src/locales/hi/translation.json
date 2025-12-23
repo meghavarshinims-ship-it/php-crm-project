@@ -281,7 +281,17 @@
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
     "manage_fields": "फील्ड प्रबंधित करें",
     "send": "भेजें",
-    "updated_successfully": "सफलतापूर्वक अपडेट किया गया"
+    "updated_successfully": "सफलतापूर्वक अपडेट किया गया",
+    "from": "से",
+    "To": "को",
+    "re": "विषय",
+    "on": "को",
+    "wrote": "लिखा",
+    "reply": "उत्तर दें",
+    "cc": "प्रतिलिपि",
+    "bcc": "गुप्त प्रतिलिपि",
+    "reply_send_success": "उत्तर सफलतापूर्वक भेजा गया!",
+    "reply_all": "सभी को उत्तर दें"
   },
   "import_export": {
     "export": "निर्यात",
