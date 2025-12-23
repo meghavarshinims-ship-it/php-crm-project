@@ -2558,8 +2558,8 @@
     "clear_all": "Clear All",
     "select_all": "Select All",
     "clear_selection": "Clear Selection",
-    "converted": "Converted",
-    "not_converted": "Not Converted",
+    "Converted": "Converted",
+    "Not Converted": "Not Converted",
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"

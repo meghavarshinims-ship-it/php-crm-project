@@ -2484,8 +2484,8 @@
     "clear_all": "Tout Effacer",
     "select_all": "Tout Sélectionner",
     "clear_selection": "Effacer la Sélection",
-    "converted": "Converti",
-    "not_converted": "Non Converti",
+    "Converted": "Converti",
+    "Not Converted": "Non Converti",
     "no_status_found": "Aucun statut trouvé",
     "placeholder_select_status": "Sélectionner le Statut",
     "all": "Tout"

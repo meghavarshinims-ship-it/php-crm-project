@@ -24,6 +24,7 @@ import { Route as authPrivacyPolicyIndexRouteImport } from './routes/(auth)/priv
 import { Route as authPaymentSuccessIndexRouteImport } from './routes/(auth)/payment-success/index'
 import { Route as IdentifierLostDealsReportIndexRouteImport } from './routes/$identifier/lost-deals-report/index'
 import { Route as IdentifierAuthenticatedIndexRouteImport } from './routes/$identifier/_authenticated/index'
+import { Route as IdentifierAuthenticatedTestProductsRouteImport } from './routes/$identifier/_authenticated/test-products'
 import { Route as Identifiererrors503RouteImport } from './routes/$identifier/(errors)/503'
 import { Route as Identifiererrors500RouteImport } from './routes/$identifier/(errors)/500'
 import { Route as Identifiererrors404RouteImport } from './routes/$identifier/(errors)/404'
@@ -106,6 +107,7 @@ import { Route as IdentifierAuthenticatedBillingIdIndexRouteImport } from './rou
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
 import { Route as IdentifierAuthenticatedQmiEditQmiIDRouteImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
 import { Route as IdentifierAuthenticatedQmiAddqmiAddRouteImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
+import { Route as IdentifierAuthenticatedProductsEditIdRouteImport } from './routes/$identifier/_authenticated/products/edit/$id'
 import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
@@ -191,6 +193,12 @@ const IdentifierAuthenticatedIndexRoute =
   IdentifierAuthenticatedIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedTestProductsRoute =
+  IdentifierAuthenticatedTestProductsRouteImport.update({
+    id: '/test-products',
+    path: '/test-products',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const Identifiererrors503Route = Identifiererrors503RouteImport.update({
@@ -674,6 +682,12 @@ const IdentifierAuthenticatedQmiAddqmiAddRoute =
     path: '/qmi/Addqmi/add',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedProductsEditIdRoute =
+  IdentifierAuthenticatedProductsEditIdRouteImport.update({
+    id: '/products/edit/$id',
+    path: '/products/edit/$id',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedOpportunitiesEditPipelineRoute =
   IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport.update({
     id: '/opportunities/edit/pipeline',
@@ -768,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
@@ -838,6 +853,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -874,6 +890,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
@@ -943,6 +960,7 @@ export interface FileRoutesByTo {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -984,6 +1002,7 @@ export interface FileRoutesById {
   '/$identifier/(errors)/404': typeof Identifiererrors404Route
   '/$identifier/(errors)/500': typeof Identifiererrors500Route
   '/$identifier/(errors)/503': typeof Identifiererrors503Route
+  '/$identifier/_authenticated/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/lost-deals-report/': typeof IdentifierLostDealsReportIndexRoute
   '/(auth)/payment-success/': typeof authPaymentSuccessIndexRoute
@@ -1054,6 +1073,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/_authenticated/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -1093,6 +1113,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/test-products'
     | '/$identifier/'
     | '/$identifier/lost-deals-report'
     | '/payment-success'
@@ -1163,6 +1184,7 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
@@ -1199,6 +1221,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/test-products'
     | '/$identifier/lost-deals-report'
     | '/payment-success'
     | '/privacy-policy'
@@ -1268,6 +1291,7 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
@@ -1308,6 +1332,7 @@ export interface FileRouteTypes {
     | '/$identifier/(errors)/404'
     | '/$identifier/(errors)/500'
     | '/$identifier/(errors)/503'
+    | '/$identifier/_authenticated/test-products'
     | '/$identifier/_authenticated/'
     | '/$identifier/lost-deals-report/'
     | '/(auth)/payment-success/'
@@ -1378,6 +1403,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/opportunities/edit/opportunity'
     | '/$identifier/_authenticated/opportunities/edit/pipeline'
+    | '/$identifier/_authenticated/products/edit/$id'
     | '/$identifier/_authenticated/qmi/Addqmi/add'
     | '/$identifier/_authenticated/qmi/edit/$qmiID'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
@@ -1506,6 +1532,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$identifier/'
       preLoaderRoute: typeof IdentifierAuthenticatedIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/test-products': {
+      id: '/$identifier/_authenticated/test-products'
+      path: '/test-products'
+      fullPath: '/$identifier/test-products'
+      preLoaderRoute: typeof IdentifierAuthenticatedTestProductsRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/(errors)/503': {
@@ -2082,6 +2115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/products/edit/$id': {
+      id: '/$identifier/_authenticated/products/edit/$id'
+      path: '/products/edit/$id'
+      fullPath: '/$identifier/products/edit/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedProductsEditIdRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/opportunities/edit/pipeline': {
       id: '/$identifier/_authenticated/opportunities/edit/pipeline'
       path: '/opportunities/edit/pipeline'
@@ -2198,6 +2238,7 @@ const IdentifierAuthenticatedSettingsRouteRouteWithChildren =
 
 interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedSettingsRouteRoute: typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
+  IdentifierAuthenticatedTestProductsRoute: typeof IdentifierAuthenticatedTestProductsRoute
   IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
@@ -2257,6 +2298,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  IdentifierAuthenticatedProductsEditIdRoute: typeof IdentifierAuthenticatedProductsEditIdRoute
   IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -2276,6 +2318,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
   {
     IdentifierAuthenticatedSettingsRouteRoute:
       IdentifierAuthenticatedSettingsRouteRouteWithChildren,
+    IdentifierAuthenticatedTestProductsRoute:
+      IdentifierAuthenticatedTestProductsRoute,
     IdentifierAuthenticatedIndexRoute: IdentifierAuthenticatedIndexRoute,
     IdentifierAuthenticatedContactsAddContactRoute:
       IdentifierAuthenticatedContactsAddContactRoute,
@@ -2391,6 +2435,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedOpportunitiesEditOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesEditPipelineRoute:
       IdentifierAuthenticatedOpportunitiesEditPipelineRoute,
+    IdentifierAuthenticatedProductsEditIdRoute:
+      IdentifierAuthenticatedProductsEditIdRoute,
     IdentifierAuthenticatedQmiAddqmiAddRoute:
       IdentifierAuthenticatedQmiAddqmiAddRoute,
     IdentifierAuthenticatedQmiEditQmiIDRoute:
