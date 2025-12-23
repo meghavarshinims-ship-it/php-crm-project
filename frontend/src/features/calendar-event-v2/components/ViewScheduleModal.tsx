@@ -68,25 +68,27 @@ interface Appointment {
     appointment_color?: string
 }
 
-const getAppointmentById = async (id: string) => {
-    const res = await axios.get(`/calendar-appointment/${id}`)
-    return res?.data?.data as Appointment
-}
+const getAppointmentById = async (id: string, lang: string) => {
+    const res = await axios.get(`/calendar-appointment/${id}`, {
+        params: { lang }
+    });
+    return res?.data?.data as Appointment;
+};
 
 export default function ViewScheduleModal({
     open,
     onClose,
     appointmentId,
 }: ViewScheduleModalProps) {
-    const { t } = useTranslation()
+    const { t , i18n} = useTranslation()
     const [openEditModal, setOpenEditModal] = useState(false)
     const [editData, setEditData] = useState<Appointment | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["appointment", appointmentId],
-        queryFn: () => getAppointmentById(appointmentId!),
+        queryKey: ["appointment", appointmentId, i18n.language],
+        queryFn: () => getAppointmentById(appointmentId!, i18n.language),
         enabled: !!appointmentId && open,
         staleTime: 1000 * 60 * 5,
         refetchOnWindowFocus: false,
@@ -226,7 +228,7 @@ export default function ViewScheduleModal({
                                                         onClick={async () => {
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
-                                                                const freshData = await getAppointmentById(appointmentId!);
+                const freshData = await getAppointmentById(appointmentId!, i18n.language);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {
