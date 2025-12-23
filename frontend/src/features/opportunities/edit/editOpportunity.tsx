@@ -2462,7 +2462,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        Opportunity Details
+       {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -3706,7 +3706,7 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {setShowCreationModel(false);setEditMode(false);setSelectedTask(null);setSelectedNoteId(null);}}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   {t("common.discard")}

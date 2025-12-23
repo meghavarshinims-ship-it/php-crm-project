@@ -259,13 +259,27 @@
       "Document": "दस्तावेज़",
       "Other": "अन्य"
     },
+    "months": {
+      "january": "जनवरी",
+      "february": "फरवरी",
+      "march": "मार्च",
+      "april": "अप्रैल",
+      "may": "मई",
+      "june": "जून",
+      "july": "जुलाई",
+      "august": "अगस्त",
+      "september": "सितंबर",
+      "october": "अक्टूबर",
+      "november": "नवंबर",
+      "december": "दिसंबर"
+    },
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
     "manage_fields": "फील्ड प्रबंधित करें",
-    "send" : "भेजें"
+    "send": "भेजें"
   },
   "import_export": {
     "export": "निर्यात",
@@ -925,7 +939,9 @@
         "add": "टैग जोड़ें",
         "remove": "टैग हटाएं"
       }
-    }
+    },
+    "all_tags_listed_below": "यहां सभी टैग दिखाया गया है",
+    "no_tags_found": "कोई टैग नहीं मिला"
   },
   "employee": {
     "title": "कर्मचारी",
@@ -1234,6 +1250,20 @@
     "nov": "नव",
     "dec": "दिस"
   },
+  "full_month": {
+  "january": "जनवरी",
+  "february": "फरवरी",
+  "march": "मार्च",
+  "april": "अप्रैल",
+  "may": "मई",
+  "june": "जून",
+  "july": "जुलाई",
+  "august": "अगस्त",
+  "september": "सितंबर",
+  "october": "अक्टूबर",
+  "november": "नवंबर",
+  "december": "दिसंबर"
+},
   "sites": {
     "title": "वेबसाइट",
     "description": "अपने उत्पादों को प्रदर्शित करने और एक विश्वसनीय ब्रांड बनाने के लिए वेबसाइट बनाएं",
@@ -2935,7 +2965,23 @@
     "import_failed": "अवसर आयात करने में विफल। कृपया पुनः प्रयास करें।",
     "click_to_upload": "अपलोड करने के लिए क्लिक करें",
     "drag_and_drop": "या ड्रैग और ड्रॉप करें",
-    "csv_max_size": "CSV (अधिकतम 1MB)"
+    "csv_max_size": "CSV (अधिकतम 1MB)",
+    "opportunity_name": "अवसर का नाम",
+    "contact": "संपर्क",
+    "stage": "चरण",
+    "opportunity_value": "अवसर मूल्य",
+    "status": "स्थिति",
+    "opportunity_owner": "अवसर स्वामी",
+    "tags": "टैग",
+    "created_at_formatted_date": "बनाया गया",
+    "updated_at_formatted_date": "अपडेट किया गया",
+    "industry_type": "उद्योग प्रकार",
+    "last_status_changed_at_formatted_date": "अंतिम स्थिति परिवर्तन तिथि",
+    "last_stage_changed_at_formatted_date": "अंतिम चरण परिवर्तन तिथि",
+    "days_since_last_stage_change_date": "अंतिम चरण परिवर्तन से दिन",
+    "days_since_last_status_change_date": "अंतिम स्थिति परिवर्तन से दिन",
+    "days_since_last_update": "अंतिम अपडेट से दिन",
+    "business_name": "व्यवसाय का नाम"
   },
   "reseller_billing": {
     "add_billing": "बिलिंग जोड़ें",
@@ -3617,14 +3663,34 @@
       "empty": "{{tab}} लॉग नहीं मिले",
       "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
     }
-  
   },
   "notification": {
-      "label_notification": "सूचना",
-      "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
-      "all": "सभी",
-      "unread": "अनपढ़ा",
-      "no_notification": "अभी तक कोई सूचना नहीं",
-      "no_unread": "कोई अनपढ़ी सूचना नहीं"
-    }
+    "label_notification": "सूचना",
+    "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
+    "all": "सभी",
+    "unread": "अनपढ़ा",
+    "no_notification": "अभी तक कोई सूचना नहीं",
+    "no_unread": "कोई अनपढ़ी सूचना नहीं"
+  },
+  "richTextEditor": {
+    "bold": "बोल्ड",
+    "italic": "इटैलिक",
+    "underline": "अंडरलाइन",
+    "strikethrough": "स्ट्राइकथ्रू",
+    "textColor": "टेक्स्ट का रंग",
+    "textAlignment": "टेक्स्ट एलाइनमेंट",
+    "alignLeft": "बायीं ओर",
+    "center": "केंद्र",
+    "alignRight": "दायीं ओर",
+    "insertLink": "लिंक डालें",
+    "insertImage": "छवि डालें",
+    "enterImageUrl": "छवि URL दर्ज करें",
+    "insert": "डालें",
+    "attachFile": "फाइल संलग्न करें",
+    "insertEmoji": "इमोजी डालें",
+    "clearAllContent": "सभी सामग्री साफ़ करें",
+    "displayAs": "इस रूप में दिखाएं",
+    "textToDisplay": "प्रदर्शित करने के लिए टेक्स्ट",
+    "webAddress": "वेब पता (URL)"
+  }
 }

@@ -258,13 +258,27 @@
       "Document": "Documento",
       "Other": "Otro"
     },
+    "months": {
+      "january": "Enero",
+      "february": "Febrero",
+      "march": "Marzo",
+      "april": "Abril",
+      "may": "Mayo",
+      "june": "Junio",
+      "july": "Julio",
+      "august": "Agosto",
+      "september": "Septiembre",
+      "october": "Octubre",
+      "november": "Noviembre",
+      "december": "Diciembre"
+    },
     "smart_assist": "Asistencia inteligente",
     "note_added_successfully": "Nota agregada con éxito",
     "failed_to_add_note": "Error al agregar la nota",
     "notes_updated_successfully": "Notas actualizadas con éxito",
     "failed_to_update_notes": "Error al actualizar las notas",
     "manage_fields": "Administrar campos",
-    "send" : "Enviar"
+    "send": "Enviar"
   },
   "import_export": {
     "export": "Exportar",
@@ -824,7 +838,9 @@
       }
     },
     "protect": "Proteger",
-    "unprotect": "Desproteger"
+    "unprotect": "Desproteger",
+    "all_tags_listed_below": "Abajo se listan todas las etiquetas",
+    "no_tags_found": "No se encontraron etiquetas"
   },
   "employee": {
     "title": "Empleado",
@@ -1133,6 +1149,20 @@
     "nov": "NOV",
     "dec": "DIC"
   },
+  "full_month": {
+  "january": "Enero",
+  "february": "Febrero",
+  "march": "Marzo",
+  "april": "Abril",
+  "may": "Mayo",
+  "june": "Junio",
+  "july": "Julio",
+  "august": "Agosto",
+  "september": "Septiembre",
+  "october": "Octubre",
+  "november": "Noviembre",
+  "december": "Diciembre"
+},
   "sites": {
     "title": "Sitio Web",
     "description": "Cree sitios web para mostrar sus productos y construir una marca confiable",
@@ -1790,7 +1820,7 @@
       "import": "Importar",
       "filters": "Filtros",
       "submitting_data": "Enviando datos de oportunidad...",
-      "no_opportunities_found": "No se encontraron oportunidades" 
+      "no_opportunities_found": "No se encontraron oportunidades"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -1965,60 +1995,60 @@
       }
     },
     "tasks": {
-        "assigned_to": "Asignado A",
-        "start_time": "Hora de Inicio",
-        "end_time": "Hora de Finalización",
-        "status": "Estado",
-        "select_status": "Seleccionar Estado",
-        "todo": "Por Hacer",
-        "in_progress": "En Progreso",
-        "done": "Hecho",
-        "priority": "Prioridad",
-        "select_priority": "Seleccionar Prioridad",
-        "low": "Baja",
-        "medium": "Media",
-        "high": "Alta",
-        "title": "Título",
-        "placeholder_title": "Ingresar Título...",
-        "description": "Descripción",
-        "placeholder_description": "Ingresar Descripción",
-        "update_task": "Actualizar Tarea",
-        "add_task": "Añadir Tarea",
-        "adding": "Añadiendo...",
-        "task_title": "Estás al día. No hay tareas esperando acción.",
-        "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
-      },
-      "list_opportunity": {
-        "opportunity_source": "Fuente de la Oportunidad",
-        "opportunity_amount": "Monto de la Oportunidad",
-        "name": "Nombre",
-        "call": "Llamar",
-        "message": "Mensaje",
-        "email": "Correo Electrónico",
-        "notes": "Notas",
-        "task": "Tarea"
-      },
-      "settings": {
-        "fields_in_table": "Campos en la Tabla",
-        "opportunity_name": "Nombre de la Oportunidad",
-        "contact": "Contacto",
-        "stage": "Etapa",
-        "opportunity_value": "Valor de la Oportunidad",
-        "status": "Estado",
-        "opportunity_owner": "Propietario de la Oportunidad",
-        "tags": "Etiquetas",
-        "created_on": "Creado el",
-        "updated_on": "Actualizado el",
-        "add_fields": "Agregar Campos",
-        "other_details": "Otros Detalles",
-        "industry_type": "Tipo de Industria",
-        "last_status_change_date": "Fecha del Último Cambio de Estado",
-        "last_stage_change_date": "Fecha del Último Cambio de Etapa",
-        "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
-        "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
-        "days_since_last_update": "Días Desde la Última Actualización",
-        "business_name": "Nombre del Negocio"
-      },
+      "assigned_to": "Asignado A",
+      "start_time": "Hora de Inicio",
+      "end_time": "Hora de Finalización",
+      "status": "Estado",
+      "select_status": "Seleccionar Estado",
+      "todo": "Por Hacer",
+      "in_progress": "En Progreso",
+      "done": "Hecho",
+      "priority": "Prioridad",
+      "select_priority": "Seleccionar Prioridad",
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta",
+      "title": "Título",
+      "placeholder_title": "Ingresar Título...",
+      "description": "Descripción",
+      "placeholder_description": "Ingresar Descripción",
+      "update_task": "Actualizar Tarea",
+      "add_task": "Añadir Tarea",
+      "adding": "Añadiendo...",
+      "task_title": "Estás al día. No hay tareas esperando acción.",
+      "task_desc": "Mantente al tanto, agrega tu próxima tarea para mantener el flujo."
+    },
+    "list_opportunity": {
+      "opportunity_source": "Fuente de la Oportunidad",
+      "opportunity_amount": "Monto de la Oportunidad",
+      "name": "Nombre",
+      "call": "Llamar",
+      "message": "Mensaje",
+      "email": "Correo Electrónico",
+      "notes": "Notas",
+      "task": "Tarea"
+    },
+    "settings": {
+      "fields_in_table": "Campos en la Tabla",
+      "opportunity_name": "Nombre de la Oportunidad",
+      "contact": "Contacto",
+      "stage": "Etapa",
+      "opportunity_value": "Valor de la Oportunidad",
+      "status": "Estado",
+      "opportunity_owner": "Propietario de la Oportunidad",
+      "tags": "Etiquetas",
+      "created_on": "Creado el",
+      "updated_on": "Actualizado el",
+      "add_fields": "Agregar Campos",
+      "other_details": "Otros Detalles",
+      "industry_type": "Tipo de Industria",
+      "last_status_change_date": "Fecha del Último Cambio de Estado",
+      "last_stage_change_date": "Fecha del Último Cambio de Etapa",
+      "days_since_last_stage_change_date": "Días Desde el Último Cambio de Etapa",
+      "days_since_last_status_change_date": "Días Desde el Último Cambio de Estado",
+      "days_since_last_update": "Días Desde la Última Actualización",
+      "business_name": "Nombre del Negocio"
+    },
     "switch_tab": {
       "tab_opportunity": "Oportunidad",
       "tab_pipeline": "Pipeline"
@@ -2045,9 +2075,25 @@
     "export_failed": "Error al exportar oportunidades como {{format}}",
     "import_success": "Archivo cargado correctamente. La importación se procesará pronto.",
     "import_failed": "Error al importar la oportunidad. Inténtelo de nuevo.",
-     "click_to_upload": "Haga clic para cargar",
+    "click_to_upload": "Haga clic para cargar",
     "drag_and_drop": "o arrastre y suelte",
-    "csv_max_size": "CSV (máx. 1 MB)"
+    "csv_max_size": "CSV (máx. 1 MB)",
+    "opportunity_name": "Nombre de la oportunidad",
+    "contact": "Contacto",
+    "stage": "Etapa",
+    "opportunity_value": "Valor de la oportunidad",
+    "status": "Estado",
+    "opportunity_owner": "Propietario",
+    "tags": "Etiquetas",
+    "created_at_formatted_date": "Creado el",
+    "updated_at_formatted_date": "Actualizado el",
+    "industry_type": "Tipo de industria",
+    "last_status_changed_at_formatted_date": "Último cambio de estado",
+    "last_stage_changed_at_formatted_date": "Último cambio de etapa",
+    "days_since_last_stage_change_date": "Días desde el último cambio de etapa",
+    "days_since_last_status_change_date": "Días desde el último cambio de estado",
+    "days_since_last_update": "Días desde la última actualización",
+    "business_name": "Nombre del negocio"
   },
   "invoice": {
     "title": "Factura",
@@ -3594,12 +3640,33 @@
       "no_data": "No hay estadísticas disponibles"
     }
   },
-      "notification": {
-      "label_notification": "Notificación",
-      "mark_ad_read": "Marcar todo como leído",
-      "all": "Todo",
-      "unread": "No leído",
-      "no_notification": "Aún no hay notificaciones",
-      "no_unread": "No hay notificaciones no leídas"
-    }
+  "notification": {
+    "label_notification": "Notificación",
+    "mark_ad_read": "Marcar todo como leído",
+    "all": "Todo",
+    "unread": "No leído",
+    "no_notification": "Aún no hay notificaciones",
+    "no_unread": "No hay notificaciones no leídas"
+  },
+  "richTextEditor": {
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "underline": "Subrayado",
+    "strikethrough": "Tachado",
+    "textColor": "Color de texto",
+    "textAlignment": "Alineación de texto",
+    "alignLeft": "Alinear a la izquierda",
+    "center": "Centrar",
+    "alignRight": "Alinear a la derecha",
+    "insertLink": "Insertar enlace",
+    "insertImage": "Insertar imagen",
+    "enterImageUrl": "Ingrese URL de la imagen",
+    "insert": "Insertar",
+    "attachFile": "Adjuntar archivo",
+    "insertEmoji": "Insertar emoji",
+    "clearAllContent": "Borrar todo el contenido",
+    "displayAs": "Mostrar como",
+    "textToDisplay": "Texto a mostrar",
+    "webAddress": "Dirección web (URL)"
+  }
 }

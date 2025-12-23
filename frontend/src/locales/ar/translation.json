@@ -258,6 +258,20 @@
       "Document": "مستند",
       "Other": "أخرى"
     },
+    "months": {
+      "january": "يناير",
+      "february": "فبراير",
+      "march": "مارس",
+      "april": "أبريل",
+      "may": "مايو",
+      "june": "يونيو",
+      "july": "يوليو",
+      "august": "أغسطس",
+      "september": "سبتمبر",
+      "october": "أكتوبر",
+      "november": "نوفمبر",
+      "december": "ديسمبر"
+    },
     "smart_assist": "مساعد ذكي",
     "note_added_successfully": "تمت إضافة الملاحظة بنجاح",
     "failed_to_add_note": "فشل في إضافة الملاحظة",
@@ -917,8 +931,9 @@
       }
     },
     "protect": "حماية",
-    "unprotect": "الغاء الحماية"
-
+    "unprotect": "الغاء الحماية",
+    "all_tags_listed_below": "جميع الوسوم الموجودة ادناه",
+    "no_tags_found": "لم يتم العثور على وسوم"
   },
   "employee": {
     "title": "الموظف",
@@ -1227,6 +1242,20 @@
     "nov": "نوفمبر",
     "dec": "ديسمبر"
   },
+  "full_month": {
+  "january": "يناير",
+  "february": "فبراير",
+  "march": "مارس",
+  "april": "أبريل",
+  "may": "مايو",
+  "june": "يونيو",
+  "july": "يوليو",
+  "august": "أغسطس",
+  "september": "سبتمبر",
+  "october": "أكتوبر",
+  "november": "نوفمبر",
+  "december": "ديسمبر"
+},
   "sites": {
     "title": "الموقع الإلكتروني",
     "description": "قم ببناء مواقع إلكترونية لعرض منتجاتك وبناء علامة تجارية موثوقة",
@@ -1823,7 +1852,7 @@
     "button_required": "نص الزر مطلوب",
     "error_prepare": "حدث خطأ أثناء إعداد بيانات القالب",
     "error_generic": "حدث خطأ أثناء إعداد القالب",
-    "send" : "ارسال"
+    "send": "ارسال"
   },
   "software_integration": {
     "title": "تكامل البرمجيات",
@@ -3137,39 +3166,39 @@
       }
     },
     "tasks": {
-        "assigned_to": "مُعيّن إلى",
-        "start_time": "وقت البدء",
-        "end_time": "وقت الانتهاء",
-        "status": "الحالة",
-        "select_status": "اختر الحالة",
-        "todo": "للقيام",
-        "in_progress": "قيد التنفيذ",
-        "done": "منجز",
-        "priority": "الأولوية",
-        "select_priority": "اختر الأولوية",
-        "low": "منخفض",
-        "medium": "متوسط",
-        "high": "عالي",
-        "title": "العنوان",
-        "placeholder_title": "أدخل العنوان...",
-        "description": "الوصف",
-        "placeholder_description": "أدخل الوصف",
-        "update_task": "تحديث المهمة",
-        "add_task": "إضافة مهمة",
-        "adding": "جاري الإضافة...",
-        "task_title": "لقد انتهيت من كل شيء. لا توجد مهام تنتظر اتخاذ إجراء.",
-        "task_desc": "حافظ على تقدمك، أضف مهمتك التالية لمواصلة التدفق."
-      },
-      "list_opportunity": {
-          "opportunity_source": "مصدر الفرصة",
-          "opportunity_amount": "مبلغ الفرصة",
-          "name": "الاسم",
-          "call": "مكالمة",
-          "message": "رسالة",
-          "email": "البريد الإلكتروني",
-          "notes": "الملاحظات",
-          "task": "مهمة"
-      },
+      "assigned_to": "مُعيّن إلى",
+      "start_time": "وقت البدء",
+      "end_time": "وقت الانتهاء",
+      "status": "الحالة",
+      "select_status": "اختر الحالة",
+      "todo": "للقيام",
+      "in_progress": "قيد التنفيذ",
+      "done": "منجز",
+      "priority": "الأولوية",
+      "select_priority": "اختر الأولوية",
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "عالي",
+      "title": "العنوان",
+      "placeholder_title": "أدخل العنوان...",
+      "description": "الوصف",
+      "placeholder_description": "أدخل الوصف",
+      "update_task": "تحديث المهمة",
+      "add_task": "إضافة مهمة",
+      "adding": "جاري الإضافة...",
+      "task_title": "لقد انتهيت من كل شيء. لا توجد مهام تنتظر اتخاذ إجراء.",
+      "task_desc": "حافظ على تقدمك، أضف مهمتك التالية لمواصلة التدفق."
+    },
+    "list_opportunity": {
+      "opportunity_source": "مصدر الفرصة",
+      "opportunity_amount": "مبلغ الفرصة",
+      "name": "الاسم",
+      "call": "مكالمة",
+      "message": "رسالة",
+      "email": "البريد الإلكتروني",
+      "notes": "الملاحظات",
+      "task": "مهمة"
+    },
     "settings": {
       "fields_in_table": "الحقول في الجدول",
       "opportunity_name": "اسم الفرصة",
@@ -3219,7 +3248,23 @@
     "import_failed": "فشل استيراد الفرصة. يرجى المحاولة مرة أخرى.",
     "click_to_upload": "انقر للتحميل",
     "drag_and_drop": "أو اسحب وأفلت",
-    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)"
+    "csv_max_size": "CSV (الحد الأقصى 1 ميجابايت)",
+    "opportunity_name": "اسم الفرصة",
+    "contact": "جهة الاتصال",
+    "stage": "المرحلة",
+    "opportunity_value": "قيمة الفرصة",
+    "status": "الحالة",
+    "opportunity_owner": "مالك الفرصة",
+    "tags": "الوسوم",
+    "created_at_formatted_date": "تاريخ الإنشاء",
+    "updated_at_formatted_date": "تاريخ التحديث",
+    "industry_type": "نوع الصناعة",
+    "last_status_changed_at_formatted_date": "تاريخ آخر تغيير للحالة",
+    "last_stage_changed_at_formatted_date": "تاريخ آخر تغيير للمرحلة",
+    "days_since_last_stage_change_date": "الأيام منذ آخر تغيير للمرحلة",
+    "days_since_last_status_change_date": "الأيام منذ آخر تغيير للحالة",
+    "days_since_last_update": "الأيام منذ آخر تحديث",
+    "business_name": "اسم الشركة"
   },
   "user_profile": {
     "header_user_profile": "ملف المستخدم",
@@ -3896,5 +3941,26 @@
       "empty": "لا توجد سجلات {{tab}}",
       "no_data": "لا توجد إحصائيات متاحة"
     }
+  },
+  "richTextEditor": {
+    "bold": "عريض",
+    "italic": "مائل",
+    "underline": "تسطير",
+    "strikethrough": "شطب",
+    "textColor": "لون النص",
+    "textAlignment": "محاذاة النص",
+    "alignLeft": "محاذاة لليسار",
+    "center": "توسط",
+    "alignRight": "محاذاة لليمين",
+    "insertLink": "إدراج رابط",
+    "insertImage": "إدراج صورة",
+    "enterImageUrl": "أدخل رابط الصورة",
+    "insert": "إدراج",
+    "attachFile": "إرفاق ملف",
+    "insertEmoji": "إدراج رمز تعبيري",
+    "clearAllContent": "مسح كل المحتوى",
+    "displayAs": "عرض كـ",
+    "textToDisplay": "النص المراد عرضه",
+    "webAddress": "عنوان الويب (URL)"
   }
 }
