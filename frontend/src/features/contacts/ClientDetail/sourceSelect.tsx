@@ -116,6 +116,7 @@ import {
     SelectContent,
     SelectItem,
 } from '@/components/ui/select'
+import { useTranslation } from 'react-i18next'
 //import { PlusCircle } from 'lucide-react'
 
 const formatSourceName = (sourceArray: any) => {
@@ -143,10 +144,11 @@ export function SourceSelect({
     const [error, setError] = useState('')
 
     const [localSources, setLocalSources] = useState(sources)
+    const { t } = useTranslation();
 
     const handleAddSource = async () => {
         if (!newSource.trim()) {
-            setError('Source is required')
+            setError(t('contact.add_contact_form.source_required'))
             return
         }
 
@@ -164,7 +166,7 @@ export function SourceSelect({
             setNewSource('')
             setOpen(false)
             onSourceAdd?.()
-            toast.success('Source created successfully', { duration: 3000 })
+            toast.success(t('contact.source_created_success'), { duration: 3000 })
         } catch (error) {
             console.log(error)
         }

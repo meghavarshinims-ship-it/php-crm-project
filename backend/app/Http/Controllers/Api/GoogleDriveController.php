@@ -14,6 +14,7 @@ use Google\Service\Drive\DriveFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Str;
+use App\Helpers\DynamicTranslator;
 
 class GoogleDriveController extends Controller
 {
@@ -80,7 +81,7 @@ class GoogleDriveController extends Controller
 public function listFolders(Request $request)
 {
     $lang = $request->input('lang', 'en');
-    $translate = $lang !== 'en';
+    $translate = true;
     
     $status = $this->resolver->status();
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -136,8 +137,7 @@ public function listFolders(Request $request)
             
             $formattedFolders[] = [
                 'id' => $folder->getId(),
-                'name' => $folderName,
-                'name_display' => $translate ? DynamicTranslator::auto_translate($folderName, $lang) : $folderName,
+                'name' => $translate ? DynamicTranslator::auto_translate($folderName,$lang) : $folderName,
                 'timestamp' => $folder->getModifiedTime(),
                 'webViewLink' => $folder->getWebViewLink(),
                 'thumbnailLink' => $folder->getThumbnailLink(),
@@ -146,7 +146,13 @@ public function listFolders(Request $request)
         }
         
         $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId, $lang);
+        
 
+        return response()->json([
+            'folders'        => $formattedFolders,
+            'current_folder' => $folderId,
+            'breadcrumbs' =>  $breadcrumbs,
+        ]);
         return response()->json([
             'code' => 200,
             'message' => $translate ? DynamicTranslator::auto_translate("Folders retrieved successfully", $lang) : "Folders retrieved successfully",
@@ -167,8 +173,9 @@ public function listFolders(Request $request)
         ]);
     }
 }
-protected function getFolderBreadcrumbs($drive, $folderId)
+protected function getFolderBreadcrumbs($drive, $folderId,$lang)
 {
+    $translate = true;
     $breadcrumbs = [];
 
     while ($folderId && $folderId !== 'root') {
@@ -177,7 +184,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
         array_unshift($breadcrumbs, [
             'id' => $folder->getId(),
-            'name' => $folder->getName(),
+            'name' => $translate ? DynamicTranslator::auto_translate($folder->getName(),$lang) : $folder->getName()
         ]);
 
         $parents = $folder->getParents();
@@ -198,6 +205,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
     public function listFiles(Request $request)
     {
+         $lang = $request->input('lang', 'en');
         $status = $this->resolver->status();
         if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             return response()->json(['error' => 'Provider not supported'], 400);
@@ -260,7 +268,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
                 
                 $formatted[] = [
                     'id' => $file->getId(),
-                    'name' => $file->getName(),
+                    'name' => DynamicTranslator::auto_translate($file->getName(),$lang),
                     'mimetype'       => $shortType,
                     'size' => $file->getSize() ? (int)$file->getSize() : 0,
                     'size_formatted' => $this->formatFileSize($file->getSize()),
@@ -826,6 +834,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
 
    public function listTrash(Request $request)
 {
+    $lang = $request->input('lang', 'en');
     $status = $this->resolver->status();
 
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -895,7 +904,7 @@ protected function getFolderBreadcrumbs($drive, $folderId)
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),
-            'name'          => $file->getName(),
+            'name'          => DynamicTranslator::auto_translate($file->getName(),$lang),
             'size'          => $file->getSize() ? (int)$file->getSize() : 0,
             'size_formatted'=> $this->formatFileSize($file->getSize()),
             'timestamp'     => $file->getModifiedTime(),

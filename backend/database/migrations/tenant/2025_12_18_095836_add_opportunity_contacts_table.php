@@ -74,14 +74,14 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::beginTransaction();
+        // DB::beginTransaction();
 
         try {
             Schema::dropIfExists('opportunity_additional_contacts');
 
-            DB::commit();
+            // DB::commit();
         } catch (\Throwable $e) {
-            DB::rollBack();
+            // DB::rollBack();
 
             Log::error('Rollback failed: opportunity_additional_contacts', [
                 'error' => $e->getMessage(),
