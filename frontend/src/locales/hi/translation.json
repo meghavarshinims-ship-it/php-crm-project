@@ -259,6 +259,20 @@
       "Document": "दस्तावेज़",
       "Other": "अन्य"
     },
+    "months": {
+      "january": "जनवरी",
+      "february": "फरवरी",
+      "march": "मार्च",
+      "april": "अप्रैल",
+      "may": "मई",
+      "june": "जून",
+      "july": "जुलाई",
+      "august": "अगस्त",
+      "september": "सितंबर",
+      "october": "अक्टूबर",
+      "november": "नवंबर",
+      "december": "दिसंबर"
+    },
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
     "failed_to_add_note": "नोट जोड़ने में विफल",
