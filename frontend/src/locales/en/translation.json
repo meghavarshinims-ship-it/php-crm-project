@@ -1416,6 +1416,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "Legal Company Name",
+    "placeholder_country": "Select Country",
     "placeholder_company_email": "Enter Company Email",
     "placeholder_company_phone": "Enter Phone Number",
     "placeholder_company_website": "https://www.example.com",

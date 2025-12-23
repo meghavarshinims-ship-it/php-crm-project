@@ -1283,6 +1283,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "कानूनी कंपनी नाम",
+    "placeholder_country": "देश खोजें या चुनें",
     "placeholder_company_email": "कंपनी ईमेल दर्ज करें",
     "placeholder_company_phone": "फ़ोन नंबर दर्ज करें",
     "placeholder_company_website": "https://www.example.com",
@@ -1822,6 +1823,7 @@
     "failed_to_search_templates": "टेम्पलेट खोजने में विफल। कृपया पुनः प्रयास करें।",
     "edit": "संपादित करें",
     "delete": "हटाएँ",
+    "activate": "सक्रिय करें",
     "view_report": "रिपोर्ट देखें",
     "unknown": "अज्ञात",
     "rejected": "अस्वीकृत",
@@ -1960,7 +1962,9 @@
       "config_save_failed": "जेमिनी सेटिंग्स सहेजने में विफल",
       "config_deleted": "जेमिनी सेटिंग्स हटाई गईं!",
       "delete_failed": "जेमिनी सेटिंग्स हटाने में विफल",
-      "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं?"
+      "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं?",
+      "openai_connected_warning": "ओपनएआई पहले से ही कनेक्ट है। जेमिनी को सक्षम करने के लिए पहले इसे डिस्कनेक्ट करें।",
+      "disabled_openai_connected": "अक्षम (ओपनएआई कनेक्टेड है)"
     },
     "sendgrid": {
       "name": "सेंडग्रिड",

@@ -1212,6 +1212,7 @@
     "title": "Fatura"
   },
   "bussiness_profile": {
+    "placeholder_country": "Pesquisar ou selecionar país",
     "placeholder_company_name": "Nome legal da empresa",
     "placeholder_company_email": "Digite o e-mail da empresa",
     "placeholder_company_phone": "Digite o número de telefone",
