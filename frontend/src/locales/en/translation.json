@@ -379,6 +379,7 @@
     "inbox": "Inbox",
     "products": "Products",
     "sites": "Sites",
+    "marketing": "Marketing",
     "automation": "Automation",
     "sequence": "Sequence",
     "emailtemplates": "Email templates",
@@ -2499,6 +2500,9 @@
     "placeholder_select_status": "Select Status",
     "all": "All"
   
+  },
+    "marketing": {
+      "header_marketing": "Marketing"
   },
   "assets": {
     "header_assets": "Assets",

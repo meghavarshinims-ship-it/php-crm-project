@@ -48,6 +48,7 @@ type Email = {
   senderAvatar: string
   starred?: boolean
   is_read: boolean
+  is_favorite: boolean
   connected_email: string
 }
 
@@ -279,6 +280,23 @@ const Email: FC = () => {
     }
   };
 
+  const onToggleFavorite = (emailId: number) => {
+    setInboxEmails((prev) =>
+      prev.map((email) =>
+        email.id === emailId
+          ? { ...email, is_favorite: !email.is_favorite }
+          : email
+      )
+    );
+
+    // also update selected email if open
+    setSelectedEmail((prev) =>
+      prev?.id === emailId
+        ? { ...prev, is_favorite: !prev.is_favorite }
+        : prev
+    );
+  };
+
   return (
     <>
       <PageHeader>
@@ -390,6 +408,7 @@ const Email: FC = () => {
                             onLoadMore={loadMoreInboxEmails}
                             setShowCompose={setShowCompose}
                             onToggleRead={handleToggleRead}
+                            onToggleFavorite={onToggleFavorite}
                             readUpdatingIds={readUpdatingIds}
                           />
                         ) : (

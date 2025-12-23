@@ -20,6 +20,7 @@ type Email = {
   senderAvatar: string;
   starred?: boolean;
   is_read: boolean;
+  is_favorite: boolean;
   connected_email: string;
 };
 
@@ -31,6 +32,7 @@ interface Props {
   onLoadMore?: () => void;
   isFetchingMore?: boolean;
   onToggleRead: (emailId: number, isRead: boolean) => void;
+  onToggleFavorite: (emailId: number) => void;
   readUpdatingIds: Set<number>;
 }
 export default function EmailStatustab({
@@ -40,7 +42,8 @@ export default function EmailStatustab({
   onLoadMore,
   isFetchingMore,
   onToggleRead,
-  readUpdatingIds
+  readUpdatingIds,
+  onToggleFavorite
   // setShowCompose, // 👈 add this
 }: Props) {
   const unreadEmails = emails.filter((email) => !email.is_read);
@@ -124,6 +127,7 @@ export default function EmailStatustab({
                 selectedEmail={selectedEmail}
                 setSelectedEmail={setSelectedEmail}
                 onToggleRead={onToggleRead}
+                onToggleFavorite={onToggleFavorite}
                 isUpdating={readUpdatingIds.has(email.id)}
               />
             ))}
@@ -159,6 +163,7 @@ export default function EmailStatustab({
                   selectedEmail={selectedEmail}
                   setSelectedEmail={setSelectedEmail}
                   onToggleRead={onToggleRead}
+                  onToggleFavorite={onToggleFavorite}
                   isUpdating={readUpdatingIds.has(email.id)}
                 />
               ))
