@@ -931,7 +931,9 @@
         "add": "Add Tags",
         "remove": "Remove Tags"
       }
-    }
+    },
+    "all_tags_listed_below": "All tags listed below",
+    "no_tags_found": "No tags found"
   },
   "employee": {
     "title": "Employee",
@@ -2892,7 +2894,8 @@
       "placeholder_note": "Enter your note here...",
       "smart_assist": "Smart Assist",
       "adding": "Adding...",
-      "update_note": "Update Note"
+      "update_note": "Update Note",
+      "updating": "Updating..."
     },
     "opportunity_tab": {
       "opportunity_details": " Opportunity Details",
