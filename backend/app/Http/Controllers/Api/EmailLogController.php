@@ -603,8 +603,7 @@ class EmailLogController extends Controller
 
     public function getConnectedAccount(Request $request)
     {
-        $lang = !empty($request->lang)?$request->lang:auth()->user()->preferred_language;
-        $lang = !empty($lang)?$lang:'en';
+        $lang = $request->get('lang', 'en');
         try {
             $master_id = auth()->user()->id;
             $provider = isset($request->provider)? $request->provider:'';

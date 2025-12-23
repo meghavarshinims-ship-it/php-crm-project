@@ -483,7 +483,8 @@ class GmailWebhookController extends Controller
                         $from = $header['value'];
                         break;
                     case 'To':
-                        $to = $header['value'];
+                        $to = $this->extractEmail($header['value']);
+                        // $to = $header['value'];
                         $this->setIntegrationValue('access_token',$accessToken,$employeeId,$to);
                          break;
                     case 'In-Reply-To':
@@ -507,6 +508,8 @@ class GmailWebhookController extends Controller
             if ($isReply) {
                 
                $body = $this->extractMessageBody($message['payload']);
+               
+               $body = $this->cleanEmailBody($body);
 
                 // Extract attachments from the message
                 $attachments = $this->extractAttachments($message['payload'], $accessToken, $messageId);
@@ -534,12 +537,36 @@ class GmailWebhookController extends Controller
              
             }
         } catch (\Exception $e) {
-            Log::error('Error processing new Gmail message', [
+            Log::error('Error processing new Gmail message', [  
                 'employee_id' => $employeeId,
                 'message_id' => $messageId,
                 'error' => $e->getMessage()
             ]);
         }
+    }
+    
+    private function cleanEmailBody($body)
+    {
+        // Remove duplicate email addresses in angle brackets after "From:"
+        $body = preg_replace('/(<b>From:<\/b>\s+)([^\s<]+@[^\s<]+)\s*&lt;\2&gt;/i', '$1$2', $body);
+        
+        // Also handle regular angle brackets (non-HTML encoded) if present
+        $body = preg_replace('/(<b>From:<\/b>\s+)([^\s<]+@[^\s<]+)\s*<\2>/i', '$1$2', $body);
+        
+        return $body;
+    }
+    
+    private function extractEmail(string $value): string
+    {
+        // Match email inside <>
+        if (preg_match('/<([^>]+)>/', $value, $matches)) {
+            return trim($matches[1]);
+        }
+    
+        // If no <> found, clean and validate directly
+        $value = trim($value);
+    
+        return filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : '';
     }
 
     /**
@@ -830,7 +857,11 @@ class GmailWebhookController extends Controller
            
             // Find or create contact
             $contact = $this->findOrCreateContact($fromEmail, $replyData['from']);
-
+            
+            
+            Log::info('email log reply details',[$replyData]);
+            
+         
           
 
             // Store the reply in email_logs table
