@@ -3627,5 +3627,26 @@
     "unread": "अनपढ़ा",
     "no_notification": "अभी तक कोई सूचना नहीं",
     "no_unread": "कोई अनपढ़ी सूचना नहीं"
+  },
+  "richTextEditor": {
+    "bold": "बोल्ड",
+    "italic": "इटैलिक",
+    "underline": "अंडरलाइन",
+    "strikethrough": "स्ट्राइकथ्रू",
+    "textColor": "टेक्स्ट का रंग",
+    "textAlignment": "टेक्स्ट एलाइनमेंट",
+    "alignLeft": "बायीं ओर",
+    "center": "केंद्र",
+    "alignRight": "दायीं ओर",
+    "insertLink": "लिंक डालें",
+    "insertImage": "छवि डालें",
+    "enterImageUrl": "छवि URL दर्ज करें",
+    "insert": "डालें",
+    "attachFile": "फाइल संलग्न करें",
+    "insertEmoji": "इमोजी डालें",
+    "clearAllContent": "सभी सामग्री साफ़ करें",
+    "displayAs": "इस रूप में दिखाएं",
+    "textToDisplay": "प्रदर्शित करने के लिए टेक्स्ट",
+    "webAddress": "वेब पता (URL)"
   }
 }
