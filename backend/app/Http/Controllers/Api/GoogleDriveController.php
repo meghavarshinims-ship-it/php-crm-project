@@ -259,11 +259,34 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             // Format files
             $formatted = [];
             foreach ($files as $file) {
-                $mimeType = $file->getMimeType();
-                $shortType = explode('/', $mimeType)[1] ?? null;
-
-                 if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+                 $mimeType  = $file->getMimeType();
+                  $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
+                }
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
                 }
                 
                 $formatted[] = [
@@ -895,12 +918,36 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
         if ($isFolder) $totalFolders++;
         else $totalFiles++;
 
-        $mimeType = $file->getMimeType();
-        $shortType = explode('/', $mimeType)[1] ?? null;
-         if( $shortType=='x-zip-compressed'){
-                    $shortType ='zip';
+        $mimeType  = $file->getMimeType();
+        $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+                
+                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
+                    $shortType = 'zip';
                 }
-
+                
+                if (in_array($shortType, [
+                    'vnd.google-apps.document',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
+                ])) {
+                    $shortType = 'docx';
+                }
+                
+                if ($shortType === 'msword') {
+                    $shortType = 'doc';
+                }
+                
+                if ($shortType === 'vnd.google-apps.spreadsheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                    $shortType = 'xlsx';
+                }
+                
+                if ($shortType === 'vnd.ms-excel') {
+                    $shortType = 'xls';
+                }
+          
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),
