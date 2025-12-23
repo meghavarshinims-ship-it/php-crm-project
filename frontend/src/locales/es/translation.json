@@ -824,7 +824,9 @@
       }
     },
     "protect": "Proteger",
-    "unprotect": "Desproteger"
+    "unprotect": "Desproteger",
+    "all_tags_listed_below": "Abajo se listan todas las etiquetas",
+    "no_tags_found": "No se encontraron etiquetas"
   },
   "employee": {
     "title": "Empleado",

@@ -917,8 +917,9 @@
       }
     },
     "protect": "حماية",
-    "unprotect": "الغاء الحماية"
-
+    "unprotect": "الغاء الحماية",
+    "all_tags_listed_below": "جميع الوسوم الموجودة ادناه",
+    "no_tags_found": "لم يتم العثور على وسوم"
   },
   "employee": {
     "title": "الموظف",
