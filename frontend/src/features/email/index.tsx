@@ -113,7 +113,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (activeTab === 'chat') {
       setIsLoadingChats(true)
-      getListMessage()
+      getListMessage({ lang: i18n.language})
         .then((res) => {
           setchatDetails(res)
         })
