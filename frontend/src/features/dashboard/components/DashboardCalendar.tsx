@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import { Calendar } from "@/components/ui/calendar"
+import { useTranslation } from "react-i18next";
+ 
 
 interface CustomCalendarProps {
   selected?: Date
@@ -15,6 +17,7 @@ export function CustomCalendar({
   disabled,
 }: CustomCalendarProps) {
   const today = new Date()
+                    const { t } = useTranslation();
 
   const [currentMonth, setCurrentMonth] = React.useState<Date>(
     selected ?? new Date(today.getFullYear(), today.getMonth(), 1)
@@ -62,7 +65,7 @@ export function CustomCalendar({
           className="border px-2 py-1 rounded text-sm h-[28px]"
         >
           {months.map((m, i) => (
-            <option key={m} value={i}>{m}</option>
+            <option key={m} value={i}>{t(`full_month.${m.toLowerCase()}`)}</option>
           ))}
         </select>
       </div>

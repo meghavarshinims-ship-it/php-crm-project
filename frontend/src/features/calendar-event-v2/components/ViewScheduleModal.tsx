@@ -228,7 +228,7 @@ export default function ViewScheduleModal({
                                                         onClick={async () => {
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
-                const freshData = await getAppointmentById(appointmentId!, i18n.language);
+                                                            const freshData = await getAppointmentById(appointmentId!, i18n.language);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {

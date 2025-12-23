@@ -1226,6 +1226,20 @@
     "nov": "NOV",
     "dec": "DÉC"
   },
+  "full_month": {
+  "january": "Janvier",
+  "february": "Février",
+  "march": "Mars",
+  "april": "Avril",
+  "may": "Mai",
+  "june": "Juin",
+  "july": "Juillet",
+  "august": "Août",
+  "september": "Septembre",
+  "october": "Octobre",
+  "november": "Novembre",
+  "december": "Décembre"
+},
   "sites": {
     "title": "Site Web",
     "description": "Créez des sites Web pour présenter vos produits et développer une marque de confiance",

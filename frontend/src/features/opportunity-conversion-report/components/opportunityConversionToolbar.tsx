@@ -239,7 +239,10 @@ const { t, i18n } = useTranslation();
         ownerIds.length > 0 ||
         selectedSources.length > 0 ||
         status.length > 0;
-
+ const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+        
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
@@ -272,12 +275,7 @@ const { t, i18n } = useTranslation();
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                    dateRange.to!,
-                                    "dd MMM yyyy"
-                                )}`
-                                : t("common.select_date_range")}
+                              {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
