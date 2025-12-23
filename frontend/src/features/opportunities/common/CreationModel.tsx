@@ -31,12 +31,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [attachedFileData, setAttachedFileData] = useState([])
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const [fetching, setFetching] = useState(false);
+    const { t } = useTranslation();
+
 
 
     useEffect(() => {
         if (noteId) {
             setFetching(true);
-            getNoteById(noteId).finally(() => setFetching(false));
+            getNoteById(noteId)
         }
     }, [noteId]);
 
@@ -54,6 +56,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
         } catch (err) {
             toast.error("Failed to load note");
             console.log(err);
+        } finally {
+            setFetching(false);
         }
     };
 
@@ -166,7 +170,6 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             </div>
         );
     }
-    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-3">
@@ -190,9 +193,6 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                             className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                         >
                             <span className="truncate max-w-[150px]">{file.name}</span>
-                            {/* <span className="text-gray-500 text-xs">
-                                ({Math.round(file.size / 1024)} KB)
-                            </span> */}
                             <button
                                 onClick={() => {
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
@@ -218,10 +218,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? t("common.updating") : t("opportunity.notes.adding")}
+                            {noteId ? t("opportunity.notes.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
-                        noteId ? t("common.update_note") : t("opportunity.notes.add_note")
+                        noteId ? t("opportunity.notes.update_note") : t("opportunity.notes.add_note")
                     )}
                 </Button>
             </div>

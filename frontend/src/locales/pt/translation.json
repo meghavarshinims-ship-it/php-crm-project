@@ -852,7 +852,9 @@
         "remove": "Remover Tags"
       }
     },
-    "unprotect": "Desproteger"
+    "unprotect": "Desproteger",
+    "all_tags_listed_below": "Todas as tags listadas abaixo",
+    "no_tags_found": "Nenhuma tag encontrada"
   },
   "employee": {
     "title": "Funcionário",

@@ -917,6 +917,8 @@
       }
     },
     "protect": "Protéger",
+    "all_tags_listed_below": "Toutes les tags listées ci-dessous",
+    "no_tags_found": "Aucune tag trouvée",
     "unprotect": "Déprotéger"
   },
   "employee": {
