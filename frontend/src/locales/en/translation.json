@@ -2701,6 +2701,8 @@
     "sucess_pipeline": "Pipeline deleted successfully",
     "fail_pipeline": "  Failed to delete pipeline",
     "share_pipeline": "Share Pipeline",
+    "pipeline_added_successfully": "Pipeline added successfully",
+    "pipeline_updated_successfully": "Pipeline updated successfully",
     "search_users": "select search users",
     "save_changes": "save changes",
     "header_add_opportunity": "Add Opportunity",
@@ -2766,7 +2768,8 @@
       "grid": "grid",
       "export": "Export",
       "import": "Import",
-      "filters": "Filters"
+      "filters": "Filters",
+      "no_opportunities_found": "No opportunities found"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
