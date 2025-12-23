@@ -262,7 +262,8 @@
     "note_added_successfully": "Note ajoutée avec succès",
     "failed_to_add_note": "Échec de l'ajout de la note",
     "notes_updated_successfully": "Notes mises à jour avec succès",
-    "failed_to_update_notes": "Échec de la mise à jour des notes"
+    "failed_to_update_notes": "Échec de la mise à jour des notes",
+    "manage_fields": "Gérer les champs"
   },
   "import_export": {
     "export": "Exporter",
@@ -2829,6 +2830,61 @@
         }
       }
     },
+    "tasks": {
+        "assigned_to": "Assigné à",
+        "start_time": "Heure de Début",
+        "end_time": "Heure de Fin",
+        "status": "Statut",
+        "select_status": "Sélectionner un Statut",
+        "todo": "À Faire",
+        "in_progress": "En Cours",
+        "done": "Terminé",
+        "priority": "Priorité",
+        "select_priority": "Sélectionner une Priorité",
+        "low": "Basse",
+        "medium": "Moyenne",
+        "high": "Haute",
+        "title": "Titre",
+        "placeholder_title": "Entrez un titre...",
+        "description": "Description",
+        "placeholder_description": "Entrez une description",
+        "update_task": "Mettre à Jour la Tâche",
+        "add_task": "Ajouter une Tâche",
+        "adding": "Ajout en cours...",
+        "task_title": "Vous êtes à jour. Aucune tâche n'attend d'action.",
+        "task_desc": "Restez au top, ajoutez votre prochaine tâche pour maintenir le flux."
+      },
+      "list_opportunity": {
+          "opportunity_source": "Source de l'Opportunité",
+          "opportunity_amount": "Montant de l'Opportunité",
+          "name": "Nom",
+          "call": "Appel",
+          "message": "Message",
+          "email": "E-mail",
+          "notes": "Notes",
+          "task": "Tâche"
+        },
+       "settings": {
+          "fields_in_table": "Champs dans le Tableau",
+          "opportunity_name": "Nom de l'Opportunité",
+          "contact": "Contact",
+          "stage": "Étape",
+          "opportunity_value": "Valeur de l'Opportunité",
+          "status": "Statut",
+          "opportunity_owner": "Propriétaire de l'Opportunité",
+          "tags": "Étiquettes",
+          "created_on": "Créé le",
+          "updated_on": "Mis à jour le",
+          "add_fields": "Ajouter des Champs",
+          "other_details": "Autres Détails",
+          "industry_type": "Type d'Industrie",
+          "last_status_change_date": "Date du Dernier Changement de Statut",
+          "last_stage_change_date": "Date du Dernier Changement d'Étape",
+          "days_since_last_stage_change_date": "Jours Depuis le Dernier Changement d'Étape",
+          "days_since_last_status_change_date": "Jours Depuis le Dernier Changement de Statut",
+          "days_since_last_update": "Jours Depuis la Dernière Mise à Jour",
+          "business_name": "Nom de l'Entreprise"
+        },
     "switch_tab": {
       "tab_opportunity": "Opportunité",
       "tab_pipeline": "Pipeline"

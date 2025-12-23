@@ -262,7 +262,8 @@
     "note_added_successfully": "Note added successfully",
     "failed_to_add_note": "Failed to add note",
      "notes_updated_successfully": "Notes updated successfully",
-     "failed_to_update_notes": "Failed to update notes"
+     "failed_to_update_notes": "Failed to update notes",
+     "manage_fields": "Manage Fields"
   },
   "import_export": {
     "export": "Export",
