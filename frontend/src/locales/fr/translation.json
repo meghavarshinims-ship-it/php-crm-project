@@ -263,7 +263,8 @@
     "failed_to_add_note": "Échec de l'ajout de la note",
     "notes_updated_successfully": "Notes mises à jour avec succès",
     "failed_to_update_notes": "Échec de la mise à jour des notes",
-    "manage_fields": "Gérer les champs"
+    "manage_fields": "Gérer les champs",
+    "send" : "Envoyer"
   },
   "import_export": {
     "export": "Exporter",
@@ -990,6 +991,8 @@
   },
   "calendar": {
     "title": "Calendrier",
+    "share_calendar": "Partager le calendrier",
+    "scheduling_link": "Lien de planification",
     "no_calendar_appointments_found": "Aucun rendez-vous trouvé dans le calendrier.",
     "add_schedule": "Ajouter un horaire",
     "edit_schedule": "Modifier l’horaire",
@@ -1205,6 +1208,20 @@
     "friday": "Vendredi",
     "saturday": "Samedi",
     "sunday": "Dimanche"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FÉV",
+    "mar": "MAR",
+    "apr": "AVR",
+    "may": "MAI",
+    "jun": "JUIN",
+    "jul": "JUIL",
+    "aug": "AOÛ",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DÉC"
   },
   "sites": {
     "title": "Site Web",
@@ -1752,7 +1769,19 @@
     "location_name_required": "Le nom du lieu est obligatoire",
     "location_address_required": "L’adresse du lieu est obligatoire",
     "button_text_required": "Veuillez remplir le texte du bouton",
-    "url_required": "Veuillez remplir l’URL"
+    "url_required": "Veuillez remplir l’URL",
+    "send_template": "Envoyer un modèle WhatsApp",
+    "select_template": "Sélectionner un modèle",
+    "configure_message": "Configurer votre message",
+    "select_template_hint": "Sélectionnez un modèle préapprouvé pour afficher son contenu.",
+    "button_predefined": "Le texte du bouton est prédéfini par le modèle.",
+    "template_preview": "Aperçu du modèle",
+    "preview_hint": "Sélectionnez un modèle pour voir l’aperçu en direct ici",
+    "default_button": "Nous contacter",
+    "body_required": "Le texte du message est requis",
+    "button_required": "Le texte du bouton est requis",
+    "error_prepare": "Erreur lors de la préparation des données du modèle",
+    "error_generic": "Une erreur s’est produite lors de la préparation du modèle"
   },
   "software_integration": {
     "title": "Intégration de logiciels",

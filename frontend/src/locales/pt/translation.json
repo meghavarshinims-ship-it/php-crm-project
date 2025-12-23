@@ -263,7 +263,8 @@
     "failed_to_add_note": "Falha ao adicionar a nota",
     "notes_updated_successfully": "Notas atualizadas com sucesso",
     "failed_to_update_notes": "Falha ao atualizar as notas",
-    "manage_fields": "Gerenciar Campos"
+    "manage_fields": "Gerenciar Campos",
+    "send": "Enviar"
   },
   "import_export": {
     "export": "Exportar",
@@ -925,6 +926,8 @@
   },
   "calendar": {
     "title": "Calendário",
+    "share_calendar": "Compartilhar calendário",
+    "scheduling_link": "Link de agendamento",
     "no_calendar_appointments_found": "Nenhum compromisso encontrado no calendário.",
     "add_schedule": "Adicionar agenda",
     "edit_schedule": "Editar agenda",
@@ -1140,6 +1143,20 @@
     "friday": "Sexta-feira",
     "saturday": "Sábado",
     "sunday": "Domingo"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEV",
+    "mar": "MAR",
+    "apr": "ABR",
+    "may": "MAI",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AGO",
+    "sep": "SET",
+    "oct": "OUT",
+    "nov": "NOV",
+    "dec": "DEZ"
   },
   "sites": {
     "title": "Website",
@@ -2195,7 +2212,19 @@
         "location_name_required": "Nome da localização é obrigatório",
         "location_address_required": "Endereço da localização é obrigatório",
         "button_text_required": "Preencha o texto do botão",
-        "url_required": "Preencha o URL"
+        "url_required": "Preencha o URL",
+        "send_template": "Enviar modelo do WhatsApp",
+        "select_template": "Selecionar um modelo",
+        "configure_message": "Configurar a sua mensagem",
+        "select_template_hint": "Selecione um modelo pré-aprovado para visualizar o respetivo conteúdo.",
+        "button_predefined": "O texto do botão é pré-definido pelo modelo.",
+        "template_preview": "Pré-visualização do modelo",
+        "preview_hint": "Selecione um modelo para ver a pré-visualização em tempo real aqui",
+        "default_button": "Entrar em contacto",
+        "body_required": "O texto da mensagem é obrigatório",
+        "button_required": "O texto do botão é obrigatório",
+        "error_prepare": "Erro ao preparar os dados do modelo",
+        "error_generic": "Ocorreu um erro ao preparar o modelo"
       },
       "software_integration": {
         "title": "Integração de Software",

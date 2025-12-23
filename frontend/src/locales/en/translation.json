@@ -263,7 +263,8 @@
     "failed_to_add_note": "Failed to add note",
      "notes_updated_successfully": "Notes updated successfully",
      "failed_to_update_notes": "Failed to update notes",
-     "manage_fields": "Manage Fields"
+     "manage_fields": "Manage Fields",
+     "send" : "Send"
   },
   "import_export": {
     "export": "Export",
@@ -1003,6 +1004,8 @@
   },
   "calendar": {
     "title": "Calendar",
+    "share_calendar" : "Share Calendar",
+    "scheduling_link" : "Scheduling Link",
     "no_calendar_appointments_found": "No calendar appointments found.",
     "add_schedule": "Add Schedule",
     "edit_schedule": "Edit Schedule",
@@ -1218,6 +1221,20 @@
     "friday": "Friday",
     "saturday": "Saturday",
     "sunday": "Sunday"
+  },
+  "months": {
+    "jan": "JAN",
+    "feb": "FEB",
+    "mar": "MAR",
+    "apr": "APR",
+    "may": "MAY",
+    "jun": "JUN",
+    "jul": "JUL",
+    "aug": "AUG",
+    "sep": "SEP",
+    "oct": "OCT",
+    "nov": "NOV",
+    "dec": "DEC"
   },
   "sites": {
     "title": "Website",
@@ -1805,7 +1822,19 @@
     "location_name_required": "Location Name is required",
     "location_address_required": "Location Address is required",
     "button_text_required": "Please fill the button text",
-    "url_required": "Please fill URL"
+    "url_required": "Please fill URL",
+    "send_template": "Send WhatsApp Template",
+    "select_template": "Select a template",
+    "configure_message": "Configure Your Message",
+    "select_template_hint": "Select a pre-approved template to view its content.",
+    "button_predefined": "The button text is predefined by the template.",
+    "template_preview": "Template Preview",
+    "preview_hint": "Select a template to see live preview here",
+    "default_button": "Get In Touch",
+    "body_required": "Body text is required",
+    "button_required": "Button text is required",
+    "error_prepare": "Error preparing template data",
+    "error_generic": "An error occurred while preparing the template"
   },
   "software_integration": {
     "title": "Software Integration",
