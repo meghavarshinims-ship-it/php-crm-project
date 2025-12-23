@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   AlignCenterIcon,
   AlignLeftIcon,
@@ -45,6 +46,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   setFile,
   showAttachmentButton = true,
 }) => {
+  const { t } = useTranslation()
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [showLinkDialog, setShowLinkDialog] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
@@ -360,7 +362,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Bold</p>
+              <p>{t('richTextEditor.bold')}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -383,7 +385,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Italic</p>
+              <p>{t('richTextEditor.italic')}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -406,7 +408,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Underline</p>
+              <p>{t('richTextEditor.underline')}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -431,7 +433,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Strikethrough</p>
+              <p>{t('richTextEditor.strikethrough')}</p>
             </TooltipContent>
           </Tooltip>
 
@@ -462,7 +464,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Text Color</p>
+                <p>{t('richTextEditor.textColor')}</p>
               </TooltipContent>
             </Tooltip>
             <PopoverContent className='w-48'>
@@ -499,7 +501,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Text Alignment</p>
+                <p>{t('richTextEditor.textAlignment')}</p>
               </TooltipContent>
             </Tooltip>
 
@@ -512,7 +514,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 }}
               >
                 <AlignLeftIcon className="mr-2 h-4 w-4" />
-                Align Left
+                {t('richTextEditor.alignLeft')}
               </button>
 
               <button
@@ -523,7 +525,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 }}
               >
                 <AlignCenterIcon className="mr-2 h-4 w-4" />
-                Center
+                {t('richTextEditor.center')}
               </button>
 
               <button
@@ -534,7 +536,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 }}
               >
                 <AlignRightIcon className="mr-2 h-4 w-4" />
-                Align Right
+                {t('richTextEditor.alignRight')}
               </button>
             </PopoverContent>
           </Popover>
@@ -553,19 +555,19 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Insert Link</p>
+              <p>{t('richTextEditor.insertLink')}</p>
             </TooltipContent>
           </Tooltip>
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className='sm:max-w-md'>
               <DialogHeader>
-                <DialogTitle>Insert Image</DialogTitle>
+                <DialogTitle>{t('richTextEditor.insertImage')}</DialogTitle>
               </DialogHeader>
               <div className='flex flex-col gap-4'>
                 <Input
                   type='url'
-                  placeholder='Enter image URL'
+                  placeholder={t('richTextEditor.enterImageUrl')}
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                 />
@@ -578,9 +580,9 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                     setOpen(false)
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
-                <Button onClick={handleInsert}>Insert</Button>
+                <Button onClick={handleInsert}>{t('richTextEditor.insert')}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -602,7 +604,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Attach File</p>
+                <p>{t('richTextEditor.attachFile')}</p>
               </TooltipContent>
             </Tooltip>
           )}
@@ -620,7 +622,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Insert Emoji</p>
+                <p>{t('richTextEditor.insertEmoji')}</p>
               </TooltipContent>
             </Tooltip>
             <PopoverContent className='max-h-[345px] overflow-y-scroll w-full'>
@@ -656,7 +658,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Clear All Content</p>
+              <p>{t('richTextEditor.clearAllContent')}</p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -676,26 +678,26 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
         >
           <DialogContent className='bg-white'>
             <DialogHeader>
-              <DialogTitle>Insert Link</DialogTitle>
+              <DialogTitle>{t('richTextEditor.insertLink')}</DialogTitle>
             </DialogHeader>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Display as
+                  {t('richTextEditor.displayAs')}
                 </label>
                 <Input
                   type="text"
                   value={linkDisplayText}
                   onChange={(e) => setLinkDisplayText(e.target.value)}
-                  placeholder="Text to display"
+                  placeholder={t('richTextEditor.textToDisplay')}
                   className="w-full rounded-md border p-3"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Web address (URL)
+                  {t('richTextEditor.webAddress')}
                 </label>
                 <input
                   type="url"
@@ -717,11 +719,11 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                     setLinkDisplayText('')
                   }}
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
 
                 <Button onClick={handleInsertLink} disabled={!linkUrl.trim()}>
-                  OK
+                  {t('richTextEditor.insert')}
                 </Button>
               </div>
             </div>

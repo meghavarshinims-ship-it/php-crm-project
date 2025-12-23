@@ -3941,5 +3941,26 @@
       "empty": "لا توجد سجلات {{tab}}",
       "no_data": "لا توجد إحصائيات متاحة"
     }
+  },
+  "richTextEditor": {
+    "bold": "عريض",
+    "italic": "مائل",
+    "underline": "تسطير",
+    "strikethrough": "شطب",
+    "textColor": "لون النص",
+    "textAlignment": "محاذاة النص",
+    "alignLeft": "محاذاة لليسار",
+    "center": "توسط",
+    "alignRight": "محاذاة لليمين",
+    "insertLink": "إدراج رابط",
+    "insertImage": "إدراج صورة",
+    "enterImageUrl": "أدخل رابط الصورة",
+    "insert": "إدراج",
+    "attachFile": "إرفاق ملف",
+    "insertEmoji": "إدراج رمز تعبيري",
+    "clearAllContent": "مسح كل المحتوى",
+    "displayAs": "عرض كـ",
+    "textToDisplay": "النص المراد عرضه",
+    "webAddress": "عنوان الويب (URL)"
   }
 }

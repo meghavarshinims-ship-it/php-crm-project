@@ -3724,5 +3724,26 @@
     "unread": "Unread",
     "no_notification": "No notifications yet",
     "no_unread": "No unread notifications"
+  },
+  "richTextEditor": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strikethrough": "Strikethrough",
+    "textColor": "Text Color",
+    "textAlignment": "Text Alignment",
+    "alignLeft": "Align Left",
+    "center": "Center",
+    "alignRight": "Align Right",
+    "insertLink": "Insert Link",
+    "insertImage": "Insert Image",
+    "enterImageUrl": "Enter image URL",
+    "insert": "Insert",
+    "attachFile": "Attach File",
+    "insertEmoji": "Insert Emoji",
+    "clearAllContent": "Clear All Content",
+    "displayAs": "Display as",
+    "textToDisplay": "Text to display",
+    "webAddress": "Web address (URL)"
   }
 }

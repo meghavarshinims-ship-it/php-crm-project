@@ -3516,5 +3516,26 @@
     "unread": "Não lido",
     "no_notification": "Nenhuma notificação ainda",
     "no_unread": "Nenhuma notificação não lida"
+  },
+  "richTextEditor": {
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "strikethrough": "Tachado",
+    "textColor": "Cor do texto",
+    "textAlignment": "Alinhamento de texto",
+    "alignLeft": "Alinhar à esquerda",
+    "center": "Centralizar",
+    "alignRight": "Alinhar à direita",
+    "insertLink": "Inserir link",
+    "insertImage": "Inserir imagem",
+    "enterImageUrl": "Inserir URL da imagem",
+    "insert": "Inserir",
+    "attachFile": "Anexar arquivo",
+    "insertEmoji": "Inserir emoji",
+    "clearAllContent": "Limpar todo o conteúdo",
+    "displayAs": "Exibir como",
+    "textToDisplay": "Texto a exibir",
+    "webAddress": "Endereço web (URL)"
   }
 }

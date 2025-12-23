@@ -305,7 +305,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         onValueChange={(value) => setFromEmail(value)}
                     >
                         <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
-                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                            <SelectValue className="text-[#62748e]" placeholder={t('contact.details.sms.select_from_email')} />
                         </SelectTrigger>
 
                         <SelectContent>

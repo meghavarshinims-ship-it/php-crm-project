@@ -3679,5 +3679,26 @@
     "unread": "Non lu",
     "no_notification": "Aucune notification pour le moment",
     "no_unread": "Aucune notification non lue"
+  },
+  "richTextEditor": {
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "strikethrough": "Barré",
+    "textColor": "Couleur du texte",
+    "textAlignment": "Alignement du texte",
+    "alignLeft": "Aligner à gauche",
+    "center": "Centrer",
+    "alignRight": "Aligner à droite",
+    "insertLink": "Insérer un lien",
+    "insertImage": "Insérer une image",
+    "enterImageUrl": "Entrer l'URL de l'image",
+    "insert": "Insérer",
+    "attachFile": "Joindre un fichier",
+    "insertEmoji": "Insérer un émoji",
+    "clearAllContent": "Effacer tout le contenu",
+    "displayAs": "Afficher comme",
+    "textToDisplay": "Texte à afficher",
+    "webAddress": "Adresse web (URL)"
   }
 }
