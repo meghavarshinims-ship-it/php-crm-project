@@ -2636,6 +2636,8 @@
     "search_users": "Rechercher des utilisateurs",
     "save_changes": "Enregistrer les modifications",
     "header_add_opportunity": "Ajouter une opportunité",
+    "pipeline_added_successfully": "Pipeline ajouté avec succès",
+    "pipeline_updated_successfully": "Pipeline mis à jour avec succès",
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",
       "label_primary": "Principal",
@@ -2691,7 +2693,14 @@
       "contact_select": "Sélectionner un contact",
       "search_placeholder": "Rechercher des contacts...",
       "select_tags": "Sélectionner des étiquettes",
-      "tag_name": "Nom de l'étiquette"
+      "tag_name": "Nom de l'étiquette",
+      "add": "Ajouter",
+      "grid": "Grille",
+      "export": "Exporter",
+      "import": "Importer",
+      "filters": "Filtres",
+      "submitting_data": "Envoi des données d'opportunité...",
+      "no_opportunities_found": "Aucune opportunité trouvée"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

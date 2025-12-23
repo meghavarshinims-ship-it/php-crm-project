@@ -2902,6 +2902,8 @@
     "search_users": "ابحث عن المستخدمين",
     "save_changes": "حفظ التغييرات",
     "header_add_opportunity": "إضافة فرصة",
+    "pipeline_added_successfully": "تمت إضافة خط الأنابيب بنجاح",
+    "pipeline_updated_successfully": "تم تحديث خط الأنابيب بنجاح",
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -2963,7 +2965,8 @@
       "export": "تصدير",
       "import": "استيراد",
       "filters": "مرشحات",
-      "submitting_data": "جارٍ إرسال بيانات الفرصة..."
+      "submitting_data": "جارٍ إرسال بيانات الفرصة...",
+      "no_opportunities_found": "لم يتم العثور على فرص."
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
