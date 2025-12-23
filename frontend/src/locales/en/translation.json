@@ -427,6 +427,7 @@
     "inbox": "Inbox",
     "products": "Products",
     "sites": "Sites",
+    "marketing": "Marketing",
     "automation": "Automation",
     "sequence": "Sequence",
     "emailtemplates": "Email templates",
@@ -931,7 +932,9 @@
         "add": "Add Tags",
         "remove": "Remove Tags"
       }
-    }
+    },
+    "all_tags_listed_below": "All tags listed below",
+    "no_tags_found": "No tags found"
   },
   "employee": {
     "title": "Employee",
@@ -2659,6 +2662,9 @@
     "placeholder_select_status": "Select Status",
     "all": "All"
   },
+    "marketing": {
+      "header_marketing": "Marketing"
+  },
   "assets": {
     "header_assets": "Assets",
     "connect_storage": "Connect Your Storage",
@@ -2895,7 +2901,8 @@
       "placeholder_note": "Enter your note here...",
       "smart_assist": "Smart Assist",
       "adding": "Adding...",
-      "update_note": "Update Note"
+      "update_note": "Update Note",
+      "updating": "Updating..."
     },
     "opportunity_tab": {
       "opportunity_details": " Opportunity Details",

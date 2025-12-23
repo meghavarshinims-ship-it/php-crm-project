@@ -265,7 +265,7 @@
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
     "manage_fields": "फील्ड प्रबंधित करें",
-    "send" : "भेजें"
+    "send": "भेजें"
   },
   "import_export": {
     "export": "निर्यात",
@@ -925,7 +925,9 @@
         "add": "टैग जोड़ें",
         "remove": "टैग हटाएं"
       }
-    }
+    },
+    "all_tags_listed_below": "यहां सभी टैग दिखाया गया है",
+    "no_tags_found": "कोई टैग नहीं मिला"
   },
   "employee": {
     "title": "कर्मचारी",
@@ -3633,14 +3635,13 @@
       "empty": "{{tab}} लॉग नहीं मिले",
       "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
     }
-  
   },
   "notification": {
-      "label_notification": "सूचना",
-      "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
-      "all": "सभी",
-      "unread": "अनपढ़ा",
-      "no_notification": "अभी तक कोई सूचना नहीं",
-      "no_unread": "कोई अनपढ़ी सूचना नहीं"
-    }
+    "label_notification": "सूचना",
+    "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
+    "all": "सभी",
+    "unread": "अनपढ़ा",
+    "no_notification": "अभी तक कोई सूचना नहीं",
+    "no_unread": "कोई अनपढ़ी सूचना नहीं"
+  }
 }
