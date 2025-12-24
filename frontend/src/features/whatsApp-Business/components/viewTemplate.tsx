@@ -216,11 +216,11 @@ export default function ViewTemplate(type: any) {
               {templateStatus === 'APPROVED' && (
                 <Check className='mr-1 h-4 w-4' />
               )}
-              {t(`whatsapp_business.temp_${templateStatus?.toLowerCase() || ''}`)}
+              {templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}
             </span>
           </div>
           <div>
-            <span>{t(`whatsapp_business.temp_${templateStatus?.toLowerCase() || ''}`)}</span>
+            <span>{templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}</span>
           </div>
         </div>
 
@@ -321,7 +321,7 @@ export default function ViewTemplate(type: any) {
               {/* Spam Complaints */}
               <div className='rounded-sm border p-3'>
                 <div className='flex items-center justify-between'>
-                  <p className='text-sm font-semibold'>Spam Complaints</p>
+                  <p className='text-sm font-semibold'>{t('whatsapp_business_report.spam_complaints')}</p>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Info className='h-4 w-4 cursor-pointer text-gray-500' />
