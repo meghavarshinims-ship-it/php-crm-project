@@ -58,7 +58,7 @@ export function WabaSelectionModal({
                                         {waba.verification_status === 'verified' && (
                                             <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
                                                 <CheckCircle className="w-3 h-3 mr-1" />
-                                                {t('software_integration.whatsapp.verified')}
+                                                {t('whatsapp.verified')}
                                             </Badge>
                                         )}
                                     </div>

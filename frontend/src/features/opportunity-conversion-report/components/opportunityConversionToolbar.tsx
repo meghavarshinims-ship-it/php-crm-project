@@ -128,7 +128,7 @@ const { t, i18n } = useTranslation();
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before searching.");
+            toast.warning(t("opportunity.please_select_date_range_before_searching"), { duration: 3000 });
             return;
         }
 
@@ -177,7 +177,7 @@ const { t, i18n } = useTranslation();
 
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.");
+            toast.warning(t("opportunity.please_select_date_range_before_exporting"), { duration: 3000 });
             return;
         }
 

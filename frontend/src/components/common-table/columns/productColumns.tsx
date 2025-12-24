@@ -197,7 +197,7 @@ export const getProductColumns = ({
                     }}
                   >
                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground font-medium text-start">Edit</span>
+                    <span className="text-sm text-muted-foreground font-medium text-start">{t("common.edit")}</span>
                   </div>
 
                   <div
@@ -210,7 +210,7 @@ export const getProductColumns = ({
                     }}
                   >
                     <Trash2 className="w-5 h-5 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground font-medium text-start">Delete</span>
+                    <span className="text-sm text-muted-foreground font-medium text-start">{t("common.delete")}</span>
                   </div>
                 </div>
               </PopoverContent>

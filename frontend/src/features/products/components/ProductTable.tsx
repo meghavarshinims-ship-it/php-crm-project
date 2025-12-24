@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Product } from '../types/product'
 import { getProductColumns } from '@/components/common-table/columns/productColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -13,7 +13,7 @@ import DeleteConfirmDialog from './ProductTable/dialogs/DeleteConfirmDialog'
 import { toast } from '@/lib/toast-utils'
 
 export default function ProductTable() {
-  const { t } = useTranslation();
+  const { t ,i18n} = useTranslation();
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
 
@@ -32,7 +32,6 @@ export default function ProductTable() {
   const [productToDelete, setProductToDelete] = useState<number | null>(null)
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
-
   // Combined filters for the pagination component
   const filters = useMemo(() => ({
     search,
@@ -42,7 +41,7 @@ export default function ProductTable() {
 
   const fetchMeta = async (currentFilters: any) => {
     try {
-      const response = await getProducts({ page: 1, per_page: 10, ...currentFilters })
+      const response = await getProducts({ page: 1, per_page: 10, ...currentFilters }, i18n.language)
       return { meta: response.meta, links: response.links }
     } catch (error) {
       console.error("Failed to fetch meta", error)
@@ -52,13 +51,17 @@ export default function ProductTable() {
 
   const fetchPage = async (pageParam: number, currentFilters: any) => {
     try {
-      const response = await getProducts({ page: pageParam, per_page: 10, ...currentFilters })
+      const response = await getProducts({ page: pageParam, per_page: 10, ...currentFilters }, i18n.language)
       return response.data
     } catch (error) {
       console.error("Failed to fetch page", error)
       return []
     }
   }
+  useEffect(() => {
+  fetchMeta(filters)
+  fetchPage(1, filters)
+  }, [filters, i18n.language])
 
   const allSelected = products.length > 0 && products.every(d => selectedRows[d.id])
 

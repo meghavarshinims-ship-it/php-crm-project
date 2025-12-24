@@ -9,6 +9,8 @@ use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use App\Constants\Pagination;
 use libphonenumber\PhoneNumberUtil;
+use App\Helpers\DynamicTranslator;
+
 class WhatsAppPhoneNumberService
 {
     protected string $accessToken;
@@ -374,6 +376,9 @@ class WhatsAppPhoneNumberService
 
     public function listPhoneNumbers(Request $request)
     {
+
+        $language = $request->get('lang', 'en');
+    
         $query = WhatsAppPhoneNumber::where('business_account_id', $this->businessAccountId);
     
         // Search functionality
@@ -410,7 +415,32 @@ class WhatsAppPhoneNumberService
             $query->where('country_code', $request->get('country_code'));
         }
         
-        return $query->orderBy('id', 'desc')
-                    ->paginate($request->get('per_page', Pagination::PER_PAGE));
+    
+           $phones = $query->orderBy('id', 'desc')
+        ->paginate($request->get('per_page', Pagination::PER_PAGE));
+
+    // ✅ Translate dynamic fields
+    $phones->getCollection()->transform(function ($item) use ($language) {
+
+        $item->country_name = DynamicTranslator::auto_translate(
+            $item->country_name,
+            $language
+        );
+
+        $item->verified_name = DynamicTranslator::auto_translate(
+            $item->verified_name,
+            $language
+        );
+
+        $item->business_name = DynamicTranslator::auto_translate(
+            $item->business_name,
+            $language
+        );
+
+        return $item;
+    });
+
+    return $phones;
+    
     }
 }

@@ -6,8 +6,8 @@ export const getWhatsappOpen = async (): Promise<any> => {
     return data.data;
 };
 
-export const getAllWhatsappTemplates = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/whatsapp-templates`);
+export const getAllWhatsappTemplates = async (lang?: string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/whatsapp-templates`, {params: { lang }});
     return data.data;
 };
 
@@ -43,8 +43,8 @@ export const updateTemplateById = async (id: number, body: any, key: string) => 
     return data.data;
 }
 
-export const getMetaBusinessStatus = async (): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/whatsapp/meta-business-status`);
+export const getMetaBusinessStatus = async (lang?: string): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp/meta-business-status`, {params: { lang }});
     return data.data;
 };
 

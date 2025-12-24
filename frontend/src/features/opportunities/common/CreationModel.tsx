@@ -357,7 +357,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success(t('common.task_updated_successfully'), { duration: 3000 })
+                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
@@ -859,21 +859,21 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
 
         // Use isRequestEmailObjEmpty for full empty check
         if (isRequestEmailObjEmpty({ ...requestEmailObj, body: body })) {
-            toast.error("Please fill all the fields", { duration: 3000 });
+            toast.error(t("opportunities.email.please_fill_all_fields"), { duration: 3000 });
             return;
         }
 
         // Also validate individual required fields (optional, for better UX)
         if (!toEmail) {
-            toast.error("Please enter recipient email", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_recipient_email"), { duration: 3000 });
             return;
         }
         if (!subject) {
-            toast.error("Please enter subject", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_subject"), { duration: 3000 });
             return;
         }
         if (!body) {
-            toast.error("Please enter body text", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_body_text"), { duration: 3000 });
             return;
         }
 

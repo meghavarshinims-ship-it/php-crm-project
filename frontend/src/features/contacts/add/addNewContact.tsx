@@ -1216,26 +1216,26 @@ function AddContact(): React.ReactElement {
                     //   value: true,
                     //   message: t("contact.add_contact_form.zip_required"),
                     // },
-                    validate: {
-                      onlyNumbers: (value: unknown) => {
-                        if (typeof value === "string" && !/^\d*$/.test(value)) {
-                          return t('common.only_allow_number');
-                        }
-                        return true;
-                      },
-                      minLength: (value: unknown) => {
-                        if (typeof value === "string" && value.length < 5) {
-                          return t("common.validation_5_digts");
-                        }
-                        return true;
-                      },
-                      maxLength: (value: unknown) => {
-                        if (typeof value === "string" && value.length > 40) {
-                          return t('common.validation_40_digts');
-                        }
-                        return true;
-                      },
-                    },
+                    // validate: {
+                    //   onlyNumbers: (value: unknown) => {
+                    //     if (typeof value === "string" && !/^\d*$/.test(value)) {
+                    //       return t('common.only_allow_number');
+                    //     }
+                    //     return true;
+                    //   },
+                    //   minLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length < 5) {
+                    //       return t("common.validation_5_digts");
+                    //     }
+                    //     return true;
+                    //   },
+                    //   maxLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length > 40) {
+                    //       return t('common.validation_40_digts');
+                    //     }
+                    //     return true;
+                    //   },
+                    // },
 
                   }}
                   handleInputTrim={(val: string) => {
