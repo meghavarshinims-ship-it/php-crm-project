@@ -3276,7 +3276,11 @@
           "failed_to_save_template": "Falha ao salvar o modelo",
           "only_image_files_allowed": "Somente arquivos de imagem são permitidos",
           "only_video_files_allowed": "Somente arquivos de vídeo são permitidos",
-          "only_document_files_allowed": "Somente documentos (PDF, DOCX, etc.) são permitidos"
+          "only_document_files_allowed": "Somente documentos (PDF, DOCX, etc.) são permitidos",
+          "meta_status_active": "ATIVO",
+          "meta_status_warning": "AVISO",
+          "meta_status_under_review": "EM ANÁLISE",
+          "meta_status_error": "ERRO"
         },
         "integrations": {
           "whatsapp": {

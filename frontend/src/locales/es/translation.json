@@ -3570,7 +3570,11 @@
     "failed_to_save_template": "No se pudo guardar la plantilla",
     "only_image_files_allowed": "Solo se permiten archivos de imagen",
     "only_video_files_allowed": "Solo se permiten archivos de video",
-    "only_document_files_allowed": "Solo se permiten documentos (PDF, DOCX, etc.)"
+    "only_document_files_allowed": "Solo se permiten documentos (PDF, DOCX, etc.)",
+    "meta_status_active": "ACTIVO",
+    "meta_status_warning": "ADVERTENCIA",
+    "meta_status_under_review": "EN REVISIÓN",
+    "meta_status_error": "ERROR"
   },
   "integrations": {
     "whatsapp": {
