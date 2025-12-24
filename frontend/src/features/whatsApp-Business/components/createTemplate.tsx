@@ -67,7 +67,7 @@ export default function CreateTemplate(type: any) {
         if (typeof msg === "string" && msg.trim()) return msg;
 
         const status = resOrErr?.status || resOrErr?.response?.status;
-        return status ? `Request failed with status ${status}` : "Failed to save template";
+        return status ? `Request failed with status ${status}` : t("whatsapp_business.failed_to_save_template");
     };
 
     const validateForm = () => {
@@ -127,10 +127,10 @@ export default function CreateTemplate(type: any) {
             return true;
         toast(
             activeTab === "image"
-                ? "Only image files are allowed"
+                ? t("whatsapp.only_image_files_allowed")
                 : activeTab === "video"
-                    ? "Only video files are allowed"
-                    : "Only documents (pdf, docx, etc.) are allowed",
+                    ? t("whatsapp.only_video_files_allowed")
+                    : t("whatsapp.only_documents_allowed"),
             {
                 duration: 3000,
             }
@@ -889,8 +889,8 @@ export default function CreateTemplate(type: any) {
                                     allowFullScreen
                                 />
                                 <h2 className="font-medium">{titleText}</h2>
-                                <h3 className="font-medium">{form.name || "Location Name"}</h3>
-                                <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || "Location Address"}</p>
+                                <h3 className="font-medium">{form.name || t("whatsapp_business.location_name")}</h3>
+                                <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || t("whatsapp_business.location_address")}</p>
                                 {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
                                 <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
