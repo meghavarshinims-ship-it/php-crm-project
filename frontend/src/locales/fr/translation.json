@@ -51,7 +51,7 @@
     "canceling": "Annulation...",
     "no_data_found": "Aucune donnée trouvée",
     "noDataFound": "Aucune donnée trouvée",
-    "invalid_image": "Veuillez télécharger une image valide : pé énné gé, ji pé gé, ji pé é gé",
+    "invalid_image": "Utilisez le format ji pé é gé/pé énné gé, ",
     "invalid_image_size": "La taille de l'image doit être inférieure à 2 Mo",
     "invalid_file": "Veuillez télécharger un fichier valide",
     "pick_a_date": "Choisir une date",

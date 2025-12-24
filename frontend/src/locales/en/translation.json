@@ -51,7 +51,7 @@
     "canceling": "Canceling...",
     "no_data_found": "No data found",
     "noDataFound": "No data found",
-    "invalid_image": "Please upload a valid JPEG or PNG image",
+    "invalid_image": "Use JPEG/PNG format",
     "invalid_image_size": "Image size must be under 2MB",
     "invalid_file": "Please upload a valid file",
     "pick_a_date": "Pick a date",
