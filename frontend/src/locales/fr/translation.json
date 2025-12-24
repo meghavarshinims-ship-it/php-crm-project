@@ -409,7 +409,12 @@
     "region": "Région",
     "monthly_price": "Prix Mensuel",
     "no_numbers": "Aucun numéro trouvé",
-    "proceed": "Procéder à l'Achat"
+    "proceed": "Procéder à l'Achat",
+    "name": "Nom",
+    "message_limit": "Limite de messagerie",
+    "status": "Statut",
+    "activate": "Activer",
+    "deactivate": "Désactiver"
   },
   "dashboard": {
     "main_menu": "MENU PRINCIPAL",
@@ -771,7 +776,11 @@
         "send_failed": "Échec de l’envoi de l’e-mail",
         "body_required": "Veuillez saisir le corps de l’e-mail",
         "mail_log_delete_success": "Journal d’e-mail supprimé avec succès",
-        "mail_log_delete_failed": "Échec de la suppression du journal d’e-mail"
+        "mail_log_delete_failed": "Échec de la suppression du journal d’e-mail",
+        "validation_add_recipient": "Veuillez ajouter au moins un destinataire",
+        "validation_invalid_email": "Veuillez entrer une adresse e-mail valide",
+        "email_sent_successfully": "E-mail envoyé avec succès",
+        "validation_add_subject": "Veuillez ajouter un objet"
       },
       "client_notes_tab": {
         "no_notes_title": "Aucune note pour le moment",
@@ -1304,6 +1313,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "Nom légal de l'entreprise",
+    "placeholder_country": "Rechercher ou sélectionner un pays",
     "placeholder_company_email": "Entrez l'email de l'entreprise",
     "placeholder_company_phone": "Entrez le numéro de téléphone",
     "placeholder_company_website": "https://www.example.com",

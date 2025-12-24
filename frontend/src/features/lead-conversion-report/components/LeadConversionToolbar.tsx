@@ -68,7 +68,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             setVisibleMonth(firstDay);
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500},  i18n.language);
+                const res = await listTeamMembers({ page: 1, limit: 500, lang:i18n.language}, );
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch { }
 

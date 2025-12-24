@@ -679,7 +679,11 @@
         "send_failed": "Error al enviar el correo",
         "body_required": "Por favor, ingresa el cuerpo del correo",
         "mail_log_delete_success": "Registro de correo eliminado correctamente",
-        "mail_log_delete_failed": "Error al eliminar el registro de correo"
+        "mail_log_delete_failed": "Error al eliminar el registro de correo",
+        "validation_add_recipient": "Por favor, agrega al menos un destinatario",
+        "validation_invalid_email": "Por favor, ingresa una dirección de correo válida",
+        "email_sent_successfully": "Correo enviado exitosamente",
+        "validation_add_subject": "Por favor, agrega el asunto del correo"
       },
       "client_notes_tab": {
         "no_notes_title": "Aún no hay notas",
@@ -1208,6 +1212,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "Nombre legal de la empresa",
+    "placeholder_country": "Buscar o seleccionar país",
     "placeholder_company_email": "Ingrese el correo de la empresa",
     "placeholder_company_phone": "Ingrese el número de teléfono",
     "placeholder_company_website": "https://www.example.com",
@@ -3288,7 +3293,12 @@
     "region": "Região",
     "monthly_price": "Preço Mensal",
     "no_numbers": "Nenhum número encontrado",
-    "proceed": "Prosseguir para Comprar"
+    "proceed": "Prosseguir para Comprar",
+    "name": "Nombre",
+    "message_limit": "Límite de mensajes",
+    "status": "Estado",
+    "activate": "Activar",
+    "deactivate": "Desactivar"
   },
   "reseller": {
     "title": "Revendedores",

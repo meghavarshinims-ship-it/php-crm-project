@@ -410,7 +410,12 @@
     "region": "क्षेत्र",
     "monthly_price": "मासिक कीमत",
     "no_numbers": "कोई नंबर नहीं मिले",
-    "proceed": "खरीदारी के लिए आगे बढ़ें"
+    "proceed": "खरीदारी के लिए आगे बढ़ें",
+    "name": "नाम",
+    "message_limit": "संदेश सीमा",
+    "status": "स्थिति",
+    "activate": "सक्रिय करें",
+    "deactivate": "निष्क्रिय करें"
   },
   "dashboard": {
     "main_menu": "मुख्य मेनू",
@@ -779,7 +784,11 @@
         "send_failed": "ईमेल भेजने में विफल",
         "body_required": "कृपया ईमेल का बॉडी दर्ज करें",
         "mail_log_delete_success": "मेल लॉग सफलतापूर्वक हटाया गया",
-        "mail_log_delete_failed": "मेल लॉग हटाने में विफल"
+        "mail_log_delete_failed": "मेल लॉग हटाने में विफल",
+        "validation_add_recipient": "कृपया कम से कम एक प्राप्तकर्ता जोड़ें",
+        "validation_invalid_email": "कृपया एक मान्य ईमेल पता दर्ज करें",
+        "email_sent_successfully": "ईमेल सफलतापूर्वक भेजा गया",
+        "validation_add_subject": "कृपया ईमेल का विषय दर्ज करें"
       },
       "client_notes_tab": {
         "no_notes_title": "अभी तक कोई नोट्स नहीं",
@@ -1309,6 +1318,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "कानूनी कंपनी नाम",
+    "placeholder_country": "देश खोजें या चुनें",
     "placeholder_company_email": "कंपनी ईमेल दर्ज करें",
     "placeholder_company_phone": "फ़ोन नंबर दर्ज करें",
     "placeholder_company_website": "https://www.example.com",
@@ -1848,6 +1858,7 @@
     "failed_to_search_templates": "टेम्पलेट खोजने में विफल। कृपया पुनः प्रयास करें।",
     "edit": "संपादित करें",
     "delete": "हटाएँ",
+    "activate": "सक्रिय करें",
     "view_report": "रिपोर्ट देखें",
     "unknown": "अज्ञात",
     "rejected": "अस्वीकृत",
@@ -1986,7 +1997,9 @@
       "config_save_failed": "जेमिनी सेटिंग्स सहेजने में विफल",
       "config_deleted": "जेमिनी सेटिंग्स हटाई गईं!",
       "delete_failed": "जेमिनी सेटिंग्स हटाने में विफल",
-      "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं?"
+      "confirm_delete_config": "क्या आप वाकई इस सेटिंग को हटाना चाहते हैं?",
+      "openai_connected_warning": "ओपनएआई पहले से ही कनेक्ट है। जेमिनी को सक्षम करने के लिए पहले इसे डिस्कनेक्ट करें।",
+      "disabled_openai_connected": "अक्षम (ओपनएआई कनेक्टेड है)"
     },
     "sendgrid": {
       "name": "सेंडग्रिड",
