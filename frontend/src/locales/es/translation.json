@@ -51,7 +51,7 @@
     "canceling": "Cancelando...",
     "no_data_found": "No se encontraron datos",
     "noDataFound": "No se encontraron datos",
-    "invalid_image": "Suba una imagen válida de tipo pe ene ge, je pe ge, je pe e ge",
+    "invalid_image": "Use el formato je pe e ge/pe ene ge",
     "invalid_image_size": "El tamaño de la imagen debe ser inferior a 2 MB",
     "invalid_file": "Suba un archivo válido",
     "pick_a_date": "Seleccione una fecha",
