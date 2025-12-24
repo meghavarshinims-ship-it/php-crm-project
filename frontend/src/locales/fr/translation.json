@@ -294,7 +294,8 @@
     "delete_mail_log": "Supprimer le journal des e-mails",
     "delete_mail_log_confirmation": "Êtes-vous sûr de vouloir supprimer ce journal d’e-mails ?",
     "excel_dowload_success": "Excel téléchargé avec succès !",
-    "excel_dowload_failed": "Échec de l’exportation Excel."
+    "excel_dowload_failed": "Échec de l’exportation Excel.",
+    "search_timezones": "Rechercher des fuseaux horaires..."
   },
   "import_export": {
     "export": "Exporter",
@@ -2890,7 +2891,13 @@
         "no_notes": "Aucune note pour l'instant",
         "notes_desc": "Ajoutez une note pour capturer vos pensées ou mises à jour.",
         "add_note": "Ajouter une Note",
-        "discard": "Abandonner"
+        "discard": "Abandonner",
+        "note": "Note",
+        "placeholder_note": "Entrez votre note ici...",
+        "smart_assist": "Assistant intelligent",
+        "adding": "Ajout en cours...",
+        "update_note": "Mettre à jour la note",
+        "updating": "Mise à jour en cours..."
       },
       "tasks": {
         "assigned_to": "Assigné à",
@@ -3016,6 +3023,18 @@
       "text": "Texte",
       "email": "E-mail"
     },
+    "notes": {
+        "no_notes": "Aucune note pour l'instant",
+        "notes_desc": "Ajoutez une note pour capturer vos pensées ou mises à jour.",
+        "add_note": "Ajouter une Note",
+        "discard": "Abandonner",
+        "note": "Note",
+        "placeholder_note": "Entrez votre note ici...",
+        "smart_assist": "Assistant intelligent",
+        "adding": "Ajout en cours...",
+        "update_note": "Mettre à jour la note",
+        "updating": "Mise à jour en cours..."
+      },
     "export_title": "Exporter",
     "import_title": "Importer",
     "export_description": "Exporter les opportunités en CSV ou PDF",

@@ -294,7 +294,8 @@
      "delete_mail_log" : "Delete Mail Log",
      "delete_mail_log_confirmation" : "Are you sure you want to delete this mail log?",
      "excel_dowload_success" : "Excel downloaded successfully!",
-     "excel_dowload_failed" : "Failed to export Excel."
+     "excel_dowload_failed" : "Failed to export Excel.",
+     "search_timezones": "Search timezones..."
   },
   "import_export": {
     "export": "Export",
