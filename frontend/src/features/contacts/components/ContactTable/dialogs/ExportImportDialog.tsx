@@ -132,7 +132,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       const response = await getContacts({ lang: i18n.language });
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
-      toast.success(t("import_export.import_success"), { duration: 3000 })
+      toast.success(t("opportunity.import_success"), { duration: 3000 })
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
@@ -141,7 +141,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       if (resData && resData.message) {
         toast.error(
           resData.failures_count
-            ? t("import_export.import_failed_with_count", {
+            ? t("import_export.failed_import_opportunity", {
               count: resData.failures_count,
             })
             : resData.message,
