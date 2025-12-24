@@ -295,6 +295,7 @@
     "delete_mail_log_confirmation": "هل أنت متأكد أنك تريد حذف سجل البريد هذا؟",
     "excel_dowload_success": "تم تنزيل ملف إكسل بنجاح!",
     "excel_dowload_failed": "فشل تصدير ملف إكسل.",
+    "search_timezones": "ابحث عن المناطق الزمنية...",
     "favorite": "مفضلة",
     "normal": "عادية",
     "email_marked_as": "تم تحديد البريد ك",
@@ -728,7 +729,7 @@
         "no_call_found": "لم يتم العثور على أي مكالمات.",
         "message": "سجّل أو جدولة مكالمة لتتبع تفاعلاتك.",
         "dial_button": "اتصل الآن",
-        "connect_twilio": "ربط Twilio",
+        "connect_twilio": "ربط تويليو",
         "no_number": "لا يوجد رقم",
         "call_disconnected": "تم إنهاء المكالمة",
         "call_log_delete_success": "تم حذف سجل المكالمة بنجاح",
@@ -3182,7 +3183,13 @@
         "no_notes": "لا توجد ملاحظات بعد",
         "notes_desc": "أضف ملاحظة لتسجيل أفكارك أو تحديثاتك.",
         "add_note": "إضافة ملاحظة",
-        "discard": "تجاهل"
+        "discard": "تجاهل",
+        "note": "ملاحظة",
+        "placeholder_note": "أدخل ملاحظتك هنا...",
+        "smart_assist": "المساعد الذكي",
+        "adding": "جارٍ الإضافة...",
+        "update_note": "تحديث الملاحظة",
+        "updating": "جارٍ التحديث..."
       },
       "tasks": {
         "assigned_to": "مُعيّن إلى",

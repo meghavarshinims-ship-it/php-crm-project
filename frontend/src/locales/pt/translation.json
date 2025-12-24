@@ -295,6 +295,7 @@
     "delete_mail_log_confirmation": "Tem certeza de que deseja excluir este registro de e-mail?",
     "excel_dowload_success": "Excel baixado com sucesso!",
     "excel_dowload_failed": "Falha ao exportar o Excel.",
+    "search_timezones": "Pesquisar fusos horários...",
     "favorite": "Favorito",
     "normal": "Normal",
     "email_marked_as": "E-mail marcado como",
@@ -663,7 +664,7 @@
         "no_call_found": "Nenhuma chamada encontrada.",
         "message": "Registre ou agende uma chamada para acompanhar suas interações.",
         "dial_button": "Ligar agora",
-        "connect_twilio": "Conectar Twilio",
+        "connect_twilio": "Conecte o Twilio",
         "no_number": "Nenhum número",
         "call_disconnected": "A chamada foi desconectada",
         "call_log_delete_success": "Registro de chamada excluído com sucesso",
@@ -2045,7 +2046,13 @@
         "no_notes": "Nenhuma nota ainda",
         "notes_desc": "Adicione uma nota para registrar seus pensamentos ou atualizações.",
         "add_note": "Adicionar Nota",
-        "discard": "Descartar"
+        "discard": "Descartar",
+        "note": "Nota",
+        "placeholder_note": "Digite sua nota aqui...",
+        "smart_assist": "Assistente Inteligente",
+        "adding": "Adicionando...",
+        "update_note": "Atualizar nota",
+        "updating": "Atualizando..."
       },
       "tasks": {
         "assigned_to": "Atribuído a",
@@ -3400,6 +3407,18 @@
           "initiated_message": "A importação de contatos foi iniciada."
         }
       }
+    },
+    "notes": {
+      "no_notes": "Nenhuma nota ainda",
+      "notes_desc": "Adicione uma nota para registrar seus pensamentos ou atualizações.",
+      "add_note": "Adicionar Nota",
+      "discard": "Descartar",
+      "note": "Nota",
+      "placeholder_note": "Digite sua nota aqui...",
+      "smart_assist": "Assistente Inteligente",
+      "adding": "Adicionando...",
+      "update_note": "Atualizar nota",
+      "updating": "Atualizando..."
     },
     "opportunity_name": "Nome da oportunidade",
     "contact": "Contato",

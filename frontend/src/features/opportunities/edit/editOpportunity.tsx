@@ -1570,12 +1570,12 @@ function ChatSection({
                     contactData.dnd_whatsapp !== 1) ? (
                   contactData.dnd_sms === 1 ? (
                     <div className='text-center text-sm text-gray-500'>
-                      You are on Do Not Disturb mode. You can't send messages.
+                      {t("common.do_not_complete_api")}
                     </div>
                   ) : twilioStatus ?
                     (!contactData?.phone_no) ? (
                       <div className='text-center text-sm text-gray-500'>
-                        Please add a phone number to send messages.
+                       {t("contact.details.sms.phone_no_miss")}
                       </div>
                     ) :
                       (
@@ -1707,18 +1707,18 @@ function ChatSection({
                             navigate({ to: `/${identifier}/integrations` })
                           }
                         >
-                          {t("opportunity.calls_opportunity.connect_twilio")}
+                          {t("contact.details.calls.connect_twilio")}
                         </Button>
                       </div>
                     )
                 ) : contactData.dnd_whatsapp === 1 ? (
                   <div className='text-center text-sm text-gray-500'>
-                    You are on Do Not Disturb mode. You can't send messages.
+                    {t("common.do_not_complete_api")}
                   </div>
                 ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ?
                   (!contactData?.phone_no) ? (
                     <div className='text-center text-sm text-gray-500'>
-                      Please add a phone number to send messages.
+                      {t("contact.details.sms.phone_no_miss")}
                     </div>
                   ) :
                     (
@@ -1728,10 +1728,10 @@ function ChatSection({
                           onClick={() => setOpenStartWithTemplate(true)}
                         >
                           <p className='text-xs font-semibold'>
-                            Please make sure to use the template before starting a chat.
+                               {t("contact.details.whatsapp_messanger.template_miss_msg")}
                           </p>
                           <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                            Use Template
+                           {t("contact.details.whatsapp_messanger.use_template")}
                           </p>
                         </div>
                       </div>
@@ -1742,7 +1742,7 @@ function ChatSection({
                         className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                       >
-                        Connect WhatsApp
+                        {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                       </Button>
                     </div>
                   )}
@@ -3829,7 +3829,7 @@ const EditOpportunities = ({ }) => {
                     disabled={!opportunityData?.contact?.phone_no}
                   >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('phone.connect_twillio')}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('contact.details.calls.connect_twilio')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -3958,7 +3958,7 @@ const EditOpportunities = ({ }) => {
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div> */}
               <span className='text-lg font-medium text-black'>
-                {showTextChat ? 'Text' : 'WhatsApp'}
+                {showTextChat ? t("contact.details.tabs.text") : t("common.whatsapp")}
               </span>
               <div className='flex items-center gap-2'>
                 <Button

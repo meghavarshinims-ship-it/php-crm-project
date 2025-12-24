@@ -296,6 +296,7 @@
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
     "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।",
+    "search_timezones": "समय क्षेत्र खोजें...",
     "favorite": "पसंदीय",
     "normal": "साधारण",
     "email_marked_as": "ईमेल चिह्नित करेंगे कि",
@@ -2962,7 +2963,13 @@
       "no_notes": "अभी तक कोई नोट नहीं",
       "notes_desc": "अपने विचार या अपडेट्स रिकॉर्ड करने के लिए एक नोट जोड़ें।",
       "add_note": "नोट जोड़ें",
-      "discard": "खारिज करें"
+      "discard": "खारिज करें",
+      "note": "नोट",
+      "placeholder_note": "यहाँ अपनी नोट दर्ज करें...",
+      "smart_assist": "स्मार्ट असिस्ट",
+      "adding": "जोड़ा जा रहा है...",
+      "update_note": "नोट अपडेट करें",
+      "updating": "अपडेट किया जा रहा है..."
     },
     "opportunity_tab": {
       "opportunity_details": "अवसर विवरण",

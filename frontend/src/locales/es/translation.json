@@ -295,6 +295,7 @@
     "delete_mail_log_confirmation": "¿Está seguro de que desea eliminar este registro de correo?",
     "excel_dowload_success": "¡Excel descargado correctamente!",
     "excel_dowload_failed": "Error al exportar Excel.",
+    "search_timezones": "Buscar zonas horarias...",
     "favorite": "Favorito",
     "normal": "Normal",
     "email_marked_as": "Correo marcado como",
@@ -630,7 +631,7 @@
         "no_call_found": "No se encontraron llamadas.",
         "message": "Registra o programa una llamada para seguir tus interacciones.",
         "dial_button": "Llamar ahora",
-        "connect_twilio": "Conectar Twilio",
+        "connect_twilio": "Conecta Twilio",
         "no_number": "Sin número",
         "call_disconnected": "La llamada se ha desconectado",
         "call_log_delete_success": "Registro de llamada eliminado correctamente",
@@ -2010,7 +2011,13 @@
         "no_notes": "Aún no hay notas",
         "notes_desc": "Añade una nota para capturar tus pensamientos o actualizaciones.",
         "add_note": "Añadir Nota",
-        "discard": "Descartar"
+        "discard": "Descartar",
+        "note": "Nota",
+        "placeholder_note": "Ingrese su nota aquí...",
+        "smart_assist": "Asistente Inteligente",
+        "adding": "Agregando...",
+        "update_note": "Actualizar nota",
+        "updating": "Actualizando..."
       },
       "tasks": {
         "assigned_to": "Asignado A",
