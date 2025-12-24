@@ -452,13 +452,14 @@ export function useFieldsConfiguration() {
     const [fieldsConfig, setFieldsConfig] = useState([])
     const [isLoading, setIsLoading] = useState(false)
     const setReorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.setReorderedOpportunitiesTableHeaders)
+    const { t } = useTranslation();
 
     const updateFieldsConfiguration = async (requestData: any) => {
         setIsLoading(true)
         try {
             setIsLoading(false)
             const response = await updateOpportunityTableReorder(requestData)
-            toast.success('Fields configuration updated successfully!', { duration: 3000 })
+            toast.success(t("opportunity.fields_configuration_updated_successfully"), { duration: 3000 })
             setFieldsConfig(response?.opportunity_listing_settings?.listing)
             setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
             return response?.opportunity_listing_settings?.listing

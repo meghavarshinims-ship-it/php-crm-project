@@ -120,8 +120,8 @@ export const DeletePipeline = async (id: number | string, payload: any) => {
   return data;
 };
 
-export const getIndustryTypes = async () => {
-  const { data } = await axios.get(`/industry-types`);
+export const getIndustryTypes = async (lang?: string) => {
+  const { data } = await axios.get(`/industry-types`, { params: { lang } });
   return data.data;
 };
 

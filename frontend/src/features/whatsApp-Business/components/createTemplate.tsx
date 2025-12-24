@@ -686,7 +686,7 @@ export default function CreateTemplate(type: any) {
                                     {templateId ? t("whatsapp_business.updating_template") : t("whatsapp_business.creating_template")}
                                 </>
                             ) : (
-                                templateId ? t("whatsapp_business.update_template") : t("whatsapp_business.create_template")
+                                templateId ? t("whatsapp_business.edit_heading") : t("whatsapp_business.add_heading")
                             )}
                         </Button>
                     </div>

@@ -277,7 +277,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         )
 
       await createOpportunity(dataToSend)
-      toast.success('Opportunity added successfully', { duration: 3000 })
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       resetForm()
       navigate({ to: `/${identifier}/opportunities` })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] });
@@ -353,11 +353,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   useEffect(() => {
     Promise.all([
       safeFetch(getPipelines, setPipelines),
-      safeFetch(getStatuses, setStatuses),
-      safeFetch(getTags, setTags, "getTags"),
+      safeFetch(getStatuses.bind(null, i18n.language), setStatuses),
+      safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
       // safeFetch(getContact, setContact),
       // safeFetch(getSources, setSources),
-      safeFetch(getIndustryTypes, setIndustryTypes),
+      safeFetch(getIndustryTypes.bind(null, i18n.language), setIndustryTypes),
     ])
 
     if (selectedPipeline) {

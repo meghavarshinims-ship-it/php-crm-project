@@ -187,6 +187,10 @@ export const PhoneNumberListView = () => {
         }
     };
 
+    useEffect(() => {
+        fetchData();
+    }, [i18n.language]);
+
     const fetchSearchResults = async (query: string) => {
         if (!query.trim()) {
             fetchData();
@@ -393,13 +397,13 @@ export const WhatsAppBusiness = () => {
         };
 
         checkMetaStatus();
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         const loadTemplates = async () => {
             try {
                 setTemplatesLoading(true);
-                const data = await getAllWhatsappTemplates();
+                const data = await getAllWhatsappTemplates(i18n.language);
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
@@ -413,7 +417,9 @@ export const WhatsAppBusiness = () => {
         };
 
         loadTemplates();
-    }, []);
+    }, [i18n.language]);
+    
+
 
     const handleCreateTemplate = async () => {
         try {
@@ -486,7 +492,7 @@ export const WhatsAppBusiness = () => {
             }
 
             // Reload templates after sync
-            const data = await getAllWhatsappTemplates();
+            const data = await getAllWhatsappTemplates(i18n.language);
             setTemplates(Array.isArray(data) ? data : []);
 
             toast.success(t('whatsapp.templates_synced_successfully'));
@@ -541,7 +547,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {metaStatus}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)}
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -553,7 +559,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {verificationStatus}
+                                {t(`whatsapp_business.${verificationStatus}`)}
                             </Badge>
                         </div>
                     </div>

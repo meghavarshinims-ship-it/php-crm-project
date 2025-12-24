@@ -62,10 +62,16 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      toast.success(`Opportunities exported as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.success(
+        t("opportunities_exported_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
       setOpen(false);
     } catch (error) {
-      toast.error(`Failed to export opportunities as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.error(
+        t("opportunities_export_failed_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
     } finally {
       setLoading(false)
     }
