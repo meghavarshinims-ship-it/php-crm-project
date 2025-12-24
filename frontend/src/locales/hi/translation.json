@@ -295,7 +295,11 @@
     "delete_mail_log": "मेल लॉग हटाएँ",
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
-    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।"
+    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।",
+    "favorite": "पसंदीय",
+    "normal": "साधारण",
+    "email_marked_as": "ईमेल चिह्नित करेंगे कि",
+    "failed_to_mark_as_star": "स्टार मार्क करने में विफल"
   },
   "import_export": {
     "export": "निर्यात",

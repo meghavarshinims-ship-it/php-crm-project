@@ -294,7 +294,11 @@
     "delete_mail_log": "Excluir registro de e-mail",
     "delete_mail_log_confirmation": "Tem certeza de que deseja excluir este registro de e-mail?",
     "excel_dowload_success": "Excel baixado com sucesso!",
-    "excel_dowload_failed": "Falha ao exportar o Excel."
+    "excel_dowload_failed": "Falha ao exportar o Excel.",
+    "favorite": "Favorito",
+    "normal": "Normal",
+    "email_marked_as": "E-mail marcado como",
+    "failed_to_mark_as_star": "Falha ao marcar como estrela"
   },
   "import_export": {
     "export": "Exportar",
