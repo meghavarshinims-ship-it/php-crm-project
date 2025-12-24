@@ -67,7 +67,7 @@ export default function CreateTemplate(type: any) {
         if (typeof msg === "string" && msg.trim()) return msg;
 
         const status = resOrErr?.status || resOrErr?.response?.status;
-        return status ? `Request failed with status ${status}` : "Failed to save template";
+        return status ? `Request failed with status ${status}` : t("whatsapp_business.failed_to_save_template");
     };
 
     const validateForm = () => {
@@ -127,10 +127,10 @@ export default function CreateTemplate(type: any) {
             return true;
         toast(
             activeTab === "image"
-                ? "Only image files are allowed"
+                ? t("whatsapp.only_image_files_allowed")
                 : activeTab === "video"
-                    ? "Only video files are allowed"
-                    : "Only documents (pdf, docx, etc.) are allowed",
+                    ? t("whatsapp.only_video_files_allowed")
+                    : t("whatsapp.only_documents_allowed"),
             {
                 duration: 3000,
             }

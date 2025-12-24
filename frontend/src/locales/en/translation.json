@@ -3578,7 +3578,10 @@
     "please_fill_all_required_fields": "Please fill all required fields",
     "template_updated_successfully": "Template updated successfully",
     "template_created_successfully": "Template created successfully",
-    "failed_to_save_template": "Failed to save template"
+    "failed_to_save_template": "Failed to save template",
+    "only_image_files_allowed": "Only image files are allowed",
+    "only_video_files_allowed": "Only video files are allowed",
+    "only_document_files_allowed": "Only documents (pdf, docx, etc.) are allowed"
   },
   "integrations": {
     "whatsapp": {
