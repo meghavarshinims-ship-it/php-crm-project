@@ -2800,6 +2800,23 @@
     "search_users": "select search users",
     "save_changes": "save changes",
     "header_add_opportunity": "Add Opportunity",
+    "filter_apply_failed": "Failed to apply filter ({{error}})",
+    "fields_configuration_updated_successfully": "Fields configuration updated successfully!",
+    "pipeline_deleted_successfully": "Pipeline deleted successfully",
+    "source_created_successfully": "Source created successfully",
+    "source_selected": "Selected source: {{source}}",
+    "no_opportunities_to_export": "No opportunities to export",
+    "export_filtered_opportunities_failed": "Failed to export filtered opportunities",
+    "opportunities_exported_as": "Opportunities exported as {{format}}",
+    "opportunities_export_failed_as": "Failed to export opportunities as {{format}}",
+    "please_select_date_range_before_searching": "Please select a date range before searching.",
+    "please_select_date_range_before_exporting": "Please select a date range before exporting.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "Failed to load more opportunities",
+      "reorder_deals_failed": "Failed to reorder deals",
+      "deal_moved_successfully": "Successfully moved to {{stage}}",
+      "opportunity_stage_update_failed": "Failed to update opportunity stage"
+    },
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2994,7 +3011,11 @@
       "body_text": " Body Text",
       "sending": "Sending...",
       "send": "Send",
-      "smart_assist": "Smart Assist"
+      "smart_assist": "Smart Assist",
+      "please_fill_all_fields": "Please fill all the fields",
+      "please_enter_recipient_email": "Please enter recipient email",
+      "please_enter_subject": "Please enter subject",
+      "please_enter_body_text": "Please enter body text"
     },
     "notes": {
       "no_notes": "  No notes yet",

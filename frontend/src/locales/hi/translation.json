@@ -2764,7 +2764,23 @@
     "pipeline_updated_successfully": "पाइपलाइन सफलतापूर्वक अपडेट की गई",
     "header_add_opportunity": "अवसर जोड़ें",
     "pipeline_load_failed": "पाइपलाइन डेटा लोड करने में विफल",
-    
+    "filter_apply_failed": "फ़िल्टर लागू करने में विफल ({{error}})",
+    "fields_configuration_updated_successfully": "फ़ील्ड्स कॉन्फ़िगरेशन सफलतापूर्वक अपडेट किया गया!",
+    "pipeline_deleted_successfully": "पाइपलाइन सफलतापूर्वक हटाई गई",
+    "source_created_successfully": "स्रोत सफलतापूर्वक बनाया गया",
+    "source_selected": "चयनित स्रोत: {{source}}",
+    "no_opportunities_to_export": "निर्यात करने के लिए कोई अवसर नहीं हैं",
+    "export_filtered_opportunities_failed": "फ़िल्टर किए गए अवसरों को निर्यात करने में विफल",
+    "opportunities_exported_as": "अवसर {{format}} के रूप में निर्यात किए गए",
+    "opportunities_export_failed_as": "Failed to export opportunities as {{format}}",
+    "please_select_date_range_before_searching": "कृपया खोजने से पहले दिनांक सीमा चुनें।",
+    "please_select_date_range_before_exporting": "कृपया निर्यात करने से पहले दिनांक सीमा चुनें।",
+    "kanban_view": {
+      "load_more_opportunities_failed": "अधिक अवसर लोड करने में विफल",
+      "reorder_deals_failed": "डील्स को पुनः क्रमबद्ध करने में विफल",
+      "deal_moved_successfully": "{{stage}} में सफलतापूर्वक स्थानांतरित किया गया",
+      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल"
+    },    
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
       "label_primary": "प्राथमिक",
@@ -2957,7 +2973,11 @@
       "body_text": "मुख्य पाठ",
       "sending": "भेज रहा है...",
       "send": "भेजें",
-      "smart_assist": "स्मार्ट सहायता"
+      "smart_assist": "स्मार्ट सहायता",
+      "please_fill_all_fields": "कृपया सभी फ़ील्ड भरें",
+      "please_enter_recipient_email": "कृपया प्राप्तकर्ता का ईमेल दर्ज करें",
+      "please_enter_subject": "कृपया विषय दर्ज करें",
+      "please_enter_body_text": "कृपया संदेश का मुख्य पाठ दर्ज करें"
     },
     "notes": {
       "no_notes": "अभी तक कोई नोट नहीं",
