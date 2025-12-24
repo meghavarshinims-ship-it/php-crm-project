@@ -173,7 +173,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                         <div className="">
                           <p className="font-medium">{file.name}</p>
                           <p className="text-xs text-gray-500">
-                            {(file.size / 1024).toFixed(0)} {t("common.uploaded")}
+                            {(file.size / 1024).toFixed(0)} {t("import_export.kb_uploaded")}
                           </p>
                         </div>
                       </div>
