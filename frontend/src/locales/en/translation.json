@@ -3634,7 +3634,14 @@
     "failed_to_save_template": "Failed to save template",
     "only_image_files_allowed": "Only image files are allowed",
     "only_video_files_allowed": "Only video files are allowed",
-    "only_document_files_allowed": "Only documents (pdf, docx, etc.) are allowed"
+    "only_document_files_allowed": "Only documents (pdf, docx, etc.) are allowed",
+    "pending": "Pending",
+    "verified": "Verified",
+    "approved": "Approved",
+    "meta_status_active": "ACTIVE",
+    "meta_status_warning": "WARNING",
+    "meta_status_under_review": "UNDER REVIEW",
+    "meta_status_error": "ERROR"
   },
   "integrations": {
     "whatsapp": {

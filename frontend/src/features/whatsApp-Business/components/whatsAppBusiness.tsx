@@ -397,7 +397,7 @@ export const WhatsAppBusiness = () => {
         };
 
         checkMetaStatus();
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         const loadTemplates = async () => {
@@ -547,7 +547,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {metaStatus}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)}
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -559,7 +559,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {verificationStatus}
+                                {t(`whatsapp_business.${verificationStatus}`)}
                             </Badge>
                         </div>
                     </div>
