@@ -30,7 +30,6 @@ export const DocumentViewer = ({ file, isOpen, onClose, module }: { file: any; i
     const loadDocument = async () => {
         setLoading(true);
         setError(null);
-        debugger
         try {
             const name = module === 'contacts' ? file.name : file.file_name;
             const fileType = getFileType(name);
