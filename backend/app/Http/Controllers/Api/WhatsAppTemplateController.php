@@ -13,6 +13,7 @@ use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use Log;
+use App\Helpers\DynamicTranslator;
 class WhatsAppTemplateController extends Controller
 {
     protected WhatsAppTemplateService $templateService;
@@ -31,6 +32,8 @@ class WhatsAppTemplateController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $lang = $request->query('lang', 'en');
+
         try {
             $selectedWaba = WhatsAppWabaAccount::getSelected();
             
@@ -51,12 +54,12 @@ class WhatsAppTemplateController extends Controller
             $templates = $query->orderBy('created_at', 'desc')->get();
 
             // Format name for each template
-            $templateData = $templates->map(function ($template) {
+            $templateData = $templates->map(function ($template) use ($lang) {
                 return [
                     'id' => $template->id,
-                    'name' => ucwords(str_replace('_', ' ', $template->name)),
+                    'name' => DynamicTranslator::auto_translate(ucwords(str_replace('_', ' ', $template->name)),$lang),
                     'language' => $template->language,
-                    'category' => $template->category,
+                    'category' => DynamicTranslator::auto_translate($template->category,$lang),
                     'components' => $template->components,
                     'media_urls' => $template->media_urls,
                     'status' => $template->status,

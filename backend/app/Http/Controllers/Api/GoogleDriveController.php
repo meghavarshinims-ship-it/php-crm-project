@@ -259,35 +259,47 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
             // Format files
             $formatted = [];
             foreach ($files as $file) {
-                 $mimeType  = $file->getMimeType();
-                  $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
-                
-                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
-                    $shortType = 'zip';
-                }
-                
-                if (in_array($shortType, [
-                    'vnd.google-apps.document',
-                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
-                ])) {
-                    $shortType = 'docx';
-                }
-                
-                if ($shortType === 'msword') {
-                    $shortType = 'doc';
-                }
-                
-                if ($shortType === 'vnd.google-apps.spreadsheet') {
-                    $shortType = 'xlsx';
-                }
-                
-                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-                    $shortType = 'xlsx';
-                }
-                
-                if ($shortType === 'vnd.ms-excel') {
-                    $shortType = 'xls';
-                }
+              
+
+                $mimeType  = $file->getMimeType();
+                $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+
+                $mimeMap = [
+                    // Archives
+                    'x-zip-compressed' => 'zip',
+                    'zip'              => 'zip',
+                    'x-compressed'     => 'rar',
+
+                    // Documents
+                    'vnd.google-apps.document'                                  => 'docx',
+                    'vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+                    'msword'                                                    => 'doc',
+                    'plain'                                                     => 'txt',
+
+                    // Spreadsheets
+                    'vnd.google-apps.spreadsheet'                               => 'xlsx',
+                    'vnd.openxmlformats-officedocument.spreadsheetml.sheet'    => 'xlsx',
+                    'vnd.ms-excel'                                              => 'xls',
+
+                    // Presentations
+                    'vnd.ms-powerpoint'                                        => 'ppt',
+                    'vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+
+                    // Images
+                    'svg+xml'                                                   => 'svg',
+
+                    // Video
+                    'x-ms-wmv'                                                  => 'wmv',
+                    'x-matroska'                                                => 'mkv',
+                    'quicktime'                                                 => 'mov',
+
+                    // Audio
+                    'x-m4a'                                                     => 'm4a',
+                    'mpeg'                                                      => 'mp3',
+                    'vnd.dlna.adts'                                             => 'aac'
+                ];
+
+                $shortType = $mimeMap[$shortType] ?? $shortType;
                 
                 $formatted[] = [
                     'id' => $file->getId(),
@@ -955,35 +967,45 @@ protected function getFolderBreadcrumbs($drive, $folderId,$lang)
         else $totalFiles++;
 
         $mimeType  = $file->getMimeType();
-        $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
-                
-                if (in_array($shortType, ['x-zip-compressed', 'zip'])) {
-                    $shortType = 'zip';
-                }
-                
-                if (in_array($shortType, [
-                    'vnd.google-apps.document',
-                    'vnd.openxmlformats-officedocument.wordprocessingml.document'
-                ])) {
-                    $shortType = 'docx';
-                }
-                
-                if ($shortType === 'msword') {
-                    $shortType = 'doc';
-                }
-                
-                if ($shortType === 'vnd.google-apps.spreadsheet') {
-                    $shortType = 'xlsx';
-                }
-                
-                if ($shortType === 'vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-                    $shortType = 'xlsx';
-                }
-                
-                if ($shortType === 'vnd.ms-excel') {
-                    $shortType = 'xls';
-                }
-          
+    $shortType = substr($mimeType, strpos($mimeType, '/') + 1);
+
+    $mimeMap = [
+        // Archives
+        'x-zip-compressed' => 'zip',
+        'zip'              => 'zip',
+        'x-compressed'     => 'rar',
+
+        // Documents
+        'vnd.google-apps.document'                                  => 'docx',
+        'vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'msword'                                                    => 'doc',
+        'plain'                                                     => 'txt',
+
+        // Spreadsheets
+        'vnd.google-apps.spreadsheet'                               => 'xlsx',
+        'vnd.openxmlformats-officedocument.spreadsheetml.sheet'    => 'xlsx',
+        'vnd.ms-excel'                                              => 'xls',
+
+        // Presentations
+        'vnd.ms-powerpoint'                                        => 'ppt',
+        'vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+
+        // Images
+        'svg+xml'                                                   => 'svg',
+
+        // Video
+        'x-ms-wmv'                                                  => 'wmv',
+        'x-matroska'                                                => 'mkv',
+        'quicktime'                                                 => 'mov',
+
+        // Audio
+        'x-m4a'                                                     => 'm4a',
+        'mpeg'                                                      => 'mp3',
+        'vnd.dlna.adts'                                             => 'aac'
+    ];
+
+    $shortType = $mimeMap[$shortType] ?? $shortType;
+
         $formatted[] = [
             'type'          => $isFolder ? 'dir' : 'file',
             'id'            => $file->getId(),

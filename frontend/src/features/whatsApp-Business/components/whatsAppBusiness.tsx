@@ -187,6 +187,10 @@ export const PhoneNumberListView = () => {
         }
     };
 
+    useEffect(() => {
+        fetchData();
+    }, [i18n.language]);
+
     const fetchSearchResults = async (query: string) => {
         if (!query.trim()) {
             fetchData();
@@ -399,7 +403,7 @@ export const WhatsAppBusiness = () => {
         const loadTemplates = async () => {
             try {
                 setTemplatesLoading(true);
-                const data = await getAllWhatsappTemplates();
+                const data = await getAllWhatsappTemplates(i18n.language);
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
@@ -413,7 +417,9 @@ export const WhatsAppBusiness = () => {
         };
 
         loadTemplates();
-    }, []);
+    }, [i18n.language]);
+    
+
 
     const handleCreateTemplate = async () => {
         try {
@@ -486,7 +492,7 @@ export const WhatsAppBusiness = () => {
             }
 
             // Reload templates after sync
-            const data = await getAllWhatsappTemplates();
+            const data = await getAllWhatsappTemplates(i18n.language);
             setTemplates(Array.isArray(data) ? data : []);
 
             toast.success(t('whatsapp.templates_synced_successfully'));
