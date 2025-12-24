@@ -3609,6 +3609,18 @@
     "temp_status_rejected": "अस्वीकृत",
     "temp_status_approved": "स्वीकृत"
   },
+  "whatsapp_business_report": {
+    "back_to_template": "टेम्प्लेट पर वापस जाएँ",
+    "template_report": "टेम्प्लेट रिपोर्ट",
+    "deliverability": "संदेश पहुँचने की स्थिति",
+    "choose": "चुनें",
+    "message_sent": "भेजे गए संदेश",
+    "message_sent_tooltip": "भेजे गए संदेशों की कुल संख्या।",
+    "message_delivered": "संदेश वितरित",
+    "message_delivered_tooltip": "सफलतापूर्वक वितरित किए गए संदेश",
+    "spam_complaints": "स्पैम शिकायतें",
+    "spam_complaints_tooltip": "उपयोगकर्ताओं की संख्या जिन्होंने आपके संदेश को स्पैम के रूप में चिह्नित किया।"
+  },
   "integrations": {
     "whatsapp": {
       "name": "व्हाट्सऐप",

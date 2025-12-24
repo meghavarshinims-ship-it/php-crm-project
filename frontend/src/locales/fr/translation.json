@@ -3625,6 +3625,18 @@
     "temp_status_rejected": "REJETÉ",
     "temp_status_approved": "APPROUVÉ"
   },
+  "whatsapp_business_report": {
+    "back_to_template": "Retour au modèle",
+    "template_report": "Rapport du modèle",
+    "deliverability": "Délivrabilité",
+    "choose": "Choisir",
+    "message_sent": "Message envoyé",
+    "message_sent_tooltip": "Nombre total de messages envoyés.",
+    "message_delivered": "Message délivré",
+    "message_delivered_tooltip": "Messages qui ont été délivrés avec succès",
+    "spam_complaints": "Plantages de spam",
+    "spam_complaints_tooltip": "Nombre d’utilisateurs ayant signalé votre message comme spam."
+  },
   "integrations": {
     "whatsapp": {
       "name": "WhatsApp",
