@@ -32,8 +32,8 @@ export const getSearchTemplateValues = async (value: any) => {
     return data.data;
 };
 
-export const getViewTemplateById = async (id: number) => {
-    const { data } = await axios.get(`/whatsapp-templates/${id}/report`);
+export const getViewTemplateById = async (id: number,lang?: string) => {
+    const { data } = await axios.get(`/whatsapp-templates/${id}/report?lang=${lang}`);
     return data.data;
 };
 
@@ -48,8 +48,8 @@ export const getMetaBusinessStatus = async (lang?: string): Promise<any> => {
     return data.data;
 };
 
-export const getBusinessAnalticsSummary = async (start_date: any, end_date: any, id: any): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/${id}/report?start_date=${start_date}&end_date=${end_date}`);
+export const getBusinessAnalticsSummary = async (start_date: any, end_date: any, id: any,lang?: string): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/${id}/report?start_date=${start_date}&end_date=${end_date}&lang=${lang}`);
     return data.data;
 };
 

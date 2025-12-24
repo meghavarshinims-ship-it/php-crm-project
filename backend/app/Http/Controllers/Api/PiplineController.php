@@ -52,7 +52,7 @@ class PiplineController extends Controller
     public function store(PiplineRequest $request)
     {
         $pipline = Pipline::createFromRequest($request);
-
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline saved successfully", $pipline);
@@ -63,6 +63,7 @@ class PiplineController extends Controller
      */
     public function show(Pipline $pipline)
     {
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline retrived successfully", $pipline);
@@ -74,7 +75,7 @@ class PiplineController extends Controller
     public function update(PiplineRequest $request, Pipline $pipline)
     {
         $pipline->updateFromRequest($request);
-
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline updated successfully", $pipline);

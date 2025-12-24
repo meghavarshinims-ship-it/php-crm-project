@@ -70,6 +70,7 @@
     "secondary_number": "Secondary Number",
     "secondary_phone_number": "Secondary Phone Number",
     "today": "Today",
+    "yesterday": "Yesterday",
     "day": "Day",
     "week": "Week",
     "month": "Month",
@@ -298,7 +299,8 @@
     "favorite": "Favorite",
     "normal": "Normal",
     "email_marked_as": "Email marked as",
-    "failed_to_mark_as_star": "Failed to mark as favorite"
+    "failed_to_mark_as_star": "Failed to mark as favorite",
+    "start_typing": "Start typing..."
   },
   "import_export": {
     "export": "Export",
@@ -1915,7 +1917,8 @@
     "body_required": "Body text is required",
     "button_required": "Button text is required",
     "error_prepare": "Error preparing template data",
-    "error_generic": "An error occurred while preparing the template"
+    "error_generic": "An error occurred while preparing the template",
+    "select_a_template": "Select a template"
   },
   "software_integration": {
     "title": "Software Integration",
@@ -2576,7 +2579,6 @@
     "placeholder_template_name": "Enter template name",
     "folder": " Folder",
     "placeholder_folder_select": "Select a folder",
-    " loading_folders": "  Loading folders...",
     "no_folders_found": "No folders found",
     "subject": "Subject",
     "placeholder_email": "Enter email subject",
@@ -3650,6 +3652,8 @@
     "verified": "Verified",
     "approved": "Approved",
     "error": "Error",
+    "loading": "Loading...",
+    "meta_status_loading": "Loading...",
     "meta_status_active": "ACTIVE",
     "meta_status_warning": "WARNING",
     "meta_status_under_review": "UNDER REVIEW",

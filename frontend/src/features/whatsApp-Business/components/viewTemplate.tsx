@@ -40,7 +40,7 @@ export default function ViewTemplate(type: any) {
       : null
   }
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
   const { identifier } = useParams({ strict: false })
   const [analytics, setAnalytics] = useState({
     messages_sent: 0,
@@ -78,7 +78,7 @@ export default function ViewTemplate(type: any) {
     end_date: formatDate(range.to),
   }
   useEffect(() => {
-    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId).then(
+    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId,i18n.language).then(
       (data: any) => {
 
         if (data.total_analytics.messages_sent) {
@@ -97,7 +97,7 @@ export default function ViewTemplate(type: any) {
 
   useEffect(() => {
     if (templateViewId) {
-      getViewTemplateById(templateViewId).then((emp) => {
+      getViewTemplateById(templateViewId,i18n.language).then((emp) => {
 
         setAnalytics({
           messages_sent: emp.analytics.messages_sent ?? 0,
@@ -150,7 +150,7 @@ export default function ViewTemplate(type: any) {
         }
       })
     }
-  }, [templateViewId])
+  }, [templateViewId,i18n.language])
 
   useEffect(() => {
     if (date?.from && date?.to) {
@@ -216,11 +216,11 @@ export default function ViewTemplate(type: any) {
               {templateStatus === 'APPROVED' && (
                 <Check className='mr-1 h-4 w-4' />
               )}
-              {t(`whatsapp_business.temp_${templateStatus?.toLowerCase() || ''}`)}
+              {templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}
             </span>
           </div>
           <div>
-            <span>{t(`whatsapp_business.temp_${templateStatus?.toLowerCase() || ''}`)}</span>
+            <span>{templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}</span>
           </div>
         </div>
 
@@ -321,7 +321,7 @@ export default function ViewTemplate(type: any) {
               {/* Spam Complaints */}
               <div className='rounded-sm border p-3'>
                 <div className='flex items-center justify-between'>
-                  <p className='text-sm font-semibold'>Spam Complaints</p>
+                  <p className='text-sm font-semibold'>{t('whatsapp_business_report.spam_complaints')}</p>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Info className='h-4 w-4 cursor-pointer text-gray-500' />

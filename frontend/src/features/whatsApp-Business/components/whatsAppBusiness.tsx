@@ -308,9 +308,9 @@ export const WhatsAppBusiness = () => {
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [metaStatus, setMetaStatus] = useState(t('whatsapp.loading'))
-    const [verificationStatus, setVerificationStatus] = useState(t('whatsapp.loading'))
-    const [accountName, setAccountName] = useState(t('whatsapp.loading'))
+    const [metaStatus, setMetaStatus] = useState('loading')
+    const [verificationStatus, setVerificationStatus] = useState('loading')
+    const [accountName, setAccountName] = useState(t('whatsapp_business.loading'))
     const [templatesLoading, setTemplatesLoading] = useState(true)
     const [searchValue, setSearchValue] = useState("")
     // Add state for message analytics
@@ -559,7 +559,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {t(`whatsapp_business.${verificationStatus}`)}
+                                {t(`whatsapp_business.${verificationStatus.toLowerCase()}`)}
                             </Badge>
                         </div>
                     </div>

@@ -863,9 +863,10 @@ function MessagesList({
   isWhatsApp,
   MessageStatusIcon,
 }: any) {
+  const { t } = useTranslation();
   const getDateLabel = (date: Date) => {
-    if (isToday(date)) return 'Today'
-    if (isYesterday(date)) return 'Yesterday'
+    if (isToday(date)) return t("common.today")
+    if (isYesterday(date)) return t("common.yesterday")
     return format(date, 'dd MMM yyyy')
   }
 
@@ -1618,7 +1619,7 @@ function ChatSection({
                               handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                             }
                             className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
-                            placeholder='Start typing...'
+                            placeholder={t("common.start_typing")}
                           />
 
                           {isWhatsApp && (
