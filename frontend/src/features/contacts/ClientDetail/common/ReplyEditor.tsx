@@ -126,7 +126,7 @@ export function ReplyEditor({
         ref={textRef}
         contentEditable
         suppressContentEditableWarning
-        data-placeholder="Body Text"
+        data-placeholder={t("opportunity.email.body_text")}
         className="empty:before:content-[attr(data-placeholder)] 
                    empty:before:text-muted-foreground 
                    empty:before:pointer-events-none 

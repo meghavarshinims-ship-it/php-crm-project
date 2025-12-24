@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '@/components/ui/popover'
+import { useTranslation } from 'react-i18next'
 
 type Option = {
   id: string | number | null
@@ -43,6 +44,7 @@ const MultiSelect = ({
   // Internal search state if parent doesn't provide
   const [internalSearch, setInternalSearch] = useState('')
   const currentSearch = searchValue !== undefined ? searchValue : internalSearch
+  const { t } = useTranslation();
   const handleSearch = (val: string) => {
     if (setSearch) setSearch(val)
     else setInternalSearch(val)
@@ -119,7 +121,7 @@ const MultiSelect = ({
                     : 'text-[#0a1d2e] font-normal'
                 }
               >
-                Select {placeholder ?? label}
+                {t('common.select')} {placeholder ?? label}
               </span>
             )}
           </Button>
@@ -130,7 +132,7 @@ const MultiSelect = ({
             <CommandGroup>
               <div className='p-2 max-h-[150px] overflow-auto'>
                 <input
-                  placeholder={`Search ${label || 'options'}...`}
+                  placeholder={`${t('common.search')} ${label || t('common.options')}`}
                   value={currentSearch}
                   onChange={(e) => handleSearch(e.target.value)}
                   className='w-full rounded border p-1 text-sm'
@@ -159,7 +161,7 @@ const MultiSelect = ({
                 })
               ) : (
                 <div className='px-4 py-2 text-sm text-muted-foreground'>
-                  No results found
+                  {t('common.no_data_found')}
                 </div>
               )}
             </CommandGroup>

@@ -275,7 +275,7 @@
     },
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
-    "note_updated_successfully" : "नोट सफलतापूर्वक अपडेट किया गया",
+    "note_updated_successfully": "नोट सफलतापूर्वक अपडेट किया गया",
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
@@ -295,7 +295,12 @@
     "delete_mail_log": "मेल लॉग हटाएँ",
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
-    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।"
+    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।",
+    "search_timezones": "समय क्षेत्र खोजें...",
+    "favorite": "पसंदीय",
+    "normal": "साधारण",
+    "email_marked_as": "ईमेल चिह्नित करेंगे कि",
+    "failed_to_mark_as_star": "स्टार मार्क करने में विफल"
   },
   "import_export": {
     "export": "निर्यात",
@@ -2644,7 +2649,17 @@
     "wrote": "लिखा",
     "hide_cc/bcc": "सीसी/बीसीसी छिपाएं",
     "show_cc/bcc": "सीसी/बीसीसी दिखाएं",
-    "re": "रे"
+    "re": "रे",
+    "date": "दिनांक",
+    "message_one": "संदेश",
+    "message_other": "संदेश",
+    "no_subject": "कोई विषय नहीं",
+    "unknown_sender": "अज्ञात प्रेषक",
+    "no_summary_available": "सारांश उपलब्ध नहीं है",
+    "no_lead_health_available": "लीड स्वास्थ्य उपलब्ध नहीं है",
+    "ai_assistant": "एआई सहायक",
+    "copy": "कॉपी करें",
+    "default_ai_draft": "प्रिय ग्राहक,\\n\\nसंपर्क करने के लिए धन्यवाद। हम जल्द ही आपसे संपर्क करेंगे।\\n\\nसादर,\\nएआई सहायक"
   },
   "report": {
     "lead_conversion_header": "लीड रूपांतरण रिपोर्ट",
@@ -2812,8 +2827,7 @@
       "filters": "फ़िल्टर",
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
-  "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
-
+      "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2930,7 +2944,13 @@
       "no_notes": "अभी तक कोई नोट नहीं",
       "notes_desc": "अपने विचार या अपडेट्स रिकॉर्ड करने के लिए एक नोट जोड़ें।",
       "add_note": "नोट जोड़ें",
-      "discard": "खारिज करें"
+      "discard": "खारिज करें",
+      "note": "नोट",
+      "placeholder_note": "यहाँ अपनी नोट दर्ज करें...",
+      "smart_assist": "स्मार्ट असिस्ट",
+      "adding": "जोड़ा जा रहा है...",
+      "update_note": "नोट अपडेट करें",
+      "updating": "अपडेट किया जा रहा है..."
     },
     "opportunity_tab": {
       "opportunity_details": "अवसर विवरण",
@@ -3487,6 +3507,56 @@
     "filters": "फ़िल्टर्स",
     "apply": "लागू करें",
     "reset": "रीसेट करें"
+  },
+  "whatsapp_business": {
+    "back": "वापस",
+    "add_heading": "टेम्पलेट बनाएँ",
+    "edit_heading": "टेम्पलेट संपादित करें",
+    "sub_heading": "अपने टेम्पलेट के हेडर, बॉडी और फ़ूटर सेक्शन भरें",
+    "show_header": "हेडर दिखाएँ",
+    "text": "पाठ",
+    "image": "छवि",
+    "video": "वीडियो",
+    "document": "दस्तावेज़",
+    "location": "स्थान",
+    "click_to_upload_option": "अपलोड करने के लिए क्लिक करें",
+    "drag_and_drop_option": "या खींचकर छोड़ें",
+    "upload_option": "अपलोड",
+    "location_latitude": "स्थान अक्षांश",
+    "location_longitude": "स्थान देशांतर",
+    "location_name": "स्थान का नाम",
+    "location_address": "स्थान का पता",
+    "label_title": "शीर्षक",
+    "label_title_placeholder": "शीर्षक दर्ज करें",
+    "label_title_header_text": "हेडर पाठ",
+    "label_title_header_text_placeholder": "हेडर पाठ दर्ज करें",
+    "label_title_body_text": "बॉडी पाठ",
+    "label_title_body_text_placeholder": "बॉडी पाठ दर्ज करें",
+    "label_title_footer_text": "फ़ूटर पाठ",
+    "label_title_footer_text_placeholder": "फ़ूटर पाठ दर्ज करें",
+    "label_title_button": "बटन",
+    "optional": "वैकल्पिक",
+    "create_buttons": "ऐसे बटन बनाएँ जिनसे ग्राहक आपके संदेश का जवाब दे सकें या कोई कार्रवाई कर सकें।",
+    "add_button": "बटन जोड़ें",
+    "button_text": "बटन पाठ",
+    "button_text_placeholder": "बटन का पाठ दर्ज करें",
+    "button_link": "बटन लिंक",
+    "discard": "रद्द करें",
+    "save": "सहेजें",
+    "updating": "अपडेट हो रहा है...",
+    "creating": "बनाया जा रहा है...",
+    "view": "देखें",
+    "pdf_preview": "PDF पूर्वावलोकन",
+    "existing_document": "मौजूदा दस्तावेज़",
+    "url_required": "URL आवश्यक है",
+    "url_invalid": "https:// से शुरू होने वाला मान्य URL दर्ज करें",
+    "please_fill_all_required_fields": "कृपया सभी आवश्यक फ़ील्ड भरें",
+    "template_updated_successfully": "टेम्पलेट सफलतापूर्वक अपडेट किया गया",
+    "template_created_successfully": "टेम्पलेट सफलतापूर्वक बनाया गया",
+    "failed_to_save_template": "टेम्पलेट सहेजने में विफल",
+    "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
+    "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
+    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं"
   },
   "integrations": {
     "whatsapp": {

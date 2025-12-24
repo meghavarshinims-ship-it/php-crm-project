@@ -357,7 +357,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success(t('common.task_updated_successfully'), { duration: 3000 })
+                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
