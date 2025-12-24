@@ -130,7 +130,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             minute: "2-digit",
             hour12: true,
         })
-        
+
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
@@ -356,9 +356,10 @@ export function MessageAttachments({ msg, downloadFileFromChat }: any) {
 }
 
 function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
+    const { t } = useTranslation();
     const getDateLabel = (date: Date) => {
-        if (isToday(date)) return "Today";
-        if (isYesterday(date)) return "Yesterday";
+        if (isToday(date)) return t("common.today");
+        if (isYesterday(date)) return t("common.yesterday");
         return format(date, "dd MMM yyyy");
     };
     const chatsLoading = useContactStore((state) => state.chatsLoading);
@@ -976,7 +977,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
                                                 className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                                                placeholder="Start typing..."
+                                                placeholder={t("common.start_typing")}
                                             />
 
                                             {isWhatsApp && <Popover>
@@ -1373,7 +1374,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                         <div className="px-6 py-3">
                             <hr className="border-gray-300 border-b-1 w-full mb-2" />
                             <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                                <p className="text-sm font-semibold text-black">Attachments</p>
+                                <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                                 <div className="flex gap-2 flex-wrap">
                                     {attachments.map((attachment, index) => (
                                         <div
@@ -1570,8 +1571,8 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                     <p
                         ref={descriptionElement}
                         className={`transition-all duration-300 ${expanded
-                                ? "whitespace-normal break-words" 
-                                : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
+                            ? "whitespace-normal break-words"
+                            : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
                             }`}
                         title={!expanded ? description : ""}
                     >
@@ -1586,7 +1587,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                 <div className="px-6 py-3">
                     <hr className="border-gray-300 border-b-1 w-full mb-2" />
                     <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                        <p className="text-sm font-semibold text-black">Attachments</p>
+                        <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                         <div className="flex gap-2 flex-wrap">
                             {attachments.map((attachment, index) => (
                                 <div
@@ -2095,12 +2096,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         (hasData(activeTab) || showCreationModel) && (
-                            rightButton.text !== 'Dial Now' ? (
+                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) ? (
                                 !showCreationModel ? (
                                     <Button
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                         onClick={() => {
-                                            if (rightButton.text === 'Dial Now') {
+                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) {
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)

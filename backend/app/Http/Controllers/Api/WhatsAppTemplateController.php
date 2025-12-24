@@ -131,7 +131,7 @@ class WhatsAppTemplateController extends Controller
     {
         try {
             $category = $request->query('category');
-            $language = $request->query('language', 'en_US');
+            $language = $request->query('language', 'en');
 
             $query = WhatsAppTemplate::where('status', WhatsAppTemplate::STATUS_APPROVED)
                 ->where('language', $language);

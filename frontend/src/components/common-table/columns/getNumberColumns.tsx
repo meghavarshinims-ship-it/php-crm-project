@@ -71,7 +71,7 @@ export const getNumberColumns = ({
                                         : "bg-[#FDE9EA] text-[#ED4C5C]"
                                     }`}
                             >
-                                {companyStatus}
+                                {t(`whatsapp.${companyStatus.toLowerCase()}`)}
                             </span>
                         </div>
                     </div>

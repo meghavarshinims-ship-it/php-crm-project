@@ -168,11 +168,11 @@ export default function CreateTemplate(type: any) {
     }
     const handleSubmit = async () => {
         if (!validateForm()) {
-            toast.error(t("whatsapp_business.fill_all_required_fields"), { duration: 3000 });
+            toast.error(t("whatsapp_business.please_fill_all_required_fields"), { duration: 3000 });
             return;
         }
         setLoading(true);
-        try {
+        try {   
             const templateName =
                 activeTab === "location"
                     ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`

@@ -415,7 +415,7 @@ function TaskCard({
         <div className='px-6 py-3'>
           <hr className='mb-2 w-full border-b-1 border-gray-300' />
           <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-            <p className='text-sm font-semibold text-black'>Attachments</p>
+            <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
             <div className='flex flex-wrap gap-2'>
               {attachments.map((attachment, index) => (
                 <div
@@ -521,6 +521,7 @@ function NoteCard({
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
   const contentElement = useRef<HTMLParagraphElement>(null);
+  const { t } = useTranslation()
 
   const toggleExpanded = () => setExpanded((prev) => !prev)
 
@@ -585,7 +586,7 @@ function NoteCard({
             <div className='px-6 py-3'>
               <hr className='mb-2 w-full border-b-1 border-gray-300' />
               <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-                <p className='text-sm font-semibold text-black'>Attachments</p>
+                <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
                 <div className='flex flex-wrap gap-2'>
                   {attachments.map((attachment, index) => (
                     <div
@@ -863,9 +864,10 @@ function MessagesList({
   isWhatsApp,
   MessageStatusIcon,
 }: any) {
+  const { t } = useTranslation();
   const getDateLabel = (date: Date) => {
-    if (isToday(date)) return 'Today'
-    if (isYesterday(date)) return 'Yesterday'
+    if (isToday(date)) return t("common.today")
+    if (isYesterday(date)) return t("common.yesterday")
     return format(date, 'dd MMM yyyy')
   }
 
@@ -1618,7 +1620,7 @@ function ChatSection({
                               handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                             }
                             className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
-                            placeholder='Start typing...'
+                            placeholder={t("common.start_typing")}
                           />
 
                           {isWhatsApp && (

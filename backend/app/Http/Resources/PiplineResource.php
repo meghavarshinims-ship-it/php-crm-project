@@ -56,11 +56,10 @@ class PiplineResource extends JsonResource
                 "id" => $this->id,
                 "name" => DynamicTranslator::auto_translate($this->name, $lang),
  
-                "stages" => OpportunityStageResource::collection(
-                    $this->whenLoaded('stages', function () {
-                        return $this->stages->sortBy('order')->values();
-                    })
-                ),
+                "stages" => $this->relationLoaded('stages')
+                    ? OpportunityStageResource::collection($this->stages->sortBy('order')->values())
+                    : [],
+
                
                 'shares' => $this->whenLoaded('shares', function () {
                     return $this->shares->map(function ($share) {
