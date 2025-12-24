@@ -3647,10 +3647,16 @@
     "pending": "Pendente",
     "verified": "Verificado",
     "approved": "Aprovado",
+    "error": "Erro",
+    "loading": "Carregando...",
+    "meta_status_loading": "Carregando...",
     "meta_status_active": "ATIVO",
     "meta_status_warning": "AVISO",
-    "meta_status_under_review": "EM ANÁLISE",
-    "meta_status_error": "ERRO"
+    "meta_status_under_review": "EM REVISÃO",
+    "meta_status_error": "ERRO",
+    "temp_status_pending": "PENDENTE",
+    "temp_status_rejected": "REJEITADO",
+    "temp_status_approved": "APROVADO"
   },
   "integrations": {
     "whatsapp": {
