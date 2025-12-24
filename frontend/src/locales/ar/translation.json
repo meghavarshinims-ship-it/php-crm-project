@@ -3869,6 +3869,8 @@
     "verified": "تم التحقق",
     "approved": "تمت الموافقة",
     "error": "خطأ",
+    "loading": "جارٍ التحميل...",
+    "meta_status_loading": "جارٍ تحميل حالة ميتا...",
     "meta_status_active": "نشط",
     "meta_status_warning": "تحذير",
     "meta_status_under_review": "قيد المراجعة",

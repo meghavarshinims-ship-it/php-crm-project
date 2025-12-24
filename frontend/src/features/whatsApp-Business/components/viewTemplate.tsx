@@ -78,7 +78,7 @@ export default function ViewTemplate(type: any) {
     end_date: formatDate(range.to),
   }
   useEffect(() => {
-    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId).then(
+    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId,i18n.language).then(
       (data: any) => {
 
         if (data.total_analytics.messages_sent) {

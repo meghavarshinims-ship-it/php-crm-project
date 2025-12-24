@@ -3623,6 +3623,8 @@
     "verified": "Vérifié",
     "approved": "Approuvé",
     "error": "Erreur",
+    "loading": "Chargement...",
+    "meta_status_loading": "Chargement de l’état Meta...",
     "meta_status_active": "ACTIF",
     "meta_status_warning": "AVERTISSEMENT",
     "meta_status_under_review": "EN COURS D’EXAMEN",

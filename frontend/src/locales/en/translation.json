@@ -3646,6 +3646,8 @@
     "verified": "Verified",
     "approved": "Approved",
     "error": "Error",
+    "loading": "Loading...",
+    "meta_status_loading": "Loading...",
     "meta_status_active": "ACTIVE",
     "meta_status_warning": "WARNING",
     "meta_status_under_review": "UNDER REVIEW",

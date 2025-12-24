@@ -3582,6 +3582,8 @@
     "verified": "Verificado",
     "approved": "Aprobado",
     "error": "Error",
+    "loading": "Cargando...",
+    "meta_status_loading": "Cargando estado de Meta...",
     "meta_status_active": "ACTIVO",
     "meta_status_warning": "ADVERTENCIA",
     "meta_status_under_review": "EN REVISIÓN",
