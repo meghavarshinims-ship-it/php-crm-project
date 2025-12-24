@@ -51,7 +51,7 @@
     "canceling": "रद्द किया जा रहा है...",
     "no_data_found": "कोई डेटा नहीं मिला",
     "noDataFound": "कोई डेटा नहीं मिला",
-    "invalid_image": "कृपया एक मान्य पी एन जी, जे पी जी, जे पी ई जी छवि अपलोड करें",
+    "invalid_image": "जेपीईजी/पीएनजी  प्रारूप का उपयोग करें",
     "invalid_image_size": "छवि का आकार 2 एमबी से कम होना चाहिए।",
     "invalid_file": "कृपया एक मान्य फ़ाइल अपलोड करें",
     "pick_a_date": "तारीख चुनें",
@@ -2764,6 +2764,24 @@
     "pipeline_added_successfully": "पाइपलाइन सफलतापूर्वक जोड़ी गई",
     "pipeline_updated_successfully": "पाइपलाइन सफलतापूर्वक अपडेट की गई",
     "header_add_opportunity": "अवसर जोड़ें",
+    "pipeline_load_failed": "पाइपलाइन डेटा लोड करने में विफल",
+    "filter_apply_failed": "फ़िल्टर लागू करने में विफल ({{error}})",
+    "fields_configuration_updated_successfully": "फ़ील्ड्स कॉन्फ़िगरेशन सफलतापूर्वक अपडेट किया गया!",
+    "pipeline_deleted_successfully": "पाइपलाइन सफलतापूर्वक हटाई गई",
+    "source_created_successfully": "स्रोत सफलतापूर्वक बनाया गया",
+    "source_selected": "चयनित स्रोत: {{source}}",
+    "no_opportunities_to_export": "निर्यात करने के लिए कोई अवसर नहीं हैं",
+    "export_filtered_opportunities_failed": "फ़िल्टर किए गए अवसरों को निर्यात करने में विफल",
+    "opportunities_exported_as": "अवसर {{format}} के रूप में निर्यात किए गए",
+    "opportunities_export_failed_as": "Failed to export opportunities as {{format}}",
+    "please_select_date_range_before_searching": "कृपया खोजने से पहले दिनांक सीमा चुनें।",
+    "please_select_date_range_before_exporting": "कृपया निर्यात करने से पहले दिनांक सीमा चुनें।",
+    "kanban_view": {
+      "load_more_opportunities_failed": "अधिक अवसर लोड करने में विफल",
+      "reorder_deals_failed": "डील्स को पुनः क्रमबद्ध करने में विफल",
+      "deal_moved_successfully": "{{stage}} में सफलतापूर्वक स्थानांतरित किया गया",
+      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल"
+    },    
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
       "label_primary": "प्राथमिक",
@@ -2828,7 +2846,9 @@
       "filters": "फ़िल्टर",
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
-      "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
+      "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
+      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया"
+
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
@@ -2915,7 +2935,22 @@
       "owner_required": "मालिक आवश्यक है",
       "add_contacts_addition": "अतिरिक्त संपर्क जोड़ें",
       "pick_a_date": "एक तारीख चुनें",
-      "updated_on": "अपडेट किया गया"
+      "updated_on": "अपडेट किया गया",
+      "validation_select_template": "कृपया पहले एक टेम्पलेट चुनें!",
+      "template_message_sent_successfully": "टेम्पलेट संदेश सफलतापूर्वक भेजा गया!",
+      "template_message_send_failed": "टेम्पलेट संदेश भेजने में विफल!",
+      "message_sent_successfully": "संदेश सफलतापूर्वक भेजा गया!",
+      "message_send_failed": "संदेश भेजने में विफल!",
+      "check_message_details": "कृपया अपने संदेश के विवरण जांचें!",
+      "email_marked_status": "ईमेल को {{status}} के रूप में चिह्नित किया गया।",
+      "email_status_favorite": "पसंदीदा",
+      "email_status_normal": "सामान्य",
+      "email_star_failed": "ईमेल को स्टार करने में विफल!",
+      "upload_max_files_error": "आप अधिकतम {{count}} फ़ाइलें अपलोड कर सकते हैं",
+      "file_type_not_supported": "\"{{file}}\" समर्थित नहीं है। अनुमत प्रारूप: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" {{size}} MB सीमा से अधिक है",
+      "opportunity_updated_successfully": "अवसर सफलतापूर्वक अपडेट किया गया",
+       "task_fetch_failed": "कार्य विवरण प्राप्त करने में विफल"
     },
     "calls_opportunity": {
       "no_calls_found": "कोई कॉल नहीं मिली।",
@@ -2939,7 +2974,11 @@
       "body_text": "मुख्य पाठ",
       "sending": "भेज रहा है...",
       "send": "भेजें",
-      "smart_assist": "स्मार्ट सहायता"
+      "smart_assist": "स्मार्ट सहायता",
+      "please_fill_all_fields": "कृपया सभी फ़ील्ड भरें",
+      "please_enter_recipient_email": "कृपया प्राप्तकर्ता का ईमेल दर्ज करें",
+      "please_enter_subject": "कृपया विषय दर्ज करें",
+      "please_enter_body_text": "कृपया संदेश का मुख्य पाठ दर्ज करें"
     },
     "notes": {
       "no_notes": "अभी तक कोई नोट नहीं",
@@ -3557,7 +3596,14 @@
     "failed_to_save_template": "टेम्पलेट सहेजने में विफल",
     "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
     "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
-    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं"
+    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं",
+    "pending": "लंबित",
+    "verified": "सत्यापित",
+    "approved": "स्वीकृत",
+    "meta_status_active": "सक्रिय",
+    "meta_status_warning": "चेतावनी",
+    "meta_status_under_review": "समीक्षा में",
+    "meta_status_error": "त्रुटि"
   },
   "integrations": {
     "whatsapp": {

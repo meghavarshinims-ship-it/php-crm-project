@@ -78,7 +78,7 @@ export const buildApiParams = (
 export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
 
     const params = buildApiParams(filters, pipelineId, viewValue, identifier)
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     //const { identifier } = useParams({ strict: false });
 
     try {
@@ -106,7 +106,7 @@ export const handleFilterChange = async (filters: { [key: string]: string[] }, s
         }
         // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
-        toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
+        toast.error(t("filter_apply_failed", { error }), { duration: 3000 });
     }
 }
 

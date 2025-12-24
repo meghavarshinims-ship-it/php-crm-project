@@ -51,7 +51,7 @@
     "canceling": "Cancelando...",
     "no_data_found": "No se encontraron datos",
     "noDataFound": "No se encontraron datos",
-    "invalid_image": "Suba una imagen válida de tipo pe ene ge, je pe ge, je pe e ge",
+    "invalid_image": "Use el formato je pe e ge/pe ene ge",
     "invalid_image_size": "El tamaño de la imagen debe ser inferior a 2 MB",
     "invalid_file": "Suba un archivo válido",
     "pick_a_date": "Seleccione una fecha",
@@ -875,7 +875,10 @@
     "protect": "Proteger",
     "unprotect": "Desproteger",
     "all_tags_listed_below": "Abajo se listan todas las etiquetas",
-    "no_tags_found": "No se encontraron etiquetas"
+    "no_tags_found": "No se encontraron etiquetas",
+    "male": "Hombre",
+    "female": "Mujer",
+    "other": "Otro"
   },
   "employee": {
     "title": "Empleado",
@@ -1817,6 +1820,24 @@
     "pipeline_added_successfully": "Pipeline agregado con éxito",
     "pipeline_updated_successfully": "Pipeline actualizado con éxito",
     "header_add_opportunity": "Agregar oportunidad",
+    "pipeline_load_failed": "Error al cargar los datos del pipeline",
+    "filter_apply_failed": "Error al aplicar el filtro ({{error}})",
+    "fields_configuration_updated_successfully": "¡La configuración de campos se actualizó correctamente!",
+    "pipeline_deleted_successfully": "Pipeline eliminado con éxito",
+    "source_created_successfully": "Fuente creada con éxito",
+    "source_selected": "Fuente seleccionada: {{source}}",
+    "no_opportunities_to_export": "No hay oportunidades para exportar",
+    "export_filtered_opportunities_failed": "Error al exportar las oportunidades filtradas",
+    "opportunities_exported_as": "Oportunidades exportadas como {{format}}",
+    "opportunities_export_failed_as": "Error al exportar las oportunidades como {{format}}",
+    "please_select_date_range_before_searching": "Por favor, seleccione un rango de fechas antes de buscar.",
+    "please_select_date_range_before_exporting": "Por favor, seleccione un rango de fechas antes de exportar.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "Error al cargar más oportunidades",
+      "reorder_deals_failed": "Error al reordenar las oportunidades",
+      "deal_moved_successfully": "Movido correctamente a {{stage}}",
+      "opportunity_stage_update_failed": "Error al actualizar la etapa de la oportunidad"
+    },
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1879,7 +1900,8 @@
       "filters": "Filtros",
       "submitting_data": "Enviando datos de oportunidad...",
       "no_opportunities_found": "No se encontraron oportunidades",
-      "filter": "Oportunidades filtradas exportadas como archivo CSV"
+      "filter": "Oportunidades filtradas exportadas como archivo CSV",
+      "opportunity_added_successfully": "Oportunidad agregada con éxito"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -1966,7 +1988,22 @@
       "add_contacts_addition": "Agregar contactos adicionales",
       "add_additional_contacts": "Añadir Contactos Adicionales",
       "pick_a_date": "Seleccionar Fecha",
-      "updated_on": "Actualizado el"
+      "updated_on": "Actualizado el",
+      "validation_select_template": "Por favor, seleccione primero una plantilla",
+      "template_message_sent_successfully": "¡Mensaje de plantilla enviado con éxito!",
+      "template_message_send_failed": "¡No se pudo enviar el mensaje de plantilla!",
+      "message_sent_successfully": "¡Mensaje enviado con éxito!",
+      "message_send_failed": "¡Error al enviar el mensaje!",
+      "check_message_details": "¡Por favor, revise los detalles de su mensaje!",
+      "email_marked_status": "El correo electrónico se marcó como {{status}}.",
+      "email_status_favorite": "favorito",
+      "email_status_normal": "normal",
+      "email_star_failed": "¡Error al marcar el correo electrónico con estrella!",
+      "upload_max_files_error": "Puede cargar un máximo de {{count}} archivos",
+      "file_type_not_supported": "\"{{file}}\" no es compatible. Formatos permitidos: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" supera el límite de {{size}} MB",
+      "opportunity_updated_successfully": "Oportunidad actualizada con éxito",
+      "task_fetch_failed": "Error al obtener los detalles de la tarea"
     },
     "calls_opportunity": {
       "no_calls_found": "No se encontraron llamadas.",
@@ -1991,6 +2028,10 @@
       "sending": "Enviando...",
       "send": "Enviar",
       "smart_assist": "Asistencia Inteligente",
+      "please_fill_all_fields": "Por favor, complete todos los campos",
+      "please_enter_recipient_email": "Por favor, introduzca el correo electrónico del destinatario",
+      "please_enter_subject": "Por favor, introduzca el asunto",
+      "please_enter_body_text": "Por favor, introduzca el texto del mensaje",
       "notes": {
         "no_notes": "Aún no hay notas",
         "notes_desc": "Añade una nota para capturar tus pensamientos o actualizaciones.",
@@ -3530,7 +3571,14 @@
     "failed_to_save_template": "No se pudo guardar la plantilla",
     "only_image_files_allowed": "Solo se permiten archivos de imagen",
     "only_video_files_allowed": "Solo se permiten archivos de video",
-    "only_document_files_allowed": "Solo se permiten documentos (PDF, DOCX, etc.)"
+    "only_document_files_allowed": "Solo se permiten documentos (PDF, DOCX, etc.)",
+    "pending": "Pendiente",
+    "verified": "Verificado",
+    "approved": "Aprobado",
+    "meta_status_active": "ACTIVO",
+    "meta_status_warning": "ADVERTENCIA",
+    "meta_status_under_review": "EN REVISIÓN",
+    "meta_status_error": "ERROR"
   },
   "integrations": {
     "whatsapp": {

@@ -51,7 +51,7 @@
     "canceling": "Canceling...",
     "no_data_found": "No data found",
     "noDataFound": "No data found",
-    "invalid_image": "Please upload a valid JPEG or PNG image",
+    "invalid_image": "Use JPEG/PNG format",
     "invalid_image_size": "Image size must be under 2MB",
     "invalid_file": "Please upload a valid file",
     "pick_a_date": "Pick a date",
@@ -2801,6 +2801,23 @@
     "search_users": "select search users",
     "save_changes": "save changes",
     "header_add_opportunity": "Add Opportunity",
+    "filter_apply_failed": "Failed to apply filter ({{error}})",
+    "fields_configuration_updated_successfully": "Fields configuration updated successfully!",
+    "pipeline_deleted_successfully": "Pipeline deleted successfully",
+    "source_created_successfully": "Source created successfully",
+    "source_selected": "Selected source: {{source}}",
+    "no_opportunities_to_export": "No opportunities to export",
+    "export_filtered_opportunities_failed": "Failed to export filtered opportunities",
+    "opportunities_exported_as": "Opportunities exported as {{format}}",
+    "opportunities_export_failed_as": "Failed to export opportunities as {{format}}",
+    "please_select_date_range_before_searching": "Please select a date range before searching.",
+    "please_select_date_range_before_exporting": "Please select a date range before exporting.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "Failed to load more opportunities",
+      "reorder_deals_failed": "Failed to reorder deals",
+      "deal_moved_successfully": "Successfully moved to {{stage}}",
+      "opportunity_stage_update_failed": "Failed to update opportunity stage"
+    },
     "add_opportunity": {
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
@@ -2865,7 +2882,11 @@
       "import": "Import",
       "filters": "Filters",
       "no_opportunities_found": "No opportunities found",
-      "filter": "Filtered opportunities exported as CSV"
+      "filter":"Filtered opportunities exported as CSV",
+      "opportunity_added_successfully": "Opportunity added successfully",
+      "pipeline_load_failed": "Failed to load pipeline data",
+      "pipeline_updated_successfully": "Pipeline updated successfully"
+      
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -2952,7 +2973,22 @@
       "owner_required": "Owner is required",
       "add_contacts_addition": "Add Additional Contacts",
       "pick_a_date": "Pick a date",
-      "updated_on": "Updated On"
+      "updated_on": "Updated On",
+      "validation_select_template": "Please select a template first!",
+      "template_message_sent_successfully": "Template message sent successfully!",
+      "template_message_send_failed": "Failed to send template message!",
+      "message_sent_successfully": "Message sent successfully!",
+      "message_send_failed": "Failed to send message!",
+      "check_message_details": "Please check your message details!",
+      "email_marked_status": "Email marked as {{status}}.",
+      "email_status_favorite": "favorite",
+      "email_status_normal": "normal",
+      "email_star_failed": "Failed to star email!",
+      "upload_max_files_error": "You can upload a maximum of {{count}} files",
+      "file_type_not_supported": "\"{{file}}\" is not supported. Allowed formats: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" exceeds {{size}} MB limit",
+      "opportunity_updated_successfully": "Opportunity updated successfully",
+      "task_fetch_failed": "Failed to fetch task details"
     },
     "calls_opportunity": {
       "no_calls_found": " No calls found.",
@@ -2976,7 +3012,11 @@
       "body_text": " Body Text",
       "sending": "Sending...",
       "send": "Send",
-      "smart_assist": "Smart Assist"
+      "smart_assist": "Smart Assist",
+      "please_fill_all_fields": "Please fill all the fields",
+      "please_enter_recipient_email": "Please enter recipient email",
+      "please_enter_subject": "Please enter subject",
+      "please_enter_body_text": "Please enter body text"
     },
     "notes": {
       "no_notes": "  No notes yet",
@@ -3595,7 +3635,14 @@
     "failed_to_save_template": "Failed to save template",
     "only_image_files_allowed": "Only image files are allowed",
     "only_video_files_allowed": "Only video files are allowed",
-    "only_document_files_allowed": "Only documents (pdf, docx, etc.) are allowed"
+    "only_document_files_allowed": "Only documents (pdf, docx, etc.) are allowed",
+    "pending": "Pending",
+    "verified": "Verified",
+    "approved": "Approved",
+    "meta_status_active": "ACTIVE",
+    "meta_status_warning": "WARNING",
+    "meta_status_under_review": "UNDER REVIEW",
+    "meta_status_error": "ERROR"
   },
   "integrations": {
     "whatsapp": {

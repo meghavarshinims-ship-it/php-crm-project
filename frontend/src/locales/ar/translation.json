@@ -51,7 +51,7 @@
     "canceling": "جارٍ الإلغاء...",
     "no_data_found": "لا توجد بيانات",
     "noDataFound": "لا توجد بيانات",
-    "invalid_image": "يرجى رفع صورة صالحة من نوع بي إن جي، جاي بي جي، جاي بي إي جي",
+"invalid_image": "استخدم تنسيق جيه-بي-إي-جي/بي-إن-جي",
     "invalid_image_size": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت",
     "invalid_file": "يرجى رفع ملف صالح",
     "pick_a_date": "اختر التاريخ",
@@ -2992,6 +2992,24 @@
     "header_add_opportunity": "إضافة فرصة",
     "pipeline_added_successfully": "تمت إضافة خط الأنابيب بنجاح",
     "pipeline_updated_successfully": "تم تحديث خط الأنابيب بنجاح",
+    "pipeline_load_failed": "فشل تحميل بيانات خط الأنابيب",
+    "filter_apply_failed": "فشل تطبيق عامل التصفية ({{error}})",
+    "fields_configuration_updated_successfully": "تم تحديث إعدادات الحقول بنجاح!",
+    "pipeline_deleted_successfully": "تم حذف خط الأنابيب بنجاح",
+    "source_created_successfully": "تم إنشاء المصدر بنجاح",
+    "source_selected": "المصدر المحدد: {{source}}",
+    "no_opportunities_to_export": "لا توجد فرص للتصدير",
+    "export_filtered_opportunities_failed": "فشل تصدير الفرص المصفّاة",
+    "opportunities_exported_as": "تم تصدير الفرص بصيغة {{format}}",
+    "opportunities_export_failed_as": "فشل تصدير الفرص بصيغة {{format}}",
+    "please_select_date_range_before_searching": "يرجى تحديد نطاق زمني قبل البحث.",
+    "please_select_date_range_before_exporting": "يرجى تحديد نطاق زمني قبل التصدير.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "فشل تحميل المزيد من الفرص",
+      "reorder_deals_failed": "فشل إعادة ترتيب الصفقات",
+      "deal_moved_successfully": "تم النقل بنجاح إلى {{stage}}",
+      "opportunity_stage_update_failed": "فشل تحديث مرحلة الفرصة"
+    },
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -3054,7 +3072,8 @@
       "import": "استيراد",
       "filters": "مرشحات",
       "submitting_data": "جارٍ إرسال بيانات الفرصة...",
-      "no_opportunities_found": "لم يتم العثور على فرص."
+      "no_opportunities_found": "لم يتم العثور على فرص.",
+      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -3138,7 +3157,22 @@
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
       "primary_email_required": "اسم جهة الاتصال الأساسية مطلوب",
       "owner_required": "المالك مطلوب",
-      "add_contacts_addition": "إضافة جهات اتصال إضافية"
+      "add_contacts_addition": "إضافة جهات اتصال إضافية",
+      "validation_select_template": "يرجى اختيار قالب أولاً",
+      "template_message_sent_successfully": "تم إرسال رسالة القالب بنجاح!",
+      "template_message_send_failed": "فشل إرسال رسالة القالب!",
+      "message_sent_successfully": "تم إرسال الرسالة بنجاح!",
+      "message_send_failed": "فشل إرسال الرسالة!",
+      "check_message_details": "يرجى التحقق من تفاصيل رسالتك!",
+      "email_marked_status": "تم تعيين البريد الإلكتروني كـ {{status}}.",
+      "email_status_favorite": "مفضل",
+      "email_status_normal": "عادي",
+      "email_star_failed": "فشل وضع نجمة على البريد الإلكتروني!",
+      "upload_max_files_error": "يمكنك تحميل {{count}} ملفات كحد أقصى",
+      "file_type_not_supported": "\"{{file}}\" غير مدعوم. الصيغ المسموح بها: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" يتجاوز حد {{size}} ميغابايت",
+      "opportunity_updated_successfully": "تم تحديث الفرصة بنجاح",
+      "task_fetch_failed": "فشل في جلب تفاصيل المهمة"
     },
     "calls_opportunity": {
       "no_calls_found": "لم يتم العثور على مكالمات.",
@@ -3163,6 +3197,10 @@
       "sending": "جاري الإرسال...",
       "send": "إرسال",
       "smart_assist": "المساعدة الذكية",
+      "please_fill_all_fields": "يرجى تعبئة جميع الحقول",
+      "please_enter_recipient_email": "يرجى إدخال البريد الإلكتروني للمستلم",
+      "please_enter_subject": "يرجى إدخال الموضوع",
+      "please_enter_body_text": "يرجى إدخال نص الرسالة",
       "notes": {
         "no_notes": "لا توجد ملاحظات بعد",
         "notes_desc": "أضف ملاحظة لتسجيل أفكارك أو تحديثاتك.",
@@ -3820,7 +3858,14 @@
     "failed_to_save_template": "فشل في حفظ القالب",
     "only_image_files_allowed": "يُسمح بملفات الصور فقط",
     "only_video_files_allowed": "يُسمح بملفات الفيديو فقط",
-    "only_document_files_allowed": "يُسمح بالمستندات فقط (PDF، DOCX، إلخ)"
+    "only_document_files_allowed": "يُسمح بالمستندات فقط (PDF، DOCX، إلخ)",
+    "pending": "قيد الانتظار",
+    "verified": "تم التحقق",
+    "approved": "تمت الموافقة",
+    "meta_status_active": "نشط",
+    "meta_status_warning": "تحذير",
+    "meta_status_under_review": "قيد المراجعة",
+    "meta_status_error": "خطأ"
   },
   "integrations": {
     "whatsapp": {
