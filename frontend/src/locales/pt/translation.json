@@ -298,7 +298,9 @@
     "favorite": "Favorito",
     "normal": "Normal",
     "email_marked_as": "Email marcado como",
-    "failed_to_mark_as_star": "Falha ao marcar como favorito"
+    "failed_to_mark_as_star": "Falha ao marcar como favorito",
+    "start_typing": "Comece a digitar...",
+    "attachments": "Anexos"
   },
   "import_export": {
     "export": "Exportar",

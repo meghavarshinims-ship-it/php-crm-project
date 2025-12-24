@@ -415,7 +415,7 @@ function TaskCard({
         <div className='px-6 py-3'>
           <hr className='mb-2 w-full border-b-1 border-gray-300' />
           <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-            <p className='text-sm font-semibold text-black'>Attachments</p>
+            <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
             <div className='flex flex-wrap gap-2'>
               {attachments.map((attachment, index) => (
                 <div
@@ -521,6 +521,7 @@ function NoteCard({
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
   const contentElement = useRef<HTMLParagraphElement>(null);
+  const { t } = useTranslation()
 
   const toggleExpanded = () => setExpanded((prev) => !prev)
 
@@ -585,7 +586,7 @@ function NoteCard({
             <div className='px-6 py-3'>
               <hr className='mb-2 w-full border-b-1 border-gray-300' />
               <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-                <p className='text-sm font-semibold text-black'>Attachments</p>
+                <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
                 <div className='flex flex-wrap gap-2'>
                   {attachments.map((attachment, index) => (
                     <div
