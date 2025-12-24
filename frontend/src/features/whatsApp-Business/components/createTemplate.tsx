@@ -889,8 +889,8 @@ export default function CreateTemplate(type: any) {
                                     allowFullScreen
                                 />
                                 <h2 className="font-medium">{titleText}</h2>
-                                <h3 className="font-medium">{form.name || "Location Name"}</h3>
-                                <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || "Location Address"}</p>
+                                <h3 className="font-medium">{form.name || t("whatsapp_business.location_name")}</h3>
+                                <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || t("whatsapp_business.location_address")}</p>
                                 {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
                                 <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
