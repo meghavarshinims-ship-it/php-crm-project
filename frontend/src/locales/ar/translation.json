@@ -1528,7 +1528,13 @@
     "product_owner_29": "موهان راج",
     "product_name_30": "بحيرة البيانات هيكساغون",
     "product_code_30": "هيكس-030",
-    "product_owner_30": "ثينيش أنانث"
+    "product_owner_30": "ثينيش أنانث",
+    "validation": {
+      "product_owner_required": "مالك المنتج مطلوب",
+      "product_code_required": "رمز المنتج مطلوب",
+      "product_active_required": "حالة المنتج مطلوبة",
+      "product_name_required": "اسم المنتج مطلوب"
+    }
   },
   "sequence": {
     "sequence_header": "التسلسلات",

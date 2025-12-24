@@ -1437,7 +1437,13 @@
     "product_owner_29": "Mohan Raj",
     "product_name_30": "Lago de Datos Hexagon",
     "product_code_30": "HEX-030",
-    "product_owner_30": "Thinesh Ananth"
+    "product_owner_30": "Thinesh Ananth",
+    "validation": {
+      "product_owner_required": "El propietario del producto es obligatorio",
+      "product_code_required": "El código del producto es obligatorio",
+      "product_active_required": "El estado del producto es obligatorio",
+      "product_name_required": "El nombre del producto es obligatorio"
+    }
   },
   "sequence": {
     "sequence_header": "Secuencias",

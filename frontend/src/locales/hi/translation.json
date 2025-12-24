@@ -1536,7 +1536,13 @@
     "product_owner_29": "मोहन राज",
     "product_name_30": "हेक्सागॉन डेटा लेक",
     "product_code_30": "हेक्स-०३०",
-    "product_owner_30": "थिनेश आनंद"
+    "product_owner_30": "थिनेश आनंद",
+     "validation": {
+      "product_owner_required": "उत्पाद स्वामी आवश्यक है",
+      "product_code_required": "उत्पाद कोड आवश्यक है",
+      "product_active_required": "उत्पाद की स्थिति आवश्यक है",
+      "product_name_required": "उत्पाद नाम आवश्यक है"
+    }
   },
   "sequence": {
     "sequence_header": "सीक्वेंस",

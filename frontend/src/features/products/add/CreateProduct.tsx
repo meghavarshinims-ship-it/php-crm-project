@@ -168,25 +168,29 @@ export default function CreateProduct() {
 
       // Client-side validation
       if (!selects.product_owner) {
-        toast.error("Product Owner is required")
+        toast.error(t("product_list.validation.product_owner_required"))
         setLoading(false)
         return
       }
+
       if (!getValue('product-code')) {
-        toast.error("Product Code is required")
+        toast.error(t("product_list.validation.product_code_required"))
         setLoading(false)
         return
       }
+
       if (!selects.product_active) {
-        toast.error("Product Active status is required")
+        toast.error(t("product_list.validation.product_active_required"))
         setLoading(false)
         return
       }
+
       if (!getValue('product-name')) {
-        toast.error("Product Name is required")
+        toast.error(t("product_list.validation.product_name_required"))
         setLoading(false)
         return
       }
+
 
       // Correct Field Mapping based on Backend Request
       if (selects.product_owner) formData.append('owner_id', selects.product_owner)
@@ -280,7 +284,7 @@ export default function CreateProduct() {
             onClick={() => handleSave(false)}
             disabled={loading}
           >
-            {extractLoadingText(loading, t("product_list.button_save"))}
+            {extractLoadingText(loading, t("product_list.button_save"), t)}
           </Button>
         </div>
       </div>
@@ -341,7 +345,7 @@ export default function CreateProduct() {
                 </Label>
                 <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_owner: val }))} value={selects.product_owner}>
                   <SelectTrigger id="product-owner" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder={t("product_list.select_owner") || "Select Owner"} />
+                    <SelectValue placeholder={t("contact.details.select_owner") || "Select Owner"} />
                   </SelectTrigger>
                   <SelectContent>
                     {employees.map((emp) => (
@@ -687,7 +691,6 @@ export default function CreateProduct() {
   )
 }
 
-function extractLoadingText(loading: boolean, text: string) {
-  const { t } = useTranslation();
+function extractLoadingText(loading: boolean, text: string, t: any) {
   return loading ? t("common.saving") : text;
 }

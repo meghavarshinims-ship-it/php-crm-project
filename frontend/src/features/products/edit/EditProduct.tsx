@@ -249,25 +249,29 @@ export default function EditProduct() {
 
             // Client-side validation
             if (!selects.product_owner) {
-                toast.error("Product Owner is required")
-                setLoading(false)
-                return
+            toast.error(t("product_list.validation.product_owner_required"))
+            setLoading(false)
+            return
             }
+
             if (!values.product_code) {
-                toast.error("Product Code is required")
-                setLoading(false)
-                return
+            toast.error(t("product_list.validation.product_code_required"))
+            setLoading(false)
+            return
             }
+
             if (!selects.product_active) {
-                toast.error("Product Active status is required")
-                setLoading(false)
-                return
+            toast.error(t("product_list.validation.product_active_required"))
+            setLoading(false)
+            return
             }
+
             if (!values.product_name) {
-                toast.error("Product Name is required")
-                setLoading(false)
-                return
+            toast.error(t("product_list.validation.product_name_required"))
+            setLoading(false)
+            return
             }
+
 
             if (selects.product_owner) formData.append('owner_id', selects.product_owner)
             if (selects.handler) formData.append('handler_id', selects.handler)
@@ -353,7 +357,7 @@ export default function EditProduct() {
                         onClick={() => handleSave(false)}
                         disabled={loading}
                     >
-                        {extractLoadingText(loading, t("common.update") || "Update")}
+                        {extractLoadingText(loading, t("common.update") || "Update", t)}
                     </Button>
                 </div>
             </div>
@@ -414,7 +418,7 @@ export default function EditProduct() {
                                 </Label>
                                 <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_owner: val }))} value={selects.product_owner}>
                                     <SelectTrigger id="product-owner" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                                        <SelectValue placeholder={t("product_list.select_owner") || "Select Owner"} />
+                                        <SelectValue placeholder={t("contact.details.select_owner") || "Select Owner"} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {employees.map((emp) => (
@@ -782,6 +786,6 @@ export default function EditProduct() {
     )
 }
 
-function extractLoadingText(loading: boolean, text: string) {
-    return loading ? "Saving..." : text;
+function extractLoadingText(loading: boolean, text: string, t: any) {
+    return loading ?  t("common.saving") : text;
 }
