@@ -2016,7 +2016,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}
@@ -2026,7 +2026,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 "data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white",
                                 "data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]",
                                 "rounded-md p-2 transition-all border border-gray-300",
-                                label === "Document" ? "col-span-3" : "col-span-2"
+                                label === "Document" ? "col-span-3" : "col-span-3 md:col-span-3 lg:col-span-3 xl:col-span-3 2xl:col-span-2"
                             )}
                         >
                             <span className="text-xs">{label}</span>
