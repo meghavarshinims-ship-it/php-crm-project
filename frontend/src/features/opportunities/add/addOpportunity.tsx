@@ -277,7 +277,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         )
 
       await createOpportunity(dataToSend)
-      toast.success('Opportunity added successfully', { duration: 3000 })
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       resetForm()
       navigate({ to: `/${identifier}/opportunities` })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] });

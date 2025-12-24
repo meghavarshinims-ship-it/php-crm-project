@@ -2728,6 +2728,24 @@
     "header_add_opportunity": "Ajouter une opportunité",
     "pipeline_added_successfully": "Pipeline ajouté avec succès",
     "pipeline_updated_successfully": "Pipeline mis à jour avec succès",
+    "pipeline_load_failed": "Échec du chargement des données du pipeline",
+    "filter_apply_failed": "Échec de l’application du filtre ({{error}})",
+    "fields_configuration_updated_successfully": "La configuration des champs a été mise à jour avec succès !",
+    "pipeline_deleted_successfully": "Pipeline supprimé avec succès",
+    "source_created_successfully": "Source créée avec succès",
+    "source_selected": "Source sélectionnée : {{source}}",
+    "no_opportunities_to_export": "Aucune opportunité à exporter",
+    "export_filtered_opportunities_failed": "Échec de l’exportation des opportunités filtrées",
+    "opportunities_exported_as": "Opportunités exportées au format {{format}}",
+    "opportunities_export_failed_as": "Échec de l’exportation des opportunités au format {{format}}",
+    "please_select_date_range_before_searching": "Veuillez sélectionner une plage de dates avant de rechercher.",
+    "please_select_date_range_before_exporting": "Veuillez sélectionner une plage de dates avant l’exportation.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "Échec du chargement de plus d’opportunités",
+      "reorder_deals_failed": "Échec du réordonnancement des opportunités",
+      "deal_moved_successfully": "Déplacé avec succès vers {{stage}}",
+      "opportunity_stage_update_failed": "Échec de la mise à jour de l’étape de l’opportunité"
+    },
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",
       "label_primary": "Principal",
@@ -2791,7 +2809,8 @@
       "filters": "Filtres",
       "submitting_data": "Envoi des données d'opportunité...",
       "no_opportunities_found": "Aucune opportunité trouvée",
-      "filter": "Opportunités filtrées exportées en fichier CSV"
+      "filter": "Opportunités filtrées exportées en fichier CSV",
+      "opportunity_added_successfully": "Opportunité ajoutée avec succès"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -2877,7 +2896,22 @@
       "owner_required": "Le propriétaire est requis",
       "add_contacts_addition": "Ajouter des contacts supplémentaires",
       "pick_a_date": "Choisissez une date",
-      "updated_on": "Mis à Jour le"
+      "updated_on": "Mis à Jour le",
+      "validation_select_template": "Veuillez d’abord sélectionner un modèle",
+      "template_message_sent_successfully": "Message de modèle envoyé avec succès !",
+      "template_message_send_failed": "Échec de l’envoi du message modèle !",
+      "message_sent_successfully": "Message envoyé avec succès !",
+      "message_send_failed": "Échec de l’envoi du message !",
+      "check_message_details": "Veuillez vérifier les détails de votre message !",
+      "email_marked_status": "L’e-mail a été marqué comme {{status}}.",
+      "email_status_favorite": "favori",
+      "email_status_normal": "normal",
+      "email_star_failed": "Échec du marquage de l’e-mail avec une étoile !",
+      "upload_max_files_error": "Vous pouvez téléverser un maximum de {{count}} fichiers",
+      "file_type_not_supported": "\"{{file}}\" n’est pas pris en charge. Formats autorisés : {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" dépasse la limite de {{size}} MB",
+      "opportunity_updated_successfully": "Opportunité mise à jour avec succès",
+      "task_fetch_failed": "Échec de la récupération des détails de la tâche"
     },
     "calls_opportunity": {
       "no_calls_found": "Aucun appel trouvé.",
@@ -2902,6 +2936,10 @@
       "sending": "Envoi en cours...",
       "send": "Envoyer",
       "smart_assist": "Assistance Intelligente",
+      "please_fill_all_fields": "Veuillez remplir tous les champs",
+      "please_enter_recipient_email": "Veuillez saisir l’adresse e-mail du destinataire",
+      "please_enter_subject": "Veuillez saisir l’objet",
+      "please_enter_body_text": "Veuillez saisir le texte du message",
       "notes": {
         "no_notes": "Aucune note pour l'instant",
         "notes_desc": "Ajoutez une note pour capturer vos pensées ou mises à jour.",

@@ -102,7 +102,7 @@ export const getNumberColumns = ({
                             className={`flex items-center gap-2 px-2 py-1 rounded-sm text-xs font-medium
                     ${isActive ? "bg-[#E3F8EA] text-[#2AAE6C]" : "bg-[#FDE9EA] text-[#ED4C5C]"}`}
                         >
-                            <span className="text-[12px] leading-none">{status}</span>
+                            <span className="text-[12px] leading-none">{t(`common.${status.toLowerCase()}`)}</span>
                         </div>
                     </div>
                 );

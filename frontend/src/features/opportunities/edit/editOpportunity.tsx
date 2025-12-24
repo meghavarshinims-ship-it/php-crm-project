@@ -1311,7 +1311,7 @@ function ChatSection({
   // Handle template send
   const handleTemplateSend = async () => {
     if (!selectedWhatsAppTemplate) {
-      toast.error('Please select a template first!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.validation_select_template'), { duration: 3000 })
       return
     }
 
@@ -1345,7 +1345,7 @@ function ChatSection({
       setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      toast.success('Template message sent successfully!', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.template_message_sent_successfully'), { duration: 3000 })
 
       // Clear selected template and close modals
       setSelectedWhatsAppTemplate(null as any)
@@ -1354,7 +1354,7 @@ function ChatSection({
     } catch (error) {
       console.error('Error sending template:', error)
       updateMessageStatus(messageId, 'failed')
-      toast.error('Failed to send template message!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.template_message_send_failed'), { duration: 3000 })
     } finally {
       setIsLoading(false)
     }
@@ -1397,18 +1397,18 @@ function ChatSection({
         setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-        toast.success('Message sent successfully!', { duration: 3000 })
+        toast.success(t('opportunity.edit_opportunity.message_sent_successfully'), { duration: 3000 })
       } catch (error) {
         console.error('Error sending message:', error)
         updateMessageStatus(messageId, 'failed')
-        toast.error('Failed to send message!', { duration: 3000 })
+        toast.error(t('opportunity.edit_opportunity.message_send_failed'), { duration: 3000 })
       } finally {
         setIsLoading(false)
       }
 
       setInput('')
     } else {
-      toast.error('Please check your message details!', { duration: 3000 })
+      toast.error(t('check_message_details'), { duration: 3000 })
     }
   }
 
@@ -1890,7 +1890,7 @@ function EmailHistory({
       toast.success(
         `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
-      )
+      );
     } catch (error) {
       toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
@@ -2224,12 +2224,18 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
     if (!selectedFiles.length) return
 
     if (selectedFiles.length >= MAX_FILES) {
-      toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+      toast.error(
+        t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+        { duration: 3000 }
+      );
     }
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2238,16 +2244,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2271,7 +2286,10 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2280,16 +2298,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2746,7 +2773,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
-      toast.success('Opportunity updated successfully', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
@@ -3476,7 +3503,7 @@ const EditOpportunities = ({ }) => {
       const res = await axios.get(`/tasks/${task.id}`)
       setSelectedTask(res.data.data)
     } catch (err) {
-      toast.error("Failed to fetch task details")
+      toast.error(t('opportunity.edit_opportunity.task_fetch_failed'), { duration: 3000 })
       console.log(err)
     } finally {
       setFetchingUpdatedTask(false)

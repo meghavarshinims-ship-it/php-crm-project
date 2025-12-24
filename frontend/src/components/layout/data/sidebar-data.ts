@@ -222,12 +222,12 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SitesNewsidebarIcon,
             permission: 'sites.view',
           },
-          {
-            title: t("menu.marketing"),
-            url: `/${identifier}/marketing`,
-            icon: SitesNewsidebarIcon,
-            // permission: 'sites.view',
-          },
+          // {
+          //   title: t("menu.marketing"),
+          //   url: `/${identifier}/marketing`,
+          //   icon: SitesNewsidebarIcon,
+          //   // permission: 'sites.view',
+          // },
           // {
           //   title: 'Automation',
           //   url: `/${identifier}/sequence`,
