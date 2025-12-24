@@ -2976,6 +2976,7 @@
     "header_add_opportunity": "إضافة فرصة",
     "pipeline_added_successfully": "تمت إضافة خط الأنابيب بنجاح",
     "pipeline_updated_successfully": "تم تحديث خط الأنابيب بنجاح",
+    "pipeline_load_failed": "فشل تحميل بيانات خط الأنابيب",
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
       "label_primary": "أساسي",
@@ -3038,7 +3039,8 @@
       "import": "استيراد",
       "filters": "مرشحات",
       "submitting_data": "جارٍ إرسال بيانات الفرصة...",
-      "no_opportunities_found": "لم يتم العثور على فرص."
+      "no_opportunities_found": "لم يتم العثور على فرص.",
+      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -3122,7 +3124,22 @@
       "placeholder_opportunity_name": "أدخل اسم الفرصة",
       "primary_email_required": "اسم جهة الاتصال الأساسية مطلوب",
       "owner_required": "المالك مطلوب",
-      "add_contacts_addition": "إضافة جهات اتصال إضافية"
+      "add_contacts_addition": "إضافة جهات اتصال إضافية",
+      "validation_select_template": "يرجى اختيار قالب أولاً",
+      "template_message_sent_successfully": "تم إرسال رسالة القالب بنجاح!",
+      "template_message_send_failed": "فشل إرسال رسالة القالب!",
+      "message_sent_successfully": "تم إرسال الرسالة بنجاح!",
+      "message_send_failed": "فشل إرسال الرسالة!",
+      "check_message_details": "يرجى التحقق من تفاصيل رسالتك!",
+      "email_marked_status": "تم تعيين البريد الإلكتروني كـ {{status}}.",
+      "email_status_favorite": "مفضل",
+      "email_status_normal": "عادي",
+      "email_star_failed": "فشل وضع نجمة على البريد الإلكتروني!",
+      "upload_max_files_error": "يمكنك تحميل {{count}} ملفات كحد أقصى",
+      "file_type_not_supported": "\"{{file}}\" غير مدعوم. الصيغ المسموح بها: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" يتجاوز حد {{size}} ميغابايت",
+      "opportunity_updated_successfully": "تم تحديث الفرصة بنجاح",
+      "task_fetch_failed": "فشل في جلب تفاصيل المهمة"
     },
     "calls_opportunity": {
       "no_calls_found": "لم يتم العثور على مكالمات.",

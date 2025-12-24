@@ -2748,6 +2748,8 @@
     "pipeline_added_successfully": "पाइपलाइन सफलतापूर्वक जोड़ी गई",
     "pipeline_updated_successfully": "पाइपलाइन सफलतापूर्वक अपडेट की गई",
     "header_add_opportunity": "अवसर जोड़ें",
+    "pipeline_load_failed": "पाइपलाइन डेटा लोड करने में विफल",
+    
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
       "label_primary": "प्राथमिक",
@@ -2812,7 +2814,8 @@
       "filters": "फ़िल्टर",
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
-  "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
+      "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
+      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया"
 
     },
     "edit_opportunity": {
@@ -2900,7 +2903,22 @@
       "owner_required": "मालिक आवश्यक है",
       "add_contacts_addition": "अतिरिक्त संपर्क जोड़ें",
       "pick_a_date": "एक तारीख चुनें",
-      "updated_on": "अपडेट किया गया"
+      "updated_on": "अपडेट किया गया",
+      "validation_select_template": "कृपया पहले एक टेम्पलेट चुनें!",
+      "template_message_sent_successfully": "टेम्पलेट संदेश सफलतापूर्वक भेजा गया!",
+      "template_message_send_failed": "टेम्पलेट संदेश भेजने में विफल!",
+      "message_sent_successfully": "संदेश सफलतापूर्वक भेजा गया!",
+      "message_send_failed": "संदेश भेजने में विफल!",
+      "check_message_details": "कृपया अपने संदेश के विवरण जांचें!",
+      "email_marked_status": "ईमेल को {{status}} के रूप में चिह्नित किया गया।",
+      "email_status_favorite": "पसंदीदा",
+      "email_status_normal": "सामान्य",
+      "email_star_failed": "ईमेल को स्टार करने में विफल!",
+      "upload_max_files_error": "आप अधिकतम {{count}} फ़ाइलें अपलोड कर सकते हैं",
+      "file_type_not_supported": "\"{{file}}\" समर्थित नहीं है। अनुमत प्रारूप: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" {{size}} MB सीमा से अधिक है",
+      "opportunity_updated_successfully": "अवसर सफलतापूर्वक अपडेट किया गया",
+       "task_fetch_failed": "कार्य विवरण प्राप्त करने में विफल"
     },
     "calls_opportunity": {
       "no_calls_found": "कोई कॉल नहीं मिली।",

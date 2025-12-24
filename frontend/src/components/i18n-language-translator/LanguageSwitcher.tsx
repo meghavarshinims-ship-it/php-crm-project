@@ -36,11 +36,11 @@ export default function LanguageSwitcher() {
   className="border p-1 rounded"
 >
   <option value="en">English</option>
-  <option value="hi">Hindi</option>
+  {/* <option value="hi">Hindi</option> */}
   <option value="fr">French</option>
   <option value="es">Spanish</option>
   <option value="pt">Portuguese</option>
-  <option value="ar">Arabic</option>
+  {/* <option value="ar">Arabic</option> */}
 </select>
 
   );

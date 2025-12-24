@@ -237,18 +237,17 @@ function transformTasks(rawTasks: any[], t: any) {
 
       const formattedDueDate = dueDateObj
         ? `${dueDateObj.getDate()} ${t(
-            `months.${dueDateObj
-              .toLocaleString('en-US', { month: 'short' })
-              .toLowerCase()}`
-          )}, ${dueDateObj.getFullYear()}`
+          `months.${dueDateObj
+            .toLocaleString('en-US', { month: 'short' })
+            .toLowerCase()}`
+        )}, ${dueDateObj.getFullYear()}`
         : '';
 
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${
-          task.contact?.last_name || ''
-        }`.trim(),
+        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''
+          }`.trim(),
         startDate: task.formatted_start_date,
         dueDate: formattedDueDate,
         status: task.status || 'Upcoming',
@@ -465,23 +464,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[],t: any) {
+function transformNotes(rawData: any[], t: any) {
   return rawData.reduce(
     (acc, item) => {
 
-      
+
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
 
-          const year = dateObj.getFullYear()
-          const day = dateObj.getDate()
-    const monthKey = dateObj
-      .toLocaleString('en-US', { month: 'short' })
-      .toLowerCase()
+      const year = dateObj.getFullYear()
+      const day = dateObj.getDate()
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase()
 
-       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`
 
-       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
+      const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -1312,7 +1311,7 @@ function ChatSection({
   // Handle template send
   const handleTemplateSend = async () => {
     if (!selectedWhatsAppTemplate) {
-      toast.error('Please select a template first!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.validation_select_template'), { duration: 3000 })
       return
     }
 
@@ -1346,7 +1345,7 @@ function ChatSection({
       setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      toast.success('Template message sent successfully!', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.template_message_sent_successfully'), { duration: 3000 })
 
       // Clear selected template and close modals
       setSelectedWhatsAppTemplate(null as any)
@@ -1355,7 +1354,7 @@ function ChatSection({
     } catch (error) {
       console.error('Error sending template:', error)
       updateMessageStatus(messageId, 'failed')
-      toast.error('Failed to send template message!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.template_message_send_failed'), { duration: 3000 })
     } finally {
       setIsLoading(false)
     }
@@ -1398,18 +1397,18 @@ function ChatSection({
         setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-        toast.success('Message sent successfully!', { duration: 3000 })
+        toast.success(t('opportunity.edit_opportunity.message_sent_successfully'), { duration: 3000 })
       } catch (error) {
         console.error('Error sending message:', error)
         updateMessageStatus(messageId, 'failed')
-        toast.error('Failed to send message!', { duration: 3000 })
+        toast.error(t('opportunity.edit_opportunity.message_send_failed'), { duration: 3000 })
       } finally {
         setIsLoading(false)
       }
 
       setInput('')
     } else {
-      toast.error('Please check your message details!', { duration: 3000 })
+      toast.error(t('check_message_details'), { duration: 3000 })
     }
   }
 
@@ -1882,11 +1881,15 @@ function EmailHistory({
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
       refreshData()
       toast.success(
-        `Email marked as ${isStarred ? 'favorite' : 'normal'}.`,
+        t("opportunity.edit_opportunity.email_marked_status", {
+          status: isStarred
+            ? t("opportunity.edit_opportunity.email_status_favorite")
+            : t("opportunity.edit_opportunity.email_status_normal"),
+        }),
         { duration: 3000 }
-      )
+      );
     } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
+      toast.error(t("opportunity.edit_opportunity.email_star_failed"), { duration: 3000 })
     }
   }
 
@@ -2218,12 +2221,18 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
     if (!selectedFiles.length) return
 
     if (selectedFiles.length >= MAX_FILES) {
-      toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+      toast.error(
+        t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+        { duration: 3000 }
+      );
     }
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2232,16 +2241,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2265,7 +2283,10 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2274,16 +2295,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2462,7 +2492,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-       {t("opportunity.edit_opportunity.header_opportunity_details")}
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -2510,7 +2540,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-  const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2607,7 +2637,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, i18n.language, data, setValue, ]);
+  }, [pipelineId, i18n.language, data, setValue,]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -2740,7 +2770,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
-      toast.success('Opportunity updated successfully', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
@@ -3381,7 +3411,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response,t)
+      const formattedData = transformNotes(response, t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3390,7 +3420,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (!contact_id) return
       const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res,t)
+      const formattedData = transformTasks(res, t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)
@@ -3470,7 +3500,7 @@ const EditOpportunities = ({ }) => {
       const res = await axios.get(`/tasks/${task.id}`)
       setSelectedTask(res.data.data)
     } catch (err) {
-      toast.error("Failed to fetch task details")
+      toast.error(t('opportunity.edit_opportunity.task_fetch_failed'), { duration: 3000 })
       console.log(err)
     } finally {
       setFetchingUpdatedTask(false)
@@ -3706,7 +3736,7 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => {setShowCreationModel(false);setEditMode(false);setSelectedTask(null);setSelectedNoteId(null);}}
+                  onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   {t("common.discard")}

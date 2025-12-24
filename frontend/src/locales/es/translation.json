@@ -1802,6 +1802,7 @@
     "pipeline_added_successfully": "Pipeline agregado con éxito",
     "pipeline_updated_successfully": "Pipeline actualizado con éxito",
     "header_add_opportunity": "Agregar oportunidad",
+    "pipeline_load_failed": "Error al cargar los datos del pipeline",
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
       "label_primary": "Principal",
@@ -1864,7 +1865,8 @@
       "filters": "Filtros",
       "submitting_data": "Enviando datos de oportunidad...",
       "no_opportunities_found": "No se encontraron oportunidades",
-      "filter": "Oportunidades filtradas exportadas como archivo CSV"
+      "filter": "Oportunidades filtradas exportadas como archivo CSV",
+      "opportunity_added_successfully": "Oportunidad agregada con éxito"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",
@@ -1951,7 +1953,22 @@
       "add_contacts_addition": "Agregar contactos adicionales",
       "add_additional_contacts": "Añadir Contactos Adicionales",
       "pick_a_date": "Seleccionar Fecha",
-      "updated_on": "Actualizado el"
+      "updated_on": "Actualizado el",
+      "validation_select_template": "Por favor, seleccione primero una plantilla",
+      "template_message_sent_successfully": "¡Mensaje de plantilla enviado con éxito!",
+      "template_message_send_failed": "¡No se pudo enviar el mensaje de plantilla!",
+      "message_sent_successfully": "¡Mensaje enviado con éxito!",
+      "message_send_failed": "¡Error al enviar el mensaje!",
+      "check_message_details": "¡Por favor, revise los detalles de su mensaje!",
+      "email_marked_status": "El correo electrónico se marcó como {{status}}.",
+      "email_status_favorite": "favorito",
+      "email_status_normal": "normal",
+      "email_star_failed": "¡Error al marcar el correo electrónico con estrella!",
+      "upload_max_files_error": "Puede cargar un máximo de {{count}} archivos",
+      "file_type_not_supported": "\"{{file}}\" no es compatible. Formatos permitidos: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" supera el límite de {{size}} MB",
+      "opportunity_updated_successfully": "Oportunidad actualizada con éxito",
+      "task_fetch_failed": "Error al obtener los detalles de la tarea"
     },
     "calls_opportunity": {
       "no_calls_found": "No se encontraron llamadas.",
