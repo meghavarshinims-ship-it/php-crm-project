@@ -40,7 +40,7 @@ export default function ViewTemplate(type: any) {
       : null
   }
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
   const { identifier } = useParams({ strict: false })
   const [analytics, setAnalytics] = useState({
     messages_sent: 0,
@@ -97,7 +97,7 @@ export default function ViewTemplate(type: any) {
 
   useEffect(() => {
     if (templateViewId) {
-      getViewTemplateById(templateViewId).then((emp) => {
+      getViewTemplateById(templateViewId,i18n.language).then((emp) => {
 
         setAnalytics({
           messages_sent: emp.analytics.messages_sent ?? 0,
@@ -150,7 +150,7 @@ export default function ViewTemplate(type: any) {
         }
       })
     }
-  }, [templateViewId])
+  }, [templateViewId,i18n.language])
 
   useEffect(() => {
     if (date?.from && date?.to) {
