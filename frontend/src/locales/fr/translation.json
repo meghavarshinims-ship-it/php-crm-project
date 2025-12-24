@@ -299,7 +299,8 @@
     "favorite": "Favori",
     "normal": "Normal",
     "email_marked_as": "E-mail marqué comme",
-    "failed_to_mark_as_star": "Échec de la marque comme stella"
+    "failed_to_mark_as_star": "Échec de la marque comme stella",
+    "start_typing": "Commencez à taper..."
   },
   "import_export": {
     "export": "Exporter",
@@ -1855,7 +1856,8 @@
     "body_required": "Le texte du message est requis",
     "button_required": "Le texte du bouton est requis",
     "error_prepare": "Erreur lors de la préparation des données du modèle",
-    "error_generic": "Une erreur s’est produite lors de la préparation du modèle"
+    "error_generic": "Une erreur s’est produite lors de la préparation du modèle",
+    "select_a_template": "Sélectionnez un modèle"
   },
   "software_integration": {
     "title": "Intégration de logiciels",

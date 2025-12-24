@@ -300,7 +300,8 @@
     "favorite": "पसंदीय",
     "normal": "साधारण",
     "email_marked_as": "ईमेल चिह्नित करेंगे कि",
-    "failed_to_mark_as_star": "स्टार मार्क करने में विफल"
+    "failed_to_mark_as_star": "स्टार मार्क करने में विफल",
+    "start_typing": "टाइप करने के लिए शुरू करें..."
   },
   "import_export": {
     "export": "निर्यात",
@@ -1889,7 +1890,8 @@
     "body_required": "संदेश सामग्री आवश्यक है",
     "button_required": "बटन टेक्स्ट आवश्यक है",
     "error_prepare": "टेम्पलेट डेटा तैयार करने में त्रुटि",
-    "error_generic": "टेम्पलेट तैयार करते समय एक त्रुटि हुई"
+    "error_generic": "टेम्पलेट तैयार करते समय एक त्रुटि हुई",
+    "select_a_template": "एक टेम्पलेट चुनें"
   },
   "software_integration": {
     "title": "सॉफ़्टवेयर इंटीग्रेशन",

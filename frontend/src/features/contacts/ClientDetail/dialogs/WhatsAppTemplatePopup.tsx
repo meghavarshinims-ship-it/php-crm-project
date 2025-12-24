@@ -44,7 +44,7 @@ export function WhatsAppTemplatePopup({
     templateList: any
     setTemplateSend: (v: boolean) => void
 }) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [template, setTemplate] = useState('')
     const [body, setBody] = useState("")
     const [headerImage, setHeaderImage] = useState<any>("")
@@ -60,7 +60,7 @@ export function WhatsAppTemplatePopup({
     useEffect(() => {
         const fetchAllWhatsAppTemplates = async () => {
             try {
-                const response = await getApprovedWhatsAppTemplates();
+                const response = await getApprovedWhatsAppTemplates(i18n.language);
                 setTemplateList(response.templates)
             } catch (error) {
                 console.log(error)
@@ -283,7 +283,7 @@ export function WhatsAppTemplatePopup({
                                     setTemplate(value)
                                 }}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select a template" />
+                                        <SelectValue placeholder={t("whatsapp.select_a_template")} />
                                     </SelectTrigger>
                                     <SelectContent className="w-full">
                                         {templateList?.length > 0 && templateList.map((item: any) => (
