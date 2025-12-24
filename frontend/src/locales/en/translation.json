@@ -3645,10 +3645,26 @@
     "pending": "Pending",
     "verified": "Verified",
     "approved": "Approved",
+    "error": "Error",
     "meta_status_active": "ACTIVE",
     "meta_status_warning": "WARNING",
     "meta_status_under_review": "UNDER REVIEW",
-    "meta_status_error": "ERROR"
+    "meta_status_error": "ERROR",
+    "temp_status_pending": "PENDING",
+    "temp_status_rejected": "REJECTED",
+    "temp_status_approved": "APPROVED"
+  },
+  "whatsapp_business_report": {
+    "back_to_template": "Back to Template",
+    "template_report": "Template Report",
+    "deliverability": "Deliverability",
+    "choose": "Choose",
+    "message_sent": "Message Sent",
+    "message_sent_tooltip": "Total number of messages sent.",
+    "message_delivered": "Message Delivered",
+    "message_delivered_tooltip": "Messages that were successfully delivered",
+    "spam_complaints": "Spam Complaints",
+    "spam_complaints_tooltip": "Number of users who marked your message as spam."
   },
   "integrations": {
     "whatsapp": {

@@ -3868,10 +3868,26 @@
     "pending": "قيد الانتظار",
     "verified": "تم التحقق",
     "approved": "تمت الموافقة",
+    "error": "خطأ",
     "meta_status_active": "نشط",
     "meta_status_warning": "تحذير",
     "meta_status_under_review": "قيد المراجعة",
-    "meta_status_error": "خطأ"
+    "meta_status_error": "خطأ",
+    "temp_status_pending": "قيد الانتظار",
+    "temp_status_rejected": "مرفوض",
+    "temp_status_approved": "تمت الموافقة"
+  },
+  "whatsapp_business_report": {
+    "back_to_template": "العودة إلى القالب",
+    "template_report": "تقرير القالب",
+    "deliverability": "قابلية التسليم",
+    "choose": "اختر",
+    "message_sent": "الرسائل المرسلة",
+    "message_sent_tooltip": "إجمالي عدد الرسائل المرسلة.",
+    "message_delivered": "تم تسليم الرسائل",
+    "message_delivered_tooltip": "الرسائل التي تم تسليمها بنجاح",
+    "spam_complaints": "شكاوى البريد العشوائي",
+    "spam_complaints_tooltip": "عدد المستخدمين الذين وضعوا علامه على رسالتك كبريد مزعج."
   },
   "integrations": {
     "whatsapp": {
