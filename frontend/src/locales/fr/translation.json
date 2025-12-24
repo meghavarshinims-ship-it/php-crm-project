@@ -300,7 +300,8 @@
     "normal": "Normal",
     "email_marked_as": "E-mail marqué comme",
     "failed_to_mark_as_star": "Échec de la marque comme stella",
-    "start_typing": "Commencez à taper..."
+    "start_typing": "Commencez à taper...",
+    "attachments": "Pièces jointes"
   },
   "import_export": {
     "export": "Exporter",

@@ -300,7 +300,8 @@
     "normal": "Normal",
     "email_marked_as": "Correo marcado como",
     "failed_to_mark_as_star": "Error al marcar como estrella",
-    "start_typing": "Empieza a escribir..."
+    "start_typing": "Empieza a escribir...",
+    "attachments": "Adjuntos"
   },
   "import_export": {
     "export": "Exportar",

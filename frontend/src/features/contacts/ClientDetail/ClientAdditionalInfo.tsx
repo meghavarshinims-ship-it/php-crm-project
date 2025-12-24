@@ -1374,7 +1374,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                         <div className="px-6 py-3">
                             <hr className="border-gray-300 border-b-1 w-full mb-2" />
                             <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                                <p className="text-sm font-semibold text-black">Attachments</p>
+                                <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                                 <div className="flex gap-2 flex-wrap">
                                     {attachments.map((attachment, index) => (
                                         <div
@@ -1587,7 +1587,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                 <div className="px-6 py-3">
                     <hr className="border-gray-300 border-b-1 w-full mb-2" />
                     <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                        <p className="text-sm font-semibold text-black">Attachments</p>
+                        <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                         <div className="flex gap-2 flex-wrap">
                             {attachments.map((attachment, index) => (
                                 <div
