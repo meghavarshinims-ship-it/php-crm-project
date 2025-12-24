@@ -270,8 +270,8 @@ export const sendMessage = async (body: any) => {
   return data.data
 }
 
-export const getApprovedWhatsAppTemplates = async () => {
-  const { data } = await axios.get(`/whatsapp-templates/approved`)
+export const getApprovedWhatsAppTemplates = async (lang?: string) => {
+  const { data } = await axios.get(`/whatsapp-templates/approved`, { params: { lang } })
   return data.data
 }
 
