@@ -275,7 +275,7 @@
     },
     "smart_assist": "स्मार्ट सहायता",
     "note_added_successfully": "नोट सफलतापूर्वक जोड़ा गया",
-    "note_updated_successfully" : "नोट सफलतापूर्वक अपडेट किया गया",
+    "note_updated_successfully": "नोट सफलतापूर्वक अपडेट किया गया",
     "failed_to_add_note": "नोट जोड़ने में विफल",
     "notes_updated_successfully": "नोट्स सफलतापूर्वक अपडेट किए गए",
     "failed_to_update_notes": "नोट्स अपडेट करने में विफल",
@@ -295,7 +295,11 @@
     "delete_mail_log": "मेल लॉग हटाएँ",
     "delete_mail_log_confirmation": "क्या आप वाकई इस मेल लॉग को हटाना चाहते हैं?",
     "excel_dowload_success": "एक्सेल सफलतापूर्वक डाउनलोड हो गया!",
-    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।"
+    "excel_dowload_failed": "एक्सेल निर्यात करने में विफल।",
+    "favorite": "पसंदीय",
+    "normal": "साधारण",
+    "email_marked_as": "ईमेल चिह्नित करेंगे कि",
+    "failed_to_mark_as_star": "स्टार मार्क करने में विफल"
   },
   "import_export": {
     "export": "निर्यात",
@@ -2644,7 +2648,17 @@
     "wrote": "लिखा",
     "hide_cc/bcc": "सीसी/बीसीसी छिपाएं",
     "show_cc/bcc": "सीसी/बीसीसी दिखाएं",
-    "re": "रे"
+    "re": "रे",
+    "date": "दिनांक",
+    "message_one": "संदेश",
+    "message_other": "संदेश",
+    "no_subject": "कोई विषय नहीं",
+    "unknown_sender": "अज्ञात प्रेषक",
+    "no_summary_available": "सारांश उपलब्ध नहीं है",
+    "no_lead_health_available": "लीड स्वास्थ्य उपलब्ध नहीं है",
+    "ai_assistant": "एआई सहायक",
+    "copy": "कॉपी करें",
+    "default_ai_draft": "प्रिय ग्राहक,\\n\\nसंपर्क करने के लिए धन्यवाद। हम जल्द ही आपसे संपर्क करेंगे।\\n\\nसादर,\\nएआई सहायक"
   },
   "report": {
     "lead_conversion_header": "लीड रूपांतरण रिपोर्ट",
@@ -2812,8 +2826,7 @@
       "filters": "फ़िल्टर",
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
-  "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
-
+      "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

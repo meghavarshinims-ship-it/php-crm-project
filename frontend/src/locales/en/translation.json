@@ -280,21 +280,25 @@
     "failed_to_update_notes": "Failed to update notes",
     "manage_fields": "Manage Fields",
     "send": "Send",
-     "updated_successfully": "Updated successfully",
-     "from" : "From",
-     "To" : "To",
-     "re" : "Re",
-     "on" : "On",
-     "wrote" : "wrote",
-     "reply" : "Reply",
-     "cc" : "Cc",
-     "bcc" : "Bcc",
-     "reply_send_success" : "Reply sent successfully!",
-     "reply_all" : "Reply All",
-     "delete_mail_log" : "Delete Mail Log",
-     "delete_mail_log_confirmation" : "Are you sure you want to delete this mail log?",
-     "excel_dowload_success" : "Excel downloaded successfully!",
-     "excel_dowload_failed" : "Failed to export Excel."
+    "updated_successfully": "Updated successfully",
+    "from": "From",
+    "To": "To",
+    "re": "Re",
+    "on": "On",
+    "wrote": "wrote",
+    "reply": "Reply",
+    "cc": "Cc",
+    "bcc": "Bcc",
+    "reply_send_success": "Reply sent successfully!",
+    "reply_all": "Reply All",
+    "delete_mail_log": "Delete Mail Log",
+    "delete_mail_log_confirmation": "Are you sure you want to delete this mail log?",
+    "excel_dowload_success": "Excel downloaded successfully!",
+    "excel_dowload_failed": "Failed to export Excel.",
+    "favorite": "Favorite",
+    "normal": "Normal",
+    "email_marked_as": "Email marked as",
+    "failed_to_mark_as_star": "Failed to mark as favorite"
   },
   "import_export": {
     "export": "Export",
@@ -320,11 +324,11 @@
     "cancel": "Cancel",
     "upload": "Upload",
     "import_failed_with_count": "Failed to import {{count}} records",
-    "file_upload_success_message" : "File uploaded successfully. The import will be processed in the background shortly.",
-    "failed_import_opportunity" : "Failed to import Opportunity. Please try again.",
-    "failed_to_import_employee" : "Failed to import employees. Please try again.",
-    "employee_exported_as" : "Employees exported as",
-    "failed_to_export" : "Failed to export"
+    "file_upload_success_message": "File uploaded successfully. The import will be processed in the background shortly.",
+    "failed_import_opportunity": "Failed to import Opportunity. Please try again.",
+    "failed_to_import_employee": "Failed to import employees. Please try again.",
+    "employee_exported_as": "Employees exported as",
+    "failed_to_export": "Failed to export"
   },
   "form": {
     "validation": {
@@ -2673,13 +2677,23 @@
     "draft_inbox": "Draft content not available",
     "unknown": "Unknown",
     "connect_twillo": "Connect Twillio",
-    "ai_message": "AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features."   ,
-    "fail_send":"Failed to send email" ,
-    "on":"On",
-    "wrote":"wrote",
-    "hide_cc/bcc":"   Hide Cc/Bcc",
-    "show_cc/bcc":" Show Cc/Bcc",
-    "re":"RE"
+    "ai_message": "AI Assist is not configured. Please configure OpenAI or Gemini to enable AI features.",
+    "fail_send": "Failed to send email",
+    "on": "On",
+    "wrote": "wrote",
+    "hide_cc/bcc": "   Hide Cc/Bcc",
+    "show_cc/bcc": " Show Cc/Bcc",
+    "re": "RE",
+    "date": "Date",
+    "message_one": "message",
+    "message_other": "messages",
+    "no_subject": "No Subject",
+    "unknown_sender": "Unknown Sender",
+    "no_summary_available": "No summary available",
+    "no_lead_health_available": "No lead health available",
+    "ai_assistant": "AI Assistant",
+    "copy": "Copy",
+    "default_ai_draft": "Dear Customer,\\n\\nThank you for reaching out. We’ll get back to you shortly.\\n\\nBest regards,\\nAI Assistant"
   },
   "report": {
     "lead_conversion_header": "Lead Conversion Report",
@@ -2770,9 +2784,9 @@
     "link_copied": "Link copied to clipboard",
     "updated": "Updated storage provider to ",
     "downloading": "Downloading...",
-    "folder_name_required":"Folder name is required",
-    "folder_name_exceeds":"Folder name cannot exceed 50 characters",
-    "capital_folder_name":"Folder name can only contain letters, numbers, and spaces"
+    "folder_name_required": "Folder name is required",
+    "folder_name_exceeds": "Folder name cannot exceed 50 characters",
+    "capital_folder_name": "Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
     "header_opportunity": "Opportunity",
@@ -2850,8 +2864,7 @@
       "import": "Import",
       "filters": "Filters",
       "no_opportunities_found": "No opportunities found",
-      "filter":"Filtered opportunities exported as CSV"
-      
+      "filter": "Filtered opportunities exported as CSV"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
