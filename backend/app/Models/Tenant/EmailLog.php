@@ -1090,6 +1090,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $integration = Integration::where("master_id", $user->id)
             ->where("connected_account", $from_email_address)
             ->first();
+            
            
             return $integration->provider;
         }

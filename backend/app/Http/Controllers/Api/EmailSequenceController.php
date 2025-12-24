@@ -11,14 +11,18 @@ use Carbon\Carbon;
 use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Helpers\DynamicTranslator;
+use App\Models\Tenant\WhatsAppTemplate;
+use App\Services\WhatsAppTemplateService;
 
 class EmailSequenceController extends Controller
 {
     protected EmailSequenceService $emailSequenceService;
+    protected WhatsAppTemplateService $templateService;
 
-    public function __construct(EmailSequenceService $emailSequenceService)
+    public function __construct(EmailSequenceService $emailSequenceService, WhatsAppTemplateService $templateService)
     {
         $this->emailSequenceService = $emailSequenceService;
+        $this->templateService = $templateService;
     }
     public function index(Request $request)
     {
@@ -305,5 +309,33 @@ class EmailSequenceController extends Controller
         return $this->emailSequenceService->jsonResponse([
             'data' => $this->emailSequenceService->SequenceModellist($model),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
+    }
+    public function whatapp(Request $request,$templateId){
+        $template = WhatsAppTemplate::findOrFail($templateId);
+            
+        try {
+            // Simple validation without Validator
+            if (!$request->has('to')) {
+                return apiResponse(422, 'Phone number is required');
+            }
+
+            if ($template->status !== WhatsAppTemplate::STATUS_APPROVED) {
+                return apiResponse(422, 'Template must be approved before sending');
+            }
+
+            $result = $this->templateService->sendTemplateMessage(
+                $request->input('to'),
+                $template->name,
+                []
+            );
+
+            if ($result['success']) {
+                return apiResponse(200, $result['message'], $result['data']);
+            }
+
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Error sending template message', ['error' => $e->getMessage()]);
+        }
     }
 }
