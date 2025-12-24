@@ -1518,6 +1518,7 @@
     "button_add_product": "Add Product",
     "product_header": "Product Hub",
     "product_create_header": "Create Product",
+    "product_edit_header": "Edit Product",
     "label_product_image": "Product Image",
     "label_upload_product_image": "Upload Product Image",
     "label_upload_product_image_desc": "Recommended: 500x500px, JPG or PNG format",

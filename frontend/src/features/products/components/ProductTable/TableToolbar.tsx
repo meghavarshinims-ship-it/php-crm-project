@@ -83,7 +83,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{t("product_list.delete_products") || "Delete Products"}</p>
+                <p>{t("common.delete") || "Delete Products"}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>

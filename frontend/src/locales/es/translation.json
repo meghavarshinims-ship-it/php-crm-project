@@ -1288,6 +1288,7 @@
     "button_add_product": "Agregar producto",
     "product_header": "Centro de Productos",
     "product_create_header": "Crear Producto",
+    "product_edit_header": "Editar Producto",
     "label_product_image": "Imagen del Producto",
     "label_upload_product_image": "Subir Imagen del Producto",
     "label_upload_product_image_desc": "Recomendado: 500x500px, formato JPG o PNG",

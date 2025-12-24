@@ -1378,6 +1378,7 @@
     "button_add_product": "إضافة منتج",
     "product_header": "مركز المنتجات",
     "product_create_header": "إنشاء منتج",
+    "product_edit_header": "تعديل المنتج",
     "label_product_image": "صورة المنتج",
     "label_upload_product_image": "رفع صورة المنتج",
     "label_upload_product_image_desc": "موصى به: 500x500 بكسل، بصيغة JPG أو PNG",

@@ -28,6 +28,8 @@ import { toast } from '@/lib/toast-utils'
 import { useTranslation } from "react-i18next"
 import { getProduct, updateProduct } from '@/api/product'
 import { getEmployees } from '@/api/Employee'
+import { Main } from '@/components/layout/main'
+import { PageHeader } from '@/components/ui/page-header'
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -323,6 +325,9 @@ export default function EditProduct() {
     }
 
     return (
+        <> 
+           <PageHeader>{t("product_list.product_header")}</PageHeader>
+           <Main className="pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white">
         <div className="space-y-6 py-4 w-full">
             {/* Enhanced Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-2 pb-4 border-b border-gray-200">
@@ -348,7 +353,7 @@ export default function EditProduct() {
                         onClick={() => handleSave(false)}
                         disabled={loading}
                     >
-                        {extractLoadingText(loading, t("product_list.button_update") || "Update")}
+                        {extractLoadingText(loading, t("common.update") || "Update")}
                     </Button>
                 </div>
             </div>
@@ -772,6 +777,8 @@ export default function EditProduct() {
                 </Card>
             </div>
         </div>
+        </Main>
+        </>
     )
 }
 

@@ -1324,6 +1324,7 @@
     "button_add_product": "Adicionar produto",
     "product_header": "Hub de Produtos",
     "product_create_header": "Criar Produto",
+    "product_edit_header": "Editar Produto",
     "label_product_image": "Imagem do Produto",
     "label_upload_product_image": "Enviar Imagem do Produto",
     "label_upload_product_image_desc": "Recomendado: 500x500px, formato JPG ou PNG",

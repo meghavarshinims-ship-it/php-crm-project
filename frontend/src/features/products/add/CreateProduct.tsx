@@ -97,7 +97,7 @@ const DatePicker = ({ id, value, onChange, placeholder = "Select date", classNam
 
 export default function CreateProduct() {
   const navigate = useNavigate()
-  const { t } = useTranslation();
+  const { t , i18n } = useTranslation();
 
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
@@ -129,7 +129,7 @@ export default function CreateProduct() {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const data = await getEmployees()
+        const data = await getEmployees(i18n.language)
         if (Array.isArray(data)) {
           setEmployees(data)
         }
@@ -138,7 +138,7 @@ export default function CreateProduct() {
       }
     }
     fetchEmployees()
-  }, [])
+  }, [i18n.language])
 
   const [taxable, setTaxable] = useState(false)
   const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
@@ -229,7 +229,7 @@ export default function CreateProduct() {
 
       await createProduct(formData)
 
-      toast.success(t("product_list.product_success"))
+      toast.success(t("product_list.product_sucess"))
 
       if (saveAndNew) {
         window.location.reload()
@@ -688,5 +688,6 @@ export default function CreateProduct() {
 }
 
 function extractLoadingText(loading: boolean, text: string) {
-  return loading ? "Saving..." : text;
+  const { t } = useTranslation();
+  return loading ? t("common.saving") : text;
 }
