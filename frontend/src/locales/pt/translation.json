@@ -1780,8 +1780,8 @@
     "clear_all": "Limpar Tudo",
     "select_all": "Selecionar Tudo",
     "clear_selection": "Limpar Seleção",
-    "converted": "Convertido",
-    "not_converted": "Não Convertido",
+    "Converted": "Convertido",
+    "Not Converted": "Não Convertido",
     "no_status_found": "Nenhum status encontrado",
     "placeholder_select_status": "Selecionar Status",
     "all": "Tudo"
@@ -1902,7 +1902,8 @@
       "import": "Importar",
       "filters": "Filtros",
       "submitting_data": "Enviando dados...",
-      "no_opportunities_found": "Nenhuma oportunidade encontrada."
+      "no_opportunities_found": "Nenhuma oportunidade encontrada.",
+      "filter": "Oportunidades filtradas exportadas como arquivo CSV"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
