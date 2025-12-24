@@ -35,7 +35,7 @@ class EmailLogResource extends JsonResource
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
-            "to_email" => $this->to_email,
+            "to_email" => $this->cleanEmail($this->to_email),
             "cc" => $this->cc,
             "bcc" => $this->bcc,
             "subject" => $translateField($this->subject ?? ''),
@@ -76,5 +76,19 @@ class EmailLogResource extends JsonResource
             'connected_email' => $this->connected_email,
             'provider'       => $provider
         ];
+    }
+    private function cleanEmail($email)
+    {
+        if (empty($email)) {
+            return null;
+        }
+
+        // If format: "Name" <email@example.com>
+        if (preg_match('/<([^>]+)>/', $email, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // Remove extra quotes
+        return trim($email, "\"' ");
     }
 }
