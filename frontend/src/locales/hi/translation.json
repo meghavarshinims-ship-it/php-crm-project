@@ -3600,10 +3600,14 @@
     "pending": "लंबित",
     "verified": "सत्यापित",
     "approved": "स्वीकृत",
+    "error": "त्रुटि",
     "meta_status_active": "सक्रिय",
     "meta_status_warning": "चेतावनी",
     "meta_status_under_review": "समीक्षा में",
-    "meta_status_error": "त्रुटि"
+    "meta_status_error": "त्रुटि",
+    "temp_status_pending": "लंबित",
+    "temp_status_rejected": "अस्वीकृत",
+    "temp_status_approved": "स्वीकृत"
   },
   "integrations": {
     "whatsapp": {

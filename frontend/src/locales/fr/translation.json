@@ -3616,10 +3616,14 @@
     "pending": "En attente",
     "verified": "Vérifié",
     "approved": "Approuvé",
+    "error": "Erreur",
     "meta_status_active": "ACTIF",
     "meta_status_warning": "AVERTISSEMENT",
     "meta_status_under_review": "EN COURS D’EXAMEN",
-    "meta_status_error": "ERREUR"
+    "meta_status_error": "ERREUR",
+    "temp_status_pending": "EN ATTENTE",
+    "temp_status_rejected": "REJETÉ",
+    "temp_status_approved": "APPROUVÉ"
   },
   "integrations": {
     "whatsapp": {

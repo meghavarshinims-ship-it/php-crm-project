@@ -3862,10 +3862,14 @@
     "pending": "قيد الانتظار",
     "verified": "تم التحقق",
     "approved": "تمت الموافقة",
+    "error": "خطأ",
     "meta_status_active": "نشط",
     "meta_status_warning": "تحذير",
     "meta_status_under_review": "قيد المراجعة",
-    "meta_status_error": "خطأ"
+    "meta_status_error": "خطأ",
+    "temp_status_pending": "قيد الانتظار",
+    "temp_status_rejected": "مرفوض",
+    "temp_status_approved": "تمت الموافقة"
   },
   "integrations": {
     "whatsapp": {

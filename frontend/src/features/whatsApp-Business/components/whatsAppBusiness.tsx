@@ -547,7 +547,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)} 
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -722,7 +722,8 @@ export const WhatsAppBusiness = () => {
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}
                                             >
-                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{t(`whatsapp_business.temp_status_${tpl.status.toLowerCase()}`)}
+
                                             </span>
                                             {
                                                 tpl.components?.map(

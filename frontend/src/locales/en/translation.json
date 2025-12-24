@@ -3639,10 +3639,14 @@
     "pending": "Pending",
     "verified": "Verified",
     "approved": "Approved",
+    "error": "Error",
     "meta_status_active": "ACTIVE",
     "meta_status_warning": "WARNING",
     "meta_status_under_review": "UNDER REVIEW",
-    "meta_status_error": "ERROR"
+    "meta_status_error": "ERROR",
+    "temp_status_pending": "PENDING",
+    "temp_status_rejected": "REJECTED",
+    "temp_status_approved": "APPROVED"
   },
   "integrations": {
     "whatsapp": {
