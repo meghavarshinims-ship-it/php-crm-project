@@ -1327,6 +1327,7 @@
     "button_add_product": "Adicionar produto",
     "product_header": "Hub de Produtos",
     "product_create_header": "Criar Produto",
+    "product_edit_header": "Editar Produto",
     "label_product_image": "Imagem do Produto",
     "label_upload_product_image": "Enviar Imagem do Produto",
     "label_upload_product_image_desc": "Recomendado: 500x500px, formato JPG ou PNG",
@@ -1472,7 +1473,13 @@
     "product_owner_29": "Mohan Raj",
     "product_name_30": "Lago de Dados Hexagon",
     "product_code_30": "HEX-030",
-    "product_owner_30": "Thinesh Ananth"
+    "product_owner_30": "Thinesh Ananth",
+    "validation": {
+      "product_owner_required": "O proprietário do produto é obrigatório",
+      "product_code_required": "O código do produto é obrigatório",
+      "product_active_required": "O status do produto é obrigatório",
+      "product_name_required": "O nome do produto é obrigatório"
+    }
   },
   "sequence": {
     "sequence_header": "Sequências",
@@ -3280,10 +3287,26 @@
           "pending": "Pendente",
           "verified": "Verificado",
           "approved": "Aprovado",
+          "error": "Erro",
           "meta_status_active": "ATIVO",
           "meta_status_warning": "AVISO",
           "meta_status_under_review": "EM ANÁLISE",
-          "meta_status_error": "ERRO"
+          "meta_status_error": "ERRO",
+          "temp_status_pending": "PENDENTE",
+          "temp_status_rejected": "REJEITADO",
+          "temp_status_approved": "APROVADO"
+        },
+        "whatsapp_business_report": {
+          "back_to_template": "Voltar ao modelo",
+          "template_report": "Relatório do modelo",
+          "deliverability": "Entregabilidade",
+          "choose": "Escolher",
+          "message_sent": "Mensagens enviadas",
+          "message_sent_tooltip": "Número total de mensagens enviadas.",
+          "message_delivered": "Mensagens entregues",
+          "message_delivered_tooltip": "Mensagens que foram entregues com sucesso",
+          "spam_complaints": "Queixas de spam",
+          "spam_complaints_tooltip": "Número de usuários que marcaram sua mensagem como spam."
         },
         "integrations": {
           "whatsapp": {

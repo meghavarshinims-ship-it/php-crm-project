@@ -32,8 +32,8 @@ export const getSearchTemplateValues = async (value: any) => {
     return data.data;
 };
 
-export const getViewTemplateById = async (id: number) => {
-    const { data } = await axios.get(`/whatsapp-templates/${id}/report`);
+export const getViewTemplateById = async (id: number,lang?: string) => {
+    const { data } = await axios.get(`/whatsapp-templates/${id}/report?lang=${lang}`);
     return data.data;
 };
 

@@ -236,7 +236,7 @@ class MessageLogsController extends Controller
 
     public function getMessageLogs(Request $request, Contact $contact)
     {
-        $lang = $request->get('lang', 'ar');
+        $lang = $request->get('lang', 'en');
         $request->merge([
                 'translation' => true,
                 'lang' => $lang,

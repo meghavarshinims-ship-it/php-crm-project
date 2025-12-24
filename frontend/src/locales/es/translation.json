@@ -1291,6 +1291,7 @@
     "button_add_product": "Agregar producto",
     "product_header": "Centro de Productos",
     "product_create_header": "Crear Producto",
+    "product_edit_header": "Editar Producto",
     "label_product_image": "Imagen del Producto",
     "label_upload_product_image": "Subir Imagen del Producto",
     "label_upload_product_image_desc": "Recomendado: 500x500px, formato JPG o PNG",
@@ -1436,7 +1437,13 @@
     "product_owner_29": "Mohan Raj",
     "product_name_30": "Lago de Datos Hexagon",
     "product_code_30": "HEX-030",
-    "product_owner_30": "Thinesh Ananth"
+    "product_owner_30": "Thinesh Ananth",
+    "validation": {
+      "product_owner_required": "El propietario del producto es obligatorio",
+      "product_code_required": "El código del producto es obligatorio",
+      "product_active_required": "El estado del producto es obligatorio",
+      "product_name_required": "El nombre del producto es obligatorio"
+    }
   },
   "sequence": {
     "sequence_header": "Secuencias",
@@ -3574,10 +3581,26 @@
     "pending": "Pendiente",
     "verified": "Verificado",
     "approved": "Aprobado",
+    "error": "Error",
     "meta_status_active": "ACTIVO",
     "meta_status_warning": "ADVERTENCIA",
     "meta_status_under_review": "EN REVISIÓN",
-    "meta_status_error": "ERROR"
+    "meta_status_error": "ERROR",
+    "temp_status_pending": "PENDIENTE",
+    "temp_status_rejected": "RECHAZADO",
+    "temp_status_approved": "APROBADO"
+  },
+  "whatsapp_business_report": {
+    "back_to_template": "Volver a la plantilla",
+    "template_report": "Informe de la plantilla",
+    "deliverability": "Entregabilidad",
+    "choose": "Elegir",
+    "message_sent": "Mensajes enviados",
+    "message_sent_tooltip": "Número total de mensajes enviados.",
+    "message_delivered": "Mensajes entregados",
+    "message_delivered_tooltip": "Mensajes que se entregaron correctamente",
+    "spam_complaints": "Quejas de spam",
+    "spam_complaints_tooltip": "Número de usuarios que marcaron tu mensaje como spam."
   },
   "integrations": {
     "whatsapp": {
