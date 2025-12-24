@@ -280,7 +280,21 @@
     "failed_to_update_notes": "Falha ao atualizar as notas",
     "manage_fields": "Gerenciar Campos",
     "send": "Enviar",
-    "updated_successfully": "Atualizado com sucesso"
+    "updated_successfully": "Atualizado com sucesso",
+    "from": "De",
+    "To": "Para",
+    "re": "Re",
+    "on": "Em",
+    "wrote": "escreveu",
+    "reply": "Responder",
+    "cc": "Cc",
+    "bcc": "Cco",
+    "reply_send_success": "Resposta enviada com sucesso!",
+    "reply_all": "Responder a todos",
+    "delete_mail_log": "Excluir registro de e-mail",
+    "delete_mail_log_confirmation": "Tem certeza de que deseja excluir este registro de e-mail?",
+    "excel_dowload_success": "Excel baixado com sucesso!",
+    "excel_dowload_failed": "Falha ao exportar o Excel."
   },
   "import_export": {
     "export": "Exportar",
@@ -395,7 +409,12 @@
     "region": "Região",
     "monthly_price": "Preço Mensal",
     "no_numbers": "Nenhum número encontrado",
-    "proceed": "Prosseguir para Comprar"
+    "proceed": "Prosseguir para Comprar",
+    "name": "Nome",
+    "message_limit": "Limite de mensagens",
+    "status": "Status",
+    "activate": "Ativar",
+    "deactivate": "Desativar"
   },
   "dashboard": {
     "main_menu": "MENU PRINCIPAL",
@@ -693,7 +712,11 @@
         "send_failed": "Falha ao enviar o e-mail",
         "body_required": "Digite o corpo do e-mail",
         "mail_log_delete_success": "Registro de e-mail excluído com sucesso",
-        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail"
+        "mail_log_delete_failed": "Falha ao excluir o registro de e-mail",
+        "validation_add_recipient": "Por favor, adicione pelo menos um destinatário",
+        "validation_invalid_email": "Por favor, insira um endereço de e-mail válido",
+        "email_sent_successfully": "E-mail enviado com sucesso",
+        "validation_add_subject": "Por favor, insira o assunto do e-mail"
       },
       "client_notes_tab": {
         "no_notes_title": "Ainda não há notas",
@@ -1224,6 +1247,7 @@
     "title": "Fatura"
   },
   "bussiness_profile": {
+    "placeholder_country": "Pesquisar ou selecionar país",
     "placeholder_company_name": "Nome legal da empresa",
     "placeholder_company_email": "Digite o e-mail da empresa",
     "placeholder_company_phone": "Digite o número de telefone",
@@ -1752,8 +1776,8 @@
     "clear_all": "Limpar Tudo",
     "select_all": "Selecionar Tudo",
     "clear_selection": "Limpar Seleção",
-    "Converted": "Convertido",
-    "Not Converted": "Não Convertido",
+    "converted": "Convertido",
+    "not_converted": "Não Convertido",
     "no_status_found": "Nenhum status encontrado",
     "placeholder_select_status": "Selecionar Status",
     "all": "Tudo"

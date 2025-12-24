@@ -35,17 +35,17 @@ export function CreateFolderDialog({
     const regex = /^[a-zA-Z0-9\s]+$/
     
     if (!name.trim()) {
-      setError('Folder name is required')
+      setError(t("assets.folder_name_required"))
       return false
     }
 
     if (name.trim().length > 50) {
-      setError('Folder name cannot exceed 50 characters')
+      setError(t("assets.folder_name_exceeds"))
       return false
     }
     
     if (!regex.test(name)) {
-      setError('Folder name can only contain letters, numbers, and spaces')
+      setError(t("assets.capital_folder_name"))
       return false
     }
     

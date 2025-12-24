@@ -280,7 +280,21 @@
     "failed_to_update_notes": "Failed to update notes",
     "manage_fields": "Manage Fields",
     "send": "Send",
-     "updated_successfully": "Updated successfully"
+     "updated_successfully": "Updated successfully",
+     "from" : "From",
+     "To" : "To",
+     "re" : "Re",
+     "on" : "On",
+     "wrote" : "wrote",
+     "reply" : "Reply",
+     "cc" : "Cc",
+     "bcc" : "Bcc",
+     "reply_send_success" : "Reply sent successfully!",
+     "reply_all" : "Reply All",
+     "delete_mail_log" : "Delete Mail Log",
+     "delete_mail_log_confirmation" : "Are you sure you want to delete this mail log?",
+     "excel_dowload_success" : "Excel downloaded successfully!",
+     "excel_dowload_failed" : "Failed to export Excel."
   },
   "import_export": {
     "export": "Export",
@@ -771,7 +785,11 @@
         "send_failed": "Failed to send email",
         "body_required": "Please enter body of the email",
         "mail_log_delete_success": "Mail log deleted successfully",
-        "mail_log_delete_failed": "Failed to delete mail log"
+        "mail_log_delete_failed": "Failed to delete mail log",
+        "validation_add_recipient": "Please add at least one recipient",
+        "validation_invalid_email": "One or more email addresses are invalid",
+        "email_sent_successfully": "Email sent successfully",
+        "validation_add_subject": "Please add subject"
       },
       "client_notes_tab": {
         "no_notes_title": "No notes yet",
@@ -1428,6 +1446,7 @@
   },
   "bussiness_profile": {
     "placeholder_company_name": "Legal Company Name",
+    "placeholder_country": "Select Country",
     "placeholder_company_email": "Enter Company Email",
     "placeholder_company_phone": "Enter Phone Number",
     "placeholder_company_website": "https://www.example.com",
@@ -2703,8 +2722,8 @@
     "clear_all": "Clear All",
     "select_all": "Select All",
     "clear_selection": "Clear Selection",
-    "Converted": "Converted",
-    "Not Converted": "Not Converted",
+    "converted": "Converted",
+    "not_converted": "Not Converted",
     "no_status_found": "No status found",
     "placeholder_select_status": "Select Status",
     "all": "All"
