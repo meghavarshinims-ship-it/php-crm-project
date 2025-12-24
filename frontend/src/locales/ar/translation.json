@@ -51,7 +51,7 @@
     "canceling": "جارٍ الإلغاء...",
     "no_data_found": "لا توجد بيانات",
     "noDataFound": "لا توجد بيانات",
-"invalid_image": "استخدم تنسيق جيه-بي-إي-جي/بي-إن-جي",
+    "invalid_image": "استخدم تنسيق جيه-بي-إي-جي/بي-إن-جي",
     "invalid_image_size": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت",
     "invalid_file": "يرجى رفع ملف صالح",
     "pick_a_date": "اختر التاريخ",
@@ -70,6 +70,7 @@
     "secondary_number": "الرقم الثانوي",
     "secondary_phone_number": "رقم الهاتف الثانوي",
     "today": "اليوم",
+    "yesterday": "الأمس",
     "day": "يوم",
     "week": "أسبوع",
     "month": "شهر",
@@ -299,7 +300,8 @@
     "favorite": "مفضلة",
     "normal": "عادية",
     "email_marked_as": "تم تحديد البريد ك",
-    "failed_to_mark_as_star": "فشل في تحديد البريد كمفضلة"
+    "failed_to_mark_as_star": "فشل في تحديد البريد كمفضلة",
+    "start_typing": "ابداء بكتابة..."
   },
   "import_export": {
     "export": "تصدير",
@@ -1897,7 +1899,8 @@
     "error_prepare": "حدث خطأ أثناء إعداد بيانات القالب",
     "error_generic": "حدث خطأ أثناء إعداد القالب",
     "send": "ارسال",
-    "updated_successfully": "تم التحديث بنجاح"
+    "updated_successfully": "تم التحديث بنجاح",
+    "select_a_template": "اختر قالبًا"
   },
   "software_integration": {
     "title": "تكامل البرمجيات",

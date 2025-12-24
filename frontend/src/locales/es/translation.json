@@ -299,7 +299,8 @@
     "favorite": "Favorito",
     "normal": "Normal",
     "email_marked_as": "Correo marcado como",
-    "failed_to_mark_as_star": "Error al marcar como estrella"
+    "failed_to_mark_as_star": "Error al marcar como estrella",
+    "start_typing": "Empieza a escribir..."
   },
   "import_export": {
     "export": "Exportar",
@@ -2423,7 +2424,8 @@
     "body_required": "El texto del mensaje es obligatorio",
     "button_required": "El texto del botón es obligatorio",
     "error_prepare": "Error al preparar los datos de la plantilla",
-    "error_generic": "Ocurrió un error al preparar la plantilla"
+    "error_generic": "Ocurrió un error al preparar la plantilla",
+    "select_a_template": "Seleccionar una plantilla"
   },
   "software_integration": {
     "title": "Integración de Software",
