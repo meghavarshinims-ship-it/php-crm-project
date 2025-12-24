@@ -875,7 +875,10 @@
     "protect": "Proteger",
     "unprotect": "Desproteger",
     "all_tags_listed_below": "Abajo se listan todas las etiquetas",
-    "no_tags_found": "No se encontraron etiquetas"
+    "no_tags_found": "No se encontraron etiquetas",
+    "male": "Hombre",
+    "female": "Mujer",
+    "other": "Otro"
   },
   "employee": {
     "title": "Empleado",

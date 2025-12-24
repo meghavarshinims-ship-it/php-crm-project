@@ -237,18 +237,17 @@ function transformTasks(rawTasks: any[], t: any) {
 
       const formattedDueDate = dueDateObj
         ? `${dueDateObj.getDate()} ${t(
-            `months.${dueDateObj
-              .toLocaleString('en-US', { month: 'short' })
-              .toLowerCase()}`
-          )}, ${dueDateObj.getFullYear()}`
+          `months.${dueDateObj
+            .toLocaleString('en-US', { month: 'short' })
+            .toLowerCase()}`
+        )}, ${dueDateObj.getFullYear()}`
         : '';
 
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${
-          task.contact?.last_name || ''
-        }`.trim(),
+        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''
+          }`.trim(),
         startDate: task.formatted_start_date,
         dueDate: formattedDueDate,
         status: task.status || 'Upcoming',
@@ -465,23 +464,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[],t: any) {
+function transformNotes(rawData: any[], t: any) {
   return rawData.reduce(
     (acc, item) => {
 
-      
+
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
 
-          const year = dateObj.getFullYear()
-          const day = dateObj.getDate()
-    const monthKey = dateObj
-      .toLocaleString('en-US', { month: 'short' })
-      .toLowerCase()
+      const year = dateObj.getFullYear()
+      const day = dateObj.getDate()
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase()
 
-       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`
 
-       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
+      const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -1576,7 +1575,7 @@ function ChatSection({
                   ) : twilioStatus ?
                     (!contactData?.phone_no) ? (
                       <div className='text-center text-sm text-gray-500'>
-                       {t("contact.details.sms.phone_no_miss")}
+                        {t("contact.details.sms.phone_no_miss")}
                       </div>
                     ) :
                       (
@@ -1729,10 +1728,10 @@ function ChatSection({
                           onClick={() => setOpenStartWithTemplate(true)}
                         >
                           <p className='text-xs font-semibold'>
-                               {t("contact.details.whatsapp_messanger.template_miss_msg")}
+                            {t("contact.details.whatsapp_messanger.template_miss_msg")}
                           </p>
                           <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                           {t("contact.details.whatsapp_messanger.use_template")}
+                            {t("contact.details.whatsapp_messanger.use_template")}
                           </p>
                         </div>
                       </div>
@@ -1845,13 +1844,20 @@ function formatEmail(email: any) {
   }
 }
 
-function groupEmailsByMonth(data: any) {
+function groupEmailsByMonth(data: any, t: any) {
   return data.reduce((acc: Record<string, Email[]>, email: any) => {
     const dateObj = new Date(email.sent_at)
-    const monthYear = dateObj.toLocaleString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
+    const year = dateObj.getFullYear();
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase();
+
+    // Month-Year header (translated)
+    const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+    // const monthYear = dateObj.toLocaleString('en-US', {
+    //   month: 'short',
+    //   year: 'numeric',
+    // })
 
     const formattedEmail = formatEmail(email)
 
@@ -2462,7 +2468,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-       {t("opportunity.edit_opportunity.header_opportunity_details")}
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -2510,7 +2516,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-  const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2607,7 +2613,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, i18n.language, data, setValue, ]);
+  }, [pipelineId, i18n.language, data, setValue,]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -3372,7 +3378,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3381,7 +3387,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response,t)
+      const formattedData = transformNotes(response, t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3390,7 +3396,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (!contact_id) return
       const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res,t)
+      const formattedData = transformTasks(res, t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)
@@ -3428,7 +3434,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (contact_id === undefined) return
       const response = await getMailLogs(contact_id, i18n.language)
-      const data = groupEmailsByMonth(response)
+      const data = groupEmailsByMonth(response, t)
       setEmailLogsData(data)
     } catch (error) { }
   }
@@ -3522,7 +3528,6 @@ const EditOpportunities = ({ }) => {
       }
     }
   }, [id, reloadFlag, i18n.language])
-  const { t } = useTranslation();
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab
@@ -3706,7 +3711,7 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => {setShowCreationModel(false);setEditMode(false);setSelectedTask(null);setSelectedNoteId(null);}}
+                  onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   {t("common.discard")}

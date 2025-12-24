@@ -908,7 +908,10 @@
     },
     "unprotect": "Desproteger",
     "all_tags_listed_below": "Todas as tags listadas abaixo",
-    "no_tags_found": "Nenhuma tag encontrada"
+    "no_tags_found": "Nenhuma tag encontrada",
+    "male": "Masculino",
+    "female": "Feminino",
+    "other": "Outro"
   },
   "employee": {
     "title": "Funcionário",
