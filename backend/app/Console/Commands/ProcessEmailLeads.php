@@ -12,6 +12,7 @@ use App\Models\Company;
 use App\Services\TenantService;
 class ProcessEmailLeads extends Command
 {
+    //docker compose up -d --build
     protected $signature = 'leads:process 
                             {--tenant= : Specific tenant ID}
                             {--employee= : Specific employee ID to process leads for}

@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
@@ -42,14 +43,15 @@ const ResellerTableSkeleton = () => (
 const ResellerListView: React.FC = () => {
   const navigate = useNavigate()
   const { identifier } = useParams({ from: "/$identifier/_authenticated/reseller/" as any })
+  const { t , i18n} = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
 
   // Fetch data using react-query hook
-  const { data: resellers, isLoading, isError } = useResellers(page, searchQuery)
+  const { data: resellers, isLoading, isError } = useResellers(page, searchQuery, i18n.language)
 
   // Define table columns
-  const columns = useMemo(() => getResellerColumns({ setPage }), [])
+  const columns = useMemo(() => getResellerColumns({ setPage, t }), [setPage, t])
 
   // Handle add reseller
   const handleAddReseller = useCallback(() => {
@@ -65,7 +67,9 @@ const ResellerListView: React.FC = () => {
   if (isError) {
     return (
       <Card className="p-6 text-center text-red-600">
-        Failed to load reseller data. Please try again later.
+        {t("reseller.errors.load_failed", {
+          defaultValue: "Failed to load reseller data. Please try again later.",
+        })}
       </Card>
     )
   }
@@ -77,7 +81,7 @@ const ResellerListView: React.FC = () => {
   } else if (!resellers || resellers.data.length === 0) {
     content = (
       <div className="p-8 text-center text-gray-500 border-t">
-        No reseller records found.
+        {t("reseller.empty", { defaultValue: "No reseller records found." })}
       </div>
     )
   } else {

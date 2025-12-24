@@ -8,6 +8,8 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { useTranslation } from "react-i18next"
+
 
 type Props = {
   value: string
@@ -18,10 +20,10 @@ type Props = {
   allowAdd?: boolean
 }
 
-const useListContacts = (params: any) => {
+const useListContacts = (params: any, lang?: string) => {
   return useQuery({
-    queryKey: ['contacts', params],
-    queryFn: async () => getContactsForAppointment(params),
+    queryKey: ['contacts', params, lang],
+    queryFn: async () => getContactsForAppointment(params, lang),
   })
 }
 
@@ -45,12 +47,12 @@ export const ContactSearch = ({
   } | null>(null)
 
   const debouncedSearchValue = useDebounce(contactSearch, 500)
-
+  const { i18n } = useTranslation();
   const { data: contactsResponse, isLoading: contactsLoading, refetch } =
     useListContacts({
       name: debouncedSearchValue,
       limit: 20,
-    })
+    }, i18n.language)
 
   // Fetch the selected contact if it's not in the current list
   useEffect(() => {
@@ -144,6 +146,7 @@ export const ContactSearch = ({
       throw error
     }
   }
+    const { t } = useTranslation();
 
   return (
     <div>
@@ -157,9 +160,9 @@ export const ContactSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Contact'}
-        searchPlaceholder='Search contacts...'
-        emptyMessage='No contacts found.'
+        placeholder={t("opportunity.add_opportunity.contact_select")}
+        searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
+        emptyMessage={t("opportunity.add_opportunity.no_contact_found")}
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
           setContactSearch(searchValue)

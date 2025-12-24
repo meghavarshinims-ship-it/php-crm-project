@@ -23,7 +23,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
+import { getSequenceById, gettimezones, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -33,6 +33,7 @@ import { format } from "date-fns";
 import React from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
+
 // import SequenceTableList from "../../sequenceTableList";
 
 interface SequenceFormData {
@@ -72,7 +73,7 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
-    
+
 
 }
 
@@ -94,7 +95,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
         value instanceof Date ? new Date(1970, 0, 1, value.getHours(), value.getMinutes()) : new Date(1970, 0, 1, 0, 0)
     );
     const [open, setOpen] = React.useState(false);
-    
+
 
     // Sync with prop changes
     React.useEffect(() => {
@@ -115,7 +116,8 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
-    
+
+  const { t } = useTranslation();
 
     return (
         <div className="flex flex-col gap-1">
@@ -136,7 +138,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
                     <div className="flex gap-4">
                         {/* Hours */}
                         <div className="flex-1">
-                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Hours</p>
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">{t("sequence.hours")} </p>
                             <div className="h-[150px] border rounded-md overflow-auto">
                                 <div className="flex flex-col">
                                     {hours.map((h) => (
@@ -155,7 +157,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
                         {/* Minutes */}
                         <div className="flex-1">
-                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Minutes</p>
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">{t("sequence.minutes")}</p>
                             <div className="h-[150px] border rounded-md overflow-auto">
                                 <div className="flex flex-col">
                                     {minutes.map((m) => (
@@ -208,7 +210,7 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
 
 
 const AddTrigar = ({ setTriggerModalOpen }: any) => {
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
@@ -228,6 +230,8 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
 const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const menuRef = useRef(null)
+        const { t } = useTranslation();
+
     return (
         <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
             <div className="flex justify-between items-center bg-blue-600 text-white pl-4 pr-2 py-2 rounded-t-md">
@@ -239,7 +243,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                         onClick={() => setActionMenuOpen((prev) => !prev)}
                         className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600"
                     >
-                        Action
+                        {t("common.action")}
                         <ChevronDown className="w-4 h-4" />
                     </button>
 
@@ -253,7 +257,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
                                     setActionMenuOpen(false); // ✅ use null, not false
                                 }}
                             >
-                                Edit
+                                {t("common.edit")}
                             </div>
                             {/* <div
                                                                             className="px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50 transition"
@@ -272,7 +276,7 @@ const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) 
 
             <div className="p-4 bg-white text-gray-700 rounded-b-md">
                 <p className="text-sm">
-                    <strong>Subject:</strong> {seq.subject || "No subject"}
+                    <strong>{t("sequence.subject")}:</strong> {seq.subject || "No subject"}
                 </p>
             </div>
         </Card>
@@ -285,22 +289,22 @@ const SequenceTitleComponent = ({
     setSequenceTitle,
     setTitleError,
 }: any) => {
-const { t } = useTranslation();  
+    const { t } = useTranslation();
     return (
-        <div className="bg-white z-10 w-full mx-auto mt-3 mb-6 relative">
+        <div className="z-10 w-full mx-auto mt-3 mb-6 relative">
             {/* Label (optional) */}
-            {/* <Label
+            <Label
                 className="block text-sm font-medium mb-1"
                 htmlFor="seqTitle"
             >
-                Sequence Title<span className="text-red-500">*</span>
-            </Label> */}
+                {t("sequence.sequence_list")}<span className="text-red-500">*</span>
+            </Label>
 
             <Input
                 type="text"
                 id="seqTitle"
                 placeholder={t("sequence.placeholder_sequence_title")}
-                className={`w-full ${titleError ? "border-red-500" : ""}`}
+                className={`w-full bg-white ${titleError ? "border-red-500" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
                     setSequenceTitle(e.target.value);
@@ -321,9 +325,11 @@ const WaitDurationSelector = ({
     seq,
     handleSequenceWaitChange,
 }: any) => {
+        const { t } = useTranslation();
+
     return (
         <div className="flex items-center gap-2">
-            <span className="text-gray-700 text-sm font-medium">Wait for</span>
+            <span className="text-gray-700 text-sm font-medium">{t("sequence.wait_for")}</span>
 
             {/* Wait Duration */}
             <input
@@ -363,9 +369,9 @@ const WaitDurationSelector = ({
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
-                        <SelectItem value="Minutes">Minutes</SelectItem>
-                        <SelectItem value="Hours">Hours</SelectItem>
-                        <SelectItem value="Days">Days</SelectItem>
+                        <SelectItem value="Minutes">{t("sequence.minutes")}</SelectItem>
+                        <SelectItem value="Hours">{t("sequence.hours")}</SelectItem>
+                        <SelectItem value="Days">{t("sequence.days")}</SelectItem>
                         {/* <SelectItem value="Scheduled Days">Scheduled Days</SelectItem> */}
                     </SelectGroup>
                 </SelectContent>
@@ -394,8 +400,10 @@ const WorkflowSettings = ({
     sequenceData,
     setSelectedDays,
     setActiveTab,
-    setSequenceData
+    setSequenceData,
+    timezone
 }: any) => {
+    console.log("sequenceData===",sequenceData)
 
     const validateTimes = (start: Date, end: Date) => {
         if (start && end && end < start) {
@@ -437,6 +445,7 @@ const WorkflowSettings = ({
 
             setTaskReq((prev: any) => ({
                 ...prev,
+                timezone_id: String(sequenceData.timezone_id),
                 from_name: sequenceData.from_name,
                 from_email: sequenceData.from_email,
                 from_number: sequenceData.from_number,
@@ -447,7 +456,7 @@ const WorkflowSettings = ({
             }));
         }
     }, [sequenceData]);
-        const { t } = useTranslation();
+    const { t } = useTranslation();
     // ✅ Function to apply changes
     const handleApply
         = async () => {
@@ -461,7 +470,7 @@ const WorkflowSettings = ({
                 allow_reentry: allowReentry,
                 allow_multiple_opportunities: allowMultiple,
                 stop_on_response: allowStopResponse,
-                timezone_id: 2,
+                timezone_id: taskReq?.timezone_id ? Number(taskReq.timezone_id) : null,
                 specific_time: allowSpecificTime,
                 start_time: taskReq?.slot?.start_time.toTimeString().slice(0, 5), // HH:mm
                 end_time: taskReq?.slot?.end_time.toTimeString().slice(0, 5),     // HH:mm
@@ -496,7 +505,7 @@ const WorkflowSettings = ({
         <div className="flex flex-col gap-10 py-3 px-1">
             {/* CONTACT SECTION */}
             <section className="flex flex-col gap-6">
-                <h2 className="text-lg font-semibold text-gray-800">Contact</h2>
+                <h2 className="text-lg font-semibold text-gray-800">{t("sequence.contact")}   </h2>
 
                 {/* Allow Re-entry */}
                 <div className="flex items-start gap-3">
@@ -508,12 +517,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
-                            Allow re-entry
+                          {t("sequence.allow_reentry")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Allows a Contact to re-enter once it has left this workflow.{" "}
+                        {t("sequence.allow_reentry_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+                               {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -529,12 +538,10 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
-                            Allow multiple Opportunities
-                        </Label>
+{t("sequence.label_multiple_opportunities")}                        </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Allows a Contact with multiple Opportunities to enter the workflow as separate executions.{" "}
-                            <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+{t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
+                              {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -550,12 +557,11 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
-                            Stop on response
+                             {t("sequence.label_stop_on_response")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Ends workflow for a Contact if they respond to a message sent from this workflow.{" "}
-                            <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+ {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
+                              {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -564,33 +570,46 @@ const WorkflowSettings = ({
 
             {/* COMMUNICATION SECTION */}
             <section className="flex flex-col gap-6">
-                <h2 className="text-lg font-semibold text-gray-800">Communication</h2>
+                <h2 className="text-lg font-semibold text-gray-800"> {t("sequence.label_communication")}</h2>
 
                 {/* Timezone */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-1">Timezone</Label>
-                    <Select defaultValue="accountTime">
+                    <Label className="text-sm font-medium text-gray-800 block mb-1"> {t("sequence.label_timezone")}</Label>
+
+                    <Select
+                        value={taskReq?.timezone_id || ""}           // selected value
+                        onValueChange={(val) =>
+                            setTaskReq((prev: any) => ({
+                                ...prev,
+                                timezone_id: val,                   // update selected timezone
+                            }))
+                        }
+                    >
                         <SelectTrigger className="w-[260px] bg-white border-gray-300">
-                            <SelectValue placeholder="Account Timezone" />
+                            <SelectValue placeholder={t("sequence.placeholder_timezone")} />
                         </SelectTrigger>
-                        <SelectContent className="z-[2000]">
+
+                        <SelectContent className="z-[3000] max-h-[300px] overflow-y-auto">
                             <SelectGroup>
-                                <SelectItem value="accountTime">Account Timezone</SelectItem>
-                                <SelectItem value="contactTime">Contact Timezone</SelectItem>
+                                {timezone?.map((tz: any) => (
+                                    <SelectItem key={tz.id} value={String(tz.id)}>
+                                        {tz.name}
+                                    </SelectItem>
+                                ))}
                             </SelectGroup>
                         </SelectContent>
                     </Select>
+
                     <p className="text-sm text-gray-600 mt-1">
-                        Wait steps will proceed based on this timezone.{" "}
-                        <a href="#" className="text-blue-600 hover:underline">
-                            Learn More
-                        </a>
+                       {t("sequence.timezone_description")}{" "}
+                        <a className="text-blue-600 hover:underline">  {t("sequence.learn_more")}</a>
                     </p>
                 </div>
 
+
                 {/* Time Window */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-2">Time Window</Label>
+                    <Label className="text-sm font-medium text-gray-800 block mb-2">{t("sequence.label_time_window")}</Label>
                     <div className="flex gap-2">
                         <Switch
                             id="specific-time"
@@ -600,12 +619,11 @@ const WorkflowSettings = ({
                         />
                         <div>
                             <Label htmlFor="specific-time" className="text-sm text-gray-700">
-                                Specific Time
+                               {t("sequence.label_specific_time")}
                             </Label>
                             <p className="text-sm text-gray-600 mt-1">
-                                Restrict actions from being sent outside the defined window.{" "}
-                                <a href="#" className="text-blue-600 hover:underline">
-                                    Learn More
+ {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
+                                 {t("sequence.learn_more")}    
                                 </a>
                             </p>
                         </div>
@@ -621,7 +639,7 @@ const WorkflowSettings = ({
                                     <div className="flex gap-6">
                                         {/* Start Time */}
                                         <div className="flex flex-col">
-                                            <Label className="mb-1">Start Time</Label>
+                                            <Label className="mb-1">   {t("sequence.start_time")}    </Label>
                                             <TimePicker
                                                 value={taskReq.slot.start_time}
                                                 onChange={(val: Date) => {
@@ -640,7 +658,7 @@ const WorkflowSettings = ({
 
                                         {/* End Time */}
                                         <div className="flex flex-col">
-                                            <Label className="mb-1">End Time</Label>
+                                            <Label className="mb-1"> {t("sequence.end_time")} </Label>
                                             <TimePicker
                                                 value={taskReq.slot.end_time}
                                                 onChange={(val: Date) => {
@@ -666,7 +684,7 @@ const WorkflowSettings = ({
 
                         </div>
 
-                        <Label className="block text-sm font-medium mb-2 text-gray-800">Include Days</Label>
+                        <Label className="block text-sm font-medium mb-2 text-gray-800"> {t("sequence.include_days")}</Label>
                         <div className="flex flex-wrap gap-3">
                             {days.map((day: any) => {
                                 const isSelected = selectedDays.includes(day);
@@ -688,7 +706,9 @@ const WorkflowSettings = ({
                                         >
                                             {isSelected && <Check className="h-3 w-3 text-blue-500" />}
                                         </span>
-                                        {day}
+                                        {/*day*/}
+                                       {t(`sequence.queue.${day.toLowerCase()}`)}
+
                                     </Toggle>
                                 );
                             })}
@@ -698,10 +718,10 @@ const WorkflowSettings = ({
 
                 {/* Sender Details */}
                 <div>
-                    <Label className="text-sm font-medium text-gray-800 block mb-2">Sender Details</Label>
+                    <Label className="text-sm font-medium text-gray-800 block mb-2">{t("sequence.sender_details")}</Label>
                     <div className="flex items-center gap-3 mb-2">
                         <Input
-                            placeholder="From Name"
+                            placeholder={t("sequence.placeholder_from_name")}
                             className="w-[240px] border-gray-300 text-sm"
                             value={taskReq?.from_name || ""}
                             onChange={(e) =>
@@ -712,7 +732,7 @@ const WorkflowSettings = ({
                             }
                         />
                         <Input
-                            placeholder="From Email"
+                            placeholder={t("sequence.placeholder_from_email")}
                             className="w-[240px] border-gray-300 text-sm"
                             value={taskReq?.from_email || ""}
                             onChange={(e) =>
@@ -726,7 +746,7 @@ const WorkflowSettings = ({
                 </div>
 
                 {/* From Number */}
-                <div>
+                {/* <div>
                     <Label className="text-sm font-medium text-gray-800 block mb-1">From Number</Label>
                     <Select
                         value={taskReq?.from_number || ""}
@@ -747,7 +767,7 @@ const WorkflowSettings = ({
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                </div>
+                </div> */}
 
                 {/* Conversations */}
                 <div className="flex items-start gap-3">
@@ -759,12 +779,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="mark-read" className="text-sm font-medium text-gray-800">
-                            Mark as read
+                            {t("sequence.label_mark_as_read")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                            Toggle this on if you want conversations that this workflow interacts with to be marked as read.{" "}
+                             {t("sequence.mark_as_read_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                                Learn More
+                            {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -779,7 +799,7 @@ const WorkflowSettings = ({
                             onClick={() => setActiveTab("overview")}
                             className="bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 px-5 py-2 rounded-md"
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </Button>
 
                         {/* Apply Button */}
@@ -787,7 +807,7 @@ const WorkflowSettings = ({
                             onClick={handleApply}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                         >
-                            Apply
+                             {t("common.apply")}
                         </Button>
 
                     </div>
@@ -806,9 +826,11 @@ const WorkflowSettings = ({
 
 
 const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
+      const { t } = useTranslation();
+
     return (
         <div className="flex items-center gap-2">
-            <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+            <span className="text-gray-700 text-sm font-medium">{t("sequence.execution_time")}</span>
 
             <Select value={value} onValueChange={onChange}>
                 <SelectTrigger className="w-auto shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
@@ -843,7 +865,7 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 export default function SwitchTabs() {
-        const { t } = useTranslation();   // ← inside component (ok)
+    const { t, i18n } = useTranslation();   // ← inside component (ok)
 
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -863,6 +885,9 @@ export default function SwitchTabs() {
     const [isSaving, setIsSaving] = useState(false);
     const [sequenceData, setSequenceData] = useState<any>(null);
     const [sequenceId, setSequenceId] = useState<any>(null);
+    const [isPushingLive, setIsPushingLive] = useState(false);
+    const [timezones, settimezones] = useState([])
+
     const navigate = useNavigate();
     const { identifier } = useParams({
         from: "/$identifier/_authenticated/sequence/switchTabs",
@@ -931,7 +956,7 @@ export default function SwitchTabs() {
 
     const handlePushLive = async () => {
         try {
-            setIsSaving(true);
+            setIsPushingLive(true);
 
             let idToUse = sequenceId;
 
@@ -953,7 +978,7 @@ export default function SwitchTabs() {
             console.error(t("sequence.workflow_push_live_fail"), error);
             toast.error(t("sequence.workflow_push_fail"), { duration: 1000 });
         } finally {
-            setIsSaving(false);
+            setIsPushingLive(false);
         }
     };
     const handleSaveWorkflow = async (publish_at: any, record_status: any): Promise<number | null> => {
@@ -1034,7 +1059,6 @@ export default function SwitchTabs() {
                 newSequenceId = response.id; // Capture the new workflow ID
                 setSequenceId(newSequenceId);
             }
-            console.log("allSequences===============", allSequences)
 
             // ✅ Map sequences with valid sequence_id
             const updatedSequences = allSequences.map((seq) => ({
@@ -1057,7 +1081,7 @@ export default function SwitchTabs() {
                 execution_time: seq.execution_time || null,
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
-                templates:seq?.template
+                templates: seq?.template
             }));
 
             // ✅ Enrich sequences with templates
@@ -1118,7 +1142,7 @@ export default function SwitchTabs() {
             if (updateArray.length) await updateEmailSequenceStep(updateArray);
             if (createArray.length) await sequenceSteps(createArray);
 
-            toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
+            toast.success(`t("sequence.workflow") ${sequenceId ? t("sequence.updated") : t("sequence.created")}  t("sequence.sucessfullly")`, { duration: 1000 });
             handleCancel()
 
 
@@ -1176,10 +1200,12 @@ export default function SwitchTabs() {
 
             try {
                 console.log("📡 Fetching sequence from backend...");
-                const response = await getSequenceById(sequenceId);
-                console.log("✅ Sequence fetched:", response);
+                const response = await getSequenceById(sequenceId, i18n.language);
+                const timezonedata = await gettimezones();
+                settimezones(timezonedata)
+                //  console.log("🌍 Timezones:", timezonedata);
+                // console.log("✅ Sequence fetched:", response);
                 setSequenceData(response);
-
                 if (response) {
                     // 🧠 Transform backend → frontend structure
                     const mappedTriggers = [
@@ -1247,7 +1273,7 @@ export default function SwitchTabs() {
 
 
         fetchSequence();
-    }, [sequenceId]);
+    }, [sequenceId, i18n.language]);
 
 
     // ✅ Add Trigger
@@ -1548,24 +1574,13 @@ export default function SwitchTabs() {
                             )}
                         </div>
                     </div>
-
-                    <div
-                        className="
-    fixed bottom-4 left-0 right-0      
-    flex justify-center sm:justify-end 
-    gap-2 flex-wrap                    
-    px-3 sm:px-6 
-   
-    z-50
-    
-  "
-                    >
+                    <div className="fixed bottom-4 left-0 right-0 flex justify-center sm:justify-end gap-2 flex-wrap px-3 sm:px-6 z-50">
                         <Button
                             className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-md"
                             variant="outline"
                             onClick={handleCancel}
                         >
-                           {t("sequence.button_cancel")}
+                            {t("sequence.button_cancel")}
                         </Button>
 
                         <Button
@@ -1573,16 +1588,16 @@ export default function SwitchTabs() {
                             disabled={isSaving}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
-                            {isSaving ? 'Saving...' : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
+                            {isSaving ? t("sequence.processing") : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
                         </Button>
 
                         {!sequenceData?.publish_at && (
                             <Button
                                 className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md"
-                                disabled={isSaving}
+                                disabled={isPushingLive}
                                 onClick={handlePushLive}
                             >
-                                {isSaving ?  t("sequence.processing") : t("sequence.push_live")}
+                                {isPushingLive ? t("sequence.processing") : t("sequence.push_live")}
                             </Button>
                         )}
                     </div>
@@ -1610,6 +1625,7 @@ export default function SwitchTabs() {
                         sequenceData={sequenceData}
                         setActiveTab={setActiveTab}
                         setSequenceData={setSequenceData}
+                        timezone={timezones}
                     />
                 </TabsContent>
             </Tabs>

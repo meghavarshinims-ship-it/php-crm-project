@@ -14,7 +14,6 @@ interface Props {
 export function AuthenticatedLayout({ children }: Props) {
   const defaultOpen = Cookies.get('sidebar_state') !== 'false'
 
-  console.log('Rendered AuthenticatedLayout')
 
   return (
     <AuthGuard>

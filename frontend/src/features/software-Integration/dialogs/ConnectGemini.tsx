@@ -4,6 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next"
 
 import {
   Form,
@@ -30,6 +31,7 @@ import {
 } from "@/api/gemini";
 import { DeleteGeminiDetails } from "./DeleteGeminiDetails";
 import { useIntegration } from "./IntegrationContext"; // ✅ context import
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
 // ✅ Schema validation
 const formSchema = z.object({
@@ -62,7 +64,7 @@ interface ConnectGeminiProps {
 // };
 
 function pickConfig(obj: Record<string, any>): any {
-  if(!obj) return null;
+  if (!obj) return null;
   return {
     provider: obj.provider,
     key: obj.key,
@@ -92,6 +94,7 @@ export const ConnectGemini = ({
 }: ConnectGeminiProps) => {
   const [savedConfig, setSavedConfig] = useState<FormValues | null>(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const { t } = useTranslation()
 
   // ✅ get integration states
   const { openAIConnected, setGeminiConnected } =
@@ -116,6 +119,7 @@ export const ConnectGemini = ({
       toast.success("Gemini config saved!", { duration: 3000 });
 
       setGeminiConnected(true); // ✅ update context
+      useConnectionStatusStore.getState().setGeminiConnectionStatus(true);
 
       setOpen(false);
       setViewOpen(true);
@@ -134,7 +138,7 @@ export const ConnectGemini = ({
       setSavedConfig(null);
       setViewOpen(false);
       toast.error("Gemini config deleted!", { duration: 3000 });
-
+      useConnectionStatusStore.getState().setGeminiConnectionStatus(false);
       setGeminiConnected(false); // ✅ update context
     } catch (error) {
       toast.error("Failed to delete Gemini config", { duration: 3000 });
@@ -156,6 +160,7 @@ export const ConnectGemini = ({
             setSavedConfig(data);
             form.reset(data);
             setGeminiConnected(true); // ✅ if config exists, mark as connected
+            useConnectionStatusStore.getState().setGeminiConnectionStatus(true);
           }
         } catch (err) {
           console.error("Failed to fetch Gemini details", err);
@@ -170,55 +175,55 @@ export const ConnectGemini = ({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[600px]">
           <DialogHeader>
-            <DialogTitle>Connect Gemini</DialogTitle>
+            <DialogTitle>{t("software_integration.gemini.connect_title")}</DialogTitle>
           </DialogHeader>
-        {openAIConnected  ? (
+          {openAIConnected ? (
             <p className="text-red-500 text-sm">
-              OpenAI is already connected. Disconnect it first to enable Gemini.
+            {t("software_integration.gemini.openai_connected_warning")}
             </p>
           ) : (
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-4 py-4"
-            >
-              <input type="hidden" name="provider" value="Gemini" />
-              {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
-                <FormField
-                  key={name}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{fieldLabels[name]}</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder={`Enter ${fieldLabels[name]}`}
-                          {...field}
-                          type={name.includes("key") ? "password" : "text"}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-4 py-4"
+              >
+                <input type="hidden" name="provider" value="Gemini" />
+                {(Object.keys(fieldLabels) as (keyof FormValues)[]).map((name) => (
+                  <FormField
+                    key={name}
+                    control={form.control}
+                    name={name}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{fieldLabels[name]}</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder={`Enter ${fieldLabels[name]}`}
+                            {...field}
+                            type={name.includes("key") ? "password" : "text"}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ))}
 
-              <DialogFooter>
-                <Button
-                  type="submit"
-                  disabled={form.formState.isSubmitting || openAIConnected} // ✅ disable if OpenAI is connected
-                >
-                  {form.formState.isSubmitting
-                    ? "Saving..."
-                    : openAIConnected
-                    ? "Disabled (OpenAI Connected)"
-                    : "Save Configuration"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-           )}
+                <DialogFooter>
+                  <Button
+                    type="submit"
+                    disabled={form.formState.isSubmitting || openAIConnected} // ✅ disable if OpenAI is connected
+                  >
+                    {form.formState.isSubmitting
+                      ? "Saving..."
+                      : openAIConnected
+                        ? "Disabled (OpenAI Connected)"
+                        : "Save Configuration"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          )}
         </DialogContent>
       </Dialog>
 

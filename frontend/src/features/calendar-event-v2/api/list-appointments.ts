@@ -1,9 +1,9 @@
 import axios from 'axios'
 import { format } from 'date-fns'
 
-export const listRawAppointments = async (params: any) => {
+export const listRawAppointments = async (params: any, lang?: string) => {
   const { data = [] } = await axios.get(`/calendar-appointment`, {
-    params,
+    params: { ...params, lang },
   })
 
   const transformData = () => {

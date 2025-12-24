@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CommonTable } from '@/components/common-table/CommonTable';
+import { useTranslation } from 'react-i18next'
 import { getLotColumns } from './LotColumns';
 import LotTableToolbar from './LotTableToolbar';
 import { getLots,getHomeDesign } from '@/api/lot';
@@ -60,6 +61,7 @@ interface Meta {
 }
 
 const LotList: React.FC = () => {
+  const { t, i18n } = useTranslation()
 
   const { id } = useParams({
       from: '/$identifier/_authenticated/community/$id/',
@@ -88,7 +90,7 @@ const LotList: React.FC = () => {
             try {
               const data = await getHomeDesign()
              const formattedOptions = [
-                { name: 'Select Home Design', id: null },
+                { name: t('community.lot.selectHomeDesign'), id: null },
                 ...data.map((item: any) => ({
                   id: item.id,
                   name: item.name,
@@ -112,7 +114,7 @@ const LotList: React.FC = () => {
 
 const fetchLots = async () => {
   try {
-    const {data,meta} = await getLots(filters,page,communityId);
+    const {data,meta} = await getLots(filters,page,communityId, i18n.language);
 
     const formattedData: LotRecord[] = data.map((item: any) => ({
       id: item.id,
@@ -146,7 +148,7 @@ const fetchLots = async () => {
 
   useEffect(() => {
     fetchLots()
-  }, [addOption,filters,page]);
+  }, [addOption,filters,page, i18n.language]);
 
 
 
@@ -159,11 +161,11 @@ const fetchLots = async () => {
   return (
     <div className='bg-white py-4 px-0'> 
      <LotTableToolbar homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} filters={filters} setFilters={setFilters} />
-      <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
+      <h3 className='mt-0 mb-3 text-[16px] font-bold'>{t('community.lot.lots')}</h3>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
           {lotData.length === 0 ? (
-            <p className="py-6 text-center text-gray-500">No data found</p>
+            <p className="py-6 text-center text-gray-500">{t('common.noDataFound')}</p>
           ) : (
             <CommonTable columns={lotColumns} data={lotData} disableRowClick />
           )}

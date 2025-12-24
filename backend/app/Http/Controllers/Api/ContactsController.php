@@ -35,31 +35,93 @@ class ContactsController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-
+        $data = $request->all();
+        $data['view'] = 'list';
+        
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
 
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $roleSlug = $user?->role?->slug;
+        $s_data = Contact::with(['tags'])->applyFilters($data)
+        ->when($roleSlug == "general_user", function ($query) use ($user) {
+            //$query->where("agent_id", $user->id);
+        })
+        ->where('record_status', 1)
+        ->cursorPaginate($limit);
+       
+        $take = 4; // limit of how many previous pages we want
+        $pages = [];
+        $currentCursor = $request->cursor;
+        $lastId = Contact::where('record_status', 1)
+        ->orderBy('id', 'desc')
+        ->value('id');
+        
+        while ($currentCursor && count($pages) < $take) {
+            // Add cursor for this previous page
+            if(optional($s_data->previousCursor())->encode()!=$currentCursor){
+                $decoded = json_decode(base64_decode($currentCursor), true);
+                $pages[((int)($lastId/$limit))-(int)($decoded['id']/$limit)] = $currentCursor;
+            }
+           
+            // Load previous page using the cursor
+             $prevPage = Contact::applyFilters($data)
+                ->when($roleSlug == "general_user", function ($query) use ($user) {
+                    //$query->where("agent_id", $user->id);
+                })
+                ->where('record_status', 1)
+                ->cursorPaginate(
+                    perPage: $limit,
+                    columns: ['*'],
+                    cursorName: 'cursor',
+                    cursor: $currentCursor
+                );
+               
+            // Move further back (page 3 → 2 → 1)
+            
+            $currentCursor = $prevPage->previousCursor()?->encode();
+        }
+        
+        // Reverse the order → 1, 2 (ascending)
+        //$pages = array_reverse($pages);
+        return response()->json([
+            'code'    => 200,
+            'message' => "Contacts retrived successfully",
+            'data' => collect($s_data->items())->map(function ($contact) {
+                return new ContactResource($contact, 'list');
+            }),
+            'meta' => [
+                'per_page' => $s_data->perPage(),
+                'next_cursor' => optional($s_data->nextCursor())->encode(),
+                'prev_cursor' => optional($s_data->previousCursor())->encode(),
+                'paging' => $pages  
+            ],
+            'links' => $this->buildCursorLinks($s_data, $request),
+        ]);
 
-        $contacts = Contact::applyFilters($request->all())
-            ->when($roleSlug == "general_user", function ($query) use ($user) {
-                //$query->where("agent_id", $user->id);
-
-            })
-            ->where('record_status', 1)
-            ->paginateData($limit);
-
-        $contacts = ContactResource::collection($contacts);
-
-        return apiResponse(200, "Contacts retrived successfully", $contacts);
     }
-
+    private function buildCursorLinks($data, $request)
+    {
+        return [
+            'first' => null,
+            'last'  => null,
+            'prev'  => $data->previousCursor()
+                ? $request->url() . '?' . http_build_query(['cursor' => $data->previousCursor()->encode()])
+                : null,
+            'next'  => $data->nextCursor()
+                ? $request->url() . '?' . http_build_query(['cursor' => $data->nextCursor()->encode()])
+                : null,
+        ];
+    }
     /**
      * Store a newly created resource in storage.
      */
     public function store(ContactRequest $request)
     {
         $contact = Contact::createFromRequest($request);
-
         $contact = new ContactResource($contact);
         // Contact Created email
         try {
@@ -94,8 +156,14 @@ class ContactsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Contact $contact)
+    public function show(Request $request, Contact $contact)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Contact retrived successfully", $contact);
@@ -248,6 +316,6 @@ class ContactsController extends Controller
             'current_page' => $request->get('page', 1),
             'limit' => $request->get('limit', 20)
         ];
-        return apiResponse(200, "Contact emails retrieved successfully", $contacts);
+
     }
 }

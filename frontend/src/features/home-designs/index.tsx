@@ -5,9 +5,12 @@ import { getHomeColumns } from '@/components/common-table/columns/HomeDesignsCol
 import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import { HomeDesignsTable } from './components/HomeDesignsTable'
+import { useTranslation } from 'react-i18next'
+
 
 export default function HomeDesigns() {
 
+  const { t } = useTranslation()
   const [deleteRefresh, setDeleteRefresh] = useState(0)
 
   const handleDeleteSuccess = (id: number) => {
@@ -16,6 +19,7 @@ export default function HomeDesigns() {
   }
 
   const columns = getHomeColumns({
+    t,
     onDeleteSuccess: handleDeleteSuccess,
   })
 
@@ -23,8 +27,8 @@ export default function HomeDesigns() {
 
   return (
     <EmployeesProvider>
-      <PageHeader>Home Designs</PageHeader>
-      <Main className='h-screen bg-white py-6 pl-2 pr-1 lg:pl-0 lg:pr-2'>
+      <PageHeader>{t('homeDesign.title')}</PageHeader>
+      <Main className='h-screen bg-white py-3 pl-2 pr-1 lg:pl-0 lg:pr-2'>
         <HomeDesignsTable
           columns={columns}
           data={[]}

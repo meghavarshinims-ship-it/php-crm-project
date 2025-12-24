@@ -12,6 +12,7 @@ import { FaChevronDown } from 'react-icons/fa'
 import { Check } from 'lucide-react'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 
 interface Option {
   label: string
@@ -37,6 +38,7 @@ export function SingleSelectDropdown({
   const [selected, setSelected] = useState<Option | null>(null)
   const clearAll = clearAllFiltersObj?.clearAllFilters;
   const setClearAll = clearAllFiltersObj?.setClearAllFilters;
+  const { t } = useTranslation();
 
 
   const setSelectedFilters = useContactStore((state) => state.setSelectedFilters)
@@ -48,14 +50,17 @@ export function SingleSelectDropdown({
       setClearAll?.(undefined);
       setSelectedFilters(null);
       setSelectedStatus(null);
-      toast.success(`Cleared filters`, { duration: 3000 });
+      toast.success(t('contact.filters_cleared'), { duration: 3000 });
       return;
     }
     if (selected && selected.value !== '') {
       setSelectedFilters({ 'label': label || '', 'value': [String(selected.value)] })
-      toast.success(`Filtered by ${label}: ${selected.label}`, { duration: 3000 });
+      toast.success(
+        t('contact.filtered_by', { label: label || '', value: selected.label }),
+        { duration: 3000 }
+      );
     }
-  }, [clearAll, selected, label])
+  }, [clearAll, selected, label, setClearAll, setSelectedFilters, setSelectedStatus, t])
 
 
 

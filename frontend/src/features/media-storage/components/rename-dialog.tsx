@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from "react-i18next"
 
 interface RenameDialogProps {
   open: boolean
@@ -42,22 +43,60 @@ export function RenameDialog({
 
 
   const { name, ext } = splitNameAndExt(currentFileName)
-const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+  const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+  const [error, setError] = useState('')
 
-   const handleSave = async () => {
-    if (!fileName.trim()) return
+  const validateFileName = (name: string): boolean => {
+    // Allow only alphanumeric characters and spaces
+    const regex = /^[a-zA-Z0-9()\s]+$/
+    
+    if (!name.trim()) {
+      setError(isFolder ? 'Folder name is required' : 'File name is required')
+      return false
+    }
+
+    if (name.trim().length > 50) {
+      setError(isFolder ? 'Folder name cannot exceed 50 characters' : 'File name cannot exceed 50 characters')
+      return false
+    }
+    
+    if (!regex.test(name)) {
+      setError(isFolder 
+        ? 'Folder name can only contain letters, numbers, and spaces'
+        : 'File name can only contain letters, numbers, and spaces'
+      )
+      return false
+    }
+    
+    setError('')
+    return true
+  }
+
+  const handleFileNameChange = (value: string) => {
+    setFileName(value)
+    if (value.trim()) {
+      validateFileName(value)
+    } else {
+      setError('')
+    }
+  }
+
+  const handleSave = async () => {
+    if (!validateFileName(fileName)) return
 
     const finalName = isFolder ? fileName.trim() : fileName.trim() + ext
 
     await onRename(finalName)
+    setError('')
     onOpenChange(false)
-    setFileName('')
   }
 
   const handleCancel = () => {
     setFileName(isFolder ? currentFileName : name)
+    setError('')
     onOpenChange(false)
   }
+  const { t } = useTranslation();
 
 
 
@@ -69,7 +108,7 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
         hideClose
       >
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
-          <DialogTitle className='text-xl font-semibold'>Rename</DialogTitle>
+          <DialogTitle className='text-xl font-semibold'>{t("assets.rename")}</DialogTitle>
           <Button
             variant='ghost'
             size='icon'
@@ -86,19 +125,22 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
               htmlFor='fileName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-              File Name
+             {t("assets.file_name")}
             </Label>
             <Input
               id='fileName'
               value={fileName}
-              onChange={(e) => setFileName(e.target.value)}
-              className='text-primary-700'
+              onChange={(e) => handleFileNameChange(e.target.value)}
+              className={`text-primary-700 ${error ? 'border-red-500' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleSave()
                 }
               }}
             />
+            {error && (
+              <p className='text-red-500 text-xs mt-1'>{error}</p>
+            )}
           </div>
 
           <div className='flex justify-end gap-3 pt-4'>
@@ -108,7 +150,7 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
               className='flex items-center gap-2 bg-transparent'
             >
               <X className='h-4 w-4 hidden' />
-              Cancel
+                {t("assets.cancel")}
             </Button>
             <Button
               onClick={handleSave}
@@ -121,7 +163,7 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
               ) : (
                 <Check className='h-4 w-4 hidden' />
               )}
-              Save
+                {t("assets.save")}
             </Button>
           </div>
         </div>

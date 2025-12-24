@@ -43,7 +43,7 @@ type PipelineOption = {
 };
 
 export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
 
@@ -67,7 +67,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
     async function fetchPipelines() {
       try {
         setLeadSourceLoading(true);
-        const pipes = await getPipelines({});
+        const pipes = await getPipelines({}, i18n.language);
         const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
           id: p.id,
           name: p.name,
@@ -77,21 +77,24 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       } catch (err) {
         console.error(err);
       } finally {
-        setLeadSourceLoading(false); // 🔴 Stop loader
+        setLeadSourceLoading(false);
       }
     }
 
     fetchPipelines()
 
 
-  }, [])
+  }, [i18n.language]);
  const permission = usePermissionStore((state) => state.permissions);
+
+ const truncate = (text: string, max = 50) =>
+  text.length > max ? text.slice(0, max) + "…" : text;
  
   return (
     <>
- <div className='mb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
+ <div className='mb-0 flex flex-col sm:flex-row sm:items-start lg:items-center sm:justify-between gap-4'>
   <div className='flex flex-col'>
-    <div className='flex items-center gap-4 flex-wrap'>
+    <div className='flex items-center gap-2 lg:gap-4 flex-wrap'>
       <p className='text-[#111322]'>{t("dashboard.leadSourceReport")}</p>
       {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
     </div>
@@ -118,16 +121,15 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                       >
 
                       <FormControl>
-                        <SelectTrigger style={{ width: '200px' }}>
-                          <SelectValue placeholder="All" />
+                        <SelectTrigger className="w-[150px] lg:w-[200px]">
+                          <SelectValue placeholder={t("common.all")} />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="all">All</SelectItem>
-
+                      <SelectContent className="w-full">
+                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t("common.all")}</SelectItem>
                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
-                          <SelectItem key={pipeline.id} value={String(pipeline.id)}>
-                            {pipeline.name}
+                          <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" key={pipeline.id} title={pipeline.name} value={String(pipeline.id)}>
+                            {truncate(pipeline.name, 35)}
                           </SelectItem>
                         ))}
 

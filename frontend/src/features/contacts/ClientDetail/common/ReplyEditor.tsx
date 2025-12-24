@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react"
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton"
 import { useQueryClient } from "@tanstack/react-query"
 import { contactKeys } from "@/hooks/queries/useContactQueries"
+import { useTranslation } from "react-i18next"
 
 export function ReplyEditor({
   open,
@@ -25,6 +26,7 @@ export function ReplyEditor({
   const [attachedFileData, setAttachedFileData] = useState<any[]>([])
   const queryClient = useQueryClient()
   const [loading, setLoading] = useState<boolean>(false)
+  const { t } = useTranslation();
   if (!open) return null // don't render until triggered
 
   const cleanEmailObj = (obj: any) => {
@@ -43,12 +45,12 @@ export function ReplyEditor({
 
   const handleSentEmail = async () => {
     if (textRef.current?.textContent?.trim() === '') {
-      toast.error('Please enter body of the email', { duration: 3000 })
+      toast.error(t('contact.details.email_box.body_required'), { duration: 3000 })
       return
     }
     const user = JSON.parse(localStorage.getItem('user_data') || '{}');
     let cleanedEmailObj = {
-      to_email: email.email,
+      to_email: email.email || email?.emails?.to,
       cc: email.cc,
       bcc: email.bcc,
       subject: email.subject,
@@ -82,9 +84,11 @@ export function ReplyEditor({
     formData.append("subject", cleanedEmailObj.subject);
     formData.append("body", cleanedEmailObj.body);
     formData.append("contact_id", String(cleanedEmailObj.contact_id));
+    console.log("contact_id", cleanedEmailObj.contact_id);
     formData.append("employee_id", String(cleanedEmailObj.employee_id));
     formData.append("parent_id", String(cleanedEmailObj.parent_id));
     formData.append("current_body", bodyText);
+    formData.append("from_email_address", email.connected_email);
 
     // Append files (attachments[])
     if (cleanedEmailObj.attachments?.length) {
@@ -97,14 +101,14 @@ export function ReplyEditor({
     try {
       await sendMail(formData);
       queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(email.contactId) });
-      toast.success("Email sent successfully", { duration: 3000 });
+      toast.success(t('contact.details.email_box.send_success'), { duration: 3000 });
       // setRequestEmailObj((prev: any) => resetObj(prev))
       setAttachedFileData([]);
       if (textRef.current) {
         textRef.current.textContent = "";
       }
     } catch (error) {
-      toast.error("Failed to send email", { duration: 3000 });
+      toast.error(t('contact.details.email_box.send_failed'), { duration: 3000 });
       console.log(error);
     } finally {
       setLoading(false);
@@ -122,7 +126,7 @@ export function ReplyEditor({
         ref={textRef}
         contentEditable
         suppressContentEditableWarning
-        data-placeholder="Body Text"
+        data-placeholder={t("opportunity.email.body_text")}
         className="empty:before:content-[attr(data-placeholder)] 
                    empty:before:text-muted-foreground 
                    empty:before:pointer-events-none 
@@ -175,9 +179,9 @@ export function ReplyEditor({
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-4 relative">
-        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label="Smart Assist" mode="reply"  />
+        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label={t("contact.details.email_box.smart_assist")} mode="reply" />
         <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="flex items-center gap-2 px-8 py-[18px] shadow-sm bg-white">
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button size="sm" onClick={(e) => {
           e.stopPropagation()
@@ -186,11 +190,12 @@ export function ReplyEditor({
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Sending...
+              {t("contact.details.email_box.sending")}
             </>
           ) : (
-            'Send'
-          )}
+            t("contact.details.email_box.send")
+          )
+          }
         </Button>
       </div>
     </div>

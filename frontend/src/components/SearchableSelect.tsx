@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/command"
 import { useEffect, useState } from "react"
 import { useContactStore } from "@/stores/contactStore"
+import { Checkbox } from "./ui/checkbox"
+import { useTranslation } from "react-i18next";
+
 
 type SearchableSelectProps = {
   tagsData: any
@@ -21,6 +24,7 @@ type SearchableSelectProps = {
 export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   const [typedValue, seTypedValue] = useState("")
   const [open, setOpen] = useState(false)
+                const { t } = useTranslation();
 
   const setTag = useContactStore((state) => state.setTag)
   const setSelectedTags = useContactStore((state) => state.setSelectedTags)
@@ -65,13 +69,13 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
     <Popover open={open} onOpenChange={setOpen} >
       <PopoverTrigger asChild>
         <Button variant="outline" className="justify-start min-w-[375px] bg-white">
-          {selectedTags.length > 0 ? selectedTags.map((tag: any) => tag.name).join(", ") : "Create or Search tags"}
+          {selectedTags.length > 0 ? selectedTags.map((tag: any) => tag.name).join(", ") : t("contact.create_or_search_tags")}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-0 min-w-[375px] w-auto" onWheel={(e) => e.stopPropagation()}>
         <Command>
           <CommandInput
-            placeholder="Search tags..."
+            placeholder={t("contact.search_tags")}
             value={typedValue}
             onChangeCapture={(e) => seTypedValue((e.target as HTMLInputElement).value)}
           />
@@ -79,10 +83,10 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
             <CommandEmpty>
               {mode === 'remove' ?
                 <p className="text-center text-muted-foreground">
-                  No match found.
+                  {t("contact.no_match_found")}
                 </p> :
                 (<>
-                  <p className="text-center text-muted-foreground">Add new tag</p>
+                  <p className="text-center text-muted-foreground">{t("contact.header_add_contact")}</p>
                   <Button variant={"link"} onClick={createTagFunctionality}>{typedValue}</Button>
                 </>)
               }
@@ -93,18 +97,18 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
                 key={opt.id}
                 value={opt.name}
                 onSelect={() => {
-                  // toggle tag selection for multi-select
                   toggleTag(opt)
-                  // clear the input to make it easier to pick next tags
                   seTypedValue("")
-                  // keep the popover open to allow selecting multiple tags quickly
                   setOpen(true)
                 }}
               >
-                <div className="flex items-center justify-between w-full cursor-pointer">
+                <div className="flex items-center w-full cursor-pointer gap-2">
+                  <Checkbox
+                    checked={isSelected(opt)}
+                    onCheckedChange={() => toggleTag(opt)}
+                    className="pointer-events-auto"
+                  />
                   <span>{opt.name}</span>
-                  {/* show a simple selection indicator — you can style this as needed */}
-                  {isSelected(opt) && <span className="text-gray-400 text-md font-medium">✓</span>}
                 </div>
               </CommandItem>
             ))}

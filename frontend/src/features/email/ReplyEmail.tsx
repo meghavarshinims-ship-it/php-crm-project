@@ -5,7 +5,17 @@ import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichText
 import AiAssistanceButton from '@/components/commonAiAssistance/AiAssistanceButton';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  FileText,
+  FileSpreadsheet,
+  FileImage,
+  FileText as FileDoc,
+  FileArchive,
+  File,
+} from "lucide-react"
+import { useTranslation } from "react-i18next"
+
+// import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
 interface EmailOption {
@@ -30,6 +40,9 @@ interface OriginalEmail {
   employee?: any
   parent_id?: number | any
   contact?: any
+  contact_id?: number
+  to_email: string
+  connected_email: string;
 }
 
 interface ReplyEmailProps {
@@ -47,7 +60,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   open = false,
   setOpen
 }) => {
-
   if (!open) {
     return null
   }
@@ -65,22 +77,31 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
   const textRef = useRef<HTMLDivElement>(null);
   const [isSending, setIsSending] = useState(false);
+  // const [fromEmailLoading, setFromEmailLoading] = useState(true);
+  // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
+  const [fromEmail, setFromEmail] = useState<string>("");
+                      const { t } = useTranslation();
+  
 
   // Initialize reply data
   useEffect(() => {
     // Set subject with "Re: " prefix
     const replySubject = originalEmail.subject.startsWith('Re: ')
       ? originalEmail.subject
-      : `Re: ${originalEmail.subject}`;
+      : `${t("common.re")}: ${originalEmail.subject}`;
     setSubject(replySubject);
 
-    // Set the "To" field to the original sender
-    // const toOption: EmailOption = {
-    //   id: 0, // You may need to fetch the actual contact ID
-    //   value: originalEmail.from,
-    //   label: originalEmail.fromName || originalEmail.from,
-    // };
-    // setSelectedTo(toOption);
+    if (originalEmail.to_email) {
+      setSelectedTo({
+        id: originalEmail.contact_id || 0,
+        value: originalEmail.to_email,
+        label: originalEmail.to_email,
+      });
+    }
+
+    if (originalEmail.connected_email) {
+      setFromEmail(originalEmail.connected_email);
+    }
 
     // For "Reply All", include CC recipients
     if (replyType === 'replyAll' && originalEmail.cc && originalEmail.cc.length > 0) {
@@ -98,11 +119,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       const quotedContent = formatQuotedEmail(originalEmail);
       textRef.current.innerHTML = `<br><br>${quotedContent}`;
     }
-  }, [originalEmail, replyType]);
-
-  // Load contact options
-  useEffect(() => {
     const loadContacts = async () => {
+      // setFromEmailLoading(true)         
       try {
         const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
         const contactsArray = res.contacts?.data ?? [];
@@ -114,10 +132,12 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         setDropdownOptions(opts);
       } catch (err) {
         console.error("Failed to load contact options:", err);
+      } finally {
+        // setFromEmailLoading(false)   
       }
     };
     loadContacts();
-  }, []);
+  }, [originalEmail, replyType]);
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
     const date = email.inbox_formatted_received_at
@@ -126,7 +146,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     return `
       <div style="border-left: 3px solid #ccc; padding-left: 10px; margin-top: 20px; color: #666;">
         <p style="margin: 0; font-size: 12px;">
-          <strong style="font-style: italic;">On ${date}, ${email.employee?.first_name || email.fromName || email.from} <span style="font-style: normal;">wrote:</span></strong>
+          <strong style="font-style: italic;"> ${t("inbox.on")} ${date}, ${email.employee?.first_name || email.fromName || email.from}
+      <span style="font-style: normal;">${t("inbox.wrote")}:</span></strong>
         </p>
         <div style="margin-top: 8px;">
           ${email.body}
@@ -134,57 +155,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </div>
     `;
   };
-
-  // const handleSend = async () => {
-  //   const body = textRef.current?.innerHTML || "";
-
-  //   const formData = new FormData();
-
-  //   // Original email reference
-  //   formData.append("parent_id", originalEmail?.parent_id?.toString() || originalEmail?.id.toString());
-  //   // formData.append("original_email_id", originalEmail.id.toString());
-
-  //   if (Array.isArray(selectedTo)) {
-  //     const toArray = selectedTo.map((c) => c.value);
-  //     formData.append("to_email", toArray.join(","));
-  //     formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
-  //   } else {
-  //     formData.append("to_email", selectedTo?.value || "");
-  //     formData.append("contact_id", originalEmail?.contact?.id || "");
-  //   }
-  //   formData.append("cc", selectedCc.map((c) => c.value).join(","));
-  //   formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
-  //   formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
-  //   formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
-
-  //   // Content
-  //   formData.append("subject", subject);
-  //   formData.append("body", body);
-
-  //   // Attachments
-  //   attachedFiles.forEach((file) => {
-  //     formData.append("attachments[]", file);
-  //   });
-
-  //   try {
-  //     await composeEmail(formData);
-  //     // alert("Reply sent successfully!");
-  //     toast.success("Reply sent successfully!", { duration: 3000 });
-
-  //     // Reset
-  //     setSelectedTo(null);
-  //     setSelectedCc([]);
-  //     setSelectedBcc([]);
-  //     setSubject("");
-  //     if (textRef.current) textRef.current.innerHTML = "";
-  //     setAttachedFiles([]);
-  //     setShowCcBcc(false);
-  //     onClose?.();
-  //   } catch (err) {
-  //     console.error("Failed to send reply:", err);
-  //     toast.error("Failed to send reply!", { duration: 3000 });
-  //   }
-  // };
 
   const handleSend = async () => {
     // --- Basic validation ---
@@ -231,6 +201,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     appendRecipients("to_email", "contact_id", selectedTo);
     appendRecipients("cc[]", "cc_contact_id", selectedCc);
     appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
+    formData.append("from_email_address", fromEmail);
 
     // --- Add other fields ---
     formData.append("subject", subject);
@@ -245,7 +216,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Reply sent successfully!", { duration: 3000 });
+      toast.success(t("common.reply_send_success"), { duration: 3000 });
 
       // --- Reset form fields ---
       setSelectedTo(null);
@@ -257,8 +228,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       setShowCcBcc(false);
       onClose?.();
     } catch (err) {
-      console.error("Failed to send reply:", err);
-      toast.error("Failed to send reply!", { duration: 3000 });
+      console.error(t("inbox.ai_message"), err);
+      toast.error(t("inbox.ai_message"), { duration: 3000 });
     } finally {
       setIsSending(false);
     }
@@ -273,11 +244,96 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setOpen?.(false);
   };
 
+  const ALLOWED_EXTENSIONS = [
+    'pdf', 'docx', 'xlsx', 'pptx',
+    'txt', 'csv',
+    'jpg', 'jpeg', 'png', 'gif', 'webp'
+  ]
+
+
+  const handleAttachmentFiles = (
+    input: File[] | ((prev: File[]) => File[])
+  ) => {
+    // ✅ Normalize input → File[]
+    const files: File[] = Array.isArray(input)
+      ? input
+      : input([]) // extract ONLY newly added files
+
+    if (!files.length) return
+
+    const validFiles: File[] = []
+    const invalidFiles: string[] = []
+
+    files.forEach((file) => {
+      const ext = file.name.split(".").pop()?.toLowerCase()
+      if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
+        validFiles.push(file)
+      } else {
+        invalidFiles.push(file.name)
+      }
+    })
+
+    if (invalidFiles.length) {
+      toast.error(
+        `Invalid file type:\n${invalidFiles.join(", ")}`,
+        { duration: 5000 }
+      )
+    }
+
+    if (!validFiles.length) return
+
+    setAttachedFiles((prev) => {
+      const existing = new Set(prev.map(f => `${f.name}-${f.size}`))
+
+      const unique = validFiles.filter(
+        f => !existing.has(`${f.name}-${f.size}`)
+      )
+
+      // ✅ FLATTEN correctly
+      return [...prev, ...unique]
+    })
+  }
+
+  const getFileIcon = (fileName: string) => {
+    const ext = fileName.split(".").pop()?.toLowerCase()
+
+    switch (ext) {
+      case "pdf":
+      case "doc":
+      case "docx":
+      case "txt":
+        return <FileDoc className="w-4 h-4 text-blue-600" />
+
+      case "xls":
+      case "xlsx":
+      case "csv":
+        return <FileSpreadsheet className="w-4 h-4 text-green-600" />
+
+      case "ppt":
+      case "pptx":
+        return <FileText className="w-4 h-4 text-orange-600" />
+
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "gif":
+      case "webp":
+        return <FileImage className="w-4 h-4 text-purple-600" />
+
+      case "zip":
+      case "rar":
+        return <FileArchive className="w-4 h-4 text-yellow-600" />
+
+      default:
+        return <File className="w-4 h-4 text-gray-500" />
+    }
+  }
+
   return (
-    <div className="max-w-4xl mx-auto mt-10 p-4 border rounded-lg shadow-sm bg-white relative flex flex-col h-[80vh]">
+    <div className="mx-auto p-0 overflow-hidden border rounded-lg shadow-sm bg-white relative flex flex-col">
       <button
         onClick={handleDiscard}
-        className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 font-bold text-lg"
+        className="absolute top-2 right-3 text-gray-400 hover:text-gray-800 font-small text-md"
         aria-label="Close"
         title="Close"
         disabled={isSending}
@@ -286,20 +342,34 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
+        {replyType === 'replyAll' ? t("common.reply_all") : t("common.reply")}
+      </div>
+
+      <div className="flex items-center gap-0 py-2">
+        {/* {fromEmailLoading ? (
+          <Skeleton className="h-8 w-full rounded-md" />
+        ) : ( */}
+          <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
+            <span className="text-md font-medium text-gray-500 whitespace-nowrap">
+             {t("common.from")}
+            </span>
+
+            <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
+              {fromEmail}
+            </span>
+          </div>
+        {/* )} */}
       </div>
 
       {/* To */}
-      <div className="px-4 py-3">
-        <SearchableDropdown
-          options={dropdownOptions}
-          value={selectedTo}
-          onChange={(val) => setSelectedTo(val as EmailOption | null)}
-          placeholder="To"
-          multiple={true}
-          debounceMs={300}
-          onSearch={(query) => fetchContactEmails({ search: query })}
-        />
+      <div className="px-4 py-3 border-b">
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-gray-500 font-medium">{t("common.To")}</span>
+
+          <span className="bg-gray-100 px-2 py-1 rounded text-gray-800">
+            {selectedTo?.label}
+          </span>
+        </div>
       </div>
 
       <div className="px-4 py-2">
@@ -308,7 +378,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
           className="text-xs text-blue-600 hover:underline"
           disabled={isSending}
         >
-          {showCcBcc ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+          {showCcBcc ? t("inbox.hide_cc/bcc") : t("inbox.show_cc/bcc")}
         </button>
       </div>
 
@@ -319,7 +389,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              placeholder={t("common.cc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -329,7 +399,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder={t("common.bcc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -355,13 +425,16 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         style={{ minHeight: '200px' }}
       />
 
-      <TextEditorToolbar targetRef={textRef} setFile={setAttachedFiles} />
+      <TextEditorToolbar targetRef={textRef} setFile={handleAttachmentFiles} />
 
       {attachedFiles.length > 0 && (
-        <div className="px-4 py-2 border-b space-y-1">
+        <div className="px-3 py-2 border-b space-y-1">
           {attachedFiles.map((file, idx) => (
-            <div key={idx} className="flex justify-between items-center text-sm">
-              <span>{file.name}</span>
+            <div key={idx} className="flex justify-between items-center text-sm mb-1">
+              <div className="flex items-center gap-2">
+                {getFileIcon(file.name)}
+                <span className="truncate">{file.name}</span>
+              </div>
               <button
                 onClick={() => removeFile(idx)}
                 className="text-red-500 hover:text-red-700"
@@ -374,16 +447,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         </div>
       )}
 
-      <div className="border-t px-4 py-2 mt-auto">
+      <div className="border-t px-4 py-4 mt-auto">
         <div className="flex justify-end items-center space-x-4">
-          <Button
-          variant={'ghost'}
-            onClick={handleDiscard}
-            className="text-sm border"
-            disabled={isSending}
-          >
-            Discard
-          </Button>
           <AiAssistanceButton
             textRef={textRef}
             setBodyText={setBodyText}

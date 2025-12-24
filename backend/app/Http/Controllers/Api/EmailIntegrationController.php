@@ -47,7 +47,7 @@ class EmailIntegrationController extends Controller
             $params = [
                 'client_id' => config('services.google_email.client_id'),
                 'redirect_uri' => config('services.google_email.redirect_uri'),
-                'scope' => 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
+                'scope' => 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
                 'response_type' => 'code',
                 'access_type' => 'offline',
                 'prompt' => 'consent',
@@ -224,19 +224,31 @@ class EmailIntegrationController extends Controller
             // Validate Gmail email matches employee work email
             $gmailEmail = strtolower(trim($userProfile['email']));
             $workEmail = strtolower(trim($employee->work_email));
-
-            if ($gmailEmail !== $workEmail) {
-                Log::warning('Gmail email does not match employee work email', [
-                    'employee_id' => $employeeId,
-                    'employee_name' => $employee->first_name . ' ' . $employee->last_name,
-                    'gmail_email' => $gmailEmail,
-                    'work_email' => $workEmail,
-                    'tenant' => $tenantIdentifier
-                ]);
+            
+            // Count existing Gmail accounts
+            $existingCount = Integration::where('master_id', $employeeId)
+                ->where('account_identifier', 'email')
+                ->distinct()
+                ->count('connected_account');
+            
+            // Set provider name
+            $providerName = $existingCount === 0 
+                ? Integration::PROVIDER_GMAIL
+                : 'gmail-' . $existingCount;
+            
+            // First Gmail connection → must match work email
+            // if ($existingCount === 0 && $gmailEmail !== $workEmail) {
+            //     Log::warning('Gmail email does not match employee work email', [
+            //         'employee_id' => $employeeId,
+            //         'employee_name' => $employee->first_name . ' ' . $employee->last_name,
+            //         'gmail_email' => $gmailEmail,
+            //         'work_email' => $workEmail,
+            //         'tenant' => $tenantIdentifier
+            //     ]);
                 
-                $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
-            }
+            //     $frontendUrl = config('app.frontend_url');
+            //     return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
+            // }
 
             Log::info('Gmail email validation passed', [
                 'employee_id' => $employeeId,
@@ -245,7 +257,7 @@ class EmailIntegrationController extends Controller
             ]);
 
             // Setup Gmail webhook for this employee's account
-            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId);
+            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId, $providerName);
 
             $employeeData = [
                 'access_token' => $accessToken,
@@ -263,13 +275,13 @@ class EmailIntegrationController extends Controller
                 'webhook_subscription' => isset($webhookSetup['subscription']) ? json_encode($webhookSetup['subscription']) : null,
                 'history_id' => $webhookSetup['history_id'] ?? null
             ];
-           
+            $fullName = $webhookSetup['fullName'] ?? null;
             // Store Gmail integration data for this employee
-            $this->storeGmailIntegrationForEmployee($employeeId, $employeeData);
+            $this->storeGmailIntegrationForEmployee($employeeId, $employeeData,$userProfile['email'],'email',$providerName,$fullName);
 
-            Integration::where('provider', Integration::PROVIDER_OUTLOOK)
+           /* Integration::where('provider', Integration::PROVIDER_OUTLOOK)
                 ->where('master_id', $employeeId)
-                ->delete();
+                ->delete();*/
 
             Log::info('Gmail integration successful for employee', [
                 'employee_id' => $employeeId,
@@ -321,17 +333,26 @@ class EmailIntegrationController extends Controller
     /**
      * Store Gmail integration data for specific employee
      */
-    private function storeGmailIntegrationForEmployee($employeeId, $data)
+    private function storeGmailIntegrationForEmployee($employeeId, $data,$connectedEmail,$account_identifier,$providerName,$fullName=null)
     {
+        
+        $lastConnectionOrder = Integration::where('master_id', $employeeId)
+    ->max('connection_order');
+
+    $nextConnectionOrder = $lastConnectionOrder ? $lastConnectionOrder + 1 : 1;
         
         try {
             foreach ($data as $key => $value) {
                 if ($value !== null) {
                     Integration::updateOrCreate(
                         [
-                            'provider' => Integration::PROVIDER_GMAIL,
-                            'key' => $key,
-                            'master_id' => $employeeId 
+                          'provider'           => $providerName,
+                        'master_id'          => $employeeId,
+                        'connected_account'  => $connectedEmail,   
+                        'account_identifier' => $key === 'email' ? $account_identifier : '', 
+                        'connection_order' => $key === 'email' ? $nextConnectionOrder : '0', 
+                        'email_name'        => $fullName,
+                        'key'               => $key,
                         ],
                         [
                             'value' => is_array($value) ? json_encode($value) : $value,
@@ -371,7 +392,7 @@ class EmailIntegrationController extends Controller
     /**
      * Setup Gmail webhook for specific employee
      */
-    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId)
+    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId, $providerName=null)
     {
         try {
             $projectId = config('services.google_email.project_id');
@@ -385,7 +406,7 @@ class EmailIntegrationController extends Controller
             }
             
             $topicName = "projects/{$projectId}/topics/{$topicId}";
-            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}";
+            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}-{$providerName}";
             $webhookUrl = config('app.url') . "/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             //$webhookUrl = "https://api.archesconstructioncrm.com/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             
@@ -415,7 +436,31 @@ class EmailIntegrationController extends Controller
                     'error' => $subscriptionResult['error']
                 ];
             }
-
+            $headers = [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Accept' => 'application/json',
+            ];
+            
+            // 1. Get Profile Info (People API)
+            $peopleResponse = Http::withHeaders($headers)->get('https://people.googleapis.com/v1/people/me');
+            $full_name = null;
+            if ($peopleResponse->successful()) {
+                $data = $peopleResponse->json();
+            
+                // 1. Try to get the primary display name
+                $fullName = $data['names'][0]['displayName'] ?? null;
+            
+                // 2. If name is missing, try to get the primary email address
+                if (empty($fullName)) {
+                    $fullName = $data['emailAddresses'][0]['value'] ?? 'Unknown User';
+                }
+            } else {
+                // Fallback if the entire API call fails (e.g., 403 or 401 error)
+                $fullName = strstr($emailAddress, '@', true);
+                
+            }
+           
+           
             // Get history ID
             $historyResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -444,7 +489,8 @@ class EmailIntegrationController extends Controller
                     'subscription_result' => $subscriptionResult,
                     'watch_data' => $watchResponse->json(),
                     'history_id' => $historyId,
-                    'webhook_url' => $webhookUrl
+                    'webhook_url' => $webhookUrl,
+                    'fullName' => $fullName
                 ];
             } else {
                 return [
@@ -765,7 +811,7 @@ class EmailIntegrationController extends Controller
             ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
             $gmailData = $gmailResponse->successful() ? $gmailResponse->json() : [];
-
+            
             return [
                 'id' => $profileData['id'] ?? null,
                 'email' => $profileData['email'] ?? $gmailData['emailAddress'] ?? null,
@@ -1173,7 +1219,7 @@ class EmailIntegrationController extends Controller
             ];
 
             foreach ($keys as $key) {
-                Integration::where('provider', Integration::PROVIDER_GMAIL)
+                Integration::where('provider', 'like', 'gmail%')
                     ->where('key', $key)
                     ->where('master_id', $employeeId)
                     ->delete();

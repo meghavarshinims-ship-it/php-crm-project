@@ -8,6 +8,7 @@ import { ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "@tanstack/react-router"
 import { useAuth } from '@/context/AuthContext'
+import { cn } from "@/lib/utils"
 
 type PageHeaderProps = {
   children: React.ReactNode
@@ -15,6 +16,7 @@ type PageHeaderProps = {
   backTo?: string
   hideSidebar?: boolean
   onclick?: () => void
+  className?: string
 }
 
 export function PageHeader({
@@ -22,7 +24,8 @@ export function PageHeader({
   showBackButton,
   backTo,
   hideSidebar,
-  onclick
+  onclick,
+  className
 }: PageHeaderProps) {
   const navigate = useNavigate()
   const { company } = useAuth()
@@ -31,7 +34,7 @@ export function PageHeader({
     if (backTo) {
       navigate({ to: backTo })
       onclick?.()
-    }else {
+    } else {
       // ✅ Otherwise, just go back in history
       if (window.history.length > 1) {
         window.history.back()
@@ -43,20 +46,20 @@ export function PageHeader({
   }
 
   return (
-    <Header fixed hideSidebar={hideSidebar} className="bg-white rounded-none">
+    <Header fixed hideSidebar={hideSidebar} className={cn("bg-white rounded-none", className)}>
       <div className="flex items-center space-x-4">
         {showBackButton && (
           <Button
             onClick={handleBack}
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-8 w-8 mr-1"
             aria-label="Go Back"
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
         )}
-        <h1 className="text-xs md:text-xl font-bold">{children}</h1>
+        <h1 className="text-xs md:text-lg lg:text-xl font-bold">{children} </h1>
       </div>
       <div className="ml-auto flex items-center space-x-4">
         {company?.crm_type !== "admin" && <NotificationPopup />}

@@ -43,7 +43,7 @@ class ProcessEmailSequences extends Command
                 $sequenceService->CronsendEmail($companyData);
 
                 $this->info("✅ Completed email sequences for tenant: {$company->name}");
-                Log::info('Email sequences processed for tenant', ['tenant' => $company->identifier]);
+                //Log::info('Email sequences processed for tenant', ['tenant' => $company->identifier]);
 
             } catch (\Exception $e) {
                 $this->error("❌ Error processing tenant {$company->name}: " . $e->getMessage());

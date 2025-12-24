@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/popover'
 import { SearchableSelect } from '@/components/ui/searchable-dropdown'
 import DataTableNewPagination, {
-  
+
 } from '@/components/common-table/pagination/DataTableNewPagination'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import { useDebounce } from '../media-storage/hooks/useDebounce'
@@ -29,8 +29,10 @@ import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
 import { listCalendar } from './api/list-calendar'
+import { useTranslation } from 'react-i18next'
 
 export default function CalendarManagement() {
+  const { t , i18n} = useTranslation()
   const router = useRouter()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
@@ -74,7 +76,9 @@ export default function CalendarManagement() {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
-    }
+      lang: i18n.language,
+    },
+
   )
 
   const { mutateAsync: duplicateCalendar, isPending: isDuplicating } =
@@ -94,6 +98,7 @@ export default function CalendarManagement() {
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
+      lang: i18n.language
     })
 
   const filters = {
@@ -145,7 +150,7 @@ export default function CalendarManagement() {
             <div className='relative w-full sm:w-80'>
               <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
               <Input
-                placeholder='Search'
+                placeholder={t('calendar.search_placeholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className='pl-10'
@@ -154,25 +159,25 @@ export default function CalendarManagement() {
 
             {/* Status Filter */}
             <FilterDropdown
-              label='Status'
+              label={t('calendar.status')}
               value={statusFilter}
               onValueChange={setStatusFilter}
               options={[
-                { value: 'All', label: 'All' },
-                { value: 'active', label: 'Active' },
-                { value: 'inactive', label: 'Inactive' },
+                { value: 'All', label: t('calendar.all') },
+                { value: 'active', label: t('calendar.active') },
+                { value: 'inactive', label: t('calendar.inactive') },
               ]}
             />
 
             {/* Type Filter */}
             <FilterDropdown
-              label='Type'
+              label={t('calendar.type')}
               value={typeFilter}
               onValueChange={setTypeFilter}
               options={[
-                { value: 'All', label: 'All' },
-                { value: 'Personal', label: 'Personal' },
-                { value: 'Event', label: 'Event' },
+                { value: 'All', label: t('calendar.all') },
+                { value: 'Personal', label: t('calendar.personal') },
+                { value: 'Event', label: t('calendar.event') },
               ]}
               className='w-full sm:w-44'
             />
@@ -181,9 +186,9 @@ export default function CalendarManagement() {
             <SearchableSelect
               value={ownedByFilter}
               onValueChange={(value) => setOwnedByFilter(value)}
-              placeholder='Select Team Member'
-              searchPlaceholder='Search team members...'
-              emptyMessage='No team member found.'
+              placeholder={t('calendar.select_team_member')}
+              searchPlaceholder={t('calendar.search_team_members')}
+              emptyMessage={t('calendar.no_team_member_found')}
               className='w-60'
               onSearch={async (value) => {
                 setSearchValue(value)
@@ -208,7 +213,7 @@ export default function CalendarManagement() {
                 className='w-full text-gray-600 hover:text-gray-900 sm:w-auto'
               >
                 <X className='mr-1 h-4 w-4' />
-                Clear Filter
+                {t('calendar.clear_filter')}
               </Button>
             )}
           </div>
@@ -252,22 +257,22 @@ export default function CalendarManagement() {
                     />
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Calendar Name
+                    {t('calendar.calendar_name')}
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Duration
+                    {t('calendar.duration')}
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Type
+                    {t('calendar.type')}
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Status
+                    {t('calendar.status')}
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Date Updated
+                    {t('calendar.date_updated')}
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
-                    Action
+                    {t('calendar.action')}
                   </th>
                 </tr>
               </thead>
@@ -286,7 +291,7 @@ export default function CalendarManagement() {
                       <div className='flex flex-col items-center justify-center py-8 text-gray-500'>
                         <EmptyCardState
                           imageSrc={showEmptyIconCalender}
-                          title='No data found'
+                          title={t('calendar.no_data_found')}
                         />
                       </div>
                     </td>
@@ -444,6 +449,7 @@ const TableRow = ({
   const [actionsOpen, setActionsOpen] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
   const permission = usePermissionStore((state) => state.permissions)
+  const { t } = useTranslation()
   return (
     <tr
       key={calendar.id}
@@ -491,7 +497,7 @@ const TableRow = ({
           }
         >
           {calendar.status
-            ? `${calendar.status.charAt(0).toUpperCase()}${calendar.status.slice(1)}`
+            ? `${t('calendar.' + calendar.status.toLowerCase(), { defaultValue: calendar.status })}`
             : 'N/A'}
         </Badge>
       </td>
@@ -518,7 +524,7 @@ const TableRow = ({
                 setShareModalOpen(true)
               }}
             >
-              Share
+              {t('calendar.share')}
             </Button>
             <Button
               variant='ghost'
@@ -534,7 +540,7 @@ const TableRow = ({
               {isDuplicating ? (
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
-              Duplicate
+              {t('calendar.duplicate')}
             </Button>
             <Button
               variant='ghost'
@@ -550,7 +556,7 @@ const TableRow = ({
               {isArchiving ? (
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
-              {calendar.is_archive === 1 ? 'Unarchive' : 'Archive'}
+              {calendar.is_archive === 1 ? t('calendar.unarchive') : t('calendar.archive')}
             </Button>
             <Button
               variant='ghost'
@@ -567,8 +573,8 @@ const TableRow = ({
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
               {calendar.status?.toLowerCase() === 'active'
-                ? 'Deactivate'
-                : 'Activate'}
+                ? t('calendar.deactivate')
+                : t('calendar.activate')}
             </Button>
 
             {permission.includes('settings.calendar_master.delete') && (
@@ -586,7 +592,7 @@ const TableRow = ({
                 {isDeleting ? (
                   <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
                 ) : null}
-                Delete
+                {t('calendar.delete')}
               </Button>
             )}
           </PopoverContent>

@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { Tag } from "@/features/contacts/ClientDetail/types/ContactFormTypes";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     open: boolean,
@@ -17,6 +18,7 @@ type Props = {
 }
 
 const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
+    const { t } = useTranslation()
     const colorClasses = [
           'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
           'bg-[#FAFAFF] text-[#5925DC]',
@@ -26,9 +28,9 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Tags</DialogTitle>
+                     <DialogTitle>{t('common.tags')}</DialogTitle>
                     <DialogDescription>
-                        All tags listed below
+                         {t('contact.all_tags_listed_below')}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center flex-wrap gap-4 max-h-[250px] min-h-[55px] overflow-y-auto">
@@ -44,7 +46,7 @@ const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
+                        <Button variant="outline">{t('common.close')}</Button>
                     </DialogClose>
                 </DialogFooter>
             </DialogContent>

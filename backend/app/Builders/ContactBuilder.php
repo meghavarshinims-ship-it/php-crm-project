@@ -31,9 +31,7 @@ class ContactBuilder extends Builder
     public function whereSearchName($search)
     {
         return $this->where(function ($query) use ($search) {
-            $query->where('first_name', 'LIKE', '%' . $search . '%')
-                ->orWhere('last_name', 'LIKE', '%' . $search . '%')
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+            $query->where('full_name', 'LIKE', '%' . $search . '%');
         })->limit(10);
     }
 
@@ -97,7 +95,6 @@ class ContactBuilder extends Builder
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
-
         if ($filters->has('search')) {
             $this->whereSearch($filters->get('search'));
         }
@@ -149,7 +146,6 @@ class ContactBuilder extends Builder
         if ($filters->get('tags')) {
             $this->whereTags($filters->get('tags'));
         }
-
         return $this;
     }
 }

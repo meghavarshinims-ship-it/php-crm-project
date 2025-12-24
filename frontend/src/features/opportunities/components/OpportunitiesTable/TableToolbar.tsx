@@ -28,6 +28,8 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Input } from "@/components/ui/input"
+import { useTranslation } from "react-i18next"
 
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
@@ -60,13 +62,13 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue);
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
     const [searchOpportunities, setSearchOpportunities] = useState(searchedValue.opportunity_name || '');
-
+    const { t } = useTranslation();
     // const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const permission = usePermissionStore((state) => state.permissions);
     const viewValue = useOpportunitiesStore((state) => state.viewValue);
-
+    const {i18n} = useTranslation();
     // if (isLoading) {
     //     return (
     //         <CommonLoader message="Loading.." />
@@ -91,12 +93,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
 
     useEffect(() => {
         const fetchAllOpportunities = async () => {
-            const res = await getOpportunity({});
+            const res = await getOpportunity({}, i18n.language);
             setOpportunities(res);
             setFilteredOpportunities(res);
         };
         fetchAllOpportunities();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (searchOpportunities.trim() === '') {
@@ -107,7 +109,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
             );
             setFilteredOpportunities(filtered);
         }
-    }, [searchOpportunities, opportunities]);
+    }, [searchOpportunities, opportunities, i18n.language]);
 
     const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
         setSelectedPipeline(value)
@@ -191,6 +193,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     }, 1000); // 1 second debounce
     };
 
+    const truncate = (text: string, max = 50) =>
+        text.length > max ? text.slice(0, max) + "…" : text;
+
 
     if (type === 'pipeline') {
         return (
@@ -223,12 +228,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchPipelines ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            <input
+                            <Input
                             type="text"
-                            placeholder="Search pipelines"
+                            placeholder={t('common.search_pipeline')}
                             value={searchPipelines}
                             onChange={handlePipeline}
-                            className={`pl-10 pr-4 py-2 border rounded-md w-88 outline-none transition-all
+                            className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-88 outline-none transition-all
                                 ${searchPipelines
                                 ? "border-blue-400 text-dark font-normal"
                                 : "border-gray-300 text-gray-900 font-normal"}`}
@@ -247,7 +252,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Add Pipeline</p>
+                                    <p>{t('common.add_pipeline')}</p>
                                 </TooltipContent>
                             </Tooltip>
                         }
@@ -265,12 +270,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            <input
+                            <Input
                                 type="text"
-                                placeholder="Search"
+                                placeholder={t('common.search_placeholder')}
                                 value={searchOpportunities}
                                 onChange={handleChange}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-124 outline-none transition-all
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
                                     ${searchOpportunities
                                         ? "border-blue-400 text-dark font-normal"
                                         : "border-gray-300 text-gray-900 font-normal"}`}
@@ -380,12 +385,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                         <SelectTrigger className="w-[180px]">
                             <SelectValue placeholder="Select a pipeline" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="w-full">
                             <SelectGroup>
                                 {pipelineData && pipelineData.length > 0 ? (
                                     pipelineData.map((pipeline) => (
-                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()} className="truncate max-w-[250px]">
-                                            {pipeline.name}
+                                        <SelectItem title={pipeline.name} key={pipeline.id} value={pipeline.id.toString()} className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black">
+                                            {truncate(pipeline.name, 30)}
                                         </SelectItem>
                                     ))
                                 ) : (

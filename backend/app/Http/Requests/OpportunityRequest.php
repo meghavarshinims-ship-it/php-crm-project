@@ -90,6 +90,10 @@ class OpportunityRequest extends FormRequest
             'tags.*' => ["nullable", Rule::exists("tenant.tags", "id")->whereNull("deleted_at")],
 
             'followers' => ["nullable", "array"],
+            "additional_contact_ids" => ["nullable", "array"],
+            "additional_contact_ids.*" => ["nullable", Rule::exists("tenant.contacts", "id")->whereNull("deleted_at")],
+            "expected_closing_date" => ["nullable","date"],
+            "estimated_move_in" => ["nullable","date"],
             'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
         ];
 

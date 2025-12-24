@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { readmail } from "@/api/emailApi";
+import { useTranslation } from "react-i18next";
 
 // ---------------- TYPES ----------------
 export type Attachment = {
@@ -67,6 +68,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
 }) => {
   const [emails, setEmails] = useState<Email[]>([]);
   const [loading, setLoading] = useState(false);
+  const { i18n } = useTranslation();
 
   // Fetch read emails from API
   useEffect(() => {
@@ -74,7 +76,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
     const fetchReadEmails = async () => {
       setLoading(true);
       try {
-        const data = await readmail(); // API returns array of emails
+        const data = await readmail(i18n.language); // API returns array of emails
         if (isMounted) {
           // Only keep read emails
           
@@ -90,7 +92,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [i18n.language]);
 
   // Convert HTML to plain text
   const getTextFromHtml = (html: string) => {
@@ -110,7 +112,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
   if (loading) return <p className="p-4 text-gray-500">Loading emails...</p>;
 
   return (
-    <div className="divide-y rounded-lg overflow-y-auto mr-[10px] ml-[10px]" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+    <div className="divide-y rounded-lg overflow-y-auto mr-[10px] ml-[10px]" style={{ maxHeight: 'calc(100vh - 281px)' }}>
       {filteredEmails.length > 0 ? (
         filteredEmails.map((email) => (
           <div
@@ -120,7 +122,7 @@ const ReadEmailViewer: React.FC<ReadEmailViewerProps> = ({
           >
             <div className="flex items-center">
               {/* Avatar */}
-               <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+               <span className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
                 {email.profile ? (
                   <img
                     src={email.profile}

@@ -14,7 +14,7 @@ import { toast } from '@/lib/toast-utils'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { avatarPalette } from './contactColumns';
-
+import { useTranslation } from "react-i18next";
 
 
 export interface Employee {
@@ -34,12 +34,15 @@ export const getEmployeeColumns = ({
     // selectedRows,
     // toggleRow,
     onStatusChangeSuccess,
-    // firstRecord
-}: any): ColumnDef<Employee, any>[] => [
+}: any): ColumnDef<Employee, any>[] => {
+
+    const { t } = useTranslation();
+
+    return [
         {
             accessorKey: 'name',
             header: () => (
-                <div className="pl-2 font-semibold w-[200px]">Name</div>
+                <div className="pl-2 font-semibold w-[200px]">{t('common.name')}</div>
             ),
             cell: ({ row }) => {
                 const emp = row.original
@@ -90,42 +93,45 @@ export const getEmployeeColumns = ({
         {
             accessorKey: 'job_title',
             header: () => (
-                <div className="font-semibold w-[100px]">Job Title</div>
+                <div className="font-semibold w-[100px]">{t('employee.job_title')}</div>
             ),
             cell: ({ row }) => <div className='text-xs text-muted-foreground'>{row.original.job_title}</div>,
         },
         {
             accessorKey: 'city',
             header: () => (
-                <div className="font-semibold w-[100px]">City</div>
+                <div className="font-semibold w-[100px]">{t('common.city')}</div>
             ),
             // cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
             cell: ({ row }) => <div className='text-xs text-muted-foreground'>{row?.original?.city || "-"}</div>,
         },
         {
-            accessorKey: 'status',
+            accessorKey: "is_active",
             header: () => (
-                <div className="font-semibold w-[100px]">Status</div>
+                <div className="font-semibold w-[100px]">
+                {t("common.status")}
+                </div>
             ),
             cell: ({ row }) => {
-                const status = row.original.status ?? "Unknown";
-                const isActive = status.toLowerCase() === "active";
+                const isActive = row.original.status;
+
                 return (
-                    <div
-                        className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive
-                            ? "bg-[#E3F8EA] text-[#2AAE6C]"
-                            : "bg-[#FDE9EA] text-[#ED4C5C]"
-                            }`}
-                    >
-                        {status}
-                    </div>
+                <div
+                    className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${
+                    isActive
+                        ? "bg-[#E3F8EA] text-[#2AAE6C]"
+                        : "bg-[#FDE9EA] text-[#ED4C5C]"
+                    }`}
+                >
+                    {isActive ? t("common.active") : t("common.inactive")}
+                </div>
                 );
             },
             size: 100,
         },
         {
             id: "action",
-            header: () => <div className="font-semibold">Action</div>,
+            header: () => <div className="font-semibold">{t('common.action')}</div>,
             cell: ({ row }: any) => {
                 const emp = row.original;
                 const { identifier } = useParams({ strict: false });
@@ -203,7 +209,7 @@ export const getEmployeeColumns = ({
                                             >
                                                 {/* <img src={EditIcon} alt="editIcon" /> */}
                                                 <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                                Edit
+                                                {t('common.edit')}
                                             </button>
                                         )}
 
@@ -218,7 +224,7 @@ export const getEmployeeColumns = ({
                                                 ) : (
                                                     <Check className="w-5 h-5 text-muted-foreground" />
                                                 )}
-                                                {status === "active" ? "Inactivate" : "Activate"}
+                                                {status === "active" ? t("common.inactivate") : t("common.activate")}
                                             </button>
                                         )}
 
@@ -226,18 +232,18 @@ export const getEmployeeColumns = ({
                                             <DialogContent className="sm:max-w-[425px]">
                                                 <DialogHeader>
                                                     <DialogTitle>
-                                                        {status === "active" ? "Inactivate" : "Activate"} Employee
+                                                        {status === "active" ? t("common.inactivate") : t("common.activate")} {t("common.employee")}
                                                     </DialogTitle>
                                                     <DialogDescription>
-                                                        Are you sure you want to{" "}
-                                                        {status === "active" ? "Inactivate" : "activate"}{" "}
+                                                        {t("common.are_you_sure_u_want_to")}{" "}
+                                                        {status === "active" ? t("common.inactivate") : t("common.activate")}{" "}
                                                         {emp.first_name} {emp.last_name}?
                                                     </DialogDescription>
                                                 </DialogHeader>
                                                 <DialogFooter>
                                                     <DialogClose asChild>
                                                         <Button variant="outline" disabled={loading}>
-                                                            Cancel
+                                                            {t("common.cancel")}
                                                         </Button>
                                                     </DialogClose>
                                                     <Button
@@ -248,10 +254,10 @@ export const getEmployeeColumns = ({
                                                         {loading ? (
                                                             <>
                                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                {status === "active" ? "Inactivating..." : "Activating..."}
+                                                                {status === "active" ? t("common.inactivating") : t("common.activating")}
                                                             </>
                                                         ) : (
-                                                            status === "active" ? "Inactivate" : "Activate"
+                                                            status === "active" ? t("common.inactivate") : t("common.activate")
                                                         )}
                                                     </Button>
                                                 </DialogFooter>
@@ -265,5 +271,5 @@ export const getEmployeeColumns = ({
                 );
             },
         }
-
-    ]
+    ];
+};

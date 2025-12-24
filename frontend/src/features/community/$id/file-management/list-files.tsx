@@ -1,6 +1,7 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import useListFiles from '../hooks/useListFiles'
+import { useTranslation } from 'react-i18next'
 import EditIcon from '@/assets/Employee/EditIcon.svg';
 import Pagination from '@/components/pagination/pagination';
 import {
@@ -28,8 +29,9 @@ const permissionMap: Record<string, string> = {
 
 
 export default function CommunityListFiles(props: CommunityListFilesProps) {
+  const { t, i18n } = useTranslation()
 
-const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID);
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID, i18n.language);
 
  const { user, company } = useAuth();
   const typePermission = permissionMap[props.type] ?? props.type;
@@ -45,20 +47,20 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.pa
         <Table className='min-w-full border-collapse'>
           <TableHeader>
             <TableRow className='bg-gray-100'>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Sl.No</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Title</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>File</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Category</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Sort Order</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Status</TableCell>
-              <TableCell className='px-4 py-3 text-left font-semibold'>Actions</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.slNo')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.title')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.file')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.category')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.sortOrder')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.status')}</TableCell>
+              <TableCell className='px-4 py-3 text-left font-semibold'>{t('common.actions')}</TableCell>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filesResponse?.files && filesResponse.files.length === 0 && (
               <TableRow className='group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150'>
                 <TableCell colSpan={7} className='px-4 py-3 text-center'>
-                  No files found.
+                  {t('community.fileManagement.noFilesFound')}
                 </TableCell>
               </TableRow>
             )}
@@ -105,12 +107,12 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.pa
                    
                     <span
                       className={
-                       row.is_online === '1' 
+                       row.is_online === '1'
                           ? 'text-sm font-medium text-green-600'
                           : 'text-sm font-medium text-red-600'
                       }
                     >
-                      {row.is_online === '1' ? 'Online' : 'Offline'}
+                      {row.is_online === '1' ? t('common.online') : t('common.offline')}
                     </span>
                   </div>
                 </TableCell>
@@ -129,7 +131,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.pa
                                 </button>
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>Edit</p>
+                                <p>{t('common.edit')}</p>
                               </TooltipContent>
                             </Tooltip>
 
@@ -144,7 +146,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.pa
                                 </button>
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>Delete</p>
+                                <p>{t('common.delete')}</p>
                               </TooltipContent>
                             </Tooltip> )}
                           </div>

@@ -146,6 +146,7 @@ public function list(Request $request): JsonResponse
 {
     try {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->input('lang', 'en'); // Get language parameter
 
         // Query companies from master DB with employee count and reseller name
         $companiesQuery = \DB::table('companies as c')
@@ -168,8 +169,8 @@ public function list(Request $request): JsonResponse
                 'r.name as reseller_name',
                 \DB::raw('COUNT(e.id) as employee_count')
             )
-                ->whereNull('c.deleted_at') 
-                ->whereIn('c.status', ['active', 'suspended'])
+            ->whereNull('c.deleted_at') 
+            ->whereIn('c.status', ['active', 'suspended'])
             ->when($request->get('search'), function ($q, $search) {
                 $q->where(function ($query) use ($search) {
                     $query->where('c.name', 'like', "%{$search}%")
@@ -199,33 +200,41 @@ public function list(Request $request): JsonResponse
 
         // Handle "all" limit
         if ($limit === 'all') {
-            $companies = $companiesQuery->get()->map(function ($company) {
-                // FIXED: Use consistent formatLogoUrl method
+            $companies = $companiesQuery->get();
+            
+            // Create custom request with language
+            $customRequest = new \Illuminate\Http\Request();
+            $customRequest->merge(['lang' => $lang]);
+            
+            // Transform data using resource
+            $transformedData = collect($companies)->map(function ($company) use ($lang, $customRequest) {
                 $logoUrl = $this->formatLogoUrl($company->logo);
+                
+                // Create a simple array resource for the list view
                 return [
                     'company_id'     => $company->id,
-                    'company_name'   => $company->name,
+                    'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
                     'company_email'  => $company->email,
-                    'contact_person' => $company->contact_person,
-                   'mobile_number'  => $company->phone ? '+' . $company->phone : null,
+                    'contact_person' => $company->contact_person ? \App\Helpers\DynamicTranslator::auto_translate($company->contact_person, $lang) : '',
+                    'mobile_number'  => $company->phone ? '+' . $company->phone : null,
                     'reseller_id'    => $company->reseller_id,
-                    'reseller_name'  => $company->reseller_name,
+                    'reseller_name'  => $company->reseller_name ? \App\Helpers\DynamicTranslator::auto_translate($company->reseller_name, $lang) : '',
                     'package'        => $company->package,
                     'user_count'     => $company->employee_count,
-                    'status'         => $company->status,
+                    'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
                     'logo'           => $logoUrl,
                 ];
-            });
+            })->toArray();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Companies retrieved successfully',
-                'data'    => $companies,
+                'data'    => $transformedData,
                 'meta'    => [
                     'current_page' => 1,
                     'last_page'    => 1,
-                    'per_page'     => $companies->count(),
-                    'total'        => $companies->count(),
+                    'per_page'     => count($transformedData),
+                    'total'        => count($transformedData),
                 ],
                 'links' => [],
             ]);
@@ -235,25 +244,29 @@ public function list(Request $request): JsonResponse
         $companiesPaginated = $companiesQuery->paginate($limit);
         $companiesPaginated->withPath(request()->url());
 
-        $data = $companiesPaginated->getCollection()->map(function ($company) {
-            // FIXED: Use consistent formatLogoUrl method
+        $data = $companiesPaginated->getCollection()->map(function ($company) use ($lang) {
             $logoUrl = $this->formatLogoUrl($company->logo);
+            
             return [
                 'company_id'     => $company->id,
-                'company_name'   => $company->name,
+                'company_name'   => $company->name ? \App\Helpers\DynamicTranslator::auto_translate($company->name, $lang) : '',
                 'company_email'  => $company->email,
-                'contact_person' => $company->contact_person,
+                'contact_person' => $company->contact_person ? \App\Helpers\DynamicTranslator::auto_translate($company->contact_person, $lang) : '',
                 'mobile_number'  => $company->phone ? '+' . $company->phone : null,
                 'reseller_id'    => $company->reseller_id,
-                'reseller_name'  => $company->reseller_name,
+                'reseller_name'  => $company->reseller_name ? \App\Helpers\DynamicTranslator::auto_translate($company->reseller_name, $lang) : '',
                 'package'        => $company->package,
                 'user_count'     => $company->employee_count,
-                'status'         => $company->status,
+                'status'         => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
                 'logo'           => $logoUrl,
+                
+                // For translation display
+                'status_display' => $company->status ? \App\Helpers\DynamicTranslator::auto_translate($company->status, $lang) : '',
+                'package_display' => $company->package ? \App\Helpers\DynamicTranslator::auto_translate($company->package, $lang) : '',
             ];
         });
 
-        // Build pagination links (like Laravel resource)
+        // Build pagination links
         $links = [
             [
                 'url' => $companiesPaginated->previousPageUrl(),

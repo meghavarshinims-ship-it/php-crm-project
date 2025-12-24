@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
-import { setFavicon } from '@/utils/setFavicon';
+//import { setFavicon } from '@/utils/setFavicon';
 import { useSubdomain } from '@/hooks/useSubdomain';
 import GoBuildFavIcon from '/images/goBuildFav.png';
 import { getBusinessLogo } from '@/api/businessProfile';
@@ -26,7 +26,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 }
 
 export const useGetLogo = () => {
-  
+
   const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
@@ -50,7 +50,7 @@ export default function BusinessLogo({
   businessLogo?: string;
   state: "collapsed" | "expanded";
 }) {
-  
+
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 
@@ -110,28 +110,28 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { state } = useSidebar()
   const subdomain = useSubdomain();
   const [businessLogo, setBusinessLogo] = useState<any>('');
-   
+  const [faviiconLogo, setfaviiconLogo] = useState<any>('');
+
   const { company } = useAuth()
 
   useEffect(() => {
 
     const fetchBusinessLogo = async () => {
-        if (company?.crm_type == "admin") {
-      setBusinessLogo(fallbackLogo);
-      return;
-    }
-
-
+      if (company?.crm_type == "admin") {
+        setBusinessLogo(fallbackLogo);
+        return;
+      }
+      document.title = company?.name || 'Arches CRM';
       try {
         const res = await getBusinessLogo();
         if (res?.logo) {
           setBusinessLogo(res.logo);
-          setFavicon(res.favicon);
+          setfaviiconLogo(res.favicon);
         } else {
           try {
             const company = await getDomainLogoBySubdomain(subdomain || '');
             setBusinessLogo(company?.logo || fallbackLogo);
-            setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : fallbackLogo);
+            setfaviiconLogo(company?.fav_icon ? company.fav_icon : fallbackLogo);
           } catch (_) {
             setBusinessLogo(fallbackLogo);
           }
@@ -139,10 +139,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
       } catch (_) {
         setBusinessLogo(fallbackLogo);
       }
-      if(fallbackLogo ==''){
-         setBusinessLogo(fallbackLogo);
+      if (fallbackLogo == '') {
+        setBusinessLogo(fallbackLogo);
       }
-       
+
     };
 
     fetchBusinessLogo();
@@ -156,7 +156,15 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any} className=''>
             <div className=' flex h-12 w-full items-center justify-center overflow-hidden'>
               <div className='bg-background flex w-full items-center justify-between overflow-hidden mr-2 ml-1'>
-                {(state === 'collapsed' && subdomain === 'gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} />}
+                {/* {(state === 'collapsed' && subdomain === 'gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} />} */}
+                <BusinessLogo
+                  state={state}
+                  businessLogo={
+                    state === "collapsed"
+                      ? (subdomain === "gobuild" ? GoBuildFavIcon : faviiconLogo || businessLogo)
+                      : businessLogo
+                  }
+                />
               </div>
             </div>
           </Link>

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileUp, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -10,6 +10,8 @@ import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
 import { toast } from "sonner";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 import axios from "axios";
+import { useTranslation } from "react-i18next"
+
 
 interface SalesMonthToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -47,6 +49,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+                    const { t, i18n } = useTranslation();
 
     const [initialLoaded, setInitialLoaded] = useState(false);
     const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
@@ -78,7 +81,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch (err) {
                 console.error("Team members fetch error:", err);
@@ -88,20 +91,20 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     /** Auto Search After Defaults Loaded */
     useEffect(() => {
         if (initialLoaded) {
             handleSearch();
         }
-    }, [initialLoaded, sort_by, sort_order, page]);
+    }, [initialLoaded, sort_by, sort_order, page, i18n.language]);
 
     /** SEARCH */
     const handleSearch = async () => {
 
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning( t("report.placeholder_date_range_warning") );
             return;
         }
 
@@ -120,7 +123,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 limit: perPage
             };
 
-            const result = await getSalesPerformanceReport(filters);
+            const result = await getSalesPerformanceReport(filters , i18n.language);
 
 
 
@@ -132,7 +135,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
         } catch (err) {
             console.error("SEARCH ERROR:", err);
-            toast.error("Failed to fetch data.");
+            toast.error(t("report.fetch_data_fail") );
         } finally {
             setLoading(false);
         }
@@ -153,7 +156,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     /** EXPORT */
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning(t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -174,6 +177,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 filters,
                 {
                     responseType: "blob",
+                    params: { lang: i18n.language },
                     headers: {
                         Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     },
@@ -189,7 +193,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 };
                 reader.readAsText(response.data);
 
-                toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+                toast.error(t("report.excel_error"));
                 return;
             }
 
@@ -206,9 +210,9 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded!");
+            toast.success(t("report.excel_download"));
         } catch (err) {
-            toast.error("Failed to export Excel.");
+            toast.error(t("report.excel_export_fail"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -218,7 +222,10 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
 
     const hasActiveFilters = dateRange?.from || dateRange?.to || ownerIds.length > 0;
-
+    const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+        
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
@@ -230,13 +237,11 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] h-[36px]">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(dateRange.to!, "dd MMM yyyy")}`
-                                : "Select date range"}
+                              {dateInfo}
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full">
-                        <Calendar className="w-full"
+                        <Calendar
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
@@ -244,6 +249,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             month={visibleMonth}
                             onMonthChange={setVisibleMonth}
                             initialFocus
+                            showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
                         />
                     </PopoverContent>
                 </Popover>
@@ -253,20 +259,20 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                       placeholder="Select Employee"
+                       placeholder={t("common.placeholder_employee")}
                     />
                 </div>
 
                 {/* Search */}
                 <Button className="bg-blue-600 text-white" onClick={handleSearch}>
                     <Search className="w-4 h-4" />
-                    {loading ? "Searching..." : "Search"}
+                    {loading ? t("common.searching") : t("common.search")}
                 </Button>
 
                 {/* Clear Filters */}
                 {filtersApplied && hasActiveFilters && (
                     <Button variant="outline" onClick={handleClearFilters}>
-                        <XCircle className="w-4 h-4" /> Clear
+                        <XCircle className="w-4 h-4" /> {t("common.clear")}
                     </Button>
                 )}
             </div>
@@ -274,10 +280,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             {/* EXPORT SECTION */}
             <div className="relative" ref={menuRef}>
                 <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                    <FileDown className="w-4 h-4" />
-                    {exporting ? "Exporting..." : "Export"}
+                    <FileUp  className="w-4 h-4"/>
+                    {exporting ? t("common.exporting") : t("common.label_export")}
                     <ChevronDown className="w-4 h-4" />
                 </Button>
+
+                
 
                 {exportMenuOpen && (
                     <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
@@ -285,7 +293,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             className="px-4 py-2 cursor-pointer hover:bg-gray-50"
                             onClick={handleExport}
                         >
-                            Excel
+                          { t("common.label_excel")}
                         </div>
                     </div>
                 )}

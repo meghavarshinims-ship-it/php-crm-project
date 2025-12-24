@@ -7,7 +7,7 @@ import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
 import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
-import { fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
+import { extractTime, fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { getUserLocation } from "@/api/Employee";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
@@ -18,6 +18,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import axios from "axios";
 import { format } from "date-fns";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
+import { useTranslation } from "react-i18next";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getConnectedAccounts } from "@/api/emailApi";
+
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contact_id: number, refreshData: () => void, opportunityId: number, noteId?: number }) => {
@@ -27,12 +31,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [attachedFileData, setAttachedFileData] = useState([])
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const [fetching, setFetching] = useState(false);
+    const { t } = useTranslation();
+
 
 
     useEffect(() => {
         if (noteId) {
             setFetching(true);
-            getNoteById(noteId).finally(() => setFetching(false));
+            getNoteById(noteId)
         }
     }, [noteId]);
 
@@ -50,6 +56,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
         } catch (err) {
             toast.error("Failed to load note");
             console.log(err);
+        } finally {
+            setFetching(false);
         }
     };
 
@@ -68,14 +76,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 });
             }
             await addNotes(formData)
-            toast.success('Note added successfully', { duration: 3000 })
+            toast.success(t("common.note_added_successfully"), { duration: 3000 })
             if (textRef.current) {
                 textRef.current.innerHTML = "";
                 setAttachedFileData([])
             }
             refreshData();
         } catch (error) {
-            toast.error('Failed to add note', { duration: 3000 })
+            toast.error(t("common.failed_to_add_note"), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -132,11 +140,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
 
             await axios.post(`/notes/${noteId}`, formData);
             refreshData();
-            toast.success("Note updated successfully", { duration: 3000 });
+            toast.success(t("common.notes_updated_successfully"), { duration: 3000 });
 
             clearForm();
         } catch (error) {
-            toast.error("Failed to update note", { duration: 3000 });
+            toast.error(t("common.failed_to_update_notes"), { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -165,7 +173,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
 
     return (
         <div className="p-4 flex flex-col gap-3">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg">{t("opportunity.opportunity_tab.notes")}</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -175,7 +183,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter your note here..."
+                    data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -185,9 +193,6 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                             className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                         >
                             <span className="truncate max-w-[150px]">{file.name}</span>
-                            {/* <span className="text-gray-500 text-xs">
-                                ({Math.round(file.size / 1024)} KB)
-                            </span> */}
                             <button
                                 onClick={() => {
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
@@ -204,7 +209,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
                     disabled={loading || !bodyText}
@@ -213,10 +218,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? "Updating..." : "Adding..."}
+                            {noteId ? t("opportunity.notes.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
-                        noteId ? "Update Note" : "Add Note"
+                        noteId ? t("opportunity.notes.update_note") : t("opportunity.notes.add_note")
                     )}
                 </Button>
             </div>
@@ -263,37 +268,39 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     // const [slots, setSlots] = useState<Slot[]>([])
     // const [slotLoading, setSlotLoading] = useState(false)
     const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
+    const { t, i18n } = useTranslation();
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
         useListTeamMembers({
             q: debouncedSearchValue,
             limit: 10,
+            lang: i18n.language
         })
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
-            toast.error('Please enter title', { duration: 3000 })
+            toast.error(t('common.please_enter_title'), { duration: 3000 })
             return
         }
         if (!textRef.current || textRef.current.textContent?.trim() === '') {
-            toast.error('Please enter description', { duration: 3000 })
+            toast.error(t('common.please_enter_description'), { duration: 3000 })
             return
         }
         if (!taskReq.due_date) {
-            toast.error("Please select date", { duration: 3000 })
+            toast.error(t('common.please_select_date'), { duration: 3000 })
             return
         }
         if (!taskReq.assigned_to) {
-            toast.error("Please assign to an employee", { duration: 3000 })
+            toast.error(t('common.please_assign_employee'), { duration: 3000 })
             return
         }
         if (!taskReq.slot.start_time) {
-            toast.error("Please select start time", { duration: 3000 });
+            toast.error(t('common.please_select_start_time'), { duration: 3000 });
             return;
         }
         if (!taskReq.slot.end_time) {
-            toast.error("Please select end time", { duration: 3000 });
+            toast.error(t('common.please_select_end_time'), { duration: 3000 });
             return;
         }
 
@@ -340,36 +347,23 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
-                formData.append("start_time", taskReq.slot.start_time);
-                formData.append("end_time", taskReq.slot.start_time);
+                formData.append("start_time", extractTime(taskReq.slot.start_time));
+                // formData.append("end_time", extractTime(taskReq.slot.end_time));
             }
             if (taskReq.slot.end_time.length > 0) {
-                const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
-                formData.append('appointment_end_time', formattedEnd);
+                formData.append('end_time', extractTime(taskReq.slot.end_time));
             }
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
 
-            function to24HourFormat(date: any, time: any) {
-                // Convert date MM/DD/YYYY → YYYY-MM-DD
-                const [month, day, year] = date.split('/');
-                const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-
-                // Convert time with AM/PM to 24-hour using Date()
-                const dt = new Date(`${formattedDate} ${time}`);
-                const hours = dt.getHours().toString().padStart(2, '0');
-                const minutes = dt.getMinutes().toString().padStart(2, '0');
-
-                return `${formattedDate} ${hours}:${minutes}`; // final: Y-m-d H:i
-            }
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success("Task updated successfully", { duration: 3000 })
+                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
             } else {
                 await addTask(formData)
-                toast.success('Task added successfully', { duration: 3000 })
+                toast.success(t('common.task_added_successfully'), { duration: 3000 })
             }
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -391,7 +385,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             // setSlots([])
             refreshData();
         } catch (error) {
-            toast.error('Failed to add task', { duration: 3000 })
+            toast.error(t('common.failed_to_save_task'), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -518,7 +512,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">Assigned To<span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.assigned_to")}<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
                     onValueChange={(value) => {
@@ -531,9 +525,9 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         }))
                         // setSlots([])
                     }}
-                    placeholder='Select Employee...'
-                    searchPlaceholder='Search employee...'
-                    emptyMessage='No employees found.'
+                    placeholder={t('common.select_employee')}
+                    searchPlaceholder={t('common.search_employee')}
+                    emptyMessage={t('common.no_employee_found')}
                     className={cn('w-full')}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
@@ -553,7 +547,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 {/* Start Time */}
                 <TimePicker
-                    label="Start Time"
+                    label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
                     onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
@@ -576,7 +570,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 {/* End Time */}
                 <TimePicker
-                    label="End Time"
+                    label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
                     disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
@@ -619,7 +613,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="mb-2 font-medium text-sm rounded-lg">Status</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.status")}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -628,12 +622,12 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Status" />
+                                <SelectValue placeholder={t("opportunity.tasks.select_status")} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="todo">To Do</SelectItem>
-                                <SelectItem value="in_progress">In Progress</SelectItem>
-                                <SelectItem value="done">Done</SelectItem>
+                                <SelectItem value="todo">{t("opportunity.tasks.todo")}</SelectItem>
+                                <SelectItem value="in_progress">{t("opportunity.tasks.in_progress")}</SelectItem>
+                                <SelectItem value="done">{t("opportunity.tasks.done")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -641,7 +635,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="mb-2 font-medium text-sm rounded-lg">Priority</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.priority")}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -650,23 +644,23 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Priority" />
+                                <SelectValue placeholder={t("opportunity.tasks.select_priority")} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="low">Low</SelectItem>
-                                <SelectItem value="medium">Medium</SelectItem>
-                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="low">{t("opportunity.tasks.low")}</SelectItem>
+                                <SelectItem value="medium">{t("opportunity.tasks.medium")}</SelectItem>
+                                <SelectItem value="high">{t("opportunity.tasks.high")}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                 </div>
             </div>
             <div>
-                <p className="mb-2 font-medium text-sm rounded-lg">Title<span className="text-red-500">*</span></p>
-                <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+                <p className="mb-2 font-medium text-sm rounded-lg">{t("opportunity.tasks.title")}<span className="text-red-500">*</span></p>
+                <Input placeholder={t("opportunity.tasks.placeholder_title")} value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-medium text-sm rounded-lg translate-y-1">Description<span className="text-red-500">*</span></p>
+                <p className="font-medium text-sm rounded-lg translate-y-1">{t("opportunity.tasks.description")}<span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -677,7 +671,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Enter Description"
+                    data-placeholder={t("opportunity.tasks.placeholder_description")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -709,15 +703,15 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             {/* Here add the toolbar section for editing text. */}
             <div className="">
                 <div className="flex justify-end gap-3 mb-4">
-                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                     <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={() => handleAddTask(editMode)}>
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Adding...
+                                {editMode ? t("common.updating") : t("opportunity.tasks.adding")}
                             </>
                         ) : (
-                            'Add Task'
+                            editMode ? t("opportunity.tasks.update_task") : t("opportunity.tasks.add_task")
                         )}
                     </Button>
                 </div>
@@ -763,6 +757,9 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
     });
     const [attachedFileData, setAttachedFileData] = useState([])
     const [bodyText, setBodyText] = useState("")
+    const [fromEmailLoading, setFromEmailLoading] = useState(true)
+    const [fromEmail, setFromEmail] = useState<string>("")
+    const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
@@ -862,21 +859,21 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
 
         // Use isRequestEmailObjEmpty for full empty check
         if (isRequestEmailObjEmpty({ ...requestEmailObj, body: body })) {
-            toast.error("Please fill all the fields", { duration: 3000 });
+            toast.error(t("opportunities.email.please_fill_all_fields"), { duration: 3000 });
             return;
         }
 
         // Also validate individual required fields (optional, for better UX)
         if (!toEmail) {
-            toast.error("Please enter recipient email", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_recipient_email"), { duration: 3000 });
             return;
         }
         if (!subject) {
-            toast.error("Please enter subject", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_subject"), { duration: 3000 });
             return;
         }
         if (!body) {
-            toast.error("Please enter body text", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_body_text"), { duration: 3000 });
             return;
         }
 
@@ -905,20 +902,21 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         formData.append("body", emailObj.body);
         formData.append("contact_id", String(emailObj.contact_id));
         formData.append("opportunity_id", String(emailObj.opportunity_id));
+        formData.append("from_email_address", fromEmail)
         if (emailObj.attachments)
             emailObj.attachments.forEach((file: any) => formData.append("attachments[]", file));
 
         setLoading(true);
         try {
             await sendMail(formData);
-            toast.success("Email sent successfully", { duration: 3000 });
+            toast.success(t("software_integration.qmi.mail_dialog.email_sent_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
             setBodyText("");
             if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
-            toast.error("Failed to send email", { duration: 3000 });
+            toast.error(t("software_integration.qmi.mail_dialog.email_send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);
@@ -931,21 +929,88 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         }
     }, [profileData?.toEmail])
 
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        const loadFromEmail = async () => {
+            try {
+                setFromEmailLoading(true)
+
+                const accounts = await getConnectedAccounts()
+                if (!accounts || accounts.length === 0) return
+
+                setFromEmailAccounts(accounts)
+
+                const activeAccount =
+                    accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+                setFromEmail(activeAccount.connected_account)
+            } catch (err) {
+                console.error("Failed to load connected accounts:", err)
+            } finally {
+                setFromEmailLoading(false)
+            }
+        }
+
+        loadFromEmail()
+    }, [])
 
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm bg-gray-100 p-2 rounded-lg">New Message</p>
-            <div className="flex items-center gap-3 border-b-2 py-2">
+            <p className="font-semibold text-sm bg-gray-100 p-2 pl-3 rounded-md">{t("opportunity.email.new_message")}</p>
+            <div className="flex items-center gap-3">
+                <span className="text-sm text-gray-500 whitespace-nowrap">
+                    {t("contact.details.sms.from")}:
+                </span>
+
+                {fromEmailLoading ? (
+                    <Skeleton className="h-[32px] w-[240px] rounded-md" />
+                ) : (
+                    <Select
+                        value={fromEmail}
+                        onValueChange={(value) => setFromEmail(value)}
+                    >
+                        <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
+                            <SelectValue className="text-[#62748e]" placeholder={t("contact.details.sms.select_from_email")} />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            {fromEmailAccounts.map((acc: any) => (
+                                <SelectItem className="cursor-pointer"
+                                    key={acc.id}
+                                    value={acc.connected_account}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-[#62748e]">{acc.connected_account}</span>
+
+                                        {/* {acc.isActive === 1 && (
+                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                (Active)
+                                            </span>
+                                        )} */}
+                                    </div>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+            </div>
+            <div className="flex items-center gap-3 border-b-2 py-2 pb-3">
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
-                <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
-                <div className="w-1/6 flex items-start gap-5">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                <div className="flex items-center gap-3 w-full">
+                    <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
+                        {t("contact.details.sms.to")}:
+                    </span>
+                    <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    <div className="flex items-start gap-5">
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>{t("opportunity.email.cc")}</p>
+                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>{t("opportunity.email.bcc")}</p>
+                    </div>
                 </div>
             </div>
-            {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
-            {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
-            <Input placeholder="Subject" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
+            {ccToggle && <Input type="email" placeholder={t("sequence.cc")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
+            {bccToggle && <Input type="email" placeholder={t("sequence.bcc")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
+            <Input placeholder={t("opportunity.email.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div
                     ref={textRef}
@@ -955,7 +1020,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder="Body Text"
+                    data-placeholder={t("opportunity.email.body_text")}
                 // onPaste={(e) => {
                 //     e.preventDefault();
                 //     const text = e.clipboardData.getData("text/plain"); // get only plain text
@@ -990,7 +1055,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             </div>
 
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 {/* <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
@@ -1015,10 +1080,10 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Sending...
+                            {t("opportunity.email.sending")}
                         </>
                     ) : (
-                        'Send'
+                        t("opportunity.email.send")
                     )}
                 </Button>
             </div>

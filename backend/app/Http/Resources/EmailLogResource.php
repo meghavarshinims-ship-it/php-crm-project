@@ -1,10 +1,11 @@
 <?php
-
+ 
 namespace App\Http\Resources;
-
+ 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
+ 
 class EmailLogResource extends JsonResource
 {
     /**
@@ -14,14 +15,34 @@ class EmailLogResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Get language and translation flag from request
+        $lang = $request->get('lang', 'en');
+        $provider_arr = !empty($this->provider)? explode(' - ', $this->provider):[];
+        $provider = '';
+        if(!empty($provider_arr)){
+            $provider = $provider_arr[0];
+        }
+       
+        // AUTO-TRANSLATE if language is not English (remove translation parameter check)
+        $shouldTranslate = $lang !== 'en';
+       
+        // Helper function for conditional translation
+        $translateField = function ($value) use ($shouldTranslate, $lang) {
+            // Check if translation should happen AND value is not empty
+            if ($shouldTranslate && !empty($value)) {
+                return DynamicTranslator::auto_translate($value, $lang);
+            }
+            return $value;
+        };
+       
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
-            "to_email" => $this->to_email,
+            "to_email" => $this->cleanEmail($this->to_email),
             "cc" => $this->cc,
             "bcc" => $this->bcc,
-            "subject" => $this->subject,
-            "body" => $this->body,
+            "subject" => $translateField($this->subject),
+            "body" => $translateField($this->body),
             "sent_at" => $this->sent_at,
             "parent_id" => $this->parent_id,
 
@@ -43,7 +64,8 @@ class EmailLogResource extends JsonResource
             "is_favorite" => $this->is_favorite,
             'attachments' => $this->attachments,
 
-            "employee" => new EmployeeResource(
+            // Pass translation parameters to nested resources
+             "employee" => new EmployeeResource(
                 $this->agent
             ),
 
@@ -54,6 +76,22 @@ class EmailLogResource extends JsonResource
                 $this->contact
             ),
             'replies' => EmailLogResource::collection($this->replies),
+            'connected_email' => $this->connected_email,
+            'provider'       => $provider
         ];
+    }
+    private function cleanEmail($email)
+    {
+        if (empty($email)) {
+            return null;
+        }
+
+        // If format: "Name" <email@example.com>
+        if (preg_match('/<([^>]+)>/', $email, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // Remove extra quotes
+        return trim($email, "\"' ");
     }
 }

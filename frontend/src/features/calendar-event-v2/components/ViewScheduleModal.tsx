@@ -44,6 +44,8 @@ import DeleteIcon from "@/assets/delete.svg"
 import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
 import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
 import TeamsIcon from "@/assets/teamsIcon.svg"
+import { useTranslation } from "react-i18next"
+
 
 interface ViewScheduleModalProps {
     open: boolean
@@ -66,24 +68,27 @@ interface Appointment {
     appointment_color?: string
 }
 
-const getAppointmentById = async (id: string) => {
-    const res = await axios.get(`/calendar-appointment/${id}`)
-    return res?.data?.data as Appointment
-}
+const getAppointmentById = async (id: string, lang: string) => {
+    const res = await axios.get(`/calendar-appointment/${id}`, {
+        params: { lang }
+    });
+    return res?.data?.data as Appointment;
+};
 
 export default function ViewScheduleModal({
     open,
     onClose,
     appointmentId,
 }: ViewScheduleModalProps) {
+    const { t , i18n} = useTranslation()
     const [openEditModal, setOpenEditModal] = useState(false)
     const [editData, setEditData] = useState<Appointment | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["appointment", appointmentId],
-        queryFn: () => getAppointmentById(appointmentId!),
+        queryKey: ["appointment", appointmentId, i18n.language],
+        queryFn: () => getAppointmentById(appointmentId!, i18n.language),
         enabled: !!appointmentId && open,
         staleTime: 1000 * 60 * 5,
         refetchOnWindowFocus: false,
@@ -94,10 +99,10 @@ export default function ViewScheduleModal({
 
         navigator.clipboard.writeText(data.meeting_url)
             .then(() => {
-                toast.success("Successfully copied to clipboard", { duration: 2000 });
+                toast.success(t('calendar.copy_success'), { duration: 2000 });
             })
             .catch(() => {
-                toast.error("Failed to copy link", { duration: 2000 });
+                toast.error(t('calendar.copy_error'), { duration: 2000 });
             });
     };
 
@@ -132,13 +137,13 @@ export default function ViewScheduleModal({
 
         try {
             await axios.delete(`/calendar-appointment/${appointmentId}`);
-            toast.success("Appointment deleted successfully", { duration: 3000 });
+            toast.success(t("calendar.delete_success"), { duration: 3000 });
             queryClient.invalidateQueries({ queryKey: ["list-appointments"] });
             setOpenDeleteDialog(false);
             onClose();
         } catch (error) {
             console.error("❌ Delete failed:", error);
-            toast.error("Failed to delete appointment", { duration: 3000 });
+            toast.error(t("calendar.delete_error"), { duration: 3000 });
         } finally {
             setIsDeleting(false);
         }
@@ -148,14 +153,37 @@ export default function ViewScheduleModal({
         const minutes = Number(value);
         if (isNaN(minutes) || minutes <= 0) return "--";
 
-        if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+        // Less than 1 hour
+        if (minutes < 60) {
+            return t(
+                minutes === 1
+                    ? "calendar.reminder_minutes"
+                    : "calendar.reminder_minutes_plural",
+                { count: minutes }
+            );
+        }
+
+        // Less than 1 day
         if (minutes < 1440) {
             const hrs = Math.round(minutes / 60);
-            return `${hrs} hour${hrs === 1 ? "" : "s"}`;
+            return t(
+                hrs === 1
+                    ? "calendar.reminder_hours"
+                    : "calendar.reminder_hours_plural",
+                { count: hrs }
+            );
         }
+
+        // Days
         const days = Math.round(minutes / 1440);
-        return `${days} day${days === 1 ? "" : "s"}`;
+        return t(
+            days === 1
+                ? "calendar.reminder_days"
+                : "calendar.reminder_days_plural",
+            { count: days }
+        );
     };
+
 
     const getPlatformIcon = (url: string | undefined) => {
         if (!url) return null;
@@ -182,7 +210,7 @@ export default function ViewScheduleModal({
                                     <div className="w-[14px] h-[14px] rounded-[4px] mt-[7px]" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
                                     {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
                                     {/* <div className="font-medium mb-0 text-sm">Time</div> */}
-                                    <div className="text-lg font-medium truncate block w-full">{data?.appointment_title || "Meeting Details"}</div>
+                                    <div className="text-lg font-medium truncate block w-full">{data?.appointment_title || t("calendar.meeting_details") }</div>
                                 </div>
                             )}
                             </>
@@ -200,7 +228,7 @@ export default function ViewScheduleModal({
                                                         onClick={async () => {
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
-                                                                const freshData = await getAppointmentById(appointmentId!);
+                                                            const freshData = await getAppointmentById(appointmentId!, i18n.language);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {
@@ -213,7 +241,7 @@ export default function ViewScheduleModal({
                                                 </TooltipTrigger>
 
                                                 <TooltipContent side="top" align="center">
-                                                    Edit
+                                                    {t("common.edit")}
                                                 </TooltipContent>
                                             </Tooltip>
                                         </TooltipProvider>
@@ -231,7 +259,7 @@ export default function ViewScheduleModal({
                                                             </TooltipTrigger>
 
                                                             <TooltipContent side="top" align="center">
-                                                                Delete
+                                                                {t("common.delete")}
                                                             </TooltipContent>
                                                         </Tooltip>
                                                     </TooltipProvider>
@@ -239,19 +267,19 @@ export default function ViewScheduleModal({
                                             </AlertDialogTrigger>
                                             <AlertDialogContent className="bg-white rounded-lg">
                                                 <AlertDialogHeader>
-                                                    <AlertDialogTitle>Delete Appointment</AlertDialogTitle>
+                                                    <AlertDialogTitle>{t("calendar.delete_appointment")}</AlertDialogTitle>
                                                     <AlertDialogDescription>
-                                                        Are you sure you want to delete this appointment? This action cannot be undone.
+                                                        {t("calendar.delete_appointment_confirmation")}
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
-                                                    <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                                                    <AlertDialogCancel disabled={isDeleting}>{t("common.cancel")}</AlertDialogCancel>
                                                     <AlertDialogAction
                                                         onClick={handleDelete}
                                                         disabled={isDeleting}
                                                         className="bg-red-600 text-white hover:bg-red-700"
                                                     >
-                                                        {isDeleting ? "Deleting..." : "Yes, Delete"}
+                                                        {isDeleting ? t("common.deleting") : t("common.yes_delete")}
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
@@ -272,7 +300,7 @@ export default function ViewScheduleModal({
                                                     </TooltipTrigger>
 
                                                     <TooltipContent side="top" align="center">
-                                                        Close
+                                                        {t("common.close")}
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
@@ -286,12 +314,12 @@ export default function ViewScheduleModal({
 
                 <div className="p-5 pt-2 space-y-5">
                     {isLoading && (
-                        <div className="text-sm text-muted-foreground">Loading...</div>
+                        <div className="text-sm text-muted-foreground">{t("common.loading")}</div>
                     )}
 
                     {isError && (
                         <div className="text-sm text-red-500">
-                            Failed to fetch appointment details.
+                            {t("calendar.failed_to_fetch_appointment_details")}
                         </div>
                     )}
 
@@ -305,7 +333,7 @@ export default function ViewScheduleModal({
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <Clock className="!h-3 !w-3 text-muted-foreground mt-0" />
                                         </div>
-                                        <label className="text-sm font-medium">Time</label>
+                                        <label className="text-sm font-medium">{t("common.time")}:</label>
                                     </div>
                                     <div className="min-w-0 w-full">
                                         <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
@@ -322,7 +350,7 @@ export default function ViewScheduleModal({
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                 <img src={UsersIcon} className="w-3 h-3" alt="Close" />
                                             </div>
-                                            <label className="text-sm font-medium">Guests</label>
+                                            <label className="text-sm font-medium">{t("calendar.guests")}</label>
                                         </div>
                                         <div className="flex flex-wrap gap-2 overflow-hidden">
                                             {data.guest_list?.map((guest: any, idx: number) => (
@@ -355,7 +383,7 @@ export default function ViewScheduleModal({
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
                                         </div>
-                                        <label className="text-sm font-medium">Meeting Link</label>
+                                        <label className="text-sm font-medium">{t("calendar.meeting_link")}</label>
                                     </div>
                                     <div className="overflow-hidden">
                                         <div className="flex gap-2 items-center">
@@ -386,7 +414,7 @@ export default function ViewScheduleModal({
                                                     </TooltipTrigger>
 
                                                     <TooltipContent side="top" align="center">
-                                                        Copy link
+                                                        {t("calendar.copy_link")}
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
@@ -402,7 +430,7 @@ export default function ViewScheduleModal({
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                 <img src={LoactionIcon} className="w-3 h-3" alt="Close" />
                                             </div>
-                                            <label className="text-sm font-medium">Location</label>
+                                            <label className="text-sm font-medium">{t("calendar.location")}</label>
                                         </div>
                                         <div>
                                             <div className="text-sm text-gray-600">
@@ -421,11 +449,11 @@ export default function ViewScheduleModal({
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <img src={BellIcon} className="w-3 h-3" alt="Close" />
                                         </div>
-                                        <label className="text-sm font-medium">Reminder</label>
+                                        <label className="text-sm font-medium">{t("calendar.reminder")}</label>
                                     </div>
                                     <div className="min-w-0 w-full">
                                         <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
-                                            {formatReminderTime(data.reminder_before_minutes)} before
+                                            {formatReminderTime(data.reminder_before_minutes)} {t("calendar.before")}
                                         </p>
                                     </div>
                                 </div>
@@ -437,7 +465,7 @@ export default function ViewScheduleModal({
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <NotebookText className="w-3 h-3 text-muted-foreground" />
                                         </div>
-                                        <label className="text-sm font-medium">Description</label>
+                                        <label className="text-sm font-medium">{t("calendar.description")}</label>
                                     </div>
                                     <div className="min-w-0 w-full">
                                         <p className="text-sm text-gray-600 whitespace-pre-line">
@@ -451,7 +479,7 @@ export default function ViewScheduleModal({
 
                     {!isLoading && !data && !isError && (
                         <div className="text-center text-muted-foreground text-sm py-6">
-                            No appointment found.
+                            {t("calendar.no_appointment_found")}
                         </div>
                     )}
                 </div>

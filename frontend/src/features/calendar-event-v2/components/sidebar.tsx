@@ -8,6 +8,7 @@ import { useCalendarContext } from '../context/calendar-context'
 import { useListAppointments } from '../hooks/useListAppointments'
 import MiniCalendar from './mini-calendar'
 import { ScrollableUserList } from './users-list'
+import { useTranslation } from 'react-i18next'
 
 interface SidebarProps {
   currentDate: Date
@@ -16,6 +17,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
+  const { t, i18n } = useTranslation()
   const {
     selectedCalendars,
     setSelectedCalendars,
@@ -29,7 +31,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
     useListAppointments({
       calendar_id: '',
       team_member: '',
-    })
+    }, i18n.language)
 
   const handleUserToggle = (user: string) => {
     const newSelection = selectedUsers.includes(user)
@@ -64,7 +66,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                   : 'text-muted-foreground hover:text-foreground border-transparent'
               )}
             >
-              Users
+              {t('common.users')}
             </button>
             <button
               onClick={() => setActiveTab('calendar')}
@@ -75,7 +77,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                   : 'text-muted-foreground hover:text-foreground border-transparent'
               )}
             >
-              Calendar
+              {t('calendar.title')}
             </button>
           </div>
 
@@ -112,7 +114,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                 ?.length === 0 &&
                 !isLoadingAppointments && (
                   <div className='text-muted-foreground py-12 text-center'>
-                    No calendar appointments found.
+                    {t('calendar.no_calendar_appointments_found')}
                   </div>
                 )}
 

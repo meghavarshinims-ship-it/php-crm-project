@@ -1,6 +1,7 @@
 import { useParams,useNavigate } from "@tanstack/react-router";
 import { useState,useEffect } from "react";
 import useDeleteCommunity from "../hooks/useDeleteCommunity";
+import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DialogClose } from "@radix-ui/react-dialog"
@@ -16,6 +17,7 @@ interface ActionsCellProps {
 }
 
 export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
+  const { t } = useTranslation()
   const model = row.original;
   const { identifier } = useParams({ strict: false });
   const navigate = useNavigate();
@@ -42,9 +44,9 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
       setLoading(true);
       if (setPage) setPage(1);
       await deleteMutation.mutateAsync(model.id);
-      toast.success('Community deleted successfully', { duration: 3000 });
+      toast.success(t('community.fileManagement.fileDeleted'), { duration: 3000 });
     } catch (error) {
-      toast.error('Failed to delete community', { duration: 3000 });
+      toast.error(t('community.fileManagement.deleteFailed'), { duration: 3000 });
     } finally {
       setLoading(false);
       setDialogOpen(false);
@@ -70,14 +72,14 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
               onClick={onEdit}
             >
               <img src={EditIcon} alt='editIcon' />
-              Edit
+              {t('common.edit')}
             </button> )}
             { isHomeBuilder && isPermissionDelete && ( <button
               className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
               onClick={() => setDialogOpen(true)}
             >
               <Trash2 className='h-5 w-5' />
-              Delete
+              {t('common.delete')}
             </button> ) }
           </div>
         </PopoverContent>
@@ -86,25 +88,25 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
-            <DialogTitle>Are you sure ?</DialogTitle>
+            <DialogTitle>{t('common.confirm')}</DialogTitle>
             <DialogDescription>
-              You want to delete this community. This action cannot be undone.
+              {t('contact.details.delete_confirmation.msg')}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant='outline' disabled={loading}>
-                Cancel
+                {t('common.cancel')}
               </Button>
             </DialogClose>
             <Button onClick={handleDelete} variant='destructive' disabled={loading}>
               {loading ? (
                 <>
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  Deleting...
+                  {t('common.deleting')}
                 </>
               ) : (
-                'Delete'
+                t('common.delete')
               )}
             </Button>
           </DialogFooter>

@@ -10,3 +10,4 @@ Schedule::command('process-import-contact-jobs')->withoutOverlapping()->everyFiv
 Schedule::command('process-import-employee-jobs')->withoutOverlapping()->everyFiveMinutes(); //Comment 
 Schedule::command('process-import-opportunity-jobs')->withoutOverlapping()->everyFiveMinutes(); //Comment 
 Schedule::command('process:ai-mail-summary')->withoutOverlapping()->everyMinute();
+Schedule::command('process-contact-upload-jobs')->withoutOverlapping()->everyFiveMinutes();

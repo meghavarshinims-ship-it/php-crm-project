@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { MailDialog } from '../components/MailDialog'
-
+import { useTranslation } from 'react-i18next'
 type Props = {
   open: boolean
   setOpen: React.Dispatch<React.SetStateAction<boolean>>
@@ -31,7 +31,7 @@ const ExportQmiDialog = ({
 
   const handleDownloadPDF = async () => {
     if (selectedRowsCount === 0) {
-      toast.error('Please select at least one QMI lot to download', {
+      toast.error(t('qmi.no_rows_selected') , {
         duration: 3000,
       })
       return
@@ -51,13 +51,13 @@ const ExportQmiDialog = ({
       // Open in new tab
       window.open(url, '_blank')
 
-      toast.success(`PDF downloaded successfully.`, {
+      toast.success(t('qmi.download_success'), {
         duration: 3000,
       })
       setOpen(false)
     } catch (err) {
       console.error('Download error:', err)
-      toast.error('Failed to download PDF', { duration: 3000 })
+      toast.error(t('qmi.download_error'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -65,7 +65,7 @@ const ExportQmiDialog = ({
 
   const handleSendMail = () => {
     if (selectedRowsCount === 0) {
-      toast.error('Please select at least one QMI lot', { duration: 3000 })
+      toast.error(t('qmi.no_rows_selected_qmi'), { duration: 3000 })
       return
     }
 
@@ -77,6 +77,8 @@ const ExportQmiDialog = ({
     setOpen(false)
     setMailDialogOpen(false)
   }
+
+  const { t } = useTranslation()
 
   return (
     <>
@@ -103,11 +105,11 @@ const ExportQmiDialog = ({
           </DialogClose>
 
           <DialogHeader>
-            <DialogTitle>Download Selected QMI Lots</DialogTitle>
+            <DialogTitle>{t('qmi.export_qmi_lots')}</DialogTitle>
           </DialogHeader>
           <DialogDescription>
-            Download {selectedRowsCount} selected lot(s) as PDF or send via
-            email
+            {t('qmi.download_pdf_email',{selectedRowsCount})}
+            
           </DialogDescription>
 
           <div className='flex flex-col items-center gap-4 py-4 text-center'>
@@ -115,7 +117,7 @@ const ExportQmiDialog = ({
               <>
                 <div className='mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
                 <p className='mt-2 text-sm text-gray-600'>
-                  Preparing download...
+                  {t('qmi.preparing_your_request')}
                 </p>
               </>
             ) : (
@@ -128,7 +130,7 @@ const ExportQmiDialog = ({
                     disabled={loading}
                   >
                     <Mail className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                    <p>Send Mail</p>
+                    <p>{t('qmi.send_email')}</p>
                   </Button>
                   <Button
                     variant='outline'
@@ -137,11 +139,11 @@ const ExportQmiDialog = ({
                     disabled={loading}
                   >
                     <FileDown className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                    <p>Download PDF</p>
+                    <p>{t('qmi.download_pdf')}</p>
                   </Button>
                 </div>
                 <p className='mt-2 text-sm text-gray-600'>
-                  {selectedRowsCount} lot(s) selected
+                  {t('qmi.lots_seleced',{selectedRowsCount})}
                 </p>
               </>
             )}
@@ -154,7 +156,7 @@ const ExportQmiDialog = ({
                 onClick={handleClose}
                 disabled={loading}
               >
-                Cancel
+                {t('common.cancel')}
               </Button>
             </DialogClose>
           </DialogFooter>

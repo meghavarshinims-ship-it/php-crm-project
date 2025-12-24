@@ -43,68 +43,9 @@ import { useCreateCalendar } from '../hooks/useCreateCalendar'
 import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { CALENDAR_TYPE } from '../types'
 
-const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+import { useTranslation } from 'react-i18next'
 
-const calendarFormSchema = z
-  .object({
-    calendarName: z
-      .string()
-      .min(1, 'Calendar name is required')
-      .min(3, 'Calendar name must be at least 3 characters')
-      .max(50, 'Calendar name must be less than 50 characters'),
-    teamMember: z.string().min(1, 'Team member is required'),
-    description: z
-      .string()
-      .min(1, 'Description is required')
-      .min(10, 'Description must be at least 10 characters')
-      .max(500, 'Description must be less than 500 characters'),
-    customUrl: z.string().optional(),
-    meetingDuration: z
-      .string()
-      .min(1, 'Meeting duration is required')
-      .refine((val) => {
-        const num = Number.parseInt(val, 10)
-        return !isNaN(num) && num > 0 && num <= 480
-      }, 'Meeting duration must be a valid number between 1 and 480'),
-    durationType: z.enum(['minutes', 'hour'], {
-      required_error: 'Duration type is required',
-    }),
-    selectedDays: z
-      .array(z.string())
-      .min(1, 'At least one day must be selected')
-      .refine(
-        (days) => days.some((day) => !['Sun', 'Sat'].includes(day)),
-        'At least one weekday must be selected'
-      ),
-    startTime: z
-      .string()
-      .min(1, 'Start time is required')
-      .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format'),
-    endTime: z
-      .string()
-      .min(1, 'End time is required')
-      .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format'),
-    type: z.enum(['Personal', 'Event'], {
-      required_error: 'Calendar type is required',
-    }),
-  })
-  .refine(
-    (data) => {
-      // Validate that end time is after start time
-      if (data.startTime && data.endTime) {
-        const [startHour, startMin] = data.startTime.split(':').map(Number)
-        const [endHour, endMin] = data.endTime.split(':').map(Number)
-        const startMinutes = startHour * 60 + startMin
-        const endMinutes = endHour * 60 + endMin
-        return endMinutes > startMinutes
-      }
-      return true
-    },
-    {
-      message: 'End time must be after start time',
-      path: ['endTime'],
-    }
-  )
+// const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 interface CompanyTimezone {
   id: number
@@ -117,12 +58,75 @@ interface AddCalendarModalProps {
   timeZone: CompanyTimezone | null
 }
 
-type CalendarFormData = z.infer<typeof calendarFormSchema>
-
 export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
+  const { t } = useTranslation()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
   })
+
+  const calendarFormSchema = z
+    .object({
+      calendarName: z
+        .string()
+        .min(1, t('calendar.validation.calendar_name_required'))
+        .min(3, t('calendar.validation.calendar_name_min'))
+        .max(50, t('calendar.validation.calendar_name_max')),
+      teamMember: z.string().min(1, t('calendar.validation.team_member_required')),
+      description: z
+        .string()
+        .min(1, t('calendar.validation.description_required'))
+        .min(10, t('calendar.validation.description_min'))
+        .max(500, t('calendar.validation.description_max')),
+      customUrl: z.string().optional(),
+      meetingDuration: z
+        .string()
+        .min(1, t('calendar.validation.meeting_duration_required'))
+        .refine((val) => {
+          const num = Number.parseInt(val, 10)
+          return !isNaN(num) && num > 0 && num <= 480
+        }, t('calendar.validation.meeting_duration_invalid')),
+      durationType: z.enum(['minutes', 'hour'], {
+        required_error: t('calendar.validation.duration_type_required'),
+      }),
+      selectedDays: z
+        .array(z.string())
+        .min(1, t('calendar.validation.days_required'))
+        .refine(
+          (days) => days.some((day) => !['Sun', 'Sat'].includes(day)),
+          t('calendar.validation.weekday_required')
+        ),
+      startTime: z
+        .string()
+        .min(1, t('calendar.validation.start_time_required'))
+        .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, t('calendar.validation.invalid_time_format')),
+      endTime: z
+        .string()
+        .min(1, t('calendar.validation.end_time_required'))
+        .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, t('calendar.validation.invalid_time_format')),
+      type: z.enum(['Personal', 'Event'], {
+        required_error: t('calendar.validation.calendar_type_required'),
+      }),
+    })
+    .refine(
+      (data) => {
+        // Validate that end time is after start time
+        if (data.startTime && data.endTime) {
+          const [startHour, startMin] = data.startTime.split(':').map(Number)
+          const [endHour, endMin] = data.endTime.split(':').map(Number)
+          const startMinutes = startHour * 60 + startMin
+          const endMinutes = endHour * 60 + endMin
+          return endMinutes > startMinutes
+        }
+        return true
+      },
+      {
+        message: t('calendar.validation.end_time_after_start'),
+        path: ['endTime'],
+      }
+    )
+
+  type CalendarFormData = z.infer<typeof calendarFormSchema>
+
   const { mutateAsync: createCalendar, isPending: isCreating } =
     useCreateCalendar()
   const [open, setOpen] = useState(false)
@@ -143,7 +147,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   })
 
   const [searchValue, setSearchValue] = useState('')
-
+  const { i18n } = useTranslation()
   // Debounce search value to avoid too many API calls
   const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
 
@@ -151,6 +155,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
+      lang: i18n.language,
     }
   )
 
@@ -230,10 +235,10 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
       await createCalendar(payload)
 
-      toast.success(`Calendar created successfully!`, { duration: 2000 })
+      toast.success(t('calendar.calendar_created_success'), { duration: 2000 })
       form.reset() // Reset form after successful submission
     } catch (error) {
-      toast.error(`Calendar creation failed!`, { duration: 2000 })
+      toast.error(t('calendar.calendar_creation_failed'), { duration: 2000 })
     } finally {
       setOpen(false) // close
     }
@@ -246,7 +251,16 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
   const calendarName = form.watch('calendarName')
   const permission = usePermissionStore((state) => state.permissions)
-
+  const weekDays = [
+  { key: 'Sun', label: t('days.Sun') },
+  { key: 'Mon', label: t('days.Mon') },
+  { key: 'Tue', label: t('days.Tue') },
+  { key: 'Wed', label: t('days.Wed') },
+  { key: 'Thu', label: t('days.Thu') },
+  { key: 'Fri', label: t('days.Fri') },
+  { key: 'Sat', label: t('days.Sat') },
+];
+  // const weekDays = [t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')] // ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const MandatoryLabel = ({ text }: { text: string }) => (
     <FormLabel>
       {text} <span className='text-destructive'>*</span>
@@ -264,7 +278,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
         {permission.includes('settings.calendar_master.add') && (
           <Button>
             <CirclePlus className='h-4 w-4' />
-            Add Calendar
+            {t('calendar.add_calendar')}
           </Button>
         )}
       </DialogTrigger>
@@ -280,7 +294,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
           >
             <DialogHeader className='flex-shrink-0 px-6 py-4'>
               <div className='flex items-center justify-between'>
-                <DialogTitle>Create Calendar</DialogTitle>
+                <DialogTitle>{t('calendar.create_calendar')}</DialogTitle>
                 <Button
                   type='button'
                   variant={'ghost'}
@@ -300,9 +314,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='calendarName'
                   render={({ field }) => (
                     <FormItem className='flex h-full flex-col'>
-                      <MandatoryLabel text='Calendar Name' />
+                      <MandatoryLabel text={t('calendar.calendar_name')} />
                       <FormControl>
-                        <Input placeholder='Enter Calendar Name' {...field} />
+                        <Input placeholder={t('calendar.enter_calendar_name')} {...field} />
                       </FormControl>
                       <FormMessage className='mt-1 text-sm text-red-500' />
                     </FormItem>
@@ -314,18 +328,18 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='teamMember'
                   render={({ field }) => (
                     <FormItem className='flex h-full flex-col'>
-                      <MandatoryLabel text='Team Member' />
+                      <MandatoryLabel text={t('calendar.select_team_member')} />
                       <FormControl>
                         <SearchableSelect
                           value={field.value}
                           onValueChange={field.onChange}
-                          placeholder='Select Team Member'
-                          searchPlaceholder='Search team members...'
-                          emptyMessage='No team member found.'
+                          placeholder={t('calendar.select_team_member')}
+                          searchPlaceholder={t('calendar.search_team_members')}
+                          emptyMessage={t('calendar.no_team_member_found')}
                           className={cn(
                             'w-full',
                             form.formState.errors.teamMember &&
-                              'border-destructive'
+                            'border-destructive'
                           )}
                           onSearch={async (value) => {
                             setSearchValue(value)
@@ -351,19 +365,19 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   name='type'
                   render={({ field }) => (
                     <FormItem className='flex h-full flex-col'>
-                      <MandatoryLabel text='Calendar Type' />
+                      <MandatoryLabel text={t('calendar.calendar_type')} />
                       <Select
                         onValueChange={field.onChange}
                         value={field.value}
                       >
                         <FormControl>
                           <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select a type' />
+                            <SelectValue placeholder={t('calendar.select_type')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value='Personal'>Personal</SelectItem>
-                          <SelectItem value='Event'>Event</SelectItem>
+                          <SelectItem value='Personal'>{t('calendar.personal')}</SelectItem>
+                          <SelectItem value='Event'>{t('calendar.event')}</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage className='mt-1 text-sm text-red-500' />
@@ -378,10 +392,10 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 name='description'
                 render={({ field }) => (
                   <FormItem>
-                    <MandatoryLabel text='Description' />
+                    <MandatoryLabel text={t('calendar.description')} />
                     <FormControl>
                       <Textarea
-                        placeholder='Enter Description'
+                        placeholder={t('calendar.enter_description')}
                         className='min-h-[120px] w-full resize-none'
                         {...field}
                       />
@@ -394,7 +408,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               {/* Custom URL and Meeting Duration Row */}
               <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
                 <div className='space-y-2'>
-                  <Label htmlFor='customUrl'>Custom URL</Label>
+                  <Label htmlFor='customUrl'>{t('calendar.custom_url')}</Label>
                   {/* <div className='flex'>
                     <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
                       /{identifier}/widget/bookings/
@@ -415,7 +429,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                     </div>
                     <Input
                       id='customUrl'
-                      placeholder='Enter URL'
+                      placeholder={t('calendar.enter_url')}
                       value={
                         calendarName?.replace(/\s+/g, '-').toLowerCase() || ''
                       }
@@ -426,7 +440,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 </div>
 
                 <div className='space-y-2'>
-                  <MandatoryLabel text='Meeting Duration' />
+                  <MandatoryLabel text={t('calendar.duration')} />
 
                   {/* Outer wrapper handles the border */}
                   <div
@@ -446,12 +460,12 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                         <FormItem className='flex-1'>
                           <FormControl>
                             <Input
-                              placeholder='Enter Duration'
+                              placeholder={t('calendar.enter_duration')}
                               className={cn(
                                 'rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0',
                                 (form.formState.errors.meetingDuration ||
                                   form.formState.errors.durationType) &&
-                                  'text-destructive'
+                                'text-destructive'
                               )}
                               {...field}
                               onChange={(e) => {
@@ -488,8 +502,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value='minutes'>Minutes</SelectItem>
-                              <SelectItem value='hour'>Hours</SelectItem>
+                              <SelectItem value='minutes'>{t('calendar.minutes')}</SelectItem>
+                              <SelectItem value='hour'>{t('calendar.hours')}</SelectItem>
                             </SelectContent>
                           </Select>
                         </FormItem>
@@ -500,11 +514,11 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
-                    <p className='text-destructive text-sm font-medium'>
-                      {form.formState.errors.meetingDuration?.message ||
-                        form.formState.errors.durationType?.message}
-                    </p>
-                  )}
+                      <p className='text-destructive text-sm font-medium'>
+                        {form.formState.errors.meetingDuration?.message ||
+                          form.formState.errors.durationType?.message}
+                      </p>
+                    )}
                 </div>
               </div>
 
@@ -512,7 +526,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               <div className='space-y-4'>
                 <div>
                   <h3 className='text-primary text-lg font-medium'>
-                    Booking Availability
+                    {t('calendar.booking_availability')}
                   </h3>
                   <p className='text-sm text-[#64748B]'>{timeZone?.name}</p>
                 </div>
@@ -521,20 +535,20 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   <div className='flex flex-wrap items-start justify-between gap-4'>
                     {/* Days of Week */}
                     <div className='mt-2 flex flex-1 flex-wrap justify-around gap-4'>
-                      {weekDays.map((day: string) => (
-                        <div key={day} className='flex items-center space-x-2'>
+                      {weekDays.map(({ key, label }) => (
+                        <div key={key} className="flex items-center space-x-2">
                           <Checkbox
-                            id={day}
-                            checked={form.watch('selectedDays').includes(day)}
+                            id={key}
+                            checked={form.watch('selectedDays').includes(key)}
                             onCheckedChange={(checked) =>
-                              handleDayToggle(day, checked as boolean)
+                              handleDayToggle(key, checked as boolean)
                             }
                           />
                           <Label
-                            htmlFor={day}
-                            className='cursor-pointer text-sm leading-none font-medium'
+                            htmlFor={key}
+                            className="cursor-pointer text-sm leading-none font-medium"
                           >
-                            {day}
+                            {label}
                           </Label>
                         </div>
                       ))}
@@ -586,14 +600,14 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {(form.formState.errors.selectedDays ||
                     form.formState.errors.startTime ||
                     form.formState.errors.endTime) && (
-                    <div className='space-y-1'>
-                      {form.formState.errors.selectedDays && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.selectedDays.message}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                      <div className='space-y-1'>
+                        {form.formState.errors.selectedDays && (
+                          <p className='text-destructive text-sm font-medium'>
+                            {form.formState.errors.selectedDays.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
                 </div>
               </div>
 
@@ -607,11 +621,11 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   size='lg'
                   onClick={handleCancel}
                 >
-                  Cancel
+                  {t('calendar.cancel')}
                 </Button>
                 <Button type='submit' size='lg' disabled={isCreating}>
                   {isCreating && <Loader className='h-4 w-4 animate-spin' />}
-                  Submit
+                  {t('calendar.submit')}
                 </Button>
               </div>
             </DialogFooter>

@@ -9,8 +9,10 @@ import { Loader2, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { usePermissionStore } from "@/stores/permissionStore";
 import { Link2 } from "lucide-react"
+import { useTranslation } from "react-i18next";
 
 const LinqhiveCard = () => {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<any | null>(null);
     const [disconnectModalOpen, setDisconnectModalOpen] = useState(false);
@@ -41,7 +43,7 @@ const LinqhiveCard = () => {
         try {
             if (!status?.exists || status?.status === "disconnected") {
                 await createLinqhiveAccount();  // no need to assign to newStatus
-                toast.success("Linqhive account connected!");
+                toast.success(t('software_integration.linqhive.config_saved'));
                 handleSyncProfile();
                 const updatedStatus = await getLinqhiveStatus();
                 setStatus(updatedStatus);
@@ -52,11 +54,11 @@ const LinqhiveCard = () => {
             } else if (status?.exists && status?.status !== "disconnected") {
                 const syncResult = await syncLinqhiveProfile();
                 setProfileLinks(syncResult);
-                toast.success("Profile synced successfully!");
+                toast.success(t('common.loading'));
                 if (status?.sso_url) window.open(status.sso_url, "_blank", "noopener,noreferrer");
             }
         } catch (error) {
-            toast.error("Failed to process request");
+            toast.error(t('software_integration.common.something_went_wrong'));
             console.error(error);
         } finally {
             setLoading(false);
@@ -67,12 +69,12 @@ const LinqhiveCard = () => {
         setDisconnectLoading(true);
         try {
             await disconnectLinqhiveAccount();
-            toast.success("Disconnected successfully!");
+            toast.success(t('software_integration.linqhive.config_deleted'));
             setStatus({ exists: false });
             setProfileLinks({});
             setDisconnectModalOpen(false);
         } catch (error) {
-            toast.error("Failed to disconnect");
+            toast.error(t('software_integration.linqhive.delete_failed'));
             console.error(error);
         } finally {
             setDisconnectLoading(false);
@@ -83,9 +85,9 @@ const LinqhiveCard = () => {
         try {
             const syncResult = await syncLinqhiveProfile();
             setProfileLinks(syncResult);
-            toast.success("Profile links synced!");
+            toast.success(t('common.loading'));
         } catch (error) {
-            toast.error("Failed to sync profile");
+            toast.error(t('software_integration.something_went_wrong'));
             console.error(error);
         }
     };
@@ -99,9 +101,9 @@ const permission = usePermissionStore((state) => state.permissions);
                 <div className="flex flex-col">
                     <CardHeader className="px-0">
                         <img src={Linqhive} alt="Linqhive Logo" className="mb-4 md:mb-0" />
-                        <CardTitle className="text-md font-bold">LinqHive - (Create your own E-card)</CardTitle>
+                        <CardTitle className="text-md font-bold">{t('software_integration.linqhive.name')}</CardTitle>
                         <CardDescription className="text-sm">
-                            Personalize your LinqHive to match your unique style and branding in just minutes.
+                            {t('software_integration.linqhive.description')}
                         </CardDescription>
                     </CardHeader>
 
@@ -112,26 +114,26 @@ const permission = usePermissionStore((state) => state.permissions);
                             onClick={handleCreateClick}
                             disabled={loading}
                         >
-                            {status === null ? "Loading..." : !status.exists || status.status === "disconnected" ? "Create Your Website" : "Login with Linqhive"}
+                            {status === null ? t('common.loading') : !status.exists || status.status === "disconnected" ? t('software_integration.linqhive.create_website') : t('software_integration.linqhive.login')}
                         </Button>
                         }
 
                         {status?.exists && status?.status === "created" && (
                             <>
-                                <Button variant="outline" className="text-xs px-2 py-1 bg-red-600 text-white hover:bg-red-700 w-fit hover:text-white" onClick={() => setDisconnectModalOpen(true)}><Link2 className="w-5 h-5 mr-2" />Disconnect</Button>
-                                <Button variant="outline" className="text-xs px-2 py-1" onClick={handleSyncProfile}>Sync Profile Links</Button>
+                                <Button variant="outline" className="text-xs px-2 py-1 bg-red-600 text-white hover:bg-red-700 w-fit hover:text-white" onClick={() => setDisconnectModalOpen(true)}><Link2 className="w-5 h-5 mr-2" />{t('software_integration.disconnect')}</Button>
+                                <Button variant="outline" className="text-xs px-2 py-1" onClick={handleSyncProfile}>{t('software_integration.linqhive.sync_profile')}</Button>
                             </>
                         )}
 
                         {/* Profile Links */}
                         {profileLinks.personal_profile_link && (
                             <a href={profileLinks.personal_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit">
-                                <ExternalLink size={14} /> Personal Profile
+                                <ExternalLink size={14} /> {t('software_integration.linqhive.personal_profile')}
                             </a>
                         )}
                         {profileLinks.business_profile_link && (
                             <a href={profileLinks.business_profile_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 underline w-fit">
-                                <ExternalLink size={14} /> Business Profile
+                                <ExternalLink size={14} /> {t('software_integration.linqhive.business_profile')}
                             </a>
                         )}
                     </CardContent>
@@ -144,13 +146,13 @@ const permission = usePermissionStore((state) => state.permissions);
             <Dialog open={disconnectModalOpen} onOpenChange={setDisconnectModalOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>Confirm Disconnect</DialogTitle>
-                        <DialogDescription>Are you sure you want to disconnect your Linqhive account?</DialogDescription>
+                        <DialogTitle>{t('software_integration.common.delete_confirmation')}</DialogTitle>
+                        <DialogDescription>{t('software_integration.common.confirm_delete')}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <DialogClose asChild><Button variant="outline" disabled={disconnectLoading}>Cancel</Button></DialogClose>
+                        <DialogClose asChild><Button variant="outline" disabled={disconnectLoading}>{t('software_integration.common.cancel')}</Button></DialogClose>
                         <Button variant="destructive" onClick={handleDisconnect} disabled={disconnectLoading}>
-                            {disconnectLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Disconnecting...</> : "Disconnect"}
+                            {disconnectLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>{t('software_integration.disconnecting')}</> : t('software_integration.disconnect')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

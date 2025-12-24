@@ -10,6 +10,7 @@ use App\Models\Tenant\OpportunityStage;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\Tenant\Contact;
+use App\Helpers\DynamicTranslator;
 
 class OpportunityService
 {
@@ -296,6 +297,18 @@ class OpportunityService
                 'value' => $revenueByMonth->get($month, 0),
             ]);
 
+             $currentMonthNum = Carbon::now()->month;
+    
+            $chartData = $chartData->map(function ($item, $index) use ($currentMonthNum) {
+            $monthPosition = $index + 1; // 1 = Jan, 12 = Dec
+
+          
+            if ($monthPosition > $currentMonthNum) {
+                $item['value'] = null; // 🚀 stop line after current month
+            }
+            return $item;
+        });
+
             return response()->json([
                 'data' => $chartData,
                 'total_revenue' => number_format($chartData->sum('value')),
@@ -312,6 +325,12 @@ class OpportunityService
     }
     public function getSourceStats($request, $user)
     {
+         $lang = $request->get('lang', 'en');
+
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $roleService = app(\App\Services\RoleService::class);
         $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
@@ -337,18 +356,18 @@ class OpportunityService
         // Group by source
         $grouped = $opportunities->groupBy('opportunity_source');
 
-        $data = $grouped->map(function ($items, $source) {
+        $data = $grouped->map(function ($items, $source) use ($lang) {
             $totalLeads = $items->count();
             $totalValue = $items->sum(fn($item) => (float) $item->opportunity_value);
 
-            $statusCounts = $items->groupBy(fn($item) => strtolower($item->opportunityStatus->status ?? 'unknown'))
+            $statusCounts = $items->groupBy(fn($item) => strtolower($item->opportunityStatus->status ?? DynamicTranslator::auto_translate('Unknown', $lang)))
                 ->map(fn($group) => $group->count())
                 ->toArray();
 
             $winRate = $totalLeads > 0 ? (($statusCounts['won'] ?? 0) / $totalLeads) * 100 : 0;
 
             return array_merge([
-                'source' => $source ?? 'Unknown',
+                'source' => DynamicTranslator::auto_translate($source, $lang) !== '' ? DynamicTranslator::auto_translate($source, $lang) :  DynamicTranslator::auto_translate('Unknown', $lang),
                 'total_leads' => $totalLeads,
                 'total_value' => $totalValue,
                 'win_rate' => round($winRate, 2),
@@ -370,7 +389,9 @@ class OpportunityService
         $roleService = app(\App\Services\RoleService::class);
         $superAdminRole = $roleService->getRoleBySlug(RoleConstants::EMPLOYEEE_SUPER_ADMIN);
         $adminRole = $roleService->getRoleBySlug(RoleConstants::ADMINISTRATOR);
+        $lang = $request->get('lang', 'en');
 
+                
         $query = Opportunity::with(['pipline','opportunityStage'])->where('record_status',1);
 
         // Restrict access for non-admin users
@@ -402,12 +423,12 @@ class OpportunityService
         if ($request->filled('pipeline_id')) {
             $grouped = $opportunities->groupBy(fn($item) => $item->opportunityStage ? $item->opportunityStage->name : 'Unknown');
 
-            $data = $grouped->map(function ($items, $pipelineName) {
+            $data = $grouped->map(function ($items, $pipelineName) use ($lang) {
                 $totalLeads = $items->count();
                 $totalRevenue = $items->sum(fn($item) => (float) $item->opportunity_value);
 
                 return [
-                    'pipeline' => $pipelineName,
+                    'pipeline' => DynamicTranslator::auto_translate($pipelineName, $lang),
                     'total_leads' => $totalLeads,
                     'total_revenue' => $totalRevenue,
                 ];
@@ -416,12 +437,12 @@ class OpportunityService
         } else {
             $grouped = $opportunities->groupBy(fn($item) => $item->pipline ? $item->pipline->name : 'Unknown');
 
-            $data = $grouped->map(function ($items, $pipelineName) {
+            $data = $grouped->map(function ($items, $pipelineName) use ($lang) {
                 $totalLeads = $items->count();
                 $totalRevenue = $items->sum(fn($item) => (float) $item->opportunity_value);
 
                 return [
-                    'pipeline' => $pipelineName,
+                    'pipeline' => DynamicTranslator::auto_translate($pipelineName, $lang) ?? $pipelineName,
                     'total_leads' => $totalLeads,
                     'total_revenue' => $totalRevenue,
                 ];

@@ -10,6 +10,7 @@ import {
   SelectItem,
 } from "@/components/ui/select"
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface HeaderProps {
   view: 'day' | 'week' | 'month'
@@ -29,6 +30,8 @@ export default function Header({
   onAddSchedule,
 }: HeaderProps) {
 
+  const { t } = useTranslation()
+  const { i18n } = useTranslation();
   const [_miniDate, setMiniDate] = useState(new Date(currentDate))
 
   useEffect(() => {
@@ -56,10 +59,10 @@ export default function Header({
   }
 
   const getDisplayMonthLabel = () => {
-    const monthLabel = currentDate.toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    })
+    const monthLabel = Intl.DateTimeFormat(i18n.language, {
+    month: "long",
+    year: "numeric",
+  }).format(currentDate);
 
     // Month view → ALWAYS show only the selected month
     if (view === "month") return monthLabel
@@ -121,19 +124,19 @@ export default function Header({
             <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
               {getDisplayMonthLabel()}
             </div>
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={handleToday}
+              className='border-1 ml-2 border-gray-300 text-gray-600 px-2 text-xs md:px-4 md:text-sm h-[36px]'
+            >
+              {t('common.today')}
+            </Button>
           </div>
         </div>
 
 
         <div className='flex items-center gap-1 md:gap-3'>
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={handleToday}
-            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm h-[36px]'
-          >
-            Today
-          </Button>
           <div className="flex items-center">
             <Select
               value={view}
@@ -143,9 +146,9 @@ export default function Header({
                 <SelectValue placeholder="Select View" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem className='cursor-pointer' value="day">Day</SelectItem>
-                <SelectItem className='cursor-pointer' value="week">Week</SelectItem>
-                <SelectItem className='cursor-pointer' value="month">Month</SelectItem>
+                <SelectItem className='cursor-pointer' value="day">{t('common.day')}</SelectItem>
+                <SelectItem className='cursor-pointer' value="week">{t('common.week')}</SelectItem>
+                <SelectItem className='cursor-pointer' value="month">{t('common.month')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -155,10 +158,10 @@ export default function Header({
             onClick={onAddSchedule}
           >
             <span className='hidden sm:inline'>
-              <Plus /> 
+              <Plus />
             </span>
             <span className='hidden sm:inline'>
-              Add Schedule
+              {t('calendar.add_schedule')}
             </span>
             <span className='sm:hidden'>+</span>
           </Button>

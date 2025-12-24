@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { getUserLocation } from '@/api/Employee'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
 import AddScheduleModal from '@/features/calendar-event-v2/components/AddScheduleModal'
 import { useInvalidateContactQueries } from '@/hooks/queries/useContactQueries'
+import { useTranslation } from 'react-i18next'
 
 export function BookAppointmentDialog({
   open,
@@ -45,7 +46,7 @@ export function BookAppointmentDialog({
   const [date, setDate] = useState<Date | undefined>()
   const invalidateContactQueries = useInvalidateContactQueries()
   const normalizedContactId = contactId ? Number(contactId) : undefined
-
+  const {i18n} = useTranslation()
   const [formData, setFormData] = useState({
     calendar: '',
     calendarId: '',
@@ -103,7 +104,7 @@ export function BookAppointmentDialog({
     try {
       const [calendarsRes] = await Promise.allSettled([
         // getContact(),
-        getAllCalendarsList(),
+        getAllCalendarsList(i18n.language),
         // getEmployees(),
         // getAllTime(),
       ])
@@ -133,7 +134,7 @@ export function BookAppointmentDialog({
 
   useEffect(() => {
     fetchInitialData()
-  }, [])
+  }, [i18n.language])
 
   function extractTime(datetime: string): string {
     // Split by space and take the last 2 parts (hour + AM/PM)
@@ -179,14 +180,14 @@ export function BookAppointmentDialog({
     }
   }, [date, formData.timezone])
 
-  const textRef = useRef<HTMLDivElement | null>(null)
-  console.log('textRef', textRef.current?.innerHTML)
+  // const textRef = useRef<HTMLDivElement | null>(null)
+  // console.log('textRef', textRef.current?.innerHTML)
 
-  useEffect(() => {
-    if (textRef.current && formData.description !== textRef.current.innerHTML) {
-      textRef.current.innerHTML = formData.description || ''
-    }
-  }, [formData.description])
+  // useEffect(() => {
+  //   if (textRef.current && formData.description !== textRef.current.innerHTML) {
+  //     textRef.current.innerHTML = formData.description || ''
+  //   }
+  // }, [formData.description])
 
   return (
     <AddScheduleModal

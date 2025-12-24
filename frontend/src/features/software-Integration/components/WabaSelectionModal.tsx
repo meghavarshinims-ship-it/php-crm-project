@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { CheckCircle, ChevronRight, Building2, Phone, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { WhatsAppWabaAccount } from "@/api/whatsapp"
+import { useTranslation } from "react-i18next"
 
 interface WabaSelectionModalProps {
     wabaAccounts: WhatsAppWabaAccount[];
@@ -13,26 +14,27 @@ interface WabaSelectionModalProps {
     isLoading?: boolean;
 }
 
-export function WabaSelectionModal({ 
-    wabaAccounts, 
-    isOpen, 
-    onSelect, 
+export function WabaSelectionModal({
+    wabaAccounts,
+    isOpen,
+    onSelect,
     onCancel,
     isLoading = false
 }: WabaSelectionModalProps) {
+    const { t } = useTranslation();
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && !isLoading && onCancel()}>
             <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <Building2 className="w-5 h-5" />
-                        Select WhatsApp Business Account
+                        {t('software_integration.whatsapp.select_waba')}
                     </DialogTitle>
                     <DialogDescription>
-                        You have multiple WhatsApp Business Accounts (WABA). Please select the one you want to connect to your CRM.
+                        {t('software_integration.whatsapp.multiple_waba_description')}
                     </DialogDescription>
                 </DialogHeader>
-                
+
                 <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
                     {wabaAccounts.map((waba) => (
                         <div
@@ -50,31 +52,31 @@ export function WabaSelectionModal({
                                         <h4 className="font-semibold text-base">{waba.business_name}</h4>
                                         {waba.is_recommended && (
                                             <Badge variant="default" className="text-xs bg-primary/10 text-primary border-primary/20">
-                                                ⭐ Recommended
+                                                ⭐ {t('software_integration.whatsapp.recommended')}
                                             </Badge>
                                         )}
                                         {waba.verification_status === 'verified' && (
                                             <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
                                                 <CheckCircle className="w-3 h-3 mr-1" />
-                                                Verified
+                                                {t('whatsapp.verified')}
                                             </Badge>
                                         )}
                                     </div>
-                                    
+
                                     <div className="space-y-2">
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Building2 className="w-4 h-4" />
-                                            <span>WABA: {waba.waba_name}</span>
+                                            <span>{t('software_integration.whatsapp.waba_label')}: {waba.waba_name}</span>
                                             <Badge variant="outline" className="text-xs">
                                                 {waba.ownership_type}
                                             </Badge>
                                         </div>
-                                        
+
                                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                             <Phone className="w-4 h-4" />
-                                            <span>{waba.phone_count} phone number(s)</span>
+                                            <span>{waba.phone_count} {t('software_integration.whatsapp.phone_numbers')}</span>
                                         </div>
-                                        
+
                                         {waba.phone_numbers.slice(0, 2).map((phone, idx) => (
                                             <div key={idx} className="pl-6 text-sm">
                                                 <span className="font-mono">📱 {phone.display_phone_number}</span>
@@ -85,20 +87,20 @@ export function WabaSelectionModal({
                                                 )}
                                             </div>
                                         ))}
-                                        
+
                                         {waba.phone_count > 2 && (
                                             <div className="pl-6 text-xs text-muted-foreground">
-                                                +{waba.phone_count - 2} more phone number(s)...
+                                                +{waba.phone_count - 2} {t('software_integration.whatsapp.more_phone_numbers')}
                                             </div>
                                         )}
-                                        
+
                                         <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
-                                            <span>Currency: {waba.currency}</span>
-                                            <span>Timezone: {waba.timezone_id}</span>
+                                            <span>{t('software_integration.whatsapp.currency')}: {waba.currency}</span>
+                                            <span>{t('software_integration.whatsapp.timezone')}: {waba.timezone_id}</span>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div className="flex flex-col items-center gap-2 ml-4">
                                     {!isLoading ? (
                                         <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -110,18 +112,18 @@ export function WabaSelectionModal({
                         </div>
                     ))}
                 </div>
-                
+
                 <DialogFooter className="border-t pt-4">
                     <div className="flex items-center justify-between w-full">
                         <div className="text-sm text-muted-foreground">
-                            Select a WABA to continue with WhatsApp integration
+                            {t('software_integration.whatsapp.select_waba_continue')}
                         </div>
-                        <Button 
-                            variant="outline" 
+                        <Button
+                            variant="outline"
                             onClick={onCancel}
                             disabled={isLoading}
                         >
-                            Cancel
+                            {t('software_integration.common.cancel')}
                         </Button>
                     </div>
                 </DialogFooter>

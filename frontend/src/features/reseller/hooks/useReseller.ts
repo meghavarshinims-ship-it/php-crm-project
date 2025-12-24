@@ -9,14 +9,15 @@ import {
   ResellerListResponse,
 } from "../api/resellerApi"
 import { toast } from "@/lib/toast-utils"
+import i18next from "i18next"
 
 /**
  * Fetch all resellers (with pagination and search)
  */
-export const useResellers = (page: number, searchQuery: string) => {
+export const useResellers = (page: number, searchQuery: string , lang: string) => {
   return useQuery<ResellerListResponse>({
-    queryKey: ["resellers", page, searchQuery],
-    queryFn: () => getResellers(page, searchQuery),
+    queryKey: ["resellers", page, searchQuery, lang],
+    queryFn: () => getResellers(page, searchQuery, lang),
     placeholderData: keepPreviousData,
   })
 }
@@ -40,12 +41,19 @@ export const useCreateReseller = () => {
   return useMutation({
     mutationFn: createReseller,
     onSuccess: () => {
-      toast.success("Reseller created successfully", { duration: 3000 })
+      toast.success(
+        i18next.t("reseller.toast.create_success", { defaultValue: "Reseller created successfully" }),
+        { duration: 3000 }
+      )
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
     },
     onError: (error: any) => {
       console.error("Failed to create reseller:", error.response?.data || error)
-      toast.error(error?.response?.data?.message || "Failed to create reseller.", { duration: 3000 })
+      toast.error(
+        error?.response?.data?.message ||
+          i18next.t("reseller.toast.create_error", { defaultValue: "Failed to create reseller." }),
+        { duration: 3000 }
+      )
     },
   })
 }
@@ -59,12 +67,19 @@ export const useUpdateReseller = () => {
     mutationFn: ({ id, reseller }: { id: number; reseller: Partial<Reseller> | FormData }) =>
       updateReseller(id, reseller),
     onSuccess: () => {
-      toast.success("Reseller updated successfully", { duration: 3000 })
+      toast.success(
+        i18next.t("reseller.toast.update_success", { defaultValue: "Reseller updated successfully" }),
+        { duration: 3000 }
+      )
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
     },
     onError: (error: any) => {
       console.error("Failed to update reseller:", error.response?.data || error)
-      toast.error(error?.response?.data?.message || "Failed to update reseller.", { duration: 3000 })
+      toast.error(
+        error?.response?.data?.message ||
+          i18next.t("reseller.toast.update_error", { defaultValue: "Failed to update reseller." }),
+        { duration: 3000 }
+      )
     },
   })
 }
@@ -79,11 +94,18 @@ export const useDeleteReseller = (setPage: (page: number) => void) => {
     onSuccess: () => {
       setPage(1)
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
-      toast.success("Reseller deleted successfully", { duration: 3000 })
+      toast.success(
+        i18next.t("reseller.toast.delete_success", { defaultValue: "Reseller deleted successfully" }),
+        { duration: 3000 }
+      )
     },
     onError: (error: any) => {
       console.error("Delete reseller error:", error)
-      toast.error(error?.response?.data?.message || "Failed to delete reseller.", { duration: 3000 })
+      toast.error(
+        error?.response?.data?.message ||
+          i18next.t("reseller.toast.delete_error", { defaultValue: "Failed to delete reseller." }),
+        { duration: 3000 }
+      )
     },
   })
 }

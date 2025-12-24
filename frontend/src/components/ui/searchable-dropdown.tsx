@@ -18,6 +18,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Separator } from './separator'
+import { useTranslation } from 'react-i18next'
 
 
 export interface SearchableSelectProps {
@@ -346,7 +347,7 @@ export function SearchableMultiSelect({
       setSearchQuery('')
     }
   }, [open])
-
+  const { t } = useTranslation();
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -361,7 +362,7 @@ export function SearchableMultiSelect({
           )}
         >
           {selectedOptions.length > 0
-            ? `${selectedOptions.length} selected`
+            ? `${selectedOptions.length} ${t("common.selected")}`
             : placeholder}
           <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
         </Button>

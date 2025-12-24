@@ -1,5 +1,5 @@
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from "react-i18next";
 import { FormField, FormControl, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,6 +14,8 @@ import { ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
+import { Label } from '@radix-ui/react-label';
+import { getUserLocation } from '@/api/Employee';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -23,54 +25,66 @@ export const FormInput: React.FC<FormInputProps> = ({
     type = "text",
     onChangeFn,
     externalError,
-}) => (
-    <FormField
-        control={control}
-        name={name}
-        rules={{
-            required:
-                ["first_name", "phone_no", "email"].includes(name)
-                    ? `${label || "This field"} is required`
-                    : false,
-            pattern:
-                (name === "home_budget")
-                    ? {
-                        value: /^\d+(\.\d+)?$/,
-                        message: "Only numbers or decimal values are allowed",
-                    }
-                    : (name === "email" || name === "business_email")
+}) => {
+    const { t } = useTranslation();
+    
+    return (
+        <FormField
+            control={control}
+            name={name}
+            rules={{
+                required:
+                    ["first_name", "phone_no", "email"].includes(name)
+                        ? t('form.validation.required', { field: label || t('form.validation.thisField') })
+                        : false,
+                pattern:
+                    (name === "home_budget")
                         ? {
-                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                            message: "Invalid email address",
+                            value: /^\d+(\.\d+)?$/,
+                            message: t('form.validation.numbersOnly'),
                         }
-                        : undefined
-        }}
-        render={({ field, fieldState: { error } }) => (
-            <FormItem className="relative">
-                <FormLabel>{label}{label === "First Name" && <span className="text-destructive">*</span>}</FormLabel>
-                <FormControl>
-                    <Input
-                        type={type}
-                        placeholder={placeholder}
-                        {...field}
-                        maxLength={50}
-                        value={typeof field.value === "string" ? field.value : ""}
-                        className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
-                        onChange={(e) => {
-                            field.onChange(e);
-                            onChangeFn?.();
-                        }}
-                    />
-                </FormControl>
-                {(error || externalError) && (
-                    <div className="text-destructive text-sm">
-                        {error?.message || externalError}
-                    </div>
-                )}
-            </FormItem>
-        )}
-    />
-);
+                        : (name === "email" || name === "business_email")
+                            ? {
+                                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                                message: t('form.validation.invalidEmail'),
+                            }
+                            : undefined
+            }}
+            render={({ field, fieldState: { error } }) => (
+                <FormItem className="relative">
+                    <Label className="text-sm font-medium mb-1 block">
+                        <span className="inline-flex items-center gap-[2px]">
+                            {label}
+                            {label === "First Name" && (
+                                <span className="text-red-500">*</span>
+                            )}
+                        </span>
+                    </Label>
+
+                    <FormControl>
+                        <Input
+                            type={type}
+                            placeholder={placeholder}
+                            {...field}
+                            maxLength={50}
+                            value={typeof field.value === "string" ? field.value : ""}
+                            className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                            onChange={(e) => {
+                                field.onChange(e);
+                                onChangeFn?.();
+                            }}
+                        />
+                    </FormControl>
+                    {(error || externalError) && (
+                        <div className="text-destructive text-sm">
+                            {error?.message || externalError}
+                        </div>
+                    )}
+                </FormItem>
+            )}
+        />
+    );
+};
 
 export const PhoneInputField: React.FC<PhoneInputProps> = ({
     control,
@@ -79,6 +93,42 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     placeholder,
     onCountryCodeChange,
 }) => {
+    const { t } = useTranslation();
+    const [defaultCountry, setDefaultCountry] = useState<string>('in');
+
+    // Detect user's country from IP first
+    useEffect(() => {
+        const detectUserCountry = async () => {
+            try {
+                const resp = await fetch('https://ipinfo.io/json');
+                const data = await resp.json();
+                if (data?.country) {
+                    const detected = String(data.country).toLowerCase();
+                    setDefaultCountry(detected || 'in');
+                    if (data?.country_calling_code) {
+                        const dial = String(data.country_calling_code).replace('+', '');
+                        onCountryCodeChange?.(dial);
+                    }
+                }
+            } catch {
+                console.warn(t('form.console.ipDetectionFailed'));
+            }
+        };
+        detectUserCountry();
+    }, [onCountryCodeChange, t]);
+
+    // Fallback: getUserLocation from backend if available
+    useEffect(() => {
+        getUserLocation().then((res) => {
+            if (res?.country?.phone_code) {
+                onCountryCodeChange?.(String(res.country.phone_code));
+            }
+            if (res?.country?.iso2) {
+                setDefaultCountry(res.country.iso2.toLowerCase());
+            }
+        });
+    }, [onCountryCodeChange]);
+
     return (
         <FormField
             control={control}
@@ -91,7 +141,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                         <FormLabel>{label}</FormLabel>
                         <FormControl>
                             <PhoneInput
-                                country="in"
+                                country={defaultCountry}
                                 enableSearch
                                 inputProps={{
                                     name,
@@ -122,8 +172,11 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     control,
     name,
     label,
-    placeholder = 'Pick a date',
+    placeholder,
 }) => {
+    const { t } = useTranslation();
+    const defaultPlaceholder = placeholder || t('form.datePicker.placeholder');
+
     return (
         <FormField
             control={control}
@@ -148,10 +201,10 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                             !dateValue && 'text-muted-foreground'
                                         )}
                                     >
-                                        {dateValue ? format(dateValue, 'PPP') : <span>{placeholder}</span>}
+                                        {dateValue ? format(dateValue, 'PPP') : <span>{defaultPlaceholder}</span>}
                                         <img
                                             src="/images/clientdetail/calenderIcon.svg"
-                                            alt="calendericon"
+                                            alt={t('form.datePicker.iconAlt')}
                                             className="ml-auto h-4 w-4 opacity-50"
                                         />
                                     </Button>
@@ -174,37 +227,47 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     );
 };
 
-export const FormSelect: React.FC<FormSelectProps> = ({ control, name, label, placeholder, options }) => (
-    <FormField
-        control={control}
-        name={name}
-        render={({ field }) => (
-            <FormItem>
-                <FormLabel>{label}</FormLabel>
-                <Select onValueChange={field.onChange} value={typeof field.value === "string" ? field.value : ""}>
-                    <FormControl>
-                        <SelectTrigger className={`w-full`}>
-                            <SelectValue placeholder={placeholder} />
-                        </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                        {options.length > 0 ? (
-                            options.map(option => (
-                                <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </SelectItem>
-                            ))
-                        ) : (
-                            <p className="p-2 text-sm text-muted-foreground text-center w-full">
-                                No data found
-                            </p>
-                        )}
-                    </SelectContent>
-                </Select>
-            </FormItem>
-        )}
-    />
-);
+export const FormSelect: React.FC<FormSelectProps> = ({ 
+    control, 
+    name, 
+    label, 
+    placeholder, 
+    options 
+}) => {
+    const { t } = useTranslation();
+
+    return (
+        <FormField
+            control={control}
+            name={name}
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>{label}</FormLabel>
+                    <Select onValueChange={field.onChange} value={typeof field.value === "string" ? field.value : ""}>
+                        <FormControl>
+                            <SelectTrigger className={`w-full`}>
+                                <SelectValue placeholder={placeholder} />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {options.length > 0 ? (
+                                options.map(option => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))
+                            ) : (
+                                <p className="p-2 text-sm text-muted-foreground text-center w-full">
+                                    {t('form.noDataFound')}
+                                </p>
+                            )}
+                        </SelectContent>
+                    </Select>
+                </FormItem>
+            )}
+        />
+    );
+};
 
 export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
     control,
@@ -213,6 +276,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
     placeholder,
     options,
 }) => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
 
     return (
@@ -236,7 +300,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                     if (selectedValues.length === 0) return placeholder;
                     if (selectedValues.length === 1)
                         return options.find((opt) => opt.value === selectedValues[0])?.label || "";
-                    return `${selectedValues.length} selected`;
+                    return t('form.multiSelect.selected', { count: selectedValues.length });
                 };
 
                 return (
@@ -276,7 +340,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                             ))
                                         ) : (
                                             <p className="p-2 text-sm text-muted-foreground text-center w-full">
-                                                No data found
+                                                {t('form.noDataFound')}
                                             </p>
                                         )}
                                     </div>
@@ -290,7 +354,12 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
     );
 };
 
-export const FormTextarea: React.FC<FormTextareaProps> = ({ control, name, label, placeholder }) => (
+export const FormTextarea: React.FC<FormTextareaProps> = ({ 
+    control, 
+    name, 
+    label, 
+    placeholder 
+}) => (
     <FormField
         control={control}
         name={name}

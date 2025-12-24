@@ -6,9 +6,9 @@ export const useListAppointments = (params: {
   team_member?: string
   start_date?: string
   end_date?: string
-}) => {
+},lang?: string) => {
   return useQuery({
-    queryKey: ['list-appointments', params],
-    queryFn: () => listAppointments(params),
+    queryKey: ['list-appointments', params, lang],
+    queryFn: () => listAppointments(params, lang),
   })
 }

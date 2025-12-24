@@ -3,6 +3,7 @@ import { MoreVertical, Trash2, PencilLine, Folder } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useTranslation } from "react-i18next" // ✅ added import
 
 // ===== Type =====
 export interface DocumentFolderItem {
@@ -18,11 +19,14 @@ export interface DocumentFolderItem {
 // ===== Main Component =====
 export const getDocumentColumns = (
     onDelete?: (id: number) => void,
-    onEdit?: (id: number) => void // ✅ added onEdit callback
+    onEdit?: (id: number) => void
 ): ColumnDef<DocumentFolderItem, any>[] => [
     {
         accessorKey: "name",
-        header: () => <div className="font-semibold">Title</div>,
+        header: () => {
+            const { t } = useTranslation() // ✅ added translation
+            return <div className="font-semibold">{t('email_template.label_title')}</div>
+        },
         cell: ({ row }) => (
             <div className="font-medium text-gray-700 max-w-[30vw]">
                 <div className="flex gap-2 items-center">
@@ -34,14 +38,20 @@ export const getDocumentColumns = (
     },
     {
         accessorKey: "updated_at",
-        header: () => <div className="font-semibold">Updated On</div>,
+        header: () => {
+            const { t } = useTranslation() // ✅ added translation
+            return <div className="font-semibold">{t('email_template.label_updated_on')}</div>
+        },
         cell: ({ row }) => (
             <div className="text-gray-600 font-medium">{row.original.updated_at}</div>
         ),
     },
     {
         accessorKey: "updated_by.first_name",
-        header: () => <div className="font-semibold">Updated By</div>,
+        header: () => {
+            const { t } = useTranslation() // ✅ added translation
+            return <div className="font-semibold">{t('email_template.label_updated_by')}</div>
+        },
         cell: ({ row }) => (
             <div className="text-gray-600 font-medium">
                 <div className="flex gap-2 items-center">
@@ -60,9 +70,14 @@ export const getDocumentColumns = (
     },
     {
         id: "action",
-        header: () => <div className="font-semibold">Action</div>,
+        header: () => {
+            const { t } = useTranslation() // ✅ added translation
+            return <div className="font-semibold">{t('email_template.label_actions')}</div>
+        },
         cell: ({ row }) => {
+            const { t } = useTranslation() // ✅ added translation inside cell
             const item = row.original
+            
             return (
                 <>
                     {/* ===== Action Menu ===== */}
@@ -80,11 +95,13 @@ export const getDocumentColumns = (
                                     className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
                                     onClick={(event) => {
                                         event.stopPropagation()
-                                        onEdit?.(item.id) // ✅ trigger edit
+                                        onEdit?.(item.id)
                                     }}
                                 >
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium">Rename</span>
+                                    <span className="text-sm text-muted-foreground font-medium">
+                                       {t('email_template.label_rename')} 
+                                    </span>
                                 </div>
 
                                 {/* ===== Delete ===== */}
@@ -96,7 +113,9 @@ export const getDocumentColumns = (
                                     }}
                                 >
                                     <Trash2 className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium">Delete</span>
+                                    <span className="text-sm text-muted-foreground font-medium">
+                                        {t('email_template.button_delete')}{/* ✅ translated */}
+                                    </span>
                                 </div>
                             </div>
                         </PopoverContent>

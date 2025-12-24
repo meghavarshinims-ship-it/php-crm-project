@@ -38,6 +38,7 @@ import {
   LostDealsReportsidebarIcon,
   DollorIcon,
   ProductHubIcon,
+  RoutePlannerIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
@@ -92,17 +93,17 @@ export function getSidebarData(identifier: any): SidebarData {
         title: '',
         items: [
           {
-            title: 'Client Settings',
+            title: t("menu.client_settings"),
             icon: SettingsIcon, // you can replace with a settings or folder icon
             items: [
               {
-                title: 'Companies',
+                title: t("menu.companies"),
                 url: `/${identifier}/company`,
                 icon: ManageHomeDesignIcon,
                 permission: 'company.view',
               },
               {
-                title: 'Reseller',
+                title: t("menu.reseller"),
                 url: `/${identifier}/reseller`,
                 icon: BusinessProfileIcon,
                 permission: 'reseller.view',
@@ -110,14 +111,14 @@ export function getSidebarData(identifier: any): SidebarData {
             ],
           },
           {
-            title: 'Billing',
+            title: t("menu.reseller_billing"),
             url: `/${identifier}/billing`,
             icon: DollorIcon,
             permission: 'billing.view',
             badge: 'Beta',
           },
           {
-            title: 'Invoice',
+            title: t("menu.reseller_invoice"),
             url: `/${identifier}/invoice`,
             icon: SurveyLinkIcon,
             permission: 'invoice.view',
@@ -144,7 +145,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: 'MAIN MENU',
+        title: t("dashboard.main_menu"),
         items: [
           {
             title: t("menu.dashboard"),
@@ -206,6 +207,11 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
+            title: t("menu.route_planner"),
+            url: `/${identifier}/route`,
+            icon: RoutePlannerIcon,
+          },
+          {
             title: t("menu.products"),
             url: `/${identifier}/products`,
             icon: ProductHubIcon,
@@ -216,6 +222,12 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SitesNewsidebarIcon,
             permission: 'sites.view',
           },
+          // {
+          //   title: t("menu.marketing"),
+          //   url: `/${identifier}/marketing`,
+          //   icon: SitesNewsidebarIcon,
+          //   // permission: 'sites.view',
+          // },
           // {
           //   title: 'Automation',
           //   url: `/${identifier}/sequence`,
@@ -237,6 +249,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
+              // {
+              //   title: t("menu.campaign"),
+              //   url: `/${identifier}/Campaign`,
+              //   icon: Emailsidebaricon,
+              // },
             ],
           },
           // {
@@ -356,17 +373,17 @@ export function getSidebarData(identifier: any): SidebarData {
   // ✅ Add Home Builder menu (if applicable)
   if (company?.crm_type === 'homeBuilder') {
     obj.navGroups?.[0].items?.splice(obj.navGroups?.[0].items?.length - 1, 0, {
-      title: 'Home Builders',
+      title: t("menu.home_builder"),
       icon: HomeBuilderIcon,
       items: [
         {
-          title: 'Community',
+          title: t("menu.community"),
           url: `/${identifier}/community`,
           icon: CommunityIcon,
           permission: 'home_builders.community.view',
         },
         {
-          title: 'Home Designs',
+          title: t("menu.home_designs"),
           url: `/${identifier}/home-designs`,
           icon: ManageHomeDesignIcon,
           permission: 'home_builders.home_designs.view',
@@ -378,13 +395,13 @@ export function getSidebarData(identifier: any): SidebarData {
            permission: 'home_builders.model_homes.view',      
          },*/
         {
-          title: 'QMI Brochure',
+          title: t("menu.qni"),
           url: `/${identifier}/qmi`,
           icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',
         },
         {
-          title: 'Builder Options',
+          title: t("menu.builder_options"),
           url: `/${identifier}/builder-options`,
           icon: SettingsIcon,
           permission: 'home_builders.settings.view',

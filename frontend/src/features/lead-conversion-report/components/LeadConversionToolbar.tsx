@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileUp, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -12,6 +12,8 @@ import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
+
 
 interface LeadConversionToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -41,6 +43,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         from: undefined,
         to: undefined,
     });
+    const { t, i18n } = useTranslation();
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sourceIds, setSourceIds] = useState<number[]>([]);
@@ -65,12 +68,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             setVisibleMonth(firstDay);
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500, lang:i18n.language}, );
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch { }
 
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500},  i18n.language );
                 setSources(res || []);
                 setSourceIds(res?.map((s: any) => s.id) || []);
             } catch { }
@@ -79,11 +82,11 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (initialLoaded) handleSearch();
-    }, [initialLoaded, sort_by, sort_order, searchSignal]);
+    }, [initialLoaded, sort_by, sort_order, searchSignal, i18n.language]);
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) return;
@@ -103,7 +106,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 sort_order: sort_order || "asc",
             };
 
-            const res = await getLeadConversionReport(filters);
+            const res = await getLeadConversionReport(filters, i18n.language);
 
             onDataFetched(
                 Array.isArray(res.data) ? res.data : [],
@@ -112,7 +115,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             );
 
         } catch {
-            toast.error("Failed to fetch data.");
+            toast.error( t("report.fetch_data_fail"));
         } finally {
             setLoading(false);
             setFiltersApplied(true);
@@ -129,7 +132,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     };
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+            toast.warning( t("report.placeholder_date_range_warning"));
             return;
         }
 
@@ -166,7 +169,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 };
                 reader.readAsText(response.data);
 
-                toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+                toast.error( t("report.excel_error"));
                 return;
             }
 
@@ -183,14 +186,18 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded!");
+            toast.success(t("report.excel_download"));
         } catch (err) {
-            toast.error("Failed to export Excel.");
+            toast.error(t("report.excel_export_fail"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
         }
     };
+
+    const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
 
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
@@ -200,31 +207,26 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                    dateRange.to!,
-                                    "dd MMM yyyy"
-                                )}`
-                                : "Select date range"}
+                           {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
-                        <Calendar
-                            mode="range"
-                            numberOfMonths={2}
-                            selected={dateRange}
-                            onSelect={(value) => setDateRange(value || undefined)}
-                            month={visibleMonth}                
-                            onMonthChange={setVisibleMonth}     
-                            initialFocus
-
-                        />
+                       <Calendar
+                                                   mode="range"
+                                                   numberOfMonths={2}
+                                                   selected={dateRange}
+                                                   onSelect={(value) => setDateRange(value || undefined)}
+                                                   month={visibleMonth}
+                                                   onMonthChange={setVisibleMonth}
+                                                   initialFocus
+                                                   showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                                               />
                     </PopoverContent>
                 </Popover>
 
                 <div className="w-[220px]">
-                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")}/>
                 </div>
 
                 <div className="w-[220px]">
@@ -234,20 +236,20 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 <div className="flex gap-2">
                     <Button onClick={handleSearch} disabled={loading}>
                         <Search className="w-4 h-4" />
-                        {loading ? "Searching..." : "Search"}
+                        {loading ? t("common.searching"):  t("common.search")}
                     </Button>
 
                     {filtersApplied && (
                         <Button variant="outline" onClick={handleClearFilters}>
-                            <XCircle className="w-4 h-4" /> Clear
+                            <XCircle className="w-4 h-4" />  {t("common.clear")}
                         </Button>
                     )}
                 </div>
             </div>
             <div className="relative" ref={menuRef}>
                 <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                    <FileDown className="w-4 h-4" />
-                    {exporting ? "Exporting..." : "Export"}
+                    <FileUp  className="w-4 h-4"/>
+                    {exporting ? t("common.exporting"):  t("common.label_export")}
                     <ChevronDown className="w-4 h-4" />
                 </Button>
 
@@ -257,7 +259,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                             className="px-4 py-2 cursor-pointer hover:bg-gray-50"
                             onClick={handleExport}
                         >
-                            Excel
+                            { t("common.label_excel")}
                         </div>
                     </div>
                 )}

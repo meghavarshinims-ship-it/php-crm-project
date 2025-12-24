@@ -17,6 +17,7 @@ class EmailSequencesStep extends Model
         'content_type',
         'template_type',
         'template_id',
+        'whatsapp_template_id',
         'sequences_id',
         'action_name',
         'from_name',

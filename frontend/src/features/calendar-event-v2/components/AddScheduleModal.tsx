@@ -46,6 +46,7 @@ import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import BellIcon from "@/assets/bell.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
+import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from "@tanstack/react-router"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
@@ -123,6 +124,7 @@ export default function AddScheduleModal({
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
 
+  const { t, i18n } = useTranslation()
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
@@ -149,7 +151,6 @@ export default function AddScheduleModal({
   // ✅ Static time dropdown values
   const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
   const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
-
   // Location type: 'in_person' shows address, 'online' shows meeting link
   const [locationType, setLocationType] = useState<'In Person' | 'Online'>('Online')
   const [location, setLocation] = useState("")
@@ -170,7 +171,7 @@ export default function AddScheduleModal({
     person_address?: string
   }>({})
   const [isSaving, setIsSaving] = useState(false)
-
+  
   const textRef = useRef<HTMLDivElement | null>(null)
   const [teamMember, setTeamMember] = useState<string>('')
   const { user } = useAuth()
@@ -321,15 +322,15 @@ export default function AddScheduleModal({
   // Fetch calendars
   async function fetchCalendars() {
     try {
-      const items: any = await getAllCalendarsList()
+      const items: any = await getAllCalendarsList(i18n.language)
       if (Array.isArray(items.data) && items.data.length > 0) {
         setCalendars(items.data)
       } else {
-        setCalendars([{ id: '1', name: 'Default Calendar' }])
+        setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
       }
     } catch (error) {
       console.error('fetchCalendars error:', error)
-      setCalendars([{ id: '1', name: 'Default Calendar' }])
+      setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
     }
   }
 
@@ -362,7 +363,7 @@ export default function AddScheduleModal({
         }
       })();
     }
-  }, [open, user?.id, calendars.length]);
+  }, [open, user?.id, calendars.length, i18n.language]);
 
   useEffect(() => {
     if (!open) setSelectedCalendarId('');
@@ -370,7 +371,7 @@ export default function AddScheduleModal({
 
   useEffect(() => {
     fetchCalendars()
-  }, [])
+  }, [i18n.language])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {
@@ -421,16 +422,16 @@ export default function AddScheduleModal({
   const handleSave = async () => {
     const newErrors: any = {}
 
-    if (!selectedCalendarId) newErrors.calendarId = "Select a calendar"
-    if (!title.trim()) newErrors.title = "Title is required"
-    if (contacts.length === 0) newErrors.contact = "Please select at least one contact"
-    if (!popTimezone) newErrors.timezone = "Please select a timezone"
-    if (!startDate || !endDate) newErrors.date = "Start + End time required"
+    if (!selectedCalendarId) newErrors.calendarId = t('calendar.errors.calendar_required')
+    if (!title.trim()) newErrors.title = t('calendar.errors.title_required')
+    if (contacts.length === 0) newErrors.contact = t('calendar.errors.contact_required')
+    if (!popTimezone) newErrors.timezone = t('calendar.errors.timezone_required')
+    if (!startDate || !endDate) newErrors.date = t('calendar.errors.date_required')
 
     setErrors(newErrors)
 
     if (Object.keys(newErrors).length > 0) {
-      toast.error("Please fill all required fields", { duration: 3000 })
+      toast.error(t('calendar.errors.required_all_fields'), { duration: 3000 })
       return
     }
 
@@ -441,7 +442,7 @@ export default function AddScheduleModal({
     const manualEnd = new Date(endDate);
 
     if (!isValid(manualStart) || !isValid(manualEnd)) {
-      toast.error("Invalid slot selection", { duration: 3000 });
+      toast.error(t('calendar.errors.invalid_slot'), { duration: 3000 });
       setIsSaving(false);
       return;
     }
@@ -478,11 +479,11 @@ export default function AddScheduleModal({
     try {
       if (isEditMode && appointmentId) {
         await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
-        toast.success("Appointment updated successfully", { duration: 3000 })
+        toast.success(t('calendar.update_appointment_success'), { duration: 3000 })
         queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
       } else {
         await createAppointment(payload)
-        toast.success("Appointment created successfully", { duration: 3000 })
+        toast.success(t('calendar.create_appointment_success'), { duration: 3000 })
         if (opportunityId) {
           navigate({ to: `/${identifier}/opportunities/` })
         }
@@ -497,7 +498,7 @@ export default function AddScheduleModal({
       onClose()
     } catch (err) {
       console.error("❌ Failed:", err)
-      toast.error(isEditMode ? "Failed to update appointment" : "Failed to create appointment", { duration: 3000 })
+      toast.error(isEditMode ? t("calendar.update_appointment_error") : t("calendar.create_appointment_error"), { duration: 3000 })
     } finally {
       setIsSaving(false)
     }
@@ -546,7 +547,7 @@ export default function AddScheduleModal({
         { id, email, profile }
       ]);
     } catch {
-      toast.error("Unable to fetch contact details");
+      toast.error(t('calendar.unable_to_fetch_contact'));
     }
   };
 
@@ -594,7 +595,7 @@ export default function AddScheduleModal({
 
   const handleExternalSubmit = () => {
     if (!externalInput.trim()) {
-      setExternalError("Email cannot be empty");
+      setExternalError(t('calendar.errors.email_cannot_be_empty'));
       return;
     }
 
@@ -604,13 +605,13 @@ export default function AddScheduleModal({
       .filter((e) => e !== "");
 
     if (enteredEmails.length === 0) {
-      setExternalError("Email cannot be empty");
+      setExternalError(t('calendar.errors.email_cannot_be_empty'));
       return;
     }
 
     const invalidEmails = enteredEmails.filter((e) => !isValidEmail(e));
     if (invalidEmails.length > 0) {
-      setExternalError(`Invalid email(s): ${invalidEmails.join(", ")}`);
+      setExternalError(`${t('calendar.errors.invalid_emails')} ${invalidEmails.join(", ")}`);
       return;
     }
 
@@ -654,7 +655,7 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={calendarSvg} className="w-3 h-3" />
               </div>
-              <label className="text-sm font-medium">Choose Calendar</label>
+              <label className="text-sm font-medium">{t("calendar.choose_calendar")}</label>
             </div>
             <div className="min-w-0 w-full">
               <Select
@@ -664,7 +665,7 @@ export default function AddScheduleModal({
                 }}
               >
                 <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Select calendar" />
+                  <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
                 <SelectContent>
                   {calendars.map((c) => (
@@ -682,12 +683,12 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
               </div>
-              <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label>
+              <label className="text-sm font-medium">{t("calendar.title_label")} <span className="text-red-600">*</span></label>
             </div>
             <div className="min-w-0 w-full">
               <Input
                 className="h-10 w-full"
-                placeholder="Enter title"
+                placeholder={t("calendar.enter_title")}
                 value={title}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                 disabled={!selectedCalendarId}
@@ -703,7 +704,7 @@ export default function AddScheduleModal({
                 <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
               <label className="text-sm font-medium">
-                Guests <span className="text-red-600">*</span>
+                {t("calendar.guests")} <span className="text-red-600">*</span>
               </label>
             </div>
 
@@ -791,7 +792,7 @@ export default function AddScheduleModal({
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="top" align="center">
-                        Add participants who are not in your contacts
+                        { t("calendar.add_participants") }
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -801,13 +802,13 @@ export default function AddScheduleModal({
               <Dialog open={openExternalDialog} onOpenChange={setOpenExternalDialog}>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Add External Users</DialogTitle>
+                    <DialogTitle>{t("calendar.add_external_users")}</DialogTitle>
                   </DialogHeader>
 
                   <div className="space-y-3 pt-2">
-                    <label className="text-sm font-medium">Email address</label>
+                    <label className="text-sm font-medium">{t("calendar.email_address")}</label>
                     <Input
-                      placeholder="Enter email(s), separated by commas"
+                      placeholder={t("calendar.enter_email")}
                       value={externalInput}
                       onChange={(e) => {
                         setExternalInput(e.target.value);
@@ -829,10 +830,10 @@ export default function AddScheduleModal({
                         setOpenExternalDialog(false);
                       }}
                     >
-                      Discard
+                      {t("common.discard")}
                     </Button>
 
-                    <Button onClick={handleExternalSubmit}>Submit</Button>
+                    <Button onClick={handleExternalSubmit}>{t("common.submit")}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -845,7 +846,7 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LocationIconScheduleIcon} className="w-3 h-3" />
               </div>
-              <label className="text-sm font-medium">Location</label>
+              <label className="text-sm font-medium">{t("calendar.location")}</label>
             </div>
             <div className="min-w-0 w-full">
               <Select
@@ -855,8 +856,8 @@ export default function AddScheduleModal({
                   <SelectValue placeholder="Choose Location" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Online">Online</SelectItem>
-                  <SelectItem value="In Person">In person</SelectItem>
+                  <SelectItem value="Online">{t("calendar.online")}</SelectItem>
+                  <SelectItem value="In Person">{t("calendar.in_person")}</SelectItem>
                 </SelectContent>
               </Select>
               {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
@@ -870,7 +871,7 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
                 </div>
-                <label className="text-sm font-medium">Meeting Link</label>
+                <label className="text-sm font-medium">{t("calendar.meeting_link")}</label>
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center gap-2">
@@ -879,7 +880,7 @@ export default function AddScheduleModal({
                       <img src={platformIcon} className="w-5 h-4" />
                     )}
                     <Input
-                      placeholder="https://zoom.us/..."
+                      placeholder={t("calendar.enter_meeting_link")}
                       value={meetingLink}
                       onChange={handleLinkChange}
                       className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
@@ -898,14 +899,14 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Map className="w-3 h-3 text-muted-foreground" />
                 </div>
-                <label className="text-sm font-medium">Address</label>
+                <label className="text-sm font-medium">{t("calendar.address")}</label>
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center gap-2">
                   <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
                     <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                     <Input
-                      placeholder="Enter address"
+                      placeholder={t("calendar.enter_address")}
                       value={location}
                       onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                       className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
@@ -923,13 +924,13 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <NotebookText className="w-3 h-3 text-muted-foreground" />
               </div>
-              <label className="text-sm font-medium">Description</label>
+              <label className="text-sm font-medium">{t("calendar.description")}</label>
             </div>
             <div className="min-w-0 w-full">
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add description"
+                placeholder={t("calendar.add_description")}
                 aria-disabled={!selectedCalendarId}
                 className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
               />
@@ -943,7 +944,7 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
               </div>
-              <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
+              <label className="text-sm font-medium">{t("calendar.date_time")} <span className="text-red-600">*</span></label>
             </div>
             <div className="space-y-2 min-w-0 w-full">
               <div className="text-sm text-muted-foreground flex">
@@ -974,7 +975,7 @@ export default function AddScheduleModal({
 
                       <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
                         <div className="space-y-3">
-                          <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
+                          <div className="text-xs font-medium mb-[6px]">{t("calendar.select_date_time")}</div>
                           <div className="grid grid-cols-1 gap-3">
                             <MiniCalendar
                               currentDate={currentDate}
@@ -1027,7 +1028,7 @@ export default function AddScheduleModal({
                               {/* Start Time */}
                               <div>
                                 <label className="text-xs font-medium block mb-1">
-                                  Start Time <span className="text-red-600">*</span>
+                                  {t('calendar.start_time')} <span className="text-red-600">*</span>
                                 </label>
                                 <Select
                                   value={popSelectedStartTime}
@@ -1069,7 +1070,7 @@ export default function AddScheduleModal({
                               {/* End Time */}
                               <div>
                                 <label className="text-xs font-medium block mb-1">
-                                  End Time <span className="text-red-600">*</span>
+                                  {t("calendar.end_time")} <span className="text-red-600">*</span>
                                 </label>
                                 <Select
                                   value={popSelectedEndTime}
@@ -1097,16 +1098,16 @@ export default function AddScheduleModal({
                           </div>
                           <div className="flex justify-end gap-2">
                             <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
-                              Discard
+                              {t('common.discard')}
                             </Button>
                             <Button size="sm" onClick={() => setPopOpen(false)}>
-                              Save
+                              {t('common.save')}
                             </Button>
                           </div>
                         </div>
                       </PopoverContent>
                     </Popover>
-                    <span className="text-muted-foreground pl-3">to</span>
+                    <span className="text-muted-foreground pl-3">{t('common.to')}</span>
                     <div
                       className="inline-block underline ml-3 text-blue-600 cursor-pointer"
                       onClick={() => {
@@ -1137,7 +1138,7 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <Timer className="w-3 h-3 text-muted-foreground" />
               </div>
-              <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
+              <label className="text-sm font-medium">{t('calendar.reminder')} <span className="text-red-600">*</span></label>
             </div>
             <div className="min-w-0 w-full">
               <Select
@@ -1147,15 +1148,15 @@ export default function AddScheduleModal({
                   <SelectValue placeholder="Select Reminder Time" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="0">At time of event</SelectItem>
-                  <SelectItem value="5">5 minutes before</SelectItem>
-                  <SelectItem value="10">10 minutes before</SelectItem>
-                  <SelectItem value="15">15 minutes before</SelectItem>
-                  <SelectItem value="30">30 minutes before</SelectItem>
-                  <SelectItem value="60">1 hour before</SelectItem>
-                  <SelectItem value="120">2 hours before</SelectItem>
-                  <SelectItem value="1440">1 day before</SelectItem>
-                  <SelectItem value="2880">2 days before</SelectItem>
+                  <SelectItem value="0">{t('calendar.at_time_of_event')}</SelectItem>
+                  <SelectItem value="5">{t('calendar.five_minutes_before')}</SelectItem>
+                  <SelectItem value="10">{t('calendar.ten_minutes_before')}</SelectItem>
+                  <SelectItem value="15">{t('calendar.fifteen_minutes_before')}</SelectItem>
+                  <SelectItem value="30">{t('calendar.thirty_minutes_before')}</SelectItem>
+                  <SelectItem value="60">{t('calendar.one_hour_before')}</SelectItem>
+                  <SelectItem value="120">{t('calendar.two_hours_before')}</SelectItem>
+                  <SelectItem value="1440">{t('calendar.one_day_before')}</SelectItem>
+                  <SelectItem value="2880">{t('calendar.two_days_before')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1167,7 +1168,7 @@ export default function AddScheduleModal({
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={ColorIconSvg} className="w-3 h-3" />
               </div>
-              <label className="text-sm font-medium">Color</label>
+              <label className="text-sm font-medium">{t('calendar.color')}</label>
             </div>
             <div className="min-w-0 w-full">
               <div className="flex items-center justify-left">
@@ -1190,11 +1191,11 @@ export default function AddScheduleModal({
               onClose()
             }}
           >
-            Cancel
+        {t('common.cancel')}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {isEditMode ? "Update" : "Save"}
+            {isEditMode ? t('common.update') : t('common.save')}
           </Button>
         </div>
       </div>
@@ -1219,7 +1220,7 @@ export default function AddScheduleModal({
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">
-              {isEditMode ? "Edit Schedule" : "Add Schedule"}
+              {isEditMode ? t('calendar.edit_schedule') : t('calendar.add_schedule')}
             </DialogTitle>
           </div>
 
@@ -1231,7 +1232,7 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={calendarSvg} className="w-3 h-3" />
                 </div>
-                <label className="text-sm font-medium">Choose Calendar</label>
+                <label className="text-sm font-medium">{t('calendar.choose_calendar')}</label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -1241,7 +1242,7 @@ export default function AddScheduleModal({
                   }}
                 >
                   <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Select calendar" />
+                    <SelectValue placeholder={t('calendar.select_calendar')} />
                   </SelectTrigger>
                   <SelectContent>
                     {calendars.map((c) => (
@@ -1259,12 +1260,12 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
                 </div>
-                <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label>
+                <label className="text-sm font-medium">{t('calendar.title_label')} <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Input
                   className="h-10 w-full"
-                  placeholder="Enter title"
+                  placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                   disabled={!selectedCalendarId}
@@ -1280,7 +1281,7 @@ export default function AddScheduleModal({
                   <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
                 </div>
                 <label className="text-sm font-medium">
-                  Guests <span className="text-red-600">*</span>
+                  {t('calendar.guests')} <span className="text-red-600">*</span>
                 </label>
               </div>
 
@@ -1299,18 +1300,18 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LocationIconScheduleIcon} className="w-3 h-3" />
                 </div>
-                <label className="text-sm font-medium">Location</label>
+                <label className="text-sm font-medium">{t('calendar.location')}</label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
                   value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
                   <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Choose Location" />
+                    <SelectValue placeholder={t('calendar.choose_location')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Online">Online</SelectItem>
-                    <SelectItem value="In Person">In person</SelectItem>
+                    <SelectItem value="Online">{t('calendar.online')}</SelectItem>
+                    <SelectItem value="In Person">{t('calendar.in_person')}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
@@ -1324,7 +1325,7 @@ export default function AddScheduleModal({
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
                   </div>
-                  <label className="text-sm font-medium">Meeting Link</label>
+                  <label className="text-sm font-medium">{t('calendar.meeting_link')}</label>
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
@@ -1333,7 +1334,7 @@ export default function AddScheduleModal({
                         <img src={platformIcon} className="w-5 h-4" />
                       )}
                       <Input
-                        placeholder="https://zoom.us/..."
+                        placeholder={t('calendar.enter_meeting_link')}
                         value={meetingLink}
                         onChange={handleLinkChange}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
@@ -1352,14 +1353,14 @@ export default function AddScheduleModal({
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <Map className="w-3 h-3 text-muted-foreground" />
                   </div>
-                  <label className="text-sm font-medium">Address</label>
+                  <label className="text-sm font-medium">{t('calendar.address')}</label>
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
                       {/* <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
                       <Input
-                        placeholder="Enter address"
+                        placeholder={t('employee.enter_address')}
                         value={location}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
@@ -1377,13 +1378,13 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <NotebookText className="w-3 h-3 text-muted-foreground" />
                 </div>
-                <label className="text-sm font-medium">Description</label>
+                <label className="text-sm font-medium">{t('calendar.description')}</label>
               </div>
               <div className="min-w-0 w-full">
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Add description"
+                  placeholder={t('calendar.add_description')}
                   aria-disabled={!selectedCalendarId}
                   className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
                 />
@@ -1414,7 +1415,7 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
                 </div>
-                <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
+                <label className="text-sm font-medium">{t('calendar.date_time')} <span className="text-red-600">*</span></label>
               </div>
               <div className="space-y-2 min-w-0 w-full flex items-center gap-4">
                 <div className="text-sm text-muted-foreground flex mb-0">
@@ -1445,7 +1446,7 @@ export default function AddScheduleModal({
 
                         <PopoverContent side="bottom" align="start" className="w-[300px] p-3 rounded-lg">
                           <div className="space-y-3">
-                            <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
+                            <div className="text-xs font-medium mb-[6px]">{t('calendar.select_date_time')}</div>
                             <div className="grid grid-cols-1 gap-3">
                               <MiniCalendar
                                 currentDate={currentDate}
@@ -1506,7 +1507,7 @@ export default function AddScheduleModal({
                                 {/* Start Time */}
                                 <div>
                                   <label className="text-xs font-medium block mb-1">
-                                    Start Time <span className="text-red-600">*</span>
+                                    {t('calendar.start_time')} <span className="text-red-600">*</span>
                                   </label>
                                   <Select
                                     value={popSelectedStartTime}
@@ -1533,7 +1534,7 @@ export default function AddScheduleModal({
                                     }}
                                   >
                                     <SelectTrigger className="h-10 w-full">
-                                      <SelectValue placeholder="Select start time" />
+                                      <SelectValue placeholder={t('calendar.select_start_time')} />
                                     </SelectTrigger>
                                     <SelectContent>
                                       {STATIC_TIMES.map((t, idx) => (
@@ -1548,7 +1549,7 @@ export default function AddScheduleModal({
                                 {/* End Time */}
                                 <div>
                                   <label className="text-xs font-medium block mb-1">
-                                    End Time <span className="text-red-600">*</span>
+                                    {t('calendar.end_time')} <span className="text-red-600">*</span>
                                   </label>
                                   <Select
                                     value={popSelectedEndTime}
@@ -1561,7 +1562,7 @@ export default function AddScheduleModal({
                                     }}
                                   >
                                     <SelectTrigger className="h-10 w-full">
-                                      <SelectValue placeholder="Select end time" />
+                                      <SelectValue placeholder={t('calendar.select_end_time')} />
                                     </SelectTrigger>
                                     <SelectContent>
                                       {getEndTimes(popSelectedStartTime).map((t, idx) => (
@@ -1576,16 +1577,16 @@ export default function AddScheduleModal({
                             </div>
                             <div className="flex justify-end gap-2">
                               <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
-                                Discard
+                                {t('common.discard')}
                               </Button>
                               <Button size="sm" onClick={() => setPopOpen(false)}>
-                                Save
+                                {t('common.save')}
                               </Button>
                             </div>
                           </div>
                         </PopoverContent>
                       </Popover>
-                      <span className="text-muted-foreground pl-3">to</span>
+                      <span className="text-muted-foreground pl-3">{t('common.to')}</span>
                       <div
                         className="inline-block underline ml-3 text-blue-600 cursor-pointer"
                         onClick={() => {
@@ -1653,7 +1654,7 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Timer className="w-3 h-3 text-muted-foreground" />
                 </div>
-                <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
+                <label className="text-sm font-medium">{t('calendar.reminder')} <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -1663,15 +1664,15 @@ export default function AddScheduleModal({
                     <SelectValue placeholder="Select Reminder Time" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem className="cursor-pointer" value="0">At time of event</SelectItem>
-                    <SelectItem className="cursor-pointer" value="5">5 minutes before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="10">10 minutes before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="15">15 minutes before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="30">30 minutes before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="60">1 hour before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="120">2 hours before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="1440">1 day before</SelectItem>
-                    <SelectItem className="cursor-pointer" value="2880">2 days before</SelectItem>
+                    <SelectItem className="cursor-pointer" value="0">{t('calendar.at_time_of_event')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="5">{t('calendar.five_minutes_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="10">{t('calendar.ten_minutes_before')}</SelectItem>
+                <SelectItem className="cursor-pointer" value="15">{t('calendar.fifteen_minutes_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="30">{t('calendar.thirty_minutes_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="60">{t('calendar.one_hour_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="120">{t('calendar.two_hours_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="1440">{t('calendar.one_day_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="2880">{t('calendar.two_days_before')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1683,7 +1684,7 @@ export default function AddScheduleModal({
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={ColorIconSvg} className="w-3 h-3" alt="Close" />
                 </div>
-                <label className="text-sm font-medium">Color</label>
+                <label className="text-sm font-medium">{t('calendar.color')}</label>
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center justify-left">
@@ -1706,11 +1707,11 @@ export default function AddScheduleModal({
                 onClose()
               }}
             >
-              Cancel
+              {t('calendar.cancel')}
             </Button>
             <Button onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEditMode ? "Update" : "Save"}
+              {isEditMode ? t('common.update') : t('common.save')}
             </Button>
           </div>
         </div>

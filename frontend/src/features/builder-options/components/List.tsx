@@ -3,6 +3,7 @@ import useListInfo from "../hooks/useList";
 import useCreateInfo from "../hooks/useCreateInfo";
 import useUpdateInfo from "../hooks/useUpdateInfo";
 import useDeleteInfo from "../hooks/useDeleteInfo";
+import { useTranslation } from 'react-i18next';
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -78,7 +79,7 @@ const TableSkeleton: React.FC = () => (
 );
 
 export default function List({ tab, label }: ListProps) {
-
+  const { t, i18n } = useTranslation()
 
     const { user, company } = useAuth();
  
@@ -98,7 +99,7 @@ export default function List({ tab, label }: ListProps) {
   const [page, setPage] = useState(1);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-  const { data, isLoading } = useListInfo(tab, page);
+  const { data, isLoading } = useListInfo(tab, page, i18n.language);
 
 
   const handleEdit = (item: any) => {
@@ -142,7 +143,7 @@ export default function List({ tab, label }: ListProps) {
       payload.type = selectedTypes;
 
        if (!selectedTypes.length) {
-         toast.error("Please select at least one type.", { duration: 3000 })
+         toast.error(t('builderOptions.errors.selectAtLeastOneType'), { duration: 3000 })
         return;
       }
       
@@ -172,7 +173,7 @@ export default function List({ tab, label }: ListProps) {
       payload.type = selectedTypes;
 
       if (!selectedTypes.length) {
-         toast.error("Please select at least one type.", { duration: 3000 })
+         toast.error(t('builderOptions.errors.selectAtLeastOneType'), { duration: 3000 })
         return;
       }
     } else {
@@ -190,9 +191,9 @@ export default function List({ tab, label }: ListProps) {
   const galleryTypes = ["community", "model_home", "home_design"];
 
   const typeNameMap: Record<string, string> = {
-  community: "Community",
-  home_design: "Home Designs",
-  model_home: "Homes",
+  community: t('builderOptions.galleryTypes.community'),
+  home_design: t('builderOptions.galleryTypes.homeDesign'),
+  model_home: t('builderOptions.galleryTypes.modelHome'),
 };
 
 
@@ -214,27 +215,27 @@ export default function List({ tab, label }: ListProps) {
       <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3">
      
      {isHomeBuilder && isPermissionAdd && ( <div className="flex justify-between items-center p-4">
-        <h2 className="font-semibold">{label} List</h2>
+        <h2 className="font-semibold">{t('builderOptions.listTitle', { label })}</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
             <Button><CirclePlus className='h-4 w-4' />{label}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Add {label}</DialogTitle>
+              <DialogTitle>{t('builderOptions.addDialogTitle', { label })}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleCreateSubmit} className="grid gap-4">
               <div className="grid gap-3">
-                <Label htmlFor="name">Name</Label>
+                <Label htmlFor="name">{t('common.name')}</Label>
                 <Input id="name" name="name" required />
               </div>
 
               {tab === "gallery-categories" && (
                 <>
-              
-             
+
+
                   <div className="grid gap-2">
-                    <Label>Type (select at least one)</Label>
+                    <Label>{t('builderOptions.typeSelectAtLeastOne')}</Label>
                     {galleryTypes.map((type) => (
                       <div key={type} className="flex items-center space-x-2">
                         <Checkbox
@@ -251,10 +252,10 @@ export default function List({ tab, label }: ListProps) {
 
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
+                  <Button variant="outline">{t('common.cancel')}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? "Saving..." : "Save"}
+                  {createMutation.isPending ? t('common.saving') : t('common.save')}
                 </Button>
               </DialogFooter>
             </form>
@@ -267,11 +268,11 @@ export default function List({ tab, label }: ListProps) {
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-gray-100">
-                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Name</th>
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('common.name')}</th>
                 {tab === "gallery-categories" && (
-                  <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Modules</th>
+                  <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('builderOptions.tableHeaders.modules')}</th>
                 )}
-                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Action</th>
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -311,7 +312,7 @@ export default function List({ tab, label }: ListProps) {
                                     onClick={() => handleEdit(c)}
                                   />)}
                                 </TooltipTrigger>
-                                <TooltipContent>Edit</TooltipContent>
+                                <TooltipContent>{t('common.edit')}</TooltipContent>
                               </Tooltip>
 
                               {/* Delete Icon */}
@@ -321,7 +322,7 @@ export default function List({ tab, label }: ListProps) {
                                     <Trash2 className="h-5 w-5 text-red-500" />
                                   </button> )}
                                 </TooltipTrigger>
-                                <TooltipContent>Delete</TooltipContent>
+                                <TooltipContent>{t('common.delete')}</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
                         </>) :'-'}
@@ -332,7 +333,7 @@ export default function List({ tab, label }: ListProps) {
               ) : (
                 <tr>
                   <td colSpan={2} className="text-center py-4 text-gray-500">
-                    No Data Found
+                    {t('common.no_data_found')}
                   </td>
                 </tr>
               )}
@@ -357,11 +358,11 @@ export default function List({ tab, label }: ListProps) {
       <Dialog open={openEdit} onOpenChange={setOpenEdit}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Edit {label}</DialogTitle>
+            <DialogTitle>{t('builderOptions.editDialogTitle', { label })}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleEditSubmit} className="grid gap-4">
             <div className="grid gap-3">
-              <Label htmlFor="name">Name</Label>
+              <Label htmlFor="name">{t('common.name')}</Label>
               <Input
                 id="name"
                 name="name"
@@ -381,7 +382,7 @@ export default function List({ tab, label }: ListProps) {
                 
     
                 <div className="grid gap-2">
-                  <Label>Type (select at least one)</Label>
+                  <Label>{t('builderOptions.typeSelectAtLeastOne')}</Label>
                   {galleryTypes.map((type) => (
                     <div key={type} className="flex items-center space-x-2">
                       <Checkbox
@@ -398,10 +399,10 @@ export default function List({ tab, label }: ListProps) {
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Cancel</Button>
+                <Button variant="outline">{t('common.cancel')}</Button>
               </DialogClose>
               <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Saving..." : "Save changes"}
+                {updateMutation.isPending ? t('common.saving') : t('builderOptions.saveChanges')}
               </Button>
             </DialogFooter>
           </form>
@@ -412,22 +413,21 @@ export default function List({ tab, label }: ListProps) {
       <Dialog open={openDelete} onOpenChange={setOpenDelete}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Delete {label}</DialogTitle>
+            <DialogTitle>{t('builderOptions.deleteDialogTitle', { label })}</DialogTitle>
           </DialogHeader>
           <p>
-            Are you sure you want to delete “{selected?.name || selected?.status || selected?.title }”? This action
-            cannot be undone.
+            {t('builderOptions.deleteConfirmation', { name: selected?.name || selected?.status || selected?.title })}
           </p>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">{t('common.cancel')}</Button>
             </DialogClose>
             <Button
               variant="destructive"
               onClick={handleDeleteConfirm}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Deleting..." : "Confirm"}
+              {deleteMutation.isPending ? t('common.deleting') : t('common.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

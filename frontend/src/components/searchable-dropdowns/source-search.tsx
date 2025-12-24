@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from "react-i18next";
+
 
 type Props = {
   value: string
@@ -30,9 +32,11 @@ type Props = {
 }
 
 const useListSources = (params: any) => {
+  const { i18n } = useTranslation();
+
   return useQuery({
-    queryKey: ['sources', params],
-    queryFn: async () => getSourcesBySearch(params),
+    queryKey: ['sources', params, i18n.language],
+    queryFn: async () => getSourcesBySearch(params, i18n.language),
   })
 }
 
@@ -57,6 +61,7 @@ export const SourceSearch = ({
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
+    const { t , i18n} = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -69,7 +74,7 @@ export const SourceSearch = ({
 
   const handleAddSource = async () => {
     if (!newSource.trim()) {
-      setError('Source is required')
+      setError(t('common.source_required'))
       return
     }
 
@@ -125,7 +130,7 @@ export const SourceSearch = ({
           console.error('Failed to fetch source:', error)
         })
     }
-  }, [value, sourcesResponse])
+  }, [value, sourcesResponse, i18n.language])
 
   // Merge selected source with search results to persist selection
   const mergedOptions = () => {
@@ -153,12 +158,12 @@ export const SourceSearch = ({
 
   return (
     <div>
-      <div className='flex items-center justify-between w-full mb-1'>
+      <div className='flex items-center justify-between w-full mb-2'>
         {label ? (
           label
         ) : (
           <Label>
-            Source {required && <span className='text-destructive'>*</span>}
+            {t("contact.source")} {required && <span className='text-destructive'>*</span>}
           </Label>
         )}
         <PlusCircle
@@ -170,8 +175,8 @@ export const SourceSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Source'}
-        searchPlaceholder='Search sources...'
+        placeholder={t("contact.select_source")}
+        searchPlaceholder={t("contact.search_placeholder")}
         emptyMessage='No sources found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
@@ -203,17 +208,17 @@ export const SourceSearch = ({
       >
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
-            <DialogTitle>Add New Source</DialogTitle>
-            <DialogDescription>Create a new source</DialogDescription>
+            <DialogTitle>{t("contact.add_new_source")}</DialogTitle>
+            <DialogDescription>{t("contact.create_new_source")}</DialogDescription>
           </DialogHeader>
 
           <div className='grid gap-4'>
             <Label htmlFor='newSource' className='translate-y-2'>
-              Source <span className='text-red-500'>*</span>
+              {t("contact.new_source")}<span className='text-red-500'>*</span>
             </Label>
             <Input
               id='newSource'
-              placeholder='Enter new source'
+              placeholder={t("contact.placeholder_source")}
               value={newSource}
               onChange={(e) => {
                 setNewSource(e.target.value)
@@ -244,14 +249,14 @@ export const SourceSearch = ({
                   setError('')
                 }}
               >
-                Cancel
+                {t("contact.cancel")}
               </Button>
             </DialogClose>
             <Button
               onClick={handleAddSource}
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
             >
-              Add
+                {t("contact.add")}
             </Button>
           </DialogFooter>
         </DialogContent>

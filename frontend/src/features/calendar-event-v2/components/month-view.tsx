@@ -21,12 +21,15 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import AddScheduleModal from './AddScheduleModal'
+import { useTranslation } from 'react-i18next'
+import MeetingIcon from './MeetingIcon'
 
 interface MonthViewProps {
   date: Date
 }
 
 export default function MonthView({ date }: MonthViewProps) {
+  const { t } = useTranslation()
   const { tasks = [], isLoading } = useCalendarContext()
   const monthStart = startOfMonth(date)
   const monthEnd = endOfMonth(date)
@@ -79,7 +82,7 @@ export default function MonthView({ date }: MonthViewProps) {
       <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
         {/* Header Row */}
         <div className="bg-card border-border grid grid-cols-7 border-b">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+          {[t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')].map((day) => (
             <div
               key={day}
               className="text-foreground border-border border-r p-2 text-center text-xs font-semibold last:border-r-0 md:p-4 md:text-base"
@@ -135,25 +138,38 @@ export default function MonthView({ date }: MonthViewProps) {
                     <div className="space-y-0.5 md:space-y-1">
                       {visibleEvents.map((event) => {
                         const colors = getEventColors(event.appointment_color || "#4DB251")
+
+                        const meetingType =
+                          event.meta.meeting_location === "Online" ? "online" : "in-person"
+
                         return (
                           <div
                             key={event.id}
-                            className="flex cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95 transition-all duration-150 hover:scale-[1.02] hover:shadow-md"
+                            className="flex items-center cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition-all hover:scale-[1.02] hover:shadow-md"
                             style={{
                               background: colors.bg,
                               border: `1px solid ${colors.border}`,
                               color: colors.text,
                             }}
                             onClick={(e) => {
-                              e.stopPropagation();
+                              e.stopPropagation() // ✅ THIS IS THE FIX
                               setSelectedEventId(event.id)
                               setOpenViewDialog(true)
                             }}
                           >
+                            {/* 🎯 Icon follows appointment_color */}
+                            <MeetingIcon
+                              type={meetingType}
+                              color={event.appointment_color ?? "#4DB251"}
+                            />
+
                             <div className="flex-1 truncate font-semibold">
                               {event.title}
                             </div>
-                            <div className='font-medium'>{parseTime(event.start_time)}</div>
+
+                            <div className="font-medium ml-1">
+                              {parseTime(event.start_time)}
+                            </div>
                           </div>
                         )
                       })}
@@ -172,7 +188,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             <button onClick={(e) => {
                               e.stopPropagation();
                             }} className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
-                              +{remainingCount} more
+                              +{remainingCount} {t('common.more')}
                             </button>
                           </PopoverTrigger>
                           <PopoverContent onClick={(e) => {

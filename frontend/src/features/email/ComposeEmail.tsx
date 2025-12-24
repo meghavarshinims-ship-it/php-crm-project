@@ -1,26 +1,63 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
-import { composeEmail, fetchContactEmails } from "@/api/emailApi";
+import { composeEmail, fetchContactEmails, getConnectedAccounts } from "@/api/emailApi";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next"
+import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg"
+import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg"
+
+import {
+  FileText,
+  FileSpreadsheet,
+  FileImage,
+  FileText as FileDoc,
+  FileArchive,
+  File,
+} from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
 }
 
+const ALLOWED_EXTENSIONS = [
+  'pdf', 'docx', 'xlsx', 'pptx',
+  'txt', 'csv',
+  'jpg', 'jpeg', 'png', 'gif', 'webp'
+]
+
+export const getProviderIcon = (provider?: string) => {
+  if (!provider) return null
+
+  const normalized = provider.toLowerCase()
+
+  if (normalized.includes("gmail")) {
+    return <img src={GmailIcon} alt="Gmail" className="w-4 h-4" />
+  }
+
+  if (normalized.includes("outlook")) {
+    return <img src={OutlookIcon} alt="Outlook" className="w-4 h-4" />
+  }
+
+  return null
+}
+
 const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [bodyText, setBodyText] = useState("");
+  const { t } = useTranslation();
 
   const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
   const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
   const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
-
   const [subject, setSubject] = useState("");
+  const [fromEmail, setFromEmail] = useState<string>("");
+  const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
 
   const [showCcBcc, setShowCcBcc] = useState<{ cc: boolean; bcc: boolean }>({
     cc: false,
@@ -29,7 +66,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
   const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
   const [isSending, setIsSending] = useState(false);
-
+  const [fromEmailLoading, setFromEmailLoading] = useState(true);
   const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,6 +87,31 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     loadContacts();
   }, []);
 
+  useEffect(() => {
+    const loadFromEmail = async () => {
+      try {
+        setFromEmailLoading(true)
+
+        const accounts = await getConnectedAccounts()
+        if (!accounts || accounts.length === 0) return
+
+        setFromEmailAccounts(accounts)
+
+        // 🔥 Active first, fallback to first
+        const active =
+          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
+
+        setFromEmail(active.connected_account)
+      } catch (err) {
+        console.error("Failed to load connected accounts:", err)
+      } finally {
+        setFromEmailLoading(false)
+      }
+    }
+
+    loadFromEmail()
+  }, [])
+
   const resetForm = () => {
     setSelectedTo(null);
     setSelectedCc([]);
@@ -67,12 +129,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       (!!selectedTo && typeof selectedTo === "object");
 
     if (!hasTo) {
-      toast.error("Please add at least one recipient", { duration: 1000 });
+      toast.error(t("contact.details.email_box.validation_add_recipient"), { duration: 2000 });
       return;
     }
 
     if (!subject.trim()) {
-      toast.error("Please add a subject",{ duration: 1000 });
+      toast.error(t("contact.details.email_box.validation_add_subject"), { duration: 2000 });
       return;
     }
 
@@ -98,6 +160,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
     formData.append("subject", subject);
     formData.append("body", body);
+    formData.append("from_email_address", fromEmail);
 
     attachedFiles.forEach((file) => {
       formData.append("attachments[]", file);
@@ -106,12 +169,11 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Email sent successfully!", { duration: 1000 });
+      toast.success(t("contact.details.email_box.email_sent_successfully"), { duration: 1000 });
       resetForm();
       onClose?.();
-    } catch (err) {
-      console.error("Failed to send email:", err);
-      toast.error("Failed to send email.", { duration: 1000 });
+    } catch (_) {
+      toast.error(t("contact.details.email_box.send_failed"), { duration: 1000 });
     } finally {
       setIsSending(false);
     }
@@ -121,13 +183,90 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setAttachedFiles((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  return (
-    <div className="max-w-4xl mx-auto p-4 border rounded-lg shadow-sm bg-white 
-     relative flex flex-col max-h-[85vh] overflow-auto">
+  const handleAttachmentFiles = (
+    input: File[] | ((prev: File[]) => File[])
+  ) => {
+    // ✅ Normalize input → File[]
+    const files: File[] = Array.isArray(input)
+      ? input
+      : input([]) // extract ONLY newly added files
 
+    if (!files.length) return
+
+    const validFiles: File[] = []
+    const invalidFiles: string[] = []
+
+    files.forEach((file) => {
+      const ext = file.name.split(".").pop()?.toLowerCase()
+      if (ext && ALLOWED_EXTENSIONS.includes(ext)) {
+        validFiles.push(file)
+      } else {
+        invalidFiles.push(file.name)
+      }
+    })
+
+    if (invalidFiles.length) {
+      toast.error(
+        `Invalid file type:\n${invalidFiles.join(", ")}`,
+        { duration: 5000 }
+      )
+    }
+
+    if (!validFiles.length) return
+
+    setAttachedFiles((prev) => {
+      const existing = new Set(prev.map(f => `${f.name}-${f.size}`))
+
+      const unique = validFiles.filter(
+        f => !existing.has(`${f.name}-${f.size}`)
+      )
+
+      // ✅ FLATTEN correctly
+      return [...prev, ...unique]
+    })
+  }
+
+  const getFileIcon = (fileName: string) => {
+    const ext = fileName.split(".").pop()?.toLowerCase()
+
+    switch (ext) {
+      case "pdf":
+      case "doc":
+      case "docx":
+      case "txt":
+        return <FileDoc className="w-4 h-4 text-blue-600" />
+
+      case "xls":
+      case "xlsx":
+      case "csv":
+        return <FileSpreadsheet className="w-4 h-4 text-green-600" />
+
+      case "ppt":
+      case "pptx":
+        return <FileText className="w-4 h-4 text-orange-600" />
+
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "gif":
+      case "webp":
+        return <FileImage className="w-4 h-4 text-purple-600" />
+
+      case "zip":
+      case "rar":
+        return <FileArchive className="w-4 h-4 text-yellow-600" />
+
+      default:
+        return <File className="w-4 h-4 text-gray-500" />
+    }
+  }
+
+
+  return (
+    <div className="mx-auto border border-l-transparent border-t-transparent shadow-sm bg-white relative flex flex-col h-full max-h-[calc(100vh-75px)] overflow-auto">
       <button
         onClick={onClose}
-        className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 font-bold text-lg"
+        className="absolute top-2 right-[15px] text-gray-400 hover:text-gray-800 font-medium text-md"
         aria-label="Close"
         disabled={isSending}
       >
@@ -135,12 +274,65 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        New Message
+        {t("inbox.new_inbox_message")}
       </div>
+
+      {/* <div className="flex items-center gap-2 px-4 py-2">
+        <span className="font-small text-gray-400 whitespace-nowrap">
+          From:
+        </span> */}
+
+      <div className="flex items-center gap-0 px-4 py-2">
+        <span className="text-md font-medium text-black-400 whitespace-nowrap">
+          {t("inbox.from")}:
+        </span>
+
+        {fromEmailLoading ? (
+          <Skeleton className="h-8 w-full rounded-md" />
+        ) : (
+          <Select
+            value={fromEmail}
+            onValueChange={(value) => setFromEmail(value)}
+          >
+            <SelectTrigger className="h-8 w-full text-md border-0 shadow-none">
+              <div className="flex items-center gap-2">
+                {getProviderIcon(
+                  fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
+                )}
+                <span>{fromEmail}</span>
+              </div>
+            </SelectTrigger>
+
+            <SelectContent>
+              {fromEmailAccounts.map((acc: any) => (
+                <SelectItem
+                  key={acc.id}
+                  value={acc.connected_account}
+                  className="cursor-pointer text-md"
+                >
+                  <div className="flex items-center gap-2">
+                    {getProviderIcon(acc.provider)}
+
+                    <span
+                      className={acc.isActive === 1 ? "font-semibold" : "font-normal"}
+                    >
+                      {acc.connected_account}
+                    </span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </div>
+      {/* </div> */}
+
+      <hr className="border-gray-300" />
+
       <div className="px-4 py-2">
         <div className="flex items-center gap-2">
           {/* Label */}
-          <span className="font-medium whitespace-nowrap">To:</span>
+          <span className="font-medium whitespace-nowrap">{t("inbox.to")}</span>
 
           {/* Dropdown */}
           <div className="flex-1">
@@ -148,7 +340,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               options={dropdownOptions}
               value={selectedTo}
               onChange={(val) => setSelectedTo(val as EmailOption | null)}
-              placeholder="To"
+              placeholder=""
               multiple={true}
               debounceMs={300}
               onSearch={(query) => fetchContactEmails({ search: query })}
@@ -159,23 +351,23 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={() => setShowCcBcc((prev) => ({ ...prev, cc: true }))}
-              className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
+              className="text-xs font-medium text-gray-600 px-2 py-1 hover:underline"
               disabled={isSending}
             >
-              Cc
+              {t("inbox.cc")}
             </button>
 
             <button
               onClick={() => setShowCcBcc((prev) => ({ ...prev, bcc: true }))}
-              className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
+              className="text-xs font-medium text-gray-600 px-2 py-1 hover:underline"
               disabled={isSending}
             >
-              Bcc
+              {t("inbox.bcc")}
             </button>
           </div>
           <hr className="mt-3 border-gray-300" />
         </div>
-          <hr className="mt-3 border-gray-300" />
+        <hr className="mt-3 border-gray-300" />
 
       </div>
 
@@ -188,14 +380,14 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
           {/* CC Row */}
           <div className="flex items-center gap-3">
-            <span className="font-medium">Cc:</span>
+            <span className="font-medium"> {t("inbox.cc")}:</span>
 
             <div className="flex-1">
               <SearchableDropdown
                 options={dropdownOptions}
                 value={selectedCc}
                 onChange={(val) => setSelectedCc(val as EmailOption[])}
-                placeholder="Cc"
+                placeholder=""
                 multiple={true}
                 onSearch={(query) => fetchContactEmails({ search: query })}
               />
@@ -215,12 +407,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
         <div className="px-4 py-2">
           <div className=" flex items-center gap-3">
-            <span className="font-medium">Bcc:</span>
+            <span className="font-medium"> {t("inbox.bcc")}:</span>
             <SearchableDropdown
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder=""
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -234,7 +426,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       <div className="px-4 py-3">
         <input
           type="text"
-          placeholder="Subject"
+          placeholder={t("inbox.placeholder_subject")}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           className="w-full outline-none text-sm text-gray-900 placeholder-gray-400"
@@ -253,19 +445,22 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
 
 
-      <TextEditorToolbar targetRef={textRef} setFile={setAttachedFiles} />
+      <TextEditorToolbar targetRef={textRef} setFile={handleAttachmentFiles} />
 
       {attachedFiles.length > 0 && (
-        <div className="px-4 py-2 border-b space-y-1">
+        <div className="px-3 py-2 border-b space-y-1">
           {attachedFiles.map((file, idx) => (
-            <div key={idx} className="flex justify-between items-center text-sm">
-              <span>{file.name}</span>
+            <div key={idx} className="flex justify-between items-center text-sm mb-2">
+              <div className="flex items-center gap-2">
+                {getFileIcon(file.name)}
+                <span className="truncate">{file.name}</span>
+              </div>
               <button
                 onClick={() => removeFile(idx)}
                 className="text-red-500 hover:text-red-700"
                 disabled={isSending}
               >
-                Remove
+                {t("inbox.remove_button")}
               </button>
             </div>
           ))}
@@ -273,16 +468,16 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       )}
 
       {/* --- Footer Buttons --- */}
-      <div className="border-t px-4 py-2 mt-auto">
+      <div className="border-t px-4 py-3 mt-auto">
         <div className="flex justify-end items-center space-x-4">
-          <Button
+          {/* <Button
             variant={"ghost"}
             onClick={resetForm}
             className="text-sm border"
             disabled={isSending}
           >
             Discard
-          </Button>
+          </Button> */}
 
           <AiAssistanceButton
             textRef={textRef}
@@ -298,10 +493,10 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
             {isSending ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Sending...
+                {t("inbox.sending")}
               </>
             ) : (
-              "Send"
+              t("inbox.sending")
             )}
           </button>
         </div>

@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
 class ContactResource extends JsonResource
 {
     
@@ -24,24 +24,33 @@ class ContactResource extends JsonResource
     public function toArray(Request $request): array
     {
         
-        if($this->view =='list'){
-            
+        $lang = $request->get('lang', 'ar');
+        $translate = $request->get('translation', false);
+       
+         if($this->view =='list'){
+            $agent =new EmployeeResource($this->agent);
+            $agent = !empty($agent->first_name)?$agent->first_name:'';
+            $owner = new EmployeeResource($this->owner);
+            $owner = !empty($owner->first_name)?$owner->first_name:'';
             return [
             "id" => $this->id,
-            "first_name" => $this->first_name.'1',
-            "last_name" => $this->last_name ?? '',
+            "first_name" => DynamicTranslator::auto_translate($this->first_name,$lang),
+            "last_name" => $this->last_name!=null?DynamicTranslator::auto_translate($this->last_name,$lang) : '',
             "gender" => $this->gender,
-            "nick_name" => $this->nick_name,
+            "nick_name" => $this->nick_name!=null?DynamicTranslator::auto_translate($this->nick_name,$lang) : '',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
-              "agent" => new EmployeeResource(
+            "agent" => new EmployeeResource(
                 $this->agent
             ),
-             'tags' => TagResource::collection(
+            "owner" => new EmployeeResource(
+                $this->owner
+            ),
+            'tags' => TagResource::collection(
                 $this->tags
             ),
-                  "created_at" => $this->created_at,
+            "created_at" => $this->created_at ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a') , $lang): null,
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
@@ -52,27 +61,27 @@ class ContactResource extends JsonResource
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a') , $lang)    
                 : null,
 
             "formatted_updated_at" => $this->updated_at 
                 ? refactorDateTimezone($this->updated_at, 'M d, Y') 
                 : null,
-                  "owner" => new EmployeeResource(
-                $this->owner
-            ),
+                  "owner" => DynamicTranslator::auto_translate($owner,$lang),
+                  "source_url" => $this->utm_url
             ];
             
         } else {
-            
-   
-            
-        return [
+            return [
             "id" => $this->id,
-            "first_name" => $this->first_name,
-            "last_name" => $this->last_name ?? '',
+            "first_name" => $translate && $this->first_name
+                                ? DynamicTranslator::auto_translate($this->first_name, $lang)
+                                : ($this->first_name ?? ''),
+            "last_name" => $translate && $this->last_name
+                                ? DynamicTranslator::auto_translate($this->last_name, $lang)
+                                : ($this->last_name ?? ''),
             "gender" => $this->gender,
-            "nick_name" => $this->nick_name,
+            "nick_name" => $this->nick_name!=null?$this->nick_name:'',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
@@ -132,14 +141,14 @@ class ContactResource extends JsonResource
             "updated_at" => $this->updated_at,
             "last_contacted_at" => $this->last_contacted_at,
             "formatted_last_contacted_at" => $this->last_contacted_at 
-                ? refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a'), $lang)
                 : null,
             "formatted_agent_assign_date" => $this->agent_assign_date 
                 ? refactorDateTimezone($this->agent_assign_date, 'M d, Y') 
                 : null,
 
             "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($this->created_at, 'M d, Y h:i a'), $lang)
                 : null,
 
             "formatted_updated_at" => $this->updated_at 
@@ -212,7 +221,8 @@ class ContactResource extends JsonResource
             ),
             "homeDesigns" => HomeDesignResource::collection(
                 $this->homeDesigns
-            )
+            ),
+            "source_url" => $this->utm_url
             
             
         ];

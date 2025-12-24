@@ -18,12 +18,15 @@ export const getOpportunityData = async (
   return data.data
 }
 
-export const getOpportunity = async (params: any) => {
+export const getOpportunity = async (params: any, lang?: string) => {
   const { data } = await axios.get(`/opportunities`, {
     headers: {
       'Content-Type': 'application/json',
     },
-    params,
+    params: {
+      ...params,
+      lang
+    },
   })
   return data.data
 }
@@ -41,8 +44,8 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
   return data;
 };
 
-export const getContact = async () => {
-  const { data } = await axios.get(`/contacts`);
+export const getContact = async (lang?: string) => {
+  const { data } = await axios.get(`/contacts`, {params: { lang }});
   return data.data;
 };
 export const getContactById = async (id: number) => {
@@ -61,32 +64,37 @@ export const createOpportunity = async (opportunityData: any) => {
   return data.data;
 }
 
-export const getStatuses = async () => {
-  const { data } = await axios.get(`/opportunity-statuses`);
+export const getStatuses = async (lang?: string) => {
+  const { data } = await axios.get(`/opportunity-statuses`, {
+    params: { lang },
+  });
   return data.data;
 };
 export const searchopportunityEmployees = async (params?: { q?: string, pipeline_id?: number; is_active?: number }) => {
   const { data } = await axios.get('/employee-pipeline', { params });
   return data.data;
 };
-export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all") => {
+export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all" , lang?: string) => {
   const { data } = await axios.get(`/opportunity-stages`, {
-    params: { pipline_id: pipelineId, limit },
+    params: { pipline_id: pipelineId, limit, lang },
   });
   return data.data;
 };
 
-export const getPipelines = async (params?: any) => {
+export const getPipelines = async (params?: any, lang?: string) => {
   const { data } = await axios.get(`/piplines`, {
     headers: {
       'Content-Type': 'application/json',
     },
-    params,
+     params: {
+      ...params,
+      lang, 
+    },
   })
   return data.data
 };
-export const getByIdPipelines = async (id: number | string) => {
-  const { data } = await axios.get(`/piplines/${id}`);
+export const getByIdPipelines = async (id: number | string, lang?: string) => {
+  const { data } = await axios.get(`/piplines/${id}`, { params: { lang } });
   return data.data;
 };
 
@@ -112,22 +120,23 @@ export const DeletePipeline = async (id: number | string, payload: any) => {
   return data;
 };
 
-export const getIndustryTypes = async () => {
-  const { data } = await axios.get(`/industry-types`);
+export const getIndustryTypes = async (lang?: string) => {
+  const { data } = await axios.get(`/industry-types`, { params: { lang } });
   return data.data;
 };
 
-export const getEmployees = async () => {
-  const { data } = await axios.get(`/employees`);
+export const getEmployees = async (lang: string) => {
+  const { data } = await axios.get(`/employees`, { params: { lang } });
   return data.data;
 };
-export const getFollowUps = async () => {
+export const getFollowUps = async (lang: string) => {
   const { data } = await axios.get(`/follow-ups`, {
     headers: {
       'Content-Type': 'application/json',
     },
     params: {
       limit: "all",
+      lang
     },
   })
   return data.data;
@@ -136,8 +145,8 @@ export const getInterested = async () => {
   const { data } = await axios.get(`/interested`);
   return data.data;
 };
-export const getIndustries = async () => {
-  const { data } = await axios.get(`/industries`);
+export const getIndustries = async (lang: string) => {
+  const { data } = await axios.get(`/industries`, { params: { lang } });
   return data.data;
 };
 
@@ -194,17 +203,18 @@ export const deleteSource = async (id: number) => {
   return data;
 }
 
-export const getSources = async () => {
-  const { data } = await axios.get(`/lead-sources`);
+export const getSources = async (lang?: string) => {
+  const { data } = await axios.get(`/lead-sources`, { params: { lang } });
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
+      lang
     },
   });
   return data.data;
@@ -218,7 +228,8 @@ export const getSourcesById = async (id: number) => {
 
 export const getOpportunityByPage = async (
   page: number,
-  params?: any
+  params?: any,
+  lang?: string
 ): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
@@ -230,12 +241,14 @@ export const getOpportunityByPage = async (
       }
     });
   }
-
+  if (lang) {
+    queryParams.append('lang', lang)
+  }
   const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
   return data.data;
 };
 
-export const getOpportunityMetaData = async (params?: any) => {
+export const getOpportunityMetaData = async (params?: any, lang?: string) => {
   const queryParams = new URLSearchParams();
 
   if (params) {
@@ -244,6 +257,9 @@ export const getOpportunityMetaData = async (params?: any) => {
         queryParams.append(key, params[key]);
       }
     });
+  }
+  if (lang) {
+    queryParams.append('lang', lang)
   }
 
   const url = params && Object.keys(params).length > 0
@@ -259,7 +275,8 @@ export const getOpportunityMetaData = async (params?: any) => {
 
 export const getPipelineByPage = async (
   page: number,
-  params?: any
+  params?: any,
+  lang?: string
 ): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
@@ -272,11 +289,14 @@ export const getPipelineByPage = async (
     });
   }
 
+  if (lang) {
+    queryParams.append('lang', lang)
+  }
   const { data } = await axios.get(`/piplines?${queryParams.toString()}`);
   return data.data;
 };
 
-export const getPipelineMetaData = async (params?: any) => {
+export const getPipelineMetaData = async (params?: any, lang?: string) => {
   const queryParams = new URLSearchParams();
 
   if (params) {
@@ -285,6 +305,10 @@ export const getPipelineMetaData = async (params?: any) => {
         queryParams.append(key, params[key]);
       }
     });
+  }
+
+  if (lang) {
+    queryParams.append('lang', lang)
   }
 
   const url = params && Object.keys(params).length > 0
@@ -304,6 +328,7 @@ interface GetOpportunitiesParams {
   view: string;
   pipeline_id: number;
   stage_id: number;
+  lang?: string;
 }
 
 export const getOpportunitiesByStage = async (params: GetOpportunitiesParams) => {

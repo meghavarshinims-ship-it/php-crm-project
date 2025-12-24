@@ -1,8 +1,9 @@
-import { useEffect, useState,useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import * as z from 'zod'
 import { useForm, Controller, FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import { AlertCircle } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
@@ -44,7 +45,7 @@ import { getCommunities } from '@/api/Dropdown'
 
 interface FormProps {
   id: string
-    initialFile?: File
+  initialFile?: File
 
 }
 
@@ -76,12 +77,29 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
 }) => {
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipinfo.io/json')
+        const data = await resp.json()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
+          setDefaultCountry(detected || 'in')
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [])
   return (
     <PhoneInput
-      country='in'
+      country={defaultCountry}
       value={value}
-       onChange={(_val, data, _event, formattedValue) => {
-      
+      onChange={(_val, data, _event, formattedValue) => {
+
         onChange(formattedValue)
         if (onCountryCodeChange) {
           onCountryCodeChange((data as any)?.dialCode || '')
@@ -184,26 +202,26 @@ const schema = z.object({
       },
       { message: "Video must be 40 MB or less" }
     ),
-    
-    video_url: z.string().optional(),
 
-startPrice: z
-  .string()
-  .trim()
-  .min(1, 'Price is required')
-  .regex(
-    /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
-    'Price must be a positive number with up to 2 decimal places'
-  )
-  .refine((val) => {
-    const num = Number(val);
-    return !isNaN(num) && num > 0;
-  }, {
-    message: 'Price must be greater than zero',
-  })
-  .refine((val) => val.length <= 20, {
-    message: 'Price cannot exceed 20 digits',
-  }),
+  video_url: z.string().optional(),
+
+  startPrice: z
+    .string()
+    .trim()
+    .min(1, 'Price is required')
+    .regex(
+      /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
+      'Price must be a positive number with up to 2 decimal places'
+    )
+    .refine((val) => {
+      const num = Number(val);
+      return !isNaN(num) && num > 0;
+    }, {
+      message: 'Price must be greater than zero',
+    })
+    .refine((val) => val.length <= 20, {
+      message: 'Price cannot exceed 20 digits',
+    }),
 
   status_c: z.number().optional(),
   address: z.string().optional(),
@@ -233,7 +251,7 @@ startPrice: z
     .refine(
       (val) => !val || /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(val.trim()),
       'Enter a valid URL'
-  ),
+    ),
   description: z.string().optional(),
   country: z.string().optional(),
   state: z.string().optional(),
@@ -252,6 +270,7 @@ startPrice: z
 
 type FormValues = z.infer<typeof schema>
 const Form: React.FC<FormProps> = ({ id, initialFile }) => {
+  const { t } = useTranslation()
 
   let communityId: any
   if (id !== 'add') {
@@ -281,15 +300,15 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       phone_number_country_code: '91',
       sales_agent_id: '',
       video: initialFile || null,
-      video_url:'',
+      video_url: '',
       video_id: null,
 
-        amenities: '',
+      amenities: '',
       educationZone: '',
       hospital: '',
       supermarket: '',
       parks: '',
-      
+
     },
   })
   const {
@@ -297,7 +316,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors , isSubmitting},
+    formState: { errors, isSubmitting },
   } = form
 
   const navigate = useNavigate()
@@ -335,12 +354,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
   const [prefilledFile, setPrefilledFile] = useState<{ name: string; size: number } | null>(
-  initialFile ? { name: initialFile.name, size: initialFile.size } : null
-)
+    initialFile ? { name: initialFile.name, size: initialFile.size } : null
+  )
 
 
   useEffect(() => {
-    if (watchedName !=null) {
+    if (watchedName != null) {
       const newCode = generateSeoUrl(watchedName.trim())
       setValue('slugCode', newCode, { shouldValidate: true })
     }
@@ -367,14 +386,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [ homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
-         
+        const [homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
+
           getAllCommunityHomeDesigns(),
           getCountries(),
           getCommunities()
         ])
 
-  
+
 
         setCommunityHomeDesign(homeDesignRes)
 
@@ -400,7 +419,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         }
       } catch (error) {
         console.error('Error loading initial data:', error)
-      //  toast.error('Failed to load initial data.')
+        //  toast.error('Failed to load initial data.')
       }
     }
 
@@ -448,7 +467,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       if (res.state_id) setInitialStateId(String(res.state_id))
       if (res.city_id) setInitialCityId(String(res.city_id))
 
-   
+
 
       // Populate home designs
       if (Array.isArray(res.homeDesigns) && res.homeDesigns.length > 0) {
@@ -458,7 +477,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
         )
       }
 
-       if (Array.isArray(res.otherCommunities) && res.otherCommunities.length > 0) {
+      if (Array.isArray(res.otherCommunities) && res.otherCommunities.length > 0) {
         setValue(
           'otherCommunities',
           res.otherCommunities.map((d: any) => String(d.id))
@@ -507,7 +526,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
     const fetchStates = async () => {
 
-     
+
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: any) => ({
@@ -578,23 +597,23 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   )
 
 
-    const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = async () => {
     try {
       setLoading(true)
-      await deleteVideo(video_id as number) 
-       setValue('video_id', null)
-       toast.success('Video deleted Successfully', { duration: 3000 })
+      await deleteVideo(video_id as number)
+      setValue('video_id', null)
+      toast.success('Video deleted Successfully', { duration: 3000 })
     } catch (error) {
       console.error("Error deleting video:", error)
       toast.success('Video delete failed', { duration: 3000 })
     } finally {
       setLoading(false)
-       setOpen(false)
+      setOpen(false)
     }
   }
 
 
-  const onSubmit =  async (data: any) => {
+  const onSubmit = async (data: any) => {
     const formData = new FormData()
 
     formData.append('name', data.communityName)
@@ -613,11 +632,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
     formData.append('status_c', data.status_c)
     formData.append('page_url', data.communityWebsite)
 
-        if (data.amenities) formData.append('community_amenities', data.amenities)
-      if (data.educationZone) formData.append('nearest_school', data.educationZone)
-      if (data.hospital) formData.append('hospitals', data.hospital)
-      if (data.supermarket) formData.append('nearest_supermarket', data.supermarket)
-      if (data.parks) formData.append('parks', data.parks)
+    if (data.amenities) formData.append('community_amenities', data.amenities)
+    if (data.educationZone) formData.append('nearest_school', data.educationZone)
+    if (data.hospital) formData.append('hospitals', data.hospital)
+    if (data.supermarket) formData.append('nearest_supermarket', data.supermarket)
+    if (data.parks) formData.append('parks', data.parks)
 
     if (data.sales_agent_id && data.sales_agent_id != 'null') {
       formData.append('sales_agent_id', data.sales_agent_id)
@@ -641,9 +660,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       formData.append('model_homes[]', '')
     }
 
-      if (data.video instanceof File) {
-    formData.append('video', data.video)
-  }
+    if (data.video instanceof File) {
+      formData.append('video', data.video)
+    }
 
     if (communityId) formData.append('_method', 'PUT')
 
@@ -695,21 +714,21 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         {/* Basic Information */}
         <div className='space-y-6'>
-       <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-            About this Community
+          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            {t('community.form.aboutCommunity')}
           </h3>
           <Separator className='mb-5' />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
             <div className='space-y-2'>
               <Label className='gap-1'>
-                Community Name<span className='text-destructive'>*</span>
+                {t('community.form.communityName')}<span className='text-destructive'>*</span>
               </Label>
               <Input
-                placeholder='Enter Community Name'
+                placeholder={t('community.form.enterCommunityName')}
                 {...register('communityName')}
                 className={` w-full ${getErrorClass(errors, "communityName")}`}
-                // onChange={preventLeadingSpace}
+              // onChange={preventLeadingSpace}
               />
               {errors.communityName && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -721,11 +740,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             <div className='space-y-2'>
               <Label className='gap-1'>
-                Price <span className='text-destructive'>*</span>
+                {t('community.form.price')} <span className='text-destructive'>*</span>
               </Label>
               <Input
                 type='number'
-                placeholder='Enter price'
+                placeholder={t('community.form.enterPrice')}
                 {...register('startPrice')}
                 onKeyDown={(e) => {
                   if (['e', 'E', '+', '-',].includes(e.key)) {
@@ -744,30 +763,30 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>Sales Agent</Label>
+              <Label>{t('community.form.salesAgent')}</Label>
 
               <Select
                 value={watch('sales_agent_id')}
                 onValueChange={(val) => {
                   setValue('sales_agent_id', val === '0' ? '' : val)
-                 
+
                 }}
               >
                 <SelectTrigger className=' mb-0 w-full'>
-                  <SelectValue placeholder='Select Sales Agent' />
+                  <SelectValue placeholder={t('community.form.selectSalesAgent')} />
                 </SelectTrigger>
                 <SelectContent>
                   <div className='p-2'>
-                  <input
-                    placeholder='Search Agents...'
+                    <input
+                      placeholder={t('community.form.searchAgents')}
                       value={searchAgent}
                       onChange={(e) => {
                         setAgentSearch(e.target.value)
                         setSearchAgentChanged(true)
                       }}
-                    className='w-full rounded border p-1 text-sm'
-                  />
-                    
+                      className='w-full rounded border p-1 text-sm'
+                    />
+
                   </div>
                   {agents.length > 1 ? (
                     agents.map((option) => (
@@ -780,41 +799,41 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.noDataFound')}
                     </div>
                   )}
                 </SelectContent>
               </Select>
             </div>
 
-       
 
-           <div className='space-y-2'>
-                <Label>Contact Number</Label>
 
-                <Controller
-                  name="phoneNumber"
-                  control={form.control}
-                  rules={{ required: 'Phone number is required' }}
-                  render={({ field, fieldState: { error } }) => (
-                    <div>
-                      <PhoneInputField
-                        {...field} 
-                        onCountryCodeChange={(code) =>
-                          form.setValue('phone_number_country_code', code)
-                        }
-                        placeholder="Enter Contact Number"
-                        required
-                      />
-                      {error && (
-                        <p className="text-destructive mt-1 text-xs">{error.message}</p>
-                      )}
-                    </div>
-                  )}
-                />
+            <div className='space-y-2'>
+              <Label>{t('community.form.contactNumber')}</Label>
+
+              <Controller
+                name="phoneNumber"
+                control={form.control}
+                rules={{ required: t('validation.phoneRequired') }}
+                render={({ field, fieldState: { error } }) => (
+                  <div>
+                    <PhoneInputField
+                      {...field}
+                      onCountryCodeChange={(code) =>
+                        form.setValue('phone_number_country_code', code)
+                      }
+                      placeholder={t('community.form.enterContactNumber')}
+                      required
+                    />
+                    {error && (
+                      <p className="text-destructive mt-1 text-xs">{error.message}</p>
+                    )}
+                  </div>
+                )}
+              />
             </div>
 
-           
+
 
 
 
@@ -823,7 +842,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               name='status_c'
               render={({ field }) => (
                 <div className='flex flex-col gap-2'>
-                  <label className='text-sm font-medium'>Status</label>
+                  <label className='text-sm font-medium'>{t('community.form.status')}</label>
                   <RadioGroup
                     value={field.value === 1 ? 'active' : 'inactive'}
                     onValueChange={(val) => field.onChange(val === 'active' ? 1 : 0)}
@@ -832,25 +851,25 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     <label className='flex items-center space-x-2 cursor-pointer'>
                       <RadioGroupItem
                         value='active'
-                        className='h-5 w-5 border-gray-400 text-blue-600 
-                                  data-[state=checked]:border-blue-600 
-                                  data-[state=checked]:ring-[2px] 
-                                  data-[state=checked]:ring-blue-200 
+                        className='h-5 w-5 border-gray-400 text-blue-600
+                                  data-[state=checked]:border-blue-600
+                                  data-[state=checked]:ring-[2px]
+                                  data-[state=checked]:ring-blue-200
                                   transition-colors'
                       />
-                      <span className='text-sm select-none'>Active</span>
+                      <span className='text-sm select-none'>{t('common.active')}</span>
                     </label>
 
                     <label className='flex items-center space-x-2 cursor-pointer'>
                       <RadioGroupItem
                         value='inactive'
-                        className='h-5 w-5 border-gray-400 text-blue-600 
-                                  data-[state=checked]:border-blue-600 
-                                  data-[state=checked]:ring-[2px] 
-                                  data-[state=checked]:ring-blue-200 
+                        className='h-5 w-5 border-gray-400 text-blue-600
+                                  data-[state=checked]:border-blue-600
+                                  data-[state=checked]:ring-[2px]
+                                  data-[state=checked]:ring-blue-200
                                   transition-colors'
                       />
-                      <span className='text-sm select-none'>Inactive</span>
+                      <span className='text-sm select-none'>{t('common.inactive')}</span>
                     </label>
                   </RadioGroup>
 
@@ -858,27 +877,27 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               )}
             />
 
-           
+
 
           </div>
-   
-        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-            Location Info
+
+          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            {t('community.form.locationInfo')}
           </h3>
           <Separator className='mb-5' />
-     
+
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
 
-      
-             <div className='space-y-2'>
-             <Label>
-                <span>Address</span>
+
+            <div className='space-y-2'>
+              <Label>
+                <span>{t('community.form.address')}</span>
                 <span className="text-xs text-gray-500">
-                  (Max 500 characters)
+                  ({t('community.form.maxCharacters', { count: 500 })})
                 </span>
               </Label>
               <Textarea
-                placeholder='Enter Address'
+                placeholder={t('community.form.enterAddress')}
                 {...register('address')}
                 maxLength={500}
                 className=' w-full'
@@ -886,7 +905,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>Country</Label>
+              <Label>{t('community.form.country')}</Label>
               <Controller
                 name='country'
                 control={form.control}
@@ -898,12 +917,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     }}
                   >
                     <SelectTrigger className='mb-0 w-full'>
-                      <SelectValue placeholder='Select Country' />
+                      <SelectValue placeholder={t('community.form.selectCountry')} />
                     </SelectTrigger>
                     <SelectContent>
                       <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
-                          placeholder='Search...'
+                          placeholder={t('common.search')}
                           value={countrySearch}
                           onChange={(e) => setCountrySearch(e.target.value)}
                           className='w-full rounded border p-1 text-sm'
@@ -917,7 +936,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                         ))
                       ) : (
                         <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
+                          {t('common.noDataFound')}
                         </div>
                       )}
                     </SelectContent>
@@ -928,7 +947,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             {/* State */}
             <div className='space-y-2'>
-              <Label>State</Label>
+              <Label>{t('community.form.state')}</Label>
               <Controller
                 name='state'
                 control={form.control}
@@ -939,12 +958,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     onValueChange={(val) => field.onChange(val)}
                   >
                     <SelectTrigger className='mb-0 w-full'>
-                      <SelectValue placeholder='Select State' />
+                      <SelectValue placeholder={t('community.form.selectState')} />
                     </SelectTrigger>
                     <SelectContent>
                       <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
-                          placeholder='Search...'
+                          placeholder={t('common.search')}
                           value={stateSearch}
                           onChange={(e) => setStateSearch(e.target.value)}
                           className='w-full rounded border p-1 text-sm'
@@ -958,7 +977,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                         ))
                       ) : (
                         <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
+                          {t('common.noDataFound')}
                         </div>
                       )}
                     </SelectContent>
@@ -969,7 +988,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             {/* City */}
             <div className='space-y-2'>
-              <Label>City</Label>
+              <Label>{t('community.form.city')}</Label>
               <Controller
                 name='city'
                 control={form.control}
@@ -980,12 +999,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     onValueChange={(val) => field.onChange(val)}
                   >
                     <SelectTrigger className='mb-0 w-full'>
-                      <SelectValue placeholder='Select City' />
+                      <SelectValue placeholder={t('community.form.selectCity')} />
                     </SelectTrigger>
                     <SelectContent>
                       <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
-                          placeholder='Search...'
+                          placeholder={t('common.search')}
                           value={citySearch}
                           onChange={(e) => setCitySearch(e.target.value)}
                           className='w-full rounded border p-1 text-sm'
@@ -999,7 +1018,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                         ))
                       ) : (
                         <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
+                          {t('common.noDataFound')}
                         </div>
                       )}
                     </SelectContent>
@@ -1009,13 +1028,13 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2'>
-              <Label>Zip Code</Label>
+              <Label>{t('community.form.zipCode')}</Label>
               <Input
-                placeholder='Enter Zip Code'
+                placeholder={t('community.form.enterZipCode')}
                 {...register('zip_code')}
                 className=' w-full'
                 maxLength={10}
-               onKeyDown={(e) => {
+                onKeyDown={(e) => {
                   if (
                     !/[a-zA-Z0-9]/.test(e.key) &&
                     !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete'].includes(e.key)
@@ -1028,24 +1047,24 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
             <div className='space-y-2'>
               <Label>
-                <span>Nearby Landmarks</span>
+                <span>{t('community.form.nearbyLandmarks')}</span>
                 <span className="text-xs text-gray-500">
-                  (Max 150 characters)
+                  ({t('community.form.maxCharacters', { count: 150 })})
                 </span>
               </Label>
               <Input
-                placeholder='Enter Nearby Landmarks'
+                placeholder={t('community.form.enterNearbyLandmarks')}
                 {...register('nearbyLandmarks')}
                 maxLength={150}
                 className=' w-full'
               />
             </div>
 
-              <div className='space-y-2'>
-              <Label>Latitude</Label>
+            <div className='space-y-2'>
+              <Label>{t('community.form.latitude')}</Label>
               <Input
                 type='number'
-                placeholder='e.g. 40.7608'
+                placeholder={t('community.form.latitudeExample')}
                 {...register('latitude')}
                 value={watch('latitude') ?? ''}
                 onChange={(e) => {
@@ -1057,11 +1076,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-             <div className='space-y-2'>
-              <Label>Longitude</Label>
+            <div className='space-y-2'>
+              <Label>{t('community.form.longitude')}</Label>
               <Input
                 type='number'
-                placeholder='e.g. 111.8910'
+                placeholder={t('community.form.longitudeExample')}
                 {...register('longitude')}
                 value={watch('longitude') ?? ''}
                 onChange={(e) => {
@@ -1079,80 +1098,80 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
 
-           <div className='space-y-6'>
-          <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
-           Community Neighborhoods
-          </h3>
-          <Separator />
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-            <div className='space-y-2'>
-              <Label>Amenities</Label>
-              <Input
-                type='text'
-                placeholder='Enter Amenities (separated by commas)'
-                {...register('amenities')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>Education Zone</Label>
-              <Input
-                type='text'
-                placeholder='Enter Education Zone'
-                {...register('educationZone')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>Hospital</Label>
-              <Input
-                type='text'
-                placeholder='Enter Hospital'
-                {...register('hospital')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>Supermarket</Label>
-              <Input
-                type='text'
-                placeholder='Enter Supermarket'
-                {...register('supermarket')}
-                className=' w-full'
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label>Parks</Label>
-              <Input
-                
-                placeholder='Enter Parks'
-                {...register('parks')}
-                className=' w-full'
-              />
+          <div className='space-y-6'>
+            <h3 className='text-md mt-7 mb-3 font-semibold text-[#111322]'>
+              {t('community.form.communityNeighborhoods')}
+            </h3>
+            <Separator />
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+              <div className='space-y-2'>
+                <Label>{t('community.form.amenities')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterAmenities')}
+                  {...register('amenities')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.educationZone')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterEducationZone')}
+                  {...register('educationZone')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.hospital')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterHospital')}
+                  {...register('hospital')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.supermarket')}</Label>
+                <Input
+                  type='text'
+                  placeholder={t('community.form.enterSupermarket')}
+                  {...register('supermarket')}
+                  className=' w-full'
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label>{t('community.form.parks')}</Label>
+                <Input
+
+                  placeholder={t('community.form.enterParks')}
+                  {...register('parks')}
+                  className=' w-full'
+                />
+              </div>
             </div>
           </div>
-        </div>
 
 
 
 
-         <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
-         Sales & Marketing
-        </h3>
-        <Separator />
+          <h3 className='text-md mt-5 mb-3 font-semibold text-[#111322]'>
+            {t('community.form.salesMarketing')}
+          </h3>
+          <Separator />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
-          
 
-           
+
+
             <div className='space-y-2'>
-        
+
               <Controller
                 control={form.control}
                 name='homeDesign'
                 render={({ field }) => (
                   <MultiSelect
-                    label='Home Designs'
+                    label={t('community.form.homeDesigns')}
                     options={communityHomeDesign}
                     // normalize to strings so includes() works as expected:
                     value={(field.value || []).map(String)}
@@ -1162,14 +1181,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               />
             </div>
 
-             <div className='space-y-2'>
-        
+            <div className='space-y-2'>
+
               <Controller
                 control={form.control}
                 name='otherCommunities'
                 render={({ field }) => (
                   <MultiSelect
-                    label='Nearby Communities'
+                    label={t('community.form.nearbyCommunities')}
                     options={communitiesRelated}
                     // normalize to strings so includes() works as expected:
                     value={(field.value || []).map(String)}
@@ -1180,24 +1199,24 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             </div>
 
             <div className='space-y-2 hidden'>
-              <Label>Community URL</Label>
+              <Label>{t('community.form.communityUrl')}</Label>
               <Input
-                placeholder='Enter Slug'
+                placeholder={t('community.form.enterSlug')}
                 {...register('slugCode')}
                 className=' w-full'
                 readOnly
               />
             </div>
-        
 
-         
+
+
             <div className='space-y-2'>
-              <Label>Community Website URL</Label>
+              <Label>{t('community.form.communityWebsiteUrl')}</Label>
               <Input
-                placeholder='Enter Community Website URL'
+                placeholder={t('community.form.enterCommunityWebsiteUrl')}
                 {...register('communityWebsite')}
                 className={` w-full ${getErrorClass(errors, "communityWebsite")}`}
-                
+
               />
               {errors.communityWebsite && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1206,114 +1225,114 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               )}
             </div>
 
-             <div className='space-y-2'>
-              <Label>Upload Video</Label>
+            <div className='space-y-2'>
+              <Label>{t('community.form.uploadVideo')}</Label>
 
-<Controller
-  name="video"
-  control={form.control}
-  render={({ field, fieldState }) => {
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!e.target.files || e.target.files.length === 0) return
-      const selectedFile = e.target.files[0]
+              <Controller
+                name="video"
+                control={form.control}
+                render={({ field, fieldState }) => {
+                  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+                    if (!e.target.files || e.target.files.length === 0) return
+                    const selectedFile = e.target.files[0]
 
-      field.onChange(selectedFile)
-      setPrefilledFile(null) // remove prefilled
-    }
+                    field.onChange(selectedFile)
+                    setPrefilledFile(null) // remove prefilled
+                  }
 
-    const handleRemove = () => {
-      field.onChange(null)
-      setPrefilledFile(null)
-      if (videoInputRef.current) videoInputRef.current.value = ""
-    }
+                  const handleRemove = () => {
+                    field.onChange(null)
+                    setPrefilledFile(null)
+                    if (videoInputRef.current) videoInputRef.current.value = ""
+                  }
 
-    const displayFile = field.value || prefilledFile
+                  const displayFile = field.value || prefilledFile
 
-    return (
-      <div>
-        <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
+                  return (
+                    <div>
+                      <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
-        {displayFile && (
-          <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-            <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
-              {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
-            </span>
-            <X
-                  className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
-                  onClick={handleRemove}
-                />
-          </div>
-        )}
+                      {displayFile && (
+                        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                            {displayFile.name} ({(displayFile.size / 1024 / 1024).toFixed(2)} MB)
+                          </span>
+                          <X
+                            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                            onClick={handleRemove}
+                          />
+                        </div>
+                      )}
 
 
-       {video_id && (
-        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
-          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
-            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
-            {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
-            </a>
-          </span>
+                      {video_id && (
+                        <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                          <span className="text-sm max-w-[calc(100%-20px)] truncate inline-block">
+                            <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+                              {videoUrl ? videoUrl.split('/').pop() : 'No Video'}
+                            </a>
+                          </span>
 
-          {/* Delete icon */}
-          <X
-            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
-            onClick={() => setOpen(true)}
-          />
-        </div>
-      )}
+                          {/* Delete icon */}
+                          <X
+                            className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                            onClick={() => setOpen(true)}
+                          />
+                        </div>
+                      )}
 
-      {/* ShadCN confirmation dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete Video?</DialogTitle>
-          </DialogHeader>
+                      {/* ShadCN confirmation dialog */}
+                      <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>{t('community.form.deleteVideo')}</DialogTitle>
+                          </DialogHeader>
 
-          <p className="text-sm text-muted-foreground">
-            Are you sure you want to delete this video? This action cannot be undone.
-          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {t('community.form.confirmDeleteVideo')}
+                          </p>
 
-          <DialogFooter className="mt-4">
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
-              {loading ? "Deleting..." : "Delete"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+                          <DialogFooter className="mt-4">
+                            <Button variant="outline" onClick={() => setOpen(false)}>
+                              {t('common.cancel')}
+                            </Button>
+                            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
+                              {loading ? t('common.deleting') : t('common.delete')}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
 
-        {fieldState.error && (
-          <p className="text-sm text-red-500">{fieldState.error.message}</p>
-        )}
-      </div>
-    )
-  }}
-/>
-              
+                      {fieldState.error && (
+                        <p className="text-sm text-red-500">{fieldState.error.message}</p>
+                      )}
+                    </div>
+                  )
+                }}
+              />
 
-          
+
+
             </div>
-          
+
           </div>
 
 
         </div>
 
-  
+
 
 
         {/* Description */}
         <div className='mt-4 space-y-2'>
           <Label>
-            <span>Description</span>
+            <span>{t('community.form.description')}</span>
             <span className="text-xs text-gray-500">
-              (Max 1500-2000 characters)
+              ({t('community.form.maxCharactersRange', { min: 1500, max: 2000 })})
             </span>
           </Label>
           <Textarea
-            placeholder='Description'
+            placeholder={t('community.form.description')}
             {...register('description')}
             maxLength={1000}
             className=' w-full'
@@ -1328,18 +1347,18 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             className='w-full sm:w-auto'
             onClick={() => navigate({ to: `/${identifier}/community` })}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
-           <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
-            >
-              {(isSubmitting)
-                ? (communityId ? 'Updating...' : 'Submitting...')
-                : (communityId ? 'Update' : 'Submit')}
-            </Button>
-                
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
+          >
+            {(isSubmitting)
+              ? (communityId ? t('common.updating') : t('common.submitting'))
+              : (communityId ? t('common.update') : t('common.submit'))}
+          </Button>
+
         </div>
       </form>
     </div>

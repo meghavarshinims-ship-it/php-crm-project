@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react'
-import { useParams } from '@tanstack/react-router'
+import { useParams, useNavigate } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
@@ -7,17 +7,21 @@ import { useDownloadFile } from '../hooks/useDownload'
 import { useDriveStatus } from '../hooks/useDriveStatus'
 import { useListFiles, useListFolders } from '../hooks/useListFiles'
 import { useSetStorageProvider } from '../hooks/useSetStorageProvider'
-import { useUploadFile } from '../hooks/useUploadFile'
+//import { useUploadFile } from '../hooks/useUploadFile'
 import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
 import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
 import { ListFilesParams } from '../api/list-files'
-
+import { useChunkUploadMutation } from '../hooks/useChunkUploadMutation'
+import { useTranslation } from 'react-i18next'
 
 type ViewMode = 'grid' | 'list'
 
 interface MediaStorageContextValue {
   driveStatus: ReturnType<typeof useDriveStatus>
   files: ReturnType<typeof useListFiles>
+  fetchNextPage: () => void
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
   folders: ReturnType<typeof useListFolders>
 
   search: string
@@ -41,15 +45,17 @@ interface MediaStorageContextValue {
   handleTrashView: (checked: boolean) => void
   handleDisconnectDrive: () => Promise<void>
 
-    params: ListFilesParams
+  params: ListFilesParams
   setParams: React.Dispatch<React.SetStateAction<ListFilesParams>>
   allowedExtensions: string[]
+progress: Record<string, number>;
+setUploadProgress: React.Dispatch<React.SetStateAction<Record<string, number>>>;
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
 
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
-
+  const { i18n,t } = useTranslation();
   const { folderId: rawFolderId,storage} = useParams({
     from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
   })
@@ -66,9 +72,14 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     sort_by: 'name',
     sort_direction: 'asc',
     page: 1,
-    per_page: 25,
+    per_page: 30,
     trashView: isTrashView,
+    lang: i18n.language
   })
+
+  useEffect(() => {
+    setParams(prev => ({ ...prev, lang: i18n.language }))
+  }, [i18n.language])
 
 
   useEffect(() => {
@@ -92,6 +103,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     return (localStorage.getItem("viewMode") as ViewMode) || "grid";
   });
 
+  const [uploadProgress, setUploadProgress] = useState<Record<string, number>>({});
+
 
 
   const allowedExtensions = [
@@ -102,7 +115,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   // Audio
   ".mp3", ".wav", ".aac", ".m4a",
   // Documents
-  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",
+  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",".csv",
   // Compressed
   ".zip", ".rar"
 ];
@@ -111,10 +124,37 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const debouncedSearchValue = useDebounce(search, 500)
   const driveStatus = useDriveStatus()
   const { mutateAsync: createFolder, isPending: isfolderLoading } = useCreateFolder()
-  const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
+  //const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
   const { mutateAsync: download, isPending: loadingDownload } = useDownloadFile()
   const { mutateAsync: setStorageProvider, isPending: updatingStorageProvider } = useSetStorageProvider()
   const { mutateAsync: disconnectProvider, isPending: disconnecting } = useDisconnectProvider(handleChangeDrive)
+  const chunkUpload = useChunkUploadMutation(setUploadProgress);
+
+  const navigate = useNavigate()
+  const { identifier } = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
+  })
+
+  // Sync URL with actual storage provider
+  useEffect(() => {
+    // Don't redirect while updating provider to avoid race conditions
+    if (updatingStorageProvider) return
+    
+    if (driveStatus.data?.provider && !driveStatus.isLoading) {
+      const actualProvider = driveStatus.data.provider.toLowerCase().replace(/_/g, '-')
+      const currentUrlProvider = storage?.toLowerCase()
+
+
+      // Always redirect to match actual provider (including 'none')
+      if (actualProvider !== currentUrlProvider) {
+
+        navigate({
+          to: `/${identifier}/media-storage/${actualProvider}/${'home'}`,
+          replace: true,
+        })
+      }
+    }
+  }, [driveStatus.data?.provider, driveStatus.isLoading, updatingStorageProvider, storage, identifier, navigate])
 
 
   useEffect(() => {
@@ -141,49 +181,78 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     try {
       if (!value.trim().length) return
       await setStorageProvider(value)
-      toast.success(`Updated storage provider to ${value}`, {duration:3000})
+      toast.success(`${t("assets.updated")} to ${value}`, {duration:3000})
     } catch {
-      toast.error(`Error while updating storage provider`)
+      toast.error(t('common.error_update_storge_provider'))
     }
   }
 
   const handleCreateFolder = async (name: string) => {
     try {
       await createFolder({ name, parentId: lastFolder })
-      toast.success('Folder created successfully!', {duration:3000})
+      toast.success(t('common.folder_created_succesfully'), {duration:3000})
     } catch {
-      toast.error('Failed to create folder.', {duration:3000})
+      toast.error(t('common.failed_to_create_folder'), {duration:3000})
     }
   }
 
-  const handleUploadFiles = async (files: FileList) => {
-  const validFiles: File[] = []
-  const invalidFiles: string[] = []
+  const handleUploadFiles = async (files: FileList, parentIds: string[] = []) => {
+  const fileArray = Array.from(files);
+  if (fileArray.length > 20) {
+    toast.error(t('common.max_upload_file_limit'), {
+      duration: 4000,
+    });
+    return;
+  }
 
-  for (const file of files) {
-    const ext = "." + file.name.split(".").pop()?.toLowerCase()
+  const validFiles: File[] = [];
+  const invalidFiles: string[] = [];
+
+  for (const file of fileArray) {
+    const ext = "." + file.name.split(".").pop()?.toLowerCase();
 
     if (allowedExtensions.includes(ext)) {
-      validFiles.push(file)
+      validFiles.push(file);
     } else {
-      invalidFiles.push(file.name)
+      invalidFiles.push(file.name);
     }
   }
 
   if (invalidFiles.length > 0) {
-    toast.error(`Unsupported files: ${invalidFiles.join(", ")}`, {
+    toast.error(`${t('common.un_supported_files')} ${invalidFiles.join(", ")}`, {
       duration: 4000,
-    })
+    });
   }
 
   if (validFiles.length > 0) {
-    const dt = new DataTransfer()
-    validFiles.forEach((f) => dt.items.add(f))
-   await handleUploadFilesAfterValid(dt.files)
+    const dt = new DataTransfer();
+    validFiles.forEach((f) => dt.items.add(f));
+    await handleUploadFilesAfterValid(dt.files, parentIds);
   }
-}
+};
 
-  const handleUploadFilesAfterValid = async (filesList: FileList) => {
+const handleUploadFilesAfterValid = (filesList: FileList, parentIds: string[] = []) => {
+  if (!filesList || filesList.length === 0) return;
+
+  const files = Array.from(filesList);
+
+  // Initialize progress for all files
+  setUploadProgress(prev => {
+    const updated = { ...prev };
+    files.forEach(file => updated[file.name] = 0);
+    return updated;
+  });
+
+  chunkUpload.mutate({
+    files,
+    parentId: lastFolder,
+    parentIds
+  });
+};
+
+
+
+ /* const handleUploadFilesAfterValid = async (filesList: FileList) => {
     try {
       const fd = new FormData()
       for (const file of filesList) fd.append('file[]', file)
@@ -193,16 +262,12 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       toast.error('Error uploading files', {duration:3000})
     }
-  }
+  }*/ 
+
+
 
   const handleDownloadFile = async (id: string, fileName: string) => {
-    try {
-      toast.success(`Downloading "${fileName}"...`,{duration:3000})
       await download({ id, name: fileName })
-      toast.success(`Download completed!`, {duration:3000})
-    } catch {
-      toast.error(`Download failed`, {duration:3000})
-    }
   }
 
   const handleTrashView = (checked: boolean) => {
@@ -224,9 +289,13 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     .replace(/-/g, '_') as STORAGE_PROVIDERS
 
 const folderParams = { ...params, page: 1, per_page: 0 }
+  const filesQuery = useListFiles(params, parsedStorage)
   const value: MediaStorageContextValue = {
     driveStatus,
-    files: useListFiles(params,parsedStorage),
+    files: filesQuery,
+    fetchNextPage: filesQuery.fetchNextPage,
+    hasNextPage: filesQuery.hasNextPage,
+    isFetchingNextPage: filesQuery.isFetchingNextPage,
     folders: useListFolders(folderParams,parsedStorage),
     search,
     sortBy,
@@ -234,7 +303,7 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
-    isLoading: uploadingFile,
+   // isLoading: uploadingFile,
     isdownloadLoading:loadingDownload,
     isfolderLoading,
     disconnecting,
@@ -249,14 +318,17 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     handleDownloadFile,
     handleTrashView,
     handleDisconnectDrive,
-    allowedExtensions
+    allowedExtensions,
+    progress:uploadProgress,
+    setUploadProgress
   }
 
   return <MediaStorageContext.Provider value={value}>{children}</MediaStorageContext.Provider>
 }
 
 export const useMediaStorage = () => {
+  const { t } = useTranslation()
   const ctx = useContext(MediaStorageContext)
-  if (!ctx) throw new Error('useMediaStorage must be inside provider')
+  if (!ctx) throw new Error(t('common.use_media_storage_inside_provoder'))
   return ctx
 }

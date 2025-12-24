@@ -17,6 +17,7 @@ import { getApprovedWhatsAppTemplates, getApprovedWhatsAppTemplatesById } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@radix-ui/react-separator"
 import WhatsAppIconSvg from "@/assets/WhatsAppIcon.png"
+import { useTranslation } from "react-i18next"
 
 const handleSetTemplateData = async (template: any, setTemplateData: any, setHeaderImage: any, setFileName: any) => {
     try {
@@ -43,11 +44,12 @@ export function WhatsAppTemplatePopup({
     templateList: any
     setTemplateSend: (v: boolean) => void
 }) {
+    const { t, i18n } = useTranslation()
     const [template, setTemplate] = useState('')
     const [body, setBody] = useState("")
     const [headerImage, setHeaderImage] = useState<any>("")
     const [fileName, setFileName] = useState("")
-    const [buttonText, setButtonText] = useState("Get In Touch")
+    const [buttonText, setButtonText] = useState(t("whatsapp.default_button"))
     const [headerFile, setHeaderFile] = useState<File | null>(null)
     const [templateData, setTemplateData] = useState<any>({})
     const [isMediaLoading, setIsMediaLoading] = useState(false)
@@ -58,7 +60,7 @@ export function WhatsAppTemplatePopup({
     useEffect(() => {
         const fetchAllWhatsAppTemplates = async () => {
             try {
-                const response = await getApprovedWhatsAppTemplates();
+                const response = await getApprovedWhatsAppTemplates(i18n.language);
                 setTemplateList(response.templates)
             } catch (error) {
                 console.log(error)
@@ -70,7 +72,7 @@ export function WhatsAppTemplatePopup({
     useEffect(() => {
         if (selectedWhatsAppTemplate) {
             setBody(selectedWhatsAppTemplate.preview_text || "")
-            setButtonText(selectedWhatsAppTemplate.button_text || "Get In Touch")
+            setButtonText(selectedWhatsAppTemplate.button_text || t("whatsapp.default_button"))
             if (selectedWhatsAppTemplate.id !== 0) {
                 setIsMediaLoading(true)
                 handleSetTemplateData(selectedWhatsAppTemplate.id, setTemplateData, setHeaderImage, setFileName)
@@ -139,7 +141,7 @@ export function WhatsAppTemplatePopup({
                     body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
                 button_modified:
                     buttonText.trim() !==
-                    (selectedWhatsAppTemplate.button_text || "Get In Touch"),
+                    (selectedWhatsAppTemplate.button_text ||  t("whatsapp.default_button")),
                 header_image_added: !!headerFile,
             },
         };
@@ -153,18 +155,18 @@ export function WhatsAppTemplatePopup({
             const finalData = await prepareFinalData()
 
             if (!finalData) {
-                alert("Error preparing template data")
+                alert(t("whatsapp.error_prepare"))
                 return
             }
 
             // Validate required fields
             if (!finalData.preview_text.trim()) {
-                alert("Body text is required")
+                alert(t("whatsapp.body_required"))
                 return
             }
 
             if (!finalData.button_text.trim()) {
-                alert("Button text is required")
+                alert(t("whatsapp.button_required"))
                 return
             }
 
@@ -177,7 +179,7 @@ export function WhatsAppTemplatePopup({
             setOpen(false)
         } catch (error) {
             console.error("Error in handleSend:", error)
-            alert("An error occurred while preparing the template")
+            alert(t("whatsapp.error_generic"))
         }
     }
 
@@ -185,7 +187,7 @@ export function WhatsAppTemplatePopup({
         // Reset form to original template values
         if (selectedWhatsAppTemplate) {
             setBody(selectedWhatsAppTemplate.preview_text || "")
-            setButtonText(selectedWhatsAppTemplate.button_text || "Get In Touch")
+            setButtonText(selectedWhatsAppTemplate.button_text || t("whatsapp.default_button"))
         }
 
         // Clear header image
@@ -256,7 +258,7 @@ export function WhatsAppTemplatePopup({
                 <div className="grid grid-rows-[auto,1fr,auto] ">
                     <div className="pb-2">
                         <DialogHeader className="text-left">
-                            <DialogTitle className="text-md md:text-lg">Send WhatsApp Template</DialogTitle>
+                            <DialogTitle className="text-md md:text-lg">{t("whatsapp.send_template")}</DialogTitle>
                         </DialogHeader>
                         <DialogClose asChild className="py-0 md:py-2 h-6 md:h-9 mt-1 md:mt-2 px-2 md:px-4">
                             <Button
@@ -281,7 +283,7 @@ export function WhatsAppTemplatePopup({
                                     setTemplate(value)
                                 }}>
                                     <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select a template" />
+                                        <SelectValue placeholder={t("whatsapp.select_a_template")} />
                                     </SelectTrigger>
                                     <SelectContent className="w-full">
                                         {templateList?.length > 0 && templateList.map((item: any) => (
@@ -294,15 +296,15 @@ export function WhatsAppTemplatePopup({
                             <div className="flex flex-col items-start justify-between h-full bg-[#F9F9FF] p-3 rounded-md">
                                 <div className="flex flex-col gap-2">
                                     <h3 className="block text-sm md:text-lg font-medium pt-1">
-                                        Configure Your Message
+                                        {t("whatsapp.configure_message")}
                                     </h3>
                                     <p className="text-xs md:text-md text-gray-500">
-                                        Select a pre-approved template to view its content.
+                                          {t("whatsapp.select_template_hint")}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs md:text-md pb-2 text-gray-500">
-                                        The button text is predefined by the template.
+                                        {t("whatsapp.button_predefined")}
                                     </p>
                                 </div>
                             </div>
@@ -414,7 +416,7 @@ export function WhatsAppTemplatePopup({
                         {/* Right Preview */}
                         <div>
                             <div className="block text-md md:text-lg font-medium text-center text-[var(--crm-btn-color)] bg-[#F9F9FF] p-1 rounded-md mb-1">
-                                Template Preview
+                                {t("whatsapp.template_preview")}
                             </div>
                             <div className="flex flex-col gap-4 justify-start items-center bg-[#F9F9FF] p-4 h-[180px] md:h-[420px] overflow-y-auto rounded-md">
                                 {template ? (
@@ -430,7 +432,7 @@ export function WhatsAppTemplatePopup({
                                     <div className="flex flex-col gap-2 h-full w-[50%] items-center justify-center">
                                         <img src={WhatsAppIconSvg} alt="" className="w-12 h-12" />
                                         <p className="text-xs md:text-md pb-2 text-center text-[var(--crm-btn-color)]">
-                                            Select a template to see live preview here
+                                            {t("whatsapp.preview_hint")}
                                         </p>
                                     </div>
                                 )}
@@ -440,7 +442,7 @@ export function WhatsAppTemplatePopup({
 
                     <DialogFooter className="flex justify-end gap-2 mt-2">
                         <Button variant="outline" onClick={handleDiscard}>
-                            Discard
+                            {t("common.discard")}
                         </Button>
                         <Button
                             onClick={handleSend}
@@ -448,7 +450,7 @@ export function WhatsAppTemplatePopup({
                             disabled={template === '' ? true : false}
                         >
                             <img src={SendIcon} alt="" className="w-4 h-4" />
-                            <span>Send</span>
+                            <span> {t("common.send")}</span>
                         </Button>
                     </DialogFooter>
                 </div>

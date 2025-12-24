@@ -1,6 +1,6 @@
 import axios from "axios"
 
-export const aiSummary = async (options: { email_log_id: number; user_id?: number }) => {
+export const aiSummary = async (options: { email_log_id: number; user_id?: number, lang?: string }) => {
   try {
     const { data } = await axios.post(
       `/ai/email_summary`, 
@@ -23,6 +23,14 @@ export const aiSummary = async (options: { email_log_id: number; user_id?: numbe
         subject: data.summary.subject || "",
         body: data.summary.body || "",
         to_recipient: data.summary.to_recipient || "",
+        classification: data.summary.classification || "",
+        scenario_name: data.summary.scenario_name || "",
+        action: data.summary.action || "",
+        confidence: data.summary.confidence || "",
+        summary_text: data.summary.text || "",
+        reply_subject: data.summary.subject || "",
+        reply_body: data.summary.body || "",
+        reply_to_recipient: data.summary.to_recipient || "",
         cached: data.cached || false,
       }
     }

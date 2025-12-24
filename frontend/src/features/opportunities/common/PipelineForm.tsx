@@ -8,6 +8,9 @@ import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { useTranslation } from "react-i18next"
+import { Card, CardContent } from '@/components/ui/card'
+
 
 export interface Stage {
     id: number;
@@ -48,7 +51,36 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
     const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
     const [checkingName, setCheckingName] = useState(false);
+          const { t, i18n } = useTranslation();
 
+useEffect(() => {
+        // Re-validate form when language changes to update error messages
+        if (nameError || Object.keys(stageErrors).length > 0) {
+            validateForm();
+        }
+    }, [i18n.language]); // Trigger when language changes
+        const validateForm = () => {
+        let hasError = false;
+        const newNameError = !pipelineName.trim() ? t("opportunity.add_opportunity.pipeline_required") : null;
+        const newStageErrors: Record<number, string> = {};
+
+        if (newNameError) {
+            setNameError(newNameError);
+            hasError = true;
+        } else {
+            setNameError(null);
+        }
+
+        stages.forEach(stage => {
+            if (!stage.name.trim()) {
+                newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
+                hasError = true;
+            }
+        });
+
+        setStageErrors(newStageErrors);
+        return !hasError;
+    };
     const validatePipelineName = async (name: string) => {
         if (isEdit) {
             return true;
@@ -230,7 +262,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         // Validate pipeline name
         if (!pipelineName.trim()) {
-            setNameError("Pipeline name is required.");
+            setNameError( t("opportunity.add_opportunity.pipeline_required"));
             hasError = true;
         } else {
             setNameError(null);
@@ -247,7 +279,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         const newStageErrors: Record<number, string> = {};
         stages.forEach(stage => {
             if (!stage.name.trim()) {
-                newStageErrors[stage.id] = "Stage name is required.";
+                newStageErrors[stage.id] = t("opportunity.add_opportunity.stage_required");
                 hasError = true;
             }
         });
@@ -284,11 +316,11 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
                 if (response)
                     await updatePipelineStages(reorderPayload);
-                toast.success("Pipeline updated successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_updated_successfully"), { duration: 3000 });
                 setSelectedPipeline(editDataId)
             } else {
                 await CreatePiplines(payload)
-                toast.success("Pipeline added successfully", { duration: 3000 });
+                toast.success(t("opportunity.pipeline_added_successfully"), { duration: 3000 });
             }
 
             resetForm();
@@ -325,156 +357,173 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
     return (
         <div className="space-y-4 max-h-[90vh] px-3">
-            {loading && (
-                <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
-                    <p className="mt-2 text-gray-600 text-sm">
-                        {isEdit ? "Loading " : "Submitting"} pipeline data...
-                    </p>
-                </div>
-            )}
+            {( loading ) ? (
+                // <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
+                //     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
+                //     <p className="mt-2 text-gray-600 text-sm">
+                //         {isEdit ? "Loading " : "Submitting"} pipeline data...
+                //     </p>
+                // </div>
+                <Card className="w-full rounded-xl bg-white shadow-sm">
+                    <CardContent className="grid grid-cols-12 gap-6 p-6">
+                        {[...Array(9)].map((_, i) => (
+                        <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+                            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+                            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+                        </div>
+                        ))}
+                        <div className="col-span-12 mt-6 flex justify-end gap-4">
+                            <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+                            <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+                        </div>
+                    </CardContent>
+                </Card>
+            ) : (
+            <>
+                <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
+                    {/* Pipeline Name */}
+                    <div className="space-y-2">
+                        <Label> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600 ml-[-6px]">*</span></Label>
+                        <Input
+                            placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
+                            value={pipelineName}
+                            maxLength={150}
+                            className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
+                            onChange={(e) => {
+                                setPipelineName(e.target.value);
+                                setNameError(null);
+                            }}
+                        />
+                        {nameError && (
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {nameError}
+                            </p>
+                        )}
+                        {duplicateNameError && (
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                <AlertCircle className="w-4 h-4" />
+                                {duplicateNameError}
+                            </p>
+                        )}
+                        {checkingName && (
+                            <p className="text-xs text-gray-500 mt-1">
+                            {t("opportunity.add_opportunity.check_availability")}
+                            </p>
+                        )}
+                    </div>
 
-            <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
-                {/* Pipeline Name */}
-                <div className="space-y-2">
-                    <Label>Pipeline Name<span className="text-red-600 ml-[-6px]">*</span></Label>
-                    <Input
-                        placeholder="Enter Pipeline Name"
-                        value={pipelineName}
-                        maxLength={150}
-                        className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
-                        onChange={(e) => {
-                            setPipelineName(e.target.value);
-                            setNameError(null);
-                        }}
-                    />
-                    {nameError && (
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
-                            <AlertCircle className="w-4 h-4" />
-                            {nameError}
-                        </p>
-                    )}
-                    {duplicateNameError && (
-                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
-                            <AlertCircle className="w-4 h-4" />
-                            {duplicateNameError}
-                        </p>
-                    )}
-                    {checkingName && (
-                        <p className="text-xs text-gray-500 mt-1">
-                            Checking availability...
-                        </p>
-                    )}
-                </div>
-
-                {/* Stages */}
-                <div className="flex items-end w-full gap-2">
-                    <div className="space-y-4 w-2/3">
-                        {stages.map((stage, index) => (
-                            <div
-                                key={stage.id}
-                                className={`flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4 w-full p-3 rounded-lg border border-gray-200 transition-all duration-200 ${draggedStage?.id === stage.id ? 'bg-blue-50' : 'bg-white'
-                                    }`}
-                                draggable
-                                onDragStart={(e) => handleDragStart(e, stage)}
-                                onDragEnd={handleDragEnd}
-                                onDragOver={handleDragOver}
-                                onDragLeave={handleDragLeave}
-                                onDrop={(e) => handleDrop(e, stage)}
-                            >
-                                {/* Drag Handle */}
+                    {/* Stages */}
+                    <div className="flex items-end w-full gap-2">
+                        <div className="space-y-4 w-2/3">
+                            {stages.map((stage, index) => (
                                 <div
-                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mb-3"
+                                    key={stage.id}
+                                    className={`flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4 w-full p-3 rounded-lg border border-gray-200 transition-all duration-200 ${draggedStage?.id === stage.id ? 'bg-blue-50' : 'bg-white'
+                                        }`}
                                     draggable
                                     onDragStart={(e) => handleDragStart(e, stage)}
+                                    onDragEnd={handleDragEnd}
+                                    onDragOver={handleDragOver}
+                                    onDragLeave={handleDragLeave}
+                                    onDrop={(e) => handleDrop(e, stage)}
                                 >
-                                    <GripVertical className="w-5 h-5" />
-                                </div>
+                                    {/* Drag Handle */}
+                                    <div
+                                        className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mb-3"
+                                        draggable
+                                        onDragStart={(e) => handleDragStart(e, stage)}
+                                    >
+                                        <GripVertical className="w-5 h-5" />
+                                    </div>
 
-                                <div className="flex-1 space-y-2 w-full min-w-0">
-                                    <Label>
-                                        Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)<span className="text-red-600">*</span></span>}
-                                    </Label>
-                                    <Input
-                                        placeholder="Enter Stage Name"
-                                        value={stage.name}
-                                        maxLength={150}
-                                        required
-                                        className={stageErrors[stage.id] ? "border-destructive" : ""}
-                                        onChange={(e) => {
-                                            setStages(
-                                                stages.map((s) =>
-                                                    s.id === stage.id ? { ...s, name: e.target.value } : s
-                                                )
-                                            );
-                                            // Clear error when user starts typing
-                                            if (stageErrors[stage.id]) {
-                                                setStageErrors(prev => {
-                                                    const newErrors = { ...prev };
-                                                    delete newErrors[stage.id];
-                                                    return newErrors;
-                                                });
-                                            }
-                                        }}
-                                    />
-                                    {stageErrors[stage.id] && (
-                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {stageErrors[stage.id]}
-                                        </p>
-                                    )}
-                                </div>
+                                    <div className="flex-1 space-y-2 w-full min-w-0">
+                                        <Label>
+                                        {t("opportunity.add_opportunity.stage")}{index + 1} {stage.isInitial && <span className="text-xs text-blue-500">({t('common.initial_stage')})<span className="text-red-600">*</span></span>}
+                                        </Label>
+                                        <Input
+                                            placeholder= {t("opportunity.add_opportunity.placeholder_stage_name")}
+                                            value={stage.name}
+                                            maxLength={150}
+                                            required
+                                            className={stageErrors[stage.id] ? "border-destructive" : ""}
+                                            onChange={(e) => {
+                                                setStages(
+                                                    stages.map((s) =>
+                                                        s.id === stage.id ? { ...s, name: e.target.value } : s
+                                                    )
+                                                );
+                                                // Clear error when user starts typing
+                                                if (stageErrors[stage.id]) {
+                                                    setStageErrors(prev => {
+                                                        const newErrors = { ...prev };
+                                                        delete newErrors[stage.id];
+                                                        return newErrors;
+                                                    });
+                                                }
+                                            }}
+                                        />
+                                        {stageErrors[stage.id] && (
+                                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                                                <AlertCircle className="w-4 h-4" />
+                                                {stageErrors[stage.id]}
+                                            </p>
+                                        )}
+                                    </div>
 
-                                {/* Fixed width delete button container */}
-                                <div className="flex-shrink-0 w-24 sm:w-28">
-                                    {stages.length > 1 && (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="w-full mt-0 sm:mt-6 text-red-500 hover:text-red-600 hover:bg-red-50 flex items-center justify-center gap-1.5"
-                                            onClick={() => handleDeleteStage(stage.id)}
-                                            disabled={stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id}
-                                        >
-                                            <Trash2 className="w-4 h-4 flex-shrink-0" />
-                                            <span className="text-sm">
-                                                {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? 'Deleting...' : 'Delete'}
-                                            </span>
-                                        </Button>
-                                    )}
+                                    {/* Fixed width delete button container */}
+                                    <div className="flex-shrink-0 w-24 sm:w-28">
+                                        {stages.length > 1 && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="w-full mt-0 sm:mt-6 text-red-500 hover:text-red-600 hover:bg-red-50 flex items-center justify-center gap-1.5"
+                                                onClick={() => handleDeleteStage(stage.id)}
+                                                disabled={stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id}
+                                            >
+                                                <Trash2 className="w-4 h-4 flex-shrink-0" />
+                                                <span className="text-sm">
+                                                    {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? t("common.deleting") : t("common.delete")}
+                                                </span>
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                        <div ref={stagesEndRef} />
+                            ))}
+                            <div ref={stagesEndRef} />
+                        </div>
+                        <Button
+                            variant="ghost"
+                            className="flex items-center gap-2 w-full sm:w-auto mb-3"
+                            onClick={handleAddStage}
+                        >
+                            <img src="/images/pipeline/addpipline.svg" alt="add-pipline" />  {t("opportunity.add_opportunity.add_stage")}
+                        </Button>
                     </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-end gap-2">
                     <Button
-                        variant="ghost"
-                        className="flex items-center gap-2 w-full sm:w-auto mb-3"
-                        onClick={handleAddStage}
+                        variant="outline"
+                        onClick={() => {
+                            resetForm();
+                            navigate({ to: `/${identifier}/opportunities` });
+                        }}
+                        className=""
                     >
-                        <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
+                        {t("common.cancel")}
+                        </Button>
+
+                    <Button
+                        onClick={handleSubmit}
+                        className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    >
+                        {isEdit ? 
+                        t("common.update") :  t("common.submit")}
                     </Button>
                 </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-end gap-2">
-                <Button
-                    variant="outline"
-                    onClick={() => {
-                        resetForm();
-                        navigate({ to: `/${identifier}/opportunities` });
-                    }}
-                    className=""
-                >
-                    Cancel
-                </Button>
-                <Button
-                    onClick={handleSubmit}
-                    className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
-                >
-                    {isEdit ? "Update" : "Submit"}
-                </Button>
-            </div>
+            </>
+            )}
         </div>
-    );
-}
+    )}

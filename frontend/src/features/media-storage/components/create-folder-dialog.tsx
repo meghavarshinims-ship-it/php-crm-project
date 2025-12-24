@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useTranslation } from "react-i18next"
+
 
 interface CreateFolderDialogProps {
   open: boolean
@@ -26,26 +28,62 @@ export function CreateFolderDialog({
   isLoading = false,
 }: CreateFolderDialogProps) {
   const [folderName, setFolderName] = useState('')
+  const [error, setError] = useState('')
+
+  const validateFolderName = (name: string): boolean => {
+    // Allow only alphanumeric characters and spaces
+    const regex = /^[a-zA-Z0-9\s]+$/
+    
+    if (!name.trim()) {
+      setError(t("assets.folder_name_required"))
+      return false
+    }
+
+    if (name.trim().length > 50) {
+      setError(t("assets.folder_name_exceeds"))
+      return false
+    }
+    
+    if (!regex.test(name)) {
+      setError(t("assets.capital_folder_name"))
+      return false
+    }
+    
+    setError('')
+    return true
+  }
+
+  const handleFolderNameChange = (value: string) => {
+    setFolderName(value)
+    if (value.trim()) {
+      validateFolderName(value)
+    } else {
+      setError('')
+    }
+  }
 
   const handleCreate = async () => {
-    if (folderName.trim()) {
+    if (validateFolderName(folderName)) {
       await onCreateFolder(folderName.trim())
       setFolderName('')
+      setError('')
       onOpenChange(false)
     }
   }
 
   const handleCancel = () => {
     setFolderName('')
+    setError('')
     onOpenChange(false)
   }
+  const { t } = useTranslation();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className='sm:max-w-md' hideClose>
         <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
           <DialogTitle className='text-xl font-semibold'>
-            Create Folder
+           {t("assets.create_folder")}
           </DialogTitle>
           <Button
             variant='ghost'
@@ -63,20 +101,23 @@ export function CreateFolderDialog({
               htmlFor='folderName'
               className='text-muted-foreground text-sm font-medium mb-1'
             >
-              Folder Name<span className='text-red-500 -ml-2'>*</span>
+                 {t("assets.folder_name")}<span className='text-red-500 -ml-2'>*</span>
             </Label>
             <Input
               id='folderName'
               value={folderName}
-              onChange={(e) => setFolderName(e.target.value)}
-              placeholder='Enter folder name'
-              className='border-gray-200'
+              onChange={(e) => handleFolderNameChange(e.target.value)}
+              placeholder={t("assets.placeholder_folder_name")}
+              className={`border-gray-200 ${error ? 'border-red-500' : ''}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleCreate()
                 }
               }}
             />
+            {error && (
+              <p className='text-red-500 text-xs mt-1'>{error}</p>
+            )}
           </div>
 
           <div className='flex justify-end gap-3 pt-4'>
@@ -86,7 +127,7 @@ export function CreateFolderDialog({
               className='flex items-center gap-2 bg-transparent'
             >
               <X className='h-4 w-4 hidden' />
-              Cancel
+               {t("common.cancel")}
             </Button>
             <Button
               onClick={handleCreate}
@@ -98,7 +139,7 @@ export function CreateFolderDialog({
               ) : (
                 <Plus className='h-4 w-4 hidden' />
               )}
-              Create
+               {t("assets.button_create")}
             </Button>
           </div>
         </div>

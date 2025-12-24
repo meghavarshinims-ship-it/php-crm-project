@@ -15,6 +15,8 @@ import { CustomFormMessage } from "./FormMessage"
 import type { Contact } from "@/types/contact"
 import type { UseFormReturn, FieldError } from "react-hook-form"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
+
 
 interface Option {
   label: string
@@ -27,6 +29,7 @@ interface Props {
   placeholder: any
   options: Option[]
   form: UseFormReturn<Contact>
+  className?: string
   onValueChange?: (val: string) => void
   //   disabled?: boolean;
   rules?: any
@@ -44,6 +47,7 @@ export const SelectField = ({
   onValueChange,
 }: Props) => {
 
+  const { t } = useTranslation()
   const [searchTerm, setSearchTerm] = useState('');
   const filteredOptions = options.filter(opt =>
     opt.label.toLowerCase().includes(searchTerm.toLowerCase())
@@ -80,7 +84,7 @@ export const SelectField = ({
                   <div className="px-4 py-2 sticky top-[-5px] bg-white z-10">
                     <input
                       className="w-full border rounded p-1 text-sm"
-                      placeholder="Search..."
+                      placeholder={t('common.searching')}
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                     />
@@ -98,7 +102,7 @@ export const SelectField = ({
                     ))
                   ) : (
                     <div className="px-4 py-2 text-muted-foreground text-sm">
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </SelectContent >

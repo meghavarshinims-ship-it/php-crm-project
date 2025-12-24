@@ -28,21 +28,24 @@ import { useUploadCalendarLogo } from '../hooks/useUploadCalendarLogo'
 import { ICalendar } from '../types'
 import AvailabilityScheduler from './availability'
 
-const calendarSchema = z.object({
-  calendarName: z.string().min(1, 'Calendar name is required'),
-  description: z.string().optional(),
-  teamMember: z.string().min(1, 'Team member is required'),
-  customUrl: z.string().min(1, 'Custom URL is required'),
-  logo: z.string().optional(),
-  meeting_colour: z.string().min(1, 'Please select a meeting colour'),
-})
-
-type CalendarForm = z.infer<typeof calendarSchema>
+import { useTranslation } from 'react-i18next'
 
 export default function UpdateCalendar() {
+  const { t } = useTranslation()
   const { id, identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/$id/',
   })
+
+  const calendarSchema = z.object({
+    calendarName: z.string().min(1, t('calendar.validation.calendar_name_required')),
+    description: z.string().optional(),
+    teamMember: z.string().min(1, t('calendar.validation.team_member_required')),
+    customUrl: z.string().min(1, t('calendar.validation.custom_url_required')),
+    logo: z.string().optional(),
+    meeting_colour: z.string().min(1, t('calendar.validation.meeting_color_required')),
+  })
+
+  type CalendarForm = z.infer<typeof calendarSchema>
 
   const { data: calendarData } = useGetCalendar(id)
   const { mutateAsync: updateCalendar, isPending: isUpdating } =
@@ -69,7 +72,7 @@ export default function UpdateCalendar() {
 
   const { mutateAsync: uploadLogo, isPending: isUploading } =
     useUploadCalendarLogo()
-
+   const { i18n } = useTranslation()
   // Debounce search value to avoid too many API calls
   const debouncedSearchValue = useDebounce(searchValue, 500) // 300ms delay
 
@@ -77,6 +80,7 @@ export default function UpdateCalendar() {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
+      lang: i18n.language,
     }
   )
 
@@ -117,7 +121,7 @@ export default function UpdateCalendar() {
   const onSubmit = async (data: CalendarForm) => {
     console.log('✅ Submit payload:', data)
     if (!logo) {
-      setFileError('Please upload a logo')
+      setFileError(t('calendar.please_upload_logo'))
       return
     }
 
@@ -132,10 +136,10 @@ export default function UpdateCalendar() {
       },
     })
       .then(() => {
-        toast.success('Calendar updated successfully!', { duration: 3000 })
+        toast.success(t('calendar.calendar_updated_success'), { duration: 3000 })
       })
       .catch((error) => {
-        toast.error(`Failed to update calendar: ${error.message}`, {
+        toast.error(`${t('calendar.update_failed')}: ${error.message}`, {
           duration: 3000,
         })
       })
@@ -161,13 +165,13 @@ export default function UpdateCalendar() {
                   value='meeting-details'
                   className='data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-0 border-b-2 border-transparent bg-transparent p-2 px-4 py-2 font-medium text-gray-500 transition-colors'
                 >
-                  Meeting Details
+                  {t('calendar.meeting_details')}
                 </TabsTrigger>
                 <TabsTrigger
                   value='availability'
                   className='data-[state=active]:border-primary data-[state=active]:text-primary rounded-none border-0 border-b-2 border-transparent bg-transparent p-2 px-4 py-2 font-medium text-gray-500 transition-colors'
                 >
-                  Availability
+                  {t('calendar.availability')}
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -193,7 +197,7 @@ export default function UpdateCalendar() {
                         onChange={handleLogoChange}
                       />
                       <div>
-                        <div className='font-bold'>Calendar Logo</div>
+                        <div className='font-bold'>{t('calendar.calendar_logo')}</div>
                         <Button
                           type='button'
                           size='sm'
@@ -216,7 +220,7 @@ export default function UpdateCalendar() {
                           ) : (
                             <UploadCloudIcon className='mr-2 h-4 w-4' />
                           )}
-                          {logo ? 'Remove' : 'Upload'}
+                          {logo ? t('calendar.remove') : t('calendar.upload')}
                         </Button>
                       </div>
                     </div>
@@ -229,10 +233,10 @@ export default function UpdateCalendar() {
                         name='calendarName'
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Calendar Name</FormLabel>
+                            <FormLabel>{t('calendar.calendar_name')}</FormLabel>
                             <FormControl>
                               <Input
-                                placeholder='Enter Calendar Name'
+                                placeholder={t('calendar.enter_calendar_name')}
                                 {...field}
                               />
                             </FormControl>
@@ -249,10 +253,10 @@ export default function UpdateCalendar() {
                       name='description'
                       render={({ field }) => (
                         <FormItem className='col-span-2'>
-                          <FormLabel>Description</FormLabel>
+                          <FormLabel>{t('calendar.description')}</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder='Enter Description'
+                              placeholder={t('calendar.enter_description')}
                               {...field}
                             />
                           </FormControl>
@@ -270,14 +274,14 @@ export default function UpdateCalendar() {
                       name='teamMember'
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Team Member</FormLabel>
+                          <FormLabel>{t('calendar.select_team_member')}</FormLabel>
                           <FormControl>
                             <SearchableSelect
                               value={field.value}
                               onValueChange={field.onChange}
-                              placeholder='Select Team Member'
-                              searchPlaceholder='Search team members...'
-                              emptyMessage='No team member found.'
+                              placeholder={t('calendar.select_team_member')}
+                              searchPlaceholder={t('calendar.search_team_members')}
+                              emptyMessage={t('calendar.no_team_member_found')}
                               className='w-full'
                               onSearch={async (value) => {
                                 setSearchValue(value)
@@ -305,7 +309,7 @@ export default function UpdateCalendar() {
                       name='customUrl'
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Custom URL</FormLabel>
+                          <FormLabel>{t('calendar.custom_url')}</FormLabel>
                           <FormControl>
                             <div className='flex items-stretch'>
                               <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
@@ -329,7 +333,7 @@ export default function UpdateCalendar() {
                       name='meeting_colour'
                       render={({ field }) => (
                         <FormItem className='col-span-2'>
-                          <FormLabel>Meeting Color</FormLabel>
+                          <FormLabel>{t('calendar.meeting_color')}</FormLabel>
                           <FormControl>
                             <div className='flex items-center gap-3'>
                               {[
@@ -372,7 +376,7 @@ export default function UpdateCalendar() {
                       {isUpdating ? (
                         <Loader2 className='h-4 w-4 animate-spin' />
                       ) : null}
-                      Save
+                      {t('calendar.save')}
                     </Button>
                   </div>
                 </div>

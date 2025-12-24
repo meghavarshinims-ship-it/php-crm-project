@@ -30,6 +30,7 @@ import {
 } from "@/api/openai";
 import { DeleteOpenAIDetails } from "./DeleteOpenAIDetails";
 import { useIntegration } from "./IntegrationContext";
+import { useConnectionStatusStore } from "@/stores/connectionStatus";
 
 const formSchema = z.object({
   key: z.string().min(1, "API Key is required"),
@@ -111,6 +112,7 @@ export const ConnectOpenAI = ({
       setOpen(false);
       setViewOpen(true);
       setOpenAIConnected(true);
+      useConnectionStatusStore.getState().setOpenAIConnectionStatus(true);
     } catch {
       toast.error("Failed to save OpenAI config", { duration: 3000 });
     } finally {
@@ -126,6 +128,7 @@ export const ConnectOpenAI = ({
       setViewOpen(false);
       toast.error("OpenAI config deleted!", { duration: 3000 });
       setOpenAIConnected(false);
+      useConnectionStatusStore.getState().setOpenAIConnectionStatus(false);
     } catch {
       toast.error("Failed to delete OpenAI config", { duration: 3000 });
     } finally {
@@ -138,6 +141,7 @@ export const ConnectOpenAI = ({
       setSavedConfig(configData);
       form.reset(configData);
       setOpenAIConnected(true);
+      useConnectionStatusStore.getState().setOpenAIConnectionStatus(true);
     } else {
       (async () => {
         try {
@@ -147,6 +151,7 @@ export const ConnectOpenAI = ({
             setSavedConfig(data);
             form.reset(data);
             setOpenAIConnected(true);
+            useConnectionStatusStore.getState().setOpenAIConnectionStatus(true);
           }
         } catch {
           // ignore if not configured

@@ -1,4 +1,5 @@
 import React, { useMemo, useCallback, useState } from "react"
+import { useTranslation } from "react-i18next"
 // import { ColumnDef } from "@tanstack/react-table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -54,6 +55,7 @@ const CompanyTableSkeleton: React.FC = () => (
 const CompanyListView: React.FC = () => {
   const navigate = useNavigate()
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
+  const { t, i18n } = useTranslation()
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
   const { company } = useAuth()
@@ -64,10 +66,11 @@ const CompanyListView: React.FC = () => {
     data: companies,
     isLoading,
     isError,
-  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0) as {
+  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0, i18n.language) as {
     data?: CompanyListResponse
     isLoading: boolean
     isError: boolean
+    
   }
 
   // ✅ Handlers
@@ -83,15 +86,17 @@ const CompanyListView: React.FC = () => {
 
   // ✅ Columns
  const companyColumns = useMemo(
-    () => getCompanyColumns({isReseller}),
-    [ isReseller]
+    () => getCompanyColumns({isReseller, t}),
+    [ isReseller, t]
   )
 
   // ✅ Error state
   if (isError) {
     return (
       <Card className="p-6 text-center text-red-600">
-        Failed to load company data. Please try again later.
+        {t("company.errors.load_failed", {
+          defaultValue: "Failed to load company data. Please try again later.",
+        })}
       </Card>
     )
   }
@@ -103,7 +108,7 @@ const CompanyListView: React.FC = () => {
   } else if (!companies?.data?.length) {
     content = (
       <div className="p-8 text-center text-gray-500 border-t">
-        No companies found.
+        {t("company.empty", { defaultValue: "No companies found." })}
       </div>
     )
   } else {

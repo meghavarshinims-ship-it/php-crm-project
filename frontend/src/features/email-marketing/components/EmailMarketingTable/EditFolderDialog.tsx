@@ -6,6 +6,23 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useUpdateEmailFolder } from "../../hooks/useEmailTemplates"
+import { useTranslation } from "react-i18next"
+
+// ✅ Folder name validation function
+const folderNameRegex = /^[A-Za-z0-9\s'-]+$/;
+
+const validateFolderName = (
+  label: string,
+  value: string,
+  min = 3,
+  max = 50
+): string | undefined => {
+  if (!value.trim()) return `${label} is required`;
+  if (value.length < min) return `${label} must be at least ${min} characters`;
+  if (value.length > max) return `${label} cannot exceed ${max} characters`;
+  if (!folderNameRegex.test(value)) return `${label} cannot contain special characters`;
+  return undefined;
+};
 
 interface EditFolderDialogProps {
   open: boolean
@@ -15,19 +32,37 @@ interface EditFolderDialogProps {
 
 export default function EditFolderDialog({ open, onClose, folder }: EditFolderDialogProps) {
   const [name, setName] = useState("")
-  const [error, setError] = useState("")
+  const [error, setError] = useState<string | undefined>("")
   const { mutate: updateFolder } = useUpdateEmailFolder()
+            const { t } = useTranslation();
 
+  // ✅ Reset folder name every time the dialog opens
   useEffect(() => {
-    if (folder) setName(folder.name)
-  }, [folder])
+    if (open && folder) {
+      setName(folder.name)
+      setError(undefined)
+    }
+  }, [open, folder])
+
+  const handleFieldChange = (value: string) => {
+    setName(value)
+
+    // live validation
+    const err = validateFolderName("Folder name", value, 3, 50)
+    setError(err)
+  }
 
   const handleSave = () => {
-    if (!name.trim()) {
-      setError("Folder name is required")
+    const err = validateFolderName("Folder name", name, 3, 50)
+    if (err) {
+      setError(err)
       return
     }
-    updateFolder({ id: folder.id, payload: { name } })
+
+    if (folder) {
+      updateFolder({ id: folder.id, payload: { name } })
+    }
+
     onClose()
   }
 
@@ -35,24 +70,25 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Rename Folder</DialogTitle>
+          <DialogTitle> {t("email_template.rename_folder")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-2">
-          <Label htmlFor="folderName">Folder Name<span className="text-red-500 -ml-2">*</span></Label>
+          <Label htmlFor="folderName">
+             {t("email_template.folder_name")}<span className="text-red-500 -ml-2">*</span>
+          </Label>
           <Input
             id="folderName"
             value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              if (e.target.value.trim()) setError("")
-            }}
+            onChange={(e) => handleFieldChange(e.target.value)}
             className={error ? "border-red-500" : ""}
+            placeholder= {t("email_template.placeholder_folder_name")}
+            autoComplete="off"
           />
           {error && <p className="text-red-500 text-sm">{error}</p>}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave}>Save</Button>
+          <Button variant="outline" onClick={onClose}> {t("email_template.cancel")}</Button>
+          <Button onClick={handleSave}> {t("email_template.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

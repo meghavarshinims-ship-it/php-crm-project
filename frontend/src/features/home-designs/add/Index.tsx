@@ -10,10 +10,13 @@ import EmployeesProvider from '@/features/employees/context/employees-context'
 import HomeDesignsForm from '../HomeDesignsForm'
 //import FileManagement from '../components/FileManagement/FileManagement'
 import FileManagement from '@/features/community/$id/file-management'
+import { useTranslation } from 'react-i18next'
+
 
 // pages/HomeDesignsPage.tsx
 
 function Index(): React.ReactElement {
+  const { t } = useTranslation()
   const { identifier, homeDesignId } = useParams({ strict: false })
   const isEditMode = !!homeDesignId
 
@@ -25,10 +28,10 @@ function Index(): React.ReactElement {
         backTo={`/${identifier}/home-designs/`}
       >
         <p className='text-lg font-semibold'>
-          {isEditMode ? 'Edit Home Design' : 'Add Home Design'}
+          {isEditMode ? t('homeDesign.edit_home_design') : t('homeDesign.add_home_design')}
         </p>
       </PageHeader>
-      <Main className='px-4 py-4'>
+      <Main className='px-4 py-4 bg-white'>
         {isEditMode ? (
           <Tabs defaultValue='homeDesign'>
             <div className='w-full'>
@@ -37,14 +40,14 @@ function Index(): React.ReactElement {
                   value='homeDesign'
                   className='rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600'
                 >
-                  Home Design
+                  {t('homeDesign.home_design')}
                 </TabsTrigger>
 
                 <TabsTrigger
                   value='fileManagement'
                   className='rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600'
                 >
-                  Gallery
+                  {t('homeDesign.gallery')}
                 </TabsTrigger>
               </TabsList>
             </div>

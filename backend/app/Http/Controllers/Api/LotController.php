@@ -14,6 +14,10 @@ class LotController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $request->merge([
+            'translation' => true,
+            'lang' => $request->get('lang', 'en'),
+        ]);
         $lots = Lot::with(['community', 'homeDesign', 'buyer', 'salesAgent', 'constructionTracking', 'preConstructionSchedule', 'lotStatus'])
             ->applyFilters($request->all())
             ->paginateData($limit);
@@ -83,6 +87,10 @@ class LotController extends Controller
     public function qmiLots(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $request->merge([
+            'translation' => true,
+            'lang' => $request->get('lang', 'ar'),
+        ]);
         $categoryIds = $request->has('category_ids')
             ? explode(',', $request->category_ids)
             : [1, 5];
@@ -339,37 +347,44 @@ class LotController extends Controller
         }
         return null;
     }
-    public function getBusinessLogo()
-    {
-        try {
-            $request = new \Illuminate\Http\Request();
-            $businessProfileController = new BusinessProfileController();
-            $response = $businessProfileController->getCompanyLogo($request);
-            if ($response->getStatusCode() === 200) {
-                $data = json_decode($response->getContent(), true);
-                return $data['data']['logo'] ?? null;
-            }
-            return null;
-        } catch (\Exception $e) {
-            return null;
+     public function getBusinessLogo()
+{
+    try {
+        $request = new Request();
+
+        $businessProfileController = app(BusinessProfileController::class);
+
+        $response = $businessProfileController->getCompanyLogo($request);
+
+        if ($response->getStatusCode() === 200) {
+            $data = json_decode($response->getContent(), true);
+            return $data['data']['logo'] ?? null;
         }
+
+        return null;
+    } catch (\Throwable $e) {
+        return null;
     }
-    public function getBusinessName()
-    {
-        try {
-            $request = new \Illuminate\Http\Request();
-            $businessProfileController = new BusinessProfileController();
-            $response = $businessProfileController->getBusinessProfile($request);
-            if ($response->getStatusCode() === 200) {
-                $data = json_decode($response->getContent(), true);
-                //log::info($data['data']);
-                return $data['data'] ?? null;
-            }
-            return null;
-        } catch (\Exception $e) {
-            return null;
+}
+   public function getBusinessName()
+{
+    try {
+        $request = new Request();
+
+        $businessProfileController = app(BusinessProfileController::class);
+
+        $response = $businessProfileController->getBusinessProfile($request);
+
+        if ($response->getStatusCode() === 200) {
+            $data = json_decode($response->getContent(), true);
+            return $data['data'] ?? null;
         }
+
+        return null;
+    } catch (\Throwable $e) {
+        return null;
     }
+}
     /**
      * Clean email data to prevent encoding issues
      */

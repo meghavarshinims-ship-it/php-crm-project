@@ -29,18 +29,13 @@ import {
     EmailCard,
     createDownloadHandler
 } from '@/components/EmailThreadComponent'
-import CreationModel from "./common/CreationModel";
+import CreationModel, { getFileIcons } from "./common/CreationModel";
 import { useContactStore } from "@/stores/contactStore";
 import ConfirmDeleteMailLog from "./dialogs/ConfirmDeleteMailLog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import ConfirmDeleteNotes from "./dialogs/ConfirmDeleteNotes";
 import ConfirmDeleteTask from "./dialogs/ConfirmDeleteTask";
-import pdfIcon from "@/assets/PDF.svg"
-import jpgIcon from "@/assets/JPEG.svg"
-import pngIcon from "@/assets/PNG.svg"
-import csvIcon from "@/assets/CSV.svg"
-import zipIcon from "@/assets/ZIP.svg"
 import uploadFromDeviceIcon from "@/assets/uploadFromDeviceIcon.svg"
 import EmailAttachedFile from "@/assets/Contact/EmailAttachedFile.svg"
 import EmailAttachedFile1 from "@/assets/Contact/EmailAttachedFile1.svg"
@@ -73,6 +68,7 @@ import EmptyNoTask from "@/assets/Contact/3notask.svg"
 import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 import { useSearch } from "@tanstack/react-router";
 import { GroupedListRenderer } from "@/features/opportunities/common/GroupedListRenderer"
+import { useTranslation } from "react-i18next"
 import axios from "axios"
 
 // Import TanStack Query hooks
@@ -91,6 +87,8 @@ import {
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { DocumentViewer } from "@/components/DocumentViewer"
+import { t } from "i18next"
 
 type CallRecord = {
     id: number;
@@ -113,6 +111,7 @@ type TransformedCall = {
 };
 
 function transformCalls(rawData: CallRecord[], contactDataById: Record<string, any>) {
+    //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.formatted_created_at);
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -135,7 +134,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
-            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? "Primary No" : "Secondary No",
+            type: item.contact?.phone_no && contactDataById.phone_no === item.contact?.phone_no ? t("contact.details.primary_no") : t("contact.details.secondary_no"),
             date: formattedDate,
             time: time,
             duration: item.formatted_duration,
@@ -212,7 +211,7 @@ const getIndianTime = (date: string) => {
     return istTime12
 }
 
-const formateMessageLog = (messages: any[]) => {
+export const formateMessageLog = (messages: any[]) => {
     const grouped: Record<string, any[]> = {}
     messages.forEach((message) => {
         const msgResponse = JSON.parse(message.response);
@@ -357,9 +356,10 @@ export function MessageAttachments({ msg, downloadFileFromChat }: any) {
 }
 
 function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
+    const { t } = useTranslation();
     const getDateLabel = (date: Date) => {
-        if (isToday(date)) return "Today";
-        if (isYesterday(date)) return "Yesterday";
+        if (isToday(date)) return t("common.today");
+        if (isYesterday(date)) return t("common.yesterday");
         return format(date, "dd MMM yyyy");
     };
     const chatsLoading = useContactStore((state) => state.chatsLoading);
@@ -544,7 +544,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
     );
 }
 
-interface Message {
+export interface Message {
     id: number;
     sender: 'me' | 'other';
     name: string;
@@ -564,7 +564,7 @@ interface ChatSectionProps {
     contactData: any
 }
 
-function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
@@ -689,7 +689,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
     const handleTemplateSend = async () => {
         if (!selectedWhatsAppTemplate) {
-            toast.error('Please select a template first!', { duration: 3000 });
+            toast.error(t('contact.details.whatsapp_messanger.select_template_first'), { duration: 3000 });
             return;
         }
 
@@ -712,7 +712,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
 
             invalidateContactQueries(contactId);
-            toast.success('Template message sent successfully!', { duration: 3000 });
+            toast.success(t('contact.details.whatsapp_messanger.template_sent_success'), { duration: 3000 });
 
             setSelectedWhatsAppTemplate(null as any);
             setOpenStartWithTemplate(false);
@@ -721,7 +721,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         } catch (error: any) {
             console.error('Error sending template:', error);
             updateMessageStatus(messageId, 'failed');
-            let errorMsg = 'Failed to send template message!';
+            let errorMsg = t('contact.details.whatsapp_messanger.template_send_failed');
             if (error?.response?.data?.message) {
                 errorMsg = error.response.data.message;
             } else if (error?.message) {
@@ -735,7 +735,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
     const handleSend = async (number: string, inputValue?: any) => {
         const text = inputValue || input;
-        if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
+        if (!text.trim() && attachments.length === 0) return toast.error(t('contact.details.sms.enter_message'), { duration: 3000 });
 
         const messageId = Date.now();
         const type = isWhatsApp ? "WHATSAPP" : "SMS";
@@ -774,12 +774,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
 
                 invalidateContactQueries(contactId);
-                toast.success("Message sent successfully!", { duration: 3000 });
+                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
             } catch (error: any) {
                 console.error("Error sending message:", error);
                 updateMessageStatus(messageId, "failed");
 
-                let errorMsg = "Failed to send message!";
+                let errorMsg = t('contact.details.sms.message_send_failed');
                 if (error?.response?.data?.message) {
                     errorMsg = error.response.data.message;
                 } else if (error?.message) {
@@ -793,7 +793,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
             setInput("");
         } else {
-            toast.error("Please check your message details!", { duration: 3000 });
+            toast.error(t('contact.details.sms.check_message_details'), { duration: 3000 });
         }
     };
 
@@ -855,6 +855,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         }
     }, [selectedWhatsAppTemplate]);
 
+    const { t } = useTranslation();
     return (
         <>
             <div className="sticky top-0 bg-white p-3 border-b flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
@@ -871,7 +872,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between">
                                 <div className="flex items-center gap-1">
-                                    <span>From: </span>
+                                    <span>{t("contact.details.sms.from")}: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig?.['whatsapp_from_number'] : (twilioConfig?.TWILIO_FROM ? twilioConfig.TWILIO_FROM.replace(/\D/g, "") : "")}</span>
                                 </div>
                             </button>
@@ -893,7 +894,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                         <PopoverTrigger asChild>
                             <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
-                                    <span>To: </span>
+                                    <span>{t("contact.details.sms.to")}: </span>
                                     <span className="font-medium text-gray-800">{isWhatsApp ? sanitizedPhone : (plusPhone || contactData?.phone_no || "")}</span>
                                 </div>
                             </button>
@@ -913,13 +914,13 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 </div>
             </div>
 
-            <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
+            <div className={`flex-1 overflow-y-auto p-3 space-y-4 h-full bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {messages.length === 0 ?
                     (
                         <EmptyCardState
                             imageSrc={EmptyNoText}
-                            title="No messages yet."
-                            description="Start a new chat to stay connected."
+                            title={t("inbox.no_message")}
+                            description={t("contact.details.sms.empty_message")}
                         />
                     ) :
                     (
@@ -935,12 +936,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
             ) :
                 <>
-                    {!isWhatsApp || (canSendCustomMessage.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                    {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
+                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
-                                        Please add a phone number to send messages.
+                                        {t("contact.details.sms.phone_no_miss")}
                                     </div>
                                 ) :
                                     (
@@ -976,7 +977,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
                                                 className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                                                placeholder="Start typing..."
+                                                placeholder={t("common.start_typing")}
                                             />
 
                                             {isWhatsApp && <Popover>
@@ -1027,24 +1028,24 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            Connect Twillio
+                                         { t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
-                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
                             : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
-                                        Please add a phone number to send messages.
+                                        {t("contact.details.sms.phone_no_miss")}
                                     </div>
                                 ) :
                                     (
                                         <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
-                                                <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                                <p className="font-semibold text-xs">{t("contact.details.whatsapp_messanger.template_miss_msg")}</p>
+                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">{t("contact.details.whatsapp_messanger.use_template")}</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -1052,7 +1053,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            Connect WhatsApp
+                                            {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                                         </Button>
                                     </div>
                                 ))}
@@ -1087,6 +1088,7 @@ type Email = {
     tagCount?: number
     isStarred?: boolean
     isImportant?: boolean
+    connected_email?: string
 }
 
 type EmailHistoryProps = {
@@ -1127,11 +1129,12 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
+        contactId: email?.contact_id ? Number(email?.contact_id) : null,
         attachments: email.attachments || [],
-        replies: email.replies.map((reply: any) => formatEmail(reply)),
+        replies: email.replies?.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
-        status: email.status
+        status: email.status,
+        connected_email: email.connected_email,
     }
 }
 
@@ -1182,7 +1185,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
         const normalizedContactId = resolveContactId(emailContactId);
         if (!normalizedContactId) {
-            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            toast.error(t('contact.details.unable_identify_contact_email'), { duration: 3000 });
             return;
         }
 
@@ -1208,19 +1211,19 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const isEmpty =
         Object.keys(groupedEmails).length === 0 ||
         Object.values(groupedEmails).every((emails: any) => emails.length === 0)
-
+    const { t } = useTranslation();
     if (isEmpty) {
         return (
             <div className="flex flex-col py-12">
                 <div>
-                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
                     {!showCreationModel && (
                         <div className="text-center">
                             <EmptyCardState
                                 imageSrc={EmptyNoEmail}
-                                title="Inbox is clear"
-                                description="No new mail right now check back later."
-                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                title={t("contact.details.email_tab.no_inbox")}
+                                description={t("contact.details.email_tab.no_inbox_description")}
+                                primaryButton={{ label: t("contact.details.email_tab.compose_button"), onClick: () => setShowCreationModel(!showCreationModel) }}
                             />
                         </div>
                     )}
@@ -1231,7 +1234,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
 
     return (
         <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} onCloseEmail={() => setShowCreationModel(false)} />}
 
             <GroupedListRenderer
                 data={groupedEmails}
@@ -1328,7 +1331,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
         if (contentElement.current) {
             contentElement.current.innerHTML = content
         }
-    }, [content]);   
+    }, [content]);
     return (
         <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
             <div className="flex flex-col sm:flex-row justify-between gap-4 w-full">
@@ -1371,7 +1374,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                         <div className="px-6 py-3">
                             <hr className="border-gray-300 border-b-1 w-full mb-2" />
                             <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                                <p className="text-sm font-semibold text-black">Attachments</p>
+                                <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                                 <div className="flex gap-2 flex-wrap">
                                     {attachments.map((attachment, index) => (
                                         <div
@@ -1463,6 +1466,13 @@ function transformTasks(rawTasks: any[]) {
 
 function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
+    const descriptionElement = useRef<HTMLParagraphElement>(null);
+
+    React.useEffect(() => {
+        if (descriptionElement.current) {
+            descriptionElement.current.innerHTML = description;
+        }
+    }, [description]);
 
     const statusColorMap = {
         todo: 'bg-yellow-100 text-yellow-600',
@@ -1473,9 +1483,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
     const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
     const statusLabelMap = {
-        todo: 'To Do',
-        in_progress: 'In Progress',
-        done: 'Done',
+        todo: t('common.to_do'),
+        in_progress: t('common.in_progress'),
+        done: t('common.done'),
     } as const
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
@@ -1484,9 +1494,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
         <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
             onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
         >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
+                    <div className="flex flex-col sm:flex-row items-start justify-between gap-4 w-full">
                         <div className="flex flex-col gap-2">
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
@@ -1506,7 +1516,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span className="font-semibold mt-[2px]">Start Date:</span>
+                                <span className="font-semibold mt-[2px]">{t('common.start_date')}:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
                             </div>}
                         </div>
@@ -1559,16 +1569,17 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                     className="text-sm text-[#535862] cursor-pointer"
                 >
                     <p
+                        ref={descriptionElement}
                         className={`transition-all duration-300 ${expanded
-                            ? "line-clamp-none"
-                            : "overflow-hidden text-ellipsis whitespace-nowrap"
+                            ? "whitespace-normal break-words"
+                            : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
                             }`}
                         title={!expanded ? description : ""}
                     >
                         {description}
                     </p>
                     {!expanded && (description.length > 50 || attachments.length > 0) && (
-                        <span className="text-blue-600 text-xs mt-1 block">Read more</span>
+                        <span className="text-blue-600 text-xs mt-3 block">Read more</span>
                     )}
                 </div>
             )}
@@ -1576,7 +1587,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                 <div className="px-6 py-3">
                     <hr className="border-gray-300 border-b-1 w-full mb-2" />
                     <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                        <p className="text-sm font-semibold text-black">Attachments</p>
+                        <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                         <div className="flex gap-2 flex-wrap">
                             {attachments.map((attachment, index) => (
                                 <div
@@ -1613,6 +1624,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
 type DocumentCardProps = { file: any; onDelete?: () => void };
 
 function transformFiles(rawData: any[]) {
+    //const { t } = useTranslation();
     return rawData.reduce((acc, item) => {
         const dateObj = new Date(item.date);
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -1634,7 +1646,7 @@ function transformFiles(rawData: any[]) {
             url: item.url,
             date: formattedDate,
             size: item.size ? `${item.size} KB` : "",
-            status: item.error ? "Error" : "100% uploaded",
+            status: item.error ? t("contact.details.doc_error") : t("contact.details.doc_uploaded"),
         };
 
         if (!acc[properDate]) {
@@ -1644,20 +1656,6 @@ function transformFiles(rawData: any[]) {
 
         return acc;
     }, {} as Record<string, any[]>);
-}
-
-const getFileIcons = (file: string) => {
-    if (file.endsWith('.pdf')) {
-        return pdfIcon
-    } else if (file.endsWith('.png')) {
-        return pngIcon
-    } else if (file.endsWith('.jpg')) {
-        return jpgIcon
-    } else if (file.endsWith('.csv')) {
-        return csvIcon
-    } else if (file.endsWith('.zip')) {
-        return zipIcon
-    }
 }
 
 export function DocumentCard({ file, onDelete }: DocumentCardProps) {
@@ -1703,37 +1701,7 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                     </div>
                 </div>
             </div>
-
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-4xl h-auto">
-                    <DialogHeader>
-                        <DialogTitle>Preview: {file.name}</DialogTitle>
-                    </DialogHeader>
-                    <div className="w-full min-h-[500px] flex items-center justify-center">
-                        {file.url ? (
-                            file.name.endsWith(".pdf") ? (
-                                <iframe
-                                    src={file.url}
-                                    title="Document Preview"
-                                    className="w-full h-full rounded-md border"
-                                />
-                            ) : file.name.match(/\.(jpg|jpeg|png|gif)$/i) ? (
-                                <img
-                                    src={file.url}
-                                    alt={file.name}
-                                    className="max-h-full max-w-full rounded-md object-contain"
-                                />
-                            ) : (
-                                <div className="text-sm text-gray-500">
-                                    Preview not available for this file type.
-                                </div>
-                            )
-                        ) : (
-                            <div className="text-sm text-gray-500">No preview available</div>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <DocumentViewer isOpen={open} onClose={() => setOpen(!open)} file={file} module={'contacts'} />
         </>
     )
 }
@@ -1748,7 +1716,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
                 <TabsList className="grid grid-cols-12 gap-2 w-full bg-white border">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -1831,15 +1799,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const queryClient = useQueryClient();
     const normalizedContactId = Number(contactId);
+    const { i18n } = useTranslation();
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
-    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId);
-    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId);
+    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId, i18n.language);
+    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language);
     const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !showWhatsAppChat);
     const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', showWhatsAppChat);
-    const { data: notes, isLoading: notesLoading } = useNotes(contactId);
-    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId);
+    const { data: notes, isLoading: notesLoading } = useNotes(contactId, i18n.language);
+    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId, i18n.language);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
     const invalidateContactQueries = useInvalidateContactQueries();
 
@@ -1916,35 +1885,35 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const handleSelectWhatsApp = () => {
         setShowWhatsAppChat(true);
     };
-
+    const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
-            text: "Dial Now",
+            text: t('common.dial_now'),
             icon: <Phone className="w-5 h-5" />,
             type: "component",
         },
         chat: {
-            text: "Start Chat",
+            text: t('common.start_chart'),
             icon: <MessageSquareMore className="w-5 h-5" />,
             type: "component",
         },
         email: {
-            text: "Compose",
+            text: t('common.compose'),
             icon: <Mail className="w-5 h-5" />,
             type: "component",
         },
         notes: {
-            text: "Add Note",
+            text: t('common.add_note'),
             icon: "/images/ClientInfoIcons/notes.svg",
             type: "image",
         },
         task: {
-            text: "Add Task",
+            text: t('common.add_task'),
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
         document: {
-            text: "Upload",
+            text: t('common.upload'),
             icon: <UploadIcon className="w-5 h-5" />,
             type: "component",
         },
@@ -1952,12 +1921,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const rightButton = rightButtonConfig[activeTab];
 
     const tabs: { value: TabKey; label: string; icon: React.ReactNode; isImage?: boolean }[] = [
-        { value: "call", label: "Call", icon: <Phone className="w-5 h-5" /> },
-        { value: "chat", label: "Text", icon: <MessageSquareMore className="w-5 h-5" /> },
-        { value: "email", label: "Email", icon: <Mail className="w-5 h-5" /> },
-        { value: "notes", label: "Notes", icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: "Task", icon: "/images/ClientInfoIcons/task.svg", isImage: true },
-        { value: "document", label: "Document", icon: "/images/clientdetail/folder.svg", isImage: true },
+        { value: "call", label: t("contact.details.tabs.call"), icon: <Phone className="w-5 h-5" /> },
+        { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
+        { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
+        { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
+        { value: "task", label: t("contact.details.tabs.task"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 
     const refreshData = () => {
@@ -2048,7 +2017,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}
@@ -2058,7 +2027,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 "data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white",
                                 "data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]",
                                 "rounded-md p-2 transition-all border border-gray-300",
-                                label === "Document" ? "col-span-3" : "col-span-2"
+                                label === "Document" ? "col-span-3" : "col-span-3 md:col-span-3 lg:col-span-3 xl:col-span-3 2xl:col-span-2"
                             )}
                         >
                             <span className="text-xs">{label}</span>
@@ -2068,7 +2037,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <div className={cn("flex flex-wrap items-center gap-3", activeTab === "chat" ? "justify-between" : "justify-between")}>
                     {activeTab === "chat" ? (
-                        <span className="text-black text-lg font-medium">{!showWhatsAppChat ? "Text" : "WhatsApp"}</span>
+                        <span className="text-black text-lg font-medium">{!showWhatsAppChat ? t("contact.details.sms.title") : t("contact.details.whatsapp_messanger.title")}</span>
                     ) : (
                         <div className="flex items-center justify-between">
                             <Button
@@ -2083,7 +2052,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 <Input
                                     type="text"
                                     className="w-full placeholder:p-0 pl-[30px] "
-                                    placeholder="Search"
+                                    placeholder={t("contact.details.calls.search")}
                                     value={searchValues[activeTab] || ""}
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
@@ -2127,12 +2096,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         (hasData(activeTab) || showCreationModel) && (
-                            rightButton.text !== 'Dial Now' ? (
+                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) ? (
                                 !showCreationModel ? (
                                     <Button
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                         onClick={() => {
-                                            if (rightButton.text === 'Dial Now') {
+                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) {
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
@@ -2167,7 +2136,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             setSelectedNoteId(null);
                                         }}
                                     >
-                                        <img src={clearSvg} alt="" /> Discard
+                                        <img src={clearSvg} alt="" /> {t("contact.details.email_box.discard")}
                                     </Button>
                                 )
                             ) : (
@@ -2195,7 +2164,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     rightButton.icon
                                                 )}
                                                 {contactData?.dnd_call || contactData?.dnd_all ? 'DND' :
-                                                    !twilioStatus ? 'Connect Twillio' : (!contactData?.phone_no) ? 'No Number' : rightButton.text}
+                                                    !twilioStatus ? t("contact.details.calls.connect_twilio") : (!contactData?.phone_no) ? t("contact.details.calls.no_number") : rightButton.text}
                                             </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="w-auto p-0" side="bottom" align="end">
@@ -2257,10 +2226,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoCall}
-                                        title="No calls found."
-                                        description="Log or schedule a call to track your interactions."
+                                        title={t("contact.details.calls.no_call_found")}
+                                        description={t("contact.details.calls.message")}
                                         primaryButton={{
-                                            label: "Dial Now",
+                                            label: t("contact.details.calls.dial_button"),
                                             onClick: () => {
                                                 setSelectedNoteId(null);
                                                 setShowCreationModel(!showCreationModel);
@@ -2333,10 +2302,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoNote}
-                                        title="No notes yet"
-                                        description="Add a note to capture your thoughts or updates."
+
+                                        title={t("contact.details.client_notes_tab.no_notes_title")}
+                                        description={t("contact.details.client_notes_tab.no_notes_description")}
                                         primaryButton={{
-                                            label: "Add Note",
+                                            label: t("contact.details.client_notes_tab.add_notes_title"),
                                             onClick: () => {
                                                 setSelectedNoteId(null);
                                                 setShowCreationModel(!showCreationModel);
@@ -2387,10 +2357,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 emptyAllMessage={!showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoTask}
-                                        title="You're all caught up. No tasks waiting for action."
-                                        description="Stay on top add your next task to keep the flow going."
+                                        title={t("contact.details.task_tab.no_task_title")}
+                                        description={t("contact.details.task_tab.no_task_description")}
                                         primaryButton={{
-                                            label: "Add Task",
+                                            label: t("contact.details.task_tab.add_task_button"),
                                             onClick: () => setShowCreationModel(true)
                                         }}
                                     />
@@ -2433,10 +2403,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 !showCreationModel && (
                                     <EmptyCardState
                                         imageSrc={EmptyNoFile}
-                                        title="No files found"
-                                        description="Upload a file to get started"
+                                        title={t("contact.details.docs_tab.no_file_title")}
+                                        description={t("contact.details.docs_tab.no_file_description")}
                                         primaryButton={{
-                                            label: "Upload",
+                                            label: t("contact.details.docs_tab.upload"),
                                             onClick: () => setShowCreationModel(!showCreationModel)
                                         }}
                                     />

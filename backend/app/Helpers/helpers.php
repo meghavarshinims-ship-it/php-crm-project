@@ -31,7 +31,7 @@ use App\Mail\CalendarAppointmentForContactMail;
 use App\Mail\CalendarAppointmentScheduleMail;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Resources\CalendarAppointmentResource;
-
+use App\Helpers\DynamicTranslator;
 function apiResponse($code, $message, $data = [], $customMeta = [])
 {
 
@@ -632,8 +632,11 @@ function isMediaMessage($message, $audit)
     return false;
 }
 
-function refactorDateTimezone($date, $format)
+function refactorDateTimezone( $date, $format)
 {
+    $request = request();
+    $lang = $request->get('lang', 'en');
+    $translate = false;
     $timezone = getUserOrCompanyTimezone();
     
     // If already Carbon instance, clone to avoid mutating original
@@ -645,12 +648,17 @@ function refactorDateTimezone($date, $format)
         $carbon = Carbon::parse($date);
     }
 
-    return $carbon->timezone($timezone)->format($format);
+    return $translate ? DynamicTranslator::auto_translate($carbon->timezone($timezone)->format($format),$lang) : $carbon->timezone($timezone)->format($format);
 }
-function refactorDateTimezoneHuman($date, $format = 'human')
+function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {
     if (empty($date)) {
         return null;
+    }
+
+    // Get language from request if not provided
+    if ($lang === null) {
+        $lang = app('request')->get('lang', 'en');
     }
 
     $timezone = getUserOrCompanyTimezone();
@@ -668,7 +676,14 @@ function refactorDateTimezoneHuman($date, $format = 'human')
 
     // Human friendly relative time (e.g., "2 days ago", "5 minutes ago")
     if (in_array(strtolower((string)$format), ['human', 'relative', 'diff', 'ago'])) {
-        return $carbon->diffForHumans(); // e.g. "1 hour ago"
+        $relativeTime = $carbon->diffForHumans(); // e.g. "1 hour ago"
+        
+        // Translate using DynamicTranslator if not English
+        if ($lang !== 'en') {
+            return \App\Helpers\DynamicTranslator::auto_translate($relativeTime, $lang);
+        }
+        
+        return $relativeTime;
     }
 
     // Backward compatible: when a concrete PHP date format is provided
@@ -1118,6 +1133,35 @@ function getCurrentTenant()
     $company = Company::first();
     
     return $company?->masterCompany?->identifier;
+}
+use Illuminate\Support\Facades\Cache;
+
+function translateBatch(array $texts, string $lang): array
+{
+    $translations = [];
+    $missingTexts = [];
+    foreach ($texts as $text) {
+        // Skip empty / non-string values
+        if (!is_string($text) || trim($text) === '') {
+            continue;
+        }
+
+        $cacheKey = 'translation:' . $lang . ':' . md5($text);
+
+        if (Cache::has($cacheKey)) {
+            $translations[$text] = Cache::get($cacheKey);
+        } else {
+            $missingTexts[$cacheKey] = $text;
+        }
+    }
+
+    // Translate only texts not found in cache
+    foreach ($missingTexts as $cacheKey => $text) {
+        $translated = DynamicTranslator::auto_translate($text, $lang);
+        Cache::put($cacheKey, $translated, now()->addDays(300));
+        $translations[$text] = $translated;
+    }
+    return $translations;
 }
 
 if (!function_exists('generateUniqueCalendarUrl')) {

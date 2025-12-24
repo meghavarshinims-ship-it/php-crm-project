@@ -14,6 +14,7 @@ import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 import { useDebounce } from "../media-storage/hooks/useDebounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEmployeesByPage, getEmployeesMetaData } from "@/api/Employee";
+import { useTranslation } from "react-i18next";
 
 
 type EmployeeApiResponse = {
@@ -127,7 +128,8 @@ const EmployeeListView = () => {
     } | null>(null);
     const queryClient = useQueryClient();
     const [loading, setLoading] = useState(false);
-
+    const { i18n } = useTranslation();
+    const { t } = useTranslation();
     // ✅ Memoize filters to prevent unnecessary refetches
     const filters = useMemo(() => ({
         search: debouncedSearch,
@@ -172,6 +174,7 @@ const EmployeeListView = () => {
                         : filters?.status === "Inactive"
                         ? 0
                         : undefined,
+                        lang: i18n.language,
             });
 
             setEmployeeData(res.map(mapEmployeeStatus));
@@ -193,7 +196,11 @@ const EmployeeListView = () => {
 
         await fetchEmployees();
     };
+    useEffect(() => {
+        fetchEmployees();
+    }, [i18n.language]);
 
+    
     const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1];
     const employeeColumns = getEmployeeColumns({
         selectedRows,
@@ -225,14 +232,14 @@ const EmployeeListView = () => {
                     {showNotFound ? (
                         <Card>
                             <p className="text-center text-gray-500 py-6">
-                                {`No results found for "${searchedValue}"`}
+                                {t('common.no_results_found')} "{searchedValue}"
                             </p>
                         </Card>
                     ) : employeeData.length === 0 && !loading ? (
                         <Card>
                             <EmptyCardState
                                 imageSrc={showEmptyIconEmployees}
-                                title="No data found"
+                                title={t('common.no_data_found')}
                             />
                         </Card>
                     ) : loading ? (
@@ -252,7 +259,7 @@ const EmployeeListView = () => {
                 </CardContent>
             </Card>
 
-            {/* ✅ Always render pagination, not conditionally */}
+            {/* ✅ Always render pagination, not conditionally employeecolumns*/}
             <DataTableNewPagination
                 table={table}
                 page={page}
@@ -270,6 +277,7 @@ const EmployeeListView = () => {
                                 q: filters.search || undefined,
                                 is_active: filters.status === "Active" ? 1 :
                                     filters.status === "Inactive" ? 0 : undefined,
+                                lang: i18n.language
                             }),
                         });
                         
@@ -280,6 +288,7 @@ const EmployeeListView = () => {
                         q: currentFilters?.search || undefined,
                         is_active: currentFilters?.status === "Active" ? 1 :
                             currentFilters?.status === "Inactive" ? 0 : undefined,
+                        lang: i18n.language
                     });
                     if (res?.meta) {
                         setMetaData({ meta: res.meta, links: res.links });
@@ -293,6 +302,7 @@ const EmployeeListView = () => {
                             q: currentFilters?.search || undefined,
                             is_active: currentFilters?.status === "Active" ? 1 :
                                 currentFilters?.status === "Inactive" ? 0 : undefined,
+                            lang: i18n.language
                         });
                         setEmployeeData(res.map(mapEmployeeStatus));
                         return res;

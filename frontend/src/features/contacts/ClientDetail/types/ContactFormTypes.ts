@@ -28,7 +28,7 @@ export interface ContactFormValues {
     secondaryContactNo: string;
     secondaryEmail: string;
     relationship: string;
-    estimatedMoveInDate: Date | null;
+    estimated_move_in: Date | null;
     aboutClient: string;
     specialInstruction: string;
     totalFamilyMembers: string;
@@ -76,6 +76,9 @@ export interface ContactFormValues {
     source_id: string;
     followers: number[];
     owner_id: number | null;
+    dob: string | null;
+    source_url: string | null;
+
 }
 
 export interface SelectOption {

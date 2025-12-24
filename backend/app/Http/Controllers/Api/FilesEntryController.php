@@ -8,9 +8,26 @@ use App\Models\Tenant\Filesentry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\File;
+use Storage;
+use Aws\S3\MultipartUploader;
+use Aws\Exception\MultipartUploadException;
+use Aws\ResultInterface;
+use Aws\CommandInterface;
+use GuzzleHttp\Promise\PromiseInterface;
+use Aws\S3\S3Client;
+use Intervention\Image\ImageManagerStatic as Image;
+use Illuminate\Support\Facades\Cache;
+use Intervention\Image\ImageManager;
+use App\Http\Resources\FilesResource;
+use Intervention\Image\Drivers\Gd\Driver;
+use App\Helpers\DynamicTranslator;
+
 
 class FilesEntryController extends Controller
 {
+     
+
     /**
      * Attach system + tenant headers to every request
      */
@@ -88,13 +105,19 @@ class FilesEntryController extends Controller
 
 public function listFilesOnly(Request $request)
 {
+     $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
     $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
     if (!$filesEntry || !$filesEntry->token) {
         return response()->json([
             'error'   => true,
-            'message' => 'No authentication token found. Please login first.',
-        ], 403);
+            'message' => DynamicTranslator::auto_translate('No authentication token found. Please login first.', $lang),
+            ], 403);
     }
 
     $folderId = $request->input('folder', "root");
@@ -105,9 +128,14 @@ public function listFilesOnly(Request $request)
     $meta = $result['meta'] ?? [];
      $total = $result['total'] ?? count($files);
 
-
+    $files = isset($result['files']) ? $result['files'] : [];
+    $result_files =[];
+    foreach ($files as $files_data) {
+        $files_data['name'] = DynamicTranslator::auto_translate($files_data['name'], $lang);
+         $result_files[] = $files_data;
+    }  
     return response()->json([
-        'data'           => $files,
+        'data'           => $result_files,
         'per_page'       => $perPage,
         'current_page'   => $page,
         'current_folder' => $folderId,
@@ -193,11 +221,28 @@ public function listFolders(Request $request)
     $folderId = $request->input('folder', "root");
 
     $result = $this->fetchFolders($filesEntry->token, $folderId,$request);
-   
+    $lang = $request->input('lang', 'en');
+    
+    
+    
+    
+    $folders = isset($result['folders']) ? $result['folders'] : [];
+    $result_folder =[];
+    foreach ($folders as $folder_data) {
+        $folder_data['name'] = DynamicTranslator::auto_translate($folder_data['name'], $lang);
+         $result_folder[] = $folder_data;
+    }  
+
+    $breadcrumbs = isset($result['breadcrumbs']) ? $result['breadcrumbs'] : [];
+    $result_folder_bredcrumb =[];
+    foreach ($breadcrumbs as $breadcrumb_data) {
+        $breadcrumb_data['name'] = DynamicTranslator::auto_translate($breadcrumb_data['name'], $lang);
+        $result_folder_bredcrumb[] = $breadcrumb_data;
+    }  
     return response()->json([
-        'folders'        => $result['folders'],
+        'folders'        => $result_folder,
         'current_folder' => $folderId,
-        'breadcrumbs' =>  $result['breadcrumbs'],
+        'breadcrumbs' =>  $result_folder_bredcrumb,
     ]);
 }
 
@@ -431,6 +476,290 @@ private function fetchFolders($token, $parentId = "root",$request)
         ]);
     }
 
+ public function chunkUpload(Request $request)
+{
+    $request->validate([
+        "chunk"        => "required|file",
+        "file_name"    => "required|string",
+        "chunk_index"  => "required|integer",
+        "total_chunks" => "required|integer",
+        "parent_id"    => "nullable",
+        "parent_ids"   => "required",
+    ]);
+
+    $original_fileName = $request->file_name;
+    $parentId          = $request->parent_id;
+    $chunkIndex        = (int) $request->chunk_index;
+    $totalChunks       = (int) $request->total_chunks;
+
+    // Handle parent folders
+    $parentIds = $request->input('parent_ids', []);
+    if (!is_array($parentIds)) {
+        $parentIds = explode(',', $parentIds);
+    }
+    $parentIds = array_filter($parentIds, fn($id) => trim($id) !== '' && trim($id) !== 'My Drive');
+    $folderPathPrefix = $parentIds ? implode('/', $parentIds) : '';
+
+    // Tenant
+    $company       = Company::first();
+    $masterCompany = $company->masterCompany;
+    $tenant        = $masterCompany->identifier;
+
+    // S3 client
+    $s3Client = new S3Client([
+        'version'     => 'latest',
+        'region'      => config('filesystems.disks.s3.region'),
+        'credentials' => [
+            'key'    => config('filesystems.disks.s3.key'),
+            'secret' => config('filesystems.disks.s3.secret'),
+        ],
+        'http' => ['verify' => false],
+    ]);
+
+    $bucket = config('filesystems.disks.s3.bucket');
+    $uploadId = null;
+
+    // Handle duplicate filename on first chunk only
+    if ($chunkIndex === 0) {
+        $fileName = $this->getUniqueFileName($s3Client, $bucket, $tenant, $folderPathPrefix, $original_fileName);
+        
+        // Store the unique filename in cache for subsequent chunks
+        $fileNameCacheKey = "upload_filename_{$tenant}_{$original_fileName}_" . md5($folderPathPrefix);
+        Cache::put($fileNameCacheKey, $fileName, now()->addHours(24));
+    } else {
+        // Retrieve the filename from cache for subsequent chunks
+        $fileNameCacheKey = "upload_filename_{$tenant}_{$original_fileName}_" . md5($folderPathPrefix);
+        $fileName = Cache::get($fileNameCacheKey);
+        
+        if (!$fileName) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Upload session expired or filename not found',
+            ], 400);
+        }
+    }
+
+    // Build final S3 key
+    $s3Key = "filesentry/{$tenant}/media" . ($folderPathPrefix ? "/{$folderPathPrefix}" : "") . "/{$fileName}";
+    $cacheKey = "multipart_upload_{$tenant}_{$s3Key}";
+
+    try {
+        // First chunk: Initialize multipart upload
+        if ($chunkIndex === 0) {
+            $result = $s3Client->createMultipartUpload([
+                'Bucket' => $bucket,
+                'Key'    => $s3Key,
+            ]);
+
+            $uploadId = $result['UploadId'];
+            
+            // Store upload ID and parts info in cache
+            Cache::put($cacheKey, [
+                'upload_id' => $uploadId,
+                'parts'     => [],
+            ], now()->addHours(24));
+        } else {
+            // Retrieve existing upload ID
+            $uploadData = Cache::get($cacheKey);
+            
+            if (!$uploadData) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Upload session expired or not found',
+                ], 400);
+            }
+            
+            $uploadId = $uploadData['upload_id'];
+        }
+
+        // Upload this chunk as a part
+        $partNumber = $chunkIndex + 1;
+        
+        $result = $s3Client->uploadPart([
+            'Bucket'     => $bucket,
+            'Key'        => $s3Key,
+            'UploadId'   => $uploadId,
+            'PartNumber' => $partNumber,
+            'Body'       => fopen($request->file('chunk')->getRealPath(), 'r'),
+        ]);
+
+        // Store part ETag
+        $uploadData = Cache::get($cacheKey);
+        $uploadData['parts'][] = [
+            'PartNumber' => $partNumber,
+            'ETag'       => $result['ETag'],
+        ];
+        Cache::put($cacheKey, $uploadData, now()->addHours(24));
+
+        // Last chunk: Complete multipart upload
+        if ($chunkIndex === $totalChunks - 1) {
+            $uploadData = Cache::get($cacheKey);
+            
+            // Sort parts by PartNumber
+            usort($uploadData['parts'], fn($a, $b) => $a['PartNumber'] <=> $b['PartNumber']);
+
+            $s3Client->completeMultipartUpload([
+                'Bucket'          => $bucket,
+                'Key'             => $s3Key,
+                'UploadId'        => $uploadId,
+                'MultipartUpload' => ['Parts' => $uploadData['parts']],
+            ]);
+
+            // Clear caches
+            Cache::forget($cacheKey);
+            Cache::forget($fileNameCacheKey);
+
+            // Get file size
+            $object = $s3Client->headObject([
+                'Bucket' => $bucket,
+                'Key'    => $s3Key,
+            ]);
+
+            $fileSize = $object['ContentLength'];
+
+            // Pass to forwardToHexa
+            $this->forwardToHexa($fileName, $fileName, $parentId, $fileSize);
+
+            // Generate temporary URL
+            $fileUrl = Storage::disk('s3')->temporaryUrl($s3Key, now()->addMinutes(30));
+
+            return response()->json([
+                'success'   => true,
+                'file_name' => $fileName,
+                'progress'  => 100,
+                's3_path'   => $fileUrl,
+                'completed' => true,
+            ]);
+        }
+
+        // Intermediate chunks
+        return response()->json([
+            'success'   => true,
+            'file_name' => $fileName,
+            'progress'  => round((($chunkIndex + 1) / $totalChunks) * 100),
+            'completed' => false,
+        ]);
+
+    } catch (\Exception $e) {
+        // Abort multipart upload on error
+        if ($uploadId) {
+            try {
+                $s3Client->abortMultipartUpload([
+                    'Bucket'   => $bucket,
+                    'Key'      => $s3Key,
+                    'UploadId' => $uploadId,
+                ]);
+                Cache::forget($cacheKey);
+                if (isset($fileNameCacheKey)) {
+                    Cache::forget($fileNameCacheKey);
+                }
+            } catch (\Exception $abortException) {
+                \Log::error('Failed to abort multipart upload: ' . $abortException->getMessage());
+            }
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Upload failed',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
+
+/**
+ * Get unique filename by checking S3 and appending number if needed
+ */
+private function getUniqueFileName($s3Client, $bucket, $tenant, $folderPathPrefix, $originalFileName)
+{
+    $pathInfo = pathinfo($originalFileName);
+    $baseName = $pathInfo['filename'];
+    $extension = isset($pathInfo['extension']) ? '.' . $pathInfo['extension'] : '';
+    
+    $fileName = $originalFileName;
+    $counter = 1;
+    
+    while (true) {
+        $s3Key = "filesentry/{$tenant}/media" . ($folderPathPrefix ? "/{$folderPathPrefix}" : "") . "/{$fileName}";
+        
+        try {
+            // Check if file exists
+            $s3Client->headObject([
+                'Bucket' => $bucket,
+                'Key'    => $s3Key,
+            ]);
+            
+            // File exists, try next number
+            $fileName = $baseName . " ({$counter})" . $extension;
+            $counter++;
+            
+        } catch (\Aws\S3\Exception\S3Exception $e) {
+            // File doesn't exist (404), use this filename
+            if ($e->getStatusCode() === 404) {
+                break;
+            }
+            // Other error, throw it
+            throw $e;
+        }
+    }
+    
+    return $fileName;
+}
+
+private function forwardToHexa( $fileName, $original_fileName, $parentId,$fileSize)
+{
+    $filesEntry = Filesentry::where('user_id', auth()->id())->first();
+
+    if (!$filesEntry || !$filesEntry->token) {
+        return response()->json([
+            'error'   => true,
+            'message' => 'Filesentry token missing'
+        ], 400);
+    }
+
+    $url = config("services.filesentry.url") . "/api/crm/file-upload";
+
+    try {
+           $http = $this->httpWithSystemHeaders()->asMultipart();
+
+        $response = $http->post($url, [
+                [
+                    'name'     => 'token',
+                    'contents' => $filesEntry->token,
+                ],
+                [
+                    'name'     => 'parent_folder',
+                    'contents' => $parentId,
+                ],
+                    [
+                    'name'     => 'file_name',
+                    'contents' => $fileName,
+                ],
+                 [
+                    'name'     => 'orignal_file_name',
+                    'contents' => $original_fileName,
+                ],
+                 [
+                    'name'     => 'file_size',
+                    'contents' => $fileSize,
+                ],
+            ]);
+    } catch (\Exception $e) {
+
+   
+        return response()->json([
+            'error' => true,
+            'message' => 'File upload failed',
+            'details' => $e->getMessage()
+        ], 500);
+    }
+
+
+
+    return $response->json();
+}
+
+
+
 public function upload(Request $request)
 {
     $request->validate([
@@ -593,6 +922,7 @@ public function upload(Request $request)
 
     public function viewTrash(Request $request)
     {
+        $lang = $request->input('lang', 'en');
         $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
@@ -661,7 +991,7 @@ public function upload(Request $request)
             $fileData = [
                 'type'           => $isFolder ? 'dir' : 'file',
                 'path'           => $file['key'],
-                'name'           => $file['title_of_assest'] ?? null,
+                'name'           =>  DynamicTranslator::auto_translate($file['title_of_assest'],$lang) ?? null,
                 'size'           => (int) ($file['file_size'] ?? 0),
                 'size_formatted' => $this->formatFileSize($file['file_size'] ?? 0),
                 'timestamp'      => $file['deleted_at'] ?? null,

@@ -287,17 +287,20 @@ export default function AddSequence({
   });
 
   const fetchTemplates = async () => {
-    try {
-      setLoadingTemplates(true);
-      const templatesList = await getEmailTemplates();
-      console.log("templatesList=====", templatesList)
-      setTemplates(templatesList);
-    } catch (error) {
-      console.error("❌ Error fetching templates:", error);
-    } finally {
-      setLoadingTemplates(false);
-    }
-  };
+  try {
+    setLoadingTemplates(true);
+
+    const templatesList = await getEmailTemplates();
+    console.log("templatesList=====", templatesList);
+
+    setTemplates(templatesList.data ?? []);  // <-- FIX
+  } catch (error) {
+    console.error("❌ Error fetching templates:", error);
+  } finally {
+    setLoadingTemplates(false);
+  }
+};
+
 
 
 
@@ -346,7 +349,7 @@ export default function AddSequence({
     handleChange("fromEmail", value);
 
     if (value && !emailPattern.test(value)) {
-      setError("Please enter a valid email address.");
+      setError(t("sequence.valid_email_address"));
     } else {
       setError("");
     }
@@ -425,7 +428,7 @@ export default function AddSequence({
     const invalidEmails = emails.filter((email) => !emailPattern.test(email));
 
     if (invalidEmails.length > 0) {
-      setErrors((prev: any) => ({ ...prev, [key]: `Invalid email` }));
+  setErrors((prev: any) => ({ ...prev, [key]: t("sequence.invalid_email") }));
     } else {
       setErrors((prev: any) => ({ ...prev, [key]: "" }));
     }
@@ -471,10 +474,11 @@ export default function AddSequence({
     if (!formData.wait_for_duration) newErrors.wait_for_duration = t("sequence.step_type_valid");
     if (!formData.step_type) newErrors.step_type = t("sequence.wait_duration_valid");
     // if (!formData.template) newErrors.template = "template is required";
-    if (!formData.template && !formData.templates.trim()) {
-
+    if (!formData.template && (!formData.templates || formData.templates.trim() === "")) {
       newErrors.templates = t("sequence.template_name") + " is required";
     }
+
+
     return newErrors;
   };
   const extractData = <T,>(res: any): T => {
@@ -586,9 +590,10 @@ export default function AddSequence({
 
 
 
-  const filteredTemplates = templates.filter((tpl) =>
-    tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
-  );
+  const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((tpl) =>
+  tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
+);
+
   useEffect(() => {
     if (!templateData && textRef.current) {
       textRef.current.innerHTML =
@@ -831,15 +836,23 @@ export default function AddSequence({
                       type="text"
                       placeholder={t("sequence.placeholder_template_name")}
                       value={formData.templates || ""}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const value = e.target.value;
+
                         setFormData((prev) => ({
                           ...prev,
-                          templates: e.target.value,
-                        }))
-                      }
+                          templates: value,
+                        }));
+
+                        // Only clear error if user is typing AND field has value
+                        if (errors.templates && value.trim() !== "") {
+                          setErrors((prev) => ({ ...prev, templates: "" }));
+                        }
+                      }}
                       className="w-full bg-white"
                     />
 
+                    {/* ✅ Validation message added here */}
                     {errors.templates && (
                       <p className="text-red-500 text-xs mt-1">
                         {errors.templates}
@@ -847,6 +860,7 @@ export default function AddSequence({
                     )}
                   </div>
                 )}
+
 
 
 
@@ -957,8 +971,8 @@ export default function AddSequence({
                   >
                     {saving
                       ? editData
-                        ?  "Updating..."
-                        :  "Saving..."
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
                       : editData
                         ? t("sequence.update_action")
                         : t("sequence.save_action")

@@ -117,21 +117,9 @@ const getHealthColor = (scoreValue: number) => {
 
               {/* ✅ Full Summary Section */}
             {summary ? (
-  <div className="flex items-center gap-2 text-sm mt-2 ml-12">
-    <p
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "8px",
-        margin: 0,
-        fontWeight: 500,
-        fontSize: "13px",
-        color: "#111827",
-        flexWrap: "wrap",
-      }}
-    >
-      {/* Subject (bold, left side) */}
-      <h3
+              <div className="flex flex-col gap-2 text-sm mt-2 ml-12">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3
                     className="font-medium text-gray-900 truncate text-sm"
                     title={email.subject || ""}
                   >
@@ -140,45 +128,65 @@ const getHealthColor = (scoreValue: number) => {
                         (email.subject.split(" ").length > 3 ? "..." : "")
                       : "No Subject"}
                   </h3>
-
-      {/* Tag-style Lead Health label */}
-      {summary.lead_health && (
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "5px",
-            backgroundColor: `${svgColor}`,
-            borderRadius: "9999px",
-            padding: "3px 8px",
-            fontSize: "12px",
-            fontWeight: 600,
-            color: "#111827",
-          }}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-          >
-            <path
-              d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-              fill="#2563eb"
-              opacity="0.95"
-            />
-          </svg>
-          {summary.lead_health}
-        </span>
-      )}
-    </p>
-  </div>
-) : (
-  <div className="text-xs text-gray-400 ml-12 animate-pulse">
-    Analyzing conversation...
-  </div>
-)}
+                  {summary.lead_health && (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        backgroundColor: `${svgColor}`,
+                        borderRadius: "9999px",
+                        padding: "3px 8px",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "#111827",
+                      }}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                          fill="#2563eb"
+                          opacity="0.95"
+                        />
+                      </svg>
+                      {summary.lead_health}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs text-gray-600">
+                  {summary.classification && (
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                      Classification: {summary.classification}
+                    </span>
+                  )}
+                  {summary.scenario_name && (
+                    <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700">
+                      Scenario: {summary.scenario_name}
+                    </span>
+                  )}
+                  {summary.action && (
+                    <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                      Action: {summary.action}
+                    </span>
+                  )}
+                  {summary.confidence && (
+                    <span className="px-2 py-0.5 rounded-full bg-yellow-50 text-yellow-900">
+                      Confidence: {summary.confidence}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-gray-400 ml-12 animate-pulse">
+                Analyzing conversation...
+              </div>
+            )}
 
 
               {/* Email Preview */}

@@ -15,7 +15,7 @@ import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
-
+import { useTranslation } from "react-i18next"
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -47,6 +47,7 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
+
 interface PhoneInputFieldProps {
   name: string
   label: string
@@ -55,7 +56,7 @@ interface PhoneInputFieldProps {
   required?: boolean
 }
 
-const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
+export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   name,
   label,
   placeholder,
@@ -64,15 +65,16 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }) => {
   const { control } = useFormContext()
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const { t } = useTranslation()
 
   // Detect user's country from IP first
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipapi.co/json/')
+        const resp = await fetch('https://ipinfo.io/json')
         const data = await resp.json()
-        if (data?.country_code) {
-          const detected = String(data.country_code).toLowerCase()
+        if (data?.country) {
+          const detected = String(data.country).toLowerCase()
           setDefaultCountry(detected || 'in')
           if (data?.country_calling_code) {
             const dial = String(data.country_calling_code).replace('+', '')
@@ -99,22 +101,22 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   }, [onCountryCodeChange])
 
   return (
-    <div className='relative mb-4 w-full gap-2'>
+    <div className='relative w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-1 text-sm font-semibold text-black'>{label}</label>
+        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
         control={control}
         name={name}
         rules={{
-          required: required ? 'Phone number is required' : false,
+          required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
             const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
-              'Invalid phone number'
+              t('common.invalid_phone_number')
             )
           },
         }}
@@ -208,8 +210,9 @@ function AddContact(): React.ReactElement {
   const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
+  // const { t } = useTranslation()
   const [country, setCountry] = useState<string | null>(null)
-
+  const { t, i18n } = useTranslation()
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -221,18 +224,19 @@ function AddContact(): React.ReactElement {
   // ]
 
   const fetchSources = async () => {
-    const data = await getSources()
+    const data = await getSources(i18n.language)
     setSources(data)
   }
 
   const fetchTags = async () => {
-    const data = await getTags()
+    const data = await getTags({}, i18n.language)
     setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
   }
 
   useEffect(() => {
-    fetchSources()
-  }, [])
+    fetchSources();
+    fetchTags();
+  }, [i18n.language])
 
 
   // const statusOptions = [
@@ -299,6 +303,7 @@ function AddContact(): React.ReactElement {
       contactSource: '',
       source_id: '',
       source: '',
+      source_url: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -310,7 +315,7 @@ function AddContact(): React.ReactElement {
 
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       form.setError('profilePicture', {
-        message: 'Please upload a valid image file (JPEG or PNG)',
+        message: t("common.invalid_image"),
       })
       return
     }
@@ -362,7 +367,7 @@ function AddContact(): React.ReactElement {
     const fetchStates = async () => {
       try {
         setIsStateLoading(true)
-        const res = await getStatesByCountry(selectedCountryId)
+        const res = await getStatesByCountry(selectedCountryId, i18n.language)
         setAllStates(
           res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
         )
@@ -374,7 +379,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchStates()
-  }, [selectedCountryId])
+  }, [selectedCountryId, i18n.language])
 
   // Dynamic: Cities by State
   useEffect(() => {
@@ -382,7 +387,7 @@ function AddContact(): React.ReactElement {
     const fetchCities = async () => {
       try {
         setIsCitiesLoading(true)
-        const res = await getCitiesByState(selectedStateId)
+        const res = await getCitiesByState(selectedStateId, i18n.language)
         setCities(
           res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
         )
@@ -394,7 +399,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchCities()
-  }, [selectedStateId])
+  }, [selectedStateId, i18n.language])
 
   useEffect(() => {
     form.register('profilePicture')
@@ -403,7 +408,7 @@ function AddContact(): React.ReactElement {
   useEffect(() => {
     async function fetchEmployees() {
       try {
-        const data = await getEmployees()
+        const data = await getEmployees(i18n.language)
         setEmployees(data)
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
@@ -435,15 +440,15 @@ function AddContact(): React.ReactElement {
           // realtorsRes,
           relationshipsRes,
         ] = await Promise.all([
-          getCountries(),
+          getCountries(i18n.language),
           // getStatesByCountry(1),
           getPriceRanges(),
           // getCommunities(),
           // getRegions(),
-          getTags(),
+          getTags({}, i18n.language),
           // getHomeDesigns(),
           // getRealtors(),
-          getRelationships(),
+          getRelationships(i18n.language),
         ])
         setCountries(
           countriesRes.map((c: Option) => ({
@@ -465,16 +470,26 @@ function AddContact(): React.ReactElement {
         )
         // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
+        // setRelationshipOptions(
+        //   relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        // )
+        const options: any = Object.entries(relationshipsRes).map(
+          ([key, value]) => ({
+            label: value,
+            value: key,
+          })
+        );
+
+        setRelationshipOptions(options);
+
+
       } catch (err) {
         console.error('Failed to load form options:', err)
       }
     }
     fetchStaticOptions()
     fetchEmployees()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
@@ -608,7 +623,7 @@ function AddContact(): React.ReactElement {
       }
 
       await createContact(formData)
-      toast.success('Contact created successfully', { duration: 3000 })
+      toast.success(t('common.contact_created_success'), { duration: 3000 })
       setIsSubmitting(false)
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
@@ -618,7 +633,7 @@ function AddContact(): React.ReactElement {
 
       const responseMessage =
         err.response?.data?.message ||
-        'Something went wrong while submitting the form.'
+        t('common.something_went_wrong_submit')
       const fieldErrors = err.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
@@ -657,7 +672,7 @@ function AddContact(): React.ReactElement {
 
     return (
       <div
-        className={`text-destructive flex items-center gap-1 text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}
+        className={`text-destructive flex justify-center items-center gap-1 text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px] w-max' : 'absolute bottom-[-23px] w-max'}`}
       >
         <AlertCircle className='h-4 w-4' />
         <span>{error.message}</span>
@@ -722,6 +737,7 @@ function AddContact(): React.ReactElement {
 
   const { contactSource } = form.watch()
 
+
   console.log('@contactSource', contactSource)
   console.log(sources)
 
@@ -733,13 +749,21 @@ function AddContact(): React.ReactElement {
   }, [])
 
 
+
+  // Re-validate form when language changes to update error messages
+  useEffect(() => {
+    if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
+      form.trigger() // Re-validate all fields to update error messages
+    }
+  }, [i18n.language, form])
+
   return (
     <>
       {isSubmitting && (
         <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
           <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
           <p className='mt-2 text-sm text-gray-600'>
-            Submitting contact data...
+            {t("contact.add_contact_form.submitting")}
           </p>
         </div>
       )}
@@ -747,7 +771,7 @@ function AddContact(): React.ReactElement {
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <div className='ctl-block-border space-y-6 rounded-md bg-white p-4'>
             <section>
-              <h1 className='mb-2 text-lg font-semibold'>Primary Contact</h1>
+              <h1 className='mb-2 text-lg font-semibold'>{t("contact.add_contact_form.primary_contact")}</h1>
               <Separator className='mb-4' />
               <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
@@ -755,7 +779,7 @@ function AddContact(): React.ReactElement {
                     <AvatarImage src={profileImage} alt='Profile left' />
                   </Avatar>
                   <div className='relative'>
-                    <p className='text-xs font-semibold'>Profile Picture</p>
+                    <p className='mb-2 text-xs font-semibold'>{t("contact.add_contact_form.profile_picture")}</p>
                     {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
                       Image size should be 512×512px
                     </p> */}
@@ -771,7 +795,7 @@ function AddContact(): React.ReactElement {
                           onClick={() => fileInputRef.current?.click()}
                         >
                           <Upload className='mr-1 h-4 w-4' />
-                          Upload
+                          {t("contact.add_contact_form.upload")}
                         </Button>
                       )}
                       {hasCustomImage && (
@@ -781,7 +805,7 @@ function AddContact(): React.ReactElement {
                           size='sm'
                           onClick={removeProfilePicture}
                         >
-                          Remove
+                          {t("contact.add_contact_form.remove")}
                         </Button>
                       )}
                     </div>
@@ -802,14 +826,27 @@ function AddContact(): React.ReactElement {
                 </div>
                 <InputField
                   name='firstName'
-                  label='First Name *'
-                  placeholder='Enter First Name'
+                  label={t("contact.add_contact_form.first_name")}
+                  placeholder={t("contact.add_contact_form.placeholder_first_name")}
                   form={form}
                   rules={{
                     required: {
                       value: true,
-                      message: 'First name is required',
+                      message: t("contact.add_contact_form.validation_first_name"),
                     },
+
+                    minLength: {
+                      value: 3,
+                      message: t("contact.add_contact_form.validation_min_3"),
+                      // or just: "Minimum 3 characters required"
+                    },
+
+                    maxLength: {
+                      value: 50,
+                      message: t("contact.add_contact_form.validation_max_50"),
+                      // or: "Maximum 50 characters allowed"
+                    },
+
                     validate: {
                       pattern: (value: unknown) => {
                         if (
@@ -817,20 +854,28 @@ function AddContact(): React.ReactElement {
                           value &&
                           !/^[A-Za-z\s]+$/.test(value)
                         ) {
-                          return 'First name can only contain letters and spaces'
+                          return t("contact.add_contact_form.validation_first_name_pattern")
                         }
                         return true
                       },
+                      maxChars: (value: unknown) => {
+                        if (typeof value === "string" && value.length >= 50) {
+                          return t("contact.add_contact_form.validation_reached_50")
+                        }
+                        return true
+                      }
+
                     },
                   }}
                   handleInputTrim={handleInputTrim}
                 />
 
 
+
                 <InputField
                   name='lastName'
-                  label='Last Name'
-                  placeholder='Enter Last Name'
+                  label={t("contact.add_contact_form.last_name")}
+                  placeholder={t("contact.add_contact_form.placeholder_last_name")}
                   form={form}
                   rules={{
                     // required: { value: true, message: "Last name is required" },
@@ -841,10 +886,11 @@ function AddContact(): React.ReactElement {
                           value &&
                           !/^[A-Za-z\s]+$/.test(value)
                         ) {
-                          return 'Last name can only contain letters and spaces'
+                          return t("contact.add_contact_form.validation_last_name_pattern")
                         }
                         return true
                       },
+
                     },
                   }}
                   handleInputTrim={handleInputTrim}
@@ -852,19 +898,19 @@ function AddContact(): React.ReactElement {
 
                 <SelectField
                   name='gender'
-                  label='Gender'
-                  placeholder='Select Gender'
+                  label={t("contact.add_contact_form.gender")}
+                  placeholder={t("contact.add_contact_form.placeholder_gender")}
                   options={[
-                    { value: 'male', label: 'Male' },
-                    { value: 'female', label: 'Female' },
-                    { value: 'other', label: 'Other' },
+                    { value: 'male', label: t("contact.male") },
+                    { value: 'female', label: t("contact.female") },
+                    { value: 'other', label: t("contact.other") },
                   ]}
                   form={form}
                 />
 
                 <DatePickerDOB
-                  label="Date of Birth"  // The label that will appear above the date picker
-                  placeholder="Select Date of Birth"
+                  label={t("contact.add_contact_form.dob")}
+                  placeholder={t("contact.add_contact_form.placeholder_dob")}
                   value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
                   onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
                 //  error={errors.dob}  // Optional error message
@@ -879,27 +925,31 @@ function AddContact(): React.ReactElement {
                 /> */}
 
                 <InputField
-                  name='email'
-                  label='Email *'
-                  placeholder='Enter Email'
+                  name="email"
+                  label={`${t("contact.add_contact_form.email")} *`}
+                  placeholder={t("contact.add_contact_form.placeholder_email")}
                   form={form}
                   rules={{
-                    required: { value: true, message: 'Email is required' },
+                    required: {
+                      value: true,
+                      message: t("contact.add_contact_form.validation_email"),
+                    },
                     validate: {
                       pattern: (value: unknown) => {
                         if (
-                          typeof value === 'string' &&
+                          typeof value === "string" &&
                           value &&
                           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
                         ) {
-                          return 'Enter a valid email.'
+                          return t("contact.add_contact_form.validation_email_pattern");
                         }
-                        return true
+                        return true;
                       },
                     },
                   }}
                   handleInputTrim={handleInputTrim}
                 />
+
                 {/* 
                 <InputField
                   name="personalNumber"
@@ -908,11 +958,11 @@ function AddContact(): React.ReactElement {
                   // type="number"
                   form={form}
                   rules={{
-                    required: { value: true, message: "Personal Number is required" },
+                    required: { value: true, message: t("contact.add_contact_form.validation_personal_number") },
                     validate: {
                       pattern: (value: unknown) => {
                         if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return 'Personal Number must be 10 digits.'
+                          return t("contact.add_contact_form.validation_personal_number_pattern")
                         }
                         return true
                       }
@@ -922,8 +972,8 @@ function AddContact(): React.ReactElement {
                 /> */}
                 <PhoneInputField
                   name='personalNumber'
-                  label='Primary Number'
-                  placeholder='Enter Primary Number'
+                  label={t("contact.add_contact_form.primary_number")}
+                  placeholder={t("contact.add_contact_form.placeholder_primary_number")}
                   onCountryCodeChange={(code) =>
                     form.setValue('phone_number_country_code', code)
                   }
@@ -932,8 +982,8 @@ function AddContact(): React.ReactElement {
                 {permission && permission === 'homeBuilder' && (
                   <PhoneInputField
                     name='homePhone'
-                    label='Secondary Number'
-                    placeholder='Enter Secondary Number'
+                    label={t("contact.add_contact_form.secondary_number")}
+                    placeholder={t("contact.add_contact_form.placeholder_secondary_number")}
                     onCountryCodeChange={(code) =>
                       form.setValue('home_phone_number_country_code', code)
                     }
@@ -952,7 +1002,7 @@ function AddContact(): React.ReactElement {
                   render={({ field }) => (
                     <SourceSearch
                       value={field.value || ""}
-                      label={<Label className="mb-2">Source</Label>}
+                      label={<Label className='font-semibold'>{t("common.source")}</Label>}
                       onValueChange={async (value) => {
                         // update the main field
                         field.onChange(value);
@@ -971,6 +1021,26 @@ function AddContact(): React.ReactElement {
                     />
                   )}
                 />
+                <InputField
+                  name='source_url'
+                  label={t("common.source_url")}
+                  placeholder={t("common.source_url")}
+                  type="url"
+                  form={form}
+                // rules={{
+                //   validate: {
+                //     isValidUrl: (value: string) => {
+                //       if (!value) return true; // allow empty if not required
+                //       try {
+                //         new URL(value);
+                //         return true;
+                //       } catch {
+                //         return 'Please enter a valid URL.';
+                //       }
+                //     }
+                //   }
+                // }}
+                />
 
 
                 {/* {permission && permission === 'homeBuilder' && (
@@ -979,18 +1049,19 @@ function AddContact(): React.ReactElement {
                 <Controller
                   control={form.control}
                   name="owner_id"
-                  rules={{ required: "Owner is required" }}
+                  rules={{ required: t("contact.add_contact_form.owner_required") }}
                   render={({ field, fieldState }) => (
-                    <div className="space-y-2">
+                    <div className="space-y-2 pt-2">
                       <TeamMemberSearch
                         label={
-                          <Label>
-                            Owner (Assign To)
+                          <Label className='font-semibold'>
+                            {t("contact.add_contact_form.owner")}
                           </Label>
                         }
+
                         value={field.value}
                         onValueChange={(val) => field.onChange(val)}
-                        placeholder="Select Owner"
+                        placeholder={t("contact.add_contact_form.placeholder_owner")}
                       />
 
                       {fieldState.error && (
@@ -1008,7 +1079,7 @@ function AddContact(): React.ReactElement {
                   name="followers"
                   render={({ field }) => (
                     <TeamMemberMultiSelect
-                      label="Followers"
+                      label={t("contact.add_contact_form.followers")}
                       value={field.value ?? []}
                       onValueChange={(val) => {
                         const ownerId = form.getValues("owner_id");
@@ -1017,7 +1088,7 @@ function AddContact(): React.ReactElement {
                         field.onChange(uniqueValues);
                       }}
                       className="bg-white"
-                      placeholder="Select Followers"
+                      placeholder={t("contact.add_contact_form.placeholder_followers")}
                     />
                   )}
                 />
@@ -1089,13 +1160,13 @@ function AddContact(): React.ReactElement {
 
                 <SelectField
                   name='country'
-                  label='Country'
+                  label={t("contact.add_contact_form.country")}
                   // placeholder={country ? country : 'Select Country'}
                   placeholder={
                     country ? (
                       <span className="text-black">{country}</span>
                     ) : (
-                      'Select Country'
+                      t("contact.add_contact_form.placeholder_country")
                     )
                   }
                   options={countries}
@@ -1110,9 +1181,9 @@ function AddContact(): React.ReactElement {
 
                 <SelectField
                   name='state'
-                  label='State'
+                  label={t("contact.add_contact_form.state")}
                   // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
-                  placeholder='Select State'
+                  placeholder={t("contact.add_contact_form.placeholder_state")}
                   options={allStates}
                   form={form}
                   onValueChange={(val) => {
@@ -1126,37 +1197,57 @@ function AddContact(): React.ReactElement {
 
                 <SelectField
                   name='city'
-                  label='City'
+                  label={t("contact.add_contact_form.city")}
                   // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
-                  placeholder='Select City'
+                  placeholder={t("contact.add_contact_form.placeholder_city")}
                   options={cities}
                   form={form}
                   loading={isCitiesLoading}
                 // disabled={!selectedStateId || cities.length === 0}
                 />
                 <InputField
-                  name='zipCode'
-                  label='Zip Code'
-                  placeholder='Enter Zip Code'
-                  // type="number"
+                  name="zipCode"
+                  label={t("contact.add_contact_form.zip_code")}
+                  placeholder={t("contact.add_contact_form.placeholder_zip_code")}
                   form={form}
-                // rules={{
-                //   validate: {
-                //     pattern: (value: unknown) => {
-                //       if (typeof value === 'string' && value && !/^\d{5}$/.test(value)) {
-                //         return 'Zip code must be 5 digits.'
-                //       }
-                //       return true
-                //     }
-                //   }
-                // }}
-                // handleInputTrim={handleInputTrim}
+                  className="h-15"
+                  rules={{
+                    // required: {
+                    //   value: true,
+                    //   message: t("contact.add_contact_form.zip_required"),
+                    // },
+                    // validate: {
+                    //   onlyNumbers: (value: unknown) => {
+                    //     if (typeof value === "string" && !/^\d*$/.test(value)) {
+                    //       return t('common.only_allow_number');
+                    //     }
+                    //     return true;
+                    //   },
+                    //   minLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length < 5) {
+                    //       return t("common.validation_5_digts");
+                    //     }
+                    //     return true;
+                    //   },
+                    //   maxLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length > 40) {
+                    //       return t('common.validation_40_digts');
+                    //     }
+                    //     return true;
+                    //   },
+                    // },
+
+                  }}
+                  handleInputTrim={(val: string) => {
+                    return val.replace(/\D/g, ""); // remove all non-numeric characters
+                  }}
                 />
+
 
                 <InputField
                   name='address'
-                  label='Address'
-                  placeholder='Enter Address'
+                  label={t("contact.add_contact_form.address")}
+                  placeholder={t("contact.add_contact_form.placeholder_address")}
                   form={form}
                   handleInputTrim={handleInputTrim}
                   as='textarea'
@@ -1168,15 +1259,17 @@ function AddContact(): React.ReactElement {
                 />
 
 
-                {permission && permission === 'homeBuilder' && (
+                {permission === "homeBuilder" && (
                   <SelectField
-                    name='priceRange'
-                    label='Price Range'
-                    placeholder='Select Price Range'
+                    name="priceRange"
+                    label={t("contact.add_contact_form.price_range")}
+                    placeholder={t("contact.add_contact_form.placeholder_price_range")}
                     options={priceRanges}
                     form={form}
+                    className="h-[15px] gap-0"  // height fixed to 15px
                   />
                 )}
+
 
                 {/* <MultiSelectField
                   name="preferredCommunities"
@@ -1296,37 +1389,45 @@ function AddContact(): React.ReactElement {
             {permission === 'homeBuilder' && (
               <section>
                 <h2 className='mb-2 text-lg font-semibold'>
-                  Secondary Contact
+                  {t("contact.add_contact_form.secondary_contact")}
                 </h2>
                 <Separator className='mb-4' />
                 <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2'>
                   <InputField
                     name='secondaryFirstName'
-                    label='First Name'
-                    placeholder='Enter First Name'
+                    label={t("contact.add_contact_form.secondary_first_name")}
+                    placeholder={t("contact.add_contact_form.placeholder_secondary_first_name")}
                     form={form}
                     rules={{
                       // required: { value: true, message: "Secondary first name is required" },
                       validate: {
                         pattern: (value: unknown) => {
                           if (
-                            typeof value === 'string' &&
+                            typeof value === "string" &&
                             value &&
                             !/^[A-Za-z\s]+$/.test(value)
                           ) {
-                            return 'First name only letters & spaces.'
+                            return t("contact.add_contact_form.validation_first_name_pattern")
                           }
                           return true
                         },
-                      },
+
+                        maxChars: (value: unknown) => {
+                          if (typeof value === "string" && value.length >= 50) {
+                            return t("contact.add_contact_form.validation_reached_50")
+                          }
+                          return true
+                        }
+                      }
+
                     }}
                     handleInputTrim={handleInputTrim}
                   />
 
                   <InputField
                     name='secondaryLastName'
-                    label='Last Name'
-                    placeholder='Enter Last Name'
+                    label={t("contact.add_contact_form.secondary_last_name")}
+                    placeholder={t("contact.add_contact_form.placeholder_secondary_last_name")}
                     form={form}
                     rules={{
                       // required: { value: true, message: "Secondary last name is required" },
@@ -1337,7 +1438,7 @@ function AddContact(): React.ReactElement {
                             value &&
                             !/^[A-Za-z\s]+$/.test(value)
                           ) {
-                            return 'Last name can only letters & spaces'
+                            return t("contact.add_contact_form.validation_secondary_email_pattern")
                           }
                           return true
                         },
@@ -1348,16 +1449,16 @@ function AddContact(): React.ReactElement {
 
                   <SelectField
                     name='secondaryRelationship'
-                    label='Relationship'
-                    placeholder='Select Relationship'
+                    label={t("contact.add_contact_form.relationship")}
+                    placeholder={t("contact.add_contact_form.placeholder_relationship")}
                     options={relationshipOptions}
                     form={form}
                   />
 
                   <InputField
                     name='secondaryEmail'
-                    label='Email'
-                    placeholder='Enter Email'
+                    label={t("contact.add_contact_form.secondary_email")}
+                    placeholder={t("contact.add_contact_form.placeholder_secondary_email")}
                     form={form}
                     rules={{
                       // required: { value: true, message: "Secondary email is required" },
@@ -1368,7 +1469,7 @@ function AddContact(): React.ReactElement {
                             value &&
                             !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
                           ) {
-                            return 'Please enter a valid email address'
+                            return t("contact.add_contact_form.validation_secondary_email_pattern")
                           }
                           return true
                         },
@@ -1379,8 +1480,8 @@ function AddContact(): React.ReactElement {
 
                   <PhoneInputField
                     name='secondaryPhone'
-                    label='Contact Number'
-                    placeholder='Enter Contact Number'
+                    label={t("contact.add_contact_form.contact_number")}
+                    placeholder={t("contact.add_contact_form.placeholder_contact_number")}
                   // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField
@@ -1569,7 +1670,7 @@ function AddContact(): React.ReactElement {
                 className=' '
                 onClick={() => navigate({ to: `/${identifier}/contacts/` })}
               >
-                Cancel
+                {t("contact.add_contact_form.cancel_button")}
               </Button>
               {/* <Button type="submit">Submit</Button> */}
               <Button
@@ -1580,7 +1681,7 @@ function AddContact(): React.ReactElement {
                 {isSubmitting ? (
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                 ) : (
-                  'Submit'
+                  t("contact.add_contact_form.submit_button")
                 )}
               </Button>
             </div>

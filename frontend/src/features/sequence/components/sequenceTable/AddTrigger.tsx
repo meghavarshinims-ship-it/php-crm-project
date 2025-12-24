@@ -38,11 +38,17 @@ export default function AddTrigger({
     // MODULE LIST
     const [modules, setModules] = useState<string[]>([]);
     const [loadingModules, setLoadingModules] = useState<boolean>(false);
+    const [kayModules, setKayModules] = useState<string[]>([]);
 
     // TRIGGERS LIST BASED ON SELECTED MODULE
     const [triggers, setTriggers] = useState<string[]>([]);
     const [loadingTriggers, setLoadingTriggers] = useState<boolean>(false);
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const [errors, setErrors] = useState({
+        module: "",
+        trigger: ""
+    });
+
 
     // Load workflow modules on open
     useEffect(() => {
@@ -71,8 +77,9 @@ export default function AddTrigger({
     const fetchModules = async () => {
         try {
             setLoadingModules(true);
-            const response = await getTrigarModule();
-            setModules(response || []);
+            const response = await getTrigarModule(i18n.language);
+            setModules(response.data || []);
+            setKayModules(response.key || []);
         } catch (error) {
             console.error("Failed to load modules", error);
         } finally {
@@ -85,12 +92,12 @@ export default function AddTrigger({
         if (selectedModule) {
             fetchTriggers(selectedModule);
         }
-    }, [selectedModule]);
+    }, [selectedModule,i18n.language]);
 
     const fetchTriggers = async (module: string) => {
         try {
             setLoadingTriggers(true);
-            const response = await getTrigarByModule(module);
+            const response = await getTrigarByModule(module ,i18n.language);
             setTriggers(response || []);
             return response;
         } catch (err) {
@@ -101,23 +108,36 @@ export default function AddTrigger({
     };
 
     const handleSave = () => {
+        const newErrors = {
+            module: "",
+            trigger: ""
+        };
+
         if (!selectedModule) {
-            setError("Please select a workflow module");
-            return;
+            newErrors.module = t("sequence.error_select_module");
         }
         if (!selectedTrigger) {
-            setError("Please select a workflow trigger");
+            newErrors.trigger = t("sequence.error_select_trigger");
+        }
+
+        // If any error → show messages
+        if (newErrors.module || newErrors.trigger) {
+            setErrors(newErrors);
             return;
         }
 
+        // Otherwise save
         onSave({
-            trigger_model: selectedModule, name: selectedTrigger
-
+            trigger_model: selectedModule,
+            name: selectedTrigger
         });
+
         onClose(false);
         setSelectedModule("");
         setSelectedTrigger("");
+        setErrors({ module: "", trigger: "" });
     };
+
 
     return (
         <Dialog.Root open={open} onOpenChange={onClose}>
@@ -134,7 +154,7 @@ export default function AddTrigger({
                             </Dialog.Title>
 
                             <Dialog.Description className="text-xs text-gray-500">
-                               {t("sequence.select_desc")}
+                                {t("sequence.select_desc")}
                             </Dialog.Description>
                         </div>
 
@@ -149,8 +169,9 @@ export default function AddTrigger({
                         {/* MODULE DROPDOWN */}
                         <div>
                             <Label className="text-sm font-medium mb-2 block">
-                                {t("sequence.event_trigger")}
+                                {t("sequence.event_trigger")} <span className="text-red-500">*</span>
                             </Label>
+
 
                             <Select
                                 value={selectedModule || undefined}
@@ -162,7 +183,7 @@ export default function AddTrigger({
                                 }}
                             >
                                 <SelectTrigger className={`w-full bg-white border ${error ? "border-red-500" : "border-[#444ce7]"}`}>
-                                    <SelectValue placeholder= {t("sequence.placeholder_select_module")} />
+                                    <SelectValue placeholder={t("sequence.placeholder_select_module")} />
                                 </SelectTrigger>
 
                                 <SelectContent className="z-[11111111111]">
@@ -172,21 +193,26 @@ export default function AddTrigger({
                                             <SelectItem value="no-data" disabled>{t("sequence.module_not_found")}</SelectItem>
                                         )}
                                         {!loadingModules &&
-                                            modules.map((item) => (
-                                                <SelectItem key={item} value={item}>
+                                            modules.map((item, index) => (
+                                                <SelectItem key={item} value={kayModules[index]}>
                                                     {item}
                                                 </SelectItem>
                                             ))}
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
+                            {errors.module && (
+                                <p className="text-red-500 text-sm mt-1">{errors.module}</p>
+                            )}
+
                         </div>
 
                         {/* TRIGGER DROPDOWN BASED ON MODULE */}
                         <div>
                             <Label className="text-sm font-medium mb-2 block">
-                               {t("sequence.label_event")}
+                                {t("sequence.label_event")} <span className="text-red-500">*</span>
                             </Label>
+
 
                             <Select
                                 value={selectedTrigger || undefined}
@@ -200,7 +226,7 @@ export default function AddTrigger({
                                     className={`w-full bg-white border ${error ? "border-red-500" : "border-[#444ce7]"
                                         } ${!selectedModule ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
-                                    <SelectValue placeholder={t("sequence.select_trigger")}/>
+                                    <SelectValue placeholder={t("sequence.select_trigger")} />
                                 </SelectTrigger>
 
                                 <SelectContent className="z-[11111111111]">
@@ -221,17 +247,20 @@ export default function AddTrigger({
                                 </SelectContent>
                             </Select>
 
-                            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+                            {errors.trigger && (
+                                <p className="text-red-500 text-sm mt-1">{errors.trigger}</p>
+                            )}
+
                         </div>
                     </form>
 
                     {/* FOOTER */}
                     <div className="flex justify-end mt-6 gap-2">
                         <Button variant="outline" onClick={() => onClose(false)}>
-                           {t("sequence.button_cancel")}
+                            {t("sequence.button_cancel")}
                         </Button>
                         <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSave}>
-                            {existingTrigger ? t("sequence.update_trigger") : t("sequence.apply_trigger") }
+                            {existingTrigger ? t("sequence.update_trigger") : t("sequence.apply_trigger")}
                         </Button>
                     </div>
                 </Dialog.Content>

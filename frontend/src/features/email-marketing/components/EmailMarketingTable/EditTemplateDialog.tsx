@@ -36,6 +36,17 @@ import { cn } from "@/lib/utils"
 // import FroalaEditorWrapper from "./FroalaEditorComponent"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
+import { useTranslation } from "react-i18next"
+
+// ✅ Template Name validation regex
+const templateNameRegex = /^[A-Za-z0-9\s'-]+$/
+const validateTemplateName = (value: string, label = "Template name", min = 3, max = 50): string | undefined => {
+  if (!value.trim()) return `${label} is required`
+  if (value.length < min) return `${label} must be at least ${min} characters`
+  if (value.length > max) return `${label} cannot exceed ${max} characters`
+  if (!templateNameRegex.test(value)) return `${label} cannot contain special characters`
+  return undefined
+}
 
 interface EditTemplateDialogProps {
   open: boolean
@@ -123,8 +134,9 @@ export default function EditTemplateDialog({
   templateId,
 }: EditTemplateDialogProps) {
   const { data: templateData, isLoading } = useEmailTemplateById(templateId ?? undefined, !!templateId)
+  const { i18n } = useTranslation();
   const updateTemplate = useUpdateEmailTemplate()
-  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
+  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "", i18n.language)
 
   const [templateName, setTemplateName] = useState("")
   const [subject, setSubject] = useState("")
@@ -141,13 +153,16 @@ export default function EditTemplateDialog({
       setSubject(templateData.subject || "")
       setHtmlCode(templateData.html_content || "")
       setFolder(templateData.email_template_folder_id?.toString() || "")
+      setErrors({})
     }
-  }, [templateData])
+  }, [templateData, i18n.language])
 
   // ✅ Form validation
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    if (!templateName.trim()) newErrors.templateName = "Template Name is required"
+    const templateNameError = validateTemplateName(templateName)
+    if (templateNameError) newErrors.templateName = templateNameError
+    if (!templateName.trim()) newErrors.templateName = "Template name is required"
     if (!subject.trim()) newErrors.subject = "Subject is required"
     if (!folder.trim()) newErrors.folder = "Folder is required"
     if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
@@ -158,16 +173,23 @@ export default function EditTemplateDialog({
 
   // ✅ Field update
   const handleFieldChange = (field: string, value: string) => {
-    if (field === "templateName") setTemplateName(value)
+    if (field === "templateName") {
+      setTemplateName(value)
+      const err = validateTemplateName(value)
+      setErrors((prev) => ({ ...prev, templateName: err || "" }))
+    }
     if (field === "subject") setSubject(value)
     if (field === "htmlCode") setHtmlCode(value)
     if (field === "folder") setFolder(value)
 
-    setErrors((prev) => {
-      const updated = { ...prev }
-      if (value.trim()) delete updated[field]
-      return updated
-    })
+    // Clear other field errors when valid
+    if (value.trim() && field !== "templateName") {
+      setErrors((prev) => {
+        const updated = { ...prev }
+        delete updated[field]
+        return updated
+      })
+    }
   }
 
   // ✅ Update handler
@@ -189,32 +211,33 @@ export default function EditTemplateDialog({
       alert("Failed to update template.")
     }
   }
-
+ const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[80%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
         <div className="grid h-[95vh] md:h-[560px] xl:h-[75vh] grid-rows-[auto,1fr,auto]">
           <div className="px-2 md:px-6 pt-6 pb-2">
             <DialogHeader className="mb-2 md:mb-4 text-left">
-              <DialogTitle>Edit Email Template</DialogTitle>
+              <DialogTitle>{t("email_template.edit_email_template")}</DialogTitle>
             </DialogHeader>
           </div>
 
           <Separator className="bg-gray-300 h-[1px]" />
 
           {isLoading ? (
-            <div className="p-6">Loading template data...</div>
+            <div className="p-6">{t("email_template.loading_template_data")}</div>
           ) : (
             <div className="pt-4 pb-0 overflow-y-auto px-2 md:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
-                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="templateName" className="pb-2">{t("email_template.template_name")}<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="templateName"
-                    placeholder="Enter template name"
+                    placeholder={t("email_template.placeholder_template_name")}
                     value={templateName}
                     onChange={(e) => handleFieldChange("templateName", e.target.value)}
                     className={cn(errors.templateName && "border-red-500")}
+                    autoComplete="off"
                   />
                   {errors.templateName && (
                     <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
@@ -222,7 +245,7 @@ export default function EditTemplateDialog({
                 </div>
 
                 <div className="pb-3">
-                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="folder" className="pb-2">{t("email_template.folder")}<span className="text-red-500 -ml-2">*</span></Label>
                   <Select
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
@@ -233,7 +256,7 @@ export default function EditTemplateDialog({
                     <SelectContent>
                       <SelectGroup>
                         {foldersLoading ? (
-                          <SelectItem value="loading" disabled>Loading folders...</SelectItem>
+                          <SelectItem value="loading" disabled>{t("email_template.loading_template_data")}</SelectItem>
                         ) : foldersData?.data?.length ? (
                           foldersData.data.map((f) => (
                             <SelectItem key={f.id} value={String(f.id)}>
@@ -241,7 +264,7 @@ export default function EditTemplateDialog({
                             </SelectItem>
                           ))
                         ) : (
-                          <SelectItem value="empty" disabled>No folders found</SelectItem>
+                          <SelectItem value="empty" disabled>{t("email_template.no_folders")}</SelectItem>
                         )}
                       </SelectGroup>
                     </SelectContent>
@@ -252,11 +275,11 @@ export default function EditTemplateDialog({
 
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
-                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="subject" className="pb-2">{t("email_template.subject")}<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="subject"
                     ref={subjectRef}
-                    placeholder="Enter subject"
+                    placeholder={t("email_template.placeholder_subject")}
                     value={subject}
                     onChange={(e) => handleFieldChange("subject", e.target.value)}
                     className={cn(errors.subject && "border-red-500")}
@@ -320,7 +343,7 @@ export default function EditTemplateDialog({
               </div>
 
               <div>
-                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500 -ml-2">*</span></Label>
+                <Label htmlFor="editor" className="pb-2">{t("email_template.main_content")}<span className="text-red-500 -ml-2">*</span></Label>
                 {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
@@ -331,7 +354,7 @@ export default function EditTemplateDialog({
                   key={`${templateId}-${isLoading ? "loading" : "ready"}`}
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
-                  placeholder="Enter Description"
+                  placeholder={t("email_template.enter_description")}
                   error={!!errors.htmlCode}
                 />
                 {errors.htmlCode && (
@@ -344,10 +367,10 @@ export default function EditTemplateDialog({
           <div className="bg-background flex w-full justify-end gap-2 px-2 md:px-6 py-2">
             <DialogFooter className="flex justify-end gap-2 pt-2">
               <Button variant="default" onClick={handleUpdate}>
-                Update
+              {t("common.update")}
               </Button>
               <Button variant="outline" onClick={onClose}>
-                Cancel
+            {t("common.cancel")}
               </Button>
             </DialogFooter>
           </div>

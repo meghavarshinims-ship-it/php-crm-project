@@ -4,7 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
+use App\Helpers\DynamicTranslator;
 class AuditResource extends JsonResource
 {
     /**
@@ -15,11 +15,14 @@ class AuditResource extends JsonResource
     public function toArray(Request $request): array
     {
         //format('M j, Y g:i a')
+        $lang = $request->get('lang', 'en');
+
+        $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
             // "title" => getAuditTitle($this),
-            "title" => getDashboardAuditTitle($this, true),
-            "by" => optional($this->user)->first_name ?? 'System',
+            "title" => $translate ? DynamicTranslator::auto_translate(getAuditTitle($this), $lang) : DynamicTranslator::auto_translate(getDashboardAuditTitle($this, true), $lang),
+            "by" => DynamicTranslator::auto_translate(optional($this->user)->first_name ?? 'System', $lang),
             // "date_time" => $this->created_at->format('M j, Y'),
             "date_time" => $this->created_at
                 ? refactorDateTimezone($this->created_at, 'M j, Y') 

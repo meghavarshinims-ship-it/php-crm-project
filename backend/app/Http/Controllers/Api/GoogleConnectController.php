@@ -11,6 +11,8 @@ use App\Models\Tenant\MediaStorageSetting;
 use Google\Client as GoogleClient;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\Reseller;
+use App\Models\Company as MasterCompany;
 
 class GoogleConnectController extends Controller
 {
@@ -147,10 +149,20 @@ class GoogleConnectController extends Controller
                 $mediaStorage->update([
                     "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
                      "status" => "connected",
+                      "connected_at" => now(),
                 ]);
             }
+
+             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+            $reseller_url = config('app.frontend_url');
+            if(!empty($company->reseller_id)){
+                $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+                if(!empty($is_reseller_chk->reseller_url)){ 
+                    $reseller_url=$is_reseller_chk->reseller_url;
+                }
+            }
             
-            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage/google-drive/home";
+            $url =$reseller_url . "/$tenantIdentifier/media-storage/google-drive/home";
             
             return redirect($url);
         } catch (\Exception $e) {

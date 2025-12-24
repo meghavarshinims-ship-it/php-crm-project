@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { toast } from '@/lib/toast-utils'
 import { Loader2 } from 'lucide-react';
 import { Dispatch, SetStateAction, useState } from 'react';
+import { useTranslation } from "react-i18next"
 
 type Pipeline = {
     id: number | string;
@@ -18,19 +19,21 @@ function DeletePipline(props: {
 }) {
     const { isOpen, onOpenChange, pipeline, onDeleteSuccess } = props;
     const [loading, setLoading] = useState(false)
+    const { t } = useTranslation();
+
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Delete Pipeline</DialogTitle>
+                    <DialogTitle> {t("opportunity.delete_pipeline")}</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to delete the pipeline "{pipeline?.name ?? 'No Name'}"?
+                        {t("opportunity.alert_pipeline")} "{pipeline?.name ?? 'No Name'}"?
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex justify-end gap-2 mt-4">
                     <Button variant="outline" onClick={() => onOpenChange(false)}>
-                        Cancel
+                        {t("common.cancel")}
                     </Button>
                     <Button
                         className="bg-red-600 text-white"
@@ -42,10 +45,10 @@ function DeletePipline(props: {
                                     await DeletePipeline(pipeline.id, { name: pipeline.name });
                                     onOpenChange(false);
                                     onDeleteSuccess?.();
-                                    toast.success('Pipeline deleted successfully', { duration: 3000 });
+                                    toast.success(t("opportunity.sucess_pipeline"), { duration: 3000 });
                                 }
                             } catch (error) {
-                                toast.error('Failed to delete pipeline', { duration: 3000 });
+                                toast.error(t("opportunity.fail_pipeline"), { duration: 3000 });
                             } finally {
                                 setLoading(false);
                             }
@@ -54,10 +57,10 @@ function DeletePipline(props: {
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Deleting...
+                                {t("common.deleting")}
                             </>
                         ) : (
-                            'Delete'
+                            t("common.delete")
                         )}
                     </Button>
                 </div>

@@ -32,6 +32,7 @@ use App\Models\State;
 use App\Models\Tenant\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\DynamicTranslator;  
 
 class CommonController extends Controller
 {
@@ -95,8 +96,15 @@ class CommonController extends Controller
         return apiResponse(200, "Realtor saved successfully", $data);
     }
 
-    public function getCountries()
+    public function getCountries(Request $request)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+
         $countries = Country::orderBy('name')->get();
 
         $data = CountryResource::collection($countries);
@@ -106,8 +114,14 @@ class CommonController extends Controller
         return apiResponse(200, "Countries retrived successfully", $data);
     }
 
-    public function getStates($country_id)
+    public function getStates(Request $request, $country_id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $states = State::where('country_id', $country_id)
             ->orderBy('name')
             ->get();
@@ -119,8 +133,14 @@ class CommonController extends Controller
         return apiResponse(200, "States retrived successfully", $data);
     }
 
-    public function getCities($state_id)
+    public function getCities(Request $request, $state_id)
     {
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
         $cities = City::where('state_id', $state_id)
             ->orderBy('name')
             ->get();
@@ -150,11 +170,27 @@ class CommonController extends Controller
 
     public function getRelationships(Request $request)
     {
-        $styles = collect(SecondaryContactRealtionshipEnum::cases())
-            ->map(fn($case) => $case->value);
+        $lang = $request->get('lang', 'en');
 
-        return apiResponse(200, "Secondary Contact Relationships retrieved successfully", $styles);
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+
+        $relationships = collect(SecondaryContactRealtionshipEnum::cases())
+            ->mapWithKeys(function ($case) use ($lang) {
+                return [
+                    $case->value => DynamicTranslator::auto_translate($case->value, $lang)
+                ];
+            });
+
+        return apiResponse(
+            200,
+            "Secondary Contact Relationships retrieved successfully",
+            $relationships
+        );
     }
+
 
     public function getPriorities(Request $request)
     {
@@ -195,7 +231,7 @@ class CommonController extends Controller
 
     public function getCommunity(Request $request)
     {
-        $communities = Community::select('id','name')->get();
+        $communities = Community::select('id', 'name')->get();
         return apiResponse(200, "Community retrived successfully", $communities);
     }
 }

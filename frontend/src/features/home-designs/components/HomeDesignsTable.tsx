@@ -8,6 +8,8 @@ import { CommonTable } from '@/components/common-table/CommonTable'
 import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
 import Pagination from '@/components/pagination/pagination'
+import { useTranslation } from 'react-i18next'
+
 
 const TableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -52,10 +54,10 @@ export function HomeDesignsTable({
   data?: any[]
   refreshTrigger:number
 }) {
+  const { t , i18n} = useTranslation()
   const [homeDesigns, setHomeDesigns] = useState(initialData ?? [])
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-
 
   const [filters, setFilters] = useState<Filters>({
     search: '',
@@ -87,7 +89,9 @@ export function HomeDesignsTable({
         baths: params.baths.join(',') || undefined,
         square_feet: params.squareFeet.join(',') || undefined,
         page: params.page,
-      })
+      },
+      i18n.language
+    )
 
       const formatted = data.map((d: any) => ({
         ...d,
@@ -107,14 +111,14 @@ export function HomeDesignsTable({
         links,
       })
     } catch (err) {
-      console.error('Error fetching designs:', err)
-      toast.error('Failed to load home designs', { duration: 3000 })
+      console.error(t('homeDesign.fetch_design_failed'), err)
+      toast.error(t('homeDesign.fetch_design_failed'), { duration: 3000 })
       setHomeDesigns([])
     } finally {
       setIsLoading(false)
       isFirstLoad.current = false
     }
-  }, [])
+  }, [i18n.language])
 
 
   useEffect(() => {
@@ -143,7 +147,7 @@ export function HomeDesignsTable({
   return (
     <>
       <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
-        <CardContent className="p-0">
+        <CardContent className="pl-3 pr-3">
           {/* Pass stable props to prevent toolbar refresh */}
           <TableToolbar
             currentFilters={filters}
@@ -154,7 +158,7 @@ export function HomeDesignsTable({
            {isLoading && isFirstLoad.current ? (
             <TableSkeleton />
           ) : homeDesigns.length === 0 ? (
-            <div className="p-6 text-center text-gray-500">No data found</div>
+            <div className="p-6 text-center text-gray-500">{t('common.no_data_found')}</div>
           ) : (
             <CommonTable columns={columns} data={homeDesigns} />
           )}

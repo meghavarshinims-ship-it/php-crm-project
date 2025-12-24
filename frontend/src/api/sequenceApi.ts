@@ -1,9 +1,10 @@
 import axios from 'axios'
 
 
-export const getAllsequence = async (payload:any) => {
+export const getAllsequence = async (payload:any, lang?: string) => {
   const { data } = await axios.get(`/email-sequences/all`, {
-    params: payload,  // <-- THIS FIXES IT
+    params: {...payload,
+      lang, },  // <-- THIS FIXES IT
   });
   return data;
 };
@@ -39,14 +40,18 @@ export const createTemplete = async (payload: any) => {
   return data.data;
 };
 
-export const getAllTemplet = async () => {
-  const { data } = await axios.get(`email-templates-sequences/names`);
+export const getAllTemplet = async (lang?: string) => {
+  const { data } = await axios.get(`email-templates-sequences/names`, {
+    params: { lang },
+   });
   return data;
 };
 
-export const getSequenceById = async (seqId?: number) => {
+export const getSequenceById = async (seqId?: number, lang?: string) => {
   if (!seqId) return; // optional safety
-  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`);
+  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`, {
+    params: { lang },
+  });
   return data.data;
 };
 
@@ -60,21 +65,27 @@ export const updateEmailSequenceStep= async (payload:any) => {
 };
 export const getEmailTemplates = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  lang?: string
 ): Promise<any> => {
   const { data } = await axios.get("/email-templates", {
-    params: { page, search: searchQuery },
+    params: {
+      page,
+      search: searchQuery,
+      limit: 1000,
+      lang,   // ⭐ added limit here
+    },
   });
 
-  console.log("Fetched email templates:", data);
-
-  // ✅ Return only the actual list (the `data` array inside)
-  return data.data;
+  return data;
 };
 
-export const getTempletById = async (TempletId?: number) => {
+
+export const getTempletById = async (TempletId?: number, lang?: string) => {
   if (!TempletId) return; // optional safety
-  const { data } = await axios.get(`/email-templates/${TempletId}`);
+  const { data } = await axios.get(`/email-templates/${TempletId}`, {
+    params: { lang },
+  });
   return data.data;
 };
 
@@ -137,6 +148,13 @@ export const PushToLive= async (payload:any,seqId?: number) => {
     });
     return data.data;
   };
+
+export const gettimezones = async () => {
+  const { data } = await axios.get(`/timezones`);
+  return data.data;
+};
+
+
 
 
 

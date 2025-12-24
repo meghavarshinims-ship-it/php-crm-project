@@ -20,13 +20,17 @@ export const useSetStorageProvider = () => {
   
   return useMutation({
     mutationFn: setStorageProvider,
-    onSuccess: (data: DriveStatusResponse) => {
-      queryClient.invalidateQueries({ queryKey: ['drive-status'] })
+    onSuccess: async (data: DriveStatusResponse) => {
+      // Invalidate and wait for refetch to prevent race condition
+      await queryClient.invalidateQueries({ queryKey: ['drive-status'] })
+      
+      // Small delay to ensure backend is ready and prevent "access forbidden"
+      await new Promise(resolve => setTimeout(resolve, 300))
 
+      // Navigate with correct URL format (underscore to dash)
       navigate({
-              to: `/${identifier}/media-storage/${data.status.provider.toLowerCase().replace('-', '_')}/home`,
+        to: `/${identifier}/media-storage/${data.status.provider.toLowerCase().replace(/_/g, '-')}/home`,
       })
-
     },
   })
 }

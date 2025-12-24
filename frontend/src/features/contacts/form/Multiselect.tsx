@@ -11,6 +11,8 @@ import { CustomFormMessage } from "./FormMessage"
 import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
+import { Label } from "@radix-ui/react-label"
+import { useTranslation } from "react-i18next"
 // import TagsDialog from "../components/ContactTable/dialogs/TagsDialog"
 
 interface SelectOption {
@@ -42,6 +44,7 @@ export const MultiSelectField = ({
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const { t } = useTranslation();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -93,7 +96,7 @@ export const MultiSelectField = ({
               options.find((opt) => opt.value === selectedValues[0])?.label ||
               ""
             )
-          return `${selectedValues.length} selected`
+          return `${selectedValues.length} ${t("common.selected")}`
         }
 
         return (
@@ -146,11 +149,12 @@ export const MultiSelectField = ({
                             className="flex items-center px-3 py-2 hover:bg-accent cursor-pointer"
                           >
                             <Checkbox
+                              id={`option-${option.value}`}
                               checked={selectedValues.includes(option.value)}
                               className="mr-2 text-sm data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                               onCheckedChange={() => toggleOption(option.value)}
                             />
-                            <span className="text-sm">{option.label}</span>
+                            <Label htmlFor={`option-${option.value}`} className="text-sm cursor-pointer">{option.label}</Label>
                           </div>
                         ))
                       )}

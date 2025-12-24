@@ -81,6 +81,8 @@ import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 import { Separator } from "@radix-ui/react-separator"
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from 'react-i18next'
+
 
 interface Role {
   id: number
@@ -162,7 +164,7 @@ function CustomPagination({
   }
 
   if (totalItems === 0) return null
-
+  const { t } = useTranslation()
   const startItem = (currentPage - 1) * itemsPerPage + 1
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
@@ -176,7 +178,7 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage - 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          <ChevronLeft className='text-blue-600' /> Go Back
+          <ChevronLeft className='text-blue-600' /> {t('pagination.go_back')}
         </Button>
 
         <div className='flex items-center space-x-1'>
@@ -210,13 +212,13 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage + 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          Next <ChevronRight className='text-blue-600' />
+          {t('pagination.next')} <ChevronRight className='text-blue-600' />
         </Button>
       </div>
 
       <div className='flex items-center space-x-4'>
         <div className='font-semibold text-gray-600'>
-          Showing {startItem} to {endItem} of {totalItems} results
+          {t('pagination.showing')} {startItem} {t('common.to')} {endItem} {t('common.of')} {totalItems} {t('pagination.results')}
         </div>
       </div>
     </div>
@@ -224,6 +226,7 @@ function CustomPagination({
 }
 
 export default function UserRole() {
+  const { t , i18n} = useTranslation();
   const [searchInput, setSearchInput] = useState('')
   const [roles, setRoles] = useState<Role[]>([])
   const [payload, setPayload] = useState<Role | undefined>(undefined)
@@ -243,14 +246,17 @@ export default function UserRole() {
   const fetchRolesData = async () => {
     try {
       setLoading(true)
-      const response = await addRoles()
+      const response = await addRoles(i18n.language)
       if (response && Array.isArray(response.data)) setRoles(response.data)
     } catch {
-      toast.error('Failed to load roles')
+      toast.error(t('user_role.failed_to_load_roles'))
     } finally {
       setLoading(false)
     }
   }
+  useEffect(() => {
+      fetchRolesData()
+  }, [i18n.language])
 
   const getPaginatedData = () => {
     const start = (currentPage - 1) * itemsPerPage
@@ -264,7 +270,7 @@ export default function UserRole() {
       const roles = await getSearchRoleValues(searchInput)
       setRoles(roles)
     } catch {
-      toast.error('Search failed')
+      toast.error(t('user_role.search_failed'))
     } finally {
       setLoading(false)
     }
@@ -276,7 +282,7 @@ export default function UserRole() {
 
     const loadPermissions = async () => {
       try {
-        const data = await addRolesPermission()
+        const data = await addRolesPermission(i18n.language)
 
         if (!isMounted) return
 
@@ -343,7 +349,7 @@ export default function UserRole() {
         )
         setPermissions(initialPermissions)
       } catch (err) {
-        console.error("Error loading permissions", err)
+        console.error(t('user_role.error_loading_permission'), err)
       }
     }
 
@@ -352,7 +358,7 @@ export default function UserRole() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     const delay = setTimeout(() => {
@@ -397,7 +403,7 @@ export default function UserRole() {
   }
 
   const handleSaveRole = async () => {
-    if (!selectedRole) return toast.error('Please enter a role name')
+    if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
    
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
@@ -410,7 +416,7 @@ export default function UserRole() {
       .filter((id) => id !== null)
 
     if (permissionsArray.length === 0)
-      return toast.error('Please select at least one permission')
+      return toast.error(t('user_role.permission_validation'))
 
     const obj = { name: selectedRole, permissions: permissionsArray }
     const editObj = { role_name: selectedRole, permissions: permissionsArray }
@@ -425,12 +431,12 @@ export default function UserRole() {
     updateUserPermissions(resp)
  
       await fetchRolesData()
-      toast.success(update_id ? 'Role updated' : 'Role added', {duration: 3000})
+      toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
       setOpenDialog(false)
       setSelectedRole('')
       setUpdate_id(null)
     } catch {
-      toast.error(update_id ? 'Update failed' : 'Add failed', {duration: 3000})
+      toast.error(update_id ? t('user_role.update_failed') : t('user_role.add_failed'), {duration: 3000})
     }
   }
 
@@ -461,9 +467,9 @@ export default function UserRole() {
     try {
       await deleteRole(role.id, payload)
       setRoles((prev) => prev.filter((r) => r.id !== role.id))
-      toast.success('Role deleted')
+      toast.success(t('user_role.role_deleted'))
     } catch {
-      toast.error('Failed to delete')
+      toast.error(t('user_role.failed_to_delete'))
     }
   }
 
@@ -532,7 +538,7 @@ function UserRoleTableContentSkeleton() {
           <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
             type='text'
-            placeholder='Search roles...'
+            placeholder={t('user_role.search_roles')}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             className='pl-10 border-gray-300 border'
@@ -562,7 +568,7 @@ function UserRoleTableContentSkeleton() {
                 </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                <p>Add Role</p>
+                <p>{t('user_role.add_role')}</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
@@ -571,7 +577,7 @@ function UserRoleTableContentSkeleton() {
       {showNotFound ? (
         <div className="border rounded-md">
           <p className="text-center text-gray-500 py-6">
-            {`No results found for "${searchInput}"`}
+             {t('user_role.no_role_found')}
           </p>
         </div>
       ) : loading ? (
@@ -589,7 +595,7 @@ function UserRoleTableContentSkeleton() {
         <div className="border rounded-md">
           <EmptyCardState
             imageSrc={showEmptyIconUserRole}
-            title="No roles found"
+            title={t('user_role.no_role_found')}
           />
         </div>
       ) : (
@@ -598,8 +604,8 @@ function UserRoleTableContentSkeleton() {
             <Table>
               <TableHeader>
                 <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'>
-                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>User Role</TableHead>
-                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>Actions</TableHead>
+                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>{t('user_role.user_role')}</TableHead>
+                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>{t('user_role.action')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -616,14 +622,14 @@ function UserRoleTableContentSkeleton() {
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align='end'>
                             <DropdownMenuItem onClick={() => handleEdit(role)}>
-                              Edit
+                              {t('user_role.edit')}
                             </DropdownMenuItem>
                             {role.is_protected !== 1 && (
                               <DropdownMenuItem
                                 onClick={() => handleDelete(role)}
                                 className='text-red-600 hover:bg-red-500 hover:text-white'
                               >
-                                Delete
+                                {t('user_role.delete')}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -652,17 +658,17 @@ function UserRoleTableContentSkeleton() {
           <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
               <DialogHeader className='mb-3'>
                 <DialogTitle>
-                  {update_id ? 'Edit User Role' : 'Add User Role'}
+                  {update_id ? t('user_role.edit_user_role') : t('user_role.add_user_role')}
                 </DialogTitle>
               </DialogHeader>
 
               <Separator className="bg-gray-300 h-[1px] mb-3" />
               <div className='space-y-4 overflow-y-auto'>
                 <div>
-                  <Label>Role Name</Label>
+                  <Label>{t('user_role.role_name')}</Label>
                   <Input
                     type='text'
-                    placeholder='Enter role name'
+                    placeholder={t('user_role.enter_role_name')}
                     readOnly={payload?.is_protected === 1}
                     value={selectedRole}
                     onChange={(e) => setSelectedRole(e.target.value)}
@@ -670,7 +676,7 @@ function UserRoleTableContentSkeleton() {
                   />
                   {payload?.is_protected === 1 && (
                     <p className='mt-1 text-sm text-gray-500'>
-                      This is a protected role and cannot be renamed.
+                      {t('user_role.protected_role_renamed')}
                     </p>
                   )}
                 </div>
@@ -678,12 +684,12 @@ function UserRoleTableContentSkeleton() {
                 {/* Permissions Table */}
                 <div className='mt-6 space-y-3'>
                   <div className='grid grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
-                    <span>Module Permissions</span>
-                    <span className='text-center'>Add</span>
-                    <span className='text-center'>Edit</span>
-                    <span className='text-center'>View</span>
-                    <span className='text-center'>Delete</span>
-                    <span className='text-center'>All</span>
+                    <span>{t('user_role.module_permission')}</span>
+                    <span className='text-center'>{t('user_role.add')}</span>
+                    <span className='text-center'>{t('user_role.edit')}</span>
+                    <span className='text-center'>{t('user_role.view')}</span>
+                    <span className='text-center'>{t('user_role.delete')}</span>
+                    <span className='text-center'>{t('user_role.all')}</span>
                   </div>
 
                   {permissionList.map(({ groupName, modules }) => (
@@ -755,9 +761,9 @@ function UserRoleTableContentSkeleton() {
                     setSelectedRole("")
                   }}
                 >
-                  Cancel
+                  {t('user_role.cancel')}
                 </Button>
-                <Button onClick={handleSaveRole}>{update_id ? "Update" : "Add"}</Button>
+                <Button onClick={handleSaveRole}>{update_id ? t('user_role.update') : t('user_role.add')}</Button>
               </DialogFooter>
             </div>
         </DialogContent>

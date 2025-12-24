@@ -20,10 +20,13 @@ import { useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useTranslation } from 'react-i18next'
+import { getCompanyName } from '@/api/profile'
+
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
-
+  const { t,i18n } = useTranslation()
 
 
 
@@ -66,6 +69,7 @@ export function ProfileDropdown() {
 
   const [profile, setProfile] = useState<any | null>(null);
   const ismobile = useIsMobile();
+  const [companyName, setCompanyName] = useState<string | null>(null);
   
 
   // const fetchFavicon = async () => {
@@ -145,12 +149,26 @@ export function ProfileDropdown() {
       setProfile(updatedPic);
     };
 
+  
     window.addEventListener("profile-updated", handleProfileChange);
 
     return () => {
       window.removeEventListener("profile-updated", handleProfileChange);
     };
   }, []);
+
+
+  useEffect(() => {
+  getCompanyName(i18n.language)
+    .then((data) => {
+      const name = data?.name || '';
+      setCompanyName(name);
+    })
+    .catch((err) => {
+      console.error('Failed to fetch company name', err);
+    });
+
+}, [i18n.language]);
 
   return (
     <DropdownMenu modal={false}>
@@ -166,7 +184,7 @@ export function ProfileDropdown() {
             )}
           </Avatar>
           {!ismobile && (
-          <span className="text-sm font-medium capitalize">{company?.name}</span>
+          <span className="text-sm font-medium capitalize">{companyName}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
@@ -174,7 +192,7 @@ export function ProfileDropdown() {
       <DropdownMenuContent className='w-56' align='end' forceMount>
         <DropdownMenuLabel className='font-normal'>
           <div className='flex flex-col space-y-1'>
-            <p className='text-sm leading-none font-medium capitalize'>{company?.name}</p>
+            <p className='text-sm leading-none font-medium capitalize'>{companyName}</p>
             <p className='text-muted-foreground text-xs leading-none'>
               {user.email}
             </p>
@@ -189,7 +207,7 @@ export function ProfileDropdown() {
           onClick={handleProfile}
           className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
         >
-          My Profile
+          {t('common.my_profile')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -197,7 +215,7 @@ export function ProfileDropdown() {
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
         >
           <LogOut />
-          Log out
+          {t('common.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

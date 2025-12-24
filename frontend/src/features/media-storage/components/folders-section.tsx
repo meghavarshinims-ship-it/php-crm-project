@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import { ChevronDown} from 'lucide-react'
 import { Folder } from '../types'
 import { FolderCard } from './folder-card'
+import { useTranslation } from 'react-i18next'
+useTranslation
 
 export const FoldersSection = ({
   folders,
@@ -12,7 +14,17 @@ export const FoldersSection = ({
   onFolderSelect?: (folder: Folder) => void
   isTrashEnabled?: boolean
 }) => {
-  const [open, setOpen] = useState(true)
+
+    const { t } = useTranslation();
+    const [open, setOpen] = useState<boolean>(() => {
+    const saved = localStorage.getItem("folders-section-open")
+    return saved ? JSON.parse(saved) : true
+  })
+
+  // Save to localStorage whenever changed
+  useEffect(() => {
+    localStorage.setItem("folders-section-open", JSON.stringify(open))
+  }, [open])
 
   return (
     <section className="mb-6">
@@ -26,7 +38,7 @@ export const FoldersSection = ({
       >
  
 
-        <span>Folders </span>
+        <span>{t("common.folders")} </span>
 
         {/* Arrow (directly after title, still left-aligned) */}
         <ChevronDown

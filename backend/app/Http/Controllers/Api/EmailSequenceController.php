@@ -10,14 +10,19 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Helpers\DynamicTranslator;
+use App\Models\Tenant\WhatsAppTemplate;
+use App\Services\WhatsAppTemplateService;
 
 class EmailSequenceController extends Controller
 {
     protected EmailSequenceService $emailSequenceService;
+    protected WhatsAppTemplateService $templateService;
 
-    public function __construct(EmailSequenceService $emailSequenceService)
+    public function __construct(EmailSequenceService $emailSequenceService, WhatsAppTemplateService $templateService)
     {
         $this->emailSequenceService = $emailSequenceService;
+        $this->templateService = $templateService;
     }
     public function index(Request $request)
     {
@@ -34,7 +39,14 @@ class EmailSequenceController extends Controller
     }
     public function all(Request $request)
     {
+        // dd('ww');
         $limit = $request->limit ?? config('crm.limit'); // default 10
+        $lang = $request->get('lang', 'en');
+
+        $request->merge([
+                'translate' => true,
+                'lang' => $lang,
+            ]);
 
         $allowedSorts = ['name', 'trigger_event', 'trigger_model', 'created_at'];
 
@@ -50,6 +62,26 @@ class EmailSequenceController extends Controller
             ->with(['timezone', 'employee'])
             ->orderBy($sortBy, $sortOrder)
             ->paginate($limit);
+
+        $translatedData = collect($sequences->items())->map(function ($sequence) use ($lang) {
+
+            // Translate sequence name
+            $sequence->name = DynamicTranslator::auto_translate(
+                $sequence->name,
+                $lang
+            );
+
+            // OPTIONAL: translate trigger event / model if needed
+           
+
+            // ❌ DO NOT translate employee names (best practice)
+            if ($sequence->employee) {
+                $sequence->employee->username =
+                    DynamicTranslator::auto_translate($sequence->employee->username, $lang);
+            }
+
+            return $sequence;
+        });
 
         $data = [
             'data' => $sequences->items(),   // records
@@ -265,10 +297,11 @@ class EmailSequenceController extends Controller
             ], 404);
         }
     }
-    public function getSequenceModel()
+    public function getSequenceModel(Request $request)
     {
+        $lang = $request->input('lang');
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->SequenceModel(),
+            'data' => [            'key' => ['Contacts', 'Opportunities', 'Appointments'], 'data' => $this->emailSequenceService->SequenceModel($lang)],
         ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
     public function getSequenceModellist($model)
@@ -276,5 +309,33 @@ class EmailSequenceController extends Controller
         return $this->emailSequenceService->jsonResponse([
             'data' => $this->emailSequenceService->SequenceModellist($model),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
+    }
+    public function whatapp(Request $request,$templateId){
+        $template = WhatsAppTemplate::findOrFail($templateId);
+            
+        try {
+            // Simple validation without Validator
+            if (!$request->has('to')) {
+                return apiResponse(422, 'Phone number is required');
+            }
+
+            if ($template->status !== WhatsAppTemplate::STATUS_APPROVED) {
+                return apiResponse(422, 'Template must be approved before sending');
+            }
+
+            $result = $this->templateService->sendTemplateMessage(
+                $request->input('to'),
+                $template->name,
+                []
+            );
+
+            if ($result['success']) {
+                return apiResponse(200, $result['message'], $result['data']);
+            }
+
+            return apiResponse(400, $result['message'], ['error' => $result['error'] ?? null]);
+        } catch (\Exception $e) {
+            return apiResponse(500, 'Error sending template message', ['error' => $e->getMessage()]);
+        }
     }
 }

@@ -12,6 +12,8 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useTranslation } from "react-i18next"
+
 
 const defaultFields = [
     "Opportunity Name",
@@ -62,7 +64,7 @@ function SortableList({
     onToggle: (field: string) => void;
 }) {
     const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
-
+    const { t } = useTranslation();
     const handleDragStart = (e: React.DragEvent<HTMLDivElement>, index: number) => {
         setDraggingIndex(index);
         e.dataTransfer.effectAllowed = "move";
@@ -79,7 +81,6 @@ function SortableList({
         const newItems = [...items];
         const [moved] = newItems.splice(draggingIndex, 1);
         newItems.splice(index, 0, moved);
-
         setDraggingIndex(index);
         onReorder(newItems);
     };
@@ -87,6 +88,7 @@ function SortableList({
     const handleDragEnd = () => {
         setDraggingIndex(null);
     };
+    
 
     return (
         <div className="space-y-3">
@@ -122,7 +124,7 @@ function SortableList({
                               checked:after:opacity-100 after:opacity-0
                             "
                         />
-                        <span className="text-sm font-medium">{field}</span>
+                        <span className="text-sm font-medium"> {t(`opportunity.${FIELD_MAPPING[field] ??field.trim().toLowerCase().replace(/\s+/g, "_")}`)}</span>
                     </label>
                 </div>
             ))}
@@ -296,6 +298,7 @@ export function ManageFieldsPanel({
             setIsOpen(false);
         }
     };
+     const { t } = useTranslation();
 
     return (
         <>
@@ -308,7 +311,7 @@ export function ManageFieldsPanel({
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Manage Fields</p>
+                    <p>{t("common.manage_fields")}</p>
                 </TooltipContent>
             </Tooltip>
 
@@ -327,7 +330,7 @@ export function ManageFieldsPanel({
             >
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b">
-                    <h2 className="text-lg font-semibold">Manage Fields</h2>
+                    <h2 className="text-lg font-semibold">{t("common.manage_fields")}</h2>
                     <button onClick={() => {
                         setIsOpen(false);
                         setSelectedFields(() => {
@@ -337,6 +340,7 @@ export function ManageFieldsPanel({
                                     .sort((a, b) => a.order - b.order)
                                     .map(field => REVERSE_FIELD_MAPPING[field.field] || field.field)
                             } else {
+                                
                                 return [
                                     "Opportunity Name",
                                     "Contact",
@@ -358,7 +362,7 @@ export function ManageFieldsPanel({
                 {/* Search */}
                 <div className="p-4 border-b">
                     <Input
-                        placeholder="Search"
+                        placeholder={t("common.search")}
                         className="w-full px-3 py-2 "
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -369,7 +373,7 @@ export function ManageFieldsPanel({
                 <div className="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-200px)]">
                     {/* Fields in Table */}
                     <div className="space-y-3">
-                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">Fields in Table</h3>
+                        <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("report.header_lost_deals_report")} </h3>
                         <SortableList
                             items={selectedFields}
                             onReorder={handleReorder}
@@ -381,11 +385,11 @@ export function ManageFieldsPanel({
                     {/* Add Fields */}
                     {Object.keys(filteredAddFields).length > 0 && (
                         <div>
-                            <h3 className="text-md font-semibold mb-3 pb-3 border-b">Add Fields</h3>
+                            <h3 className="text-md font-semibold mb-3 pb-3 border-b">{t("opportunity.settings.add_fields")}</h3>
                             {Object.entries(filteredAddFields).map(([section, fields]) => (
                                 <div key={section} className="mb-4">
                                     <p className="text-xs font-medium text-gray-500 mb-2">
-                                        {section}
+                                         {t(section === "Other Details" ? "opportunity.settings.other_details" : section)}
                                     </p>
                                     <div className="space-y-2">
                                         {fields.map((field) => (
@@ -399,7 +403,7 @@ export function ManageFieldsPanel({
                                                     onCheckedChange={() => toggleField(field)}
                                                     className="w-4 h-4"
                                                 />
-                                                {field}
+                                                 {t(`opportunity.${FIELD_MAPPING[field] ??field.trim().toLowerCase().replace(/\s+/g, "_")}`)}
                                             </label>
                                         ))}
                                     </div>
@@ -432,10 +436,10 @@ export function ManageFieldsPanel({
                             ]
                         })
                     }} className="w-[155px] h-12">
-                        Cancel
+                        {t("common.cancel")}
                     </Button>
                     <Button className="w-[155px] h-12 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)" onClick={handleApply}>
-                        Apply
+                        {t("common.apply")}
                     </Button>
                 </div>
             </div>
@@ -448,13 +452,14 @@ export function useFieldsConfiguration() {
     const [fieldsConfig, setFieldsConfig] = useState([])
     const [isLoading, setIsLoading] = useState(false)
     const setReorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.setReorderedOpportunitiesTableHeaders)
+    const { t } = useTranslation();
 
     const updateFieldsConfiguration = async (requestData: any) => {
         setIsLoading(true)
         try {
             setIsLoading(false)
             const response = await updateOpportunityTableReorder(requestData)
-            toast.success('Fields configuration updated successfully!', { duration: 3000 })
+            toast.success(t("opportunity.fields_configuration_updated_successfully"), { duration: 3000 })
             setFieldsConfig(response?.opportunity_listing_settings?.listing)
             setReorderedOpportunitiesTableHeaders(response?.opportunity_listing_settings?.listing)
             return response?.opportunity_listing_settings?.listing
