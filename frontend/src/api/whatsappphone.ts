@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-export const getWhatsappPhoneNumbers = async (): Promise<any> => {
+export const getWhatsappPhoneNumbers = async (lang?: string): Promise<any> => {
   const { data } = await axios.get<{ code: number; message: string; data: any[] }>(
-    `/whatsapp-phone-numbers`
+    `/whatsapp-phone-numbers`, {params: { lang }}
   );
   return data.data;
 };
@@ -49,7 +49,7 @@ export const syncTemplateFromFacebook = async (body: any): Promise<any> => {
 
 export const getWhatsappPhoneNumbersByPage = async (
   page: number,
-  params?: { q?: string }
+  params?: { q?: string, lang?: string }
 ): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());

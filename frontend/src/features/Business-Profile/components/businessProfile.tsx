@@ -1173,7 +1173,7 @@ const getCroppedImg = (
 
                 <div className='relative'>
                   <Input
-                    placeholder={userCountry ? userCountry : 'Search or select Country'}
+                    placeholder={t("bussiness_profile.placeholder_country")}
                     value={selectedCountryName}
                     onChange={(e) => handleCountrySearch(e.target.value)}
                     onFocus={handleCountryFocus}

@@ -86,7 +86,7 @@ export default function BookAppointmentForm({
       try {
         const [contactsRes, calendarsRes] = await Promise.allSettled([
           getContact(i18n.language),
-          getAllCalendarsList(),
+          getAllCalendarsList(i18n.language),
         ])
 
         if (contactsRes.status === 'fulfilled') {
@@ -100,7 +100,7 @@ export default function BookAppointmentForm({
       }
     }
     load()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (date) {

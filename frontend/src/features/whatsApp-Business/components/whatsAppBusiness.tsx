@@ -96,7 +96,7 @@ function TemplateListSkeleton() {
 }
 
 export const PhoneNumberListView = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -176,7 +176,7 @@ export const PhoneNumberListView = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const apiData = await getWhatsappPhoneNumbers();
+            const apiData = await getWhatsappPhoneNumbers(i18n.language);
             setData(mapApiToRows(apiData));
         } catch (error) {
             toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
@@ -186,6 +186,10 @@ export const PhoneNumberListView = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchData();
+    }, [i18n.language]);
 
     const fetchSearchResults = async (query: string) => {
         if (!query.trim()) {
@@ -227,6 +231,7 @@ export const PhoneNumberListView = () => {
     });
     const filters = {
         search: searchedValue,
+        lang: i18n.language
     };
 
     return (
@@ -264,14 +269,14 @@ export const PhoneNumberListView = () => {
                                     const lastPage = metaData?.meta?.last_page ?? 1;
                                     if (p < lastPage) {
                                         queryClient.prefetchQuery({
-                                            queryKey: ["phone", "page", p + 1, filters], // ✅ Add filters
+                                            queryKey: ["phone", "page", p + 1, filters, i18n.language], // ✅ Add filters
                                             queryFn: () => getWhatsappPhoneNumbersByPage(p + 1, filters as any), // ✅ Pass filters
                                         });
                                     }
                                 }}
                                 fetchMeta={async (currentFilters) => {
                                     // ✅ Build params from currentFilters
-                                    const params = currentFilters?.search ? { q: currentFilters.search } : undefined;
+                                    const params = currentFilters?.search ? { q: currentFilters.search, lang: i18n.language } : undefined;
                                     const res = await getWhatsappPhoneNumbersMetaData(params);
                                     if (res?.meta) {
                                         setMetaData({ meta: res.meta, links: res.links });
@@ -297,7 +302,7 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [templates, setTemplates] = useState<any[]>([]);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
@@ -344,7 +349,7 @@ export const WhatsAppBusiness = () => {
         const checkMetaStatus = async () => {
             try {
                 setAnalyticsLoading(true);
-                const data = await getMetaBusinessStatus();
+                const data = await getMetaBusinessStatus(i18n.language);
 
                 if (data?.account_status) {
                     setMetaStatus(data.account_status);
@@ -392,13 +397,13 @@ export const WhatsAppBusiness = () => {
         };
 
         checkMetaStatus();
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         const loadTemplates = async () => {
             try {
                 setTemplatesLoading(true);
-                const data = await getAllWhatsappTemplates();
+                const data = await getAllWhatsappTemplates(i18n.language);
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
@@ -412,7 +417,9 @@ export const WhatsAppBusiness = () => {
         };
 
         loadTemplates();
-    }, []);
+    }, [i18n.language]);
+    
+
 
     const handleCreateTemplate = async () => {
         try {
@@ -485,7 +492,7 @@ export const WhatsAppBusiness = () => {
             }
 
             // Reload templates after sync
-            const data = await getAllWhatsappTemplates();
+            const data = await getAllWhatsappTemplates(i18n.language);
             setTemplates(Array.isArray(data) ? data : []);
 
             toast.success(t('whatsapp.templates_synced_successfully'));
@@ -540,7 +547,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {metaStatus}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)} 
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -552,7 +559,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {verificationStatus}
+                                {t(`whatsapp_business.${verificationStatus}`)}
                             </Badge>
                         </div>
                     </div>
@@ -715,7 +722,8 @@ export const WhatsAppBusiness = () => {
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}
                                             >
-                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{t(`whatsapp_business.temp_status_${tpl.status.toLowerCase()}`)}
+
                                             </span>
                                             {
                                                 tpl.components?.map(

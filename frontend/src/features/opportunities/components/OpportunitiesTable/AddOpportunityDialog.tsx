@@ -357,7 +357,7 @@ export function AddOpportunityDialog({
 
       await createOpportunity(dataToSend)
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
-      toast.success('Opportunity added successfully', { duration: 3000 })
+      toast.success(t('opportunity.add_opportunity.opportunity_added_successfully'), { duration: 3000 })
       resetForm()
       onOpenChange(false)
     } catch (error) {
@@ -409,7 +409,7 @@ export function AddOpportunityDialog({
     setIsStagesLoading(true)
     try {
       if (pipelineId) {
-        const res = await getOpportunityStages(pipelineId)
+        const res = await getOpportunityStages(pipelineId, "all", i18n.language)
         setStages(res)
       }
     } catch (error) {
@@ -422,7 +422,7 @@ export function AddOpportunityDialog({
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
-        safeFetch(getPipelines, setPipelines, i18n.language),
+        safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
         safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
         safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),

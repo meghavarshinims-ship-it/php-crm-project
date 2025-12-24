@@ -62,10 +62,16 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      toast.success(`Opportunities exported as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.success(
+        t("opportunities_exported_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
       setOpen(false);
     } catch (error) {
-      toast.error(`Failed to export opportunities as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.error(
+        t("opportunities_export_failed_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
     } finally {
       setLoading(false)
     }
@@ -82,12 +88,12 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       const response = await getOpportunityData()
       // const data: FormattedOpportunity[] = transformContactData(response as unknown as RawOpportunity[]);
       useOpportunitiesStore.setState({ opportunities: response })
-      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
+      toast.success(t('opportunity.import_success'), { duration: 3000 })
       setOpen(false)
       setFile(null)
     } catch (error) {
       console.log(error)
-      toast.error("Failed to import Opportunity. Please try again.")
+      toast.error(t('import_export.failed_import_opportunity'))
     } finally {
       setLoading(false)
     }
@@ -173,7 +179,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                         <div className="">
                           <p className="font-medium">{file.name}</p>
                           <p className="text-xs text-gray-500">
-                            {(file.size / 1024).toFixed(0)} {t("common.uploaded")}
+                            {(file.size / 1024).toFixed(0)} {t("import_export.kb_uploaded")}
                           </p>
                         </div>
                       </div>

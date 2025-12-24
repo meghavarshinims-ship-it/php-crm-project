@@ -237,18 +237,17 @@ function transformTasks(rawTasks: any[], t: any) {
 
       const formattedDueDate = dueDateObj
         ? `${dueDateObj.getDate()} ${t(
-            `months.${dueDateObj
-              .toLocaleString('en-US', { month: 'short' })
-              .toLowerCase()}`
-          )}, ${dueDateObj.getFullYear()}`
+          `months.${dueDateObj
+            .toLocaleString('en-US', { month: 'short' })
+            .toLowerCase()}`
+        )}, ${dueDateObj.getFullYear()}`
         : '';
 
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${
-          task.contact?.last_name || ''
-        }`.trim(),
+        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''
+          }`.trim(),
         startDate: task.formatted_start_date,
         dueDate: formattedDueDate,
         status: task.status || 'Upcoming',
@@ -465,23 +464,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[],t: any) {
+function transformNotes(rawData: any[], t: any) {
   return rawData.reduce(
     (acc, item) => {
 
-      
+
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
 
-          const year = dateObj.getFullYear()
-          const day = dateObj.getDate()
-    const monthKey = dateObj
-      .toLocaleString('en-US', { month: 'short' })
-      .toLowerCase()
+      const year = dateObj.getFullYear()
+      const day = dateObj.getDate()
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase()
 
-       const monthYear = `${t(`months.${monthKey}`)} ${year}`
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`
 
-       const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
+      const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -1312,7 +1311,7 @@ function ChatSection({
   // Handle template send
   const handleTemplateSend = async () => {
     if (!selectedWhatsAppTemplate) {
-      toast.error('Please select a template first!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.validation_select_template'), { duration: 3000 })
       return
     }
 
@@ -1346,7 +1345,7 @@ function ChatSection({
       setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      toast.success('Template message sent successfully!', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.template_message_sent_successfully'), { duration: 3000 })
 
       // Clear selected template and close modals
       setSelectedWhatsAppTemplate(null as any)
@@ -1355,7 +1354,7 @@ function ChatSection({
     } catch (error) {
       console.error('Error sending template:', error)
       updateMessageStatus(messageId, 'failed')
-      toast.error('Failed to send template message!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.template_message_send_failed'), { duration: 3000 })
     } finally {
       setIsLoading(false)
     }
@@ -1398,18 +1397,18 @@ function ChatSection({
         setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-        toast.success('Message sent successfully!', { duration: 3000 })
+        toast.success(t('opportunity.edit_opportunity.message_sent_successfully'), { duration: 3000 })
       } catch (error) {
         console.error('Error sending message:', error)
         updateMessageStatus(messageId, 'failed')
-        toast.error('Failed to send message!', { duration: 3000 })
+        toast.error(t('opportunity.edit_opportunity.message_send_failed'), { duration: 3000 })
       } finally {
         setIsLoading(false)
       }
 
       setInput('')
     } else {
-      toast.error('Please check your message details!', { duration: 3000 })
+      toast.error(t('check_message_details'), { duration: 3000 })
     }
   }
 
@@ -1571,12 +1570,12 @@ function ChatSection({
                     contactData.dnd_whatsapp !== 1) ? (
                   contactData.dnd_sms === 1 ? (
                     <div className='text-center text-sm text-gray-500'>
-                      You are on Do Not Disturb mode. You can't send messages.
+                      {t("common.do_not_complete_api")}
                     </div>
                   ) : twilioStatus ?
                     (!contactData?.phone_no) ? (
                       <div className='text-center text-sm text-gray-500'>
-                        Please add a phone number to send messages.
+                        {t("contact.details.sms.phone_no_miss")}
                       </div>
                     ) :
                       (
@@ -1708,18 +1707,18 @@ function ChatSection({
                             navigate({ to: `/${identifier}/integrations` })
                           }
                         >
-                          {t("opportunity.calls_opportunity.connect_twilio")}
+                          {t("contact.details.calls.connect_twilio")}
                         </Button>
                       </div>
                     )
                 ) : contactData.dnd_whatsapp === 1 ? (
                   <div className='text-center text-sm text-gray-500'>
-                    You are on Do Not Disturb mode. You can't send messages.
+                    {t("common.do_not_complete_api")}
                   </div>
                 ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ?
                   (!contactData?.phone_no) ? (
                     <div className='text-center text-sm text-gray-500'>
-                      Please add a phone number to send messages.
+                      {t("contact.details.sms.phone_no_miss")}
                     </div>
                   ) :
                     (
@@ -1729,10 +1728,10 @@ function ChatSection({
                           onClick={() => setOpenStartWithTemplate(true)}
                         >
                           <p className='text-xs font-semibold'>
-                            Please make sure to use the template before starting a chat.
+                            {t("contact.details.whatsapp_messanger.template_miss_msg")}
                           </p>
                           <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                            Use Template
+                            {t("contact.details.whatsapp_messanger.use_template")}
                           </p>
                         </div>
                       </div>
@@ -1743,7 +1742,7 @@ function ChatSection({
                         className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                       >
-                        Connect WhatsApp
+                        {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                       </Button>
                     </div>
                   )}
@@ -1845,13 +1844,20 @@ function formatEmail(email: any) {
   }
 }
 
-function groupEmailsByMonth(data: any) {
+function groupEmailsByMonth(data: any, t: any) {
   return data.reduce((acc: Record<string, Email[]>, email: any) => {
     const dateObj = new Date(email.sent_at)
-    const monthYear = dateObj.toLocaleString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
+    const year = dateObj.getFullYear();
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase();
+
+    // Month-Year header (translated)
+    const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+    // const monthYear = dateObj.toLocaleString('en-US', {
+    //   month: 'short',
+    //   year: 'numeric',
+    // })
 
     const formattedEmail = formatEmail(email)
 
@@ -1882,11 +1888,11 @@ function EmailHistory({
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
       refreshData()
       toast.success(
-        `Email marked as ${isStarred ? 'favorite' : 'normal'}.`,
+        `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
-      )
+      );
     } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
+      toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
 
@@ -2218,12 +2224,18 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
     if (!selectedFiles.length) return
 
     if (selectedFiles.length >= MAX_FILES) {
-      toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+      toast.error(
+        t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+        { duration: 3000 }
+      );
     }
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2232,16 +2244,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2265,7 +2286,10 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2274,16 +2298,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2462,7 +2495,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        Opportunity Details
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -2510,7 +2543,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-  const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2607,7 +2640,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, i18n.language, data, setValue, ]);
+  }, [pipelineId, i18n.language, data, setValue,]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -2740,7 +2773,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
-      toast.success('Opportunity updated successfully', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
@@ -3277,8 +3310,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           />
         </div>
 
-        <div className='mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between'>
-          <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
+        <div className='mt-6 flex flex-col sm:flex-row sm:items-center justify-end px-2'>
+          {/* <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
               {t("opportunity.edit_opportunity.created_by")}:{' '}
               <span className='text-[#455DE4] capitalize'>
@@ -3298,7 +3331,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 {data?.updated_at_formatted_date || 'N/A'}
               </span>
             </p>
-          </div>
+          </div> */}
           <div className='mt-4 flex gap-4 sm:mt-0'>
             <Button className='' variant='outline' onClick={(e) => {
               e.preventDefault()
@@ -3372,7 +3405,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3381,7 +3414,7 @@ const EditOpportunities = ({ }) => {
     try {
       // if (contact_id === undefined) return
       const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response,t)
+      const formattedData = transformNotes(response, t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3390,7 +3423,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (!contact_id) return
       const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res,t)
+      const formattedData = transformTasks(res, t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)
@@ -3428,7 +3461,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (contact_id === undefined) return
       const response = await getMailLogs(contact_id, i18n.language)
-      const data = groupEmailsByMonth(response)
+      const data = groupEmailsByMonth(response, t)
       setEmailLogsData(data)
     } catch (error) { }
   }
@@ -3470,7 +3503,7 @@ const EditOpportunities = ({ }) => {
       const res = await axios.get(`/tasks/${task.id}`)
       setSelectedTask(res.data.data)
     } catch (err) {
-      toast.error("Failed to fetch task details")
+      toast.error(t('opportunity.edit_opportunity.task_fetch_failed'), { duration: 3000 })
       console.log(err)
     } finally {
       setFetchingUpdatedTask(false)
@@ -3522,7 +3555,6 @@ const EditOpportunities = ({ }) => {
       }
     }
   }, [id, reloadFlag, i18n.language])
-  const { t } = useTranslation();
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab
@@ -3706,7 +3738,7 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   {t("common.discard")}
@@ -3803,7 +3835,7 @@ const EditOpportunities = ({ }) => {
                     disabled={!opportunityData?.contact?.phone_no}
                   >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('phone.connect_twillio')}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('contact.details.calls.connect_twilio')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -3932,7 +3964,7 @@ const EditOpportunities = ({ }) => {
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div> */}
               <span className='text-lg font-medium text-black'>
-                {showTextChat ? 'Text' : 'WhatsApp'}
+                {showTextChat ? t("contact.details.tabs.text") : t("common.whatsapp")}
               </span>
               <div className='flex items-center gap-2'>
                 <Button

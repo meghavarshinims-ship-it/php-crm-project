@@ -10,8 +10,9 @@ import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg";
 import { useTranslation } from "react-i18next";
 import { Mail, MailOpen } from 'lucide-react';
 import { markAsReadEmail, markAsUnReadEmail } from '@/api/emailApi';
+import { toggleFavorite } from '@/api/emailApi';
 
-const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpdating }: any) => {
+const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpdating, onToggleFavorite }: any) => {
   // Initialize translation hook
   const { t } = useTranslation();
 
@@ -111,6 +112,19 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpd
     }
   };
 
+  const handleToggleFavorite = async (
+    e: React.MouseEvent
+  ) => {
+    e.stopPropagation(); // prevent opening email
+
+    try {
+      await toggleFavorite(email.id);
+      onToggleFavorite(email.id); // 🔥 notify parent
+    } catch (err) {
+      console.error("Toggle favorite failed:", err);
+    }
+  };
+
   return (
     <div
       key={email.id}
@@ -180,8 +194,14 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpd
             </div>
 
             <div className="flex items-center gap-2">
-
-              <span className={`cursor-pointer text-yellow-500 hover:text-yellow-600 text-lg`}>
+              <span
+                onClick={handleToggleFavorite}
+                className={`cursor-pointer text-lg ${email.is_favorite
+                    ? "text-yellow-500 hover:text-yellow-600"
+                    : "text-gray-400 hover:text-yellow-500"
+                  }`}
+                title={email.is_favorite ? "Remove from favorites" : "Add to favorites"}
+              >
                 {email.is_favorite ? "★" : "☆"}
               </span>
 

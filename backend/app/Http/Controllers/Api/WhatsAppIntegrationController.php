@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Storage;
+use App\Helpers\DynamicTranslator;
 
 class WhatsAppIntegrationController extends Controller
 {
@@ -1834,8 +1835,11 @@ private function generateAppAccessToken(string $appId): array
     /**
      * Get Meta Business Status including account and verification status
      */
-    public function getMetaBusinessStatus()
+    public function getMetaBusinessStatus(Request $request)
     {
+
+        $language = $request->get('lang', 'en');
+    
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
 
@@ -1999,8 +2003,8 @@ private function generateAppAccessToken(string $appId): array
                 'selected_waba' => [
                     'waba_id' => $selectedWaba->waba_id,
                     'business_id' => $selectedWaba->business_id,
-                    'business_name' => $selectedWaba->business_name,
-                    'waba_name' => $selectedWaba->waba_name,
+                    'business_name' => DynamicTranslator::auto_translate($selectedWaba->business_name, $language),
+                    'waba_name' =>$selectedWaba->waba_name,
                     'verification_status' => $businessVerificationStatus,
                     'ownership_type' => $selectedWaba->ownership_type,
                     'phone_count' => $selectedWaba->phone_count

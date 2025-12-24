@@ -13,6 +13,7 @@ use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use Log;
+use App\Helpers\DynamicTranslator;
 class WhatsAppTemplateController extends Controller
 {
     protected WhatsAppTemplateService $templateService;
@@ -31,6 +32,8 @@ class WhatsAppTemplateController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $lang = $request->query('lang', 'en');
+
         try {
             $selectedWaba = WhatsAppWabaAccount::getSelected();
             
@@ -51,12 +54,12 @@ class WhatsAppTemplateController extends Controller
             $templates = $query->orderBy('created_at', 'desc')->get();
 
             // Format name for each template
-            $templateData = $templates->map(function ($template) {
+            $templateData = $templates->map(function ($template) use ($lang) {
                 return [
                     'id' => $template->id,
-                    'name' => ucwords(str_replace('_', ' ', $template->name)),
+                    'name' => DynamicTranslator::auto_translate(ucwords(str_replace('_', ' ', $template->name)),$lang),
                     'language' => $template->language,
-                    'category' => $template->category,
+                    'category' => DynamicTranslator::auto_translate($template->category,$lang),
                     'components' => $template->components,
                     'media_urls' => $template->media_urls,
                     'status' => $template->status,
@@ -517,6 +520,9 @@ class WhatsAppTemplateController extends Controller
      */
     public function getTemplateReport(Request $request, WhatsAppTemplate $template): JsonResponse
     {
+
+        $lang = $request->input('lang', 'en');
+
         try {
             // Validate date range
             $startDate = $request->input('start_date', now()->subDays(30)->format('Y-m-d'));
@@ -527,7 +533,7 @@ class WhatsAppTemplateController extends Controller
             }
 
             // Get analytics from Facebook API
-            $analyticsResult = $this->getTemplateAnalyticsFromFacebook($template->template_id, $startDate, $endDate);
+            $analyticsResult = $this->getTemplateAnalyticsFromFacebook($template->template_id, $startDate, $endDate, $lang);
 
             if (!$analyticsResult['success']) {
                 return apiResponse(400, 'Failed to retrieve analytics from Facebook', ['error' => $analyticsResult['error']]);
@@ -564,7 +570,7 @@ class WhatsAppTemplateController extends Controller
         }
     }
 
-    private function getTemplateAnalyticsFromFacebook(string $templateId, string $startDate, string $endDate): array
+    private function getTemplateAnalyticsFromFacebook(string $templateId, string $startDate, string $endDate, string $lang='en'): array
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
@@ -603,7 +609,7 @@ class WhatsAppTemplateController extends Controller
             $analytics = $this->processTemplateAnalyticsData($normalized, $templateId);
 
             // Build chart_data (per-day)
-            $chartData = $this->buildDailyChartData($filtered, $startDate, $endDate);
+            $chartData = $this->buildDailyChartData($filtered, $startDate, $endDate, $lang);
 
             return ['success' => true, 'data' => ['analytics' => $analytics, 'chart_data' => $chartData]];
         } catch (\Exception $e) {
@@ -615,7 +621,7 @@ class WhatsAppTemplateController extends Controller
      * Create a dense per-day series for chart_data from DAILY data_points.
      * Ensures missing days are present with zeros. Uses UTC dates.
      */
-    private function buildDailyChartData(array $points, string $startDate, string $endDate): array
+    private function buildDailyChartData(array $points, string $startDate, string $endDate, string $lang='en'): array
     {
         // Seed map with all dates in range
         $series = [];
@@ -625,7 +631,7 @@ class WhatsAppTemplateController extends Controller
             $key = $d->format('Y-m-d');
             $series[$key] = [
                 'date' => $key,
-                'month' => $d->format('M'),
+                'month' => DynamicTranslator::auto_translate($d->format('M'), $lang),
                 'day' => $d->format('d'),
                 'messages_sent' => 0,
                 'messages_delivered' => 0,

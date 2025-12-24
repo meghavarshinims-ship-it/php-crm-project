@@ -145,7 +145,7 @@ export default function OpportunitiesTable() {
             const data = opportunitiesData
 
             if (!data || data.length === 0) {
-                toast.error('No opportunities to export', { duration: 3000 })
+                toast.error(t("opportunity.no_opportunities_to_export"), { duration: 3000 })
                 return
             }
 
@@ -191,10 +191,10 @@ export default function OpportunitiesTable() {
             document.body.removeChild(link)
             URL.revokeObjectURL(url)
 
-            toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+            toast.success(t("opportunity.add_opportunity.filter"), { duration: 3000 })
         } catch (error) {
             console.error(error)
-            toast.error('Failed to export filtered opportunities', { duration: 3000 })
+            toast.error(t("opportunity.export_filtered_opportunities_failed"), { duration: 3000 })
         }
     }
 

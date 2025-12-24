@@ -173,7 +173,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                             <p className="text-xs text-gray-500">
                                 {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}:&nbsp;
                                 <span className="text-black font-semibold">
-                                    {deal?.business || deal?.name || "N/A"}
+                                    {deal?.business || deal?.name || t("common.na")}
                                 </span>
                             </p>
                         </div>
@@ -181,7 +181,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || "N/A"}</span>
+                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
                             </p>
                         </div>
 
@@ -483,7 +483,7 @@ export default function KanbanBoard() {
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
     const [columnData, setColumnData] = useState<any>(null);
     const { identifier } = useParams({ strict: false });
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const queryClient = useQueryClient();
 
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
@@ -632,7 +632,7 @@ export default function KanbanBoard() {
             }
         } catch (error) {
             console.error("Error loading more opportunities:", error);
-            toast.error("Failed to load more opportunities");
+            toast.error(t("opportunity.kanban_view.load_more_opportunities_failed"), { duration: 3000 });
 
             setColumns(prev => prev.map(col =>
                 col.title === stageName
@@ -652,7 +652,7 @@ export default function KanbanBoard() {
         },
         onError: (error) => {
             console.error("Reorder error:", error);
-            toast.error("Failed to reorder deals", { duration: 3000 });
+            toast.error(t("opportunity.kanban_view.reorder_deals_failed"), { duration: 3000 });
         }
     });
 
@@ -673,14 +673,19 @@ export default function KanbanBoard() {
         },
         onSuccess: (_, variables) => {
             const stageName = columns.find(col => col.id === variables.stageId)?.title;
-            toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+            // toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+            toast.success(
+                t("opportunity.kanban_view.deal_moved_successfully", { stage: stageName }),
+                { duration: 3000 }
+            );
+
 
             // Refetch to get updated data
             queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
         },
         onError: (error) => {
             console.error("Update stage error:", error);
-            toast.error("Failed to update opportunity stage", { duration: 3000 });
+            toast.error(t("opportunity.kanban_view.opportunity_stage_update_failed"), { duration: 3000 });
         }
     });
 
@@ -937,7 +942,7 @@ export default function KanbanBoard() {
                 <div className="flex items-center justify-center h-40">
                     <EmptyCardState
                         imageSrc={showEmptyIconOpportunity}
-                        title="No Deals Found"
+                        title={t("common.no_data_found")}
                     />
                 </div>
             ) : (

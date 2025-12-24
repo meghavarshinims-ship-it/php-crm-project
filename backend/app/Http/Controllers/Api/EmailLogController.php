@@ -261,6 +261,7 @@ class EmailLogController extends Controller
     public function thread(Request $request, EmailLog $emailLog)
     {
         $provider = EmailLog::getProvider($request);
+        
         //  Log::error('Email Log Provider', [
         //         $provider,$emailLog->provider
         //     ]);
@@ -284,6 +285,14 @@ class EmailLogController extends Controller
             ->first();
 
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+        if (!$thread) {
+            return apiResponse(
+                404,
+                'Email thread not found',
+                null
+            );
+        }
+            
         return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
     }
 

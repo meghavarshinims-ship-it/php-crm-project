@@ -304,6 +304,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
+         Route::prefix('whatapp-sequences')->group(function () {
+            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
+        });
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes

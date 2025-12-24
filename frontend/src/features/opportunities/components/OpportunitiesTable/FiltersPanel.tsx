@@ -78,7 +78,7 @@ export const buildApiParams = (
 export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
 
     const params = buildApiParams(filters, pipelineId, viewValue, identifier)
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     //const { identifier } = useParams({ strict: false });
 
     try {
@@ -106,7 +106,7 @@ export const handleFilterChange = async (filters: { [key: string]: string[] }, s
         }
         // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
-        toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
+        toast.error(t("filter_apply_failed", { error }), { duration: 3000 });
     }
 }
 
@@ -217,8 +217,8 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
     const { identifier } = useParams({strict: false})
-    const { t } = useTranslation();
-    const { owners, statuses, sources } = useFiltersData()
+    const { t, i18n } = useTranslation();
+    const { owners, statuses, sources } = useFiltersData(i18n.language);
 
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         [t("opportunity.edit_opportunity.opportunity_value")]: (d) => d.opportunity_value,

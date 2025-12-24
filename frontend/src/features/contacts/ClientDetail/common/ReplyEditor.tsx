@@ -126,7 +126,7 @@ export function ReplyEditor({
         ref={textRef}
         contentEditable
         suppressContentEditableWarning
-        data-placeholder="Body Text"
+        data-placeholder={t("opportunity.email.body_text")}
         className="empty:before:content-[attr(data-placeholder)] 
                    empty:before:text-muted-foreground 
                    empty:before:pointer-events-none 
@@ -179,9 +179,9 @@ export function ReplyEditor({
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-4 relative">
-        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label="Smart Assist" mode="reply"  />
+        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label={t("contact.details.email_box.smart_assist")} mode="reply" />
         <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="flex items-center gap-2 px-8 py-[18px] shadow-sm bg-white">
-          Cancel
+          {t("common.cancel")}
         </Button>
         <Button size="sm" onClick={(e) => {
           e.stopPropagation()
@@ -190,11 +190,12 @@ export function ReplyEditor({
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Sending...
+              {t("contact.details.email_box.sending")}
             </>
           ) : (
-            'Send'
-          )}
+            t("contact.details.email_box.send")
+          )
+          }
         </Button>
       </div>
     </div>
