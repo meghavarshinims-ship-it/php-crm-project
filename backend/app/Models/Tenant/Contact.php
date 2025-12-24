@@ -21,8 +21,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use App\Models\Tenant\Call;
 use App\Models\Tenant\Opportunity;
 use App\Models\Timezone;
-use Carbon\Carbon;
-
+use Illuminate\Support\Facades\Log;
 class Contact extends Model implements HasMedia, AuditableContract
 {
     use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, AuditableTrait;
@@ -39,8 +38,8 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     protected $casts = [
         'agent_assign_date' => 'date',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'created_at' => 'date',
+        'updated_at' => 'date',
         "last_contacted_at" => "datetime",
     ];
 
@@ -322,12 +321,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public static function createFromRequest(ContactRequest $request)
     {
-        $contact_det = $request->getContactPayload();
-        $contact_det['created_at'] = Carbon::now('UTC');
-        $contact_det['updated_at'] = Carbon::now('UTC');
-        
-        $contact_det['full_name'] = !empty($contact_det['last_name'])?($contact_det['first_name'] . ' ' . $contact_det['last_name']):$contact_det['first_name'];
-        $contact = self::create($contact_det);
+        $contact = self::create($request->getContactPayload());
 
         if ($request->profile_picture) {
             $contact->addMediaFromRequest('profile_picture')
@@ -362,7 +356,8 @@ class Contact extends Model implements HasMedia, AuditableContract
     {
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
-
+        Log::error('Error copying employees for company', [$data
+                ]);
         $this->update($data);
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
