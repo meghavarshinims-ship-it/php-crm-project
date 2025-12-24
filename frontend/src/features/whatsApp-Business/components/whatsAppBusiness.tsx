@@ -308,9 +308,9 @@ export const WhatsAppBusiness = () => {
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [metaStatus, setMetaStatus] = useState(t('whatsapp.loading'))
-    const [verificationStatus, setVerificationStatus] = useState(t('whatsapp.loading'))
-    const [accountName, setAccountName] = useState(t('whatsapp.loading'))
+    const [metaStatus, setMetaStatus] = useState('loading')
+    const [verificationStatus, setVerificationStatus] = useState('loading')
+    const [accountName, setAccountName] = useState(t('whatsapp_business.loading'))
     const [templatesLoading, setTemplatesLoading] = useState(true)
     const [searchValue, setSearchValue] = useState("")
     // Add state for message analytics
@@ -547,7 +547,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)} 
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -559,7 +559,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {t(`whatsapp_business.${verificationStatus}`)}
+                                {t(`whatsapp_business.${verificationStatus.toLowerCase()}`)}
                             </Badge>
                         </div>
                     </div>
@@ -722,7 +722,8 @@ export const WhatsAppBusiness = () => {
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}
                                             >
-                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{t(`whatsapp_business.temp_status_${tpl.status.toLowerCase()}`)}
+
                                             </span>
                                             {
                                                 tpl.components?.map(

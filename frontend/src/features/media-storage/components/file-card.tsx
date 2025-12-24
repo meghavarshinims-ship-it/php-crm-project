@@ -202,7 +202,7 @@ export const FileCard = ({
                     onCopyLink?.(file.url ?? '')
                     setActionsOpen(false)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#64748B] hover:bg-gray-50"
                 >
                   <Copy className="h-4 w-4" />
                   {t("assets.copy_url")}
@@ -212,7 +212,7 @@ export const FileCard = ({
                     setActionsOpen(false)
                     await handleDownloadFile(file.id, file.name)
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#64748B] hover:bg-gray-50"
                 >
                   <Download className="h-4 w-4" />
                      {t("assets.download")}

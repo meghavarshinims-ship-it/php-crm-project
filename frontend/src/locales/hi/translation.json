@@ -1391,6 +1391,7 @@
     "button_add_product": "उत्पाद जोड़ें",
     "product_header": "प्रोडक्ट हब",
     "product_create_header": "प्रोडक्ट बनाएँ",
+    "product_edit_header": "प्रोडक्ट संपादित करें",
     "label_product_image": "प्रोडक्ट इमेज",
     "label_upload_product_image": "प्रोडक्ट इमेज अपलोड करें",
     "label_upload_product_image_desc": "अनुशंसित: 500x500px, JPG या PNG प्रारूप",
@@ -1536,7 +1537,13 @@
     "product_owner_29": "मोहन राज",
     "product_name_30": "हेक्सागॉन डेटा लेक",
     "product_code_30": "हेक्स-०३०",
-    "product_owner_30": "थिनेश आनंद"
+    "product_owner_30": "थिनेश आनंद",
+     "validation": {
+      "product_owner_required": "उत्पाद स्वामी आवश्यक है",
+      "product_code_required": "उत्पाद कोड आवश्यक है",
+      "product_active_required": "उत्पाद की स्थिति आवश्यक है",
+      "product_name_required": "उत्पाद नाम आवश्यक है"
+    }
   },
   "sequence": {
     "sequence_header": "सीक्वेंस",
@@ -3598,10 +3605,31 @@
     "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
     "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
     "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं",
+    "pending": "लंबित",
+    "verified": "सत्यापित",
+    "approved": "स्वीकृत",
+    "error": "त्रुटि",
+    "loading": "लोड हो रहा है...",
+    "meta_status_loading": "मेटा की स्थिति लोड हो रही है...",
     "meta_status_active": "सक्रिय",
     "meta_status_warning": "चेतावनी",
     "meta_status_under_review": "समीक्षा में",
-    "meta_status_error": "त्रुटि"
+    "meta_status_error": "त्रुटि",
+    "temp_status_pending": "लंबित",
+    "temp_status_rejected": "अस्वीकृत",
+    "temp_status_approved": "स्वीकृत"
+  },
+  "whatsapp_business_report": {
+    "back_to_template": "टेम्प्लेट पर वापस जाएँ",
+    "template_report": "टेम्प्लेट रिपोर्ट",
+    "deliverability": "संदेश पहुँचने की स्थिति",
+    "choose": "चुनें",
+    "message_sent": "भेजे गए संदेश",
+    "message_sent_tooltip": "भेजे गए संदेशों की कुल संख्या।",
+    "message_delivered": "संदेश वितरित",
+    "message_delivered_tooltip": "सफलतापूर्वक वितरित किए गए संदेश",
+    "spam_complaints": "स्पैम शिकायतें",
+    "spam_complaints_tooltip": "उपयोगकर्ताओं की संख्या जिन्होंने आपके संदेश को स्पैम के रूप में चिह्नित किया।"
   },
   "integrations": {
     "whatsapp": {

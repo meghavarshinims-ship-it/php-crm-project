@@ -1520,6 +1520,7 @@
     "button_add_product": "Add Product",
     "product_header": "Product Hub",
     "product_create_header": "Create Product",
+    "product_edit_header": "Edit Product",
     "label_product_image": "Product Image",
     "label_upload_product_image": "Upload Product Image",
     "label_upload_product_image_desc": "Recommended: 500x500px, JPG or PNG format",
@@ -1665,7 +1666,13 @@
     "product_owner_29": "Mohan Raj",
     "product_name_30": "Hexagon Data Lake",
     "product_code_30": "HEX-030",
-    "product_owner_30": "Thinesh Ananth"
+    "product_owner_30": "Thinesh Ananth",
+    "validation": {
+      "product_owner_required": "Product Owner is required",
+      "product_code_required": "Product Code is required",
+      "product_active_required": "Product Active status is required",
+      "product_name_required": "Product Name is required"
+    }
   },
   "sequence": {
     "sequence_header": "Sequences",
@@ -3640,10 +3647,28 @@
     "pending": "Pending",
     "verified": "Verified",
     "approved": "Approved",
+    "error": "Error",
+    "loading": "Loading...",
+    "meta_status_loading": "Loading...",
     "meta_status_active": "ACTIVE",
     "meta_status_warning": "WARNING",
     "meta_status_under_review": "UNDER REVIEW",
-    "meta_status_error": "ERROR"
+    "meta_status_error": "ERROR",
+    "temp_status_pending": "PENDING",
+    "temp_status_rejected": "REJECTED",
+    "temp_status_approved": "APPROVED"
+  },
+  "whatsapp_business_report": {
+    "back_to_template": "Back to Template",
+    "template_report": "Template Report",
+    "deliverability": "Deliverability",
+    "choose": "Choose",
+    "message_sent": "Message Sent",
+    "message_sent_tooltip": "Total number of messages sent.",
+    "message_delivered": "Message Delivered",
+    "message_delivered_tooltip": "Messages that were successfully delivered",
+    "spam_complaints": "Spam Complaints",
+    "spam_complaints_tooltip": "Number of users who marked your message as spam."
   },
   "integrations": {
     "whatsapp": {

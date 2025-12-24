@@ -109,6 +109,7 @@ class EmailSequencesStepController extends Controller
         if (!is_array($steps) || empty($steps)) {
             return $this->emailSequenceService->jsonError([], 'Invalid or empty steps data.', 400);
         }
+        
         $userId = auth()->id() ?? null;
         $ip = $request->ip();
         $insertData = [];

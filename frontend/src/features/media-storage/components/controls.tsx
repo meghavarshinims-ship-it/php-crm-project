@@ -53,7 +53,7 @@ export const MediaStorageControls = ({
   const parentIds = breadcrumbs?.map(item => item.name);
  const { t } = useTranslation();
    return (
-    <div className='flex flex-col lg:flex-row items-start lg:item-center lg:justify-between mb-3 gap-3 lg:gap-0'>
+    <div className='flex flex-col lg:flex-row flex-wrap  items-start lg:item-center lg:justify-between mb-3 gap-3 xl:gap-0'>
       {/* Left side: Search and Sort */}
       <div className='flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4'>
         <div className='relative flex-1 w-full md:w-60 xl:w-72'>

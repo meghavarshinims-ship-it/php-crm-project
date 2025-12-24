@@ -272,7 +272,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder={t('common.search_opportunity')}
+                                placeholder={t('common.search_placeholder')}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
