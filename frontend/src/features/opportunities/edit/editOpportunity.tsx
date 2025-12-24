@@ -1575,7 +1575,7 @@ function ChatSection({
                   ) : twilioStatus ?
                     (!contactData?.phone_no) ? (
                       <div className='text-center text-sm text-gray-500'>
-                       {t("contact.details.sms.phone_no_miss")}
+                        {t("contact.details.sms.phone_no_miss")}
                       </div>
                     ) :
                       (
@@ -1728,10 +1728,10 @@ function ChatSection({
                           onClick={() => setOpenStartWithTemplate(true)}
                         >
                           <p className='text-xs font-semibold'>
-                               {t("contact.details.whatsapp_messanger.template_miss_msg")}
+                            {t("contact.details.whatsapp_messanger.template_miss_msg")}
                           </p>
                           <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                           {t("contact.details.whatsapp_messanger.use_template")}
+                            {t("contact.details.whatsapp_messanger.use_template")}
                           </p>
                         </div>
                       </div>
@@ -1844,13 +1844,20 @@ function formatEmail(email: any) {
   }
 }
 
-function groupEmailsByMonth(data: any) {
+function groupEmailsByMonth(data: any, t: any) {
   return data.reduce((acc: Record<string, Email[]>, email: any) => {
     const dateObj = new Date(email.sent_at)
-    const monthYear = dateObj.toLocaleString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
+    const year = dateObj.getFullYear();
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase();
+
+    // Month-Year header (translated)
+    const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+    // const monthYear = dateObj.toLocaleString('en-US', {
+    //   month: 'short',
+    //   year: 'numeric',
+    // })
 
     const formattedEmail = formatEmail(email)
 
@@ -3398,7 +3405,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3454,7 +3461,7 @@ const EditOpportunities = ({ }) => {
     try {
       if (contact_id === undefined) return
       const response = await getMailLogs(contact_id, i18n.language)
-      const data = groupEmailsByMonth(response)
+      const data = groupEmailsByMonth(response, t)
       setEmailLogsData(data)
     } catch (error) { }
   }
@@ -3548,7 +3555,6 @@ const EditOpportunities = ({ }) => {
       }
     }
   }, [id, reloadFlag, i18n.language])
-  const { t } = useTranslation();
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab

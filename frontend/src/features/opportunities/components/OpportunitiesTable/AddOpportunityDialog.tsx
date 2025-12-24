@@ -422,7 +422,7 @@ export function AddOpportunityDialog({
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
-        safeFetch(getPipelines, setPipelines, i18n.language),
+        safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
         safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
         safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
