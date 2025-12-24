@@ -117,6 +117,7 @@ import {
   SelectItem,
 } from '@/components/ui/select'
 import { PlusCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 const formatSourceName = (sourceArray: any) => {
   return sourceArray.map((item: any) => {
@@ -143,6 +144,7 @@ export function SourceSelect({
   const [error, setError] = useState('')
 
   const [localSources, setLocalSources] = useState(sources)
+  const { t } = useTranslation();
 
   const handleAddSource = async () => {
     if (!newSource.trim()) {
@@ -164,7 +166,7 @@ export function SourceSelect({
       setNewSource('')
       setOpen(false)
       onSourceAdd?.()
-      toast.success('Source created successfully', { duration: 3000 })
+      toast.success(t('opportunity.source_created_successfully'), { duration: 3000 })
     } catch (error) {
       console.log(error)
     }
@@ -277,7 +279,9 @@ export function SourceSelect({
                       onClick={() => {
                         onChange(s.name)
                         setOpen(false)
-                        toast.success(`Selected source: ${s.name}`)
+                        toast.success(
+                          t("source_selected", { source: s.name })
+                        );
                       }}
                       className='w-full text-left px-3 py-2 hover:bg-gray-100'
                     >

@@ -1852,6 +1852,24 @@
     "pipeline_added_successfully": "Pipeline adicionado com sucesso",
     "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
     "header_add_opportunity": "Adicionar oportunidade",
+    "pipeline_load_failed": "Falha ao carregar os dados do pipeline",
+    "filter_apply_failed": "Falha ao aplicar o filtro ({{error}})",
+    "fields_configuration_updated_successfully": "Configuração dos campos atualizada com sucesso!",
+    "pipeline_deleted_successfully": "Pipeline excluído com sucesso",
+    "source_created_successfully": "Fonte criada com sucesso",
+    "source_selected": "Fonte selecionada: {{source}}",
+    "no_opportunities_to_export": "Não há oportunidades para exportar",
+    "export_filtered_opportunities_failed": "Falha ao exportar oportunidades filtradas",
+    "opportunities_exported_as": "Oportunidades exportadas como {{format}}",
+    "opportunities_export_failed_as": "Falha ao exportar oportunidades como {{format}}",
+    "please_select_date_range_before_searching": "Por favor, selecione um intervalo de datas antes de pesquisar.",
+    "please_select_date_range_before_exporting": "Por favor, selecione um intervalo de datas antes de exportar.",
+    "kanban_view": {
+      "load_more_opportunities_failed": "Falha ao carregar mais oportunidades",
+      "reorder_deals_failed": "Falha ao reordenar os negócios",
+      "deal_moved_successfully": "Movido com sucesso para {{stage}}",
+      "opportunity_stage_update_failed": "Falha ao atualizar o estágio da oportunidade"
+    },
     "add_opportunity": {
       "header_contact_details": "Detalhes do Contato",
       "label_primary": "Principal",
@@ -1914,7 +1932,8 @@
       "filters": "Filtros",
       "submitting_data": "Enviando dados...",
       "no_opportunities_found": "Nenhuma oportunidade encontrada.",
-      "filter": "Oportunidades filtradas exportadas como arquivo CSV"
+      "filter": "Oportunidades filtradas exportadas como arquivo CSV",
+      "opportunity_added_successfully": "Oportunidade adicionada com sucesso"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",
@@ -2000,7 +2019,22 @@
       "owner_required": "O proprietário é obrigatório",
       "add_contacts_addition": "Adicionar contatos adicionais",
       "pick_a_date": "Escolha uma Data",
-      "updated_on": "Atualizado em"
+      "updated_on": "Atualizado em",
+      "validation_select_template": "Por favor, selecione um modelo primeiro",
+      "template_message_sent_successfully": "Mensagem de modelo enviada com sucesso!",
+      "template_message_send_failed": "Falha ao enviar a mensagem do modelo!",
+      "message_sent_successfully": "Mensagem enviada com sucesso!",
+      "message_send_failed": "Falha ao enviar a mensagem!",
+      "check_message_details": "Por favor, verifique os detalhes da sua mensagem!",
+      "email_marked_status": "O e-mail foi marcado como {{status}}.",
+      "email_status_favorite": "favorito",
+      "email_status_normal": "normal",
+      "email_star_failed": "Falha ao marcar o e-mail com estrela!",
+      "upload_max_files_error": "Você pode enviar no máximo {{count}} arquivos",
+      "file_type_not_supported": "\"{{file}}\" não é suportado. Formatos permitidos: {{formats}}",
+      "file_size_exceeded": "\"{{file}}\" excede o limite de {{size}} MB",
+      "opportunity_updated_successfully": "Oportunidade atualizada com sucesso",
+      "task_fetch_failed": "Falha ao buscar os detalhes da tarefa"
     },
     "calls_opportunity": {
       "no_calls_found": "Nenhuma chamada encontrada.",
@@ -2025,6 +2059,10 @@
       "sending": "Enviando...",
       "send": "Enviar",
       "smart_assist": "Assistência Inteligente",
+      "please_fill_all_fields": "Por favor, preencha todos os campos",
+      "please_enter_recipient_email": "Por favor, insira o e-mail do destinatário",
+      "please_enter_subject": "Por favor, insira o assunto",
+      "please_enter_body_text": "Por favor, insira o texto da mensagem",
       "notes": {
         "no_notes": "Nenhuma nota ainda",
         "notes_desc": "Adicione uma nota para registrar seus pensamentos ou atualizações.",

@@ -58,7 +58,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                     })) || [{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true }];
                     setStages(formattedStages);
                 } catch (error) {
-                    toast.error("Failed to load pipeline data", { duration: 3000 });
+                    toast.error(t("opportunities.pipeline_load_failed"), { duration: 3000 });
                 } finally {
                     setLoading(false);
                 }
@@ -133,10 +133,10 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
         try {
             if (isEdit && editData) {
                 await updatePipeline(editData.id, payload);
-                toast.success("Pipeline updated successfully", { duration: 3000 });
+                toast.success(t("opportunities.pipeline_updated_successfully"), { duration: 3000 });
             } else {
                 await CreatePiplines(payload);
-                toast.success("Pipeline added successfully", { duration: 3000 });
+                toast.success(t("opportunities.pipeline_added_successfully"), { duration: 3000 });
             }
 
             setOpen(false);
