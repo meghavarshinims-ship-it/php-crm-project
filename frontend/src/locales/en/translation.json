@@ -2830,7 +2830,9 @@
       "export": "Export",
       "import": "Import",
       "filters": "Filters",
-      "no_opportunities_found": "No opportunities found"
+      "no_opportunities_found": "No opportunities found",
+      "filter":"Filtered opportunities exported as CSV"
+      
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
