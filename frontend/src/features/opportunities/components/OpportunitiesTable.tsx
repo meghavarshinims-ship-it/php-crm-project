@@ -191,7 +191,7 @@ export default function OpportunitiesTable() {
             document.body.removeChild(link)
             URL.revokeObjectURL(url)
 
-            toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+            toast.success(t("opportunity.add_opportunity.filter"), { duration: 3000 })
         } catch (error) {
             console.error(error)
             toast.error('Failed to export filtered opportunities', { duration: 3000 })

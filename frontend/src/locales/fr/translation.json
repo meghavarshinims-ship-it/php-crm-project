@@ -2775,7 +2775,8 @@
       "import": "Importer",
       "filters": "Filtres",
       "submitting_data": "Envoi des données d'opportunité...",
-      "no_opportunities_found": "Aucune opportunité trouvée"
+      "no_opportunities_found": "Aucune opportunité trouvée",
+      "filter": "Opportunités filtrées exportées en fichier CSV"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

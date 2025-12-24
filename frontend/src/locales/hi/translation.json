@@ -2811,7 +2811,9 @@
       "import": "आयात करें",
       "filters": "फ़िल्टर",
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
-      "no_opportunities_found": "कोई अवसर नहीं मिला।"
+      "no_opportunities_found": "कोई अवसर नहीं मिला।",
+  "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए"
+
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

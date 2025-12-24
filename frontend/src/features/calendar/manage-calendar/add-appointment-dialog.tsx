@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import { getUserLocation } from '@/api/Employee'
 import { getAllCalendarsList } from '../api/get-calendar'
@@ -180,14 +180,14 @@ export function BookAppointmentDialog({
     }
   }, [date, formData.timezone])
 
-  const textRef = useRef<HTMLDivElement | null>(null)
-  console.log('textRef', textRef.current?.innerHTML)
+  // const textRef = useRef<HTMLDivElement | null>(null)
+  // console.log('textRef', textRef.current?.innerHTML)
 
-  useEffect(() => {
-    if (textRef.current && formData.description !== textRef.current.innerHTML) {
-      textRef.current.innerHTML = formData.description || ''
-    }
-  }, [formData.description])
+  // useEffect(() => {
+  //   if (textRef.current && formData.description !== textRef.current.innerHTML) {
+  //     textRef.current.innerHTML = formData.description || ''
+  //   }
+  // }, [formData.description])
 
   return (
     <AddScheduleModal

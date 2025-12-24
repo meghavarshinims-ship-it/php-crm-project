@@ -18,8 +18,10 @@ class CalendarAppointmentResource extends JsonResource
     {
         $lang = $request->get('lang', 'en');
         $translate = $request->get('translation', false);
+        
         // Get calendar timezone or fallback to app timezone
         $calendarTimezone = optional($this->calendar->timezone)->name ?? config('app.timezone');
+        
         // Parse times from UTC
         $startUTC = Carbon::parse($this->start_time, 'UTC');
         $endUTC   = Carbon::parse($this->end_time, 'UTC');
@@ -30,6 +32,11 @@ class CalendarAppointmentResource extends JsonResource
 
         $guestList = $this->guest_list ?? [];
         $guestList = isset($guestList['email']) ? [$guestList] : array_values($guestList);
+        
+        // Use refactorDateTimezone function for both dates
+        $startFormatted = refactorDateTimezone($startCal, 'M d, Y h:i A');
+        $endFormatted = refactorDateTimezone($endCal, 'M d, Y h:i A');
+        
         if (!empty($request->all())) {
             return [
                 'id'                => $this->id,
@@ -41,14 +48,14 @@ class CalendarAppointmentResource extends JsonResource
                 'appointment_title' => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
                 'status'            => $this->status,
 
-                // Return times in calendar timezone
-                'start_time'        => $startCal->format('M d, Y h:i A'),
-                'end_time'          => $endCal->format('M d, Y h:i A'),
+                // Use refactorDateTimezone function
+                'start_time'        => $startFormatted,
+                'end_time'          => $endFormatted,
 
-                'additional_info'   => $this->additional_info,
+                'additional_info'   => !empty($this->additional_info) ? DynamicTranslator::auto_translate($this->additional_info, $lang) : $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
                 'meeting_url'       => $this->meeting_url,
-                'appointment_source' => $this->appointment_source,
+                'appointment_source' => !empty($this->appointment_source) ? DynamicTranslator::auto_translate($this->appointment_source, $lang) : $this->appointment_source,
                 'opportunity_id'    => $this->opportunity_id,
                 'opportunity'       => $this->opportunity,
                 'reminder_enabled'  => $this->reminder_enabled,
@@ -75,9 +82,9 @@ class CalendarAppointmentResource extends JsonResource
                 'appointment_title' => $this->appointment_title,
                 'status'            => $this->status,
 
-                // Return times in calendar timezone
-                'start_time'        => $startCal->format('M d, Y h:i A'),
-                'end_time'          => $endCal->format('M d, Y h:i A'),
+                // Use refactorDateTimezone function
+                'start_time'        => $startFormatted,
+                'end_time'          => $endFormatted,
 
                 'additional_info'   => $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
