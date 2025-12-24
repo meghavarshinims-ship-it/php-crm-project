@@ -3611,7 +3611,11 @@
     "failed_to_save_template": "Échec de l’enregistrement du modèle",
     "only_image_files_allowed": "Seuls les fichiers image sont autorisés",
     "only_video_files_allowed": "Seuls les fichiers vidéo sont autorisés",
-    "only_document_files_allowed": "Seuls les documents (PDF, DOCX, etc.) sont autorisés"
+    "only_document_files_allowed": "Seuls les documents (PDF, DOCX, etc.) sont autorisés",
+    "meta_status_active": "ACTIF",
+    "meta_status_warning": "AVERTISSEMENT",
+    "meta_status_under_review": "EN COURS D’EXAMEN",
+    "meta_status_error": "ERREUR"
   },
   "integrations": {
     "whatsapp": {

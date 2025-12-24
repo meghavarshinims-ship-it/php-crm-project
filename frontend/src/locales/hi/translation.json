@@ -3595,7 +3595,11 @@
     "failed_to_save_template": "टेम्पलेट सहेजने में विफल",
     "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
     "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
-    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं"
+    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं",
+    "meta_status_active": "सक्रिय",
+    "meta_status_warning": "चेतावनी",
+    "meta_status_under_review": "समीक्षा में",
+    "meta_status_error": "त्रुटि"
   },
   "integrations": {
     "whatsapp": {

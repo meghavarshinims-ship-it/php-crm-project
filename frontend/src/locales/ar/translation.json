@@ -3857,7 +3857,11 @@
     "failed_to_save_template": "فشل في حفظ القالب",
     "only_image_files_allowed": "يُسمح بملفات الصور فقط",
     "only_video_files_allowed": "يُسمح بملفات الفيديو فقط",
-    "only_document_files_allowed": "يُسمح بالمستندات فقط (PDF، DOCX، إلخ)"
+    "only_document_files_allowed": "يُسمح بالمستندات فقط (PDF، DOCX، إلخ)",
+    "meta_status_active": "نشط",
+    "meta_status_warning": "تحذير",
+    "meta_status_under_review": "قيد المراجعة",
+    "meta_status_error": "خطأ"
   },
   "integrations": {
     "whatsapp": {
