@@ -43,8 +43,8 @@ export const updateTemplateById = async (id: number, body: any, key: string) => 
     return data.data;
 }
 
-export const getMetaBusinessStatus = async (): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/whatsapp/meta-business-status`);
+export const getMetaBusinessStatus = async (lang?: string): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp/meta-business-status`, {params: { lang }});
     return data.data;
 };
 

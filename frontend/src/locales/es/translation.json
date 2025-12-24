@@ -294,7 +294,11 @@
     "delete_mail_log": "Eliminar registro de correo",
     "delete_mail_log_confirmation": "¿Está seguro de que desea eliminar este registro de correo?",
     "excel_dowload_success": "¡Excel descargado correctamente!",
-    "excel_dowload_failed": "Error al exportar Excel."
+    "excel_dowload_failed": "Error al exportar Excel.",
+    "favorite": "Favorito",
+    "normal": "Normal",
+    "email_marked_as": "Correo marcado como",
+    "failed_to_mark_as_star": "Error al marcar como estrella"
   },
   "import_export": {
     "export": "Exportar",
@@ -1180,19 +1184,19 @@
     "dec": "DIC"
   },
   "full_month": {
-  "january": "Enero",
-  "february": "Febrero",
-  "march": "Marzo",
-  "april": "Abril",
-  "may": "Mayo",
-  "june": "Junio",
-  "july": "Julio",
-  "august": "Agosto",
-  "september": "Septiembre",
-  "october": "Octubre",
-  "november": "Noviembre",
-  "december": "Diciembre"
-},
+    "january": "Enero",
+    "february": "Febrero",
+    "march": "Marzo",
+    "april": "Abril",
+    "may": "Mayo",
+    "june": "Junio",
+    "july": "Julio",
+    "august": "Agosto",
+    "september": "Septiembre",
+    "october": "Octubre",
+    "november": "Noviembre",
+    "december": "Diciembre"
+  },
   "sites": {
     "title": "Sitio Web",
     "description": "Cree sitios web para mostrar sus productos y construir una marca confiable",
@@ -1691,13 +1695,23 @@
     "unable_inbox": "No se puede generar un resumen en este momento.",
     "draft_inbox": "Contenido del borrador no disponible",
     "unknown": "Desconocido",
-     "ai_message": "AI Assist no está configurado. Configure OpenAI o Gemini para habilitar las funciones de IA.",
-  "fail_send": "Error al enviar el correo electrónico",
-  "on": "El",
-  "wrote": "escribió",
-  "hide_cc/bcc": "Ocultar Cc/Cco",
-  "show_cc/bcc": "Mostrar Cc/Cco",
-  "re": "RE"
+    "ai_message": "AI Assist no está configurado. Configure OpenAI o Gemini para habilitar las funciones de IA.",
+    "fail_send": "Error al enviar el correo electrónico",
+    "on": "El",
+    "wrote": "escribió",
+    "hide_cc/bcc": "Ocultar Cc/Cco",
+    "show_cc/bcc": "Mostrar Cc/Cco",
+    "re": "RE",
+    "date": "Fecha",
+    "message_one": "mensaje",
+    "message_other": "mensajes",
+    "no_subject": "Sin Asunto",
+    "unknown_sender": "Remitente Desconocido",
+    "no_summary_available": "Resumen no disponible",
+    "no_lead_health_available": "Salud del lead no disponible",
+    "ai_assistant": "Asistente IA",
+    "copy": "Copiar",
+    "default_ai_draft": "Estimado cliente,\\n\\nGracias por contactarnos. Le responderemos en breve.\\n\\nSaludos cordiales,\\nAsistente IA"
   },
   "report": {
     "lead_conversion_header": "Informe de Conversión de Leads",
@@ -1784,11 +1798,10 @@
     "update_desc": "Por favor espere mientras actualizamos su configuración de almacenamiento...",
     "link_copied": "Enlace copiado al portapapeles",
     "updated": "Proveedor de almacenamiento actualizado a: ",
-            "downloading": "Descargando...",
-             "folder_name_required": "El nombre de la carpeta es obligatorio",
-  "folder_name_exceeds": "El nombre de la carpeta no puede exceder 50 caracteres",
-  "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
-
+    "downloading": "Descargando...",
+    "folder_name_required": "El nombre de la carpeta es obligatorio",
+    "folder_name_exceeds": "El nombre de la carpeta no puede exceder 50 caracteres",
+    "capital_folder_name": "El nombre de la carpeta solo puede contener letras, números y espacios"
   },
   "opportunity": {
     "header_opportunity": "Oportunidad",

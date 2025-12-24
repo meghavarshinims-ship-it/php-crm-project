@@ -1881,15 +1881,11 @@ function EmailHistory({
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
       refreshData()
       toast.success(
-        t("opportunity.edit_opportunity.email_marked_status", {
-          status: isStarred
-            ? t("opportunity.edit_opportunity.email_status_favorite")
-            : t("opportunity.edit_opportunity.email_status_normal"),
-        }),
+        `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
       );
     } catch (error) {
-      toast.error(t("opportunity.edit_opportunity.email_star_failed"), { duration: 3000 })
+      toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
 
