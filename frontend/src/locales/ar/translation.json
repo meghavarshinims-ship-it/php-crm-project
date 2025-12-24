@@ -279,7 +279,7 @@
     "notes_updated_successfully": "تم تحديث الملاحظات بنجاح",
     "failed_to_update_notes": "فشل في تحديث الملاحظات",
     "manage_fields": "إدارة الحقول",
-    "send" : "ارسال",
+    "send": "ارسال",
     "updated_successfully": "تم التحديث بنجاح",
     "from": "من",
     "To": "إلى",
@@ -2876,7 +2876,17 @@
     "wrote": "كتب",
     "hide_cc/bcc": "إخفاء نسخة/نسخة مخفية",
     "show_cc/bcc": "إظهار نسخة/نسخة مخفية",
-    "re": "رد"
+    "re": "رد",
+    "date": "تاريخ",
+    "message_one": "رسالة",
+    "message_other": "رسائل",
+    "no_subject": "بدون موضوع",
+    "unknown_sender": "مرسل غير معروف",
+    "no_summary_available": "لا يوجد ملخص متاح",
+    "no_lead_health_available": "لا تتوفر صحة للعميل المحتمل",
+    "ai_assistant": "مساعد الذكاء الاصطناعي",
+    "copy": "نسخ",
+    "default_ai_draft": "عزيزي العميل،\\n\\nشكراً لتواصلك معنا. سنقوم بالرد عليك قريباً.\\n\\nمع أطيب التحيات،\\nمساعد الذكاء الاصطناعي"
   },
   "report": {
     "lead_conversion_header": "تقرير تحويل العملاء المحتملين",

@@ -1737,7 +1737,17 @@
     "wrote": "escreveu",
     "hide_cc/bcc": "Ocultar Cc/Cco",
     "show_cc/bcc": "Mostrar Cc/Cco",
-    "re": "RE"
+    "re": "RE",
+    "date": "Data",
+    "message_one": "mensagem",
+    "message_other": "mensagens",
+    "no_subject": "Sem Assunto",
+    "unknown_sender": "Remetente Desconhecido",
+    "no_summary_available": "Resumo indisponível",
+    "no_lead_health_available": "Saúde do lead indisponível",
+    "ai_assistant": "Assistente de IA",
+    "copy": "Copiar",
+    "default_ai_draft": "Prezado Cliente,\\n\\nObrigado por entrar em contato. Responderemos em breve.\\n\\nAtenciosamente,\\nAssistente de IA"
   },
   "report": {
     "lead_conversion_header": "Relatório de Conversão de Leads",

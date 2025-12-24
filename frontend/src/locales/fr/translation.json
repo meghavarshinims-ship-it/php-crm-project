@@ -2613,7 +2613,17 @@
     "wrote": "a écrit",
     "hide_cc/bcc": "Masquer Cc/Cci",
     "show_cc/bcc": "Afficher Cc/Cci",
-    "re": "RE"
+    "re": "RE",
+    "date": "Date",
+    "message_one": "message",
+    "message_other": "messages",
+    "no_subject": "Pas de sujet",
+    "unknown_sender": "Expéditeur inconnu",
+    "no_summary_available": "Résumé non disponible",
+    "no_lead_health_available": "Santé du lead non disponible",
+    "ai_assistant": "Assistant IA",
+    "copy": "Copier",
+    "default_ai_draft": "Cher client,\\n\\nMerci de nous avoir contactés. Nous vous répondrons sous peu.\\n\\nCordialement,\\nAssistant IA"
   },
   "report": {
     "lead_conversion_header": "Rapport de Conversion des Prospects",
