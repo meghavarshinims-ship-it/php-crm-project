@@ -1882,11 +1882,11 @@ function EmailHistory({
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
       refreshData()
       toast.success(
-        `Email marked as ${isStarred ? 'favorite' : 'normal'}.`,
+        `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
       )
     } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
+      toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
 
