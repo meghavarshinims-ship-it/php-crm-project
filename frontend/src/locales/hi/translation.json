@@ -1537,6 +1537,10 @@
     "product_name_30": "हेक्सागॉन डेटा लेक",
     "product_code_30": "हेक्स-०३०",
     "product_owner_30": "थिनेश आनंद",
+    "delete_confirmation_title": "उत्पाद हटाएँ",
+    "delete_confirmation_desc": "क्या आप इस उत्पाद को हटाना चाहते हैं? इस क्रिया को पूर्ववत नहीं किया जा सकता।",
+    "delete_confirmation_multiple_delete": "क्या आप इन",
+    "delete_confirmation_multiple_products": "उत्पादों को हटाना चाहते हैं? इस क्रिया को पूर्ववत नहीं किया जा सकता।",
      "validation": {
       "product_owner_required": "उत्पाद स्वामी आवश्यक है",
       "product_code_required": "उत्पाद कोड आवश्यक है",

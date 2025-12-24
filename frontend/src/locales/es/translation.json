@@ -1438,6 +1438,10 @@
     "product_name_30": "Lago de Datos Hexagon",
     "product_code_30": "HEX-030",
     "product_owner_30": "Thinesh Ananth",
+    "delete_confirmation_title": "Eliminar Producto",
+    "delete_confirmation_desc": "¿Está seguro de que desea eliminar este producto? Esta acción no se puede deshacer.",
+    "delete_confirmation_multiple_delete": "¿Está seguro de que desea eliminar",
+    "delete_confirmation_multiple_products": "productos? Esta acción no se puede deshacer.",
     "validation": {
       "product_owner_required": "El propietario del producto es obligatorio",
       "product_code_required": "El código del producto es obligatorio",
