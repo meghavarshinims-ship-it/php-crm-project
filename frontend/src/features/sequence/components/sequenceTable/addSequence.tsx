@@ -859,7 +859,7 @@ export default function AddSequence({
                     <SelectContent className="z-111111">
                       <SelectGroup>
                         <SelectItem value="Send Email"> {t("sequence.send_email")} </SelectItem>
-                        <SelectItem value="Send Whatsup"> {t("sequence.send_whatsapp")} </SelectItem>
+                        <SelectItem value="Send Whatsapp"> {t("sequence.send_whatsapp")} </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
