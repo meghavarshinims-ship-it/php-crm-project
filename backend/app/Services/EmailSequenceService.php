@@ -18,6 +18,7 @@ use App\Models\Tenant\CalendarAppointment;
 use Monolog\Handler\IFTTTHandler;
 use App\Helpers\DynamicTranslator;
 use App\Services\MessageService;
+use App\Models\Tenant\MessageLog;
 
 class EmailSequenceService
 {
@@ -150,7 +151,8 @@ class EmailSequenceService
                 $q->where('email_sent', false)
                     ->where('execution_datetime', '<=', $cutoffTime);
             },
-            'steps.sequenceStep.template'
+            'steps.sequenceStep.template',
+            'steps.sequenceStep.whatsappTemplate',
         ])
             ->where('trigger_for', $model)
             ->where('module_type', $model_type)
@@ -169,20 +171,32 @@ class EmailSequenceService
                 ->where('sequenceStep.email_sent', false)
                 ->where('sequenceStep.step_order', 1)
                 ->first();
-            if (!$step || !$step->sequenceStep || !$step->sequenceStep->template) continue;
-            $sequenceStep = $step->sequenceStep;
-            $template = $sequenceStep->template;
+            if(!$step || !$step->sequenceStep) {
+                continue;
+            }
+            if ($step->sequenceStep->template) {
+                $sequenceStep = $step->sequenceStep;
+                $template = $sequenceStep->template;
 
-            $emailData = (object)[
-                'subject' => $template->subject,
-                'content' => $template->html_content,
-                'from_email' => $sequenceStep->from_email,
-                'from_name' => $sequenceStep->from_name,
-                'cc_email' => $sequenceStep->cc,
-                'bcc_email' => $sequenceStep->bcc,
-            ];
-            $this->sendEmailToEmployee($companydata, $emailData, $employee);
-            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                $emailData = (object)[
+                    'subject' => $template->subject,
+                    'content' => $template->html_content,
+                    'from_email' => $sequenceStep->from_email,
+                    'from_name' => $sequenceStep->from_name,
+                    'cc_email' => $sequenceStep->cc,
+                    'bcc_email' => $sequenceStep->bcc,
+                ];
+                $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                $this->sendEmailToEmployee($companydata, $emailData, $employee);
+            } elseif ($step->sequenceStep->whatsappTemplate) {
+                $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
+                $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id);
+                if ($whatsapplog->status == 'sent') {
+                    $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                } else {
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                }
+            }            
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
@@ -250,7 +264,8 @@ class EmailSequenceService
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
                     ->with([
                         'sequenceStep.sequence',  // load the parent sequence
-                        'sequenceStep.template'   // load the template
+                        'sequenceStep.template',   // load the template
+                        'sequenceStep.whatsappTemplate'   // load the whatsapp template
                     ]);
             }
         ])
@@ -276,23 +291,33 @@ class EmailSequenceService
             }
             foreach ($pendingSteps as $step) {
                 $sequenceStep = $step->sequenceStep;
-                if (!$sequenceStep || !$sequenceStep->template) {
+                if (!$step || !$sequenceStep) {
                     continue;
                 }
-                $template = $sequenceStep->template;
-                $emailData = (object)[
-                    'subject'    => $template->subject ?? 'No Subject',
-                    'content'    => $template->html_content ?? 'No Content',
-                    'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
-                    'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
-                    'cc_email'   => $sequenceStep->cc,
-                    'bcc_email'  => $sequenceStep->bcc,
-                ];
-                if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
-                    $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                    $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
-                } else {
-                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                if ($step->sequenceStep && $step->sequenceStep->template) {
+                    $template = $sequenceStep->template;
+                    $emailData = (object)[
+                        'subject'    => $template->subject ?? 'No Subject',
+                        'content'    => $template->html_content ?? 'No Content',
+                        'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
+                        'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
+                        'cc_email'   => $sequenceStep->cc,
+                        'bcc_email'  => $sequenceStep->bcc,
+                    ];
+                    if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
+                        $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    } else {
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    }
+                } elseif ($step->sequenceStep->whatsappTemplate) {
+                    $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
+                    $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id);
+                    if ($whatsapplog->status == 'sent') {
+                        $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                    } else {
+                        $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                    }
                 }
             }
             $data->unsetRelation('steps');
@@ -314,6 +339,7 @@ class EmailSequenceService
         $contact = $this->getEmployeeDatas($trigger_for, $module_id);
         if ($contact) {
             $contactDetails = (object)[
+                'contact_id'    => $contact->id,
                 'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
                 'email'          => $contact->email,
                 'source'         => $contact->source,
@@ -961,22 +987,20 @@ class EmailSequenceService
             ]);
         }
     }
-   public function whatappmessagesent($contactId, $templateId)
+    public function whatappmessagesent($contactId, $templateId)
     {
         $contact = Contact::findOrFail($contactId);
-        
-        // $contactno = $contact->phone ?? null;
-        // if (!$contactno) {
-        //     return;
-        // }      
+
+        $contactno = $contact->phone ?? null;
+        if (!$contactno) {
+            return;
+        }
         return $this->messageService->sendWhatsAppTemplate(
             $contact,
-            '91 8523906512',
+            $contactno,
             $templateId,
-           [ 'language_code' => 'en_US' ]            
+            ['language_code' => 'en_US']
         );
-        
-    
-      
     }
+    
 }
