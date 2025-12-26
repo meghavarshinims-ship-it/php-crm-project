@@ -36,7 +36,7 @@ class ProductController extends Controller
         
         // Append image URL to each product
         $products->getCollection()->transform(function ($product) {
-            $product->image_url = $product->product_image;
+            $product->image_url = url($product->product_image);
             return $product;
         });
 
