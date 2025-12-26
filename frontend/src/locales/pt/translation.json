@@ -1564,6 +1564,7 @@
     "placeholder_handler": "Selecionar responsável",
     "placeholder_description": "Introduzir descrição detalhada do produto...",
     "product_sucess": "Produto guardado com sucesso",
+    "product_update_success": "Produto atualizado com sucesso",
     "active": "Ativo",
     "inactive": "Inativo",
     "manufacture_1": "Fabricante 1",
@@ -1667,6 +1668,10 @@
     "product_name_30": "Hexagon Data Lake",
     "product_code_30": "HEX-030",
     "product_owner_30": "Thinesh Ananth",
+    "delete_confirmation_title": "Excluir Produto",
+    "delete_confirmation_desc": "Tem certeza de que deseja excluir este produto? Esta ação não pode ser desfeita.",
+    "delete_confirmation_multiple_delete": "Tem certeza de que deseja excluir",
+    "delete_confirmation_multiple_products": "produtos? Esta ação não pode ser desfeita.",
     "validation": {
       "product_owner_required": "O proprietário do produto é obrigatório",
       "product_code_required": "O código do produto é obrigatório",

@@ -1416,6 +1416,7 @@
     "label_quantity_in_demand": "Quantité demandée",
     "header_description_information": "Informations sur la description",
     "product_sucess": "Produit enregistré avec succès",
+    "product_update_sucess": "Produit mis à jour avec succès",
     "label_description": "Description",
     "desc_content": "Fournissez une description complète des caractéristiques et avantages de votre produit",
     "placeholder_product_code": "Saisissez le code produit",
@@ -1534,6 +1535,10 @@
     "product_name_30": "Lac de Données Hexagon",
     "product_code_30": "HEX-030",
     "product_owner_30": "Thinesh Ananth",
+    "delete_confirmation_title": "Supprimer le Produit",
+    "delete_confirmation_desc": "Êtes-vous sûr de vouloir supprimer ce produit ? Cette action ne peut être annulée.",
+    "delete_confirmation_multiple_delete": "Êtes-vous sûr de vouloir supprimer",
+    "delete_confirmation_multiple_products": "produits ? Cette action ne peut être annulée.",
     "validation": {
       "product_owner_required": "Le propriétaire du produit est requis",
       "product_code_required": "Le code du produit est requis",

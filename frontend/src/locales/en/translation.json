@@ -1565,6 +1565,7 @@
     "placeholder_handler": "Select handler",
     "placeholder_description": "Enter detailed product description...",
     "product_sucess": " Product saved successfully",
+    "product_update_success": " Product updated successfully",
     "active": "Active",
     "inactive": "Inactive",
     "manufacture_1": "Manufacture 1",
@@ -1668,6 +1669,10 @@
     "product_name_30": "Hexagon Data Lake",
     "product_code_30": "HEX-030",
     "product_owner_30": "Thinesh Ananth",
+    "delete_confirmation_title": "Delete Product",
+    "delete_confirmation_desc": "Are you sure you want to delete this product? This action cannot be undone.",
+    "delete_confirmation_multiple_delete": "Are you sure you want to delete",
+    "delete_confirmation_multiple_products": "products? This action cannot be undone.",
     "validation": {
       "product_owner_required": "Product Owner is required",
       "product_code_required": "Product Code is required",
