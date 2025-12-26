@@ -3784,7 +3784,8 @@
           "headers": "Ensure your CSV file has headers in the first row",
           "no_special_chars": "Remove any special characters from column names",
           "proper_email_phone": "Make sure email addresses and phone numbers are properly formatted",
-          "max_size": "Maximum file size is 1GB"
+          "max_size": "Maximum file size is 1GB",
+          "country_code": "Include country code before phone numbers (e.g., +1, +91)"
         }
       }
     },
@@ -3849,7 +3850,8 @@
         "user": "User",
         "created_at": "Created",
         "completed_at": "Completed",
-        "statistics": "Statistics"
+        "statistics": "Statistics",
+        "statistics_queued_message": "Statistics will be available once the import is completed."
       },
       "status": {
         "completed": "Completed",
