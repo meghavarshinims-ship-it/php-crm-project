@@ -171,8 +171,10 @@ class EmailSequenceService
                 ->where('sequenceStep.email_sent', false)
                 ->where('sequenceStep.step_order', 1)
                 ->first();
-
-            if (!$step && $step->sequenceStep && $step->sequenceStep->template) {
+            if(!$step || !$step->sequenceStep) {
+                continue;
+            }
+            if ($step->sequenceStep->template) {
                 $sequenceStep = $step->sequenceStep;
                 $template = $sequenceStep->template;
 
@@ -289,7 +291,7 @@ class EmailSequenceService
             }
             foreach ($pendingSteps as $step) {
                 $sequenceStep = $step->sequenceStep;
-                if (!$sequenceStep) {
+                if (!$step || !$sequenceStep) {
                     continue;
                 }
                 if ($step->sequenceStep && $step->sequenceStep->template) {
