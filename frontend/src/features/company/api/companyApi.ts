@@ -103,8 +103,8 @@ export const deleteCompany = async (id: number): Promise<void> => {
   await axios.delete(`/companies/delete/${id}`)
 }
 
-export const getResellers = async (): Promise<{ id: number; name: string }[]> => {
- const { data } = await axios.get("/resellers/list")
+export const getResellers = async (lang: string): Promise<{ id: number; name: string }[]> => {
+ const { data } = await axios.get("/resellers/list", { params: { lang } })
   // Make sure we extract and normalize properly
   const payload = data?.data || []
   return payload.map((r: any) => ({

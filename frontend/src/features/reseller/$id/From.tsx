@@ -216,7 +216,7 @@ const AddResellerForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
   const resellerId = id && id !== 'add' ? Number(id) : null
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const form = useForm<ResellerFormValues>({
     resolver: zodResolver(createResellerSchema(t)),
@@ -265,28 +265,28 @@ const AddResellerForm: React.FC = () => {
   const citySearchRef = React.useRef<HTMLInputElement>(null);
   useEffect(() => {
     (async () => {
-      const data = await getCountries()
+      const data = await getCountries(i18n.language)
       setCountries(data.map((c: any) => ({ label: c.label, value: String(c.value) })))
     })()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     const loadFormData = async () => {
       if (!resellerId || !resellerData) return
 
       try {
-        const countries = await getCountries()
+        const countries = await getCountries(i18n.language)
         setCountries(countries.map((c: any) => ({ label: c.label, value: String(c.value) })))
 
         let statesData: any[] = []
         if (resellerData.country_id) {
-          statesData = await getStatesByCountry(resellerData.country_id)
+          statesData = await getStatesByCountry(resellerData.country_id, i18n.language)
           setStates(statesData.map((s: any) => ({ label: s.label, value: String(s.value) })))
         }
 
         let citiesData: any[] = []
         if (resellerData.state_id) {
-          citiesData = await getCitiesByState(resellerData.state_id)
+          citiesData = await getCitiesByState(resellerData.state_id, i18n.language)
           setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })))
         }
 
@@ -317,7 +317,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     loadFormData()
-  }, [resellerId, resellerData, form])
+  }, [resellerId, resellerData, form, i18n.language])
 
   useEffect(() => {
     if (!resellerId && !initialLoadDone) {
@@ -336,7 +336,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     (async () => {
-      const statesData = await getStatesByCountry(Number(countryValue))
+      const statesData = await getStatesByCountry(Number(countryValue), i18n.language)
       const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }))
       setStates(mappedStates)
       setCities([])
@@ -346,7 +346,7 @@ const AddResellerForm: React.FC = () => {
         form.setValue('city_id', '')
       }
     })()
-  }, [countryValue, initialLoadDone])
+  }, [countryValue, initialLoadDone, i18n.language])
 
   useEffect(() => {
     if (!initialLoadDone) return
@@ -357,7 +357,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     (async () => {
-      const citiesData = await getCitiesByState(Number(stateValue))
+      const citiesData = await getCitiesByState(Number(stateValue), i18n.language)
       const mappedCities = citiesData.map((c: any) => ({ label: c.label, value: String(c.value) }))
       setCities(mappedCities)
 
@@ -365,7 +365,7 @@ const AddResellerForm: React.FC = () => {
         form.setValue('city_id', '')
       }
     })()
-  }, [stateValue, initialLoadDone])
+  }, [stateValue, initialLoadDone, i18n.language])
 
   useEffect(() => {
     if (states.length && initialStateId) {
