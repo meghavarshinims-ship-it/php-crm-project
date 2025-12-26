@@ -435,6 +435,8 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'listDropDown']);
+        
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -741,6 +743,8 @@ Route::prefix('v1')->group(function () {
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
+        Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
+        Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
 
          Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);

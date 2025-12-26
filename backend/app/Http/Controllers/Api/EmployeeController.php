@@ -36,6 +36,14 @@ class EmployeeController extends Controller
         });
     }
 
+    public function listDropDown(Request $request)
+    {
+        
+        return ApiResponse::send(function () use ($request) {
+            return $this->employeeService->listDropDownData($request);
+        });
+    }
+
     public function listSalesAgents(Request $request)
     {
         return ApiResponse::send(function () use ($request) {

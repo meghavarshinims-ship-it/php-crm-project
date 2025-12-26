@@ -75,6 +75,67 @@ class EmployeeService
         $employees = $query->orderBy('id', 'desc')->paginate($limit);
         return EmployeeResource::collection($employees);
     }
+
+
+    public function listDropDownData(Request $request) {
+        $limit = $request->input('limit', config('crm.limit', 10));
+        $lang = $request->get('lang', 'en');
+        $user = auth()->user();
+
+        // Set view mode for resource transformation
+        $request->merge([
+            'view' => 'dropdown',
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+
+        // Build query - select only required fields
+        $query = Employee::select([
+            'id',
+            'first_name',
+            'last_name',
+            'role_id',      // Needed for role filter
+            'is_active'     // Needed for active filter
+        ]);
+
+        // Role-based access control
+        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            $query->where('id', $user->id);
+        }
+
+        // Search by name
+        if ($search = $request->get('q')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('first_name', 'LIKE', "{$search}%")
+                ->orWhere('last_name', 'LIKE', "{$search}%")
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["{$search}%"]);
+            });
+        }
+
+        // Filter by role_name
+        if ($roleName = $request->get('role_name')) {
+            $query->whereHas('role', function ($roleQuery) use ($roleName) {
+                $roleQuery->where('name', 'LIKE', "{$roleName}%");
+            });
+        }
+
+        // Filter by is_active
+        if (!is_null($request->get('is_active'))) {
+            $query->where('is_active', (bool) $request->get('is_active'));
+        }
+
+        // Order by name alphabetically
+        $query->orderBy('first_name', 'asc')->orderBy('last_name', 'asc');
+
+        // Handle pagination
+        if ($limit == 'all') {
+            $employees = $query->limit(1000)->get(); // Safety limit
+            return EmployeeResource::collection($employees);
+        }
+
+        $employees = $query->paginate(min((int)$limit, 100)); // Cap at 100
+        return EmployeeResource::collection($employees);
+    }
  
     public function listEmployeesWithPipeline(Request $request)
     {

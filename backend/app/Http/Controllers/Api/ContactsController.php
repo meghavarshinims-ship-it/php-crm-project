@@ -103,6 +103,92 @@ class ContactsController extends Controller
         ]);
 
     }
+    public function listContacts(Request $request)
+    {
+        $user  = $request->user();
+        $data  = $request->all();
+        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); // Cap at 100
+        $lang  = $request->get('lang', 'en');
+
+        $request->merge([
+            'view'        => 'contact_list',
+            'translation' => (bool) $request->get('translation', false),
+            'lang'        => $lang,
+        ]);
+
+        $roleSlug = $user?->role?->slug;
+
+        // Build optimized query
+        $contacts = Contact::query()
+            ->select([
+                'contacts.id',
+                'contacts.first_name',
+                'contacts.last_name',
+                'contacts.phone_no',
+                'contacts.agent_id',
+                'contacts.owner_id',
+                'contacts.created_at',
+                'contacts.updated_at',
+                'contacts.last_contacted_at',
+                'contacts.utm_url',
+            ])
+            // Optimized eager loading - only load what's needed
+            ->with([
+                'agent' => function ($query) {
+                    $query->select('id', 'first_name', 'profile_picture')
+                        ->withOnly([]); // Prevent loading nested relations
+                },
+                'owner' => function ($query) {
+                    $query->select('id', 'first_name', 'profile_picture')
+                        ->withOnly([]);
+                },
+                'tags' => function ($query) {
+                    $query->select('tags.id', 'tags.name')
+                        ->wherePivot('deleted_at', null); // Exclude soft-deleted pivot records
+                },
+                // Optimize media loading
+                'media' => function ($query) {
+                    $query->where('collection_name', 'profile')
+                        ->select('id', 'model_id', 'model_type', 'file_name', 'disk', 'collection_name')
+                        ->limit(1); // Only need one profile image
+                }
+            ])
+            // Apply custom filters
+            ->applyFilters($data)
+            
+            // Base filters
+            ->where('contacts.record_status', 1)
+            
+            // Role-based filtering
+            ->when(
+                $roleSlug === 'general_user',
+                fn ($q) => $q->where('contacts.agent_id', $user->id)
+            )
+            
+            // Optimize ordering - use indexed column
+            ->orderBy('contacts.id', 'desc') // Changed to DESC for latest first
+            
+            // Use cursor pagination for better performance
+            ->cursorPaginate($limit);
+
+        // Transform response
+        return response()->json([
+            'code'    => 200,
+            'message' => 'Contacts retrieved successfully',
+            'data'    => ContactResource::collection($contacts->items()),
+            'meta'    => [
+                'per_page'    => $contacts->perPage(),
+                'next_cursor' => $contacts->nextCursor()?->encode(),
+                'prev_cursor' => $contacts->previousCursor()?->encode(),
+                'has_more'    => $contacts->hasMorePages(),
+            ],
+            'links'   => [
+                'next' => $contacts->nextPageUrl(),
+                'prev' => $contacts->previousPageUrl(),
+            ],
+        ], 200);
+    }
+
     private function buildCursorLinks($data, $request)
     {
         return [
