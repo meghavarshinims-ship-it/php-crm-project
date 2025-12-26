@@ -592,7 +592,7 @@ public function updateCompany(Request $request, $id): JsonResponse
             'email' => 'sometimes|email|unique:companies,email,' . $id,
             'phone' => 'sometimes|string|max:20',
             'address' => 'nullable|string',
-            'identifier' => 'sometimes|string|unique:companies,identifier,' . $id . '|alpha_dash|max:50',
+           // 'identifier' => 'sometimes|string|unique:companies,identifier,' . $id . '|alpha_dash|max:50',
             'country_code' => 'nullable|string|max:5',
             'crm_type' => 'nullable|string',
             'contact_person' => 'nullable|string|max:255',
@@ -634,7 +634,7 @@ public function updateCompany(Request $request, $id): JsonResponse
         // Handle identifier if name changed
         if (isset($validated['name']) && $validated['name'] !== $company->name) {
             $data['slug'] = Str::slug($validated['name']);
-            $data['identifier'] = $validated['identifier'] ?? $this->generateUniqueSubdomain($data['slug']);
+            //$data['identifier'] = $validated['identifier'] ?? $this->generateUniqueSubdomain($data['slug']);
         }
 
         // Handle logo upload/removal - SIMPLE like reseller

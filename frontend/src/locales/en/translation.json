@@ -3112,7 +3112,9 @@
     },
     "switch_tab": {
       "tab_opportunity": "Opportunity",
-      "tab_pipeline": "Pipeline"
+      "tab_pipeline": "Pipeline",
+      "select_a_pipeline": "Select a pipeline",
+      "no_pipelines_found": "No pipelines found"
     },
     "export_title": "Export",
     "import_title": "Import",
@@ -3602,6 +3604,7 @@
     "no_results_found": "No results found. "
   },
   "whatsapp_business": {
+    "title": "WhatsApp Business",
     "back": "Back",
     "add_heading": "Create Template",
     "edit_heading": "Edit Template",
