@@ -64,8 +64,12 @@ export const deleteProduct = async (id: number) => {
     return data
 }
 
-export const getProduct = async (id: number): Promise<Product> => {
-  const { data } = await axios.get<{ data: Product }>(`/products/${id}`)
+export const getProduct = async (id: number, lang?: string): Promise<Product> => {
+  const { data } = await axios.get<{ data: Product }>(`/products/${id}`, {
+    params: {
+      lang,
+    },
+  })
   return data.data
 }
 

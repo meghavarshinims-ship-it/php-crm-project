@@ -40,11 +40,11 @@ const DeleteConfirmDialog = ({ open, setOpen, onConfirm, count }: Props) => {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>{t("product_list.delete_confirmation.title") || "Delete Product"}</DialogTitle>
+                    <DialogTitle>{t("product_list.delete_confirmation_title") || "Delete Product"}</DialogTitle>
                     <DialogDescription>
                         {count > 1
-                            ? `${t("product_list.delete_confirmation.multiple_delete") || "Are you sure you want to delete"} ${count} ${t("product_list.delete_confirmation.multiple_products") || "products"}?`
-                            : t("product_list.delete_confirmation.msg") || "Are you sure you want to delete this product?"
+                            ? `${t("product_list.delete_confirmation_multiple_delete") || "Are you sure you want to delete"} ${count} ${t("product_list.delete_confirmation_multiple_products") || "products"}?`
+                            : t("product_list.delete_confirmation_desc") || "Are you sure you want to delete this product? This action cannot be undone."
                         }
                     </DialogDescription>
                 </DialogHeader>
@@ -52,17 +52,17 @@ const DeleteConfirmDialog = ({ open, setOpen, onConfirm, count }: Props) => {
                 {loading ? (
                     <div className="text-center py-6">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
-                        <p className="mt-2 text-gray-600 text-sm">Deleting...</p>
+                        <p className="mt-2 text-gray-600 text-sm">{t("common.deleting") || "Deleting..."}</p>
                     </div>
                 ) : (
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button variant="outline" onClick={() => setOpen(false)} className="text-sm">
-                                {t("product_list.delete_confirmation.cancelButton") || "Cancel"}
+                                {t("common.cancel") || "Cancel"}
                             </Button>
                         </DialogClose>
                         <Button onClick={handleDelete} variant="destructive" className="text-sm">
-                            {t("product_list.delete_confirmation.deleteButton") || "Delete"}
+                            {t("common.delete") || "Delete"}
                         </Button>
                     </DialogFooter>
                 )}
