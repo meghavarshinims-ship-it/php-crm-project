@@ -3069,7 +3069,9 @@
     },
     "switch_tab": {
       "tab_opportunity": "अवसर",
-      "tab_pipeline": "पाइपलाइन"
+      "tab_pipeline": "पाइपलाइन",
+      "select_a_pipeline": "पाइपलाइन चुनें",
+      "no_pipelines_found": "कोई पाइपलाइन नहीं मिला"
     },
     "export_title": "निर्यात",
     "import_title": "आयात",
@@ -3558,6 +3560,7 @@
     "reset": "रीसेट करें"
   },
   "whatsapp_business": {
+    "title": "व्हाट्सएप बिजनेस",
     "back": "वापस",
     "add_heading": "टेम्पलेट बनाएँ",
     "edit_heading": "टेम्पलेट संपादित करें",

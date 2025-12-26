@@ -3075,7 +3075,9 @@
     },
     "switch_tab": {
       "tab_opportunity": "Opportunité",
-      "tab_pipeline": "Pipeline"
+      "tab_pipeline": "Pipeline",
+      "select_a_pipeline": "Sélectionnez un Pipeline",
+      "no_pipelines_found": "Aucun pipeline trouvé"
     },
     "opportunity_tab": {
       "opportunity_details": "Détails de l'Opportunité",
@@ -3574,6 +3576,7 @@
     "no_results": "Aucun résultat"
   },
   "whatsapp_business": {
+    "title": "Affaires WhatsApp",
     "back": "Retour",
     "add_heading": "Créer un modèle",
     "edit_heading": "Modifier le modèle",
