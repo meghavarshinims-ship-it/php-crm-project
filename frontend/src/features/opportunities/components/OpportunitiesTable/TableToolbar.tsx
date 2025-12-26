@@ -383,7 +383,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                         }}
                     >
                         <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Select a pipeline" />
+                            <SelectValue placeholder={t("opportunity.switch_tab.select_a_pipeline")} />
                         </SelectTrigger>
                         <SelectContent className="w-full">
                             <SelectGroup>
@@ -395,7 +395,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                     ))
                                 ) : (
                                     <div className="text-muted-foreground text-sm px-4 py-2">
-                                        No pipelines found
+                                        {t("opportunity.switch_tab.no_pipelines_found")}
                                     </div>
                                 )}
                             </SelectGroup>

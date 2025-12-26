@@ -86,6 +86,8 @@ class EmailIntegrationController extends Controller
     public function gmailCallback(Request $request)
     {
         try {
+            Log::info('Gmail webhook received', ['Hi'
+            ]);
             $uri = $_SERVER['REQUEST_URI'] ?? '';
             
             // Parse query string manually
@@ -422,7 +424,12 @@ class EmailIntegrationController extends Controller
                 "gmail-webhook-{$tenantIdentifier}-{$employeeId}", 
                 $webhookUrl
             );
-
+             Log::info('Setting up Gmail webhook for employee', [
+               $subscriptionResult,$projectId, 
+                $topicId, 
+                "gmail-webhook-{$tenantIdentifier}-{$employeeId}", 
+                $webhookUrl
+            ]);
             if (!$subscriptionResult['success']) {
                 return [
                     'success' => false,
