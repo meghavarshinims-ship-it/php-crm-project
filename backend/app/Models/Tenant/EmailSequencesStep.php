@@ -38,6 +38,10 @@ class EmailSequencesStep extends Model
     {
         return $this->belongsTo(EmailTemplate::class, 'template_id');
     }
+    public function whatsappTemplate()
+    {
+        return $this->belongsTo(WhatsAppTemplate::class, 'whatsapp_template_id');
+    }
 
     public function sequence()
     {
