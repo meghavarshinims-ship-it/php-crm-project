@@ -50,19 +50,19 @@ class WhatsAppWebhookController extends Controller
     public function handleWebhook(Request $request): JsonResponse
     {
         $body = $request->all();
-
+         Log::warning('WhatsApp webhook signature verification failed');
+            
         // $payload = json_encode($body);
         // $appSecret = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_secret');
         // $signature = 'sha256=' . hash_hmac('sha256', $request->getContent(), $appSecret);
         // echo "Use this signature in x-hub-signature-256 header:\n";
         // echo $signature;exit;
         
-        Log::info('WhatsApp webhook received Livessss', ['payload' => $body]);
+        
 
         // Verify the request is from Meta
         if (!$this->verifyWebhookSignature($request)) {
-            Log::warning('WhatsApp webhook signature verification failed');
-            return response()->json(['error' => 'Unauthorized'], 403);
+           return response()->json(['error' => 'Unauthorized'], 403);
         }
 
         try {
@@ -97,7 +97,6 @@ class WhatsAppWebhookController extends Controller
         if (!isset($entry['changes']) || !is_array($entry['changes'])) {
             return;
         }
-
         foreach ($entry['changes'] as $change) {
             if ($change['field'] === 'messages') {
                 $this->processMessageChange($change['value']);
