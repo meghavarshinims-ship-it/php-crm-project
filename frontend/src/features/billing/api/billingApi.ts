@@ -57,8 +57,10 @@ export const getBills = async (page = 1 , searchQuery: string, lang?: string): P
   return data
 }
 
-export const getBillById = async (id: number): Promise<Billing> => {
-  const { data } = await axios.get(`/billings/${id}`)
+export const getBillById = async (id: number, lang?: string): Promise<Billing> => {
+  const { data } = await axios.get(`/billings/${id}`, {
+    params: { lang },
+  })
   return data.data || {}
 }
 
@@ -86,8 +88,8 @@ export interface BillingFormData {
   month_dates: {[key: number]: number;};
 }
 
-export const getBillingFormData = async (reseller_id:number): Promise<BillingFormData> => {
-  const { data } = await axios.get(`/billings/add/data?reseller_id=${reseller_id}`)
+export const getBillingFormData = async (reseller_id:number, lang?: string): Promise<BillingFormData> => {
+  const { data } = await axios.get(`/billings/add/data?reseller_id=${reseller_id}&lang=${lang}`)
   const payload = data?.data || {}
   return {
     billing_frequency_options: payload.billing_frequency_options || [],
@@ -99,9 +101,10 @@ export const getBillingFormData = async (reseller_id:number): Promise<BillingFor
 
 
 export const getBillingOrganization = async (
-  type:string
+  type:string,
+  lang?: string
 ) => {
-  const { data } = await axios.get(`/billing-organizations?type=${type}`);
+  const { data } = await axios.get(`/billing-organizations?type=${type}&lang=${lang}`);
   return data || [];
 };
 

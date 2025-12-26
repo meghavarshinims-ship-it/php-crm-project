@@ -36,7 +36,7 @@ class ProductController extends Controller
         
         // Append image URL to each product
         $products->getCollection()->transform(function ($product) {
-            $product->image_url = $product->product_image;
+            $product->image_url = url($product->product_image);
             return $product;
         });
 
@@ -51,7 +51,7 @@ class ProductController extends Controller
         try {
             $product = Product::createFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
-            $product->image_url = $product->product_image;
+            $product->image_url = url($product->product_image);
 
             return apiResponse(201, "Product created successfully", $product);
         } catch (\Exception $e) {
@@ -69,8 +69,8 @@ class ProductController extends Controller
         if (!$product) {
             return apiResponse(404, "Product not found");
         }
-        
-        $product->image_url = $product->product_image;
+
+        $product->image_url = url($product->product_image);
 
         return apiResponse(200, "Product retrieved successfully", $product);
     }
@@ -89,7 +89,7 @@ class ProductController extends Controller
         try {
             $product->updateFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
-            $product->image_url = $product->product_image;
+            $product->image_url = url($product->product_image);
 
             return apiResponse(200, "Product updated successfully", $product);
         } catch (\Exception $e) {
