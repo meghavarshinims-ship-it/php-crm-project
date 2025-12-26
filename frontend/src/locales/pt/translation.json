@@ -300,7 +300,8 @@
     "email_marked_as": "Email marcado como",
     "failed_to_mark_as_star": "Falha ao marcar como favorito",
     "start_typing": "Comece a digitar...",
-    "attachments": "Anexos"
+    "attachments": "Anexos",
+    "primary_no" :"Número Primário"
   },
   "import_export": {
     "export": "Exportar",
@@ -1817,7 +1818,8 @@
       "saturday": "Sábado",
       "sunday": "Domingo"
     },
-    "email": "email"
+    "email": "email",
+    "send_whatsapp":"Enviar WhatsApp"
   },
   "route_planner": {
     "search_placeholder": "Pesquisar contacto, empresa...",

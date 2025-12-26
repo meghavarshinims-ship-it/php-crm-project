@@ -301,7 +301,8 @@
     "email_marked_as": "Email marked as",
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "primary_no":"Primary No"
   },
   "import_export": {
     "export": "Export",
@@ -1818,7 +1819,8 @@
       "saturday": "Saturday",
       "sunday": "Sunday"
     },
-    "email": "email"
+    "email": "email",
+    "send_whatsapp":"Send Whatsapp"
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",

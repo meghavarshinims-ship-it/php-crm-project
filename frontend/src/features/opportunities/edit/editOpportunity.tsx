@@ -3865,7 +3865,7 @@ const EditOpportunities = ({ }) => {
                       }}
                     >
                       <span className='text-muted-foreground text-xs font-semibold'>
-                        Primary No:
+                       {t("common.primary_no")}
                       </span>
                       <span className='text-xs font-semibold'>
                         {opportunityData?.contact?.phone_no}
