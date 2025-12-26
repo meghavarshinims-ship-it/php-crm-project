@@ -3341,7 +3341,9 @@
     },
     "switch_tab": {
       "tab_opportunity": "فرصة",
-      "tab_pipeline": "خط أنابيب"
+      "tab_pipeline": "خط أنابيب",
+      "select_a_pipeline": "اختر خط انابيب",
+      "no_pipelines_found": "لم يتم العثور على خطوط انابيب"
     },
     "opportunity_tab": {
       "opportunity_details": "تفاصيل الفرصة",
@@ -3826,6 +3828,7 @@
     "no_results": "لا توجد نتائج"
   },
   "whatsapp_business": {
+    "title": "واٹس ایپ کا کاروبار",
     "back": "رجوع",
     "add_heading": "إنشاء قالب",
     "edit_heading": "تعديل القالب",

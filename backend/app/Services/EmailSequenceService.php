@@ -17,10 +17,16 @@ use App\Models\Tenant\Task;
 use App\Models\Tenant\CalendarAppointment;
 use Monolog\Handler\IFTTTHandler;
 use App\Helpers\DynamicTranslator;
-
+use App\Services\MessageService;
 
 class EmailSequenceService
 {
+    protected MessageService $messageService;
+
+    public function __construct(MessageService $messageService)
+    {
+        $this->messageService = $messageService;
+    }
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
         try {
@@ -231,7 +237,7 @@ class EmailSequenceService
         $sequenceData->update([
             'total_enrolled'   => $totalStepsCount,
             'active_enrolled'  => $activeStepsCount,
-            'emails_delivered'=> $sendercount,
+            'emails_delivered' => $sendercount,
         ]);
     }
     public function CronsendEmail($companydata)
@@ -407,7 +413,7 @@ class EmailSequenceService
             if (!$model) return null;
 
             if ($model->contact_id) {
-                return Contact::with(['tags','owner'])->find($model->contact_id);
+                return Contact::with(['tags', 'owner'])->find($model->contact_id);
             }
 
             if ($model->opportunity_id) {
@@ -424,12 +430,12 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
-            case 'Contact DND Mail':  
-                $contact = Contact::with(['tags','owner'])->find($module_id);
+            case 'Contact DND Mail':
+                $contact = Contact::with(['tags', 'owner'])->find($module_id);
                 if ($contact) {
-                    if($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag'){
+                    if ($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag') {
                         $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
-                    }else{
+                    } else {
                         $contact->toemail_sequence = $contact->email;
                     }
                     $contact->ccemail_sequence = '';
@@ -726,52 +732,52 @@ class EmailSequenceService
         }
     }
 
-     public function SequenceModel(string $lang = null): array
+    public function SequenceModel(string $lang = null): array
     {
         return $this->translateTriggers(['Contacts', 'Opportunities', 'Appointments'], $lang);
     }
- 
-    public function SequenceModellist(string $model, ?string $lang = null): array
-{
-    // If language not provided, get from authenticated user
-    if (!$lang) {
-        $user = auth()->user();
-        $lang = $user ? $user->preferred_language : 'en';
-    }
-    
-    $data = [
-        'Contacts' => $this->translateTriggers([
-            'Contact Created',
-            'Contact Updated', 
-            'Add Contact Tag',
-            'Notes Created',
-            'Task Created',
-            'Contact DND Mail'
-        ], $lang),
-        
-        'Opportunities' => $this->translateTriggers([
-            'Opportunity Created',
-            'Opportunity Updated',
-            'Opportunity Status Changed',
-            'Opportunity Stage Changed'
-        ], $lang),
-        
-        'Appointments' => $this->translateTriggers([
-            'Appointment Created',
-            'Appointment Update'
-        ], $lang),
-    ];
-    
-    return $data[$model] ?? [];
-}
 
-// Helper method for translation
-private function translateTriggers(array $triggers, string $lang): array
-{
-    return array_map(function($trigger) use ($lang) {
-        return DynamicTranslator::auto_translate($trigger, $lang);
-    }, $triggers);
-}
+    public function SequenceModellist(string $model, ?string $lang = null): array
+    {
+        // If language not provided, get from authenticated user
+        if (!$lang) {
+            $user = auth()->user();
+            $lang = $user ? $user->preferred_language : 'en';
+        }
+
+        $data = [
+            'Contacts' => $this->translateTriggers([
+                'Contact Created',
+                'Contact Updated',
+                'Add Contact Tag',
+                'Notes Created',
+                'Task Created',
+                'Contact DND Mail'
+            ], $lang),
+
+            'Opportunities' => $this->translateTriggers([
+                'Opportunity Created',
+                'Opportunity Updated',
+                'Opportunity Status Changed',
+                'Opportunity Stage Changed'
+            ], $lang),
+
+            'Appointments' => $this->translateTriggers([
+                'Appointment Created',
+                'Appointment Update'
+            ], $lang),
+        ];
+
+        return $data[$model] ?? [];
+    }
+
+    // Helper method for translation
+    private function translateTriggers(array $triggers, string $lang): array
+    {
+        return array_map(function ($trigger) use ($lang) {
+            return DynamicTranslator::auto_translate($trigger, $lang);
+        }, $triggers);
+    }
     public function BirthdayReminder()
     {
         $now = Carbon::now('UTC');
@@ -935,8 +941,7 @@ private function translateTriggers(array $triggers, string $lang): array
                     ->setDate($send_at->year, $send_at->month, $send_at->day);
                 if ($send_at->lt($start)) {
                     $send_at = $start->copy();
-                }
-                elseif ($send_at->gt($end)) {
+                } elseif ($send_at->gt($end)) {
                     $send_at = $start->copy()->addDay();
                     if (in_array(true, $daysOfWeek, true)) {
                         while (!$daysOfWeek[$send_at->dayOfWeek]) {
@@ -955,5 +960,23 @@ private function translateTriggers(array $triggers, string $lang): array
                 'created_ip'         => request()->ip(),
             ]);
         }
+    }
+   public function whatappmessagesent($contactId, $templateId)
+    {
+        $contact = Contact::findOrFail($contactId);
+        
+        // $contactno = $contact->phone ?? null;
+        // if (!$contactno) {
+        //     return;
+        // }      
+        return $this->messageService->sendWhatsAppTemplate(
+            $contact,
+            '91 8523906512',
+            $templateId,
+           [ 'language_code' => 'en_US' ]            
+        );
+        
+    
+      
     }
 }
