@@ -1680,7 +1680,8 @@
       "saturday": "Samedi",
       "sunday": "Dimanche"
     },
-    "email": "e-mail"
+    "email": "e-mail",
+    "send_whatsapp":"Envoyer WhatsApp"
   },
   "billing": {
     "title": "Facturation",

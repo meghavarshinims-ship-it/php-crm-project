@@ -1585,7 +1585,8 @@
       "saturday": "Sábado",
       "sunday": "Domingo"
     },
-    "email": "correo electrónico"
+    "email": "correo electrónico",
+    "send_whatsapp":"Enviar WhatsApp"
   },
   "email_template": {
     "header_email": "Plantillas de Correo",

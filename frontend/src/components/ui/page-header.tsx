@@ -62,7 +62,8 @@ export function PageHeader({
         <h1 className="text-xs md:text-lg lg:text-xl font-bold">{children} </h1>
       </div>
       <div className="ml-auto flex items-center space-x-4">
-        {company?.crm_type !== "admin" && <NotificationPopup />}
+        {/* {company?.crm_type !== "admin" && <NotificationPopup />} */}
+        <NotificationPopup />
         <ProfileDropdown />
       </div>
     </Header>

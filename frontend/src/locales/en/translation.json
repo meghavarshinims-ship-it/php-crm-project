@@ -1819,7 +1819,8 @@
       "saturday": "Saturday",
       "sunday": "Sunday"
     },
-    "email": "email"
+    "email": "email",
+    "send_whatsapp":"Send Whatsapp"
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",

@@ -1818,7 +1818,8 @@
       "saturday": "Sábado",
       "sunday": "Domingo"
     },
-    "email": "email"
+    "email": "email",
+    "send_whatsapp":"Enviar WhatsApp"
   },
   "route_planner": {
     "search_placeholder": "Pesquisar contacto, empresa...",
