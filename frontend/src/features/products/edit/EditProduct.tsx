@@ -99,7 +99,7 @@ const DatePicker = ({ id, value, onChange, placeholder = "Select date", classNam
 
 export default function EditProduct() {
     const navigate = useNavigate()
-    const { t } = useTranslation();
+    const { t , i18n } = useTranslation();
 
     const params = useParams({ strict: false })
     const identifier = (params as any)?.identifier
@@ -157,7 +157,7 @@ export default function EditProduct() {
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const data = await getEmployees()
+                const data = await getEmployees(i18n.language)
                 if (Array.isArray(data)) {
                     setEmployees(data)
                 }
@@ -166,7 +166,7 @@ export default function EditProduct() {
             }
         }
         fetchEmployees()
-    }, [])
+    }, [i18n.language])
 
     // Fetch Product Data
     useEffect(() => {
@@ -174,7 +174,7 @@ export default function EditProduct() {
             if (!id) return
             setFetching(true)
             try {
-                const product: any = await getProduct(parseInt(id))
+                const product: any = await getProduct(parseInt(id),i18n.language)
 
                 // Populate state
                 setSelects({
@@ -221,7 +221,7 @@ export default function EditProduct() {
             }
         }
         fetchData()
-    }, [id])
+    }, [id, i18n.language])
 
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

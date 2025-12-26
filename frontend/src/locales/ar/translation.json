@@ -1426,6 +1426,7 @@
     "placeholder_handler": "اختر المسؤول",
     "placeholder_description": "أدخل وصفًا تفصيليًا للمنتج",
     "product_sucess": "تم حفظ المنتج بنجاح",
+    "product_update_sucess": "تم تحديث المنتج بنجاح",
     "active": "نشط",
     "inactive": "غير نشط",
     "manufacture_1": "المصنّع 1",
@@ -1533,6 +1534,10 @@
     "product_name_30": "بحيرة البيانات هيكساغون",
     "product_code_30": "هيكس-030",
     "product_owner_30": "ثينيش أنانث",
+    "delete_confirmation_title": "حذف المنتج",
+    "delete_confirmation_desc": "هل أنت متأكد أنك تريد حذف هذا المنتج؟ لا يمكن التراجع عن هذا الإجراء.",
+    "delete_confirmation_multiple_delete": "هل أنت متأكد أنك تريد حذف",
+    "delete_confirmation_multiple_products": "المنتجات؟ لا يمكن التراجع عن هذا الإجراء.",
     "validation": {
       "product_owner_required": "مالك المنتج مطلوب",
       "product_code_required": "رمز المنتج مطلوب",
