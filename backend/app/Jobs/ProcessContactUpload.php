@@ -446,9 +446,11 @@ class ProcessContactUpload implements ShouldQueue
 
         fclose($handle);
 
-        $this->upload->processing_status = 'completed';
-        $this->upload->status = 'completed';
-        $this->upload->save();
+    $this->upload->update([
+    'processing_status' => 'completed',
+    'status' => 'completed',
+    'completed_at' => now(),
+]);
     }
 
   private function insertBatch($batch, $uploadType)

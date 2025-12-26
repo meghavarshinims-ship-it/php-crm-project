@@ -197,7 +197,6 @@ public function getUserUploads(Request $request)
         ? (int)$request->limit 
         : config('crm.limit', 10);
 
-
     $uploads = ContactUpload::where('user_id', $userId)
         ->with(['employee:id,first_name,last_name,work_email']);
 
@@ -230,22 +229,57 @@ public function getUserUploads(Request $request)
                 'type',
                 'status',
                 'created_at',
+                 'completed_at', // ADD THIS
+
             ]
         );
 
-        $uploads->getCollection()->transform(function ($upload) {
+    $allUserUploads = ContactUpload::where('user_id', $userId)
+        ->orderBy('created_at', 'asc')
+        ->get(['id', 'file_name', 'created_at']);
 
-    if ($upload->employee) {
-        $upload->employee->setAttribute('name',
-            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
-        );
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads) { 
+        // ADD THESE LINES - Remove timestamp and handle duplicates
+        if ($upload->file_name) {
+            $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
+            
+            $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
+            $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
+            
+            $duplicateCount = 0;
+            foreach ($allUserUploads as $otherUpload) {
+                if ($otherUpload->id === $upload->id) {
+                    break;
+                }
+                
+                $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
+                $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
+                $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
+                
+                if ($otherBaseName === $baseName && $otherExtension === $extension) {
+                    $duplicateCount++;
+                }
+            }
+            
+            // If there are duplicates before this one, add (n) suffix
+            if ($duplicateCount > 0) {
+                $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
+            }
+            
+            // Replace the original file_name with cleaned version
+            $upload->file_name = $cleanName;
+        }
 
-        $upload->employee->setAttribute('email', $upload->employee->work_email);
-    }
+        if ($upload->employee) {
+            $upload->employee->setAttribute('name',
+                trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
+            );
 
-    return $upload;
-});
+            $upload->employee->setAttribute('email', $upload->employee->work_email);
+        }
 
+        return $upload;
+    });
 
     return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }
@@ -302,7 +336,7 @@ public function getUploadLogs(Request $request, $upload_id)
         $data = $log->data ?? [];
         return [
             'id' => $log->id,
-            'row_number' => $log->row_number,
+           'row_number' => $log->row_number - 1,
             'status' => $log->status,
             'first_name' => $data['first_name'] ?? '',
             'last_name' => $data['last_name'] ?? '',
