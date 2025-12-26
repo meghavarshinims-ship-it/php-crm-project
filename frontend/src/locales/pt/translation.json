@@ -298,7 +298,9 @@
     "favorite": "Favorito",
     "normal": "Normal",
     "email_marked_as": "Email marcado como",
-    "failed_to_mark_as_star": "Falha ao marcar como favorito"
+    "failed_to_mark_as_star": "Falha ao marcar como favorito",
+    "start_typing": "Comece a digitar...",
+    "attachments": "Anexos"
   },
   "import_export": {
     "export": "Exportar",
@@ -3650,10 +3652,16 @@
     "pending": "Pendente",
     "verified": "Verificado",
     "approved": "Aprovado",
+    "error": "Erro",
+    "loading": "Carregando...",
+    "meta_status_loading": "Carregando...",
     "meta_status_active": "ATIVO",
     "meta_status_warning": "AVISO",
-    "meta_status_under_review": "EM ANÁLISE",
-    "meta_status_error": "ERRO"
+    "meta_status_under_review": "EM REVISÃO",
+    "meta_status_error": "ERRO",
+    "temp_status_pending": "PENDENTE",
+    "temp_status_rejected": "REJEITADO",
+    "temp_status_approved": "APROVADO"
   },
   "integrations": {
     "whatsapp": {
