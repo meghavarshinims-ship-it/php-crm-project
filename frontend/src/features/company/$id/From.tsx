@@ -176,7 +176,7 @@ const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
   const isEditMode = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t , i18n } = useTranslation()
   const { company } = useAuth()
   const { data: existingCompany, isLoading: loadingCompany } = useCompany(Number(id))
   const createCompanyMutation = useCreateCompany()
@@ -473,7 +473,7 @@ const AddCompanyForm: React.FC = () => {
                     control={form.control}
                     name="reseller"
                     render={({ field }) => {
-                      const { data: resellers = [], isLoading, isError } = useResellers()
+                      const { data: resellers = [], isLoading, isError } = useResellers(i18n.language);
                       const [searchTerm, setSearchTerm] = React.useState("")
 
                       const filteredResellers = React.useMemo(() => {

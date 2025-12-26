@@ -154,6 +154,20 @@ export const gettimezones = async () => {
   return data.data;
 };
 
+  export const getWhatsupTemplates = async (
+  page = 1,
+  searchQuery = ""
+): Promise<any> => {
+  const { data } = await axios.get("/whatsapp-templates/approved", {
+    params: { page, search: searchQuery },
+  });
+ 
+  console.log("Fetched whatsapp-templates:", data);
+ 
+  // ✅ Return only the actual list (the `data` array inside)
+  return data.data;
+};
+
 
 
 
