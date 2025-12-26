@@ -1424,6 +1424,7 @@
     "placeholder_handler": "اختر المسؤول",
     "placeholder_description": "أدخل وصفًا تفصيليًا للمنتج",
     "product_sucess": "تم حفظ المنتج بنجاح",
+    "product_update_sucess": "تم تحديث المنتج بنجاح",
     "active": "نشط",
     "inactive": "غير نشط",
     "manufacture_1": "المصنّع 1",

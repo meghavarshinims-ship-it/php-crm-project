@@ -1415,6 +1415,7 @@
     "label_quantity_in_demand": "Quantité demandée",
     "header_description_information": "Informations sur la description",
     "product_sucess": "Produit enregistré avec succès",
+    "product_update_sucess": "Produit mis à jour avec succès",
     "label_description": "Description",
     "desc_content": "Fournissez une description complète des caractéristiques et avantages de votre produit",
     "placeholder_product_code": "Saisissez le code produit",

@@ -1562,6 +1562,7 @@
     "placeholder_handler": "Selecionar responsável",
     "placeholder_description": "Introduzir descrição detalhada do produto...",
     "product_sucess": "Produto guardado com sucesso",
+    "product_update_success": "Produto atualizado com sucesso",
     "active": "Ativo",
     "inactive": "Inativo",
     "manufacture_1": "Fabricante 1",

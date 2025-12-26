@@ -1420,6 +1420,7 @@
     "label_quantity_in_demand": "मांग में मात्रा",
     "header_description_information": "विवरण जानकारी",
     "product_sucess": "उत्पाद सफलतापूर्वक सहेजा गया",
+    "product_update_sucess": "उत्पाद सफलतापूर्वक अपडेट किया गया",
     "label_description": "विवरण",
     "desc_content": "अपने उत्पाद की विशेषताओं और लाभों का व्यापक विवरण प्रदान करें",
     "placeholder_product_code": "प्रोडक्ट कोड दर्ज करें",

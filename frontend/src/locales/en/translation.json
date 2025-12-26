@@ -1564,6 +1564,7 @@
     "placeholder_handler": "Select handler",
     "placeholder_description": "Enter detailed product description...",
     "product_sucess": " Product saved successfully",
+    "product_update_success": " Product updated successfully",
     "active": "Active",
     "inactive": "Inactive",
     "manufacture_1": "Manufacture 1",
