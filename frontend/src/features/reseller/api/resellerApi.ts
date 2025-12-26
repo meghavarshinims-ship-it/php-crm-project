@@ -91,24 +91,24 @@ export const deleteReseller = async (id: number): Promise<void> => {
   await axios.delete(`resellers/delete/${id}`)
 }
 
-export const getCountries = async () => {
-  const { data } = await axios.get(`resellers/countries`)
+export const getCountries = async (lang?: string) => {
+  const { data } = await axios.get(`resellers/countries`, { params: { lang } })
   return data.data.map((country: any) => ({
     label: country.name,
     value: String(country.id), // convert to string
   }))
 }
 
-export const getStatesByCountry = async (countryId: number) => {
-  const { data } = await axios.get(`resellers/states/${countryId}`)
+export const getStatesByCountry = async (countryId: number, lang?: string) => {
+  const { data } = await axios.get(`resellers/states/${countryId}`, { params: { lang } })
   return data.data.map((state: any) => ({
     label: state.name,
     value: String(state.id), // string
   }))
 }
 
-export const getCitiesByState = async (stateId: number) => {
-  const { data } = await axios.get(`resellers/cities/${stateId}`)
+export const getCitiesByState = async (stateId: number, lang?: string) => {
+  const { data } = await axios.get(`resellers/cities/${stateId}`, { params: { lang } })
   return data.data.map((city: any) => ({
     label: city.name,
     value: String(city.id), // string

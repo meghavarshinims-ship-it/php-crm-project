@@ -17,7 +17,7 @@ export function formatFloatValue(value?: number | null): string {
 export const formatPhoneNumber = (phone: string) => {
   try {
     // Ensure phone starts with + for proper parsing
-    const phoneWithPlus = phone.startsWith('+') ? phone : `+${phone}`;
+    const phoneWithPlus = phone.includes('+') ? phone : `+${phone}`;
 
     const phoneNumber = parsePhoneNumber(phoneWithPlus);
 

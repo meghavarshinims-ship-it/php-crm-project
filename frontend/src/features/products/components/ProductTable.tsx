@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Product } from '../types/product'
 import { getProductColumns } from '@/components/common-table/columns/productColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -58,11 +58,6 @@ export default function ProductTable() {
       return []
     }
   }
-  useEffect(() => {
-  fetchMeta(filters)
-  fetchPage(1, filters)
-  }, [filters, i18n.language])
-
   const allSelected = products.length > 0 && products.every(d => selectedRows[d.id])
 
   const toggleSelectAll = () => {

@@ -3720,7 +3720,8 @@
           "headers": "Asegúrate de que tu archivo CSV tenga encabezados en la primera fila",
           "no_special_chars": "Elimina caracteres especiales de los nombres de las columnas",
           "proper_email_phone": "Verifica que los correos electrónicos y teléfonos tengan el formato correcto",
-          "max_size": "El tamaño máximo del archivo es de 1 GB"
+          "max_size": "El tamaño máximo del archivo es de 1 GB",
+          "country_code": "Incluya el código de país antes de los números de teléfono (por ejemplo, +1, +91)"
         }
       }
     },
@@ -3785,7 +3786,8 @@
         "user": "Usuario",
         "created_at": "Creado",
         "completed_at": "Completado",
-        "statistics": "Estadísticas"
+        "statistics": "Estadísticas",
+        "statistics_queued_message": "Las estadísticas estarán disponibles una vez que se complete la importación."
       },
       "status": {
         "completed": "Completado",

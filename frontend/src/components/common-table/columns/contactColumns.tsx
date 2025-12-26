@@ -155,7 +155,7 @@ export const getContactColumns = ({
 
         return (
           <div className="font-medium text-xs text-[#64676E]">
-            {formatPhoneNumber("+" + phoneNumber)}
+            {formatPhoneNumber(phoneNumber)}
           </div>
         );
       },
