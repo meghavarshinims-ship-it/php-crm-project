@@ -844,7 +844,8 @@
         "browse_files": "Browse files",
         "only_support": "Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files",
         "uploading": "Uploading",
-        "add_document": "Add Document(s)"
+        "add_document": "Add Document(s)",
+        "delete_success": "Document deleted successfully"
       },
       "activities": {
         "heading": "Recent Activities"

@@ -13,7 +13,6 @@ import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
-import { contactKeys } from "@/hooks/queries/useContactQueries"
 import { useTranslation } from "react-i18next"
 
 type Props = {
@@ -33,8 +32,19 @@ const ConfirmDeleteDocument = ({ open, setOpen, deleteDocumentId, contactId }: P
         setLoading(true)
         try {
             await deleteDocument(contactId, { "media_id": Number(deleteDocumentId) })
-            queryClient.invalidateQueries({ queryKey: contactKeys.detail(contactId) });
-            queryClient.invalidateQueries({ queryKey: contactKeys.activities(contactId) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'detail' &&
+                    query.queryKey[2] === contactId
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === contactId
+            });
             toast.success(t('contact.details.docs_tab.delete_success'), {
                 duration: 3000
             })

@@ -843,7 +843,8 @@
         "browse_files": "Procurar ficheiros",
         "only_support": "Apenas suporta ficheiros .jpg, .png, .svg, .pdf, .doc, .docx, .csv e .zip",
         "uploading": "A carregar",
-        "add_document": "Adicionar Documento(s)"
+        "add_document": "Adicionar Documento(s)",
+        "delete_success": "Ficheiro eliminado com sucesso"
       },
       "activities": {
         "heading": "Atividades Recentes"
