@@ -1,13 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
-import { AlertCircle } from 'lucide-react'
-import { getTagById, getTags } from '@/api/contact'
+import { AlertCircle, Loader2, PlusCircle } from 'lucide-react'
+import { createTag, getTagById, getTags } from '@/api/contact'
 import { useTranslation } from 'react-i18next'
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Button } from '../ui/button'
+import { toast } from 'sonner'
 
 type Props = {
     value: any;
@@ -41,7 +53,7 @@ export const TagSearch = ({
         label: string
         value: string
     } | null>(null)
-    const {i18n} = useTranslation();
+    const { i18n } = useTranslation();
 
     const debouncedSearchValue = useDebounce(tagSearch, 500)
 
@@ -154,9 +166,16 @@ export const TagMultiSelect = ({
     const [cachedTags, setCachedTags] = useState<
         Map<string, { label: string; value: string }>
     >(new Map())
+    const [open, setOpen] = useState(false)
+    const [newTag, setNewTag] = useState("")
+    const [error, setError] = useState("")
+    const [localTags, setLocalTags] = useState([])
+    const [loading, setLoading] = useState(false)
+    const { t } = useTranslation();
     const fetchingRef = useRef<Set<string>>(new Set())
-    const {i18n} = useTranslation();
+    const { i18n } = useTranslation();
     const debouncedSearchValue = useDebounce(tagSearch, 500)
+    const queryClient = useQueryClient();
 
     const { data: tagsResponse, isLoading: tagLoading } =
         useListTags({
@@ -167,12 +186,37 @@ export const TagMultiSelect = ({
 
     const searchOptions = useMemo(
         () =>
-            tagsResponse?.data?.map((el: any) => ({
+            tagsResponse?.map((el: any) => ({
                 label: el.name ?? 'Unknown',
                 value: el.id?.toString(),
             })) ?? [],
         [tagsResponse]
     )
+
+    const handleAddTag = async () => {
+        if (!newTag.trim()) {
+            setError(t("contact.tags_required"))
+            return
+        }
+
+        setLoading(true)
+
+        try {
+            setError("")
+            const response = await createTag(newTag)
+            const updated = [...localTags, { value: response.id, label: response.name }]
+            setLocalTags(updated as any)
+            toast.success("Tag created successfully!", { duration: 3000 })
+            queryClient.invalidateQueries({ queryKey: ['tags'] })
+            setOpen(false)
+            setNewTag("")
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to create tag", { duration: 3000 })
+        } finally {
+            setLoading(false)
+        }
+    }
 
     // Fetch missing tags
     useEffect(() => {
@@ -189,7 +233,7 @@ export const TagMultiSelect = ({
         // Find which selected values need to be fetched
         const missingValues = stringValues.filter(
             (val) =>
-                !searchOptions.some((opt: any) => opt.value === val) &&
+                !searchOptions.some((opt: any) => opt.name === val) &&
                 !cachedTags.has(val) &&
                 !fetchingRef.current.has(val)
         )
@@ -206,7 +250,7 @@ export const TagMultiSelect = ({
             missingValues.map((val: any) =>
                 getTagById(val)
                     .then((response) => ({
-                        label: response?.data?.name ?? 'Unknown',
+                        label: response?.name ?? 'Unknown',
                         value: val,
                     }))
                     .catch((error) => {
@@ -257,16 +301,22 @@ export const TagMultiSelect = ({
     }, [value])
 
     return (
-        <div className="flex flex-col gap-2 text-sm font-semibold">
-            {!hideLabel &&
-                (label ? (
-                    label
-                ) : (
-                    <Label>
-                        Tags{' '}
-                        {required && <span className="text-destructive">*</span>}
-                    </Label>
-                ))}
+        <div>
+            <div className='flex items-center justify-between w-full mb-2'>
+                {!hideLabel &&
+                    (label ? (
+                        label
+                    ) : (
+                        <Label>
+                            {t("contact.tags")}
+                            {required && <span className="text-destructive">*</span>}
+                        </Label>
+                    ))}
+                <PlusCircle
+                    className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+                    onClick={() => setOpen(true)}
+                />
+            </div>
 
             <SearchableMultiSelect
                 value={normalizedValue}
@@ -287,6 +337,55 @@ export const TagMultiSelect = ({
             {errorMessage && (
                 <p className="text-destructive mt-1 text-sm">{errorMessage}</p>
             )}
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                        <DialogTitle>{t("contact.add_new_tag")}</DialogTitle>
+                        <DialogDescription>{t("contact.create_and_save")}</DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid gap-4 py-4">
+                        <Label htmlFor="newTag"
+                            className="translate-y-2">{t("opportunity.add_opportunity.select_tags")}<span className='text-red-500'>*</span></Label>
+                        <Input
+                            id="newTag"
+                            placeholder={t("contact.enter_tag_name")}
+                            value={newTag}
+                            onChange={(e) => {
+                                setNewTag(e.target.value)
+                                setError("")
+                            }}
+                            className={
+                                error
+                                    ? "border-red-500 focus-visible:ring-red-500"
+                                    : "focus-within:ring-2 focus-within:ring-ring/90"
+                            }
+                        />
+                        {error && <p className="text-red-500 text-sm translate-y-[-15px]">{error}</p>}
+                    </div>
+
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">{t("contact.cancel")} </Button>
+                        </DialogClose>
+                        <Button
+                            onClick={handleAddTag}
+                            disabled={loading}
+                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                        >
+                            {loading ? (
+                                <>
+                                    {t("common.loading")}
+                                    <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                                </>
+                            ) : (
+                                t("contact.add_tag")
+                            )}
+
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

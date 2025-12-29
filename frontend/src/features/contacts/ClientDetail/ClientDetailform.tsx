@@ -19,7 +19,7 @@ import {
     useCountries,
     useStates,
     useCities,
-    useTags,
+    // useTags,
     useRelationships,
     useUpdateContact,
     // useVerifyEmail,
@@ -49,7 +49,8 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
-import { TagMultiSelectField } from '@/components/TagMultiSelect';
+// import { TagMultiSelectField } from '@/components/TagMultiSelect';
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
 // import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
@@ -157,7 +158,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const { data: countries = [] } = useCountries(i18n.language);
     const { data: states = [], isLoading: isStateLoading } = useStates(selectedCountryId);
     const { data: cities = [], isLoading: isCitiesLoading } = useCities(selectedStateId);
-    const { data: tags = [] } = useTags(i18n.language);
+    // const { data: tags = [] } = useTags(i18n.language);
     const { data: relationships = [] } = useRelationships(i18n.language);
 
     // ==================== MUTATIONS ====================
@@ -217,14 +218,14 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
 
 
-    const fetchTags = async () => {
-        await queryClient.invalidateQueries({ queryKey: ['tags'] });
-    };
+    // const fetchTags = async () => {
+    //     await queryClient.invalidateQueries({ queryKey: ['tags'] });
+    // };
 
-    const tagOptions: SelectOption[] = tags.map((t: any) => ({
-        label: t.name,
-        value: String(t.id)
-    }));
+    // const tagOptions: SelectOption[] = tags.map((t: any) => ({
+    //     label: t.name,
+    //     value: String(t.id)
+    // }));
 
 
     const relationshipOptions: any = Object.entries(relationships).map(
@@ -618,12 +619,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 setOpen={setOpenShowAllTags}
                 tagsData={contactTags as any}
             />
-            {/* <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
-                /> */}
 
             {/* Form Content - Continue in Part 4 */}
             <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -640,11 +635,18 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <FormInput control={form.control} name="first_name" label={t("contact.details.first_name")} placeholder={t("contact.details.placeholder_first_name")} />
                             <FormInput control={form.control} name="last_name" label={t("contact.details.last_name")} placeholder={t("contact.details.placeholder_last_name")} />
 
-                            <TagMultiSelectField
-                                form={form}
-                                tags={tagOptions}
-                                fetchTags={fetchTags}
-                                mode="contact"
+                            <TagMultiSelect
+                                label={
+                                    <Label>
+                                        {t("opportunity.add_opportunity.tags")}
+                                    </Label>}
+                                value={form.watch("tags") ?? []}
+                                onValueChange={(val) => {
+                                    const uniqueValues = Array.from(new Set(val));
+                                    form.setValue("tags", uniqueValues as string[]);
+                                }}
+                                className="bg-white"
+                                placeholder={t("opportunity.add_opportunity.select_tags")}
                             />
 
                             <PhoneInputField
