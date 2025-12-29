@@ -53,8 +53,8 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
             <div className="flex items-center">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${isCompleted || isCurrent
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 text-gray-500'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-200 text-gray-500'
                   }`}
               >
                 {isCompleted ? (
@@ -90,7 +90,7 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
 // ============================================
 const ContactUploadWizard: React.FC = () => {
   const { t } = useTranslation();
-
+  const [importMode, setImportMode] = useState('create');
   const [currentStep, setCurrentStep] = useState<'upload' | 'mapping' | 'progress'>('upload');
   const [initiatedResponse, setInitiatedResponse] = useState<ApiResponse>({
     upload_id: 0,
@@ -99,6 +99,26 @@ const ContactUploadWizard: React.FC = () => {
     static_mapping: {},
     file_mapping: [],
   });
+  const IMPORT_MODES = [
+    {
+      value: 'create-or-update',
+      label: t('upload.file_upload.modes.create_or_update_label'),
+      description: t('upload.file_upload.modes.create_or_update_description'),
+    },
+    {
+      value: 'create',
+      label: t('upload.file_upload.modes.create_label'),
+      description: t('upload.file_upload.modes.create_description'),
+    },
+    {
+      value: 'update',
+      label: t('upload.file_upload.modes.update_label'),
+      description: t('upload.file_upload.modes.update_description'),
+    },
+  ];
+
+  const importModeLabel =
+    IMPORT_MODES.find((mode) => mode.value === importMode)?.label || '';
 
   return (
     <div className="bg-gray-50 py-8">
@@ -109,7 +129,7 @@ const ContactUploadWizard: React.FC = () => {
             {t('upload.wizard_title')}
           </h1>
           <p className="text-gray-600">
-            {t('upload.wizard_subtitle')}
+            {importModeLabel}
           </p>
 
           {/* Progress Steps */}
@@ -122,6 +142,8 @@ const ContactUploadWizard: React.FC = () => {
             <FileUploadStep
               setCurrentStep={setCurrentStep}
               setInitiatedResponse={setInitiatedResponse as any}
+              importMode={importMode}
+              setImportMode={setImportMode}
             />
           )}
 

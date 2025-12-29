@@ -53,6 +53,7 @@ export interface SequenceFormData {
   finalText?: string;
   id?: number;
   templates: string;
+  whatsapp_template_id: number | null
 }
 
 
@@ -95,6 +96,7 @@ export interface EmailTemplate {
   header_id?: number | null;
   use_default_header?: boolean;
   use_default_footer?: boolean;
+  preview_text?: string
 }
 
 
@@ -326,6 +328,10 @@ export default function AddSequence({
   const [saving, setSaving] = useState(false);
   const [whatsappTemplates, setWhatsappTemplates] = useState<WhatsAppTemplate[]>([]);
   const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
+  const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
+
+
+ 
 
 
 
@@ -347,8 +353,9 @@ export default function AddSequence({
     step_type: "",
     step_order: 1,
     templates: "",
+    whatsapp_template_id: null
   });
-  const isEmailStep = formData.step_type === "Send Email";
+  const isEmailStep = formData.step_type === "sendEmail";
 
 
 
@@ -356,12 +363,7 @@ export default function AddSequence({
   const fetchTemplates = async () => {
     try {
       setLoadingTemplates(true);
-
-
       const templatesList = await getEmailTemplates();
-      console.log("templatesList=====", templatesList);
-
-
       setTemplates(templatesList.data ?? []);  // <-- FIX
     } catch (error) {
       console.error("❌ Error fetching templates:", error);
@@ -369,15 +371,6 @@ export default function AddSequence({
       setLoadingTemplates(false);
     }
   };
-
-
-
-
-
-
-
-
-
 
   const forbiddenChars = /[!#$%^&*()+={}[\]:;"'<>,?\/\\|]/g;
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -427,7 +420,8 @@ export default function AddSequence({
 
 
       const res = await getWhatsupTemplates();
-      return res?.data?.templates ?? [];
+      setWhatsappTemplates(res?.templates)
+      // return res?.data?.templates ?? [];
 
 
     } catch (error) {
@@ -442,7 +436,7 @@ export default function AddSequence({
 
 
   useEffect(() => {
-    if (formData.step_type === "Send Whatsup") {
+    if (formData.step_type === "sendWhatApp") {
       // clear email-only fields
       setFormData((prev) => ({
         ...prev,
@@ -460,13 +454,10 @@ export default function AddSequence({
       // load whatsapp templates
       setLoadingWhatsappTemplates(true);
       getApprovedWhatsappTemplates()
-        .then((list) => setWhatsappTemplates(list))
-        .catch((err) => console.error("❌ WhatsApp templates error", err))
-        .finally(() => setLoadingWhatsappTemplates(false));
     }
 
 
-    if (formData.step_type === "Send Email") {
+    if (formData.step_type === "sendEmail") {
       fetchTemplates(); // existing email templates
     }
   }, [formData.step_type]);
@@ -503,37 +494,39 @@ export default function AddSequence({
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
     fetchTemplates();
-    const fetchTemplate = async (templateId: number) => {
-      try {
-        const data = await getTempletById(templateId);
-        if (data) {
-          setTemplateData(data);
-          setFormData((prev) => ({ ...prev }));
-        }
-      } catch (err) {
-        console.error("❌ Error fetching template by ID:", err);
-        setTemplateData(null);
-      }
-    };
+    // const fetchTemplate = async (templateId: number) => {
+    //   try {
+    //     const data = await getTempletById(templateId);
+    //     if (data) {
+    //       setTemplateData(data);
+    //       setFormData((prev) => ({ ...prev }));
+    //     }
+    //   } catch (err) {
+    //     console.error("❌ Error fetching template by ID:", err);
+    //     setTemplateData(null);
+    //   }
+    // };
 
 
 
 
-
+   console.log("editData=======",editData)
 
     if (editData && open) {
       setFormData((prev) => ({
         ...prev,
         ...editData,
-        template: editData.template_id ? String(editData.template_id) : "",
+        template: editData.template_id ? String(editData.template_id) : String(editData.whatsapp_template_id)
       }));
+      console.log("formData===",formData)
 
 
-      if (editData.template_id) {
-        fetchTemplate(editData.template_id);
-      } else {
-        setTemplateData(null);
-      }
+      if (formData.template) {
+      setPreviewtext("template",formData.template)
+      } 
+      // else {
+      //   setTemplateData(null);
+      // }
     } else if (!editData && open) {
       setFormData({
         actionName: "",
@@ -550,6 +543,7 @@ export default function AddSequence({
         step_type: "",
         step_order: (index ?? 0) + 1,
         templates: "",
+        whatsapp_template_id: null
       });
       setShowCc(null);
       setShowBcc(null);
@@ -584,39 +578,57 @@ export default function AddSequence({
 
 
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
+    console.log("field========", field,value)
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
+    setPreviewtext(field,value)
+    
+  };
 
+  function setPreviewtext(field:any,value:any){
+    switch (value) {
+      case 'sendEmail':
+        setSelectedTemplateType('email');
+        break;
+      case 'sendWhatApp':
+        setSelectedTemplateType('whatsApp');
+        break;
+    }
 
     if (field === "template") {
       if (value && value !== "none") {
         const templateId = Number(value);
-        const selected = templates.find((tpl) => tpl.id === templateId);
+        const arr = selectedTemplateType === "email" ? templates : whatsappTemplates;
+        const selected: any = arr.find((tpl) => tpl.id === templateId);
 
 
-        if (selected) {
-          setTemplateData(selected);
+        if (selected && selectedTemplateType === "email") {
           setFormData((prev) => ({ ...prev, subject: selected.subject }));
+        } else if (selected && selectedTemplateType === "whatsApp") {
+          setFormData((prev) => ({ ...prev, subject: selected.preview_text }));
+
         }
+        setTemplateData(selected);
 
 
         // fetch from API as fallback / ensure latest
-        try {
-          const data = await getTempletById(templateId);
-          if (data) {
-            setTemplateData(data);
-            setFormData((prev) => ({ ...prev, subject: data.subject }));
-          }
-        } catch (err) {
-          console.error("❌ Error fetching template:", err);
-          setTemplateData(null);
-        }
+        // try {
+        //   const data = await getTempletById(templateId);
+        //   if (data) {
+        //     setTemplateData(data);
+        //     setFormData((prev) => ({ ...prev, subject: data.subject }));
+        //   }
+        // } catch (err) {
+        //   console.error("❌ Error fetching template:", err);
+        //   setTemplateData(null);
+        // }
       } else {
         setTemplateData(null);
         setFormData((prev) => ({ ...prev, templates: "" }));
       }
     }
-  };
+
+  }
 
 
 
@@ -759,8 +771,9 @@ export default function AddSequence({
         template_type: templateIdToUse
           ? "Manage Templates"
           : "New from Existing",
-        template_id: templateIdToUse,
+        template_id: selectedTemplateType === "email" ? templateIdToUse : null,
         sequences_id: formData.sequences_id ?? null,
+        whatsapp_template_id: selectedTemplateType === "email" ? null : templateIdToUse,
         action_name: formData.actionName,
         from_name: formData.fromName,
         from_email: formData.fromEmail,
@@ -770,6 +783,8 @@ export default function AddSequence({
         finalText: finalContent,
         customContent: formData.customContent,
       };
+
+      console.log("finalContent=======", finalContent)
 
 
       if (onSave) onSave(fullData);
@@ -793,7 +808,7 @@ export default function AddSequence({
 
 
   const activeTemplates =
-    formData.step_type === "Send Whatsup"
+    formData.step_type === "sendWhatApp"
       ? whatsappTemplates
       : templates;
 
@@ -806,6 +821,7 @@ export default function AddSequence({
     );
 
 
+
   useEffect(() => {
     if (!templateData && textRef.current) {
       textRef.current.innerHTML =
@@ -814,7 +830,6 @@ export default function AddSequence({
           : "&nbsp;";
     }
   }, [templateData]);
-
 
   return (
     <>
@@ -858,8 +873,8 @@ export default function AddSequence({
                     </SelectTrigger>
                     <SelectContent className="z-111111">
                       <SelectGroup>
-                        <SelectItem value="Send Email"> {t("sequence.send_email")} </SelectItem>
-                        <SelectItem value="Send Whatsapp"> {t("sequence.send_whatsapp")} </SelectItem>
+                        <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
+                        <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -1019,7 +1034,7 @@ export default function AddSequence({
                     <SelectTrigger className="w-full bg-white">
                       <SelectValue
                         placeholder={
-                          formData.step_type === "Send Whatsup"
+                          formData.step_type === "sendWhatApp"
                             ? loadingWhatsappTemplates
                               ? "Loading WhatsApp templates..."
                               : "Select WhatsApp template"
@@ -1061,12 +1076,12 @@ export default function AddSequence({
 
 
                                 {/* ✅ WhatsApp Preview Text */}
-                                {formData.step_type === "Send Whatsup" && tpl.preview_text && (
+                                {/* {formData.step_type === "sendWhatApp" && tpl.preview_text && (
                                   <span className="block text-xs text-gray-500 mt-1">
                                     {tpl.preview_text.slice(0, 60)}
                                     {tpl.preview_text.length > 60 ? "…" : ""}
                                   </span>
-                                )}
+                                )} */}
                               </SelectItem>
                             ))}
 
@@ -1159,7 +1174,7 @@ export default function AddSequence({
                   <div className="border rounded-md p-4 bg-gray-50">
                     <div className="group relative">
                       <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
-                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || "<p>No content available</p>" }} />
+                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
                       </div>
 
 
@@ -1174,7 +1189,12 @@ export default function AddSequence({
 
                     <div className="text-xs text-gray-600">
                       <p>
-                        Created On: <span className="font-medium">{templateData?.updated_by?.first_name ?? "N/A"}</span>
+                        Created On:{" "}
+                        <span className="font-medium">
+                          {templateData?.created_at
+                            ? templateData.created_at.split("T")[0]
+                            : "N/A"}
+                        </span>
                       </p>
                       <p>
                         Updated On: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>

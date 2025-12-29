@@ -93,7 +93,7 @@
     "options": "Options",
     "no_results_found": "Aucun résultat trouvé",
     "yes_delete": "Oui, supprimer",
-    "select_date_range": "Sélectionner une plage de dates",
+    "select_date_range": "Plage de dates",
     "placeholder_employee": "Sélectionner l'Employé",
     "clear": "Effacer",
     "label_export": "Exporter",
@@ -836,7 +836,8 @@
         "browse_files": "Parcourir les fichiers",
         "only_support": "Seuls les fichiers .jpg, .png, .svg, .pdf, .doc, .docx, .csv et .zip sont pris en charge",
         "uploading": "Téléchargement",
-        "add_document": "Ajouter des Documents"
+        "add_document": "Ajouter des Documents",
+        "delete_success": "Fichier supprimé avec succès"
       },
       "activities": {
         "heading": "Activités Recentes"
@@ -3762,7 +3763,8 @@
           "headers": "Assurez-vous que votre fichier CSV possède des en-têtes sur la première ligne",
           "no_special_chars": "Supprimez les caractères spéciaux des noms de colonnes",
           "proper_email_phone": "Vérifiez que les e-mails et numéros de téléphone sont correctement formatés",
-          "max_size": "La taille maximale du fichier est de 1 Go"
+          "max_size": "La taille maximale du fichier est de 1 Go",
+          "country_code": "Incluez l'indicatif du pays avant les numéros de téléphone (par exemple, +1, +91)."
         }
       }
     },
@@ -3827,7 +3829,8 @@
         "user": "Utilisateur",
         "created_at": "Créé le",
         "completed_at": "Terminé le",
-        "statistics": "Statistiques"
+        "statistics": "Statistiques",
+        "statistics_queued_message": "Les statistiques seront disponibles une fois l'importation terminée."
       },
       "status": {
         "completed": "Terminé",

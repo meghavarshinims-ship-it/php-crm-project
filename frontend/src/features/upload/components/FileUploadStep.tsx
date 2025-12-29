@@ -13,6 +13,8 @@ import { useUploadFileMutation, FileUploadResponse } from '../hooks/useUploadFil
 interface FileUploadStepProps {
     setCurrentStep: (step: 'upload' | 'mapping' | 'progress') => void;
     setInitiatedResponse: (response: FileUploadResponse['data']) => void;
+    importMode: string;
+    setImportMode: (mode: string) => void;
 }
 
 const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
@@ -26,12 +28,25 @@ const formatFileSize = (bytes: number): string => {
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 };
 
+const downloadSampleCSV = (moduleName: any) => {
+    const link = document.createElement("a");
+    if (moduleName === 'employees') {
+        link.href = "/sample-employees-import.csv";
+    } else if (moduleName === 'contacts') {
+        link.href = "/sample-contact-import.csv";
+    }
+    link.download = "sample.csv";
+    link.click();
+}
+
 // ============================================
 // COMPONENT
 // ============================================
 const FileUploadStep: React.FC<FileUploadStepProps> = ({
     setCurrentStep,
     setInitiatedResponse,
+    importMode,
+    setImportMode,
 }) => {
     const { t } = useTranslation();
 
@@ -93,7 +108,6 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [dragActive, setDragActive] = useState(false);
     const [fileError, setFileError] = useState<string | null>(null);
-    const [importMode, setImportMode] = useState('create');
 
     const { mutation, progress, initiatedResponse, isUploading } = useUploadFileMutation();
 
@@ -206,13 +220,18 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     <p className="text-xs text-gray-500 mt-2">{importModeDescription}</p>
                 )}
             </div>
-            {/* File Upload Area */} 
+            <div className='w-full flex items-center justify-end -mt-5'>
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => { downloadSampleCSV("contacts") }}>
+                    {t('import_export.sample_csv')}
+                </span>
+            </div>
+            {/* File Upload Area */}
             <div
                 className={`relative bg-white border-2 border-dashed rounded-lg p-12 text-center transition-all ${dragActive
-                        ? 'border-blue-500 bg-blue-50'
-                        : fileError
-                            ? 'border-red-300 bg-red-50'
-                            : 'border-gray-300 hover:border-blue-400'
+                    ? 'border-blue-500 bg-blue-50'
+                    : fileError
+                        ? 'border-red-300 bg-red-50'
+                        : 'border-gray-300 hover:border-blue-400'
                     } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
@@ -285,7 +304,7 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                 </div>
             )}
 
-            
+
 
             {/* Upload Progress */}
             {isUploading && progress > 0 && (
@@ -311,10 +330,11 @@ const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     {t('upload.file_upload.info.title')}
                 </h4>
                 <ul className="text-sm text-blue-800 space-y-1">
+                    <li>• {t('upload.file_upload.info.points.max_size')}</li>
                     <li>• {t('upload.file_upload.info.points.headers')}</li>
                     <li>• {t('upload.file_upload.info.points.no_special_chars')}</li>
+                    <li>• {t('upload.file_upload.info.points.country_code')}</li>
                     <li>• {t('upload.file_upload.info.points.proper_email_phone')}</li>
-                    <li>• {t('upload.file_upload.info.points.max_size')}</li>
                 </ul>
             </div>
         </div>

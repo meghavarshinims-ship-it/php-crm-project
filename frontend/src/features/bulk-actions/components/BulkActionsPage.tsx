@@ -24,6 +24,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 // const BulkActionsTableSkeleton: React.FC = () => (
 //     <div className="bg-white rounded-lg shadow-sm">
 //         {/* Table Header Skeleton */}
@@ -360,7 +361,16 @@ const BulkActionsPage: React.FC = () => {
                         className={`text-blue-600 hover:text-blue-800 transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
                         disabled={isQueued}
                     >
-                        <BarChart3 className="h-6 w-6" />
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <BarChart3 className="h-6 w-6" />
+                                </TooltipTrigger>
+                                {isQueued && <TooltipContent>
+                                    <p>{t('bulk_actions.table.columns.statistics_queued_message')}</p>
+                                </TooltipContent>}
+                            </Tooltip>
+                        </TooltipProvider>
                     </button>
                 );
             },

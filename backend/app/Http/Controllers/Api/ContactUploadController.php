@@ -197,7 +197,6 @@ public function getUserUploads(Request $request)
         ? (int)$request->limit 
         : config('crm.limit', 10);
 
-
     $uploads = ContactUpload::where('user_id', $userId)
         ->with(['employee:id,first_name,last_name,work_email']);
 
@@ -230,22 +229,57 @@ public function getUserUploads(Request $request)
                 'type',
                 'status',
                 'created_at',
+                 'completed_at', // ADD THIS
+
             ]
         );
 
-        $uploads->getCollection()->transform(function ($upload) {
+    $allUserUploads = ContactUpload::where('user_id', $userId)
+        ->orderBy('created_at', 'asc')
+        ->get(['id', 'file_name', 'created_at']);
 
-    if ($upload->employee) {
-        $upload->employee->setAttribute('name',
-            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
-        );
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads) { 
+        // ADD THESE LINES - Remove timestamp and handle duplicates
+        if ($upload->file_name) {
+            $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
+            
+            $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
+            $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
+            
+            $duplicateCount = 0;
+            foreach ($allUserUploads as $otherUpload) {
+                if ($otherUpload->id === $upload->id) {
+                    break;
+                }
+                
+                $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
+                $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
+                $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
+                
+                if ($otherBaseName === $baseName && $otherExtension === $extension) {
+                    $duplicateCount++;
+                }
+            }
+            
+            // If there are duplicates before this one, add (n) suffix
+            if ($duplicateCount > 0) {
+                $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
+            }
+            
+            // Replace the original file_name with cleaned version
+            $upload->file_name = $cleanName;
+        }
 
-        $upload->employee->setAttribute('email', $upload->employee->work_email);
-    }
+        if ($upload->employee) {
+            $upload->employee->setAttribute('name',
+                trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
+            );
 
-    return $upload;
-});
+            $upload->employee->setAttribute('email', $upload->employee->work_email);
+        }
 
+        return $upload;
+    });
 
     return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }
@@ -263,7 +297,7 @@ public function getUploadLogs(Request $request, $upload_id)
         return apiResponse(403, "Unauthorized access", null);
     }
 
-        // Get totals
+    // Get totals
     $totals = [
         'total_rows' => $upload->total_rows ?? 0,
         'success_count' => $upload->success_count ?? 0,
@@ -286,7 +320,8 @@ public function getUploadLogs(Request $request, $upload_id)
 
     $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
         ->orderBy('row_number', 'asc');
-      if (!empty($statusFilter)) {
+    
+    if (!empty($statusFilter)) {
         $logsQuery->where('status', $statusFilter);
     }
 
@@ -300,17 +335,23 @@ public function getUploadLogs(Request $request, $upload_id)
     // Transform logs to include contact details
     $transformedLogs = $logs->map(function ($log) {
         $data = $log->data ?? [];
+        
+        // Check if email exists - skip if no email
+        if (empty($data['email'])) {
+            return null; // Skip this entry
+        }
+        
         return [
             'id' => $log->id,
-            'row_number' => $log->row_number,
+            'row_number' => $log->row_number - 1,
             'status' => $log->status,
             'first_name' => $data['first_name'] ?? '',
             'last_name' => $data['last_name'] ?? '',
-            'email' => $data['email'] ?? '',
+            'email' => $data['email'],
             'message' => $log->message,
             'created_at' => $log->created_at,
         ];
-    });
+    })->filter(); // Remove null entries
 
     // Get next cursor
     $nextCursor = $logs->isNotEmpty() ? $logs->last()->id : null;
