@@ -1,7 +1,7 @@
 import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useSurveyURL } from '@/hooks/useSurveyURL'
-import { useTicketsURL } from '@/hooks/useTicketsURL'
+//import { useSurveyURL } from '@/hooks/useSurveyURL'
+//import { useTicketsURL } from '@/hooks/useTicketsURL'
 import {
   CalendarIcon,
   DashboardIcon,
@@ -49,8 +49,8 @@ export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const { t } = useTranslation();
   
-  const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
-  const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
+  const surveyURL = company?.crm_type ==='admin' ? "" : company?.survey_url || ""
+  const ticketsURL =  company?.crm_type ==='admin' ? "" : company?.tickets_url || ""
 
     let provider: any = '';
   if (company?.crm_type !== 'admin') {
