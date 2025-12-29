@@ -10,7 +10,7 @@ import {
   getPipelines,
   getStatuses,
 } from '@/api/Opportunity'
-import { getContactById, getTags } from '@/api/contact'
+import { getContactById } from '@/api/contact'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Button } from '@/components/ui/button'
@@ -29,9 +29,9 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import PhoneInput from 'react-phone-input-2'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { useTranslation } from "react-i18next";
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 
 type Pipeline = {
@@ -99,7 +99,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [stages, setStages] = useState<Stage[]>([])
   const [isStageLoading, setIsStageLoading] = useState(false)
   const [statuses, setStatuses] = useState<Status[]>([])
-  const [tags, setTags] = useState<Tag[]>([])
+  // const [tags, setTags] = useState<Tag[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
@@ -109,18 +109,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   )
   const industryType = usePermissionStore((state) => state.industryType)
   const queryClient = useQueryClient()
-  const { t , i18n } = useTranslation();
-  
+  const { t, i18n } = useTranslation();
+
   const resetForm = () => {
     reset()
     setErrors({})
   }
 
-  const fetchTags = async () => {
-    const data = await getTags()
-    const formattedData = processTags(data)
-    setTags(formattedData as any)
-  }
+  // const fetchTags = async () => {
+  //   const data = await getTags()
+  //   const formattedData = processTags(data)
+  //   setTags(formattedData as any)
+  // }
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -352,9 +352,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
   useEffect(() => {
     Promise.all([
-      safeFetch(getPipelines, setPipelines),
+      safeFetch(getPipelines.bind(null, {}, i18n.language), setPipelines),
       safeFetch(getStatuses.bind(null, i18n.language), setStatuses),
-      safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
+      // safeFetch(getTags.bind(null, {}, i18n.language), setTags, "getTags"),
       // safeFetch(getContact, setContact),
       // safeFetch(getSources, setSources),
       safeFetch(getIndustryTypes.bind(null, i18n.language), setIndustryTypes),
@@ -394,7 +394,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       setValue('opportunity_status_id', '1')
     })()
   }, [stageId, pipeline, i18n.language])
-  
+
 
   return (
     <FormProvider {...form}>
@@ -717,11 +717,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 </div>
 
                 <div className='space-y-2'>
-                  <TagMultiSelectField
-                    form={form}
-                    tags={tags as any}
-                    fetchTags={fetchTags}
-                    mode='opportunity'
+                  <TagMultiSelect
+                    label={
+                      <Label>
+                        {t("opportunity.add_opportunity.tags")}
+                      </Label>}
+                    value={form.watch("tags") ?? []}
+                    onValueChange={(val) => {
+                      const uniqueValues = Array.from(new Set(val));
+                      form.setValue("tags", uniqueValues as any);
+                    }}
+                    className="bg-white"
+                    placeholder={t("opportunity.add_opportunity.select_tags")}
                   />
                 </div>
                 <div className='space-y-2'>
