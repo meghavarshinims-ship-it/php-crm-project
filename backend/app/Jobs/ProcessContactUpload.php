@@ -116,35 +116,48 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             // -------------------------------
-            // PHONE NUMBER
+            // PHONE NUMBER - REMOVE + AND SPACE, KEEP DIGITS ONLY
             // -------------------------------
             if (!empty($mapped['phone_no'])) {
                 $phone = $mapped['phone_no'];
-                // Ensure it starts with +
-                if (!str_starts_with($phone, '+')) {
-                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must start with a valid country code (e.g. +91...)");
+                
+                // Remove + sign and all spaces/characters, keep only digits
+                $cleanedPhone = preg_replace('/[^0-9]/', '', $phone);
+                
+                // Check if we have digits after cleaning
+                if (empty($cleanedPhone)) {
+                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' contains no valid digits");
                     continue;
                 }
-
-                try {
-                    $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
-                    // Parse with 'null' default region to force International format (requiring +)
-                    $numberProto = $phoneUtil->parse($phone, null);
-                    
-                    if (!$phoneUtil->isValidNumber($numberProto)) {
-                         $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is not a valid number");
-                         continue;
+                
+                // Validate country code (e.g., India = 91, US = 1)
+                $countryCodes = ['91', '1', '44']; // Add your required country codes
+                $hasCountryCode = false;
+                
+                foreach ($countryCodes as $code) {
+                    if (str_starts_with($cleanedPhone, $code)) {
+                        $hasCountryCode = true;
+                        break;
                     }
-
-                    // Optional: You could normalize the number here if you wanted consistent storage
-                    // $mapped['phone_no'] = $phoneUtil->format($numberProto, \libphonenumber\PhoneNumberFormat::E164);
-
-                } catch (\libphonenumber\NumberParseException $e) {
-                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is invalid (Error: " . $e->getMessage() . ")");
+                }
+                
+                if (!$hasCountryCode) {
+                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must include a valid country code (e.g., 91 for India)");
                     continue;
+                }
+                
+                // Store cleaned phone (digits only, no + or space)
+                $mapped['phone_no'] = $cleanedPhone;
+                
+                // Optional: Validate length
+                if (strlen($cleanedPhone) < 10) {
+                    $warnings[] = "Phone number too short (minimum 10 digits)";
+                }
+                
+                if (strlen($cleanedPhone) > 15) {
+                    $warnings[] = "Phone number too long (maximum 15 digits)";
                 }
             }
-
             // -------------------------------
             // FIRST NAME
             // -------------------------------

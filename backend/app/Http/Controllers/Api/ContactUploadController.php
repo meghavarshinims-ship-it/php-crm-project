@@ -297,7 +297,7 @@ public function getUploadLogs(Request $request, $upload_id)
         return apiResponse(403, "Unauthorized access", null);
     }
 
-        // Get totals
+    // Get totals
     $totals = [
         'total_rows' => $upload->total_rows ?? 0,
         'success_count' => $upload->success_count ?? 0,
@@ -320,7 +320,8 @@ public function getUploadLogs(Request $request, $upload_id)
 
     $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
         ->orderBy('row_number', 'asc');
-      if (!empty($statusFilter)) {
+    
+    if (!empty($statusFilter)) {
         $logsQuery->where('status', $statusFilter);
     }
 
@@ -334,17 +335,23 @@ public function getUploadLogs(Request $request, $upload_id)
     // Transform logs to include contact details
     $transformedLogs = $logs->map(function ($log) {
         $data = $log->data ?? [];
+        
+        // Check if email exists - skip if no email
+        if (empty($data['email'])) {
+            return null; // Skip this entry
+        }
+        
         return [
             'id' => $log->id,
-           'row_number' => $log->row_number - 1,
+            'row_number' => $log->row_number - 1,
             'status' => $log->status,
             'first_name' => $data['first_name'] ?? '',
             'last_name' => $data['last_name'] ?? '',
-            'email' => $data['email'] ?? '',
+            'email' => $data['email'],
             'message' => $log->message,
             'created_at' => $log->created_at,
         ];
-    });
+    })->filter(); // Remove null entries
 
     // Get next cursor
     $nextCursor = $logs->isNotEmpty() ? $logs->last()->id : null;
