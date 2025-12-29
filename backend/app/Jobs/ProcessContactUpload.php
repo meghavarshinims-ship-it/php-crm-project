@@ -37,6 +37,8 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             $u->processing_status = 'processing';
+            $u->status = 'Processing';
+
             $u->save();
             return $u;
         });
@@ -149,6 +151,7 @@ class ProcessContactUpload implements ShouldQueue
                     $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is invalid (Error: " . $e->getMessage() . ")");
                     continue;
                 }
+             $mapped['phone_no'] = preg_replace('/[^0-9]/', '', $phone);
             }
 
             // -------------------------------
