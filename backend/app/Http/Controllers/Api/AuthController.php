@@ -162,6 +162,8 @@ public function login(LoginRequest $request): JsonResponse
                     "fav_icon" => $tenantCompany->favicon,
                     'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                     'is_reseller'=>$chk_reseller,
+                    'survey_url'=>$this->tenantService->getSurveyUrl($company,$tenantUser),
+                    'tickets_url'=>$this->tenantService->getTicketsUrl($company),
                 ],
                 'token' => $token
             ]
