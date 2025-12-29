@@ -344,11 +344,6 @@ public function getUploadLogs(Request $request, $upload_id)
     $transformedLogs = $logs->map(function ($log) {
         $data = $log->data ?? [];
         
-        // Check if email exists - skip if no email
-        if (empty($data['email'])) {
-            return null; // Skip this entry
-        }
-        
         return [
             'id' => $log->id,
             'row_number' => $log->row_number - 1,
