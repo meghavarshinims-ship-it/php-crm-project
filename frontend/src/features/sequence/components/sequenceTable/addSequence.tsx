@@ -494,23 +494,23 @@ export default function AddSequence({
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
     fetchTemplates();
-    const fetchTemplate = async (templateId: number) => {
-      try {
-        const data = await getTempletById(templateId);
-        if (data) {
-          setTemplateData(data);
-          setFormData((prev) => ({ ...prev }));
-        }
-      } catch (err) {
-        console.error("❌ Error fetching template by ID:", err);
-        setTemplateData(null);
-      }
-    };
+    // const fetchTemplate = async (templateId: number) => {
+    //   try {
+    //     const data = await getTempletById(templateId);
+    //     if (data) {
+    //       setTemplateData(data);
+    //       setFormData((prev) => ({ ...prev }));
+    //     }
+    //   } catch (err) {
+    //     console.error("❌ Error fetching template by ID:", err);
+    //     setTemplateData(null);
+    //   }
+    // };
 
 
 
 
-   console.log("editData=======",editData)
+  //  console.log("editData=======",editData)
 
     if (editData && open) {
       setFormData((prev) => ({
@@ -522,6 +522,7 @@ export default function AddSequence({
 
 
       if (formData.template) {
+        
       setPreviewtext("template",formData.template)
       } 
       // else {
@@ -586,7 +587,7 @@ export default function AddSequence({
   };
 
   function setPreviewtext(field:any,value:any){
-    switch (value) {
+    switch (formData.step_type) {
       case 'sendEmail':
         setSelectedTemplateType('email');
         break;
