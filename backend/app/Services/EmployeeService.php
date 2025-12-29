@@ -77,64 +77,71 @@ class EmployeeService
     }
 
 
-    public function listDropDownData(Request $request) {
-        $limit = $request->input('limit', config('crm.limit', 10));
-        $lang = $request->get('lang', 'en');
+    public function listDropDownData(Request $request)
+    {
         $user = auth()->user();
 
-        // Set view mode for resource transformation
-        $request->merge([
-            'view' => 'dropdown',
-            'translation' => true,
-            'lang' => $lang,
-        ]);
+        $limit     = min((int) $request->input('limit', 20), 100);
+        $search    = $request->get('q');
+        $roleName  = $request->get('role_name');
+        $isActive  = $request->get('is_active');
+        $lang      = $request->get('lang', 'en');
+        $translate = (bool) $request->get('translation', false);
 
-        // Build query - select only required fields
-        $query = Employee::select([
-            'id',
-            'first_name',
-            'last_name',
-            'role_id',      // Needed for role filter
-            'is_active'     // Needed for active filter
-        ]);
+        $query = \DB::table('employees')
+            ->selectRaw("
+                employees.id,
+                TRIM(CONCAT(employees.first_name,' ',employees.last_name)) AS name
+            ");
 
-        // Role-based access control
+        // 🔐 Role-based access
         if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
-            $query->where('id', $user->id);
+            $query->where('employees.id', $user->id);
         }
 
-        // Search by name
-        if ($search = $request->get('q')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'LIKE', "{$search}%")
-                ->orWhere('last_name', 'LIKE', "{$search}%")
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["{$search}%"]);
+        // 🔍 Search (prefix search = index friendly)
+        if ($search) {
+            $query->whereRaw(
+                "CONCAT(employees.first_name,' ',employees.last_name) LIKE ?",
+                ["{$search}%"]
+            );
+        }
+
+        // 👤 Role filter (ONLY when provided)
+        if ($roleName) {
+            $query->whereExists(function ($q) use ($roleName) {
+                $q->select(\DB::raw(1))
+                ->from('roles')
+                ->whereColumn('roles.id', 'employees.role_id')
+                ->where('roles.name', 'LIKE', "{$roleName}%");
             });
         }
 
-        // Filter by role_name
-        if ($roleName = $request->get('role_name')) {
-            $query->whereHas('role', function ($roleQuery) use ($roleName) {
-                $roleQuery->where('name', 'LIKE', "{$roleName}%");
-            });
+        // ✅ Active filter
+        if (!is_null($isActive)) {
+            $query->where('employees.is_active', (bool) $isActive);
         }
 
-        // Filter by is_active
-        if (!is_null($request->get('is_active'))) {
-            $query->where('is_active', (bool) $request->get('is_active'));
+        // 🔤 Order + Limit
+        $employees = $query
+            ->orderBy('employees.first_name')
+            ->orderBy('employees.last_name')
+            ->limit($limit)
+            ->get();
+
+        // 🌍 Translate ONLY if required
+        if ($translate && $lang !== 'en') {
+            foreach ($employees as $emp) {
+                $emp->name = \App\Helpers\DynamicTranslator::auto_translate(
+                    $emp->name,
+                    $lang
+                );
+            }
         }
 
-        // Order by name alphabetically
-        $query->orderBy('first_name', 'asc')->orderBy('last_name', 'asc');
+        return apiResponse(200, "Employees retrived successfully", $employees);
 
-        // Handle pagination
-        if ($limit == 'all') {
-            $employees = $query->limit(1000)->get(); // Safety limit
-            return EmployeeResource::collection($employees);
-        }
-
-        $employees = $query->paginate(min((int)$limit, 100)); // Cap at 100
-        return EmployeeResource::collection($employees);
+        
     }
  
     public function listEmployeesWithPipeline(Request $request)

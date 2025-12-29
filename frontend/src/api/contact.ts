@@ -10,7 +10,7 @@ import { Contact } from '@/types/contact'
 export const getContacts = async (
   params?: Record<string, string> | URLSearchParams
 ): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`/contacts`, {
+  const { data } = await axios.get<{ data: Contact[] }>(`/contacts_list`, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -75,7 +75,7 @@ export const getContactsByPage = async (
 
 export const getContactsMetaData = async (params?: any) => {
   const queryParams = new URLSearchParams(params || {});
-  const url = `/contacts?${queryParams.toString()}`;
+  const url = `/contacts_list?${queryParams.toString()}`;
 
   const { data } = await axios.get(url);
   return {
