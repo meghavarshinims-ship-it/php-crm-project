@@ -55,6 +55,7 @@ class OpportunityResource extends JsonResource
 
                 "pipline_id" => $this->pipline_id,
                 "contact_id" => $this->contact_id,
+                "additional_contact_ids" => $this->additional_contact_ids, // ADDED THIS LINE
                 "source" => $this->source,
                 "industry_type_id" => $this->industry_type_id,
                 "industry_id" => $this->industry_id,
@@ -185,6 +186,7 @@ class OpportunityResource extends JsonResource
                 // New fields
                 "pipline_id" => $this->pipline_id,
                 "contact_id" => $this->contact_id,
+                "additional_contact_ids" => $this->additional_contact_ids, // ADDED THIS LINE
                 "source" => $this->source,
                 "industry_type_id" => $this->industry_type_id,
                 "industry_id" => $this->industry_id,
@@ -236,6 +238,11 @@ class OpportunityResource extends JsonResource
                 ),
                 "contact" => new ContactResource(
                     $this->contact
+                ),
+
+                // If you want to include additional contacts as full objects, add this:
+                'additional_contacts' => ContactResource::collection(
+                    $this->additionalContacts ?? []
                 ),
 
                 "days_since_last_stage_change" => $this->last_stage_changed_at
