@@ -836,7 +836,8 @@
         "browse_files": "Parcourir les fichiers",
         "only_support": "Seuls les fichiers .jpg, .png, .svg, .pdf, .doc, .docx, .csv et .zip sont pris en charge",
         "uploading": "Téléchargement",
-        "add_document": "Ajouter des Documents"
+        "add_document": "Ajouter des Documents",
+        "delete_success": "Fichier supprimé avec succès"
       },
       "activities": {
         "heading": "Activités Recentes"

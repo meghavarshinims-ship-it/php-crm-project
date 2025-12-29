@@ -738,7 +738,8 @@
         "browse_files": "Buscar archivos",
         "only_support": "Solo se admiten archivos .jpg, .png, .svg, .pdf, .doc, .docx, .csv y .zip",
         "uploading": "Subiendo",
-        "add_document": "Agregar Documento(s)"
+        "add_document": "Agregar Documento(s)",
+        "delete_success": "Archivo eliminado correctamente"
       },
       "activities": {
         "heading": "Actividades Recientes"

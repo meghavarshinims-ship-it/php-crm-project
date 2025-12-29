@@ -833,7 +833,8 @@
         "browse_files": "تصفح الملفات",
         "only_support": "يدعم فقط ملفات .jpg, .png, .svg, .pdf, .doc, .docx, .csv و .zip",
         "uploading": "جارٍ التحميل...",
-        "add_document": "إضافة المستند"
+        "add_document": "إضافة المستند",
+        "delete_success": "تم حذف المستند بنجاح"
       },
       "activities": {
         "heading": "الأنشطة الأخيرة"
