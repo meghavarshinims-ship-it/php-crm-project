@@ -350,7 +350,7 @@ public function getUploadLogs(Request $request, $upload_id)
             'status' => $log->status,
             'first_name' => $data['first_name'] ?? '',
             'last_name' => $data['last_name'] ?? '',
-            'email' => $data['email'],
+            'email' => $data['email'] ?? '',
             'message' => $log->message,
             'created_at' => $log->created_at,
         ];
