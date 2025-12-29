@@ -510,7 +510,7 @@ export default function AddSequence({
 
 
 
-   console.log("editData=======",editData)
+  //  console.log("editData=======",editData)
 
     if (editData && open) {
       setFormData((prev) => ({
@@ -522,6 +522,7 @@ export default function AddSequence({
 
 
       if (formData.template) {
+        
       setPreviewtext("template",formData.template)
       } 
       // else {
@@ -586,7 +587,7 @@ export default function AddSequence({
   };
 
   function setPreviewtext(field:any,value:any){
-    switch (value) {
+    switch (formData.step_type) {
       case 'sendEmail':
         setSelectedTemplateType('email');
         break;

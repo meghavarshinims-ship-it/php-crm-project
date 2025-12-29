@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant\ContactUpload;
 use App\Models\Tenant\ContactUploadLog;
-
+use App\Helpers\DynamicTranslator;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Illuminate\Support\Facades\Storage;
@@ -238,48 +238,56 @@ public function getUserUploads(Request $request)
         ->orderBy('created_at', 'asc')
         ->get(['id', 'file_name', 'created_at']);
 
-    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads) { 
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $request) { 
         // ADD THESE LINES - Remove timestamp and handle duplicates
-        if ($upload->file_name) {
-            $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
-            
-            $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
-            $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
-            
-            $duplicateCount = 0;
-            foreach ($allUserUploads as $otherUpload) {
-                if ($otherUpload->id === $upload->id) {
-                    break;
-                }
-                
-                $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
-                $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
-                $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
-                
-                if ($otherBaseName === $baseName && $otherExtension === $extension) {
-                    $duplicateCount++;
-                }
+    if ($upload->file_name) {
+        $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
+        
+        $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
+        $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
+        
+        $duplicateCount = 0;
+        foreach ($allUserUploads as $otherUpload) {
+            if ($otherUpload->id === $upload->id) {
+                break;
             }
             
-            // If there are duplicates before this one, add (n) suffix
-            if ($duplicateCount > 0) {
-                $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
-            }
+            $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
+            $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
+            $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
             
-            // Replace the original file_name with cleaned version
+            if ($otherBaseName === $baseName && $otherExtension === $extension) {
+                $duplicateCount++;
+            }
+        }
+        
+        if ($duplicateCount > 0) {
+            $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
+        }
+        
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
+        
+        // FORCE TRANSLATION FOR TESTING
+        $forceTranslate = true;
+        
+        if ($forceTranslate) {
+            $upload->file_name = DynamicTranslator::auto_translate($cleanName, $lang);
+        } else {
             $upload->file_name = $cleanName;
         }
+    }
 
-        if ($upload->employee) {
-            $upload->employee->setAttribute('name',
-                trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
-            );
+    if ($upload->employee) {
+        $upload->employee->setAttribute('name',
+            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
+        );
 
-            $upload->employee->setAttribute('email', $upload->employee->work_email);
-        }
+        $upload->employee->setAttribute('email', $upload->employee->work_email);
+    }
 
-        return $upload;
-    });
+    return $upload;
+});
 
     return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }
@@ -336,18 +344,13 @@ public function getUploadLogs(Request $request, $upload_id)
     $transformedLogs = $logs->map(function ($log) {
         $data = $log->data ?? [];
         
-        // Check if email exists - skip if no email
-        if (empty($data['email'])) {
-            return null; // Skip this entry
-        }
-        
         return [
             'id' => $log->id,
             'row_number' => $log->row_number - 1,
             'status' => $log->status,
             'first_name' => $data['first_name'] ?? '',
             'last_name' => $data['last_name'] ?? '',
-            'email' => $data['email'],
+            'email' => $data['email'] ?? '',
             'message' => $log->message,
             'created_at' => $log->created_at,
         ];

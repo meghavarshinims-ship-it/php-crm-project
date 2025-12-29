@@ -631,12 +631,11 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-
-function refactorDateTimezone( $date, $format)
+function refactorDateTimezone($date, $format)
 {
     $request = request();
     $lang = $request->get('lang', 'en');
-    $translate = false;
+    $translate = $request->get('translation', false);
     $timezone = getUserOrCompanyTimezone();
     
     // If already Carbon instance, clone to avoid mutating original
@@ -648,7 +647,33 @@ function refactorDateTimezone( $date, $format)
         $carbon = Carbon::parse($date);
     }
 
-    return $translate ? DynamicTranslator::auto_translate($carbon->timezone($timezone)->format($format),$lang) : $carbon->timezone($timezone)->format($format);
+    $carbon->setTimezone($timezone);
+    
+    if (!$translate || $lang === 'en') {
+        return $carbon->format($format);
+    }
+    
+    // Get the formatted date
+    $formatted = $carbon->format($format);
+    
+    // Translate month abbreviations (Jan, Feb, etc.)
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    foreach ($months as $month) {
+        if (strpos($formatted, $month) !== false) {
+            $translatedMonth = DynamicTranslator::auto_translate(strtolower($month), $lang);
+            $formatted = str_replace($month, $translatedMonth, $formatted);
+            break;
+        }
+    }
+    
+    // Translate AM/PM
+    if (strpos($formatted, 'AM') !== false) {
+        $formatted = str_replace('AM', DynamicTranslator::auto_translate('am', $lang), $formatted);
+    }
+    if (strpos($formatted, 'PM') !== false) {
+        $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
+    }
+  return $formatted;
 }
 function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {
