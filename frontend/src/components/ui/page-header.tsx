@@ -7,7 +7,7 @@ import { NotificationPopup } from "@/components/notifications/notification-popup
 import { ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "@tanstack/react-router"
-import { useAuth } from '@/context/AuthContext'
+// import { useAuth } from '@/context/AuthContext'
 import { cn } from "@/lib/utils"
 
 type PageHeaderProps = {
@@ -28,7 +28,7 @@ export function PageHeader({
   className
 }: PageHeaderProps) {
   const navigate = useNavigate()
-  const { company } = useAuth()
+  // const { company } = useAuth()
 
   const handleBack = () => {
     if (backTo) {

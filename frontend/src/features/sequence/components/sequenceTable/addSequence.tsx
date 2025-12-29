@@ -494,18 +494,18 @@ export default function AddSequence({
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
     fetchTemplates();
-    const fetchTemplate = async (templateId: number) => {
-      try {
-        const data = await getTempletById(templateId);
-        if (data) {
-          setTemplateData(data);
-          setFormData((prev) => ({ ...prev }));
-        }
-      } catch (err) {
-        console.error("❌ Error fetching template by ID:", err);
-        setTemplateData(null);
-      }
-    };
+    // const fetchTemplate = async (templateId: number) => {
+    //   try {
+    //     const data = await getTempletById(templateId);
+    //     if (data) {
+    //       setTemplateData(data);
+    //       setFormData((prev) => ({ ...prev }));
+    //     }
+    //   } catch (err) {
+    //     console.error("❌ Error fetching template by ID:", err);
+    //     setTemplateData(null);
+    //   }
+    // };
 
 
 

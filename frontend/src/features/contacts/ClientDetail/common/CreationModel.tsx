@@ -35,7 +35,6 @@ import { format } from 'date-fns'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
-import { contactKeys } from "@/hooks/queries/useContactQueries";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useTranslation } from "react-i18next"
 import { getConnectedAccounts } from "@/api/emailApi";
@@ -238,7 +237,19 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         setLoading(true);
         try {
             await sendMail(formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(contact_id) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'emailLogs' &&
+                    query.queryKey[2] === contact_id
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === contact_id
+            });
             toast.success(t("contact.details.email_box.send_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
@@ -469,8 +480,19 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
-            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'notes' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === normalizedContactId
+            });
             toast.success(t('common.note_added_successfully'), { duration: 3000 });
             clearForm();
             onClose?.();
@@ -514,8 +536,19 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await axios.post(`/notes/${noteId}`, formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
-            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'notes' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === normalizedContactId
+            });
             toast.success(t('common.note_updated_successfully'), { duration: 3000 });
 
             clearForm();
@@ -1084,7 +1117,6 @@ const TaskModel = ({
         if (!textRef.current || textRef.current.textContent?.trim() === '') return toast.error('Please enter description', { duration: 3000 })
         if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
         if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
-
         const startTime = extractTime(taskReq.slot.start_time);
         const endTime = extractTime(taskReq.slot.end_time);
         if (startTime && endTime) {
@@ -1146,8 +1178,19 @@ const TaskModel = ({
                 setSelectedTask(null)
                 setShowCreationModel(false)
 
-                queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
-                queryClient.invalidateQueries({ queryKey: contactKeys.activities(contact_id) });
+                queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'tasks' &&
+                        query.queryKey[2] === contact_id
+                });
+
+                queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === contact_id
+                });
                 return
             }
             else {
@@ -1178,7 +1221,19 @@ const TaskModel = ({
             }
 
             // Fetch tasks
-            queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'tasks' &&
+                    query.queryKey[2] === contact_id
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === contact_id
+            });
 
             // Reset only after create (not required after edit)
             if (!editMode) {
@@ -1365,7 +1420,7 @@ const TaskModel = ({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="todo">{t('common.to_do')}</SelectItem>
-                                <SelectItem value="in_progress">{t('common.in_progress')}</SelectItem>
+                                <SelectItem value="in_progress">{t('common.inprogress')}</SelectItem>
                                 <SelectItem value="done">{t('common.done')}</SelectItem>
                             </SelectContent>
                         </Select>
@@ -1668,7 +1723,12 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
             await addDocument(formData, contact_id)
 
             // refresh the document list in UI
-            queryClient.invalidateQueries({ queryKey: contactKeys.detail(contact_id) })
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'detail' &&
+                    query.queryKey[2] === contact_id
+            });
 
             toast.success("Documents added successfully", { duration: 3000 })
 
