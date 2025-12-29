@@ -73,6 +73,7 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
+    whatsapp_template_id?:any
 
 
 }
@@ -1081,7 +1082,8 @@ export default function SwitchTabs() {
                 execution_time: seq.execution_time || null,
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
-                templates: seq?.template
+                templates: seq?.template,
+                whatsapp_template_id:seq?.whatsapp_template_id
             }));
 
             // ✅ Enrich sequences with templates
@@ -1243,6 +1245,7 @@ export default function SwitchTabs() {
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
                                     publish_at: step.publish_at || false,
+                                    whatsapp_template_id:step.whatsapp_template_id||null
 
                                 };
                             }),
