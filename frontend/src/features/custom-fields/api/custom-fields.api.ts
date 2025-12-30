@@ -83,7 +83,7 @@ export const getFolders = async (
     if (filters?.search) params.append('search', filters.search);
     if (filters?.object) params.append('object', filters.object);
 
-    const response = await axios.get(`${BASE_URL}/folders?${params.toString()}`);
+    const response = await axios.get(`/custom-folders?${params.toString()}`);
     return response.data;
 };
 
@@ -95,8 +95,8 @@ export const getFoldersMeta = async (
     if (filters?.search) params.append('search', filters.search);
     if (filters?.object) params.append('object', filters.object);
 
-    const response = await axios.get(`${BASE_URL}/folders/meta?${params.toString()}`);
-    return response.data;
+    const response: any = await axios.get(`/custom-folders?${params.toString()}`);
+    return response.pagination;
 };
 
 export const createFolder = async (data: CreateFolderDto): Promise<Folder> => {

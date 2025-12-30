@@ -21,7 +21,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { FIELD_TYPES, OBJECTS } from '../../constants/field-types.constants';
+import { FIELD_TYPES } from '../../constants/field-types.constants';
 import { CustomField, UpdateFieldDto, FieldOption } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { GripVertical, Trash2, Plus } from 'lucide-react';

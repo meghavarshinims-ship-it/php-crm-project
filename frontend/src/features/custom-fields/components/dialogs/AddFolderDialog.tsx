@@ -75,7 +75,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
                     <div className="space-y-2">
                         <Label htmlFor="object">Select Object *</Label>
                         <Select onValueChange={(v) => setValue('object', v)}>
-                            <SelectTrigger>
+                            <SelectTrigger className='w-full'>
                                 <SelectValue placeholder="Contact" />
                             </SelectTrigger>
                             <SelectContent>

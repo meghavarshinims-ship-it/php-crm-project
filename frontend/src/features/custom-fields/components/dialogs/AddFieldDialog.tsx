@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,8 +22,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FIELD_TYPES, OBJECTS } from '../../constants/field-types.constants';
 import { CreateFieldDto, FieldType, FieldOption } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
-import { X, Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Plus, GripVertical, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FieldPreview } from '../field-types/FieldPreview';
 
 interface AddFieldDialogProps {
   open: boolean;
@@ -75,7 +77,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
   const onSubmit = async (data: CreateFieldDto) => {
     const needsOptions = ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(data.field_type);
-    
+
     const payload: CreateFieldDto = {
       ...data,
       options: needsOptions ? options.filter(opt => opt.name.trim()) : undefined,
@@ -99,16 +101,20 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
     return (
       <Tabs defaultValue="text_input" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none">
           {categories.map((cat) => (
-            <TabsTrigger key={cat.key} value={cat.key}>
+            <TabsTrigger key={cat.key} value={cat.key}
+              className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+              after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+              data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+            >
               {cat.label}
             </TabsTrigger>
           ))}
         </TabsList>
 
         {categories.map((cat) => (
-          <TabsContent key={cat.key} value={cat.key} className="space-y-3 mt-4">
+          <TabsContent key={cat.key} value={cat.key} className="space-y-3 mt-4 min-h-[200px]">
             <div className="grid grid-cols-3 gap-3">
               {FIELD_TYPES.filter(ft => ft.category === cat.key).map((fieldType) => (
                 <Button
@@ -131,107 +137,129 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     const needsOptions = selectedType && ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(selectedType);
 
     return (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Field Type Badge */}
-        <div className="bg-[var(--crm-btn-color)] text-white px-4 py-2 rounded-md text-center">
-          {FIELD_TYPES.find(ft => ft.value === selectedType)?.label}
-        </div>
-
-        {/* Field Name */}
-        <div className="space-y-2">
-          <Label htmlFor="field_name">Field Name *</Label>
-          <Input
-            id="field_name"
-            placeholder="Enter field name"
-            {...register('field_name', { required: 'Field name is required' })}
-          />
-          {errors.field_name && (
-            <p className="text-sm text-red-500">{errors.field_name.message}</p>
-          )}
-        </div>
-
-        {/* Object Selection */}
-        <div className="space-y-2">
-          <Label htmlFor="object">Object *</Label>
-          <Select onValueChange={(v) => setValue('object', v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select object" />
-            </SelectTrigger>
-            <SelectContent>
-              {OBJECTS.map((obj) => (
-                <SelectItem key={obj.value} value={obj.value}>
-                  {obj.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.object && (
-            <p className="text-sm text-red-500">{errors.object.message}</p>
-          )}
-        </div>
-
-        {/* Placeholder */}
-        <div className="space-y-2">
-          <Label htmlFor="placeholder">Placeholder</Label>
-          <Input
-            id="placeholder"
-            placeholder="Enter placeholder text"
-            {...register('placeholder')}
-          />
-        </div>
-
-        {/* Options (for dropdown, radio, etc.) */}
-        {needsOptions && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Options</Label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleAddOption}
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Option
-              </Button>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            {/* Field Type Badge */}
+            <div className="bg-gray-600 text-white px-4 py-2 rounded-md text-center">
+              {FIELD_TYPES.find(ft => ft.value === selectedType)?.label}
             </div>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {options.map((option, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <GripVertical className="h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Option name"
-                    value={option.name}
-                    onChange={(e) => handleOptionChange(index, e.target.value)}
-                  />
+
+            {/* Field Name */}
+            <div className="space-y-2">
+              <Label htmlFor="field_name">Field Name *</Label>
+              <Input
+                id="field_name"
+                placeholder="Enter field name"
+                {...register('field_name', { required: 'Field name is required' })}
+              />
+              {errors.field_name && (
+                <p className="text-sm text-red-500">{errors.field_name.message}</p>
+              )}
+            </div>
+
+            {/* Object Selection */}
+            <div className="space-y-2">
+              <Label htmlFor="object">Object *</Label>
+              <Select onValueChange={(v) => setValue('object', v)}>
+                <SelectTrigger className='w-full'>
+                  <SelectValue placeholder="Select object" />
+                </SelectTrigger>
+                <SelectContent>
+                  {OBJECTS.map((obj) => (
+                    <SelectItem key={obj.value} value={obj.value}>
+                      {obj.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.object && (
+                <p className="text-sm text-red-500">{errors.object.message}</p>
+              )}
+            </div>
+
+            {/* Placeholder */}
+            <div className="space-y-2">
+              <Label htmlFor="placeholder">Placeholder</Label>
+              <Input
+                id="placeholder"
+                placeholder="Enter placeholder text"
+                {...register('placeholder')}
+              />
+            </div>
+
+            {/* Options (for dropdown, radio, etc.) */}
+            {needsOptions && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label>Options</Label>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => handleRemoveOption(index)}
+                    onClick={handleAddOption}
                   >
-                    <Trash2 className="h-4 w-4 text-red-500" />
+                    <Plus className="h-4 w-4 mr-1" />
+                    Add Option
                   </Button>
                 </div>
-              ))}
-            </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {options.map((option, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <GripVertical className="h-4 w-4 text-gray-400" />
+                      <Input
+                        placeholder="Option name"
+                        value={option.name}
+                        onChange={(e) => handleOptionChange(index, e.target.value)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleRemoveOption(index)}
+                      >
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
 
-            {/* Allow Custom Values */}
-            <div className="flex items-center space-x-2 pt-2">
-              <Checkbox
-                id="allow_custom"
-                checked={watch('allow_custom_values')}
-                onCheckedChange={(checked) => setValue('allow_custom_values', checked as boolean)}
-              />
-              <Label htmlFor="allow_custom" className="text-sm font-normal">
-                Allow custom values
-              </Label>
+                {/* Allow Custom Values */}
+                <div className="flex items-center space-x-2 pt-2">
+                  <Checkbox
+                    id="allow_custom"
+                    checked={watch('allow_custom_values')}
+                    onCheckedChange={(checked) => setValue('allow_custom_values', checked as boolean)}
+                  />
+                  <Label htmlFor="allow_custom" className="text-sm font-normal">
+                    Allow custom values
+                  </Label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Preview Section */}
+          <div className="space-y-4">
+            <div className="bg-gray-50/50 rounded-lg p-6 border border-gray-100 h-full">
+              <h3 className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">Preview</h3>
+              <div className="bg-white p-4 rounded-md border shadow-sm">
+                <FieldPreview
+                  fieldType={selectedType as FieldType}
+                  placeholder={watch('placeholder')}
+                  options={options}
+                  label={watch('field_name') || 'Field Label'}
+                />
+              </div>
+              <p className="text-xs text-gray-400 mt-4 text-center">
+                This is how the field will appear in forms
+              </p>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-2 pt-4">
+        <div className="flex justify-end gap-2 pt-4 border-t">
           <Button type="button" variant="outline" onClick={() => setStep('type')}>
             Back
           </Button>
@@ -245,19 +273,22 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className={cn(
+        "max-h-[90vh] overflow-y-auto transition-all duration-300 bg-white",
+        step === 'config' ? "sm:max-w-4xl" : "sm:max-w-xl"
+      )}>
         <DialogHeader>
           <DialogTitle>
             {step === 'type' ? 'New Custom Field' : 'Field Configuration'}
           </DialogTitle>
-          <Button
+          {/* <Button
             variant="ghost"
             size="sm"
             className="absolute right-4 top-4"
             onClick={handleClose}
           >
             <X className="h-4 w-4" />
-          </Button>
+          </Button> */}
         </DialogHeader>
 
         <div className="py-4">
