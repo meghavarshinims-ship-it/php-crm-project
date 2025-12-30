@@ -4,9 +4,11 @@ namespace App\Models\Tenant\Customfields;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\CustomFolderType;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CustomFolder extends Model
 {
+    use SoftDeletes;
     protected $table = 'custom_folders';
     protected $connection = 'tenant';
 

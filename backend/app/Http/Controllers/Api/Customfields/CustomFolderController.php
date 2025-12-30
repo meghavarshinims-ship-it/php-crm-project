@@ -9,6 +9,7 @@ use Illuminate\Validation\Rules\Enum;
 use App\Http\Controllers\Controller;
 use App\Services\Customfields\CustomFieldsService;
 use Illuminate\Validation\Rule;
+use App\Helpers\DynamicTranslator;
 
 class CustomFolderController extends Controller
 {
@@ -39,7 +40,6 @@ class CustomFolderController extends Controller
         }
         if ($request->filled('label')) {
             $label = $request->label;
-
             $query->where(function ($q) use ($label) {
                 $q->where('fields->label', $label)
                     ->orWhere('fields->labels->default', $label)
@@ -116,15 +116,67 @@ class CustomFolderController extends Controller
             'message' => 'Custom folder deleted successfully'
         ]);
     }
-    public function getTypes()
+    public function restore($id)
     {
-        $types = collect(CustomFolderType::cases())->map(function ($case) {
+        $folder = CustomFolder::withTrashed()->findOrFail($id);
+        $folder->restore();
+
+        return response()->json([
+            'message' => 'Custom folder restored successfully'
+        ]);
+    }
+    public function onlyDeleted(Request $request)
+    {
+        $query = CustomFolder::onlyTrashed()
+            ->select(
+                'id',
+                'key',
+                'deletable',
+                'type',
+                'fields',
+                'created_at',
+                'updated_at',
+                'deleted_at'
+            );
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+        if ($request->filled('key')) {
+            $query->where('key', $request->key);
+        }
+        if ($request->filled('label')) {
+            $label = $request->label;
+
+            $query->where(function ($q) use ($label) {
+                $q->where('fields->label', $label)
+                    ->orWhere('fields->labels->default', $label)
+                    ->orWhere('fields->labels->homeBuilder', $label);
+            });
+        }
+        $perPage = min((int) $request->get('per_page', 10), 100);
+        $data = $query->orderBy('id')->paginate($perPage);
+        return $this->customFieldsService->jsonResponse(
+            $data,
+            'Deleted custom folders fetched successfully.',
+            'No deleted custom folders found.'
+        );
+    }
+    public function getTypes(Request $request)
+    {
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+        $types = collect(CustomFolderType::cases())->map(function ($case) use ($lang) {
             return [
                 'key'   => $case->value,
-                'label' => ucfirst($case->value),
+                'label' => DynamicTranslator::auto_translate(
+                    ucfirst($case->value),
+                    $lang
+                ),
             ];
         });
-
         return response()->json([
             'status'  => true,
             'message' => 'Custom folder types fetched successfully.',
