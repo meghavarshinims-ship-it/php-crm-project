@@ -521,6 +521,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/get-communities', 'getCommunity');
         });
 
+        Route::get("notification-count", [NotificationController::class, "notificationCount"]);
+        
         //Notifications Routes
         Route::prefix('notifications')->group(function () {
             // List all notifications with filters + pagination
