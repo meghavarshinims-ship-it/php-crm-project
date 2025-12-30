@@ -1271,7 +1271,7 @@ export default function AddSequence({
                   <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
                   <Button
                     type="submit"
-                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
                     disabled={saving}
                   >
                     {saving

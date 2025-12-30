@@ -337,32 +337,60 @@ public function getUploadLogs(Request $request, $upload_id)
     if ($cursor) {
         $logsQuery->where('id', '>', $cursor);
     }
-
+ $lang = $request->get('lang', 'en');
+    $translate = $request->get('translation', false);
+    
+    // FORCE TRANSLATION FOR TESTING (or use $translate variable)
+    $forceTranslate = true;
+    
     $logs = $logsQuery->limit($perPage)->get();
 
     // Transform logs to include contact details
-    $transformedLogs = $logs->map(function ($log) {
+    $transformedLogs = $logs->map(function ($log) use ($lang, $forceTranslate) {
         $data = $log->data ?? [];
+        
+         $firstName = $data['first_name'] ?? '';
+        $lastName = $data['last_name'] ?? '';
+        $message = $log->message;
+        $status = $log->status; 
+        
+        if ($forceTranslate) {
+            $message = DynamicTranslator::auto_translate($message, $lang);
+            $status = DynamicTranslator::auto_translate($status, $lang); // Translate status
+        }
         
         return [
             'id' => $log->id,
             'row_number' => $log->row_number - 1,
-            'status' => $log->status,
-            'first_name' => $data['first_name'] ?? '',
-            'last_name' => $data['last_name'] ?? '',
+            'status' => $status, // Changed from $log->status to $status
+            'first_name' => $firstName,
+            'last_name' => $lastName,
             'email' => $data['email'] ?? '',
-            'message' => $log->message,
+            'message' => $message,
             'created_at' => $log->created_at,
         ];
     })->filter(); // Remove null entries
 
     // Get next cursor
     $nextCursor = $logs->isNotEmpty() ? $logs->last()->id : null;
+    
+   $fileName = $upload->file_name;
+    if ($fileName) {
+        // Remove timestamp prefix (numbers followed by underscore at the beginning)
+        $cleanName = preg_replace('/^[0-9]+_/', '', $fileName);
+        
+        if ($forceTranslate) {
+            $fileName = DynamicTranslator::auto_translate($cleanName, $lang);
+        } else {
+            $fileName = $cleanName;
+        }
+    }
+
 
     return apiResponse(200, "Upload logs retrieved successfully", [
         'upload' => [
             'id' => $upload->id,
-            'file_name' => $upload->file_name,
+            'file_name' => $fileName, // Changed from $upload->file_name to $fileName
             'type' => $upload->type,
         ],
         'totals' => $totals,

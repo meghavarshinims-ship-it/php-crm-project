@@ -35,7 +35,6 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { X } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
@@ -105,7 +104,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           onCountryCodeChange((data as any)?.dialCode || '')
         }
       }}
-      inputClass='flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+      inputClass='flex items-center rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
       buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
       dropdownClass='overflow-auto top-8'
       containerClass='w-full'
@@ -121,36 +120,17 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 
 const FormSkeleton = () => {
   return (
-    <Card className='w-full rounded-xl bg-white shadow-sm'>
-      <CardContent className='space-y-6 p-6'>
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div className='mt-4 flex justify-end'>
-          <Skeleton className='h-10 w-24 rounded-md' />
-          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+          </div>
+        ))}
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
         </div>
       </CardContent>
     </Card>
@@ -710,7 +690,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
 
   return (
-    <div className='bg-white px-0 py-4'>
+    <div className='bg-white px-0 py-4 h-full'>
       <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         {/* Basic Information */}
         <div className='space-y-6'>

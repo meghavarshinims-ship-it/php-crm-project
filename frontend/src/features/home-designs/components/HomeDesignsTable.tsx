@@ -158,9 +158,12 @@ export function HomeDesignsTable({
            {isLoading && isFirstLoad.current ? (
             <TableSkeleton />
           ) : homeDesigns.length === 0 ? (
-            <div className="p-6 text-center text-gray-500">{t('common.no_data_found')}</div>
+            <div className="mx-0 my-3 flex h-[120px] items-center justify-center rounded-lg border border-gray-300">
+                <div className="p-6 text-center text-gray-500">{t('common.no_data_found')}</div>
+            </div>
+            
           ) : (
-            <CommonTable columns={columns} data={homeDesigns} />
+            <CommonTable columns={columns} data={homeDesigns} disableRowClick/>
           )}
           
         </CardContent>

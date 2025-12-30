@@ -31,7 +31,7 @@ export default function SequenceList() {
 
           <Button
             onClick={handleCreateSequence}
-            className="px-4 py-2 rounded-md text-white font-medium bg-blue-600 hover:bg-blue-700 transition-all"
+            className="px-4 py-2 rounded-md text-white font-medium bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white transition-all"
           >
             {t("sequence.sequence_create")}
           

@@ -69,7 +69,7 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className='max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden'>
+      <DialogContent className='max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white'>
         <DialogClose asChild>
           <Button
             onClick={() => setOpen(false)}
@@ -104,21 +104,21 @@ const CommunityExportDailog = ({ open, setOpen,search,agent,statusAI }: Props) =
             <div className='flex items-center justify-center gap-3'>
               <Button
                 variant='outline'
-                className='flex h-[150px] w-[120px] flex-col items-center'
+                className='flex h-[140px] w-[140px] flex-col items-center rounded-lg'
                 onClick={() => handleExport('CSV')}
                 disabled={loading}
               >
-                <FileText className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>{t('community.exportAsCSV')}</p>
+                <FileText className='mb-4 h-5 w-5 scale-[3] text-muted-foreground' />
+                <p className='text-muted-foreground'>{t('community.exportAsCSV')}</p>
               </Button>
               <Button
                 variant='outline'
-                className='flex h-[150px] w-[120px] flex-col items-center'
+                className='flex h-[140px] w-[140px] flex-col items-center rounded-lg'
                 onClick={() => handleExport('PDF')}
                 disabled={loading}
               >
-                <FileDown className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                <p>{t('community.exportAsPDF')}</p>
+                <FileDown className='mb-4 h-5 w-5 scale-[3] text-muted-foreground' />
+                <p className='text-muted-foreground'>{t('community.exportAsPDF')}</p>
               </Button>
             </div>
           )}
