@@ -231,7 +231,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                 {/* SEARCH */}
                 <Button
-                    className="bg-blue-600 text-white h-[36px]"
+                    className=" h-[36px]"
                     onClick={handleSearch}
                     disabled={loading || exporting}
                 >

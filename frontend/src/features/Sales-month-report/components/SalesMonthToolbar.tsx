@@ -264,7 +264,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 </div>
 
                 {/* Search */}
-                <Button className="bg-blue-600 text-white" onClick={handleSearch}>
+                <Button className="" onClick={handleSearch}>
                     <Search className="w-4 h-4" />
                     {loading ? t("common.searching") : t("common.search")}
                 </Button>

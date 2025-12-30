@@ -380,7 +380,7 @@ useEffect(() => {
                 </Card>
             ) : (
             <>
-                <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
+                <div className="space-y-4 overflow-y-auto max-h-[70vh] p-0 sm:p-2">
                     {/* Pipeline Name */}
                     <div className="space-y-2">
                         <Label> {t("opportunity.add_opportunity.label_pipeline")}<span className="text-red-600 ml-[-6px]">*</span></Label>
@@ -414,12 +414,12 @@ useEffect(() => {
                     </div>
 
                     {/* Stages */}
-                    <div className="flex items-end w-full gap-2">
-                        <div className="space-y-4 w-2/3">
+                    <div className="flex items-end flex-col lg:flex-row w-full gap-2">
+                        <div className="space-y-4 w-full lg:w-[520px]">
                             {stages.map((stage, index) => (
                                 <div
                                     key={stage.id}
-                                    className={`flex flex-col sm:flex-row items-start sm:items-end gap-2 sm:gap-4 w-full p-3 rounded-lg border border-gray-200 transition-all duration-200 ${draggedStage?.id === stage.id ? 'bg-blue-50' : 'bg-white'
+                                    className={`flex flex-row sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full p-3 rounded-lg border border-gray-200 transition-all duration-200 ${draggedStage?.id === stage.id ? 'bg-blue-50' : 'bg-white'
                                         }`}
                                     draggable
                                     onDragStart={(e) => handleDragStart(e, stage)}
@@ -430,14 +430,14 @@ useEffect(() => {
                                 >
                                     {/* Drag Handle */}
                                     <div
-                                        className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mb-3"
+                                        className="flex items-center justify-center p-0 sm:p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mb-3"
                                         draggable
                                         onDragStart={(e) => handleDragStart(e, stage)}
                                     >
                                         <GripVertical className="w-5 h-5" />
                                     </div>
 
-                                    <div className="flex-1 space-y-2 w-full min-w-0">
+                                    <div className="flex-1 space-y-2 w-full lg:min-w-0">
                                         <Label>
                                         {t("opportunity.add_opportunity.stage")}{index + 1} {stage.isInitial && <span className="text-xs text-blue-500">({t('common.initial_stage')})<span className="text-red-600">*</span></span>}
                                         </Label>
@@ -446,7 +446,7 @@ useEffect(() => {
                                             value={stage.name}
                                             maxLength={150}
                                             required
-                                            className={stageErrors[stage.id] ? "border-destructive" : ""}
+                                            className={stageErrors[stage.id] ? "border-destructive" : "text-xs w-full md:w-[320px] lg:w-[320px]"}
                                             onChange={(e) => {
                                                 setStages(
                                                     stages.map((s) =>
@@ -472,17 +472,17 @@ useEffect(() => {
                                     </div>
 
                                     {/* Fixed width delete button container */}
-                                    <div className="flex-shrink-0 w-24 sm:w-28">
+                                    <div className="flex-shrink-0 w-auto sm:w-28">
                                         {stages.length > 1 && (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                className="w-full mt-0 sm:mt-6 text-red-500 hover:text-red-600 hover:bg-red-50 flex items-center justify-center gap-1.5"
+                                                className="w-full mt-0 sm:mt-0 text-red-500 hover:text-red-600 hover:bg-red-50 flex items-center justify-center gap-1.5"
                                                 onClick={() => handleDeleteStage(stage.id)}
                                                 disabled={stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id}
                                             >
                                                 <Trash2 className="w-4 h-4 flex-shrink-0" />
-                                                <span className="text-sm">
+                                                <span className="text-sm hidden sm:block">
                                                     {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? t("common.deleting") : t("common.delete")}
                                                 </span>
                                             </Button>
@@ -494,7 +494,7 @@ useEffect(() => {
                         </div>
                         <Button
                             variant="ghost"
-                            className="flex items-center gap-2 w-full sm:w-auto mb-3"
+                            className="flex md:items-center gap-2 w-auto sm:w-auto mb-3"
                             onClick={handleAddStage}
                         >
                             <img src="/images/pipeline/addpipline.svg" alt="add-pipline" />  {t("opportunity.add_opportunity.add_stage")}

@@ -316,7 +316,7 @@ const { t, i18n } = useTranslation();
                 {/* SEARCH + CLEAR BUTTONS */}
                 <div className="flex items-center gap-2">
                     <Button
-                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        className="h-[36px] flex items-center gap-2 "
                         onClick={handleSearch}
 
                     >
