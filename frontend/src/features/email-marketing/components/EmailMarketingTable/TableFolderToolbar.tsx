@@ -101,7 +101,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
 
     return (
         <>
-            <div className="pl-0 lg:pl-3 pt-1">
+            <div className="pl-0 lg:pl-3 pt-1 mb-2">
                 <div className="pr-0 md:pr-4 pt-2 grid md:grid-cols-1 lg:grid-cols-2 w-[100%] gap-2">
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />

@@ -29,45 +29,59 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Separator } from '@/components/ui/separator'
 import { AlertCircle } from 'lucide-react'
 
-import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 
 
 const FormSkeleton = () => {
   return (
-    <Card className='w-full rounded-xl bg-white shadow-sm'>
-      <CardContent className='space-y-6 p-6'>
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div className="h-5 w-24 rounded bg-gray-300 animate-pulse" />
+            <div className="h-10 w-full rounded-md bg-gray-200 animate-pulse" />
+          </div>
+        ))}
 
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div>
-          <Skeleton className='mb-2 h-6 w-48' />
-          <Skeleton className='h-10 w-full rounded-md' />
-        </div>
-
-        <div className='mt-4 flex justify-end'>
-          <Skeleton className='h-10 w-24 rounded-md' />
-          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 rounded-md bg-gray-200 animate-pulse" />
+          <div className="h-10 w-24 rounded-md bg-gray-200 animate-pulse" />
         </div>
       </CardContent>
     </Card>
+    // <Card className='w-full rounded-xl bg-white shadow-sm'>
+    //   <CardContent className='space-y-6 p-6'>
+    //     <div>
+    //       <Skeleton className='mb-2 h-6 w-48' />
+    //       <Skeleton className='h-10 w-full rounded-md' />
+    //     </div>
+
+    //     <div>
+    //       <Skeleton className='mb-2 h-6 w-48' />
+    //       <Skeleton className='h-10 w-full rounded-md' />
+    //     </div>
+
+    //     <div>
+    //       <Skeleton className='mb-2 h-6 w-48' />
+    //       <Skeleton className='h-10 w-full rounded-md' />
+    //     </div>
+
+    //     <div>
+    //       <Skeleton className='mb-2 h-6 w-48' />
+    //       <Skeleton className='h-10 w-full rounded-md' />
+    //     </div>
+
+    //     <div>
+    //       <Skeleton className='mb-2 h-6 w-48' />
+    //       <Skeleton className='h-10 w-full rounded-md' />
+    //     </div>
+
+    //     <div className='mt-4 flex justify-end'>
+    //       <Skeleton className='h-10 w-24 rounded-md' />
+    //       <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+    //     </div>
+    //   </CardContent>
+    // </Card>
   )
 }
 

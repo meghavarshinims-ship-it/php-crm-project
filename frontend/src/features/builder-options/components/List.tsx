@@ -20,7 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox"; // ✅ for gallery types
 import EditIcon from "@/assets/Employee/EditIcon.svg";
 import Pagination from "@/components/pagination/pagination";
 import { CirclePlus, Trash2 } from "lucide-react";
-import { toast } from '@/lib/toast-utils'
+// import { toast } from '@/lib/toast-utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent } from '@/components/ui/card'
@@ -101,14 +101,41 @@ export default function List({ tab, label }: ListProps) {
 
   const { data, isLoading } = useListInfo(tab, page, i18n.language);
 
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [typeError, setTypeError] = useState("");
+  const [editName, setEditName] = useState("");
+  const [editNameError, setEditNameError] = useState("");
+
+  const apiToInternalTypeMap: Record<string, string> = {
+    "community": "community",
+    "home design": "home_design",
+    "model home": "model_home"
+  };
 
   const handleEdit = (item: any) => {
     setSelected(item);
+
+    const initialName =
+      tab === "statuses"
+        ? item.status
+        : tab === "home-design-stories" || tab === "home-design-series"
+        ? item.title
+        : item.name;
+
+    setEditName(initialName || "");
+    setEditNameError("");
+
     if (tab === "gallery-categories" && item?.type) {
-      setSelectedTypes(item.type);
+      // Map API types to internal values
+      setSelectedTypes(item.type.map((t: string) => apiToInternalTypeMap[t]));
+    } else {
+      setSelectedTypes([]);
     }
+
     setOpenEdit(true);
   };
+
 
   const handleDelete = (item: any) => {
     setSelected(item);
@@ -130,60 +157,94 @@ export default function List({ tab, label }: ListProps) {
     e.preventDefault();
     if (!selected) return;
 
-    const form = new FormData(e.currentTarget);
+    const error = validateName(editName);
+    setEditNameError(error);
+
+    if (error) return;
+
+    if (tab === "gallery-categories" && !selectedTypes.length) {
+      setTypeError(t('builderOptions.errors.selectAtLeastOneType'));
+      return;
+    }
+    
     const payload: UpdatePayload = { id: selected.id };
 
     if (tab === "statuses") {
-      payload.status = form.get("name")?.toString() || selected.status;
+      payload.status = editName.trim();
     } else if (tab === "home-design-stories" || tab === "home-design-series") {
-      payload.title = form.get("name")?.toString() || selected.title;
-    } else if (tab === "gallery-categories") {
-      payload.name = form.get("name")?.toString() || selected.name;
-
-      payload.type = selectedTypes;
-
-       if (!selectedTypes.length) {
-         toast.error(t('builderOptions.errors.selectAtLeastOneType'), { duration: 3000 })
-        return;
-      }
-      
+      payload.title = editName.trim();
     } else {
-      payload.name = form.get("name")?.toString() || selected.name;
+      payload.name = editName.trim();
+    }
+
+    if (tab === "gallery-categories") {
+      payload.type = selectedTypes;
     }
 
     updateMutation.mutate(payload, {
-      onSuccess: () => setOpenEdit(false),
+      onSuccess: () => {
+        setOpenEdit(false);
+        setEditName("");
+        setEditNameError("");
+      },
     });
+  };
+
+
+  const validateName = (value: string) => {
+    if (!value.trim()) {
+      return "The name field is required.";
+    }
+
+    if (value.length < 3) {
+      return "The name must be at least 3 characters.";
+    }
+
+    if (value.length > 50) {
+      return "The name must not exceed 50 characters.";
+    }
+
+    return "";
   };
 
   // --- Handle Create Submit ---
   const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const form = new FormData(e.currentTarget);
+    const error = validateName(name);
+    setNameError(error);
+
+    if (error) return;
+
+    if (tab === "gallery-categories" && !selectedTypes.length) {
+      setTypeError(t('builderOptions.errors.selectAtLeastOneType'));
+      return;
+    }
+
     const payload: CreatePayload = {};
 
     if (tab === "statuses") {
-      payload.status = form.get("name")?.toString() || "";
-    } else if (tab === "home-design-stories" || tab === "home-design-series") {
-      payload.title = form.get("name")?.toString() || "";
-    } else if (tab === "gallery-categories") {
-      payload.name = form.get("name")?.toString() || "";
-
-      payload.type = selectedTypes;
-
-      if (!selectedTypes.length) {
-         toast.error(t('builderOptions.errors.selectAtLeastOneType'), { duration: 3000 })
-        return;
-      }
+      payload.status = name.trim();
+    } else if (
+      tab === "home-design-stories" ||
+      tab === "home-design-series"
+    ) {
+      payload.title = name.trim();
     } else {
-      payload.name = form.get("name")?.toString() || "";
+      payload.name = name.trim();
+    }
+
+    if (tab === "gallery-categories") {
+      payload.type = selectedTypes;
     }
 
     createMutation.mutate(payload, {
       onSuccess: () => {
         setOpenCreate(false);
         setSelectedTypes([]);
+        setName("");
+        setNameError("");
+        setTypeError("");
       },
     });
   };
@@ -212,9 +273,9 @@ export default function List({ tab, label }: ListProps) {
 
   return (
     <div className=" bg-white">
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3">
+      <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3 px-3 pb-3">
      
-     {isHomeBuilder && isPermissionAdd && ( <div className="flex justify-between items-center p-4">
+     {isHomeBuilder && isPermissionAdd && ( <div className="flex justify-between items-center py-4 px-1">
         <h2 className="font-semibold">{t('builderOptions.listTitle', { label })}</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
@@ -226,8 +287,25 @@ export default function List({ tab, label }: ListProps) {
             </DialogHeader>
             <form onSubmit={handleCreateSubmit} className="grid gap-4">
               <div className="grid gap-3">
-                <Label htmlFor="name">{t('common.name')}</Label>
-                <Input id="name" name="name" required />
+                <Label htmlFor="name">{t('common.name')} <span className='text-destructive -ml-1.5'>*</span></Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={name}
+                  aria-invalid={!!nameError}
+                  autoComplete="off"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setName(value);
+
+                    const error = validateName(value);
+                    setNameError(error);
+                  }}
+                  className={nameError ? "border-red-500 focus-visible:ring-red-500" : ""}
+                />
+                {nameError && (
+                  <p className="text-xs text-red-500">{nameError}</p>
+                )}
               </div>
 
               {tab === "gallery-categories" && (
@@ -241,11 +319,17 @@ export default function List({ tab, label }: ListProps) {
                         <Checkbox
                           id={type}
                           checked={selectedTypes.includes(type)}
-                          onCheckedChange={() => toggleType(type)}
+                          onCheckedChange={() => {
+                            toggleType(type);
+                            setTypeError(""); // clear error on change
+                          }}
                         />
-                        <Label htmlFor={type}>{typeNameMap[type]}</Label>
+                        <Label className="cursor-pointer" htmlFor={type}>{typeNameMap[type]}</Label>
                       </div>
                     ))}
+                    {typeError && (
+                      <p className="text-sm text-red-500">{typeError}</p>
+                    )}
                   </div>
                 </>
               )}
@@ -270,9 +354,9 @@ export default function List({ tab, label }: ListProps) {
               <tr className="bg-gray-100">
                 <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('common.name')}</th>
                 {tab === "gallery-categories" && (
-                  <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('builderOptions.tableHeaders.modules')}</th>
+                  <th className="px-6 py-4 text-center font-semibold whitespace-nowrap w-1/3">{t('builderOptions.tableHeaders.modules')}</th>
                 )}
-                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">{t('common.actions')}</th>
+                <th className="px-6 py-4 text-right font-semibold whitespace-nowrap w-1/3">{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -290,18 +374,18 @@ export default function List({ tab, label }: ListProps) {
 
                   return (
                     <tr key={c.id || c.name} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
-                      <td className="px-6 py-4">{name}</td>
+                      <td className="px-6 py-4 text-left text-md">{name}</td>
                       {tab === "gallery-categories" && (
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4 text-center text-md">
                           {c.type
                             ?.map((t: string) => typeNameMap[t] || t)
                             .join(", ")}
                         </td>
                       )}
-                      <td className="flex items-center gap-3 px-6 py-4">
+                      <td className="flex items-center justify-end gap-3 px-6 py-4 text-right">
                       { isDefault && isHomeBuilder && (isPermissionEdit || isPermissionDelete) ? (
                         <> 
-                        <TooltipProvider>
+                            <TooltipProvider>
                               {/* Edit Icon */}
                               <Tooltip>
                                 <TooltipTrigger asChild>
@@ -366,15 +450,19 @@ export default function List({ tab, label }: ListProps) {
               <Input
                 id="name"
                 name="name"
-                defaultValue={
-                  tab === "statuses"
-                    ? selected?.status
-                    : tab === "home-design-stories" || tab === "home-design-series"
-                    ? selected?.title
-                    : selected?.name
-                }
-                required
+                value={editName}
+                aria-invalid={!!editNameError}
+                autoComplete="off"
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setEditName(value);
+                  setEditNameError(validateName(value));
+                }}
+                className={editNameError ? "border-red-500 focus-visible:ring-red-500" : ""}
               />
+              {editNameError && (
+                <p className="text-xs text-red-500">{editNameError}</p>
+              )}
             </div>
 
             {tab === "gallery-categories" && (
@@ -388,11 +476,18 @@ export default function List({ tab, label }: ListProps) {
                       <Checkbox
                         id={type}
                         checked={selectedTypes.includes(type)}
-                        onCheckedChange={() => toggleType(type)}
+                        onCheckedChange={() => {
+                          toggleType(type);
+                          setTypeError(""); // clear error immediately when user toggles
+                        }}
                       />
-                      <Label htmlFor={type}>{typeNameMap[type]}</Label>
+
+                      <Label className="cursor-pointer" htmlFor={type}>{typeNameMap[type]}</Label>
                     </div>
                   ))}
+                  {typeError && (
+                    <p className="text-sm text-red-500">{typeError}</p>
+                  )}
                 </div>
               </>
             )}

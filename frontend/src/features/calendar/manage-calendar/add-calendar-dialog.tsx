@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { CirclePlus, Loader, X } from 'lucide-react'
+import { Loader, Plus, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
@@ -263,7 +263,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
   // const weekDays = [t('days.Sun'), t('days.Mon'), t('days.Tue'), t('days.Wed'), t('days.Thu'), t('days.Fri'), t('days.Sat')] // ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const MandatoryLabel = ({ text }: { text: string }) => (
     <FormLabel>
-      {text} <span className='text-destructive'>*</span>
+      {text} <span className='text-destructive -ml-1.5'>*</span>
     </FormLabel>
   )
   return (
@@ -277,7 +277,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
       <DialogTrigger asChild>
         {permission.includes('settings.calendar_master.add') && (
           <Button>
-            <CirclePlus className='h-4 w-4' />
+            <Plus className='h-4 w-4' />
             {t('calendar.add_calendar')}
           </Button>
         )}
@@ -406,8 +406,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               />
 
               {/* Custom URL and Meeting Duration Row */}
-              <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-                <div className='space-y-2'>
+              <div className='grid grid-cols-1 gap-6 lg:grid-cols-12'>
+                <div className='space-y-2 lg:col-span-8'>
                   <Label htmlFor='customUrl'>{t('calendar.custom_url')}</Label>
                   {/* <div className='flex'>
                     <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
@@ -434,12 +434,12 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                         calendarName?.replace(/\s+/g, '-').toLowerCase() || ''
                       }
                       disabled
-                      className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0'
+                      className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0 h-auto'
                     />
                   </div>
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2 lg:col-span-4'>
                   <MandatoryLabel text={t('calendar.duration')} />
 
                   {/* Outer wrapper handles the border */}
@@ -514,7 +514,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
-                      <p className='text-destructive text-sm font-medium'>
+                      <p className='text-destructive text-sm'>
                         {form.formState.errors.meetingDuration?.message ||
                           form.formState.errors.durationType?.message}
                       </p>
@@ -602,7 +602,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                     form.formState.errors.endTime) && (
                       <div className='space-y-1'>
                         {form.formState.errors.selectedDays && (
-                          <p className='text-destructive text-sm font-medium'>
+                          <p className='text-destructive text-sm'>
                             {form.formState.errors.selectedDays.message}
                           </p>
                         )}

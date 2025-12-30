@@ -60,7 +60,7 @@ function Index(): React.ReactElement {
             </TabsContent>
 
             <TabsContent value='fileManagement'>
-              <div className='mt-4'>
+              <div className='mt-0'>
                 <FileManagement
                  id={homeDesignId}
                  type="home_design"

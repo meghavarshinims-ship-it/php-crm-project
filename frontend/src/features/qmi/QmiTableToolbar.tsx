@@ -309,7 +309,7 @@ const QmiTableToolbar = React.memo(
             <TooltipTrigger asChild>
               <Button
                 onClick={() => onExportClick?.()}
-                className="rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow"
+                className="rounded-md border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow"
               >
                 <FileDown className="h-5 w-6 text-gray-600" />
               </Button>

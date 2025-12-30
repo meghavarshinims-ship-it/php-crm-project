@@ -582,7 +582,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     </div>
                 </div>
             ) : (
-                <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div className="border border-[#CBD5E1] rounded-md py-2 px-1">
                     <div
                         ref={textRef}
                         contentEditable

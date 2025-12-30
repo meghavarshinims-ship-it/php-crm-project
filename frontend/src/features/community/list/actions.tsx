@@ -7,8 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DialogClose } from "@radix-ui/react-dialog"
 import { toast } from '@/lib/toast-utils'
 import { Button } from "@/components/ui/button";
-import { Trash2,EllipsisVertical,Loader2 } from 'lucide-react';
-import EditIcon from '@/assets/Employee/EditIcon.svg';
+import { Trash2,EllipsisVertical,Loader2, PencilLine } from 'lucide-react';
+// import EditIcon from '@/assets/Employee/EditIcon.svg';
 import { useAuth } from '@/context/AuthContext';
 
 interface ActionsCellProps {
@@ -65,20 +65,20 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
             <EllipsisVertical className='h-4 w-4' />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className='absolute right-0 w-[155px] p-0' align='end'>
-          <div className='flex w-full flex-col gap-2'>
+        <PopoverContent className='absolute right-0 w-[140px] p-0' align='end'>
+          <div className='flex w-full flex-col '>
            { isHomeBuilder && isPermissionEdit && ( <button
-              className='flex h-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
+              className='flex h-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-[#F3F4F8]'
               onClick={onEdit}
             >
-              <img src={EditIcon} alt='editIcon' />
+              <PencilLine className="w-5 h-5 text-muted-foreground" />
               {t('common.edit')}
             </button> )}
             { isHomeBuilder && isPermissionDelete && ( <button
-              className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
+              className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-[#F3F4F8]'
               onClick={() => setDialogOpen(true)}
             >
-              <Trash2 className='h-5 w-5' />
+              <Trash2 className='h-5 w-5 text-muted-foreground' />
               {t('common.delete')}
             </button> ) }
           </div>
