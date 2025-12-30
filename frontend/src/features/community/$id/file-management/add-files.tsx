@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, CirclePlus, Save } from 'lucide-react'
+import { AlertCircle, } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { FileUpload, UploadedFile } from '@/components/ui/FileUpload'
 import { Button } from '@/components/ui/button'
@@ -327,11 +327,11 @@ export function AddFileForm({
 
       <div className='flex gap-2'>
         <Button onClick={handleSave} disabled={loading}>
-          {mode === 'edit' ? (
+          {/* {mode === 'edit' ? (
             <Save className='h-4 w-4' />
           ) : (
             <CirclePlus className='h-4 w-4' />
-          )}
+          )} */}
           {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Save File'}
         </Button>
 

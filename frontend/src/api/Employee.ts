@@ -38,6 +38,10 @@ export const getEmployees = async (lang?: string) => {
   const { data } = await axios.get(`/employees`, { params: { lang } });
   return data.data;
 };
+export const getActiveEmployees = async (lang?: string) => {
+  const { data } = await axios.get(`/employees?is_active=1`, { params: { lang } });
+  return data.data;
+};
 export const getEmployeeById = async (id: number) => {
   const { data } = await axios.get(`/employees/${id}`);
   return data.data;

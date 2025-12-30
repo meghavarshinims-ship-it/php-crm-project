@@ -26,6 +26,7 @@ import { toast } from "@/lib/toast-utils"
 //     queryFn: () => getEmailTemplates(page, searchQuery),
 //   })
 // }
+import { useTranslation } from "react-i18next";
 
 // 🧩 Fetch email template list (paginated + search + optional folder)
 export const useEmailTemplates = (
@@ -130,10 +131,12 @@ export const useCreateEmailTemplate = (folderId?: number) => {
 // 🧩 Delete email template
 export const useDeleteEmailTemplate = () => {
   const queryClient = useQueryClient()
+      const { t } = useTranslation();
+  
   return useMutation({
     mutationFn: (id: number) => deleteEmailTemplate(id),
     onSuccess: () => {
-      const id = toast.success("Email template deleted successfully", { duration: 3000 })
+      const id = toast.success(t("sequence.email_sucess"), { duration: 3000 })
       // ✅ Refresh template list
       // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
       queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })

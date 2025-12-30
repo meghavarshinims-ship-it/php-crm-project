@@ -244,17 +244,7 @@ function EditTemplateDialog({
       console.error("Error saving template:", error);
     }
   };
-
-
-
-
-
-
-
-
-
-
-
+  const { t } = useTranslation();
 
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
@@ -262,7 +252,7 @@ function EditTemplateDialog({
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[999999]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-[999999]">
           <div className="flex justify-between items-center mb-2">
-            <Dialog.Title className="text-lg font-semibold">Edit Template</Dialog.Title>
+            <Dialog.Title className="text-lg font-semibold">{t("sequence.edit_template")} </Dialog.Title>
             <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
               <X />
             </button>
@@ -271,30 +261,30 @@ function EditTemplateDialog({
 
           <div>
             {loading ? (
-              <p>Loading...</p>
+              <p>{t("common.loading")} </p>
             ) : template ? (
               <>
                 <p className="text-sm text-gray-600 mb-2">
-                  Editing: <span className="font-medium">{template.name}</span>
+                  {t("sequence.editing")}: <span className="font-medium">{template.name}</span>
                 </p>
-                <Label className="text-xs">HTML Content</Label>
+                <Label className="text-xs"> {t("sequence.html_content")}</Label>
                 <div className="h-[400px] overflow-y-auto">
                   <RichTextEditor
                     value={html}
                     onChange={(val) => setHtml(val)}
-                    placeholder="Enter Description"
+                    placeholder=  {t("placeholders.plan_description")}
                     error={false}
                   />
                 </div>
 
 
                 <div className="flex justify-end gap-2 mt-3">
-                  <Button variant="outline" onClick={onClose}>Cancel</Button>
-                  <Button onClick={saveTemplate}>Save</Button>
+                  <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
+                  <Button onClick={saveTemplate}>{t("common.save")}</Button>
                 </div>
               </>
             ) : (
-              <p>No template loaded</p>
+              <p>{t("common.no_template_load")}</p>
             )}
           </div>
         </Dialog.Content>
@@ -670,7 +660,7 @@ export default function AddSequence({
       !isEmailStep &&
       !formData.template               // WhatsApp template not selected
     ) {
-      newErrors.template = "WhatsApp template is required";
+      newErrors.template = t("sequence.whatsapp_required");
     }
 
 
@@ -1190,7 +1180,7 @@ export default function AddSequence({
 
                     <div className="text-xs text-gray-600">
                       <p>
-                        Created On:{" "}
+                      {t("sequence.label_created_on")}:{" "}
                         <span className="font-medium">
                           {templateData?.created_at
                             ? templateData.created_at.split("T")[0]
@@ -1198,7 +1188,7 @@ export default function AddSequence({
                         </span>
                       </p>
                       <p>
-                        Updated On: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
+                        {t("sequence.label_updated_on")}: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
                       </p>
                     </div>
                   </div>
@@ -1271,7 +1261,7 @@ export default function AddSequence({
                   <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
                   <Button
                     type="submit"
-                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
                     disabled={saving}
                   >
                     {saving

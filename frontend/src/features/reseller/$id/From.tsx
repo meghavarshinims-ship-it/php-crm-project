@@ -131,11 +131,11 @@ export const createResellerSchema = (t: TFunction) =>
       city_id: z.string().nonempty(t("reseller.form.validation.city_required", { defaultValue: "City is required" })),
       state_id: z.string().nonempty(t("reseller.form.validation.state_required", { defaultValue: "State is required" })),
       country_id: z.string().nonempty(t("reseller.form.validation.country_required", { defaultValue: "Country is required" })),
-      zip: z
-        .string()
-        .min(5, t("reseller.form.validation.zip_min", { defaultValue: "ZIP code must be at least 5 characters" }))
-        .max(10, t("reseller.form.validation.zip_max", { defaultValue: "ZIP code must not exceed 10 characters" }))
-        .nonempty(t("reseller.form.validation.zip_required", { defaultValue: "ZIP code is required" })),
+      zip: z.string()
+      .nonempty(t("reseller.form.validation.zip_required", { defaultValue: "ZIP code is required",}))
+      .regex(/^\d+$/, { message: t("reseller.form.validation.zip_numeric", { defaultValue: "ZIP code must contain only numbers",}), })
+      .min(5, t("reseller.form.validation.zip_min", {defaultValue: "ZIP code must be at least 5 characters",}))
+      .max(10, t("reseller.form.validation.zip_max", {defaultValue: "ZIP code must not exceed 10 characters",})),
       password: z
         .string()
         .max(50, t("reseller.form.validation.password_max", { defaultValue: "Password cannot exceed 50 characters" }))

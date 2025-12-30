@@ -22,10 +22,10 @@ export default function ProductTable() {
   // State for query params
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [sorting, setSorting] = useState({
-    sortBy: 'product_name',
-    sortOrder: 'asc' as 'asc' | 'desc',
-  })
+  // const [sorting, setSorting] = useState({
+  //   sortBy: 'product_name',
+  //   sortOrder: 'asc' as 'asc' | 'desc',
+  // })
 
   // Delete State
   const [openDelete, setOpenDelete] = useState(false)
@@ -35,9 +35,9 @@ export default function ProductTable() {
   // Combined filters for the pagination component
   const filters = useMemo(() => ({
     search,
-    sort_by: sorting.sortBy,
-    sort_order: sorting.sortOrder
-  }), [search, sorting])
+    // sort_by: sorting.sortBy,
+    // sort_order: sorting.sortOrder
+  }), [search])
 
   const fetchMeta = async (currentFilters: any) => {
     try {
@@ -76,15 +76,15 @@ export default function ProductTable() {
     })
   }
 
-  const handleSort = (
-    field: string,
-    currentOrder: 'asc' | 'desc',
-    setSortingState: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
-  ) => {
-    const newOrder = currentOrder === 'asc' ? 'desc' : 'asc'
-    setSortingState({ sortBy: field, sortOrder: newOrder })
-    // Page reset handled by filters change in DataTableNewPagination
-  }
+  // const handleSort = (
+  //   field: string,
+  //   currentOrder: 'asc' | 'desc',
+  //   setSortingState: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
+  // ) => {
+  //   const newOrder = currentOrder === 'asc' ? 'desc' : 'asc'
+  //   setSortingState({ sortBy: field, sortOrder: newOrder })
+  //   // Page reset handled by filters change in DataTableNewPagination
+  // }
 
   const handleDeleteConfirm = async () => {
     if (productToDelete) {
@@ -121,16 +121,16 @@ export default function ProductTable() {
         toggleRow,
         toggleSelectAll,
         allSelected,
-        handleSort,
-        sorting,
-        setSorting,
+        // handleSort,
+        // sorting,
+        // setSorting,
         t,
         setOpenDelete,
         setProductToDelete,
         identifier,
         navigate
       }),
-    [sorting, selectedRows, allSelected, t, identifier, navigate]
+    [selectedRows, allSelected, t, identifier, navigate]
   )
 
   const table = useReactTable({

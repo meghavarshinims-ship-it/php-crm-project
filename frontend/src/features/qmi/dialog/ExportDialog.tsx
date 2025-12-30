@@ -83,7 +83,7 @@ const ExportQmiDialog = ({
   return (
     <>
       <Dialog open={open} onOpenChange={handleClose}>
-        <DialogContent className='max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden'>
+        <DialogContent className='max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white'>
           <DialogClose asChild>
             <Button
               onClick={handleClose}
@@ -125,21 +125,21 @@ const ExportQmiDialog = ({
                 <div className='flex items-center justify-center gap-3'>
                   <Button
                     variant='outline'
-                    className='flex h-[150px] w-[120px] flex-col items-center'
+                    className='flex h-[140px] w-[140px] flex-col items-center rounded-lg'
                     onClick={handleSendMail}
                     disabled={loading}
                   >
-                    <Mail className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                    <p>{t('qmi.send_email')}</p>
+                    <Mail className='mb-4 h-5 w-5 scale-[3] text-muted-foreground' />
+                    <p className='text-muted-foreground'>{t('qmi.send_email')}</p>
                   </Button>
                   <Button
                     variant='outline'
-                    className='flex h-[150px] w-[120px] flex-col items-center'
+                    className='flex h-[140px] w-[140px] flex-col items-center rounded-lg'
                     onClick={handleDownloadPDF}
                     disabled={loading}
                   >
-                    <FileDown className='mb-4 h-5 w-5 scale-[3.5] text-gray-500' />
-                    <p>{t('qmi.download_pdf')}</p>
+                    <FileDown className='mb-4 h-5 w-5 scale-[3] text-muted-foreground' />
+                    <p className='text-muted-foreground'>{t('qmi.download_pdf')}</p>
                   </Button>
                 </div>
                 <p className='mt-2 text-sm text-gray-600'>
