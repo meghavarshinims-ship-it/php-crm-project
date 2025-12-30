@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from 'react-i18next';
 
 export interface CursorPaginationMeta {
   pagination: {
@@ -87,6 +88,8 @@ export function DataTableCursorPagination<TData = any>({
   const isFetching = pageQuery.isFetching || isLoading;
   const page = currentIndex + 1;
   const totalResults = pageQuery.data?.meta.total ?? 0;
+      const { t } = useTranslation()
+  
 
   return (
     <div className="flex flex-col md:flex-row items-center justify-between px-2 md:px-4 py-3 text-sm gap-2">
@@ -99,7 +102,7 @@ export function DataTableCursorPagination<TData = any>({
           onClick={handlePrev}
           className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
         >
-          <ChevronLeft className="text-[var(--crm-btn-color)]" /> Previous
+          <ChevronLeft className="text-[var(--crm-btn-color)]" /> {t('common.previous')}
         </Button>
 
         {/* Current page indicator */}
@@ -118,11 +121,11 @@ export function DataTableCursorPagination<TData = any>({
           {isFetching ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Loading...
+           {t('common.loading')}
             </>
           ) : (
             <>
-              Next <ChevronRight className="text-[var(--crm-btn-color)]" />
+                {t('common.next')} <ChevronRight className="text-[var(--crm-btn-color)]" />
             </>
           )}
         </Button>
@@ -131,11 +134,11 @@ export function DataTableCursorPagination<TData = any>({
       {/* Right: showing count or loading */}
       <div className="text-[#64748B] font-semibold">
         {pageQuery.isLoading ? (
-          "Loading..."
+            t('common.loading')
         ) : pageQuery.data ? (
           <>
-            Showing {(page - 1) * 10 + 1} -{" "}
-            {Math.min(page * 10, totalResults)} of {totalResults} results
+            {t('common.showing')} {(page - 1) * 10 + 1} -{" "}
+            {Math.min(page * 10, totalResults)} of {totalResults}   {t('common.result')}
           </>
         ) : (
           "No data"

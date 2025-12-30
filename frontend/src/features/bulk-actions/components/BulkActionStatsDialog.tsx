@@ -16,6 +16,7 @@ import type { LogEntry, BulkActionStatsResponse } from '../types/bulk-actions.ty
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { api } from '@/lib/api';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 
 interface BulkActionStatsDialogProps {
     open: boolean;
@@ -23,8 +24,6 @@ interface BulkActionStatsDialogProps {
     actionId: number | null;
     actionLabel: string;
 }
-
-
 
 const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     open,
@@ -37,7 +36,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
     const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
-    const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
+    const { data: statsResponse, isLoading } = useBulkActionStats(actionId, {lang: i18n.language});
     const downloadReport = useDownloadBulkActionReport();
 
       const getTypeLabel = (type: string) => {
@@ -83,6 +82,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         if (activeTab !== 'all') {
             params.status = activeTab;
         }
+
+        params.lang = i18n.language
 
         const response = await api.contacts.getBulkActionStats(actionId, params);
         const responseData = response.data.data as unknown as BulkActionStatsResponse;
