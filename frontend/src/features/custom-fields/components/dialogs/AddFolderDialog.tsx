@@ -80,7 +80,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>New Custom Field Folder</DialogTitle>
+          <DialogTitle>New Custom Folder</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
@@ -130,7 +130,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
           <div className="space-y-2">
             <Label htmlFor="type">Object Type *</Label>
             <Select onValueChange={(v) => setValue('type', v)}>
-              <SelectTrigger>
+              <SelectTrigger className='w-full'>
                 <SelectValue placeholder="Select object type" />
               </SelectTrigger>
               <SelectContent>
