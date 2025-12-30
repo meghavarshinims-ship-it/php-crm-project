@@ -37,6 +37,8 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             $u->processing_status = 'processing';
+            $u->status = 'Processing';
+
             $u->save();
             return $u;
         });
@@ -62,9 +64,14 @@ class ProcessContactUpload implements ShouldQueue
         }
 
         // Count rows
-        $this->upload->total_rows = $this->countRows($filePath);
-        $this->upload->save();
-
+        // $this->upload->total_rows = $this->countRows($filePath);
+        // $this->upload->save();
+        $this->upload->update([
+            'total_rows'    => 0,
+            'success_count' => 0,
+            'error_count'   => 0,
+            'warning_count' => 0,
+        ]);
         $rowNumber = 1;
         $batchSize = 500;
         $batch = [];
@@ -72,7 +79,7 @@ class ProcessContactUpload implements ShouldQueue
 
        
 
-        $uploadType = strtolower($this->upload->type ?? 'create'); // create, update, create-or-update
+        $uploadType = strtolower($this->upload->type ?? 'Create'); // create, update, create-or-update
 
         // Process rows
         while (($row = fgetcsv($handle)) !== false) {
@@ -100,9 +107,10 @@ class ProcessContactUpload implements ShouldQueue
 
             // Validate EMAIL
             if (empty($mapped['email'])) {
-                $this->logError($rowNumber, $data, "Email is required");
+              //  $this->logError($rowNumber, $data, "Email is required");
                 continue;
             }
+            $this->upload->increment('total_rows');
 
             if (!filter_var($mapped['email'], FILTER_VALIDATE_EMAIL)) {
                 $this->logError($rowNumber, $data, "Invalid email format");
@@ -116,48 +124,36 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             // -------------------------------
-            // PHONE NUMBER - REMOVE + AND SPACE, KEEP DIGITS ONLY
+            // PHONE NUMBER
             // -------------------------------
             if (!empty($mapped['phone_no'])) {
                 $phone = $mapped['phone_no'];
-                
-                // Remove + sign and all spaces/characters, keep only digits
-                $cleanedPhone = preg_replace('/[^0-9]/', '', $phone);
-                
-                // Check if we have digits after cleaning
-                if (empty($cleanedPhone)) {
-                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' contains no valid digits");
+                // Ensure it starts with +
+                if (!str_starts_with($phone, '+')) {
+                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must start with a valid country code (e.g. +91...)");
                     continue;
                 }
-                
-                // Validate country code (e.g., India = 91, US = 1)
-                $countryCodes = ['91', '1', '44']; // Add your required country codes
-                $hasCountryCode = false;
-                
-                foreach ($countryCodes as $code) {
-                    if (str_starts_with($cleanedPhone, $code)) {
-                        $hasCountryCode = true;
-                        break;
+
+                try {
+                    $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
+                    // Parse with 'null' default region to force International format (requiring +)
+                    $numberProto = $phoneUtil->parse($phone, null);
+                    
+                    if (!$phoneUtil->isValidNumber($numberProto)) {
+                         $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is not a valid number");
+                         continue;
                     }
-                }
-                
-                if (!$hasCountryCode) {
-                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must include a valid country code (e.g., 91 for India)");
+
+                    // Optional: You could normalize the number here if you wanted consistent storage
+                    // $mapped['phone_no'] = $phoneUtil->format($numberProto, \libphonenumber\PhoneNumberFormat::E164);
+
+                } catch (\libphonenumber\NumberParseException $e) {
+                    $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is invalid (Error: " . $e->getMessage() . ")");
                     continue;
                 }
-                
-                // Store cleaned phone (digits only, no + or space)
-                $mapped['phone_no'] = $cleanedPhone;
-                
-                // Optional: Validate length
-                if (strlen($cleanedPhone) < 10) {
-                    $warnings[] = "Phone number too short (minimum 10 digits)";
-                }
-                
-                if (strlen($cleanedPhone) > 15) {
-                    $warnings[] = "Phone number too long (maximum 15 digits)";
-                }
+             $mapped['phone_no'] = preg_replace('/[^0-9]/', '', $phone);
             }
+
             // -------------------------------
             // FIRST NAME
             // -------------------------------

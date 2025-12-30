@@ -40,6 +40,7 @@ class ContactResource extends JsonResource
             "nick_name" => $this->nick_name!=null?DynamicTranslator::auto_translate($this->nick_name,$lang) : '',
             "email" => $this->email,
             "phone_no" => $this->phone_no,
+            "profile" => $this->profile,
             "home_phone_no" => $this->home_phone_no,
             "agent" => new EmployeeResource(
                 $this->agent

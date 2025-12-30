@@ -25,7 +25,7 @@ import {
   createContact,
   // getCommunities,
   // getRegions,
-  getTags,
+  // getTags,
   // getHomeDesigns,
   // getRealtors,
   getRelationships,
@@ -40,12 +40,13 @@ import { Separator } from '@/components/ui/separator'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
+// import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 
 interface PhoneInputFieldProps {
@@ -196,9 +197,9 @@ function AddContact(): React.ReactElement {
   >([])
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
-  const [tagsOptions, setTagsOptions] = useState<
-    { label: string; value: string }[]
-  >([])
+  // const [tagsOptions, setTagsOptions] = useState<
+  //   { label: string; value: string }[]
+  // >([])
   // const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
   // const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
   const [relationshipOptions, setRelationshipOptions] = useState<
@@ -228,14 +229,14 @@ function AddContact(): React.ReactElement {
     setSources(data)
   }
 
-  const fetchTags = async () => {
-    const data = await getTags({}, i18n.language)
-    setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
-  }
+  // const fetchTags = async () => {
+  //   const data = await getTags({}, i18n.language)
+  //   setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
+  // }
 
   useEffect(() => {
     fetchSources();
-    fetchTags();
+    // fetchTags();
   }, [i18n.language])
 
 
@@ -435,7 +436,7 @@ function AddContact(): React.ReactElement {
           priceRangeRes,
           // communitiesRes,
           // regionsRes,
-          tagsRes,
+          // tagsRes,
           // homeDesignsRes,
           // realtorsRes,
           relationshipsRes,
@@ -445,7 +446,7 @@ function AddContact(): React.ReactElement {
           getPriceRanges(),
           // getCommunities(),
           // getRegions(),
-          getTags({}, i18n.language),
+          // getTags({}, i18n.language),
           // getHomeDesigns(),
           // getRealtors(),
           getRelationships(i18n.language),
@@ -465,9 +466,9 @@ function AddContact(): React.ReactElement {
         )
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(
-          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        )
+        // setTagsOptions(
+        //   tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        // )
         // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
         // setRelationshipOptions(
@@ -717,23 +718,6 @@ function AddContact(): React.ReactElement {
 
     return trimmedValue
   }
-
-  // const handlePreferredRealtorChange = (val: boolean): void => {
-  //   form.setValue('isPreferredRealtor', val)
-  //   if (!val) {
-  //     form.resetField('realtorFirstName')
-  //     form.resetField('realtorLastName')
-  //     form.resetField('realtorEmail')
-  //     form.resetField('realtorPhone')
-  //   }
-  // }
-
-  // const showPreferredFields = useWatch({
-  //   control: form.control,
-  //   name: 'isPreferredRealtor',
-  // })
-  // console.log(relationshipOptions, 'relationshipOptions');
-  // console.log(communitiesOptions, 'communitiesOptions');
 
   const { contactSource } = form.watch()
 
@@ -989,12 +973,25 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
-
-                <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
+                
+                <Controller
+                  control={form.control}
+                  name="tag"
+                  render={({ field }) => (
+                    <TagMultiSelect
+                      label={
+                        <Label>
+                          {t("opportunity.add_opportunity.tags")}
+                        </Label>}
+                      value={field.value ?? []}
+                      onValueChange={(val) => {
+                        const uniqueValues = Array.from(new Set(val));
+                        field.onChange(uniqueValues);
+                      }}
+                      className="bg-white"
+                      placeholder={t("opportunity.add_opportunity.select_tags")}
+                    />
+                  )}
                 />
                 <Controller
                   control={form.control}

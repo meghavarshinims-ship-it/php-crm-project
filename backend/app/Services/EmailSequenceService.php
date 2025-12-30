@@ -15,14 +15,20 @@ use App\Models\Tenant\Note;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\CalendarAppointment;
-use Monolog\Handler\IFTTTHandler;
 use App\Helpers\DynamicTranslator;
 use App\Services\MessageService;
-use App\Models\Tenant\MessageLog;
+use Illuminate\Support\Facades\Log;
+use App\Models\Tenant\Employee;
+use OwenIt\Auditing\Models\Audit;
+
+use Exception;
+
+
 
 class EmailSequenceService
 {
     protected MessageService $messageService;
+    protected $employeeId;
 
     public function __construct(MessageService $messageService)
     {
@@ -35,7 +41,7 @@ class EmailSequenceService
             $user = auth()->user();
             if (!$user || $contact->dnd_mail == 1) {
                 return;
-            }
+            }           
             $this->emailsequencesscheduled($model, $model_type, $model_id);
             $this->sendEmail($model, $model_type, $model_id);
         } catch (\Exception $e) {
@@ -171,7 +177,7 @@ class EmailSequenceService
                 ->where('sequenceStep.email_sent', false)
                 ->where('sequenceStep.step_order', 1)
                 ->first();
-            if(!$step || !$step->sequenceStep) {
+            if (!$step || !$step->sequenceStep) {
                 continue;
             }
             if ($step->sequenceStep->template) {
@@ -188,15 +194,22 @@ class EmailSequenceService
                 ];
                 $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                
+                // Log the email send event
+                $this->createAuditLog($employee, 'automation email', [], [
+                    'sequence_step_id' => $step->id,
+                    'template_id' => $template->id,
+                    'sent_at' => now(),
+                ],$step->created_by);
             } elseif ($step->sequenceStep->whatsappTemplate) {
                 $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
-                $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id);
+                $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone,$employee->user_type);
                 if ($whatsapplog->status == 'sent') {
                     $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
                 } else {
                     $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                 }
-            }            
+            }
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
@@ -307,12 +320,18 @@ class EmailSequenceService
                     if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
                         $this->sendEmailToEmployee($companydata, $emailData, $employee);
                         $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                        
+                        // Log the cron-triggered send
+                        $this->createAuditLog($employee, 'automation email', [], [
+                            'step_id' => $step->id,
+                            'cron_run_at' => now(),
+                        ],$step->created_by);
                     } else {
                         $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                     }
                 } elseif ($step->sequenceStep->whatsappTemplate) {
                     $whatsappTemplate = $step->sequenceStep->whatsappTemplate;
-                    $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id);
+                    $whatsapplog = $this->whatappmessagesent($employee->contact_id, $whatsappTemplate->id, $employee->to_phone,$employee->user_type);
                     if ($whatsapplog->status == 'sent') {
                         $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
                     } else {
@@ -354,6 +373,8 @@ class EmailSequenceService
                 'toemail_sequence'   => $contact->toemail_sequence,
                 'ccemail_sequence'   => $contact->ccemail_sequence,
                 'bccemail_sequence'   => $contact->bccemail_sequence,
+                'to_phone'   => $contact->to_phone,
+                'user_type'   => $contact->type,
             ];
             if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($contact->note)) {
                 $contactDetails->note = $contact->note->note ?? '';
@@ -390,10 +411,8 @@ class EmailSequenceService
                 $contactDetails->Opportunity_pipleline = $contact->opportunity->pipline->name ?? '';
                 $contactDetails->business_name = $contact->opportunity->business_name ?? '';
             }
-
             return $contactDetails;
         }
-
         return null;
     }
 
@@ -461,11 +480,16 @@ class EmailSequenceService
                 if ($contact) {
                     if ($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag') {
                         $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
+                        $contact->to_phone = $contact->owner->mobile_no ?? null;
+                        $contact->type='owner';
                     } else {
                         $contact->toemail_sequence = $contact->email;
+                        $contact->to_phone = $contact->phone_no ?? null;
+                        $contact->type='contact';
                     }
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
+                    
                 }
                 break;
 
@@ -478,7 +502,9 @@ class EmailSequenceService
                     $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
+                    $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->note = $note;
+                    $contact->type='owner';
                 }
                 break;
 
@@ -490,8 +516,10 @@ class EmailSequenceService
                 if ($contact) {
                     $contact->task = $task;
                     $contact->toemail_sequence = $task->assignedTo->work_email ?? $contact->email;
+                    $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
+                    $contact->type='owner';
                 }
 
                 break;
@@ -505,7 +533,9 @@ class EmailSequenceService
                     $contact->appointment = $appointment;
                     $contact->toemail_sequence = $contact->email;
                     $contact->ccemail_sequence = $appointment->calendar->teamMember->work_email ?? '';
+                    $contact->to_phone = $contact->phone_no ?? null;
                     $contact->bccemail_sequence = '';
+                    $contact->type='contact';
                 }
 
                 break;
@@ -520,8 +550,10 @@ class EmailSequenceService
                 if ($contact) {
                     $contact->opportunity = $opportunity;
                     $contact->toemail_sequence = $opportunity->owner->work_email ?? $contact->email;
+                    $contact->to_phone = $contact->owner->mobile_no ?? null;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
+                    $contact->type='owner';
                 }
                 break;
 
@@ -987,11 +1019,10 @@ class EmailSequenceService
             ]);
         }
     }
-    public function whatappmessagesent($contactId, $templateId)
+    public function whatappmessagesent($contactId, $templateId, $contactno, $userType)
     {
         $contact = Contact::findOrFail($contactId);
-
-        $contactno = $contact->phone ?? null;
+        
         if (!$contactno) {
             return;
         }
@@ -1002,5 +1033,46 @@ class EmailSequenceService
             ['language_code' => 'en_US']
         );
     }
-    
+   private function createAuditLog($auditable, $event, $oldValues = [], $newValues = [],$userId = null)
+{
+    try {
+        $auditData = [
+            'auditable_type' => 'App\Models\Tenant\Contact',
+            'auditable_id'   => $auditable->contact_id,
+            'event'          => $event,
+
+            'user_type'      => 'App\Models\Tenant\Employee',
+            'user_id'        => $userId,
+            'contact_id'     => $auditable->contact_id,
+
+            'old_values'     => $oldValues,
+            'new_values'     => $newValues,
+
+            'url'            => app()->runningInConsole()
+                                ? 'email-sequence-service'
+                                : request()->fullUrl(),
+
+            'ip_address'     => app()->runningInConsole()
+                                ? '127.0.0.1'
+                                : request()->ip(),
+
+            'user_agent'     => app()->runningInConsole()
+                                ? 'Email Sequence Service'
+                                : request()->userAgent(),
+
+            'tags'           => 'email-sequence',
+        ];
+
+        Log::info('Creating audit log', $auditData);
+
+        Audit::create($auditData);
+
+    } catch (\Exception $e) {
+        Log::error('Failed to create audit log', [
+            'error' => $e->getMessage(),
+            'auditable_id' => $auditable->id ?? null
+        ]);
+    }
+}
+
 }

@@ -311,6 +311,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
         const note = textRef.current?.textContent || ''
         setLoading(true)
 
+        const assignedMember = teamMembersResponse?.data?.find(
+        (member) => String(member.id) === taskReq.assigned_to
+        );
+        const assignedName = assignedMember
+        ? `${assignedMember.first_name ?? ""} ${assignedMember.last_name ?? ""}`.trim()
+        : "";
+
         try {
             const formData = new FormData()
 
@@ -357,13 +364,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
+                toast.success(t(`${t("common.task_updated_succesfully")} for ${assignedName}`), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
             } else {
                 await addTask(formData)
-                toast.success(t('common.task_added_successfully'), { duration: 3000 })
+                toast.success(t(`${t("common.task_added_succesfully")} for ${assignedName}`), { duration: 3000 })
             }
             if (textRef.current) {
                 textRef.current.textContent = "";
