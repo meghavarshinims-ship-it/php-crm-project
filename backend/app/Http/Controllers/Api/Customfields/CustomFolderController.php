@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Enum;
 use App\Http\Controllers\Controller;
 use App\Services\Customfields\CustomFieldsService;
+use Illuminate\Validation\Rule;
 
 class CustomFolderController extends Controller
 {
@@ -56,11 +57,17 @@ class CustomFolderController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'key'       => 'required|string|max:191',
+            'key' => [
+                'required',
+                'string',
+                'max:191',
+                Rule::unique(CustomFolder::class, 'key')
+            ],
             'type'      => ['required', new Enum(CustomFolderType::class)],
             'deletable' => 'boolean',
             'fields'    => 'required|array'
         ]);
+
         $folder = CustomFolder::create($validated);
 
         return response()->json([
@@ -70,17 +77,28 @@ class CustomFolderController extends Controller
     }
     public function show(CustomFolder $customFolder)
     {
-        return response()->json($customFolder);
+        return response()->json([
+            'status'  => true,
+            'message' => 'Custom folder retrieved successfully',
+            'data'    => $customFolder
+        ]);
     }
     public function update(Request $request, CustomFolder $customFolder)
     {
         $validated = $request->validate([
-            'key'       => 'sometimes|string|max:191',
+            'key' => [
+                'sometimes',
+                'string',
+                'max:191',
+                Rule::unique(CustomFolder::class, 'key')->ignore($customFolder->id)
+            ],
             'type'      => ['sometimes', new Enum(CustomFolderType::class)],
             'deletable' => 'sometimes|boolean',
             'fields'    => 'sometimes|array'
         ]);
+
         $customFolder->update($validated);
+
         return response()->json([
             'message' => 'Custom folder updated successfully',
             'data'    => $customFolder
