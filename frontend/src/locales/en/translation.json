@@ -732,7 +732,7 @@
         "text": "Text",
         "email": "Email",
         "notes": "Notes",
-        "task": "Task",
+        "tasks": "Tasks",
         "docs": "Document"
       },
       "calls": {
@@ -1518,7 +1518,7 @@
   "product_list": {
     "label_product_name": "Product Name",
     "label_product_code": "Product Code",
-    "label_product_active": "Product Active",
+    "label_product_active": "Product Status",
     "label_product_owner": "Product Owner",
     "button_add_product": "Add Product",
     "product_header": "Product Hub",
@@ -1568,6 +1568,8 @@
     "placeholder_description": "Enter detailed product description...",
     "product_sucess": " Product saved successfully",
     "product_update_success": " Product updated successfully",
+    "product_deleted_success": "Product deleted successfully",
+    "products_deleted_success": "Products deleted successfully",
     "active": "Active",
     "inactive": "Inactive",
     "manufacture_1": "Manufacture 1",
@@ -1679,7 +1681,9 @@
       "product_owner_required": "Product Owner is required",
       "product_code_required": "Product Code is required",
       "product_active_required": "Product Active status is required",
-      "product_name_required": "Product Name is required"
+      "product_name_required": "Product Name is required",
+      "product_name_min": "Product name must be at least 3 characters",
+      "product_name_max": "Product name must not exceed 50 characters"
     }
   },
   "sequence": {
@@ -1696,6 +1700,7 @@
     "label_bounced": "Bounced",
     "label_owner": "Owner",
     "label_created_on": "Created On",
+    "label_updated_on": "Updated On",
     "label_status": "Status",
     "label_enabled/disabled": "Enabled / Disabled",
     "label_actions": "Actions",
@@ -1811,6 +1816,13 @@
     "learn_more": "Learn More",
     "sender_details": "Sender Details",
     "contact": "Contact",
+    "edit_template":"Edit Template",
+    "editing":"Editing",
+    "html_content":"HTML Content",
+    "no_template_load":"No template loaded",
+    "whatsapp_required":"WhatsApp template is required",
+    "email_sucess":"Email template deleted successfully",
+
     "queue": {
       "monday": "Monday",
       "tuesday": "Tuesday",
@@ -3163,10 +3175,10 @@
     "label_email": "Email",
     "placeholder_email": "Enter Email",
     "label_mobile": "Mobile Number",
-    "placeholder_mobile": " Enter Phone Number",
+    "placeholder_mobile": " Enter Mobile Number",
     "placeholder_mobile_required": "Enter a valid 10-digit Mobile Number",
     "label_phone": "Telephone Number",
-    "placeholder_phone": "Enter Phone Number",
+    "placeholder_phone": "Enter Telephone Number",
     "language_and_event_detail": "Language and Event Detail",
     "calendar": "Calendar",
     "placeholder_calendar": "Search or select Calendar",
@@ -3201,7 +3213,7 @@
     "notification": "Notification",
     "mark_as_read": "  Mark all as read",
     "all": "  All",
-    "  unread": "  Unread",
+    "unread": "Unread",
     "unread_notifcation": "No unread notifications",
     "no_notification": "No notifications yet"
   },

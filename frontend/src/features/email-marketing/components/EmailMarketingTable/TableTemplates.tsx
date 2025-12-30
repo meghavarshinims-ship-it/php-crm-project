@@ -188,7 +188,7 @@ const DocumentListView: React.FC = () => {
                           ) : templates.length === 0 ? (
                             <Card className="ml-3 mr-4 mt-3">
                               <p className="py-6 text-center text-gray-500">
-                               {t("sequence.no_template")}
+                               {t("email_template.no_template")}
                               </p>
                             </Card>
                           ) : (

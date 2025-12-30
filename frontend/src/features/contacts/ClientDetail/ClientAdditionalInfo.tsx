@@ -1924,7 +1924,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
         { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: t("contact.details.tabs.task"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "task", label: t("contact.details.tabs.tasks"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 

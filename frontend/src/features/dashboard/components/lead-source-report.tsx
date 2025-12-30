@@ -125,7 +125,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                           <SelectValue placeholder={t("common.all")} />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="w-full">
+                      <SelectContent className="w-[150px] lg:w-[200px]">
                         <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t("common.all")}</SelectItem>
                         {pipelineData.length > 0 && pipelineData.map((pipeline) => (
                           <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" key={pipeline.id} title={pipeline.name} value={String(pipeline.id)}>
