@@ -67,7 +67,7 @@ class CustomFieldsService
                 'status'     => true,
                 'message'    => $successMessage,
                 'data'       => $records,
-                'pagination' => $pagination
+                'meta' => $pagination
             ], 200);
         }
         return response()->json([
