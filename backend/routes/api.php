@@ -744,7 +744,9 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
         Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
+        Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
         Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
+        Route::get('/appointment_list', [CalendarAppointmentController::class, 'appointment_list']);
 
          Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);

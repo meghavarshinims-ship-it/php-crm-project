@@ -39,6 +39,11 @@ export const getContactById = async (id: number, lang?: string) => {
   return data.data
 }
 
+export const getContactEditById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/edit_contact_details/${id}`, { params: { lang } })
+  return data.data
+}
+
 export const updateContactsBId = async (payload: any, id: number) => {
   const { data } = await axios.put(`/contacts/${id}`, payload, {
     headers: {
@@ -214,6 +219,11 @@ export const addAppointment = async (body: any) => {
 
 export const getAppointments = async (id: number, lang?: string) => {
   const { data } = await axios.get(`/calendar-appointment?contact=${id}`, { params: { lang } })
+  return data.data
+}
+
+export const getContactAppointments = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/appointment_list?contact=${id}`, { params: { lang } })
   return data.data
 }
 

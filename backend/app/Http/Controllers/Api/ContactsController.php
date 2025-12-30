@@ -9,6 +9,7 @@ use App\Http\Requests\DeleteContactsRequest;
 use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
+use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use Illuminate\Http\Request;
@@ -296,6 +297,26 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Contact retrived successfully", $contact);
+    }
+    public function showForEdit(Request $request, Contact $contact)
+    {
+        $lang = $request->get('lang', 'en');
+
+        // Explicit eager loading (ONLY what UI needs)
+        $contact->load([
+            'tags:id,name',
+            'followers:id',
+            'secondaryContact:id,contact_id,first_name,last_name,email,mobile_no,relationship',
+            'realtorInfo:id,contact_id,first_name,last_name,email,phone_no,brokerage,comment',
+            'homeRequirements:id',
+            'source_details:id,name',
+        ]);
+
+        return apiResponse(
+            200,
+            'Contact details fetched successfully',
+            new ContactEditResource($contact, $lang)
+        );
     }
 
     /**
