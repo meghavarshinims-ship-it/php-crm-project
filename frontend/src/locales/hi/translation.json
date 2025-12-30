@@ -1677,6 +1677,12 @@
     "learn_more": "और जानें",
     "sender_details": "प्रेषक विवरण",
     "contact": "संपर्क",
+    "edit_template": "टेम्पलेट संपादित करें",
+    "editing": "संपादन",
+    "html_content": "एचटीएमएल सामग्री",
+    "no_template_load": "कोई टेम्पलेट लोड नहीं हुआ",
+    "whatsapp_required": "व्हाट्सएप टेम्पलेट आवश्यक है",
+    "email_sucess": "ईमेल टेम्पलेट सफलतापूर्वक हटाया गया",
     "queue": {
       "monday": "सोमवार",
       "tuesday": "मंगलवार",

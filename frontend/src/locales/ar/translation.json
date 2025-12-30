@@ -1669,6 +1669,12 @@
     "learn_more": "تعلم المزيد",
     "sender_details": "تفاصيل المرسل",
     "contact": "جهة اتصال",
+    "edit_template": "تحرير القالب",
+    "editing": "جارٍ التحرير",
+    "html_content": "محتوى HTML",
+    "no_template_load": "لم يتم تحميل أي قالب",
+    "whatsapp_required": "قالب واتساب مطلوب",
+    "email_sucess": "تم حذف قالب البريد الإلكتروني بنجاح",
     "queue": {
       "monday": "الاثنين",
       "tuesday": "الثلاثاء",

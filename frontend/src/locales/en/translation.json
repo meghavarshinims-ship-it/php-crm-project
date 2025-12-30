@@ -732,7 +732,7 @@
         "text": "Text",
         "email": "Email",
         "notes": "Notes",
-        "task": "Task",
+        "tasks": "Tasks",
         "docs": "Document"
       },
       "calls": {
@@ -1696,6 +1696,7 @@
     "label_bounced": "Bounced",
     "label_owner": "Owner",
     "label_created_on": "Created On",
+    "label_updated_on": "Updated On",
     "label_status": "Status",
     "label_enabled/disabled": "Enabled / Disabled",
     "label_actions": "Actions",
@@ -1811,6 +1812,13 @@
     "learn_more": "Learn More",
     "sender_details": "Sender Details",
     "contact": "Contact",
+    "edit_template":"Edit Template",
+    "editing":"Editing",
+    "html_content":"HTML Content",
+    "no_template_load":"No template loaded",
+    "whatsapp_required":"WhatsApp template is required",
+    "email_sucess":"Email template deleted successfully",
+
     "queue": {
       "monday": "Monday",
       "tuesday": "Tuesday",

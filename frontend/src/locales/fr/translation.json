@@ -721,10 +721,10 @@
       "doc_error": "Erreur",
       "tabs": {
         "call": "Appel",
-        "text": "Message",
+        "text": "Texte",
         "email": "Email",
         "notes": "Notes",
-        "task": "Tâche",
+        "tasks": "Tâches",
         "docs": "Document"
       },
       "calls": {
@@ -1562,7 +1562,8 @@
     "label_replied": "Répondu",
     "label_bounced": "Rejeté",
     "label_owner": "Propriétaire",
-    "label_created_on": "Créé le",
+   "label_created_on": "Créé le",
+    "label_updated_on": "Mis à jour le",
     "label_status": "Statut",
     "label_enabled/disabled": "Activé / Désactivé",
     "label_actions": "Actions",
@@ -1672,6 +1673,12 @@
     "learn_more": "En savoir plus",
     "sender_details": "Détails de l'Expéditeur",
     "contact": "Contact",
+    "edit_template": "Modifier le modèle",
+    "editing": "Modification en cours",
+    "html_content": "Contenu HTML",
+    "no_template_load": "Aucun modèle chargé",
+    "whatsapp_required": "Le modèle WhatsApp est obligatoire",
+    "email_sucess": "Modèle d'e-mail supprimé avec succès",
     "queue": {
       "monday": "Lundi",
       "tuesday": "Mardi",

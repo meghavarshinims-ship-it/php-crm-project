@@ -626,7 +626,7 @@
         "text": "Mensaje",
         "email": "Correo",
         "notes": "Notas",
-        "task": "Tarea",
+        "tasks": "Tareas",
         "docs": "Documento"
       },
       "calls": {
@@ -1468,6 +1468,7 @@
     "label_bounced": "Rebotado",
     "label_owner": "Propietario",
     "label_created_on": "Creado el",
+    "label_updated_on": "Actualizado el",
     "label_status": "Estado",
     "label_enabled/disabled": "Habilitado / Deshabilitado",
     "label_actions": "Acciones",
@@ -1577,6 +1578,11 @@
     "learn_more": "Aprender Más",
     "sender_details": "Detalles del Remitente",
     "contact": "Contacto",
+    "edit_template": "Editar plantilla",
+    "editing": "Editando",
+    "html_content": "Contenido HTML",
+    "no_template_load": "No se cargó ninguna plantilla",
+    "whatsapp_required": "La plantilla de WhatsApp es obligatoria",
     "queue": {
       "monday": "Lunes",
       "tuesday": "Martes",
