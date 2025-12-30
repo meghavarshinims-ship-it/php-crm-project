@@ -84,7 +84,7 @@ export const getFolders = async (
     if (filters?.object) params.append('object', filters.object);
 
     const response = await axios.get(`/custom-folders?${params.toString()}`);
-    return response.data;
+    return response.data.data;
 };
 
 export const getFoldersMeta = async (
@@ -95,21 +95,21 @@ export const getFoldersMeta = async (
     if (filters?.search) params.append('search', filters.search);
     if (filters?.object) params.append('object', filters.object);
 
-    const response: any = await axios.get(`/custom-folders?${params.toString()}`);
-    return response.pagination;
+    const response = await axios.get(`/custom-folders?${params.toString()}`);
+    return response.data;
 };
 
 export const createFolder = async (data: CreateFolderDto): Promise<Folder> => {
-    const response = await axios.post(`${BASE_URL}/folders`, data);
+    const response = await axios.post(`/custom-folders`, data);
     return response.data;
 };
 
 export const updateFolder = async (data: UpdateFolderDto): Promise<Folder> => {
     const { id, ...updateData } = data;
-    const response = await axios.put(`${BASE_URL}/folders/${id}`, updateData);
+    const response = await axios.put(`/custom-folders/${id}`, updateData);
     return response.data;
 };
 
 export const deleteFolder = async (id: string): Promise<void> => {
-    await axios.delete(`${BASE_URL}/folders/${id}`);
+    await axios.delete(`/custom-folders/${id}`);
 };

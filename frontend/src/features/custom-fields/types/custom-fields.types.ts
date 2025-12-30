@@ -1,4 +1,3 @@
-
 export type FieldCategory = 'text_input' | 'values' | 'choosing_options' | 'others';
 
 export type FieldType =
@@ -44,13 +43,29 @@ export interface CustomField {
     updated_at?: string;
 }
 
+// ✅ Updated Folder interface to match your API
 export interface Folder {
-    id: string;
-    folder_name: string;
-    object: string;
-    fields_count?: number;
+    id: number;
+    key: string;
+    deletable: boolean;
+    type: string; // 'contact', 'opportunity', etc.
+    fields: {
+        label?: string;
+        collapsed?: boolean;
+        industry_type?: string[];
+        labels?: {
+            homeBuilder?: string;
+            default?: string;
+            [key: string]: string | undefined;
+        };
+        condition?: {
+            industry?: string[];
+            [key: string]: any;
+        };
+    };
+    fields_count?: number; // We can add this on frontend if needed
     created_at: string;
-    updated_at?: string;
+    updated_at: string;
 }
 
 export interface CustomFieldsFilters {
@@ -76,11 +91,48 @@ export interface UpdateFieldDto extends Partial<CreateFieldDto> {
     id: string;
 }
 
+// ✅ Updated to match your API structure
 export interface CreateFolderDto {
-    folder_name: string;
-    object: string;
+    key: string;
+    type: string;
+    deletable?: boolean;
+    fields: {
+        label?: string;
+        collapsed?: boolean;
+        industry_type?: string[];
+        labels?: {
+            homeBuilder?: string;
+            default?: string;
+            [key: string]: string | undefined;
+        };
+    };
 }
 
 export interface UpdateFolderDto extends Partial<CreateFolderDto> {
-    id: string;
+    id: number;
+}
+
+// ✅ Updated MetaShape to match your pagination structure
+export interface MetaShape {
+    pagination: {
+        current_page: number;
+        per_page: number;
+        total: number;
+        last_page: number;
+        has_more: boolean;
+    };
+}
+
+// ✅ API Response wrapper
+export interface ApiResponse<T> {
+    status: boolean;
+    message: string;
+    data: T;
+    pagination?: {
+        current_page: number;
+        per_page: number;
+        total: number;
+        last_page: number;
+        has_more: boolean;
+    };
 }
