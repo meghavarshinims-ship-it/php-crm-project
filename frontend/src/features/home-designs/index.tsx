@@ -28,7 +28,7 @@ export default function HomeDesigns() {
   return (
     <EmployeesProvider>
       <PageHeader>{t('homeDesign.title')}</PageHeader>
-      <Main className='h-screen bg-white py-3 pl-2 pr-1 lg:pl-0 lg:pr-2'>
+      <Main className='bg-white py-3 pl-2 pr-1 lg:pl-0 lg:pr-2'>
         <HomeDesignsTable
           columns={columns}
           data={[]}

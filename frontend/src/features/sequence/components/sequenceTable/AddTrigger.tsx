@@ -182,7 +182,7 @@ export default function AddTrigger({
                                     setError("");
                                 }}
                             >
-                                <SelectTrigger className={`w-full bg-white border ${error ? "border-red-500" : "border-[#444ce7]"}`}>
+                                <SelectTrigger className={`w-full bg-white border ${error ? "border-red-500" : ""}`}>
                                     <SelectValue placeholder={t("sequence.placeholder_select_module")} />
                                 </SelectTrigger>
 
@@ -223,7 +223,7 @@ export default function AddTrigger({
                                 disabled={!selectedModule}
                             >
                                 <SelectTrigger
-                                    className={`w-full bg-white border ${error ? "border-red-500" : "border-[#444ce7]"
+                                    className={`w-full bg-white border ${error ? "border-red-500" : ""
                                         } ${!selectedModule ? "opacity-50 cursor-not-allowed" : ""}`}
                                 >
                                     <SelectValue placeholder={t("sequence.select_trigger")} />
@@ -259,7 +259,7 @@ export default function AddTrigger({
                         <Button variant="outline" onClick={() => onClose(false)}>
                             {t("sequence.button_cancel")}
                         </Button>
-                        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSave}>
+                        <Button className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white" onClick={handleSave}>
                             {existingTrigger ? t("sequence.update_trigger") : t("sequence.apply_trigger")}
                         </Button>
                     </div>

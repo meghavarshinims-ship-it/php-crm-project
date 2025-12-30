@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreVertical,
+  PencilLine,
+  Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -621,14 +623,16 @@ function UserRoleTableContentSkeleton() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align='end'>
-                            <DropdownMenuItem onClick={() => handleEdit(role)}>
+                            <DropdownMenuItem className='cursor-pointer font-medium text-muted-foreground data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-muted-foreground' onClick={() => handleEdit(role)}>
+                              <PencilLine className="w-5 h-5 text-muted-foreground" />
                               {t('user_role.edit')}
                             </DropdownMenuItem>
                             {role.is_protected !== 1 && (
                               <DropdownMenuItem
                                 onClick={() => handleDelete(role)}
-                                className='text-red-600 hover:bg-red-500 hover:text-white'
+                                className='text-red-600 cursor-pointer font-medium data-[highlighted]:bg-red-200 data-[highlighted]:text-red-600'
                               >
+                                <Trash2 className="w-5 h-5 text-red-600" />
                                 {t('user_role.delete')}
                               </DropdownMenuItem>
                             )}
