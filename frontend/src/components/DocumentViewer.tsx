@@ -89,15 +89,15 @@ export const DocumentViewer = ({ file, isOpen, onClose, module }: { file: any; i
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 bg-opacity-50">
             <div className="bg-white rounded-lg shadow-xl w-[90vw] h-[90vh] flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b">
+                <div className="flex items-center justify-between px-3 md:px-6 py-4 border-b">
                     <div className="flex items-center gap-3">
-                        <FileText className="w-5 h-5 text-gray-600" />
-                        <h2 className="text-lg font-semibold text-gray-900">{file.name}</h2>
+                        <FileText className="w-5 h-5 text-gray-600 hidden sm:block" />
+                        <h2 className="text-xs md:text-lg font-semibold text-gray-900">{file.name}</h2>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                         {content?.type === 'image' && (
                             <>
                                 <button
@@ -107,7 +107,7 @@ export const DocumentViewer = ({ file, isOpen, onClose, module }: { file: any; i
                                 >
                                     <ZoomOut className="w-5 h-5" />
                                 </button>
-                                <span className="text-sm text-gray-600 min-w-[60px] text-center">
+                                <span className="text-sm text-gray-600 min-w-[40px] text-center">
                                     {zoom}%
                                 </span>
                                 <button

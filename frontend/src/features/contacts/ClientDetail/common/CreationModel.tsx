@@ -586,7 +586,25 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     <div
                         ref={textRef}
                         contentEditable
-                        onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        // onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        onInput={(e) => {
+                            const el = e.currentTarget;
+                            const html = el.innerHTML;
+
+                            // remove invisible content
+                            const cleaned = html
+                                .replace(/<br>/g, "")
+                                .replace(/&nbsp;/g, "")
+                                .replace(/<div><\/div>/g, "")
+                                .trim();
+
+                            if (!cleaned) {
+                                el.innerHTML = "";
+                                setBodyText("");
+                            } else {
+                                setBodyText(html);
+                            }
+                        }}
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
                         data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
@@ -1462,9 +1480,27 @@ const TaskModel = ({
                 <div className="border border-[#CBD5E1] rounded-md p-2">
                     <div
                         ref={textRef}
-                        onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                            setBodyText(e.currentTarget.textContent || "")
-                        }
+                        // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        //     setBodyText(e.currentTarget.textContent || "")
+                        // }
+                        onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                            const el = e.currentTarget;
+                            const html = el.innerHTML;
+
+                            // Normalize invisible content produced by contentEditable
+                            const cleaned = html
+                            .replace(/<br>/g, "")
+                            .replace(/&nbsp;/g, "")
+                            .replace(/<div><\/div>/g, "")
+                            .trim();
+
+                            if (!cleaned) {
+                                el.innerHTML = "";
+                                setBodyText("");
+                            } else {
+                                setBodyText(html);
+                            }
+                        }}
                         contentEditable
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
@@ -1800,7 +1836,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
 
                     {/* File Upload Progress or Preview */}
                     {files.length > 0 && (
-                        <div className="mt-4 space-y-2">
+                        <div className="mt-4 space-y-2 max-h-[300px] overflow-y-auto">
                             {isSimulating ? (
                                 <div className="p-3 border rounded-lg bg-white shadow-sm">
                                     <p className="text-sm text-gray-600 mb-1">
