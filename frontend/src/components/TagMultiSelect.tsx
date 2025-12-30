@@ -33,6 +33,7 @@ export function TagMultiSelectField({
     const [openDialog, setOpenDialog] = useState(false)
     const [newTag, setNewTag] = useState("")
     const [error, setError] = useState("")
+    const [loading, setLoading] = useState(false)
     const { t } = useTranslation();
 
     const [localTags, setLocalTags] = useState(tags)
@@ -63,6 +64,7 @@ export function TagMultiSelectField({
         }
 
         try {
+            setLoading(true)
             setError("")
             const response = await createTag(newTag)
             const updated = [...localTags, { value: response.id, label: response.name }]
@@ -74,7 +76,9 @@ export function TagMultiSelectField({
         } catch (error) {
             console.error(error)
             toast.error("Failed to create tag", { duration: 3000 })
-        }
+        }finally {
+         setLoading(false)
+     }
     }
 
     return (
@@ -131,8 +135,9 @@ export function TagMultiSelectField({
                         <Button
                             onClick={handleAddTag}
                             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                            disabled={loading}
                         >
-                          {t("contact.add_tag")}
+                          { loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
