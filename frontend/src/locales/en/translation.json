@@ -1518,7 +1518,7 @@
   "product_list": {
     "label_product_name": "Product Name",
     "label_product_code": "Product Code",
-    "label_product_active": "Product Active",
+    "label_product_active": "Product Status",
     "label_product_owner": "Product Owner",
     "button_add_product": "Add Product",
     "product_header": "Product Hub",
@@ -1568,6 +1568,8 @@
     "placeholder_description": "Enter detailed product description...",
     "product_sucess": " Product saved successfully",
     "product_update_success": " Product updated successfully",
+    "product_deleted_success": "Product deleted successfully",
+    "products_deleted_success": "Products deleted successfully",
     "active": "Active",
     "inactive": "Inactive",
     "manufacture_1": "Manufacture 1",
@@ -1679,7 +1681,9 @@
       "product_owner_required": "Product Owner is required",
       "product_code_required": "Product Code is required",
       "product_active_required": "Product Active status is required",
-      "product_name_required": "Product Name is required"
+      "product_name_required": "Product Name is required",
+      "product_name_min": "Product name must be at least 3 characters",
+      "product_name_max": "Product name must not exceed 50 characters"
     }
   },
   "sequence": {

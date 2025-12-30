@@ -17,7 +17,6 @@ import {
     Package,
     Calendar,
     Building2,
-    CheckCircle2,
     CalendarIcon
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
@@ -27,7 +26,7 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { toast } from '@/lib/toast-utils'
 import { useTranslation } from "react-i18next"
 import { getProduct, updateProduct } from '@/api/product'
-import { getEmployees } from '@/api/Employee'
+import { getActiveEmployees } from '@/api/Employee'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 
@@ -157,7 +156,7 @@ export default function EditProduct() {
     useEffect(() => {
         const fetchEmployees = async () => {
             try {
-                const data = await getEmployees(i18n.language)
+                const data = await getActiveEmployees(i18n.language)
                 if (Array.isArray(data)) {
                     setEmployees(data)
                 }
@@ -272,6 +271,17 @@ export default function EditProduct() {
             return
             }
 
+            if (values.product_name.trim().length < 3) {
+            toast.error(t("product_list.validation.product_name_min"))
+            setLoading(false)
+            return
+            }
+
+            if (values.product_name.trim().length > 50) {
+            toast.error(t("product_list.validation.product_name_max"))
+            setLoading(false)
+            return
+            }
 
             if (selects.product_owner) formData.append('owner_id', selects.product_owner)
             if (selects.handler) formData.append('handler_id', selects.handler)
@@ -341,25 +351,7 @@ export default function EditProduct() {
                             <h1 className="p-2 text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
                         </div>
                     </div>
-                </div>
-                <div className="flex gap-2 w-full sm:w-auto">
-                    <Button
-                        type="button"
-                        onClick={handleCancel}
-                        disabled={loading}
-                        className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
-                    >
-                        {t("product_list.button_cancel")}
-                    </Button>
-                    <Button
-                        type="button"
-                        className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
-                        onClick={() => handleSave(false)}
-                        disabled={loading}
-                    >
-                        {extractLoadingText(loading, t("common.update") || "Update", t)}
-                    </Button>
-                </div>
+                </div>               
             </div>
 
             <div className="px-2 space-y-6">
@@ -413,7 +405,7 @@ export default function EditProduct() {
                     <CardContent>
                         <div className="grid gap-6 md:grid-cols-3">
                             <div className="space-y-2">
-                                <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700">
+                                <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
                                 </Label>
                                 <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_owner: val }))} value={selects.product_owner}>
@@ -431,20 +423,25 @@ export default function EditProduct() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="product-code" className="text-sm font-semibold text-gray-700">
+                                <Label htmlFor="product-code" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_code")}<span className="text-destructive ml-1">*</span>
                                 </Label>
                                 <Input
                                     id="product-code"
                                     value={values.product_code}
                                     onChange={handleInputChange}
+                                    maxLength={20}
                                     placeholder={t("product_list.placeholder_product_code")}
                                     className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
+                                    onKeyDown={(e) => {
+                                    const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab",];
+                                        if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {e.preventDefault();}}}
+                                    onPaste={(e) => {const paste = e.clipboardData.getData("text"); if (!/^\d+$/.test(paste)) { e.preventDefault();}}}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700">
+                                <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
                                 </Label>
                                 <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_active: val }))} value={selects.product_active}>
@@ -454,13 +451,11 @@ export default function EditProduct() {
                                     <SelectContent>
                                         <SelectItem value="yes">
                                             <div className="flex items-center gap-2">
-                                                <CheckCircle2 className="h-4 w-4 text-green-600" />
                                                 <span>{t("product_list.active")}</span>
                                             </div>
                                         </SelectItem>
                                         <SelectItem value="no">
                                             <div className="flex items-center gap-2">
-                                                <div className="h-4 w-4 rounded-full border-2 border-gray-400"></div>
                                                 <span>{t("product_list.inactive")}</span>
                                             </div>
                                         </SelectItem>
@@ -469,7 +464,7 @@ export default function EditProduct() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="product-name" className="text-sm font-semibold text-gray-700">
+                                <Label htmlFor="product-name" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_name")}<span className="text-destructive ml-1">*</span>
                                 </Label>
                                 <Input
@@ -477,6 +472,7 @@ export default function EditProduct() {
                                     value={values.product_name}
                                     onChange={handleInputChange}
                                     placeholder={t("product_list.placeholder_product_name")}
+                                    maxLength={50}
                                     className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                                 />
                             </div>
@@ -779,6 +775,24 @@ export default function EditProduct() {
                         </div>
                     </CardContent>
                 </Card>
+                <div className="flex gap-2 w-full sm:w-auto justify-end">
+                    <Button
+                        type="button"
+                        onClick={handleCancel}
+                        disabled={loading}
+                        className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
+                    >
+                        {t("product_list.button_cancel")}
+                    </Button>
+                    <Button
+                        type="button"
+                        className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
+                        onClick={() => handleSave(false)}
+                        disabled={loading}
+                    >
+                        {extractLoadingText(loading, t("common.update") || "Update", t)}
+                    </Button>
+                </div>
             </div>
         </div>
         </Main>
@@ -787,5 +801,5 @@ export default function EditProduct() {
 }
 
 function extractLoadingText(loading: boolean, text: string, t: any) {
-    return loading ?  t("common.saving") : text;
+    return loading ?  t("common.updating") : text;
 }

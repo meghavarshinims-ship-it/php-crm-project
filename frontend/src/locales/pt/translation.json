@@ -1517,7 +1517,7 @@
   "product_list": {
     "label_product_name": "Nome do Produto",
     "label_product_code": "Código do Produto",
-    "label_product_active": "Produto Ativo",
+    "label_product_active": "Status do produto",
     "label_product_owner": "Responsável pelo Produto",
     "button_add_product": "Adicionar Produto",
     "product_header": "Centro de Produtos",
@@ -1567,6 +1567,8 @@
     "placeholder_description": "Introduzir descrição detalhada do produto...",
     "product_sucess": "Produto guardado com sucesso",
     "product_update_success": "Produto atualizado com sucesso",
+    "product_deleted_success": "Produto eliminado com sucesso",
+    "products_deleted_success": "Produtos eliminados com sucesso",
     "active": "Ativo",
     "inactive": "Inativo",
     "manufacture_1": "Fabricante 1",
@@ -1678,7 +1680,9 @@
       "product_owner_required": "O proprietário do produto é obrigatório",
       "product_code_required": "O código do produto é obrigatório",
       "product_active_required": "O status do produto é obrigatório",
-      "product_name_required": "O nome do produto é obrigatório"
+      "product_name_required": "O nome do produto é obrigatório",
+      "product_name_min": "O nome do produto deve ter pelo menos 3 caracteres",
+      "product_name_max": "O nome do produto não deve exceder 50 caracteres"
     }
   },
   "sequence": {
