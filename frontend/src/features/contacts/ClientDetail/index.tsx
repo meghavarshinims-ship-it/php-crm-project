@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Clientdetailform from './ClientDetailform';
 import ClientAdditionalInfo from './ClientAdditionalInfo';
 import ClientActivity from './ClientActivity';
-import { AlignJustify, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
@@ -85,10 +85,11 @@ function ClientDetail() {
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-2 pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 
-            <div className="col-span-full flex justify-between items-center mb-4 lg:hidden">
-              <AlignJustify />
+            <div className="col-span-full flex justify-between items-center mb-0 lg:hidden">
+              {/* <AlignJustify /> */}
+              <div></div>
               <div className="flex items-center gap-4">
-                <img src="/images/ClientInfoIcons/calendar06.svg" alt="calendar" className="cursor-pointer transition-colors" />
+                {/* <img src="/images/ClientInfoIcons/calendar06.svg" alt="calendar" className="cursor-pointer transition-colors" /> */}
                 <img src="/images/ClientInfoIcons/clockforward.svg" alt="clock" className="cursor-pointer hover:text-blue-600 transition-colors" onClick={toggleActivity} />
               </div>
             </div>

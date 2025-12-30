@@ -93,7 +93,8 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                     {collapsedAll ? (
                         <img src="/images/clientdetail/Uparrow.svg" alt="arrowIcon" />
                     ) : (
-                        <img src="/images/clientdetail/Downarrow.svg" alt="arrowIcon" />
+                        // <img src="/images/clientdetail/Downarrow.svg" alt="arrowIcon" />
+                        <span></span>
                     )}
                 </span>
             </div>
