@@ -170,7 +170,7 @@ export default function CommunityListHeader({
                     <Button
                       onClick={() => navigate({ to: `/${identifier}/community/add` })}
                       size='icon'
-                      className='rounded-lg  text-white '
+                      className='rounded-md  text-white '
                     >
                       <PlusCircle className='h-5 w-5' />
                     </Button>
@@ -190,7 +190,7 @@ export default function CommunityListHeader({
                     onClick={() => setExportDialogOpen(true)}
                     size='icon'
                     variant='outline'
-                    className='rounded-lg'
+                    className='rounded-md'
                   >
                     <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
                   </Button>

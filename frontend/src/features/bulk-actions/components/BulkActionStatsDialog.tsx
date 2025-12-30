@@ -16,6 +16,7 @@ import type { LogEntry, BulkActionStatsResponse } from '../types/bulk-actions.ty
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { api } from '@/lib/api';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 
 interface BulkActionStatsDialogProps {
     open: boolean;
@@ -35,8 +36,23 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
     const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
-    const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
+    const { data: statsResponse, isLoading } = useBulkActionStats(actionId, {lang: i18n.language});
     const downloadReport = useDownloadBulkActionReport();
+
+      const getTypeLabel = (type: string) => {
+        if (type === 'create') return t('bulk_actions.table.type.create');
+        if (type === 'update') return t('bulk_actions.table.type.update');
+        if (type === 'create-or-update') return t('bulk_actions.table.type.create_or_update');
+        return type;
+    };
+        const getStatusLabel = (status: string) => {
+        if (status === 'completed') return t('bulk_actions.table.status.completed');
+        if (status === 'uploaded') return t('bulk_actions.table.status.uploaded');
+        if (status === 'failed') return t('bulk_actions.table.status.failed');
+        if (status === 'processing') return t('bulk_actions.table.status.processing');
+        if (status === 'Queued' || status === 'queued') return t('bulk_actions.table.status.queued');
+        return status;
+    };
 
     // Reset cursor and force pagination refresh when tab changes
     useEffect(() => {
@@ -66,6 +82,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         if (activeTab !== 'all') {
             params.status = activeTab;
         }
+
+        params.lang = i18n.language
 
         const response = await api.contacts.getBulkActionStats(actionId, params);
         const responseData = response.data.data as unknown as BulkActionStatsResponse;
@@ -187,13 +205,13 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 <strong className='text-gray-400 text-sm'>
                                     {t('bulk_actions.stats.upload_details.type')}:
                                 </strong>{' '}
-                                {statsResponse.upload.type}
+                                {getTypeLabel(statsResponse.upload.type)}
                             </p>
                             <p className='text-xs'>
                                 <strong className='text-gray-400 text-sm'>
                                     {t('bulk_actions.stats.upload_details.status')}:
                                 </strong>{' '}
-                                {statsResponse.totals.processing_status}
+                                {getStatusLabel(statsResponse.totals.processing_status)}
                             </p>
                         </div>
 

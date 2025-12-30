@@ -93,7 +93,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
+// import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 // import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
@@ -1785,6 +1785,7 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { DocumentViewer } from '@/components/DocumentViewer'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 type Email = {
   id: string
@@ -2155,7 +2156,10 @@ function normalizeOpportunityData(apiData: any): FormValues {
     businessName: apiData?.business_name ?? '',
     opportunitySource: apiData?.opportunity_source ?? '',
 
-    tags: apiData?.contact.tags.length > 0 ? apiData?.contact.tags.map((t: any) => t.id) : apiData?.tags?.map((t: any) => t.id) ?? [],
+    tags: Array.from(new Set([
+      ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
+      ...(apiData?.tags?.map((t: any) => t.id) ?? [])
+    ])),
 
     industryTypeId:
       apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
@@ -2531,7 +2535,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [statuses, setStatuses] = useState<Status[]>([])
   // const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
-  const [tags, setTags] = useState<any>([])
+  // const [tags, setTags] = useState<any>([])
   // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
@@ -2561,7 +2565,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         statusesRes,
         // employeesRes,
         contactsRes,
-        tagsRes,
+        // tagsRes,
         // industryTypesRes,
         followUpsRes,
         industriesRes,
@@ -2583,8 +2587,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       setStatuses(statusesRes)
       // setEmployees(employeesRes)
       setContacts(contactsRes)
-      const formattedTags = processTags(tagsRes)
-      setTags(formattedTags)
+      // const formattedTags = processTags(tagsRes)
+      // setTags(formattedTags)
       // setIndustryTypes(industryTypesRes)
       setFollowUps(followUpsRes)
       setIndustries(industriesRes)
@@ -2597,11 +2601,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-  const fetchTags = async () => {
-    const data = await getTags()
-    const formattedData = processTags(data)
-    setTags(formattedData)
-  }
+  // const fetchTags = async () => {
+  //   const data = await getTags()
+  //   const formattedData = processTags(data)
+  //   setTags(formattedData)
+  // }
 
 
   useEffect(() => {
@@ -3216,13 +3220,27 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div>
-
-          <TagMultiSelectField
-            form={form}
-            tags={tags}
-            fetchTags={fetchTags}
-            mode='opportunity'
-          />
+          <div>
+            <Controller
+              control={form.control}
+              name="tags"
+              render={({ field }) => (
+                <TagMultiSelect
+                  label={
+                    <Label>
+                      {t("opportunity.add_opportunity.tags")}
+                    </Label>}
+                  value={field.value ?? []}
+                  onValueChange={(val) => {
+                    const uniqueValues = Array.from(new Set(val));
+                    field.onChange(uniqueValues);
+                  }}
+                  className="bg-white"
+                  placeholder={t("opportunity.add_opportunity.select_tags")}
+                />
+              )}
+            />
+          </div>
 
           {industryType === 'homeBuilder' && (
             <>
@@ -3865,7 +3883,7 @@ const EditOpportunities = ({ }) => {
                       }}
                     >
                       <span className='text-muted-foreground text-xs font-semibold'>
-                       {t("common.primary_no")}
+                        {t("common.primary_no")}
                       </span>
                       <span className='text-xs font-semibold'>
                         {opportunityData?.contact?.phone_no}

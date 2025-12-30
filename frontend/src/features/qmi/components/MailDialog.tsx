@@ -57,7 +57,7 @@ function Field<T extends FieldValues>({
           {...register(id as unknown as Path<T>)}
         />
       )}
-      {error && <p className='text-sm text-red-500'>{error.message}</p>}
+      {error && <p className='text-xs text-red-500'>{error.message}</p>}
     </div>
   )
 }
@@ -292,7 +292,7 @@ export function MailDialog({
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
 
-      <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px]'>
+      <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px] bg-white'>
         {/* Hidden close button ref for programmatic closing */}
         <DialogClose asChild>
           <button ref={dialogCloseRef} className='hidden' />
@@ -324,7 +324,7 @@ export function MailDialog({
               {...register('email')}
             />
             {errors.email && (
-              <p className='text-sm text-red-500'>{errors.email.message}</p>
+              <p className='text-xs text-red-500'>{errors.email.message}</p>
             )}
             <p className='text-muted-foreground text-xs'>
               {t('qmi.mail_dialog.multiple_emails_hint')}

@@ -61,6 +61,7 @@ export const SourceSearch = ({
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
     const { t , i18n} = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
@@ -79,6 +80,7 @@ export const SourceSearch = ({
     }
 
     try {
+      setLoading(true)
       setError('')
       const response = await createSource({ name: newSource, status: 'active' })
       
@@ -94,6 +96,8 @@ export const SourceSearch = ({
     } catch (error) {
       console.error('Failed to create source:', error)
       toast.error('Failed to create source')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -255,8 +259,9 @@ export const SourceSearch = ({
             <Button
               onClick={handleAddSource}
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+              disabled={loading}
             >
-                {t("contact.add")}
+              { loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
             </Button>
           </DialogFooter>
         </DialogContent>

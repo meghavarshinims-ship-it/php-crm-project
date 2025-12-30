@@ -37,6 +37,8 @@ class ProcessContactUpload implements ShouldQueue
             }
 
             $u->processing_status = 'processing';
+            $u->status = 'Processing';
+
             $u->save();
             return $u;
         });
@@ -62,9 +64,14 @@ class ProcessContactUpload implements ShouldQueue
         }
 
         // Count rows
-        $this->upload->total_rows = $this->countRows($filePath);
-        $this->upload->save();
-
+        // $this->upload->total_rows = $this->countRows($filePath);
+        // $this->upload->save();
+        $this->upload->update([
+            'total_rows'    => 0,
+            'success_count' => 0,
+            'error_count'   => 0,
+            'warning_count' => 0,
+        ]);
         $rowNumber = 1;
         $batchSize = 500;
         $batch = [];
@@ -72,7 +79,7 @@ class ProcessContactUpload implements ShouldQueue
 
        
 
-        $uploadType = strtolower($this->upload->type ?? 'create'); // create, update, create-or-update
+        $uploadType = strtolower($this->upload->type ?? 'Create'); // create, update, create-or-update
 
         // Process rows
         while (($row = fgetcsv($handle)) !== false) {
@@ -103,6 +110,7 @@ class ProcessContactUpload implements ShouldQueue
               //  $this->logError($rowNumber, $data, "Email is required");
                 continue;
             }
+            $this->upload->increment('total_rows');
 
             if (!filter_var($mapped['email'], FILTER_VALIDATE_EMAIL)) {
                 $this->logError($rowNumber, $data, "Invalid email format");
@@ -143,6 +151,7 @@ class ProcessContactUpload implements ShouldQueue
                     $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is invalid (Error: " . $e->getMessage() . ")");
                     continue;
                 }
+             $mapped['phone_no'] = preg_replace('/[^0-9]/', '', $phone);
             }
 
             // -------------------------------
