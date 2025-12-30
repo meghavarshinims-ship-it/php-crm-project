@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react"
+import React, { useCallback, useMemo, useRef, useState } from "react"
 import {
     Tabs,
     TabsContent,
@@ -83,7 +83,6 @@ import {
     useSendMessage,
     useUpdateEmailLog,
     useInvalidateContactQueries,
-    contactKeys
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
@@ -1028,7 +1027,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                         { t("inbox.connect_twillo")}
+                                            {t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
@@ -1484,7 +1483,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
 
     const statusLabelMap = {
         todo: t('common.to_do'),
-        in_progress: t('common.in_progress'),
+        in_progress: t('common.inprogress'),
         done: t('common.done'),
     } as const
 
@@ -1929,9 +1928,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 
-    const refreshData = () => {
-        invalidateContactQueries(contactId);
-    }
+    const refreshData = useCallback(() => {
+        if (!normalizedContactId) return;
+
+        // Invalidate all contact-related queries at once
+        invalidateContactQueries(normalizedContactId);
+    }, [normalizedContactId, invalidateContactQueries]);
 
     const hasData = (tab: TabKey): boolean => {
         switch (tab) {
@@ -2096,12 +2098,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         (hasData(activeTab) || showCreationModel) && (
-                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) ? (
+                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) ? (
                                 !showCreationModel ? (
                                     <Button
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                         onClick={() => {
-                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora" ].includes(rightButton.text)) {
+                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) {
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
@@ -2205,7 +2207,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         number={selectedCallingNumber}
                                         hangUp={hangUp}
                                         toggleMute={toggleMute}
-                                        refreshData={refreshData}
+                                        refreshData={() => {
+                                            queryClient.invalidateQueries({
+                                                predicate: (query) =>
+                                                    query.queryKey[0] === 'contacts' &&
+                                                    query.queryKey[1] === 'callLogs' &&
+                                                    query.queryKey[2] === contactId
+                                            });
+                                        }}
                                     />
                                 </>
                             )
@@ -2254,7 +2263,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             )}
                         />
-                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={refreshData} contactId={contactId} />
+                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId}
+                            refreshData={() => {
+                                queryClient.invalidateQueries({
+                                    predicate: (query) =>
+                                        query.queryKey[0] === 'contacts' &&
+                                        query.queryKey[1] === 'callLogs' &&
+                                        query.queryKey[2] === contactId
+                                });
+                            }} contactId={contactId} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
@@ -2281,7 +2298,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         setShowCreationModel={setShowCreationModel}
                         contactId={contactId}
                     />
-                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => {
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'emailLogs' &&
+                                query.queryKey[2] === contactId
+                        });
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2332,8 +2356,18 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         />
                     </div>
                     <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
-                        queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) })
-                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'notes' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'activities' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
                     }} />
                 </TabsContent>
 
@@ -2386,8 +2420,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         )}
                     </div>
                     <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
-                        queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) })
-                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'tasks' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
+
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'activities' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
                     }} />
                 </TabsContent>
 

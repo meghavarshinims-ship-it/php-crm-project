@@ -25,6 +25,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import i18n from '@/i18n';
 // const BulkActionsTableSkeleton: React.FC = () => (
 //     <div className="bg-white rounded-lg shadow-sm">
 //         {/* Table Header Skeleton */}
@@ -181,6 +182,7 @@ const BulkActionsPage: React.FC = () => {
         const response = await api.contacts.getBulkActions({
             page: pageNum,
             per_page: 10,
+            lang: i18n.language,
             ...pageFilters,
         });
         return response.data.data;
@@ -193,6 +195,7 @@ const BulkActionsPage: React.FC = () => {
         const response = await api.contacts.getBulkActions({
             page: 1, // We need meta for current filters, page doesn't matter for meta
             per_page: 10,
+            lang: i18n.language,
             ...pageFilters,
         });
         return {
@@ -323,7 +326,7 @@ const BulkActionsPage: React.FC = () => {
                 return (
                     <div className="flex flex-col text-sm">
                         <span className="text-gray-900">
-                            {format(date, 'MMM dd yyyy')}
+                           {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
                         </span>
                         <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
@@ -341,7 +344,7 @@ const BulkActionsPage: React.FC = () => {
                 return (
                     <div className="flex flex-col text-sm">
                         <span className="text-gray-900">
-                            {format(date, 'MMM dd yyyy')}
+                              {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
                         </span>
                         <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
