@@ -4,9 +4,8 @@ import { DialogClose } from '@radix-ui/react-dialog'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { ColumnDef } from '@tanstack/react-table'
 import { HomeDesign } from '@/types/homedesign'
-import { EllipsisVertical, Loader2, Trash2 } from 'lucide-react'
+import { EllipsisVertical, Loader2, PencilLine, Trash2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { deleteHomeDesign } from '@/api/HomeDesign'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Button } from '@/components/ui/button'
@@ -192,14 +191,14 @@ export const getHomeColumns = ({
                 </Button>
               </PopoverTrigger>
 
-              <PopoverContent className='absolute right-0 w-[155px] p-0' align='end'>
-                <div className='flex flex-col gap-2'>
+              <PopoverContent className='absolute right-0 w-[140px] p-0' align='end'>
+                <div className='flex flex-col'>
                   {isPermissionEdit && (
                     <button
                       className='flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
                       onClick={onEdit}
                     >
-                      <img src={EditIcon} alt='edit' />
+                      <PencilLine className="w-5 h-5 text-muted-foreground" />
                       {t("common.edit")}
                     </button>
                   )}
@@ -209,7 +208,7 @@ export const getHomeColumns = ({
                       className='flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
                       onClick={onDeleteClick}
                     >
-                      <Trash2 className='h-5 w-5' />
+                      <Trash2 className='h-5 w-5 text-muted-foreground' />
                       {t("common.delete")}
                     </button>
                   )}
