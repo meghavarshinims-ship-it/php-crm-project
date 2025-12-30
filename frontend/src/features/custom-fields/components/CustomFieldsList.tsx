@@ -1,0 +1,284 @@
+import { useState, useMemo } from 'react';
+// import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Search, Plus, FolderPlus, Download } from 'lucide-react';
+import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
+import { customFieldsColumns, foldersColumns } from './columns';
+import { AddFieldDialog } from './dialogs/AddFieldDialog';
+import { EditFieldDialog } from './dialogs/EditFieldDialog';
+import { AddFolderDialog } from './dialogs/AddFolderDialog';
+import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
+import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
+import { exportFieldsToCSV, downloadCSV, debounce } from '../utils/custom-fields.utils';
+import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
+import { CommonTable } from '@/components/common-table/CommonTable';
+import { EmptyState } from './EmptyState';
+import { BulkActions } from './BulkActions';
+
+export function CustomFieldsList() {
+    // const { t } = useTranslation();
+    const [activeTab, setActiveTab] = useState<'all' | 'folders' | 'deleted'>('all');
+    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState('');
+    const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
+    const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
+    const [editingField, setEditingField] = useState<CustomField | null>(null);
+    const [fieldsData, setFieldsData] = useState<CustomField[]>([]);
+    const [foldersData, setFoldersData] = useState<Folder[]>([]);
+    const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
+
+    // Build filters based on active tab
+    const filters: CustomFieldsFilters = useMemo(() => ({
+        search: search || undefined,
+        is_deleted: activeTab === 'deleted' ? true : undefined,
+        tab: activeTab,
+    }), [search, activeTab]);
+
+    // Debounced search handler
+    const handleSearchChange = useMemo(
+        () => debounce((value: string) => {
+            setSearch(value);
+            setPage(1);
+        }, 300),
+        []
+    );
+
+    // Get selected fields
+    const selectedFields = useMemo(
+        () => fieldsData.filter(field => selectedFieldIds.includes(field.id)),
+        [fieldsData, selectedFieldIds]
+    );
+
+    // Create table instances
+    const fieldsTable = useReactTable({
+        data: fieldsData,
+        columns: customFieldsColumns,
+        getCoreRowModel: getCoreRowModel(),
+        state: {
+            rowSelection: selectedFieldIds.reduce((acc, id) => {
+                acc[id] = true;
+                return acc;
+            }, {} as Record<string, boolean>),
+        },
+        onRowSelectionChange: (updater) => {
+            if (typeof updater === 'function') {
+                const newSelection = updater(
+                    selectedFieldIds.reduce((acc, id) => {
+                        acc[id] = true;
+                        return acc;
+                    }, {} as Record<string, boolean>)
+                );
+                setSelectedFieldIds(Object.keys(newSelection).filter(id => newSelection[id]));
+            }
+        },
+        enableRowSelection: true,
+    });
+
+    const foldersTable = useReactTable({
+        data: foldersData,
+        columns: foldersColumns,
+        getCoreRowModel: getCoreRowModel(),
+    });
+
+    const handleRowClick = (field: CustomField) => {
+        setEditingField(field);
+    };
+
+    const handleExportAll = () => {
+        const csv = exportFieldsToCSV(fieldsData);
+        downloadCSV(csv, `custom-fields-${activeTab}-${Date.now()}.csv`);
+    };
+
+    return (
+        <div className="space-y-4 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <Tabs value={activeTab} onValueChange={(v) => {
+                    setActiveTab(v as any);
+                    setPage(1);
+                    setSelectedFieldIds([]);
+                }}>
+                    <TabsList className='flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none'>
+                        <TabsTrigger value="all"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >
+                            All Fields
+                            {fieldsData.length > 0 && activeTab === 'all' && (
+                                <span className="ml-2 px-2 py-0.5 text-xs bg-gray-200 rounded-full">
+                                    {fieldsData.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        <TabsTrigger value="folders"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >Folders</TabsTrigger>
+                        <TabsTrigger value="deleted"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                        after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                        data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >Deleted Fields</TabsTrigger>
+                    </TabsList>
+
+                </Tabs>
+                <div className="flex gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={handleExportAll}
+                        disabled={fieldsData.length === 0}
+                    >
+                        <Download className="h-4 w-4 mr-2" />
+                        Export
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => setShowAddFolderDialog(true)}
+                    >
+                        <FolderPlus className="h-4 w-4 mr-2" />
+                        Add Folder
+                    </Button>
+                    <Button onClick={() => setShowAddFieldDialog(true)}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Field
+                    </Button>
+                </div>
+            </div>
+
+            {/* Bulk Actions */}
+            {selectedFields.length > 0 && activeTab === 'all' && (
+                <BulkActions
+                    selectedFields={selectedFields}
+                    onSelectionClear={() => setSelectedFieldIds([])}
+                />
+            )}
+
+            {/* Tabs */}
+            <Tabs value={activeTab} onValueChange={(v) => {
+                setActiveTab(v as any);
+                setPage(1);
+                setSelectedFieldIds([]);
+            }}>
+                <div className="flex items-center justify-between">
+                    {/* <TabsList>
+                        <TabsTrigger value="all">
+                            All Fields
+                            {fieldsData.length > 0 && activeTab === 'all' && (
+                                <span className="ml-2 px-2 py-0.5 text-xs bg-gray-200 rounded-full">
+                                    {fieldsData.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        <TabsTrigger value="folders">Folders</TabsTrigger>
+                        <TabsTrigger value="deleted">Deleted Fields</TabsTrigger>
+                    </TabsList> */}
+
+                    {/* Search */}
+                    <div className="relative w-64">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                            placeholder="Search fields..."
+                            onChange={(e) => handleSearchChange(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                </div>
+
+                {/* All Fields Tab */}
+                <TabsContent value="all" className="space-y-4">
+                    <CommonTable
+                        columns={customFieldsColumns}
+                        data={fieldsData}
+                        onRowClick={handleRowClick}
+                        emptyState={
+                            <EmptyState
+                                type="fields"
+                                onAddField={() => setShowAddFieldDialog(true)}
+                            />
+                        }
+                    />
+
+                    <DataTableNewPagination
+                        table={fieldsTable}
+                        page={page}
+                        setPage={setPage}
+                        fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
+                        fetchPage={async (p, f) => await getCustomFields(p, { ...filters, ...f })}
+                        onPageData={setFieldsData}
+                        moduleKey="custom-fields"
+                        filters={filters}
+                    />
+                </TabsContent>
+
+                {/* Folders Tab */}
+                <TabsContent value="folders" className="space-y-4">
+                    <CommonTable
+                        columns={foldersColumns}
+                        data={foldersData}
+                        emptyState={
+                            <EmptyState
+                                type="folders"
+                                onAddFolder={() => setShowAddFolderDialog(true)}
+                            />
+                        }
+                    />
+
+                    <DataTableNewPagination
+                        table={foldersTable}
+                        page={page}
+                        setPage={setPage}
+                        fetchMeta={async (f) => await getFoldersMeta({ ...filters, ...f })}
+                        fetchPage={async (p, f) => await getFolders(p, { ...filters, ...f })}
+                        onPageData={setFoldersData}
+                        moduleKey="custom-fields-folders"
+                        filters={filters}
+                    />
+                </TabsContent>
+
+                {/* Deleted Fields Tab */}
+                <TabsContent value="deleted" className="space-y-4">
+                    <CommonTable
+                        columns={customFieldsColumns}
+                        data={fieldsData}
+                        onRowClick={handleRowClick}
+                        emptyState={<EmptyState type="deleted" />}
+                    />
+
+                    <DataTableNewPagination
+                        table={fieldsTable}
+                        page={page}
+                        setPage={setPage}
+                        fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
+                        fetchPage={async (p, f) => await getCustomFields(p, { ...filters, ...f })}
+                        onPageData={setFieldsData}
+                        moduleKey="custom-fields-deleted"
+                        filters={filters}
+                    />
+                </TabsContent>
+            </Tabs>
+
+            {/* Dialogs */}
+            <AddFieldDialog
+                open={showAddFieldDialog}
+                onOpenChange={setShowAddFieldDialog}
+            />
+
+            <AddFolderDialog
+                open={showAddFolderDialog}
+                onOpenChange={setShowAddFolderDialog}
+            />
+
+            {editingField && (
+                <EditFieldDialog
+                    field={editingField}
+                    open={!!editingField}
+                    onOpenChange={(open) => !open && setEditingField(null)}
+                />
+            )}
+        </div>
+    );
+}
