@@ -142,7 +142,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
         
         if(isset($form_email)&&(!empty($form_email))){
-            $checkIntegration = Integration::whereIn('account_identifier', ['email', 'imap_smtp'])
+            $checkIntegration = Integration::whereIn('account_identifier', ['email'])
                     ->where('master_id', $user?->id)
                     ->where('connected_account', $form_email)
                     ->first();
@@ -362,15 +362,30 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
             $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
 
-            Mail::to($emailLog->to_email)
+            $sentMessage = Mail::to($emailLog->to_email)
                 ->cc($cc ?? [])
                 ->bcc($bcc ?? [])
-                ->send(new EmailMailable($emailLog, $replyToEmail ?: $config['mail_from_address']));
+                ->send(new EmailMailable($emailLog, $config['mail_from_address']));
+
+            $messageId = null;
+            if ($sentMessage) {
+                $messageId = $sentMessage->getMessageId();
+            }
             
             // Sync with IMAP Sent folder
             self::appendSentEmailToImap($emailLog, $config);
 
-            return ['success' => true];
+            // Update local DB with the generated Message-ID if available
+            if ($messageId) {
+                 // Ensure format is <id> if not already (Symfony Mailer usually provides it with brackets or without, standardizing on what we get)
+                 // But typically storing whatever the server gave us is best for matching In-Reply-To.
+                 $emailLog->update(['message_id' => $messageId]);
+            }
+
+            return [
+                'success' => true,
+                'message_id' => $messageId
+            ];
         } catch (\Throwable $e) {
             logger()->error("Custom SMTP sendViaCustomSmtp exception: " . $e->getMessage());
             return ['success' => false, 'error' => $e->getMessage()];
