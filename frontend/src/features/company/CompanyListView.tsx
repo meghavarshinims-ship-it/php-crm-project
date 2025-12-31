@@ -34,15 +34,15 @@ const CompanyTableSkeleton: React.FC = () => (
       </div>
 
       <div className="grid grid-cols-7 gap-4 border-b px-6 py-3">
-        {[...Array(7)].map((_, i) => (
+        {[...Array(3)].map((_, i) => (
           <Skeleton key={i} className="h-4 w-20" />
         ))}
       </div>
 
       <div className="divide-y">
-        {[...Array(6)].map((_, row) => (
+        {[...Array(3)].map((_, row) => (
           <div key={row} className="grid grid-cols-7 gap-4 px-6 py-4">
-            {[...Array(7)].map((_, col) => (
+            {[...Array(3)].map((_, col) => (
               <Skeleton key={col} className="h-4 w-24" />
             ))}
           </div>
