@@ -32,22 +32,22 @@ class CustomFolderController extends Controller
             'created_at',
             'updated_at'
         );
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-        if ($request->filled('key')) {
-            $query->where('key', $request->key);
-        }
-        if ($request->filled('label')) {
-            $label = $request->label;
-            $query->where(function ($q) use ($label) {
-                $q->where('fields->label', $label)
-                    ->orWhere('fields->labels->default', $label)
-                    ->orWhere('fields->labels->homeBuilder', $label);
-            });
-        }
+        // if ($request->filled('type')) {
+        //     $query->where('type', $request->type);
+        // }
+        // if ($request->filled('key')) {
+        //     $query->where('key', $request->key);
+        // }
+        // if ($request->filled('label')) {
+        //     $label = $request->label;
+        //     $query->where(function ($q) use ($label) {
+        //         $q->where('fields->label', $label)
+        //             ->orWhere('fields->labels->default', $label)
+        //             ->orWhere('fields->labels->homeBuilder', $label);
+        //     });
+        // }
         $perPage = min((int) $request->get('per_page', 10), 100);
-        $data = $query->with('customFolderFields')->orderBy('id')->paginate($perPage);
+        $data = $query->withCount('customFolderFields')->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
             \App\Http\Resources\CustomFolderResource::collection($data),
             "Custom folders fetched successfully.",
