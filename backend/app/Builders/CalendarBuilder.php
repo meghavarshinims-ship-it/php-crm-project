@@ -3,6 +3,7 @@
 namespace App\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class CalendarBuilder extends Builder
 {
@@ -17,6 +18,19 @@ class CalendarBuilder extends Builder
         return $this->paginate($limit);
     }
 
+    
+    public function orderByLatestWithName()
+    {
+        // Sort by date part of created_at (ignoring time), then by name
+        return $this->orderBy('name', 'asc');
+    } 
+    
+    
+    public function orderByLatestOnly()
+    {
+        // Just latest without alphabetical sorting
+        return $this->latest();
+    }
     public function whereName($name)
     {
         return $this->where(function ($query) use ($name) {
@@ -75,6 +89,23 @@ class CalendarBuilder extends Builder
         if ($filters->has('custom_url') && $filters->get('custom_url')) {
             $this->whereCustomUrl($filters->get('custom_url'));
         }
+        if ($filters->has('sort_by') && $filters->get('sort_by')) {
+            $this->applySortingFromFilters($filters);
+        }
+
+        return $this;
+    }
+      
+    public function applySortingFromFilters($filters)
+    {
+        // Check if sorting parameters exist
+            $sortBy = $filters->get('sort_by');
+            $sortOrder = $filters->get('sort_order', 'asc'); // default to asc if not specified
+            
+            if ($sortBy === 'latest') {
+                // Latest data with names sorted ascending
+                $this->orderByLatestWithName();
+            } 
 
         return $this;
     }

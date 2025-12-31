@@ -271,13 +271,13 @@ const MyProfile = () => {
         }
     }
 
-    const getAllApis = async () => {
+    const getAllApis = async (calendarSort?: any) => {
 
         getAllLanguages().then((langs) => {
             setLanguages(langs);
         });
 
-        getAllCalendars().then((fetchedCalendars) => {
+        getAllCalendars(calendarSort).then((fetchedCalendars) => {
             setCalendars(fetchedCalendars);
         });
 
@@ -287,7 +287,7 @@ const MyProfile = () => {
 
 
     useEffect(() => {
-        getAllApis();
+        getAllApis({sort_by: "latest"});
 
     }, []);
 
