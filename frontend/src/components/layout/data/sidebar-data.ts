@@ -39,6 +39,7 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
+  CustomFieldsIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
@@ -354,7 +355,7 @@ export function getSidebarData(identifier: any): SidebarData {
               {
                 title: t("menu.customFields"),
                 url: `/${identifier}/custom-fields`,
-                icon: DollorIcon,
+                icon: CustomFieldsIcon,
               }
             ],
           },
