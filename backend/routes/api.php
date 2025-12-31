@@ -111,6 +111,7 @@ use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
+use App\Http\Controllers\Api\ImapSmtpIntegrationController;
 use App\Http\Controllers\Api\ProductController;
 
 
@@ -380,6 +381,13 @@ Route::prefix('v1')->group(function () {
             Route::delete('/delete/{id}', [EmailCampaignSettingController::class, 'deleteEmailSettings']);
             Route::get('/all', [EmailCampaignSettingController::class, 'listEmailSettings']);
             Route::get('/{id}', [EmailCampaignSettingController::class, 'getEmailSettings']);
+        });
+
+        Route::prefix('imap-smtp')->group(function () {
+            Route::get('/all', [ImapSmtpIntegrationController::class, 'index']);
+            Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
+            Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
+            Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
         });
 
         Route::post("share-pipeline", [PiplineController::class, "share"]);
