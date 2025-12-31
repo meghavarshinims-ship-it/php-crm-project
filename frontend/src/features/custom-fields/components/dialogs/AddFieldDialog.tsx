@@ -24,6 +24,7 @@ import { CreateFieldDto, FieldType, FieldOption } from '../../types/custom-field
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useCustomFieldsStore } from '../../store/custom-fields.store';
 import { FieldPreview } from '../field-types/FieldPreview';
 
 interface AddFieldDialogProps {
@@ -35,6 +36,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
   const [step, setStep] = useState<'type' | 'config'>('type');
   const [selectedType, setSelectedType] = useState<FieldType | null>(null);
   const { create } = useCustomFieldMutations();
+  const { activeAddFieldTab, setActiveAddFieldTab } = useCustomFieldsStore();
 
   const {
     register,
@@ -100,7 +102,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     ];
 
     return (
-      <Tabs defaultValue="text_input" className="w-full">
+      <Tabs value={activeAddFieldTab} onValueChange={setActiveAddFieldTab} className="w-full">
         <TabsList className="flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none">
           {categories.map((cat) => (
             <TabsTrigger key={cat.key} value={cat.key}

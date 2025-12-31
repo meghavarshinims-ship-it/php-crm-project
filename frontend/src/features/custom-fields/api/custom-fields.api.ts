@@ -10,7 +10,7 @@ import {
     MetaShape,
 } from '../types/custom-fields.types';
 
-const BASE_URL = '/custom-fields';
+const BASE_URL = '/custom-folder-fields';
 
 // ============ FIELDS ============
 export const getCustomFields = async (
@@ -28,7 +28,7 @@ export const getCustomFields = async (
     }
 
     const response = await axios.get(`${BASE_URL}?${params.toString()}`);
-    return response.data;
+    return response.data.data;
 };
 
 export const getCustomFieldsMeta = async (

@@ -30,10 +30,11 @@ import { TableLoadingSkeleton } from './LoadingSkeleton';
 import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
 import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
 import { useFolderMutations } from '../hooks/useFolders';
+import { useCustomFieldsStore } from '../store/custom-fields.store';
 
 export function CustomFieldsList() {
     // const { t } = useTranslation();
-    const [activeTab, setActiveTab] = useState<'all' | 'folders' | 'deleted'>('all');
+    const { activeListTab: activeTab, setActiveListTab: setActiveTab } = useCustomFieldsStore();
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);

@@ -5,37 +5,51 @@ import { Copy, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { usePermissionStore } from '@/stores/permissionStore';
 
 export const customFieldsColumns: ColumnDef<CustomField>[] = [
     {
         accessorKey: 'field_name',
         header: 'Field Name',
         cell: ({ row }) => (
-            <div className="font-medium">{row.original.field_name}</div>
+            <div className="font-medium">{row.original.fields.label}</div>
         ),
     },
     {
         accessorKey: 'object',
         header: 'Object',
         cell: ({ row }) => (
-            <div className="capitalize">{row.original.object}</div>
+            <div className="capitalize">{row.original.custom_folder.type}</div>
         ),
     },
     {
         accessorKey: 'folder',
         header: 'Folder',
-        cell: ({ row }) => (
+        cell: ({ row }) => {
+            let label: any = "";
+            const folder = row.original.custom_folder;
+            const permission = usePermissionStore(state => state.industryType)
+            if (folder.fields.hasOwnProperty("labels")) {
+                if (permission === "homeBuilder") {
+                    label = folder?.fields?.labels?.homeBuilder;
+                } else {
+                    label = folder?.fields?.labels?.default;
+                }
+            } else {
+                label = folder.fields.label
+            }
+            return (
             <div className="flex items-center gap-2">
-                {row.original.folder ? (
+                {folder ? (
                     <>
                         <span className="text-gray-600">📁</span>
-                        <span>{row.original.folder.fields.label || row.original.folder.key}</span>
+                        <span>{label}</span>
                     </>
                 ) : (
                     <span className="text-gray-400">-</span>
                 )}
             </div>
-        ),
+        )},
     },
     {
         accessorKey: 'unique_key',
@@ -43,7 +57,7 @@ export const customFieldsColumns: ColumnDef<CustomField>[] = [
         cell: ({ row }) => (
             <div className="flex items-center gap-2">
                 <code className="text-xs bg-gray-100 px-2 py-1 rounded">
-                    {row.original.unique_key}
+                    {row.original.custom_folder.key}
                 </code>
                 <Button
                     variant="ghost"
@@ -51,7 +65,7 @@ export const customFieldsColumns: ColumnDef<CustomField>[] = [
                     data-no-rowclick
                     onClick={(e) => {
                         e.stopPropagation();
-                        navigator.clipboard.writeText(row.original.unique_key);
+                        navigator.clipboard.writeText(row.original.custom_folder.key);
                         toast.success('Unique key copied to clipboard');
                     }}
                 >
@@ -104,7 +118,7 @@ export const getFoldersColumns = (
             accessorKey: 'fields_count',
             header: 'Fields',
             cell: ({ row }) => (
-                <div>{row.original.fields_count || 0}</div>
+                <div>{row.original.custom_folder_fields_count || 0}</div>
             ),
         },
         {
