@@ -31,6 +31,24 @@ export const getCustomFields = async (
     return response.data.data;
 };
 
+export const getTrashedCustomFields = async (
+    page: number,
+    filters?: CustomFieldsFilters
+): Promise<CustomField[]> => {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.object) params.append('object', filters.object);
+    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.is_deleted !== undefined) {
+        params.append('is_deleted', filters.is_deleted.toString());
+    }
+
+    const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
+    return response.data.data;
+};
+
 export const getCustomFieldsMeta = async (
     filters?: CustomFieldsFilters
 ): Promise<MetaShape> => {
@@ -44,6 +62,19 @@ export const getCustomFieldsMeta = async (
     }
 
     const response = await axios.get(`${BASE_URL}?${params.toString()}`);
+    return response.data;
+};
+
+export const getTrashedCustomFieldsMeta = async (
+    filters?: CustomFieldsFilters
+): Promise<MetaShape> => {
+    const params = new URLSearchParams();
+
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.object) params.append('object', filters.object);
+    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+
+    const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
     return response.data;
 };
 

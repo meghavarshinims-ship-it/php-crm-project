@@ -62,6 +62,7 @@ export interface CustomField {
     is_deleted?: boolean;
     created_at: string;
     updated_at?: string;
+    key: string;
 }
 
 // ✅ Updated Folder interface to match your API

@@ -6,85 +6,131 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissionStore } from '@/stores/permissionStore';
+import { Checkbox } from '@/components/ui/checkbox';
 
-export const customFieldsColumns: ColumnDef<CustomField>[] = [
-    {
-        accessorKey: 'field_name',
-        header: 'Field Name',
-        cell: ({ row }) => (
-            <div className="font-medium">{row.original.fields.label}</div>
-        ),
-    },
-    {
-        accessorKey: 'object',
-        header: 'Object',
-        cell: ({ row }) => (
-            <div className="capitalize">{row.original.custom_folder.type}</div>
-        ),
-    },
-    {
-        accessorKey: 'folder',
-        header: 'Folder',
-        cell: ({ row }) => {
-            let label: any = "";
-            const folder = row.original.custom_folder;
-            const permission = usePermissionStore(state => state.industryType)
-            if (folder.fields.hasOwnProperty("labels")) {
-                if (permission === "homeBuilder") {
-                    label = folder?.fields?.labels?.homeBuilder;
+export const getCustomFieldsColumns = (
+    selectedIds: string[],
+    setSelectedIds: (ids: string[]) => void,
+    allIds: string[]
+): ColumnDef<CustomField>[] => [
+        {
+            accessorKey: 'field_name',
+            header: () => {
+                const allSelected = allIds.length > 0 && allIds.every(id => selectedIds.includes(id));
+                const someSelected = !allSelected && allIds.some(id => selectedIds.includes(id));
+
+                return (
+                    <div className="flex items-center gap-3">
+                        <Checkbox
+                            checked={allSelected || (someSelected && "indeterminate")}
+                            onCheckedChange={(value) => {
+                                if (value) {
+                                    setSelectedIds(allIds);
+                                } else {
+                                    setSelectedIds([]);
+                                }
+                            }}
+                            aria-label="Select all"
+                            className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                        />
+                        <span>Field Name</span>
+                    </div>
+                );
+            },
+            cell: ({ row }) => {
+                const isSelected = selectedIds.includes(row.original.id);
+
+                return (
+                    <div className="flex items-center gap-3">
+                        <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={(value) => {
+                                if (value) {
+                                    setSelectedIds([...selectedIds, row.original.id]);
+                                } else {
+                                    setSelectedIds(selectedIds.filter(id => id !== row.original.id));
+                                }
+                            }}
+                            aria-label="Select row"
+                            onClick={(e) => e.stopPropagation()}
+                            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                        />
+                        <div className="font-medium">{row.original.fields.label}</div>
+                    </div>
+                );
+            },
+        },
+        {
+            accessorKey: 'object',
+            header: 'Object',
+            cell: ({ row }) => (
+                <div className="capitalize">{row.original.custom_folder.type}</div>
+            ),
+        },
+        {
+            accessorKey: 'folder',
+            header: 'Folder',
+            cell: ({ row }) => {
+                let label: any = "";
+                const folder = row.original.custom_folder;
+                const permission = usePermissionStore(state => state.industryType)
+                if (folder.fields.hasOwnProperty("labels")) {
+                    if (permission === "homeBuilder") {
+                        label = folder?.fields?.labels?.homeBuilder;
+                    } else {
+                        label = folder?.fields?.labels?.default;
+                    }
                 } else {
-                    label = folder?.fields?.labels?.default;
+                    label = folder.fields.label
                 }
-            } else {
-                label = folder.fields.label
-            }
-            return (
-            <div className="flex items-center gap-2">
-                {folder ? (
-                    <>
-                        <span className="text-gray-600">📁</span>
-                        <span>{label}</span>
-                    </>
-                ) : (
-                    <span className="text-gray-400">-</span>
-                )}
-            </div>
-        )},
-    },
-    {
-        accessorKey: 'unique_key',
-        header: 'Unique Key',
-        cell: ({ row }) => (
-            <div className="flex items-center gap-2">
-                <code className="text-xs bg-gray-100 px-2 py-1 rounded">
-                    {row.original.custom_folder.key}
-                </code>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    data-no-rowclick
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        navigator.clipboard.writeText(row.original.custom_folder.key);
-                        toast.success('Unique key copied to clipboard');
-                    }}
-                >
-                    <Copy className="h-4 w-4" />
-                </Button>
-            </div>
-        ),
-    },
-    {
-        accessorKey: 'created_at',
-        header: 'Created On',
-        cell: ({ row }) => (
-            <div className="text-sm text-gray-500">
-                {format(new Date(row.original.created_at), 'M/d/yyyy')} at{' '}
-                {format(new Date(row.original.created_at), 'h:mm a')}
-            </div>
-        ),
-    },
-];
+                return (
+                    <div className="flex items-center gap-2">
+                        {folder ? (
+                            <>
+                                <span className="text-gray-600">📁</span>
+                                <span>{label}</span>
+                            </>
+                        ) : (
+                            <span className="text-gray-400">-</span>
+                        )}
+                    </div>
+                )
+            },
+        },
+        {
+            accessorKey: 'unique_key',
+            header: 'Unique Key',
+            cell: ({ row }) => (
+                <div className="flex items-center gap-2">
+                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">
+                        {row.original.key}
+                    </code>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        data-no-rowclick
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            navigator.clipboard.writeText(row.original.key);
+                            toast.success('Unique key copied to clipboard');
+                        }}
+                    >
+                        <Copy className="h-4 w-4" />
+                    </Button>
+                </div>
+            ),
+        },
+        {
+            accessorKey: 'created_at',
+            header: 'Created On',
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-500">
+                    {format(new Date(row.original.created_at), 'M/d/yyyy')} at{' '}
+                    {format(new Date(row.original.created_at), 'h:mm a')}
+                </div>
+            ),
+        },
+    ];
 
 // ✅ Updated folder columns to match your API structure
 export const getFoldersColumns = (
