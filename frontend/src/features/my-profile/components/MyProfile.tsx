@@ -67,7 +67,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [, setTime] = useState('');
+    const [time , setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -264,6 +264,7 @@ const MyProfile = () => {
         } else {
             setSelectedImage(null);
         }
+        setSelectedTimeZone(user_details?.timezone?.id ? String(user_details.timezone.id) : "");
         setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
@@ -670,7 +671,7 @@ const MyProfile = () => {
         getUserLocation().then((res) => {
             setTime(res.timezone.name)
         })
-    })
+    },[])
 
     useEffect(() => {
         if (textRef.current && textRef.current.innerHTML !== signature) {
@@ -1201,7 +1202,7 @@ const MyProfile = () => {
                             }}
                         >
                             <SelectTrigger className="w-full text-xs sm:text-sm">
-                                <SelectValue placeholder={t("user_profile.placeholder_timezone")}>
+                                <SelectValue placeholder={time ? time : t("user_profile.placeholder_timezone")}>
                                     {selectedTimeZoneName || t("user_profile.placeholder_timezone")}
                                 </SelectValue>
                             </SelectTrigger>
