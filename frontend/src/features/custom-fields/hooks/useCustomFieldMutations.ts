@@ -15,10 +15,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (data: CreateFieldDto) => createCustomField(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field created successfully');
+            toast.success('Field created successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to create field');
+            toast.error(error?.message || 'Failed to create field', { duration: 3000 });
         },
     });
 
@@ -29,7 +29,7 @@ export const useCustomFieldMutations = () => {
             toast.success('Field updated successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to update field');
+            toast.error(error?.message || 'Failed to update field', { duration: 3000 });
         },
     });
 
@@ -37,10 +37,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => deleteCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field deleted successfully');
+            toast.success('Field deleted successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete field');
+            toast.error(error?.message || 'Failed to delete field', { duration: 3000 });
         },
     });
 
@@ -48,10 +48,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => restoreCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field restored successfully');
+            toast.success('Field restored successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore field');
+            toast.error(error?.message || 'Failed to restore field', { duration: 3000 });
         },
     });
 

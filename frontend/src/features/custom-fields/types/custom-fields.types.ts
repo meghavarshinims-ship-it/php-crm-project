@@ -157,3 +157,51 @@ export interface ApiResponse<T> {
         has_more: boolean;
     };
 }
+
+// New Types for Folder Fields
+export interface CustomFolderField {
+    id: number;
+    key: string;
+    label: string;
+    fields: {
+        label: string;
+        input_type: string;
+        placeholder?: string;
+        required?: boolean;
+        value?: string | string[];
+        industry_type?: string[];
+        selection_type?: 'single' | 'multiple';
+        options?: string[];
+        api_url?: string;
+        validation?: string;
+    };
+    sort_order: number;
+    deletable: boolean;
+    custom_folder_id: number;
+    custom_folder?: Folder;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CreateFolderFieldDto {
+    custom_folder_id: number;
+    key: string;
+    label: string;
+    fields: {
+        label: string;
+        input_type: string;
+        placeholder?: string;
+        required?: boolean;
+        value?: string;
+        industry_type?: string[];
+        selection_type?: 'single' | 'multiple';
+        options?: string[];
+        api_url?: string;
+    };
+    sort_order?: number;
+    deletable?: boolean;
+}
+
+export interface UpdateFolderFieldDto extends Partial<CreateFolderFieldDto> {
+    id: number;
+}

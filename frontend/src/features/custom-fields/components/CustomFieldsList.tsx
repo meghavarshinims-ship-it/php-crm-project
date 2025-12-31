@@ -18,9 +18,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { customFieldsColumns, getFoldersColumns } from './columns';
 import { AddFieldDialog } from './dialogs/AddFieldDialog';
-import { EditFieldDialog } from './dialogs/EditFieldDialog';
 import { AddFolderDialog } from './dialogs/AddFolderDialog';
 import { EditFolderDialog } from './dialogs/EditFolderDialog';
+import { useEditFieldStore } from '../store/edit-field.store';
+import { EditFieldDialog } from './dialogs/EditFieldDialog';
 import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
 import { debounce } from '../utils/custom-fields.utils';
 import { CommonTable } from '@/components/common-table/CommonTable';
@@ -35,11 +36,12 @@ import { useCustomFieldsStore } from '../store/custom-fields.store';
 export function CustomFieldsList() {
     // const { t } = useTranslation();
     const { activeListTab: activeTab, setActiveListTab: setActiveTab } = useCustomFieldsStore();
+    const { setEditingField: setEditFieldStore, setOpen: setEditFieldOpen } = useEditFieldStore();
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
-    const [editingField, setEditingField] = useState<CustomField | null>(null);
+    // const [editingField, setEditingField] = useState<CustomField | null>(null); // Moved to store
     const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
     const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
     const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
@@ -169,7 +171,8 @@ export function CustomFieldsList() {
     });
 
     const handleRowClick = (field: CustomField) => {
-        setEditingField(field);
+        setEditFieldStore(field);
+        setEditFieldOpen(true);
     };
 
     // const handleExportAll = () => {
@@ -446,13 +449,8 @@ export function CustomFieldsList() {
                 onOpenChange={setShowAddFolderDialog}
             />
 
-            {editingField && (
-                <EditFieldDialog
-                    field={editingField}
-                    open={!!editingField}
-                    onOpenChange={(open) => !open && setEditingField(null)}
-                />
-            )}
+            {/* Edit Field Dialog (Controlled by store) */}
+            <EditFieldDialog />
 
             {editingFolder && (
                 <EditFolderDialog
