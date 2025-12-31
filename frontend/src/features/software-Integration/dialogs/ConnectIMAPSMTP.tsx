@@ -1,0 +1,560 @@
+import { useEffect, useState } from "react"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Edit, Trash2, CheckCircle2 } from "lucide-react"
+import { toast } from "sonner"
+
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+} from "@/components/ui/dialog"
+import { Checkbox } from "@/components/ui/checkbox"
+import { deleteEmailSettings, saveEmailSettings, updateEmailSettings, EmailSettingsPayload } from "@/api/imapSmtp"
+import { DeleteTwilioDetails as DeleteConfirmDialog } from "./DeleteTwilioDetails"
+
+const formSchema = z.object({
+    // 1. IMAP Login Details
+    imap_username: z.string().min(1, "IMAP Username is required"),
+    imap_password: z.string().min(1, "IMAP Password is required"),
+    use_same_login: z.boolean(),
+
+    // 2. SMTP Login Details
+    mail_username: z.string(),
+    mail_password: z.string(),
+
+    // 3. Connect Your Email
+    // 3.1 Sender Info
+    mail_from_name_first: z.string().min(1, "First Name is required"),
+    mail_from_name_last: z.string().min(1, "Last Name is required"),
+    email: z.string().email("Invalid email address"),
+
+    // 3.2 Incoming Server (IMAP)
+    imap_host: z.string().min(1, "IMAP Host is required"),
+    imap_port: z.string().min(1, "IMAP Port is required"),
+    imap_encryption: z.boolean(), // SSL/TLS
+
+    // 3.3 Outgoing Server (SMTP)
+    mail_host: z.string().min(1, "SMTP Host is required"),
+    mail_port: z.string().min(1, "SMTP Port is required"),
+    smtp_encryption: z.boolean(), // SSL/TLS
+    status: z.boolean().default(true), // UI toggle, map to active/inactive
+})
+
+type FormValues = z.infer<typeof formSchema>
+
+interface ConnectIMAPSMTPProps {
+    accounts: EmailSettingsPayload[]
+    open: boolean
+    setOpen: (open: boolean) => void
+    setViewOpen: (open: boolean) => void
+    viewOpen: boolean
+    setConnecting: (loading: boolean) => void
+    setDisconnecting: (loading: boolean) => void
+    refreshData: () => void
+}
+
+export const ConnectIMAPSMTP = ({
+    accounts,
+    open,
+    setOpen,
+    setViewOpen,
+    viewOpen,
+    setConnecting,
+    setDisconnecting,
+    refreshData
+}: ConnectIMAPSMTPProps) => {
+    const [selectedAccount, setSelectedAccount] = useState<EmailSettingsPayload | null>(null)
+    const [openDelete, setOpenDelete] = useState(false)
+
+    const form = useForm<FormValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            imap_username: "",
+            imap_password: "",
+            use_same_login: true,
+            mail_username: "",
+            mail_password: "",
+            mail_from_name_first: "",
+            mail_from_name_last: "",
+            email: "",
+            imap_host: "",
+            imap_port: "993",
+            imap_encryption: true,
+            mail_host: "",
+            mail_port: "587",
+            smtp_encryption: true,
+            status: true,
+        },
+    })
+
+    const useSameLogin = form.watch("use_same_login")
+    const imapEncryption = form.watch("imap_encryption")
+    const smtpEncryption = form.watch("smtp_encryption")
+
+    // IMAP Port Auto-suggest
+    useEffect(() => {
+        form.setValue("imap_port", imapEncryption ? "993" : "143")
+    }, [imapEncryption, form])
+
+    // SMTP Port Auto-suggest
+    useEffect(() => {
+        form.setValue("mail_port", smtpEncryption ? "587" : "25")
+    }, [smtpEncryption, form])
+
+    const onSubmit = async (values: FormValues) => {
+        setConnecting(true)
+        try {
+            const payload: EmailSettingsPayload = {
+                ...values,
+                provider: "custom",
+                mail_mailer: "smtp",
+                mail_from_name: `${values.mail_from_name_first} ${values.mail_from_name_last}`,
+                mail_from_address: values.email,
+                imap_encryption: values.imap_encryption ? "ssl" : "none",
+                smtp_encryption: values.smtp_encryption,
+                mail_encryption: values.smtp_encryption ? "tls" : "none",
+                mail_username: values.use_same_login ? values.imap_username : values.mail_username,
+                mail_password: values.use_same_login ? values.imap_password : values.mail_password,
+                status: values.status ? "active" : "inactive",
+            }
+
+            if (selectedAccount?.id) {
+                await updateEmailSettings(selectedAccount.id, payload)
+            } else {
+                await saveEmailSettings(payload)
+            }
+
+            toast.success(selectedAccount?.id ? "Account updated successfully" : "Account connected successfully")
+            setOpen(false)
+            refreshData()
+        } catch (_error) {
+            toast.error("Failed to save configuration")
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDelete = async () => {
+        if (!selectedAccount?.id) return
+        setDisconnecting(true)
+        try {
+            await deleteEmailSettings(selectedAccount.id)
+            setOpenDelete(false)
+            toast.success("Account deleted successfully")
+            refreshData()
+            if (accounts.length <= 1) {
+                setViewOpen(false)
+            }
+        } catch {
+            toast.error("Failed to delete account")
+        } finally {
+            setDisconnecting(false)
+        }
+    }
+
+    const openAddAccount = () => {
+        setSelectedAccount(null)
+        form.reset({
+            imap_username: "",
+            imap_password: "",
+            use_same_login: true,
+            mail_username: "",
+            mail_password: "",
+            mail_from_name_first: "",
+            mail_from_name_last: "",
+            email: "",
+            imap_host: "",
+            imap_port: "993",
+            imap_encryption: true,
+            mail_host: "",
+            mail_port: "587",
+            smtp_encryption: true,
+            status: true,
+        })
+        setOpen(true)
+    }
+
+    const openEditAccount = (account: EmailSettingsPayload) => {
+        setSelectedAccount(account)
+        const names = (account.mail_from_name as string)?.split(" ") || ["", ""]
+        const isEncrypted = (val: string | boolean | undefined | null) => 
+            val === "ssl" || val === "tls" || val === true || val === "true"
+
+        form.reset({
+            ...(account as unknown as FormValues),
+            mail_from_name_first: names[0] as string,
+            mail_from_name_last: (names[1] || "") as string,
+            email: (account.email || account.mail_from_address) as string,
+            imap_encryption: isEncrypted(account.imap_encryption),
+            smtp_encryption: isEncrypted(account.smtp_encryption) || account.mail_port === "587",
+            imap_port: account.imap_port?.toString() || "993",
+            mail_port: account.mail_port?.toString() || "587",
+            use_same_login: account.use_same_login === true || (account.use_same_login as any) === "true",
+            status: account.status !== "inactive",
+        })
+        setOpen(true)
+    }
+
+    return (
+        <>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>{selectedAccount ? "Edit Account" : "Connect New Account"}</DialogTitle>
+                    </DialogHeader>
+
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+                            {/* 1. IMAP Login Details */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold border-b pb-2">1. IMAP Login Details (Incoming Mail)</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <FormField
+                                        control={form.control}
+                                        name="imap_username"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>IMAP Username</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="user@domain.com" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name="imap_password"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>IMAP Password</FormLabel>
+                                                <FormControl>
+                                                    <Input type="password" placeholder="********" {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                </div>
+                                <FormField
+                                    control={form.control}
+                                    name="use_same_login"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border rounded-md">
+                                            <FormControl>
+                                                <Checkbox
+                                                    checked={field.value}
+                                                    onCheckedChange={field.onChange}
+                                                />
+                                            </FormControl>
+                                            <div className="space-y-1 leading-none">
+                                                <FormLabel>Use same login for SMTP (Recommended)</FormLabel>
+                                                <p className="text-sm text-muted-foreground">
+                                                    If checked, SMTP Username & Password will match IMAP.
+                                                </p>
+                                            </div>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+
+                            {/* 2. SMTP Login Details */}
+                            {!useSameLogin && (
+                                <div className="space-y-4">
+                                    <h3 className="text-lg font-semibold border-b pb-2">2. SMTP Login Details (Outgoing Mail)</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_username"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>SMTP Username</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="user@domain.com" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_password"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>SMTP Password</FormLabel>
+                                                    <FormControl>
+                                                        <Input type="password" placeholder="********" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* 3. Connect Your Email */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold border-b pb-2">3. Connect Your Email via IMAP & SMTP</h3>
+
+                                {/* 3.1 Sender Info */}
+                                <div className="space-y-3">
+                                    <h4 className="font-medium text-sm text-muted-foreground">3.1 Sender Information</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_from_name_first"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>First Name</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="John" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_from_name_last"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Last Name</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="Doe" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="email"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Sender Email Address</FormLabel>
+                                                    <FormControl>
+                                                        <Input type="email" placeholder="support@domain.com" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* 3.2 Incoming Server (IMAP) */}
+                                <div className="space-y-3">
+                                    <h4 className="font-medium text-sm text-muted-foreground">3.2 Incoming Server (IMAP Settings)</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <FormField
+                                            control={form.control}
+                                            name="imap_host"
+                                            render={({ field }) => (
+                                                <FormItem className="md:col-span-1">
+                                                    <FormLabel>IMAP Host</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="imap.gmail.com" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="imap_port"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>IMAP Port</FormLabel>
+                                                    <FormControl>
+                                                        <Input type="number" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="imap_encryption"
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <FormLabel className="cursor-pointer">🔐 Enable TLS/SSL</FormLabel>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* 3.3 Outgoing Server (SMTP) */}
+                                <div className="space-y-3">
+                                    <h4 className="font-medium text-sm text-muted-foreground">3.3 Outgoing Server (SMTP Settings)</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_host"
+                                            render={({ field }) => (
+                                                <FormItem className="md:col-span-1">
+                                                    <FormLabel>SMTP Host</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="smtp.gmail.com" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="mail_port"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>SMTP Port</FormLabel>
+                                                    <FormControl>
+                                                        <Input type="number" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="smtp_encryption"
+                                            render={({ field }) => (
+                                                <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value}
+                                                            onCheckedChange={field.onChange}
+                                                        />
+                                                    </FormControl>
+                                                    <FormLabel className="cursor-pointer">🔐 Enable TLS/SSL</FormLabel>
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <FormField
+                                control={form.control}
+                                name="status"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border rounded-md bg-muted/20">
+                                        <FormControl>
+                                            <Checkbox
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                            />
+                                        </FormControl>
+                                        <div className="space-y-1 leading-none">
+                                            <FormLabel>Enable Account</FormLabel>
+                                            <p className="text-sm text-muted-foreground">
+                                                If disabled, this account will not be used for sending or receiving emails.
+                                            </p>
+                                        </div>
+                                    </FormItem>
+                                )}
+                            />
+
+                            <DialogFooter>
+                                <Button type="submit" className="w-full">
+                                    {selectedAccount ? "Update Account" : "Connect Email Account"}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
+                </DialogContent>
+            </Dialog>
+
+            {/* View Accounts List */}
+            <Dialog open={viewOpen} onOpenChange={setViewOpen}>
+                <DialogContent className="sm:max-w-[700px] max-h-[80vh] flex flex-col">
+                    <DialogHeader className="flex flex-row items-center justify-between pr-8">
+                        <DialogTitle>Connected Email Accounts</DialogTitle>
+                        <Button 
+                            variant="default" 
+                            size="sm" 
+                            onClick={openAddAccount}
+                            className="bg-blue-600 hover:bg-blue-700"
+                        >
+                            <Edit className="h-4 w-4 mr-2" /> Add New Account
+                        </Button>
+                    </DialogHeader>
+
+                    <div className="flex-1 overflow-y-auto space-y-3 mt-4 pr-1">
+                        {accounts.length === 0 ? (
+                            <div className="text-center py-8 text-muted-foreground">
+                                No accounts connected yet.
+                            </div>
+                        ) : (
+                            accounts.map((account) => (
+                                <div key={account.id} className="border rounded-lg p-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                                    <div className="flex items-center space-x-4">
+                                        <div className="bg-blue-100 p-2 rounded-full">
+                                            <CheckCircle2 className="h-6 w-6 text-blue-600" />
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center space-x-2">
+                                                <p className="font-semibold text-sm">{account.email || account.mail_from_address}</p>
+                                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium uppercase ${account.status === 'inactive' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
+                                                    {account.status === 'inactive' ? 'Disabled' : 'Enabled'}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-muted-foreground">{account.mail_from_name} • {account.mail_host}:{account.mail_port}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <Button 
+                                            variant="ghost" 
+                                            size="icon" 
+                                            onClick={() => openEditAccount(account)}
+                                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                        >
+                                            <Edit className="h-4 w-4" />
+                                        </Button>
+                                        <Button 
+                                            variant="ghost" 
+                                            size="icon" 
+                                            onClick={() => {
+                                                setSelectedAccount(account)
+                                                setOpenDelete(true)
+                                            }}
+                                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </DialogContent>
+            </Dialog>
+
+            <DeleteConfirmDialog
+                open={openDelete}
+                onOpenChange={setOpenDelete}
+                onConfirm={handleDelete}
+            />
+        </>
+    )
+}
