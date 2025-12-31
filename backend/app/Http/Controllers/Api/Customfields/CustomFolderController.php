@@ -54,6 +54,26 @@ class CustomFolderController extends Controller
             "No custom folders found."
         );
     }
+    public function indexByType(Request $request)
+    {
+        $query = CustomFolder::select(
+            'id',
+            'key',
+            'deletable',
+            'type',
+            'fields',
+            'created_at',
+            'updated_at'
+        );
+        $perPage = min((int) $request->get('per_page', 10), 100);
+        $data = $query->with('customFolderFields')->orderBy('id')->paginate($perPage);
+        return $this->customFieldsService->jsonResponse(
+            \App\Http\Resources\CustomFolderResource::collection($data),
+            "Custom folders fetched successfully.",
+            "No custom folders found."
+        );
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

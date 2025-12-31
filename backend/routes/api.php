@@ -310,6 +310,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
         });
         Route::prefix('custom-folders')->group(function () {
+            Route::get('/all', [CustomFolderController::class, 'indexByType']);
             Route::get('/types', [CustomFolderController::class, 'getTypes']);
             Route::post('/restore/{id}', [CustomFolderController::class, 'restore']);
             Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
