@@ -319,6 +319,10 @@ const MyProfile = () => {
         setNewPassword(password)
         const error = validatePassword(password)
         setPasswordError(error)
+        setErrors((prev) => ({
+            ...prev,
+            newPassword: ''
+        }));
         // Also validate confirm password when password changes
         if (confirmPassword && password !== confirmPassword) {
             setConfirmPasswordError('Confirm password must match new password.')
@@ -480,11 +484,11 @@ const MyProfile = () => {
             const message = err?.response?.data?.message;
             toast.error(message, { duration: 3000 });
             if (message?.toLowerCase().includes("current password")) {
-                toast.error(message, { duration: 3000 });
+                // toast.error(message, { duration: 3000 });
                 setErrors((prev) => ({ ...prev, currentPassword: message }));
             }
             if (message?.toLowerCase().includes("password")) {
-                toast.error(message, { duration: 3000 });
+                // toast.error(message, { duration: 3000 });
                 setErrors((prev) => ({ ...prev, newPassword: message }));
             }
         }
@@ -950,7 +954,7 @@ const MyProfile = () => {
                             </div>
 
                             {isCalendarDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredCalendars.length > 0 ? (
                                         filteredCalendars.map((cal) => (
                                             <div
@@ -1009,7 +1013,7 @@ const MyProfile = () => {
                             </div>
 
                             {isLanguageDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredLanguages.length > 0 ? (
                                         filteredLanguages.map((lan) => (
                                             <div
@@ -1069,7 +1073,7 @@ const MyProfile = () => {
                             </div>
 
                             {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
                                         filteredTimeZones.map((tz) => (
                                             <div
@@ -1121,7 +1125,7 @@ const MyProfile = () => {
                                 )}
                                 <button
                                     type="button"
-                                    className="absolute inset-y-0 right-0 pr-3 flex items-center z-10"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center z-8 h-[36px]"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? (
@@ -1139,7 +1143,7 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                                {t("user_profile.placeholder_password")}
+                                {t("user_profile.label_new_password")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
@@ -1152,7 +1156,7 @@ const MyProfile = () => {
                                 />
                                 <button
                                     type='button'
-                                    className='absolute inset-y-0 right-0 flex items-center pr-3 z-10'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-3 z-8 h-[36px]'
                                     onClick={() => setShowNewPassword(!showNewPassword)}
                                 >
                                     {showNewPassword ? (
@@ -1184,14 +1188,14 @@ const MyProfile = () => {
                             {/* Password requirements checklist */}
                             {newPassword.length > 0 && (
                                 <div className="mt-2 space-y-1">
-                                    <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
+                                    {/* <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
                                         {t("user_profile.requirements")}
-                                    </div>
-                                    <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
+                                    </div> */}
+                                    {/* <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
                                         {t("user_profile.requirements_char")}
-                                    </div>
+                                    </div> */}
                                 </div>
                             )}
 
@@ -1222,7 +1226,7 @@ const MyProfile = () => {
                                 />
                                 <button
                                     type='button'
-                                    className='absolute inset-y-0 right-0 flex items-center pr-4 z-10'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-4 z-8 h-[36px]'
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
                                     {showConfirmPassword ? (
@@ -1247,7 +1251,7 @@ const MyProfile = () => {
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
                                 <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
-                                    {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'}
+                                    {/* {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'} */}
                                 </p>
                             )}
 

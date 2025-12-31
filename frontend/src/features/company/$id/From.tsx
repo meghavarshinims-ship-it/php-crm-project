@@ -762,7 +762,7 @@ const AddCompanyForm: React.FC = () => {
                                 onKeyDown={preventLeadingSpace(field.value)}
                               />
                               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500">
-                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                {showPassword ?  <Eye size={18} />  : <EyeOff size={18} />}
                               </button>
                             </div>
                           </FormControl>
@@ -798,7 +798,7 @@ const AddCompanyForm: React.FC = () => {
                                 onKeyDown={preventLeadingSpace(field.value)}
                               />
                               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
-                                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                {showConfirmPassword ? <Eye size={18} />  : <EyeOff size={18} />}
                               </button>
                             </div>
                           </FormControl>
