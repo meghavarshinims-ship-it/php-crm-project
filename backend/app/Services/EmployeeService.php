@@ -35,7 +35,7 @@ class EmployeeService
             ]);
         $user = auth()->user();
  
-        $query = Employee::with(["calendar","language",'role','country','city','state']);
+        $query = Employee::with(["calendar","language",'role','country','city','state','appointments']);
  
         if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
             $employee = Employee::find($user->id);
