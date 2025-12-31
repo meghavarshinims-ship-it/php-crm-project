@@ -315,7 +315,7 @@ const MyProfile = () => {
 
 
     useEffect(() => {
-        getAllApis({sort_by: "latest"});
+        getAllApis({sort_by: "asc"});
 
     }, []);
 
