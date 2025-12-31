@@ -52,6 +52,7 @@ class EmailLogController extends Controller
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
         ->where('status', EmailLog::STATUS_RECEIVED)
+ 
         ->whereIn('id', function ($q) {
             $q->selectRaw('MAX(id)')
               ->from('email_logs')

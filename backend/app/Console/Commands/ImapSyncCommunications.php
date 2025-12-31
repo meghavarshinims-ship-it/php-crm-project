@@ -163,17 +163,65 @@ class ImapSyncCommunications extends Command
                 $decodedSubject .= $element->text;
             }
 
+            // Remove [Bracketed Text] prefix if present (common in automated mails)
+            $decodedSubject = preg_replace('/^\[.*?\]\s*/', '', $decodedSubject);
+
+            // Filter: Block System/Automated Emails
+            $systemSenders = ['cpanel', 'no-reply', 'noreply', 'mailer-daemon', 'postmaster'];
+            $fromUser = strtolower($header->from[0]->mailbox);
+            if (in_array($fromUser, $systemSenders) || stripos($decodedSubject, 'Client configuration settings') !== false) {
+                 $logMsg = "Processing: $decodedSubject | MsgID: $messageId";
+                 $this->info($logMsg);
+                 file_put_contents('imap_debug.log', $logMsg . " -> SKIPPED (System/Automated Email from $fromEmail)" . PHP_EOL, FILE_APPEND);
+                 continue;
+            }
+
+            // Filter: Ensure the email is actually TO the connected account
+            // This prevents importing spam or irrelevant mails if using a catch-all or alias
+            $connectedEmail = strtolower(trim($integration->connected_account));
+            $isRelevant = false;
+            
+            // Check TO addresses
+            if (isset($header->to)) {
+                foreach ($header->to as $toObj) {
+                    $addr = strtolower($toObj->mailbox . '@' . $toObj->host);
+                    if ($addr === $connectedEmail) {
+                        $isRelevant = true;
+                        break;
+                    }
+                }
+            }
+            
+            // Check CC addresses (optional, but good practice if cc'd)
+            if (!$isRelevant && isset($header->cc)) {
+                foreach ($header->cc as $ccObj) {
+                    $addr = strtolower($ccObj->mailbox . '@' . $ccObj->host);
+                    if ($addr === $connectedEmail) {
+                        $isRelevant = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!$isRelevant) {
+                 $logMsg = "Processing: $decodedSubject | MsgID: $messageId"; 
+                 $this->info($logMsg);
+                 file_put_contents('imap_debug.log', $logMsg . " -> SKIPPED (Not addressed to $connectedEmail)" . PHP_EOL, FILE_APPEND);
+                 continue;
+            }
+
             $logMsg = "Processing: $decodedSubject | MsgID: $messageId | InReplyTo: $inReplyTo | Refs: $references";
             $this->info($logMsg);
             file_put_contents('imap_debug.log', $logMsg . PHP_EOL, FILE_APPEND);
             
-            // Check if existing
-            $existingLog = EmailLog::where('message_id', $messageId)
-                ->orWhere('message_id', "<$messageId>")
-                ->first();
+            // Check if existing (including deleted)
+            $existingLog = EmailLog::withTrashed()->where(function($q) use ($messageId) {
+                $q->where('message_id', $messageId)
+                  ->orWhere('message_id', "<$messageId>");
+            })->first();
 
             if ($existingLog) {
-                file_put_contents('imap_debug.log', "  -> Already exists. Skipping." . PHP_EOL, FILE_APPEND);
+                file_put_contents('imap_debug.log', "  -> Already exists (ID: {$existingLog->id}). Skipping." . PHP_EOL, FILE_APPEND);
                 continue; 
             }
 
@@ -181,9 +229,11 @@ class ImapSyncCommunications extends Command
             $parentLog = null;
             
             if ($inReplyTo) {
-                $parentLog = EmailLog::where('message_id', $inReplyTo)
-                    ->orWhere('message_id', "<$inReplyTo>")
-                    ->first();
+                $parentLog = EmailLog::withTrashed()->where(function($q) use ($inReplyTo) {
+                    $q->where('message_id', $inReplyTo)
+                      ->orWhere('message_id', "<$inReplyTo>");
+                })->first();
+                
                 if ($parentLog) file_put_contents('imap_debug.log', "  -> Matched via In-Reply-To ($inReplyTo)" . PHP_EOL, FILE_APPEND);
             }
 
@@ -193,9 +243,11 @@ class ImapSyncCommunications extends Command
                     $cleanRefId = trim($refId, '<>');
                     if (empty($cleanRefId)) continue;
                     
-                    $parentLog = EmailLog::where('message_id', $cleanRefId)
-                         ->orWhere('message_id', "<$cleanRefId>")
-                         ->first();
+                    $parentLog = EmailLog::withTrashed()->where(function($q) use ($cleanRefId) {
+                        $q->where('message_id', $cleanRefId)
+                          ->orWhere('message_id', "<$cleanRefId>");
+                    })->first();
+                    
                     if ($parentLog) {
                         file_put_contents('imap_debug.log', "  -> Matched via References: $cleanRefId" . PHP_EOL, FILE_APPEND);
                         break;
@@ -206,11 +258,22 @@ class ImapSyncCommunications extends Command
             // Fallback to Subject Match
             if (!$parentLog) {
                  $cleanSubject = preg_replace('/^(Re|Fwd|Fw):\s*/i', '', trim($decodedSubject));
-                 $parentLog = EmailLog::where('subject', $cleanSubject)
-                    ->orWhere('subject', 'Re: ' . $cleanSubject)
+                 $parentLog = EmailLog::withTrashed()
+                    ->where(function($q) use ($cleanSubject) {
+                        $q->where('subject', $cleanSubject)
+                          ->orWhere('subject', 'Re: ' . $cleanSubject);
+                    })
                     ->orderBy('id', 'desc')
                     ->first();
                  if ($parentLog) file_put_contents('imap_debug.log', "  -> Matched via Subject: $cleanSubject" . PHP_EOL, FILE_APPEND);
+            }
+
+            // Check if parent is deleted
+            if ($parentLog && $parentLog->trashed()) {
+                $logMsg = "  -> Parent matched but DELETED (ID: {$parentLog->id}). Skipping.";
+                $this->info($logMsg);
+                file_put_contents('imap_debug.log', $logMsg . PHP_EOL, FILE_APPEND);
+                continue; 
             }
 
             // Create Log regardless of match (orphaned if no parent)
@@ -221,12 +284,13 @@ class ImapSyncCommunications extends Command
 
             $newLog = new EmailLog();
             // If parent found, inherit; else try to guess or defaults
-       //     $newLog->company_id = $parentLog ? $parentLog->company_id : $company->id;
+            // $newLog->company_id = $parentLog ? $parentLog->company_id : $company->id;
             $newLog->contact_id = $parentLog ? $parentLog->contact_id : null;
             $newLog->agent_id = $parentLog ? $parentLog->agent_id : null;
-            $newLog->connected_email = $integration->connected_account;
             
-          //  $newLog->from_email = $fromEmail;
+            // $newLog->from_email = $fromEmail;
+            $newLog->connected_email = $integration->connected_account; 
+
             $newLog->to_email = $integration->connected_account; 
             $newLog->subject = $decodedSubject; // Use decoded!
             $newLog->body = $body ?: '(No Content)';

@@ -63,6 +63,11 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         return $this->hasMany(EmailLog::class, 'parent_id')->orderBy('received_at', 'asc');
     }
 
+    public function parent()
+    {
+        return $this->belongsTo(EmailLog::class, 'parent_id');
+    }
+
     public function agent()
     {
         return $this->belongsTo(Employee::class, "agent_id");
@@ -1230,6 +1235,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $form_email = $request->from_email;
         }
         $from_email_address = $form_email;
+
+
+        
         if(empty($from_email_address)){
             $integration = Integration::where("master_id", $user->id)
             ->where("provider", Integration::PROVIDER_OUTLOOK)
@@ -1247,10 +1255,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
             return Integration::PROVIDER_OUTLOOK;
         }else{
-            $integration = Integration::where("master_id", $user->id)
-            ->where("connected_account", $from_email_address)
+            $integration = Integration::where("connected_account", $from_email_address)
+            ->where(function($q) use ($user) {
+                $q->where("master_id", $user->id)
+                  ->orWhere("master_id", 0); // Company-wide integrations (IMAP/SMTP)
+            })
             ->first();
             
+            if (!$integration) {
+                return "system";
+            }
            
             return $integration->provider;
         }
