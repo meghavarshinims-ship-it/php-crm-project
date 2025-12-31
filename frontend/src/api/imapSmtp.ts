@@ -1,7 +1,7 @@
 import axios from "axios"
 
 export interface EmailSettingsPayload {
-    provider: "custom"
+    provider: "custom" | "imap_smtp"
     mail_mailer: string
     mail_host: string
     mail_port: string
