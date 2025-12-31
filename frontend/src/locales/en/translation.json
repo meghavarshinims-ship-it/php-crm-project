@@ -3984,6 +3984,22 @@
     "add_new_account": "Add New Account",
     "no_accounts": "No accounts connected yet.",
     "enabled": "Enabled",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "toast_connect_success": "Account connected successfully",
+    "toast_update_success": "Account updated successfully",
+    "toast_save_failed": "Failed to save configuration",
+    "toast_delete_success": "Account deleted successfully",
+    "toast_delete_failed": "Failed to delete account",
+    "validation": {
+      "imap_username_required": "IMAP username is required",
+      "imap_password_required": "IMAP password is required",
+      "first_name_required": "First name is required",
+      "last_name_required": "Last name is required",
+      "invalid_email": "Invalid email address",
+      "imap_host_required": "IMAP host is required",
+      "imap_port_required": "IMAP port is required",
+      "smtp_host_required": "SMTP host is required",
+      "smtp_port_required": "SMTP port is required"
+    }
   }
 }

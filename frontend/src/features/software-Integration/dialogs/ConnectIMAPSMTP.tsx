@@ -29,8 +29,8 @@ import { useTranslation } from "react-i18next"
 
 const formSchema = z.object({
     // 1. IMAP Login Details
-    imap_username: z.string().min(1, "IMAP Username is required"),
-    imap_password: z.string().min(1, "IMAP Password is required"),
+    imap_username: z.string().min(1, "email_account.validation.imap_username_required"),
+    imap_password: z.string().min(1, "email_account.validation.imap_password_required"),
     use_same_login: z.boolean(),
 
     // 2. SMTP Login Details
@@ -39,18 +39,18 @@ const formSchema = z.object({
 
     // 3. Connect Your Email
     // 3.1 Sender Info
-    mail_from_name_first: z.string().min(1, "First Name is required"),
-    mail_from_name_last: z.string().min(1, "Last Name is required"),
-    email: z.string().email("Invalid email address"),
+    mail_from_name_first: z.string().min(1, "email_account.validation.first_name_required"),
+    mail_from_name_last: z.string().min(1, "email_account.validation.last_name_required"),
+    email: z.string().email("email_account.validation.invalid_email"),
 
     // 3.2 Incoming Server (IMAP)
-    imap_host: z.string().min(1, "IMAP Host is required"),
-    imap_port: z.string().min(1, "IMAP Port is required"),
+    imap_host: z.string().min(1, "email_account.validation.imap_host_required"),
+    imap_port: z.string().min(1, "email_account.validation.imap_port_required"),
     imap_encryption: z.boolean(), // SSL/TLS
 
     // 3.3 Outgoing Server (SMTP)
-    mail_host: z.string().min(1, "SMTP Host is required"),
-    mail_port: z.string().min(1, "SMTP Port is required"),
+    mail_host: z.string().min(1, "email_account.validation.smtp_host_required"),
+    mail_port: z.string().min(1, "email_account.validation.smtp_port_required"),
     smtp_encryption: z.boolean(), // SSL/TLS
     status: z.boolean().default(true), // UI toggle, map to active/inactive
 })
@@ -142,11 +142,20 @@ export const ConnectIMAPSMTP = ({
                 await saveEmailSettings(payload)
             }
 
-            toast.success(selectedAccount?.id ? "Account updated successfully" : "Account connected successfully", { duration: 3000 })
+            toast.success(
+                selectedAccount?.id
+                    ? t("email_account.toast_update_success")
+                    : t("email_account.toast_connect_success"),
+                { duration: 3000 }
+            )
+
             setOpen(false)
             refreshData()
         } catch (_error) {
-            toast.error("Failed to save configuration", { duration: 3000 })
+            toast.error(
+                t("email_account.toast_save_failed"),
+                { duration: 3000 }
+            )
         } finally {
             setConnecting(false)
             setIsSaving(false)
@@ -160,13 +169,19 @@ export const ConnectIMAPSMTP = ({
         try {
             await deleteEmailSettings(selectedAccount.id)
             setOpenDelete(false)
-            toast.success("Account deleted successfully", { duration: 3000 })
+            toast.success(
+                t("email_account.toast_delete_success"),
+                { duration: 3000 }
+            )
             refreshData()
             if (accounts.length <= 1) {
                 setViewOpen(false)
             }
         } catch {
-            toast.error("Failed to delete account", { duration: 3000 })
+            toast.error(
+                t("email_account.toast_delete_failed"),
+                { duration: 3000 }
+            )
         } finally {
             setDisconnecting(false)
             setIsDeleting(false)
@@ -218,6 +233,17 @@ export const ConnectIMAPSMTP = ({
 
     const { t } = useTranslation();
 
+    function TranslatedFormMessage({ message }: { message?: string }) {
+        const { t } = useTranslation()
+        if (!message) return null
+        return (
+            <p className="text-sm font-medium text-destructive">
+                {t(message)}
+            </p>
+        )
+    }
+
+
     return (
         <>
             <Dialog open={open} onOpenChange={setOpen}>
@@ -249,7 +275,9 @@ export const ConnectIMAPSMTP = ({
                                                 <FormControl>
                                                     <Input placeholder="user@domain.com" {...field} />
                                                 </FormControl>
-                                                <FormMessage />
+                                                <TranslatedFormMessage
+                                                    message={form.formState.errors.imap_username?.message}
+                                                />
                                             </FormItem>
                                         )}
                                     />
@@ -263,7 +291,9 @@ export const ConnectIMAPSMTP = ({
                                                 <FormControl>
                                                     <Input type="password" placeholder="********" {...field} />
                                                 </FormControl>
-                                                <FormMessage />
+                                                <TranslatedFormMessage
+                                                    message={form.formState.errors.imap_password?.message}
+                                                />
                                             </FormItem>
                                         )}
                                     />
@@ -305,7 +335,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input placeholder="user@domain.com" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_username?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -319,7 +351,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input type="password" placeholder="********" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_password?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -348,7 +382,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.first_name")} {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_from_name_first?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -362,7 +398,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input placeholder={t("email_account.last_name")} {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_from_name_last?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -376,7 +414,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input type="email" placeholder="support@domain.com" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.email?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -399,7 +439,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input placeholder="imap.gmail.com" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.imap_host?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -413,7 +455,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input type="number" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.imap_port?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -449,7 +493,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input placeholder="smtp.gmail.com" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_host?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
@@ -463,7 +509,9 @@ export const ConnectIMAPSMTP = ({
                                                     <FormControl>
                                                         <Input type="number" {...field} />
                                                     </FormControl>
-                                                    <FormMessage />
+                                                    <TranslatedFormMessage
+                                                        message={form.formState.errors.mail_port?.message}
+                                                    />
                                                 </FormItem>
                                             )}
                                         />
