@@ -114,7 +114,7 @@ export interface UpdateFolderDto extends Partial<CreateFolderDto> {
 
 // ✅ Updated MetaShape to match your pagination structure
 export interface MetaShape {
-    pagination: {
+    meta: {
         current_page: number;
         per_page: number;
         total: number;

@@ -5,17 +5,19 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Search, Plus, FolderPlus, Download } from 'lucide-react';
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
+
 import { customFieldsColumns, foldersColumns } from './columns';
 import { AddFieldDialog } from './dialogs/AddFieldDialog';
 import { EditFieldDialog } from './dialogs/EditFieldDialog';
 import { AddFolderDialog } from './dialogs/AddFolderDialog';
 import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
-import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
 import { exportFieldsToCSV, downloadCSV, debounce } from '../utils/custom-fields.utils';
-import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { EmptyState } from './EmptyState';
 import { BulkActions } from './BulkActions';
+import { TableLoadingSkeleton } from './LoadingSkeleton';
+import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
+import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
 
 export function CustomFieldsList() {
     // const { t } = useTranslation();
@@ -25,9 +27,20 @@ export function CustomFieldsList() {
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
     const [editingField, setEditingField] = useState<CustomField | null>(null);
+    const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
     const [fieldsData, setFieldsData] = useState<CustomField[]>([]);
     const [foldersData, setFoldersData] = useState<Folder[]>([]);
-    const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handlePageChange = (newPage: number) => {
+        setPage(newPage);
+        setIsLoading(true);
+    };
+
+    const handleDataLoad = (setData: any) => (data: any) => {
+        setData(data);
+        setIsLoading(false);
+    };
 
     // Build filters based on active tab
     const filters: CustomFieldsFilters = useMemo(() => ({
@@ -40,7 +53,7 @@ export function CustomFieldsList() {
     const handleSearchChange = useMemo(
         () => debounce((value: string) => {
             setSearch(value);
-            setPage(1);
+            handlePageChange(1);
         }, 300),
         []
     );
@@ -97,7 +110,7 @@ export function CustomFieldsList() {
             <div className="flex items-center justify-between">
                 <Tabs value={activeTab} onValueChange={(v) => {
                     setActiveTab(v as any);
-                    setPage(1);
+                    handlePageChange(1);
                     setSelectedFieldIds([]);
                 }}>
                     <TabsList className='flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none'>
@@ -160,7 +173,7 @@ export function CustomFieldsList() {
             {/* Tabs */}
             <Tabs value={activeTab} onValueChange={(v) => {
                 setActiveTab(v as any);
-                setPage(1);
+                handlePageChange(1);
                 setSelectedFieldIds([]);
             }}>
                 <div className="flex items-center justify-between">
@@ -188,27 +201,40 @@ export function CustomFieldsList() {
                     </div>
                 </div>
 
+
+
                 {/* All Fields Tab */}
                 <TabsContent value="all" className="space-y-4">
-                    <CommonTable
-                        columns={customFieldsColumns}
-                        data={fieldsData}
-                        onRowClick={handleRowClick}
-                        emptyState={
-                            <EmptyState
-                                type="fields"
-                                onAddField={() => setShowAddFieldDialog(true)}
-                            />
-                        }
-                    />
+                    {isLoading ? (
+                        <TableLoadingSkeleton />
+                    ) : (
+                        <CommonTable
+                            columns={customFieldsColumns}
+                            data={fieldsData}
+                            onRowClick={handleRowClick}
+                            emptyState={
+                                <EmptyState
+                                    type="fields"
+                                    onAddField={() => setShowAddFieldDialog(true)}
+                                />
+                            }
+                        />
+                    )}
 
                     <DataTableNewPagination
                         table={fieldsTable}
                         page={page}
-                        setPage={setPage}
+                        setPage={handlePageChange}
                         fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
-                        fetchPage={async (p, f) => await getCustomFields(p, { ...filters, ...f })}
-                        onPageData={setFieldsData}
+                        fetchPage={async (p, f) => {
+                            try {
+                                return await getCustomFields(p, { ...filters, ...f });
+                            } catch (e) {
+                                setIsLoading(false);
+                                throw e;
+                            }
+                        }}
+                        onPageData={handleDataLoad(setFieldsData)}
                         moduleKey="custom-fields"
                         filters={filters}
                     />
@@ -216,24 +242,35 @@ export function CustomFieldsList() {
 
                 {/* Folders Tab */}
                 <TabsContent value="folders" className="space-y-4">
-                    <CommonTable
-                        columns={foldersColumns}
-                        data={foldersData}
-                        emptyState={
-                            <EmptyState
-                                type="folders"
-                                onAddFolder={() => setShowAddFolderDialog(true)}
-                            />
-                        }
-                    />
+                    {isLoading ? (
+                        <TableLoadingSkeleton />
+                    ) : (
+                        <CommonTable
+                            columns={foldersColumns}
+                            data={foldersData}
+                            emptyState={
+                                <EmptyState
+                                    type="folders"
+                                    onAddFolder={() => setShowAddFolderDialog(true)}
+                                />
+                            }
+                        />
+                    )}
 
                     <DataTableNewPagination
                         table={foldersTable}
                         page={page}
-                        setPage={setPage}
+                        setPage={handlePageChange}
                         fetchMeta={async (f) => await getFoldersMeta({ ...filters, ...f })}
-                        fetchPage={async (p, f) => await getFolders(p, { ...filters, ...f })}
-                        onPageData={setFoldersData}
+                        fetchPage={async (p, f) => {
+                            try {
+                                return await getFolders(p, { ...filters, ...f });
+                            } catch (e) {
+                                setIsLoading(false);
+                                throw e;
+                            }
+                        }}
+                        onPageData={handleDataLoad(setFoldersData)}
                         moduleKey="custom-fields-folders"
                         filters={filters}
                     />
@@ -241,20 +278,31 @@ export function CustomFieldsList() {
 
                 {/* Deleted Fields Tab */}
                 <TabsContent value="deleted" className="space-y-4">
-                    <CommonTable
-                        columns={customFieldsColumns}
-                        data={fieldsData}
-                        onRowClick={handleRowClick}
-                        emptyState={<EmptyState type="deleted" />}
-                    />
+                    {isLoading ? (
+                        <TableLoadingSkeleton />
+                    ) : (
+                        <CommonTable
+                            columns={customFieldsColumns}
+                            data={fieldsData}
+                            onRowClick={handleRowClick}
+                            emptyState={<EmptyState type="deleted" />}
+                        />
+                    )}
 
                     <DataTableNewPagination
                         table={fieldsTable}
                         page={page}
-                        setPage={setPage}
+                        setPage={handlePageChange}
                         fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
-                        fetchPage={async (p, f) => await getCustomFields(p, { ...filters, ...f })}
-                        onPageData={setFieldsData}
+                        fetchPage={async (p, f) => {
+                            try {
+                                return await getCustomFields(p, { ...filters, ...f });
+                            } catch (e) {
+                                setIsLoading(false);
+                                throw e;
+                            }
+                        }}
+                        onPageData={handleDataLoad(setFieldsData)}
                         moduleKey="custom-fields-deleted"
                         filters={filters}
                     />

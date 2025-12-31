@@ -132,7 +132,7 @@ export const foldersColumns: ColumnDef<Folder>[] = [
                         <div className="flex flex-col">
                             {/* {canEdit && ( */}
                                 <Button
-                                    className="flex gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
+                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
                                     onClick={() => {
                                         
                                     }}
@@ -146,7 +146,7 @@ export const foldersColumns: ColumnDef<Folder>[] = [
 
                             {/* {canDelete && ( */}
                                 <Button
-                                    className="flex gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
+                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
                                     onClick={(event) => {
                                         event.stopPropagation();
                                     }}

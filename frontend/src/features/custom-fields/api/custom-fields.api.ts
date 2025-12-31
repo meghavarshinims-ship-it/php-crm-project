@@ -7,8 +7,8 @@ import {
     UpdateFieldDto,
     CreateFolderDto,
     UpdateFolderDto,
+    MetaShape,
 } from '../types/custom-fields.types';
-import { MetaShape } from '@/components/common-table/pagination/DataTableNewPagination';
 
 const BASE_URL = '/custom-fields';
 
@@ -43,7 +43,7 @@ export const getCustomFieldsMeta = async (
         params.append('is_deleted', filters.is_deleted.toString());
     }
 
-    const response = await axios.get(`${BASE_URL}/meta?${params.toString()}`);
+    const response = await axios.get(`${BASE_URL}?${params.toString()}`);
     return response.data;
 };
 
@@ -83,7 +83,8 @@ export const getFolders = async (
     if (filters?.search) params.append('search', filters.search);
     if (filters?.object) params.append('object', filters.object);
 
-    const response = await axios.get(`/custom-folders?${params.toString()}`);
+    const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
+    const response = await axios.get(`${url}?${params.toString()}`);
     return response.data.data;
 };
 
@@ -95,21 +96,37 @@ export const getFoldersMeta = async (
     if (filters?.search) params.append('search', filters.search);
     if (filters?.object) params.append('object', filters.object);
 
-    const response = await axios.get(`/custom-folders?${params.toString()}`);
+    const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
+    const response = await axios.get(`${url}?${params.toString()}`);
+    return response.data;
+};
+
+export const getFolder = async (id: number): Promise<Folder> => {
+    const response = await axios.get(`/custom-folders/${id}`);
+    return response.data.data;
+};
+
+export const getFolderTypes = async (): Promise<string[]> => {
+    const response = await axios.get(`/custom-folders/types`);
     return response.data;
 };
 
 export const createFolder = async (data: CreateFolderDto): Promise<Folder> => {
     const response = await axios.post(`/custom-folders`, data);
-    return response.data;
+    return response.data.data;
 };
 
 export const updateFolder = async (data: UpdateFolderDto): Promise<Folder> => {
     const { id, ...updateData } = data;
     const response = await axios.put(`/custom-folders/${id}`, updateData);
-    return response.data;
+    return response.data.data;
 };
 
-export const deleteFolder = async (id: string): Promise<void> => {
+export const deleteFolder = async (id: string | number): Promise<void> => {
     await axios.delete(`/custom-folders/${id}`);
+};
+
+export const restoreFolder = async (id: number): Promise<Folder> => {
+    const response = await axios.post(`/custom-folders/restore/${id}`);
+    return response.data.data;
 };
