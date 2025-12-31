@@ -4,6 +4,9 @@ import {
     updateCustomField,
     deleteCustomField,
     restoreCustomField,
+    bulkDeleteCustomFields,
+    bulkRestoreCustomFields,
+    bulkMoveCustomFields,
 } from '../api/custom-fields.api';
 import { UpdateFieldDto, CreateFolderFieldDto } from '../types/custom-fields.types';
 import { toast } from 'sonner'; // or your toast library
@@ -55,10 +58,48 @@ export const useCustomFieldMutations = () => {
         },
     });
 
+    // Bulk operations
+    const bulkDelete = useMutation({
+        mutationFn: (ids: string[]) => bulkDeleteCustomFields(ids),
+        onSuccess: (_, ids) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) moved to trash successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to delete fields', { duration: 3000 });
+        },
+    });
+
+    const bulkRestore = useMutation({
+        mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
+        onSuccess: (_, ids) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) restored successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to restore fields', { duration: 3000 });
+        },
+    });
+
+    const bulkMove = useMutation({
+        mutationFn: ({ ids, folderId }: { ids: string[], folderId: number }) =>
+            bulkMoveCustomFields(ids, folderId),
+        onSuccess: (_, { ids }) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) moved successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to move fields', { duration: 3000 });
+        },
+    });
+
     return {
         create,
         update,
         remove,
         restore,
+        bulkDelete,
+        bulkRestore,
+        bulkMove,
     };
 };

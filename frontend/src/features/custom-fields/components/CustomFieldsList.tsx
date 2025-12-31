@@ -37,11 +37,15 @@ import DataTableNewPagination from '@/components/common-table/pagination/DataTab
 import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta, getTrashedCustomFields, getTrashedCustomFieldsMeta } from '../api/custom-fields.api';
 import { useFolderMutations } from '../hooks/useFolders';
 import { useCustomFieldsStore } from '../store/custom-fields.store';
+import { useCustomFieldMutations } from '../hooks/useCustomFieldMutations';
 
 export function CustomFieldsList() {
     // const { t } = useTranslation();
     const { activeListTab: activeTab, setActiveListTab: setActiveTab } = useCustomFieldsStore();
     const { setEditingField: setEditFieldStore, setOpen: setEditFieldOpen } = useEditFieldStore();
+    const { bulkDelete, bulkRestore, bulkMove } = useCustomFieldMutations();
+    const { remove: removeFolder } = useFolderMutations();
+
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
@@ -59,8 +63,6 @@ export function CustomFieldsList() {
     const [folderFieldsPage, setFolderFieldsPage] = useState(1);
 
     const [isLoading, setIsLoading] = useState(false);
-
-    const { remove: removeFolder } = useFolderMutations();
 
     const handlePageChange = (newPage: number) => {
         setPage(newPage);
@@ -106,6 +108,38 @@ export function CustomFieldsList() {
             // handled by mutation
         }
     };
+
+    // Bulk operation handlers
+    const handleBulkDelete = async () => {
+        if (selectedFieldIds.length === 0) return;
+        try {
+            await bulkDelete.mutateAsync(selectedFieldIds);
+            setSelectedFieldIds([]);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
+    const handleBulkRestore = async () => {
+        if (selectedFieldIds.length === 0) return;
+        try {
+            await bulkRestore.mutateAsync(selectedFieldIds);
+            setSelectedFieldIds([]);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
+    const handleBulkMove = async (folderId: number) => {
+        if (selectedFieldIds.length === 0) return;
+        try {
+            await bulkMove.mutateAsync({ ids: selectedFieldIds, folderId });
+            setSelectedFieldIds([]);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
 
     // Build filters based on active tab
     const filters: CustomFieldsFilters = useMemo(() => ({
@@ -272,7 +306,10 @@ export function CustomFieldsList() {
                                                     size="icon"
                                                     className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
                                                     disabled={selectedFieldIds.length === 0}
-                                                // onClick={() => handleBulkMove()} 
+                                                    onClick={() => {
+                                                        handleBulkMove(0);
+                                                        console.log('Move to folder clicked');
+                                                    }}
                                                 >
                                                     <FolderInput className="h-4 w-4" />
                                                 </Button>
@@ -289,7 +326,7 @@ export function CustomFieldsList() {
                                                     size="icon"
                                                     className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
                                                     disabled={selectedFieldIds.length === 0}
-                                                // onClick={() => handleBulkDelete()}
+                                                    onClick={handleBulkDelete}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
@@ -309,7 +346,7 @@ export function CustomFieldsList() {
                                                 size="icon"
                                                 className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
                                                 disabled={selectedFieldIds.length === 0}
-                                            // onClick={() => handleBulkRestore()}
+                                                onClick={handleBulkRestore}
                                             >
                                                 <RotateCcw className="h-4 w-4" />
                                             </Button>

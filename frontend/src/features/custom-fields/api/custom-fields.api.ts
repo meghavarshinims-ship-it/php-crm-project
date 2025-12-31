@@ -103,6 +103,20 @@ export const restoreCustomField = async (id: string): Promise<CustomField> => {
     return response.data;
 };
 
+// Bulk operations
+export const bulkDeleteCustomFields = async (ids: string[]): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-delete`, { ids });
+};
+
+export const bulkRestoreCustomFields = async (ids: string[]): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-restore`, { ids });
+};
+
+export const bulkMoveCustomFields = async (ids: string[], folderId: number): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-move`, { ids, folder_id: folderId });
+};
+
+
 // ============ FOLDERS ============
 export const getFolders = async (
     page: number,
