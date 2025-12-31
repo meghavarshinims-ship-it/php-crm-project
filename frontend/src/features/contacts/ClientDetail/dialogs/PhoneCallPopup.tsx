@@ -138,7 +138,7 @@ export function PhoneCallPopup({
                             <Button
                                 // onClick={handleEndCall}
                                 onClick={handleEndCall}
-                                className="rounded-full w-14 h-14 flex items-center justify-center text-white hover:scale-105 transition-transform"
+                                className="rounded-full w-14 h-14 flex items-center justify-center text-white hover:scale-105 transition-transform bg-red-500 hover:bg-red-700"
                                 style={{ backgroundColor: "var(--crm-btn-color)" }}
                             >
                                 <PhoneOff className="w-6 h-6" />

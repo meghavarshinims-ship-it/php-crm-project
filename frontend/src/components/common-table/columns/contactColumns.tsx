@@ -130,7 +130,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black cursor-pointer"
+            className="font-bold text-black"
           >
             <div className="flex items-center gap-1">
               {t("contact.phone_no")}
@@ -209,7 +209,7 @@ export const getContactColumns = ({
         const { t } = useTranslation();
         return (
           <div
-            className="font-bold text-black cursor-pointer"
+            className="font-bold text-black"
           >
             <div className="flex items-center gap-1">
               {t("contact.created_by")}

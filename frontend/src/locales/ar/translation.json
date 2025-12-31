@@ -1378,7 +1378,7 @@
   "product_list": {
     "label_product_name": "اسم المنتج",
     "label_product_code": "رمز المنتج",
-    "label_product_active": "المنتج نشط",
+    "label_product_active": "حالة المنتج",
     "label_product_owner": "مالك المنتج",
     "button_add_product": "إضافة منتج",
     "product_header": "مركز المنتجات",
@@ -1427,7 +1427,9 @@
     "placeholder_handler": "اختر المسؤول",
     "placeholder_description": "أدخل وصفًا تفصيليًا للمنتج",
     "product_sucess": "تم حفظ المنتج بنجاح",
-    "product_update_sucess": "تم تحديث المنتج بنجاح",
+    "product_update_success": "تم تحديث المنتج بنجاح",
+    "product_deleted_success": "تم حذف المنتج بنجاح",
+    "products_deleted_success": "تم حذف المنتجات بنجاح",
     "active": "نشط",
     "inactive": "غير نشط",
     "manufacture_1": "المصنّع 1",
@@ -1543,7 +1545,9 @@
       "product_owner_required": "مالك المنتج مطلوب",
       "product_code_required": "رمز المنتج مطلوب",
       "product_active_required": "حالة المنتج مطلوبة",
-      "product_name_required": "اسم المنتج مطلوب"
+      "product_name_required": "اسم المنتج مطلوب",
+      "product_name_min": "اسم المنتج يجب أن يكون على الأقل 3 أحرف",
+      "product_name_max": "اسم المنتج يجب ألا يتجاوز 50 حرفًا"
     }
   },
   "sequence": {
@@ -1669,6 +1673,12 @@
     "learn_more": "تعلم المزيد",
     "sender_details": "تفاصيل المرسل",
     "contact": "جهة اتصال",
+    "edit_template": "تحرير القالب",
+    "editing": "جارٍ التحرير",
+    "html_content": "محتوى HTML",
+    "no_template_load": "لم يتم تحميل أي قالب",
+    "whatsapp_required": "قالب واتساب مطلوب",
+    "email_sucess": "تم حذف قالب البريد الإلكتروني بنجاح",
     "queue": {
       "monday": "الاثنين",
       "tuesday": "الثلاثاء",

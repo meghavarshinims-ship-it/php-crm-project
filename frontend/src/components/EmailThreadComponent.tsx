@@ -318,8 +318,11 @@ const EmailMessage: React.FC<{
                   {email.author}
                 </span>
                 {email.tagCount > 0 && (
-                  <span className="flex items-center gap-1 bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full flex-shrink-0">
-                    📎 {email.tagCount}
+                  <span className="flex items-center gap-[2px] bg-gray-100 text-gray-600 text-xs px-[5px] py-0.5 rounded-full flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" color="#ffffff" fill="none" stroke="#565656ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19.5 12.0001V13.5001C19.5 17.6422 16.1421 21.0001 12 21.0001C7.85786 21.0001 4.5 17.6422 4.5 13.5001V8C4.5 5.23858 6.73858 3 9.5 3C12.2614 3 14.5 5.23858 14.5 8V13.5C14.5 14.8807 13.3807 16 12 16C10.6193 16 9.5 14.8807 9.5 13.5V9.5" />
+                    </svg>
+                    {email.tagCount}
                   </span>
                 )}
               </div>
@@ -463,7 +466,9 @@ const EmailMessage: React.FC<{
 
             {/* Attachments */}
             {email.attachments && email.attachments.length > 0 && downloadFile && (
-              <div className="ml-13 mb-4">
+              <div className="ml-13 mb-4" onClick={(e) => {
+                e.stopPropagation()
+              }}>
                 <div className="flex flex-wrap gap-2">
                   {email.attachments.map((attachment: any, idx: number) => (
                     <div
