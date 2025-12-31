@@ -20,8 +20,10 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FIELD_TYPES, OBJECTS } from '../../constants/field-types.constants';
-import { CreateFieldDto, FieldType, FieldOption } from '../../types/custom-fields.types';
+import { AddFolderDialog } from './AddFolderDialog';
+import { CreateFieldDto, FieldType, FieldOption, CreateFolderFieldDto, Folder } from '../../types/custom-fields.types';
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
+import { useFolders } from '../../hooks/useFolders';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCustomFieldsStore } from '../../store/custom-fields.store';
@@ -37,6 +39,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
   const [selectedType, setSelectedType] = useState<FieldType | null>(null);
   const { create } = useCustomFieldMutations();
   const { activeAddFieldTab, setActiveAddFieldTab } = useCustomFieldsStore();
+  const [isAddFolderOpen, setAddFolderOpen] = useState(false);
 
   const {
     register,
@@ -46,6 +49,10 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     reset,
     formState: { errors },
   } = useForm<CreateFieldDto>();
+
+  const selectedObject = watch('object');
+  const { data: foldersData } = useFolders(1, { object: selectedObject }, { enabled: !!selectedObject });
+  const folders = foldersData as Folder[] | undefined;
 
   const [options, setOptions] = useState<FieldOption[]>([]);
 
@@ -78,11 +85,46 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
   };
 
   const onSubmit = async (data: CreateFieldDto) => {
+    const folderId = data.folder_id ? Number(data.folder_id) : folders?.[0]?.id;
+
+    if (!folderId) {
+      console.error('No folder selected');
+      return;
+    }
+
     const needsOptions = ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(data.field_type);
 
-    const payload: CreateFieldDto = {
-      ...data,
-      options: needsOptions ? options.filter(opt => opt.name.trim()) : undefined,
+    // Find the folder object to double check if needed, but ID is enough
+    // const folder = folders?.find(f => f.id === folderId) || folders![0];
+
+    const mapInputType = (type: FieldType): string => {
+      switch (type) {
+        case 'single_line': return 'text';
+        case 'multi_line': return 'textarea';
+        case 'dropdown_single':
+        case 'dropdown_multiple':
+          return 'select';
+        case 'radio_select': return 'radio';
+        default: return type;
+      }
+    };
+
+    const payload: CreateFolderFieldDto = {
+      custom_folder_id: folderId,
+      key: data.field_name.toLowerCase().replace(/\s+/g, '_'),
+      label: data.field_name,
+      fields: {
+        label: data.field_name,
+        input_type: mapInputType(data.field_type),
+        placeholder: data.placeholder,
+        required: data.is_required || false,
+        value: "",
+        industry_type: ["homeBuilder"], // Default as per request
+        selection_type: data.field_type === 'dropdown_multiple' ? 'multiple' : 'single',
+        options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
+      },
+      sort_order: 0, // Backend might handle this or we need to calculate
+      deletable: false // Default
     };
 
     try {
@@ -177,6 +219,39 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
               </Select>
               {errors.object && (
                 <p className="text-sm text-red-500">{errors.object.message}</p>
+              )}
+            </div>
+
+            {/* Folder Selection */}
+            <div className="space-y-2">
+              <div className="flex justify-between items-center">
+                <Label htmlFor="folder_id">Folder *</Label>
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-xs text-blue-600"
+                  onClick={() => setAddFolderOpen(true)}
+                >
+                  + New Folder
+                </Button>
+              </div>
+              <Select
+                disabled={!selectedObject}
+                onValueChange={(v) => setValue('folder_id', v)}
+              >
+                <SelectTrigger className='w-full'>
+                  <SelectValue placeholder="Select folder" />
+                </SelectTrigger>
+                <SelectContent>
+                  {folders?.map((folder) => (
+                    <SelectItem key={folder.id} value={String(folder.id)}>
+                      {folder.fields.label || folder.key}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.folder_id && (
+                <p className="text-sm text-red-500">{errors.folder_id.message}</p>
               )}
             </div>
 
@@ -297,6 +372,11 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
           {step === 'type' ? renderFieldTypeSelector() : renderConfigForm()}
         </div>
       </DialogContent>
+
+      <AddFolderDialog
+        open={isAddFolderOpen}
+        onOpenChange={setAddFolderOpen}
+      />
     </Dialog>
   );
 }

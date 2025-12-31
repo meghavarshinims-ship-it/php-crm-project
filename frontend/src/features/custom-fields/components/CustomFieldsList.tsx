@@ -197,11 +197,6 @@ export function CustomFieldsList() {
                             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
                         >
                             All Fields
-                            {fieldsData.length > 0 && activeTab === 'all' && (
-                                <span className="ml-2 px-2 py-0.5 text-xs bg-gray-200 rounded-full">
-                                    {fieldsData.length}
-                                </span>
-                            )}
                         </TabsTrigger>
                         <TabsTrigger value="folders"
                             className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 

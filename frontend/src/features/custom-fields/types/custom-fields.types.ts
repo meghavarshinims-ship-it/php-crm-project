@@ -106,6 +106,7 @@ export interface CreateFieldDto {
     options?: FieldOption[];
     allow_custom_values?: boolean;
     is_required?: boolean;
+    folder_id?: string;
 }
 
 export interface UpdateFieldDto extends Partial<CreateFieldDto> {

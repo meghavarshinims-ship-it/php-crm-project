@@ -3,8 +3,8 @@ import {
     CustomField,
     Folder,
     CustomFieldsFilters,
-    CreateFieldDto,
     UpdateFieldDto,
+    CreateFolderFieldDto,
     CreateFolderDto,
     UpdateFolderDto,
     MetaShape,
@@ -52,7 +52,7 @@ export const getCustomField = async (id: string): Promise<CustomField> => {
     return response.data;
 };
 
-export const createCustomField = async (data: CreateFieldDto): Promise<CustomField> => {
+export const createCustomField = async (data: CreateFolderFieldDto): Promise<CustomField> => {
     const response = await axios.post(BASE_URL, data);
     return response.data;
 };
