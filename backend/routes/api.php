@@ -112,6 +112,7 @@ use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\Customfields\CustomFolderController;
 
 
 
@@ -307,6 +308,12 @@ Route::prefix('v1')->group(function () {
          Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
         });
+        Route::prefix('custom-folders')->group(function () {
+            Route::get('/types', [CustomFolderController::class, 'getTypes']);
+            Route::post('/restore/{id}', [CustomFolderController::class, 'restore']);
+            Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
+        });
+        Route::apiResource('custom-folders', CustomFolderController::class);
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
