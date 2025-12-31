@@ -1,0 +1,483 @@
+import { useState, useMemo } from 'react';
+// import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Search, Plus, FolderPlus, ArrowLeft } from 'lucide-react';
+import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
+
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { customFieldsColumns, getFoldersColumns } from './columns';
+import { AddFieldDialog } from './dialogs/AddFieldDialog';
+import { EditFieldDialog } from './dialogs/EditFieldDialog';
+import { AddFolderDialog } from './dialogs/AddFolderDialog';
+import { EditFolderDialog } from './dialogs/EditFolderDialog';
+import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
+import { debounce } from '../utils/custom-fields.utils';
+import { CommonTable } from '@/components/common-table/CommonTable';
+import { EmptyState } from './EmptyState';
+import { BulkActions } from './BulkActions';
+import { TableLoadingSkeleton } from './LoadingSkeleton';
+import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
+import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
+import { useFolderMutations } from '../hooks/useFolders';
+
+export function CustomFieldsList() {
+    // const { t } = useTranslation();
+    const [activeTab, setActiveTab] = useState<'all' | 'folders' | 'deleted'>('all');
+    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState('');
+    const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
+    const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
+    const [editingField, setEditingField] = useState<CustomField | null>(null);
+    const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
+    const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
+    const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
+    const [fieldsData, setFieldsData] = useState<CustomField[]>([]);
+    const [foldersData, setFoldersData] = useState<Folder[]>([]);
+
+    // Folder Details View State
+    const [selectedFolder, setSelectedFolder] = useState<Folder | null>(null);
+    const [folderFieldsData, setFolderFieldsData] = useState<CustomField[]>([]);
+    const [folderFieldsPage, setFolderFieldsPage] = useState(1);
+
+    const [isLoading, setIsLoading] = useState(false);
+
+    const { remove: removeFolder } = useFolderMutations();
+
+    const handlePageChange = (newPage: number) => {
+        setPage(newPage);
+        setIsLoading(true);
+    };
+
+    const handleFolderFieldsPageChange = (newPage: number) => {
+        setFolderFieldsPage(newPage);
+        setIsLoading(true);
+    };
+
+    const handleDataLoad = (setData: any) => (data: any) => {
+        setData(data);
+        setIsLoading(false);
+    };
+
+    const handleEditFolder = (folder: Folder) => {
+        setEditingFolder(folder);
+    };
+
+    const handleDeleteFolder = (folder: Folder) => {
+        setDeletingFolder(folder);
+    };
+
+    const handleFolderRowClick = (folder: Folder) => {
+        setSelectedFolder(folder);
+        setFolderFieldsPage(1);
+        setIsLoading(true); // Trigger loading for the new view
+        // The Pagination component will fetch data
+    };
+
+    const handleBackToFolders = () => {
+        setSelectedFolder(null);
+        setFolderFieldsData([]);
+    };
+
+    const confirmDeleteFolder = async () => {
+        if (!deletingFolder) return;
+        try {
+            await removeFolder.mutateAsync(deletingFolder.id);
+            setDeletingFolder(null);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
+    // Build filters based on active tab
+    const filters: CustomFieldsFilters = useMemo(() => ({
+        search: search || undefined,
+        is_deleted: activeTab === 'deleted' ? true : undefined,
+        tab: activeTab,
+    }), [search, activeTab]);
+
+    const folderFieldsFilters: CustomFieldsFilters = useMemo(() => ({
+        folder_id: selectedFolder?.id?.toString(),
+    }), [selectedFolder]);
+
+    // Debounced search handler
+    const handleSearchChange = useMemo(
+        () => debounce((value: string) => {
+            setSearch(value);
+            handlePageChange(1);
+        }, 300),
+        []
+    );
+
+    // Get selected fields
+    const selectedFields = useMemo(
+        () => fieldsData.filter(field => selectedFieldIds.includes(field.id)),
+        [fieldsData, selectedFieldIds]
+    );
+
+    const foldersColumns = useMemo(
+        () => getFoldersColumns(handleEditFolder, handleDeleteFolder),
+        []
+    );
+
+    // Create table instances
+    const fieldsTable = useReactTable({
+        data: fieldsData,
+        columns: customFieldsColumns,
+        getCoreRowModel: getCoreRowModel(),
+        state: {
+            rowSelection: selectedFieldIds.reduce((acc, id) => {
+                acc[id] = true;
+                return acc;
+            }, {} as Record<string, boolean>),
+        },
+        onRowSelectionChange: (updater) => {
+            if (typeof updater === 'function') {
+                const newSelection = updater(
+                    selectedFieldIds.reduce((acc, id) => {
+                        acc[id] = true;
+                        return acc;
+                    }, {} as Record<string, boolean>)
+                );
+                setSelectedFieldIds(Object.keys(newSelection).filter(id => newSelection[id]));
+            }
+        },
+        enableRowSelection: true,
+    });
+
+    const foldersTable = useReactTable({
+        data: foldersData,
+        columns: foldersColumns,
+        getCoreRowModel: getCoreRowModel(),
+    });
+
+    const folderFieldsTable = useReactTable({
+        data: folderFieldsData,
+        columns: customFieldsColumns, // Reuse columns
+        getCoreRowModel: getCoreRowModel(),
+    });
+
+    const handleRowClick = (field: CustomField) => {
+        setEditingField(field);
+    };
+
+    // const handleExportAll = () => {
+    //     const csv = exportFieldsToCSV(fieldsData);
+    //     downloadCSV(csv, `custom-fields-${activeTab}-${Date.now()}.csv`);
+    // };
+
+    return (
+        <div className="space-y-4 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+                <Tabs value={activeTab} onValueChange={(v) => {
+                    setActiveTab(v as any);
+                    handlePageChange(1);
+                    setSelectedFieldIds([]);
+                    setSelectedFolder(null);
+                }}>
+                    <TabsList className='flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none'>
+                        <TabsTrigger value="all"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >
+                            All Fields
+                            {fieldsData.length > 0 && activeTab === 'all' && (
+                                <span className="ml-2 px-2 py-0.5 text-xs bg-gray-200 rounded-full">
+                                    {fieldsData.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        <TabsTrigger value="folders"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >Folders</TabsTrigger>
+                        <TabsTrigger value="deleted"
+                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
+                        after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                        data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                        >Deleted Fields</TabsTrigger>
+                    </TabsList>
+
+                </Tabs>
+                <div className="flex gap-2">
+                    {/* <Button
+                        variant="outline"
+                        onClick={handleExportAll}
+                        disabled={fieldsData.length === 0}
+                    >
+                        <Download className="h-4 w-4 mr-2" />
+                        Export
+                    </Button> */}
+                    <Button
+                        variant="outline"
+                        onClick={() => setShowAddFolderDialog(true)}
+                    >
+                        <FolderPlus className="h-4 w-4 mr-2" />
+                        Add Folder
+                    </Button>
+                    <Button onClick={() => setShowAddFieldDialog(true)}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Field
+                    </Button>
+                </div>
+            </div>
+
+            {/* Bulk Actions */}
+            {selectedFields.length > 0 && activeTab === 'all' && (
+                <BulkActions
+                    selectedFields={selectedFields}
+                    onSelectionClear={() => setSelectedFieldIds([])}
+                />
+            )}
+
+            {/* Tabs */}
+            <Tabs value={activeTab} onValueChange={(v) => {
+                setActiveTab(v as any);
+                handlePageChange(1);
+                setSelectedFieldIds([]);
+                setSelectedFolder(null);
+            }}>
+                <div className="flex items-center justify-between">
+                    {/* <TabsList>
+                        <TabsTrigger value="all">
+                            All Fields
+                            {fieldsData.length > 0 && activeTab === 'all' && (
+                                <span className="ml-2 px-2 py-0.5 text-xs bg-gray-200 rounded-full">
+                                    {fieldsData.length}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                        <TabsTrigger value="folders">Folders</TabsTrigger>
+                        <TabsTrigger value="deleted">Deleted Fields</TabsTrigger>
+                    </TabsList> */}
+
+                    {/* Search */}
+                    <div className="relative w-64">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                            placeholder="Search fields..."
+                            onChange={(e) => handleSearchChange(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                </div>
+
+
+
+                {/* All Fields Tab */}
+                <TabsContent value="all" className="space-y-4">
+                    {isLoading ? (
+                        <TableLoadingSkeleton />
+                    ) : (
+                        <CommonTable
+                            columns={customFieldsColumns}
+                            data={fieldsData}
+                            onRowClick={handleRowClick}
+                            emptyState={
+                                <EmptyState
+                                    type="fields"
+                                    onAddField={() => setShowAddFieldDialog(true)}
+                                />
+                            }
+                        />
+                    )}
+
+                    <DataTableNewPagination
+                        table={fieldsTable}
+                        page={page}
+                        setPage={handlePageChange}
+                        fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
+                        fetchPage={async (p, f) => {
+                            try {
+                                return await getCustomFields(p, { ...filters, ...f });
+                            } catch (e) {
+                                setIsLoading(false);
+                                throw e;
+                            }
+                        }}
+                        onPageData={handleDataLoad(setFieldsData)}
+                        moduleKey="custom-fields"
+                        filters={filters}
+                    />
+                </TabsContent>
+
+                {/* Folders Tab */}
+                <TabsContent value="folders" className="space-y-4">
+                    {selectedFolder ? (
+                        <>
+                            <div className="flex items-center gap-2 mb-4">
+                                <Button variant="ghost" size="sm" onClick={handleBackToFolders}>
+                                    <ArrowLeft className="h-4 w-4 mr-2" />
+                                    Back to Folders
+                                </Button>
+                                <h2 className="text-lg font-semibold border-l pl-4 border-gray-300">
+                                    {selectedFolder.fields.label || selectedFolder.key}
+                                </h2>
+                            </div>
+
+                            {isLoading ? (
+                                <TableLoadingSkeleton />
+                            ) : (
+                                <CommonTable
+                                    columns={customFieldsColumns}
+                                    data={folderFieldsData}
+                                    onRowClick={handleRowClick} // Can edit fields inside folder
+                                    emptyState={
+                                        <EmptyState
+                                            type="fields"
+                                            onAddField={() => setShowAddFieldDialog(true)}
+                                        />
+                                    }
+                                />
+                            )}
+
+                            <DataTableNewPagination
+                                table={folderFieldsTable}
+                                page={folderFieldsPage}
+                                setPage={handleFolderFieldsPageChange}
+                                fetchMeta={async (f) => await getCustomFieldsMeta({ ...folderFieldsFilters, ...f })}
+                                fetchPage={async (p, f) => {
+                                    try {
+                                        return await getCustomFields(p, { ...folderFieldsFilters, ...f });
+                                    } catch (e) {
+                                        setIsLoading(false);
+                                        throw e;
+                                    }
+                                }}
+                                onPageData={handleDataLoad(setFolderFieldsData)}
+                                moduleKey={`custom-fields-folder-${selectedFolder.id}`}
+                                filters={folderFieldsFilters}
+                            />
+                        </>
+                    ) : (
+                        <>
+                            {isLoading ? (
+                                <TableLoadingSkeleton />
+                            ) : (
+                                <CommonTable
+                                    columns={foldersColumns}
+                                    data={foldersData}
+                                    onRowClick={handleFolderRowClick}
+                                    emptyState={
+                                        <EmptyState
+                                            type="folders"
+                                            onAddFolder={() => setShowAddFolderDialog(true)}
+                                        />
+                                    }
+                                />
+                            )}
+
+                            <DataTableNewPagination
+                                table={foldersTable}
+                                page={page}
+                                setPage={handlePageChange}
+                                fetchMeta={async (f) => await getFoldersMeta({ ...filters, ...f })}
+                                fetchPage={async (p, f) => {
+                                    try {
+                                        return await getFolders(p, { ...filters, ...f });
+                                    } catch (e) {
+                                        setIsLoading(false);
+                                        throw e;
+                                    }
+                                }}
+                                onPageData={handleDataLoad(setFoldersData)}
+                                moduleKey="custom-fields-folders"
+                                filters={filters}
+                            />
+                        </>
+                    )}
+                </TabsContent>
+
+                {/* Deleted Fields Tab */}
+                <TabsContent value="deleted" className="space-y-4">
+                    {isLoading ? (
+                        <TableLoadingSkeleton />
+                    ) : (
+                        <CommonTable
+                            columns={customFieldsColumns}
+                            data={fieldsData}
+                            onRowClick={handleRowClick}
+                            emptyState={<EmptyState type="deleted" />}
+                        />
+                    )}
+
+                    <DataTableNewPagination
+                        table={fieldsTable}
+                        page={page}
+                        setPage={handlePageChange}
+                        fetchMeta={async (f) => await getCustomFieldsMeta({ ...filters, ...f })}
+                        fetchPage={async (p, f) => {
+                            try {
+                                return await getCustomFields(p, { ...filters, ...f });
+                            } catch (e) {
+                                setIsLoading(false);
+                                throw e;
+                            }
+                        }}
+                        onPageData={handleDataLoad(setFieldsData)}
+                        moduleKey="custom-fields-deleted"
+                        filters={filters}
+                    />
+                </TabsContent>
+            </Tabs>
+
+            {/* Dialogs */}
+            <AddFieldDialog
+                open={showAddFieldDialog}
+                onOpenChange={setShowAddFieldDialog}
+            />
+
+            <AddFolderDialog
+                open={showAddFolderDialog}
+                onOpenChange={setShowAddFolderDialog}
+            />
+
+            {editingField && (
+                <EditFieldDialog
+                    field={editingField}
+                    open={!!editingField}
+                    onOpenChange={(open) => !open && setEditingField(null)}
+                />
+            )}
+
+            {editingFolder && (
+                <EditFolderDialog
+                    folder={editingFolder}
+                    open={!!editingFolder}
+                    onOpenChange={(open) => !open && setEditingFolder(null)}
+                />
+            )}
+
+            <AlertDialog open={!!deletingFolder} onOpenChange={(open) => !open && setDeletingFolder(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the folder
+                            "{deletingFolder?.fields?.label || deletingFolder?.key}" and remove your data from our servers.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDeleteFolder} disabled={removeFolder.isPending} className="bg-red-600 hover:bg-red-700">
+                            {removeFolder.isPending ? 'Deleting...' : 'Delete'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
+    );
+}

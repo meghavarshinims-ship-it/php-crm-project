@@ -224,39 +224,39 @@ columns.push({
   })
 
   // ✅ Status
-columns.push({
-  accessorKey: "status",
-  enableSorting: true,
-  header: () => (
-    <div className="w-[80px] font-semibold">
-      {t("company.columns.status", { defaultValue: "Status" })}
-    </div>
-  ),
-  cell: ({ row }) => {
-    const status = row.original.status
-    const color =
-      status === "active"
-        ? "text-green-600 bg-green-100"
-        : status === "inactive"
-        ? "text-red-600 bg-red-100"
-        : "text-gray-600 bg-gray-100"
-    const dotColor =
-      status === "active"
-        ? "bg-green-600"
-        : status === "inactive"
-        ? "bg-red-600"
-        : "bg-gray-400"
+// columns.push({
+//   accessorKey: "status",
+//   enableSorting: true,
+//   header: () => (
+//     <div className="w-[80px] font-semibold">
+//       {t("company.columns.status", { defaultValue: "Status" })}
+//     </div>
+//   ),
+//   cell: ({ row }) => {
+//     const status = row.original.status
+//     const color =
+//       status === "active"
+//         ? "text-green-600 bg-green-100"
+//         : status === "inactive"
+//         ? "text-red-600 bg-red-100"
+//         : "text-gray-600 bg-gray-100"
+//     const dotColor =
+//       status === "active"
+//         ? "bg-green-600"
+//         : status === "inactive"
+//         ? "bg-red-600"
+//         : "bg-gray-400"
 
-      return (
-        <div
-          className={`flex items-center justify-center gap-2 max-w-[100px] font-medium capitalize p-1 px-2 rounded-sm ${color}`}
-        >
-          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor}`}></span>
-          <div className="truncate">{status}</div>
-        </div>
-      )
-    },
-  })
+//       return (
+//         <div
+//           className={`flex items-center justify-center gap-2 max-w-[100px] font-medium capitalize p-1 px-2 rounded-sm ${color}`}
+//         >
+//           <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor}`}></span>
+//           <div className="truncate">{status}</div>
+//         </div>
+//       )
+//     },
+//   })
 
   // ✅ Actions
   // ✅ Actions

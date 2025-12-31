@@ -302,7 +302,7 @@
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
     "attachments": "Attachments",
-    "primary_no":"Primary No"
+    "primary_no": "Primary No"
   },
   "import_export": {
     "export": "Export",
@@ -506,7 +506,8 @@
     "reseller_billing": "Billing",
     "reseller_invoice": "Invoice",
     "beta": "Beta",
-    "campaign": "Campaign"
+    "campaign": "Campaign",
+    "customFields": "Custom Fields"
   },
   "contact": {
     "change_status": "Change Status",
@@ -1833,7 +1834,7 @@
       "sunday": "Sunday"
     },
     "email": "email",
-    "send_whatsapp":"Send Whatsapp"
+    "send_whatsapp": "Send Whatsapp"
   },
   "route_planner": {
     "search_placeholder": "Search contact, company...",
@@ -2911,11 +2912,10 @@
       "import": "Import",
       "filters": "Filters",
       "no_opportunities_found": "No opportunities found",
-      "filter":"Filtered opportunities exported as CSV",
+      "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
       "pipeline_load_failed": "Failed to load pipeline data",
       "pipeline_updated_successfully": "Pipeline updated successfully"
-      
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
@@ -3170,32 +3170,32 @@
     "first_name": "First Name",
     "placeholder_first_name": "Enter First Name",
     "last_name": "Last Name",
-    "placeholder_last_name": "Enter First Name",
+    "placeholder_last_name": "Enter Last Name",
     "account_detail": "Account Detail",
     "label_email": "Email",
     "placeholder_email": "Enter Email",
     "label_mobile": "Mobile Number",
-    "placeholder_mobile": " Enter Phone Number",
+    "placeholder_mobile": " Enter Mobile Number",
     "placeholder_mobile_required": "Enter a valid 10-digit Mobile Number",
     "label_phone": "Telephone Number",
-    "placeholder_phone": "Enter Phone Number",
+    "placeholder_phone": "Enter Telephone Number",
     "language_and_event_detail": "Language and Event Detail",
     "calendar": "Calendar",
-    "placeholder_calendar": "Search or select Calendar",
+    "placeholder_calendar": "Search or Select Calendar",
     "label_platform": "Platform Language",
-    "placeholder_language": "Search or select Language",
+    "placeholder_language": "Search or Select Language",
     "no_results": "No results found",
     "time_zone": "Time Zone",
-    "placeholder_timezone": "Search or select Time Zone",
+    "placeholder_timezone": "Search or Select Time Zone",
     "header_account": "Account Security",
     "label_password": "Current password",
-    "placeholder_password": "Enter current password",
+    "placeholder_password": "Enter Current Password",
     "label_new_password": "New Password",
-    "placeholder_new_password": "Enter new password",
-    "requirements": "8-15 characters",
-    "requirements_char": " Upper, lower & special char",
+    "placeholder_new_password": "Enter New Password",
+    "requirements": "8–15 characters long",
+    "requirements_char": "Include at least one uppercase and lowercase letter",
     "label_confirm": "Confirm password",
-    "placeholder_confirm": "Confirm new password",
+    "placeholder_confirm": "Enter Confirm Password",
     "label_signature": "Signature",
     "enable_all": "Enable signature in all outgoing messages",
     "include_before_quoted": "Include this signature before quoted text in replies",
@@ -3213,7 +3213,7 @@
     "notification": "Notification",
     "mark_as_read": "  Mark all as read",
     "all": "  All",
-    "  unread": "  Unread",
+    "unread": "Unread",
     "unread_notifcation": "No unread notifications",
     "no_notification": "No notifications yet"
   },
@@ -3377,10 +3377,10 @@
       "title_edit": "Edit Company",
       "logo_alt": "Company Logo",
       "logo_label": "Company Logo",
-      "logo_help": "Support PNG, JPG, GIF under 2MB.",
+      "logo_help": "Supports PNG, JPG, and GIF files up to 2 MB.",
       "favicon_alt": "Company Favicon",
       "favicon_label": "Company Favicon",
-      "favicon_help": "Support PNG, JPG, GIF under 512KB.",
+      "favicon_help": "Supports PNG, JPG, and GIF files up to 512KB.",
       "reseller_label": "Reseller Name",
       "reseller_placeholder": "Select Reseller",
       "reseller_search": "Search Reseller...",
@@ -3486,10 +3486,10 @@
       "title_edit": "Edit Reseller",
       "logo_alt": "Reseller Logo",
       "logo_label": "Reseller Logo",
-      "logo_help": "We support PNG, JPG, GIF under 2MB.",
+      "logo_help": "Supports PNG, JPG, and GIF files up to 2 MB.",
       "favicon_alt": "Reseller Favicon",
       "favicon_label": "Reseller Favicon",
-      "favicon_help": "We support PNG, JPG under 512KB.",
+      "favicon_help": "Supports PNG, JPG, and GIF files up to 512KB.",
       "sections": {
         "business_details": "Business Details"
       },
@@ -3952,5 +3952,119 @@
     "displayAs": "Display as",
     "textToDisplay": "Text to display",
     "webAddress": "Web address (URL)"
+  },
+  "custom_fields": {
+    "title": "Custom Fields",
+    "description": "Manage custom fields and folders for your objects",
+    "add_field": "Add Field",
+    "add_folder": "Add Folder",
+    "edit_field": "Edit Field",
+    "edit_folder": "Edit Folder",
+    "delete_field": "Delete Field",
+    "restore_field": "Restore Field",
+    "export": "Export",
+    "search_placeholder": "Search fields...",
+    "tabs": {
+      "all_fields": "All Fields",
+      "folders": "Folders",
+      "deleted_fields": "Deleted Fields"
+    },
+    "table": {
+      "field_name": "Field Name",
+      "object": "Object",
+      "folder": "Folder",
+      "unique_key": "Unique Key",
+      "created_on": "Created On",
+      "fields_count": "Fields"
+    },
+    "dialog": {
+      "new_field": "New Custom Field",
+      "field_configuration": "Field Configuration",
+      "new_folder": "New Custom Field Folder",
+      "field_name_required": "Field name is required",
+      "object_required": "Object is required",
+      "folder_name_required": "Folder name is required",
+      "save": "Save",
+      "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "saving": "Saving..."
+    },
+    "field_types": {
+      "text_input": "Text Input",
+      "single_line": "Single Line",
+      "multi_line": "Multi Line",
+      "text_box_list": "Text Box List",
+      "values": "Values",
+      "number": "Number",
+      "phone": "Phone",
+      "monetary": "Monetary",
+      "choosing_options": "Choosing Options",
+      "dropdown_single": "Dropdown (Single)",
+      "dropdown_multiple": "Dropdown (Multiple)",
+      "radio_select": "Radio Select",
+      "checkbox": "Checkbox",
+      "date_picker": "Date Picker",
+      "others": "Others",
+      "file_upload": "File Upload",
+      "signature": "Signature"
+    },
+    "form": {
+      "field_name": "Field Name",
+      "field_name_placeholder": "Enter field name",
+      "object": "Object",
+      "object_placeholder": "Select object",
+      "placeholder": "Placeholder",
+      "placeholder_placeholder": "Enter placeholder text",
+      "group": "Group",
+      "group_placeholder": "Enter group name",
+      "folder_name": "Folder Name",
+      "folder_name_placeholder": "Enter folder name",
+      "options": "Options",
+      "add_option": "Add Option",
+      "option_name": "Option name",
+      "allow_custom_values": "Allow custom values"
+    },
+    "empty_state": {
+      "no_fields": "No Custom Fields Found",
+      "no_fields_description": "Create your first custom field to start collecting additional information from your contacts, opportunities, and more.",
+      "no_folders": "No Folders Found",
+      "no_folders_description": "Create folders to organize your custom fields into logical groups.",
+      "no_deleted": "No Deleted Fields",
+      "no_deleted_description": "When you delete custom fields, they will appear here and can be restored.",
+      "create_field": "Create Custom Field",
+      "create_folder": "Create Folder"
+    },
+    "bulk_actions": {
+      "selected": "{{count}} field selected",
+      "selected_plural": "{{count}} fields selected",
+      "bulk_actions": "Bulk Actions",
+      "move_to_folder": "Move to Folder",
+      "export_selected": "Export Selected",
+      "delete_selected": "Delete Selected",
+      "clear_selection": "Clear Selection",
+      "delete_confirm_title": "Delete {{count}} field(s)?",
+      "delete_confirm_description": "These fields will be moved to the Deleted Fields tab and can be restored later."
+    },
+    "messages": {
+      "field_created": "Field created successfully",
+      "field_updated": "Field updated successfully",
+      "field_deleted": "Field deleted successfully",
+      "field_restored": "Field restored successfully",
+      "folder_created": "Folder created successfully",
+      "folder_updated": "Folder updated successfully",
+      "folder_deleted": "Folder deleted successfully",
+      "unique_key_copied": "Unique key copied to clipboard",
+      "create_failed": "Failed to create field",
+      "update_failed": "Failed to update field",
+      "delete_failed": "Failed to delete field",
+      "restore_failed": "Failed to restore field"
+    },
+    "delete_confirm": {
+      "title": "Are you sure?",
+      "description": "This will delete the custom field \"{{fieldName}}\". You can restore it from the Deleted Fields tab.",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    }
   }
 }
