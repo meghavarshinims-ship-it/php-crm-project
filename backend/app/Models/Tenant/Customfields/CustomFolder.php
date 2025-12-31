@@ -24,4 +24,8 @@ class CustomFolder extends Model
         'deletable' => 'boolean',
         'type' => CustomFolderType::class
     ];
+    public function customFolderFields()
+    {
+        return $this->hasMany(CustomFolderField::class, 'custom_folder_id', 'id');
+    }
 }

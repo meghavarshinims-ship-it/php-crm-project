@@ -113,6 +113,7 @@ use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\Customfields\CustomFolderController;
+use App\Http\Controllers\Api\Customfields\CustomFolderFieldController;
 
 
 
@@ -314,6 +315,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
         });
         Route::apiResource('custom-folders', CustomFolderController::class);
+
+        Route::prefix('custom-folder-fields')->group(function () {
+            Route::post('/restore/{id}', [CustomFolderFieldController::class, 'restore']);
+            Route::get('/trashed', [CustomFolderFieldController::class, 'onlyDeleted']);
+        });
+        Route::apiResource('custom-folder-fields', CustomFolderFieldController::class);
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes

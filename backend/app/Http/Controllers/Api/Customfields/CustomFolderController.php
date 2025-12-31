@@ -47,9 +47,9 @@ class CustomFolderController extends Controller
             });
         }
         $perPage = min((int) $request->get('per_page', 10), 100);
-        $data = $query->orderBy('id')->paginate($perPage);
+        $data = $query->with('customFolderFields')->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
-            $data,
+            \App\Http\Resources\CustomFolderResource::collection($data),
             "Custom folders fetched successfully.",
             "No custom folders found."
         );
@@ -70,18 +70,19 @@ class CustomFolderController extends Controller
 
         $folder = CustomFolder::create($validated);
 
-        return response()->json([
-            'message' => 'Custom folder created successfully',
-            'data'    => $folder
-        ], 201);
+        return $this->customFieldsService->jsonResponse(
+            new \App\Http\Resources\CustomFolderResource($folder),
+            'Custom folder created successfully.',
+            'No custom folder found.'
+        );
     }
     public function show(CustomFolder $customFolder)
     {
-        return response()->json([
-            'status'  => true,
-            'message' => 'Custom folder retrieved successfully',
-            'data'    => $customFolder
-        ]);
+        return $this->customFieldsService->jsonResponse(
+            new \App\Http\Resources\CustomFolderResource($customFolder),
+            'Custom folder retrieved successfully.',
+            'No custom folder found.'
+        );
     }
     public function update(Request $request, CustomFolder $customFolder)
     {
@@ -99,31 +100,36 @@ class CustomFolderController extends Controller
 
         $customFolder->update($validated);
 
-        return response()->json([
-            'message' => 'Custom folder updated successfully',
-            'data'    => $customFolder
-        ]);
+        return $this->customFieldsService->jsonResponse(
+            new \App\Http\Resources\CustomFolderResource($customFolder),
+            'Custom folder updated successfully.',
+            'No custom folder found.'
+        );
     }
     public function destroy(CustomFolder $customFolder)
     {
         if (!$customFolder->deletable) {
-            return response()->json([
+            return $this->customFieldsService->jsonError([
                 'message' => 'This folder cannot be deleted'
             ], 403);
         }
         $customFolder->delete();
-        return response()->json([
-            'message' => 'Custom folder deleted successfully'
-        ]);
+        return $this->customFieldsService->jsonResponse(
+            new \App\Http\Resources\CustomFolderResource($customFolder),
+            'Custom folder deleted successfully.',
+            'No custom folder found.'
+        );
     }
     public function restore($id)
     {
         $folder = CustomFolder::withTrashed()->findOrFail($id);
         $folder->restore();
 
-        return response()->json([
-            'message' => 'Custom folder restored successfully'
-        ]);
+        return $this->customFieldsService->jsonResponse(
+            new \App\Http\Resources\CustomFolderResource($folder),
+            'Custom folder restored successfully.',
+            'No custom folder found.'
+        );
     }
     public function onlyDeleted(Request $request)
     {
@@ -156,7 +162,7 @@ class CustomFolderController extends Controller
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
-            $data,
+            \App\Http\Resources\CustomFolderResource::collection($data),
             'Deleted custom folders fetched successfully.',
             'No deleted custom folders found.'
         );
@@ -177,10 +183,10 @@ class CustomFolderController extends Controller
                 ),
             ];
         });
-        return response()->json([
-            'status'  => true,
-            'message' => 'Custom folder types fetched successfully.',
-            'data'    => $types
-        ], 200);
+        return $this->customFieldsService->jsonResponse(
+            $types,
+            'Custom folder types fetched successfully.',
+            'No custom folder types found.'
+        );
     }
 }

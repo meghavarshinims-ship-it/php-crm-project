@@ -62,19 +62,23 @@ class CustomFieldsService
         elseif (is_array($data)) {
             $records = $data;
         }
+        else {
+            $records = $data;
+        }
+
         if (!empty($records)) {
             return response()->json([
                 'status'     => true,
                 'message'    => $successMessage,
                 'data'       => $records,
-                'meta' => $pagination
+                'meta'       => $pagination
             ], 200);
         }
         return response()->json([
             'status'  => false,
             'message' => $emptyMessage,
             'data'    => [],
-            'pagination' => null
+            'meta'    => $pagination
         ], 200);
     }
     public function jsonError($errors = [], string $message = 'Validation failed.', int $statusCode = 422)
