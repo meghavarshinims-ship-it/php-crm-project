@@ -53,16 +53,17 @@ export const useFolderMutations = () => {
 
     const invalidateFolders = () => {
         queryClient.invalidateQueries({ queryKey: ['custom-fields', 'folders'] });
+        queryClient.invalidateQueries({ queryKey: ['custom-fields-folders'] });
     };
 
     const create = useMutation({
         mutationFn: (data: CreateFolderDto) => createFolder(data),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder created successfully');
+            toast.success('Folder created successfully', { duration: 3000});
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to create folder');
+            toast.error(error?.message || 'Failed to create folder', { duration: 3000});
         },
     });
 
@@ -70,10 +71,10 @@ export const useFolderMutations = () => {
         mutationFn: (data: UpdateFolderDto) => updateFolder(data),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder updated successfully');
+            toast.success('Folder updated successfully', { duration: 3000});
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to update folder');
+            toast.error(error?.message || 'Failed to update folder', { duration: 3000});
         },
     });
 
@@ -81,10 +82,10 @@ export const useFolderMutations = () => {
         mutationFn: (id: string | number) => deleteFolder(id),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder deleted successfully');
+            toast.success('Folder deleted successfully', { duration: 3000});
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete folder');
+            toast.error(error?.message || 'Failed to delete folder', { duration: 3000});
         },
     });
 
@@ -92,10 +93,10 @@ export const useFolderMutations = () => {
         mutationFn: (id: number) => restoreFolder(id),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder restored successfully');
+            toast.success('Folder restored successfully', { duration: 3000});
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore folder');
+            toast.error(error?.message || 'Failed to restore folder', { duration: 3000});
         },
     });
 

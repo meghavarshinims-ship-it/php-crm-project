@@ -6,10 +6,21 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Search, Plus, FolderPlus, Download } from 'lucide-react';
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
 
-import { customFieldsColumns, foldersColumns } from './columns';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { customFieldsColumns, getFoldersColumns } from './columns';
 import { AddFieldDialog } from './dialogs/AddFieldDialog';
 import { EditFieldDialog } from './dialogs/EditFieldDialog';
 import { AddFolderDialog } from './dialogs/AddFolderDialog';
+import { EditFolderDialog } from './dialogs/EditFolderDialog';
 import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
 import { exportFieldsToCSV, downloadCSV, debounce } from '../utils/custom-fields.utils';
 import { CommonTable } from '@/components/common-table/CommonTable';
@@ -18,6 +29,7 @@ import { BulkActions } from './BulkActions';
 import { TableLoadingSkeleton } from './LoadingSkeleton';
 import DataTableNewPagination from '@/components/common-table/pagination/DataTableNewPagination';
 import { getCustomFields, getCustomFieldsMeta, getFolders, getFoldersMeta } from '../api/custom-fields.api';
+import { useFolderMutations } from '../hooks/useFolders';
 
 export function CustomFieldsList() {
     // const { t } = useTranslation();
@@ -27,10 +39,14 @@ export function CustomFieldsList() {
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
     const [editingField, setEditingField] = useState<CustomField | null>(null);
+    const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
+    const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
     const [selectedFieldIds, setSelectedFieldIds] = useState<string[]>([]);
     const [fieldsData, setFieldsData] = useState<CustomField[]>([]);
     const [foldersData, setFoldersData] = useState<Folder[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+
+    const { remove: removeFolder } = useFolderMutations();
 
     const handlePageChange = (newPage: number) => {
         setPage(newPage);
@@ -40,6 +56,24 @@ export function CustomFieldsList() {
     const handleDataLoad = (setData: any) => (data: any) => {
         setData(data);
         setIsLoading(false);
+    };
+
+    const handleEditFolder = (folder: Folder) => {
+        setEditingFolder(folder);
+    };
+
+    const handleDeleteFolder = (folder: Folder) => {
+        setDeletingFolder(folder);
+    };
+
+    const confirmDeleteFolder = async () => {
+        if (!deletingFolder) return;
+        try {
+            await removeFolder.mutateAsync(deletingFolder.id);
+            setDeletingFolder(null);
+        } catch (error) {
+            // handled by mutation
+        }
     };
 
     // Build filters based on active tab
@@ -62,6 +96,11 @@ export function CustomFieldsList() {
     const selectedFields = useMemo(
         () => fieldsData.filter(field => selectedFieldIds.includes(field.id)),
         [fieldsData, selectedFieldIds]
+    );
+
+    const foldersColumns = useMemo(
+        () => getFoldersColumns(handleEditFolder, handleDeleteFolder),
+        []
     );
 
     // Create table instances
@@ -327,6 +366,32 @@ export function CustomFieldsList() {
                     onOpenChange={(open) => !open && setEditingField(null)}
                 />
             )}
+
+            {editingFolder && (
+                <EditFolderDialog
+                    folder={editingFolder}
+                    open={!!editingFolder}
+                    onOpenChange={(open) => !open && setEditingFolder(null)}
+                />
+            )}
+
+            <AlertDialog open={!!deletingFolder} onOpenChange={(open) => !open && setDeletingFolder(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the folder
+                            "{deletingFolder?.fields?.label || deletingFolder?.key}" and remove your data from our servers.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={confirmDeleteFolder} disabled={removeFolder.isPending} className="bg-red-600 hover:bg-red-700">
+                            {removeFolder.isPending ? 'Deleting...' : 'Delete'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

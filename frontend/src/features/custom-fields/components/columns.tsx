@@ -73,93 +73,98 @@ export const customFieldsColumns: ColumnDef<CustomField>[] = [
 ];
 
 // ✅ Updated folder columns to match your API structure
-export const foldersColumns: ColumnDef<Folder>[] = [
-    {
-        accessorKey: 'fields.label',
-        header: 'Folder Name',
-        cell: ({ row }) => {
-            const folder = row.original;
-            // Handle both label and labels (for homeBuilder)
-            const label = folder.fields.label ||
-                folder.fields.labels?.default ||
-                folder.fields.labels?.homeBuilder ||
-                folder.key;
+export const getFoldersColumns = (
+    onEdit: (folder: Folder) => void,
+    onDelete: (folder: Folder) => void
+): ColumnDef<Folder>[] => [
+        {
+            accessorKey: 'fields.label',
+            header: 'Folder Name',
+            cell: ({ row }) => {
+                const folder = row.original;
+                // Handle both label and labels (for homeBuilder)
+                const label = folder.fields.label ||
+                    folder.fields.labels?.default ||
+                    folder.fields.labels?.homeBuilder ||
+                    folder.key;
 
-            return (
-                <div className="font-medium">{label}</div>
-            );
+                return (
+                    <div className="font-medium">{label}</div>
+                );
+            },
         },
-    },
-    {
-        accessorKey: 'type',
-        header: 'Object',
-        cell: ({ row }) => (
-            <div className="capitalize">{row.original.type}</div>
-        ),
-    },
-    {
-        accessorKey: 'fields_count',
-        header: 'Fields',
-        cell: ({ row }) => (
-            <div>{row.original.fields_count || 0}</div>
-        ),
-    },
-    {
-        accessorKey: 'created_at',
-        header: 'Created On',
-        cell: ({ row }) => (
-            <div className="text-sm text-gray-500">
-                {format(new Date(row.original.created_at), 'M/d/yyyy')}
-            </div>
-        ),
-    },
-    {
-        id: 'actions',
-        header: 'Actions',
-        cell: ({ row }) => {
-            const folder = row.original;
-            const canEdit = folder.deletable;
-            const canDelete = folder.deletable;
+        {
+            accessorKey: 'type',
+            header: 'Object',
+            cell: ({ row }) => (
+                <div className="capitalize">{row.original.type}</div>
+            ),
+        },
+        {
+            accessorKey: 'fields_count',
+            header: 'Fields',
+            cell: ({ row }) => (
+                <div>{row.original.fields_count || 0}</div>
+            ),
+        },
+        {
+            accessorKey: 'created_at',
+            header: 'Created On',
+            cell: ({ row }) => (
+                <div className="text-sm text-gray-500">
+                    {format(new Date(row.original.created_at), 'M/d/yyyy')}
+                </div>
+            ),
+        },
+        {
+            id: 'actions',
+            header: 'Actions',
+            cell: ({ row }) => {
+                const folder = row.original;
+                const canEdit = folder.deletable;
+                const canDelete = folder.deletable;
 
-            return (
-                <Popover>
-                    <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <Button size="icon" variant="ghost">
-                            <MoreVertical className="w-4 h-4" />
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-                        <div className="flex flex-col">
-                            {/* {canEdit && ( */}
+                return (
+                    <Popover>
+                        <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button size="icon" variant="ghost">
+                                <MoreVertical className="w-4 h-4" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                            <div className="flex flex-col">
+                                {/* {canEdit && ( */}
                                 <Button
                                     className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
-                                    onClick={() => {
-                                        
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onEdit(folder);
                                     }}
-                                    disabled={canEdit}
+                                    disabled={!canEdit}
                                 >
                                     {/* <img src={EditIcon} alt="" className="w-5 h-5" /> */}
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
                                     <span className="text-sm text-muted-foreground font-medium text-start">Edit</span>
                                 </Button>
-                            {/* )} */}
+                                {/* )} */}
 
-                            {/* {canDelete && ( */}
+                                {/* {canDelete && ( */}
                                 <Button
                                     className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
                                     onClick={(event) => {
                                         event.stopPropagation();
+                                        onDelete(folder);
                                     }}
-                                    disabled={canDelete}
+                                    disabled={!canDelete}
                                 >
                                     <Trash2 className="w-5 h-5 text-muted-foreground" />
                                     <span className="text-sm text-muted-foreground font-medium text-start">Delete</span>
                                 </Button>
-                            {/* )} */}
-                        </div>
-                    </PopoverContent>
-                </Popover>
-            );
+                                {/* )} */}
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                );
+            },
         },
-    },
-];
+    ];
