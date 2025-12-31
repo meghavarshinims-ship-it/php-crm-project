@@ -13,12 +13,14 @@ interface ConfirmDeleteDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     onConfirm: () => void
+    loading?: boolean
 }
 
 export function DeleteTwilioDetails({
     open,
     onOpenChange,
     onConfirm,
+    loading = false,
 }: ConfirmDeleteDialogProps) {
     const { t } = useTranslation();
 
@@ -40,14 +42,16 @@ export function DeleteTwilioDetails({
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}
+                        disabled={loading}
                     >
                         {t('software_integration.common.cancel')}
                     </Button>
                     <Button
                         variant="destructive"
                         onClick={handleDelete}
+                        disabled={loading}
                     >
-                        {t('software_integration.common.delete')}
+                        {loading ? t('software_integration.common.deleting') : t('software_integration.common.delete')}
                     </Button>
                 </DialogFooter>
             </DialogContent>
