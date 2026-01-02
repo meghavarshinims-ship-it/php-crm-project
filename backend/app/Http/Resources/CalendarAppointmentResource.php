@@ -79,6 +79,13 @@ class CalendarAppointmentResource extends JsonResource
             'guest_list'        => $this->guest_list,
             'guest_non_contacts' => $this->non_contact_guest_emails,
             
+            // Geodata from primary contact
+            'latitude'          => $this->contact?->latitude,
+            'longitude'         => $this->contact?->longitude,
+            'geo_status'        => $this->contact?->geo_status,
+            'city'              => $this->contact?->city?->name,
+            'state'             => $this->contact?->state?->name,
+            
             // Formatted dates in different formats
             'formatted_start_date' => $startUser->format('Y-m-d'),
             'formatted_start_time' => $startUser->format('H:i'),

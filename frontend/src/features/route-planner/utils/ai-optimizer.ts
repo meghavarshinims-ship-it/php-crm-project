@@ -79,9 +79,33 @@ Requirements:
       .map((id) => selectedLeads.find((lead) => lead.id === id))
       .filter((lead): lead is Lead => lead !== undefined)
 
+    // Calculate total distance and estimated time
+    let totalDistance = 0
+    let currentLat = userLocation.lat
+    let currentLng = userLocation.lng
+
+    const { calculateEuclideanDistance } = await import('./distance-calculator')
+
+    for (const lead of orderedLeads) {
+      if (lead.lat && lead.lng) {
+        totalDistance += calculateEuclideanDistance(
+          currentLat,
+          currentLng,
+          lead.lat,
+          lead.lng
+        )
+        currentLat = lead.lat
+        currentLng = lead.lng
+      }
+    }
+
+    const estimatedTime = totalDistance / 50 // Assuming 50 km/h
+
     const route: RoutePlan = {
       leads: orderedLeads,
       order: finalOrder,
+      totalDistance: Math.round(totalDistance * 100) / 100,
+      estimatedTime: Math.round(estimatedTime * 100) / 100,
     }
 
     // Generate insight text

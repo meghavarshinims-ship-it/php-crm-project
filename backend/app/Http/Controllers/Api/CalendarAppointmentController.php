@@ -37,7 +37,7 @@ class CalendarAppointmentController extends Controller
 {
     try {
 
-        $lang = $request->get('lang', 'ar');
+        $lang = $request->get('lang', 'en');
         $request->merge([
                 'translation' => true,
                 'lang' => $lang,
@@ -52,7 +52,7 @@ class CalendarAppointmentController extends Controller
         $view = $request->get('view', ''); // Get view parameter
 
         // Fetch appointments based on role
-        $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'contacts', 'opportunity'])
+        $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact.city', 'contact.state', 'contacts', 'opportunity'])
             ->applyFilters($request->all())
             ->latest();
 
