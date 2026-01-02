@@ -44,6 +44,8 @@ export function EditFieldDialog() {
                 // Legacy structure fallback
                 setValue('placeholder', editingField.placeholder);
             }
+            // ✅ NEW: Set deletable value from custom_folder.deletable
+            setValue('deletable', editingField.custom_folder?.deletable !== false);
         }
     }, [editingField, setValue]);
 
@@ -95,7 +97,7 @@ export function EditFieldDialog() {
         const inputType = editingField.fields?.input_type || 'text';
         const needsOptions = ['select', 'radio', 'checkbox'].includes(inputType);
 
-        // Construct update payload - this needs to match what UpdateFolderFieldDto expects or what API allows
+        // ✅ UPDATED: Construct update payload with deletable property
         // Assuming we can update basic props
         const payload = {
             id: editingField.id, // Using string or number ID
@@ -107,7 +109,8 @@ export function EditFieldDialog() {
                 placeholder: data.placeholder,
                 required: data.required,
                 options: needsOptions ? options.filter(opt => opt.trim()) : undefined
-            }
+            },
+            deletable: data.deletable !== false // Include deletable status
         };
 
         try {
@@ -217,6 +220,18 @@ export function EditFieldDialog() {
                         />
                         <Label htmlFor="edit-required" className="text-sm font-normal">
                             Required Field
+                        </Label>
+                    </div>
+
+                    {/* ✅ NEW: Deletable Checkbox */}
+                    <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="edit-deletable"
+                            checked={watch('deletable') !== false}
+                            onCheckedChange={(checked) => setValue('deletable', checked as boolean, { shouldDirty: true })}
+                        />
+                        <Label htmlFor="edit-deletable" className="text-sm font-normal">
+                            Allow deletion (custom folder)
                         </Label>
                     </div>
 

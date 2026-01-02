@@ -135,9 +135,9 @@ export function CustomFieldsList() {
         if (selectedFieldIds.length === 0) return;
         
         try {
-            // Check if any selected fields are non-deletable
+            // ✅ FIXED: Check if any selected fields are non-deletable using correct property
             const nonDeletableFields = fieldsData.filter(field =>
-                selectedFieldIds.includes(field.id) && field?.deletable === false
+                selectedFieldIds.includes(field.id) && field.deletable === false
             );
             
             if (nonDeletableFields.length > 0) {
@@ -174,10 +174,25 @@ export function CustomFieldsList() {
         }
     };
 
-    // ✅ NEW: Show move to folder dialog
+    // ✅ UPDATED: Show move to folder dialog with folder loading
     const handleBulkMoveClick = () => {
         if (selectedFieldIds.length === 0) return;
-        setShowBulkMoveDialog(true);
+        
+        // Ensure folders are loaded before showing the dialog
+        if (foldersData.length === 0) {
+            setIsLoading(true);
+            // Load folders for the move dialog
+            getFolders(1, {}).then(data => {
+                setFoldersData(data);
+                setIsLoading(false);
+                setShowBulkMoveDialog(true);
+            }).catch(() => {
+                setIsLoading(false);
+                toast.error('Failed to load folders');
+            });
+        } else {
+            setShowBulkMoveDialog(true);
+        }
     };
 
     // ✅ UPDATED: Confirm bulk move with proper payload structure
@@ -200,7 +215,7 @@ export function CustomFieldsList() {
                     industry_type: field.fields.industry_type || []
                 },
                 sort_order: field.sort_order || 0,
-                deletable: true
+                deletable: field?.deletable !== false
             }));
             await bulkMove.mutateAsync({ fields: payload, folderId: selectedMoveFolder });
             setSelectedFieldIds([]);
@@ -211,7 +226,7 @@ export function CustomFieldsList() {
         }
     };
 
-    // Build filters based on active tab
+    // ✅ FIXED: Build filters based on active tab with correct search parameter
     const filters: CustomFieldsFilters = useMemo(() => ({
         label: search || undefined,
         tab: activeTab,

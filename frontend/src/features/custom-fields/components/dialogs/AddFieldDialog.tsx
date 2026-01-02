@@ -30,8 +30,13 @@ import { useCustomFieldsStore } from '../../store/custom-fields.store';
 import { FieldPreview } from '../field-types/FieldPreview';
 
 interface AddFieldDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+open: boolean;
+onOpenChange: (open: boolean) => void;
+}
+
+// ✅ NEW: Extended CreateFieldDto to include deletable property
+interface ExtendedCreateFieldDto extends CreateFieldDto {
+deletable?: boolean;
 }
 
 export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
@@ -48,7 +53,11 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     setValue,
     reset,
     formState: { errors },
-  } = useForm<CreateFieldDto>();
+  } = useForm<ExtendedCreateFieldDto>({
+    defaultValues: {
+      deletable: true // ✅ NEW: Default to allow deletion
+    }
+  });
 
   const selectedObject = watch('object');
   const { data: foldersData } = useFolders(1, { object: selectedObject }, { enabled: !!selectedObject });
@@ -124,7 +133,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
         options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
       },
       sort_order: 0, // Backend might handle this or we need to calculate
-      deletable: true // Default
+      deletable: watch('deletable') !== false // Use form value, default to true
     };
 
     try {
@@ -263,6 +272,18 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                 placeholder="Enter placeholder text"
                 {...register('placeholder')}
               />
+            </div>
+
+            {/* ✅ NEW: Deletable Checkbox */}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="deletable"
+                checked={watch('deletable') !== false}
+                onCheckedChange={(checked) => setValue('deletable', checked as boolean, { shouldDirty: true })}
+              />
+              <Label htmlFor="deletable" className="text-sm font-normal">
+                Allow deletion (custom folder)
+              </Label>
             </div>
 
             {/* Options (for dropdown, radio, etc.) */}
