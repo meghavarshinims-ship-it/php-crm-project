@@ -164,21 +164,21 @@ class CustomFolderController extends Controller
                 'updated_at',
                 'deleted_at'
             );
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-        if ($request->filled('key')) {
-            $query->where('key', $request->key);
-        }
-        if ($request->filled('label')) {
-            $label = $request->label;
+        // if ($request->filled('type')) {
+        //     $query->where('type', $request->type);
+        // }
+        // if ($request->filled('key')) {
+        //     $query->where('key', $request->key);
+        // }
+        // if ($request->filled('label')) {
+        //     $label = $request->label;
 
-            $query->where(function ($q) use ($label) {
-                $q->where('fields->label', $label)
-                    ->orWhere('fields->labels->default', $label)
-                    ->orWhere('fields->labels->homeBuilder', $label);
-            });
-        }
+        //     $query->where(function ($q) use ($label) {
+        //         $q->where('fields->label', $label)
+        //             ->orWhere('fields->labels->default', $label)
+        //             ->orWhere('fields->labels->homeBuilder', $label);
+        //     });
+        // }
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
