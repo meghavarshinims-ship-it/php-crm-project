@@ -9,8 +9,8 @@ export const updateProfile = async (body: any) => {
     const { data } = await axios.post(`/employee-profile`, body);
     return data.data;
 };
-export const getAllCalendars = async (): Promise<calender[]> => {
-    const { data } = await axios.get<{ data: calender[] }>(`/calendars`);
+export const getAllCalendars = async (params?: any): Promise<calender[]> => {
+    const { data } = await axios.get<{ data: calender[] }>(`/calendars`, {params});
     return data.data;
 };
 export const getLoginEmployee = async () => {
