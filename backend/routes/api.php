@@ -326,6 +326,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/bulk-delete', [CustomFolderFieldController::class, 'bulkDelete']);
             Route::patch('/bulk-restore', [CustomFolderFieldController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderFieldController::class, 'onlyDeleted']);
+            Route::post('/bulk-update-custom-folder', [CustomFolderFieldController::class, 'bulkUpdateCustomFolder']);
         });
         Route::apiResource('custom-folder-fields', CustomFolderFieldController::class);
 
