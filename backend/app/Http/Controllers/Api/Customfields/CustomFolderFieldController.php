@@ -35,23 +35,30 @@ class CustomFolderFieldController extends Controller
             'updated_at'
         )->with('customFolder');
 
-        // if ($request->filled('custom_folder_id')) {
-        //     $query->where('custom_folder_id', $request->custom_folder_id);
-        // }
+        // Filter by custom_folder_id
+        if ($request->filled('custom_folder_id')) {
+            $query->where('custom_folder_id', $request->custom_folder_id);
+        }
 
-        // if ($request->filled('key')) {
-        //     $query->where('key', $request->key);
-        // }
+        // Search by label (LIKE)
+        if ($request->filled('label')) {
+            $query->where('label', 'like', '%' . $request->label . '%');
+        }
 
         $perPage = min((int) $request->get('per_page', 10), 100);
-        $data = $query->orderBy('sort_order')->orderBy('id')->paginate($perPage);
+
+        $data = $query
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->paginate($perPage);
 
         return $this->customFieldsService->jsonResponse(
             \App\Http\Resources\CustomFolderFieldResource::collection($data),
-            "Custom folder fields fetched successfully.",
-            "No custom folder fields found."
+            'Custom folder fields fetched successfully.',
+            'No custom folder fields found.'
         );
     }
+
 
     public function store(Request $request)
     {
@@ -157,15 +164,20 @@ class CustomFolderFieldController extends Controller
     {
         $query = CustomFolderField::with('customFolder')->onlyTrashed();
 
-        if ($request->filled('custom_folder_id')) {
+         if ($request->filled('custom_folder_id')) {
             $query->where('custom_folder_id', $request->custom_folder_id);
+        }
+
+        // Search by label (LIKE)
+        if ($request->filled('label')) {
+            $query->where('label', 'like', '%' . $request->label . '%');
         }
 
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
 
         return $this->customFieldsService->jsonResponse(
-             \App\Http\Resources\CustomFolderFieldResource::collection($data),
+            \App\Http\Resources\CustomFolderFieldResource::collection($data),
             'Deleted custom folder fields fetched successfully.',
             'No deleted custom folder fields found.'
         );

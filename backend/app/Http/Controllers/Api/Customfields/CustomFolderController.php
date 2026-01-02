@@ -32,20 +32,24 @@ class CustomFolderController extends Controller
             'created_at',
             'updated_at'
         );
-        // if ($request->filled('type')) {
-        //     $query->where('type', $request->type);
-        // }
-        // if ($request->filled('key')) {
-        //     $query->where('key', $request->key);
-        // }
-        // if ($request->filled('label')) {
-        //     $label = $request->label;
-        //     $query->where(function ($q) use ($label) {
-        //         $q->where('fields->label', $label)
-        //             ->orWhere('fields->labels->default', $label)
-        //             ->orWhere('fields->labels->homeBuilder', $label);
-        //     });
-        // }
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
+
+        if ($request->filled('key')) {
+            $query->where('key', 'like', '%' . $request->key . '%');
+        }
+
+        if ($request->filled('label')) {
+            $label = $request->label;
+
+            $query->where(function ($q) use ($label) {
+                $q->where('fields->label', 'like', '%' . $label . '%')
+                    ->orWhere('fields->labels->default', 'like', '%' . $label . '%')
+                    ->orWhere('fields->labels->homeBuilder', 'like', '%' . $label . '%');
+            });
+        }
+
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->withCount('customFolderFields')->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
@@ -164,21 +168,23 @@ class CustomFolderController extends Controller
                 'updated_at',
                 'deleted_at'
             );
-        // if ($request->filled('type')) {
-        //     $query->where('type', $request->type);
-        // }
-        // if ($request->filled('key')) {
-        //     $query->where('key', $request->key);
-        // }
-        // if ($request->filled('label')) {
-        //     $label = $request->label;
+        if ($request->filled('type')) {
+            $query->where('type', $request->type);
+        }
 
-        //     $query->where(function ($q) use ($label) {
-        //         $q->where('fields->label', $label)
-        //             ->orWhere('fields->labels->default', $label)
-        //             ->orWhere('fields->labels->homeBuilder', $label);
-        //     });
-        // }
+        if ($request->filled('key')) {
+            $query->where('key', 'like', '%' . $request->key . '%');
+        }
+
+        if ($request->filled('label')) {
+            $label = $request->label;
+
+            $query->where(function ($q) use ($label) {
+                $q->where('fields->label', 'like', '%' . $label . '%')
+                    ->orWhere('fields->labels->default', 'like', '%' . $label . '%')
+                    ->orWhere('fields->labels->homeBuilder', 'like', '%' . $label . '%');
+            });
+        }
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
@@ -279,7 +285,6 @@ class CustomFolderController extends Controller
                 count($updatedFolders) . ' custom folders updated successfully.',
                 'No custom folders updated.'
             );
-
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\DB::rollBack();
             return $this->customFieldsService->jsonError([], 'Bulk update failed: ' . $e->getMessage(), 500);
