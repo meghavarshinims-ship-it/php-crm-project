@@ -65,6 +65,7 @@ export function CustomFieldsList() {
 
     // ✅ NEW: Bulk operation confirmation states
     const [showBulkDeleteConfirmation, setShowBulkDeleteConfirmation] = useState(false);
+    const [showBulkRestoreConfirmation, setShowBulkRestoreConfirmation] = useState(false);
     const [showBulkMoveDialog, setShowBulkMoveDialog] = useState(false);
     const [selectedMoveFolder, setSelectedMoveFolder] = useState<number | null>(null);
 
@@ -140,12 +141,20 @@ export function CustomFieldsList() {
         }
     };
 
-    // ✅ NEW: Handle bulk restore
-    const handleBulkRestore = async () => {
+    // ✅ UPDATED: Show restore confirmation dialog
+    const handleBulkRestoreClick = () => {
+        if (selectedFieldIds.length === 0) return;
+        setShowBulkRestoreConfirmation(true);
+    };
+
+    // ✅ UPDATED: Confirm bulk restore with proper payload
+    const confirmBulkRestore = async () => {
         if (selectedFieldIds.length === 0) return;
         try {
+            // Create the payload with the required structure
             await bulkRestore.mutateAsync(selectedFieldIds);
             setSelectedFieldIds([]);
+            setShowBulkRestoreConfirmation(false);
         } catch (error) {
             // handled by mutation
         }
@@ -337,23 +346,23 @@ export function CustomFieldsList() {
                                 )}
 
                                 {activeTab === 'deleted' && (
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button
-                                                variant="secondary"
-                                                size="icon"
-                                                className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
-                                                disabled={selectedFieldIds.length === 0}
-                                                onClick={handleBulkRestore}
-                                            >
-                                                <RotateCcw className="h-4 w-4" />
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>Restore fields</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                )}
+                                   <Tooltip>
+                                       <TooltipTrigger asChild>
+                                           <Button
+                                               variant="secondary"
+                                               size="icon"
+                                               className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
+                                               disabled={selectedFieldIds.length === 0}
+                                               onClick={handleBulkRestoreClick}
+                                           >
+                                               <RotateCcw className="h-4 w-4" />
+                                           </Button>
+                                       </TooltipTrigger>
+                                       <TooltipContent>
+                                           <p>Restore fields</p>
+                                       </TooltipContent>
+                                   </Tooltip>
+                               )}
                             </TooltipProvider>
                         </div>
                     </div>
@@ -622,6 +631,31 @@ export function CustomFieldsList() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {/* ✅ NEW: Bulk Restore Confirmation Dialog */}
+            <AlertDialog open={showBulkRestoreConfirmation} onOpenChange={setShowBulkRestoreConfirmation}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Restore {selectedFieldIds.length} field(s)?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Are you sure you want to restore {selectedFieldIds.length} selected field(s)?
+                            This will move them back to the All Fields tab.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setShowBulkRestoreConfirmation(false)}>
+                            Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={confirmBulkRestore}
+                            disabled={bulkRestore.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                        >
+                            {bulkRestore.isPending ? 'Restoring...' : 'Restore'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
 
             {/* Delete Folder Confirmation Dialog */}
             <AlertDialog open={!!deletingFolder} onOpenChange={(open) => !open && setDeletingFolder(null)}>

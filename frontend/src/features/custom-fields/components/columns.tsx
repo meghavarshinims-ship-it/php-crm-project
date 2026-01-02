@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { CustomField, Folder } from '../types/custom-fields.types';
 import { Button } from '@/components/ui/button';
-import { Copy, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
+import { Copy, FolderCog, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -33,7 +33,7 @@ export const getCustomFieldsColumns = (
                             aria-label="Select all"
                             className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
-                        <span>Field Name</span>
+                        <span className='font-medium'>Field Name</span>
                     </div>
                 );
             },
@@ -55,40 +55,40 @@ export const getCustomFieldsColumns = (
                             onClick={(e) => e.stopPropagation()}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
-                        <div className="font-medium">{row.original.fields.label}</div>
+                        <div className="font-medium text-xs">{row.original.fields.label}</div>
                     </div>
                 );
             },
         },
         {
             accessorKey: 'object',
-            header: 'Object',
+            header: () => <span className='font-medium'>Object</span> ,
             cell: ({ row }) => (
-                <div className="capitalize">{row.original.custom_folder.type}</div>
+                <div className="capitalize text-xs">{row.original?.custom_folder?.type}</div>
             ),
         },
         {
             accessorKey: 'folder',
-            header: 'Folder',
+            header: () => <span className='font-medium'>Folder</span> ,
             cell: ({ row }) => {
                 let label: any = "";
-                const folder = row.original.custom_folder;
+                const folder = row?.original?.custom_folder;
                 const permission = usePermissionStore(state => state.industryType)
-                if (folder.fields.hasOwnProperty("labels")) {
+                if (folder?.fields?.hasOwnProperty("labels")) {
                     if (permission === "homeBuilder") {
                         label = folder?.fields?.labels?.homeBuilder;
                     } else {
                         label = folder?.fields?.labels?.default;
                     }
                 } else {
-                    label = folder.fields.label
+                    label = folder?.fields?.label
                 }
                 return (
                     <div className="flex items-center gap-2">
                         {folder ? (
                             <>
-                                <span className="text-gray-600">📁</span>
-                                <span>{label}</span>
+                                <span className="text-gray-600"><FolderCog className="h-4 w-4" /></span>
+                                <span className='text-xs'>{label}</span>
                             </>
                         ) : (
                             <span className="text-gray-400">-</span>
@@ -99,7 +99,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'unique_key',
-            header: 'Unique Key',
+            header: () => <span className='font-medium'>Unique Key</span> ,
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <code className="text-xs bg-gray-100 px-2 py-1 rounded">
@@ -122,9 +122,9 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'created_at',
-            header: 'Created On',
+            header: () => <span className='font-medium'>Created On</span> ,
             cell: ({ row }) => (
-                <div className="text-sm text-gray-500">
+                <div className="text-xs text-gray-500">
                     {format(new Date(row.original.created_at), 'M/d/yyyy')} at{' '}
                     {format(new Date(row.original.created_at), 'h:mm a')}
                 </div>
@@ -139,7 +139,7 @@ export const getFoldersColumns = (
 ): ColumnDef<Folder>[] => [
         {
             accessorKey: 'fields.label',
-            header: 'Folder Name',
+            header: () => <span className='font-medium'>Folder Name</span> ,
             cell: ({ row }) => {
                 const folder = row.original;
                 // Handle both label and labels (for homeBuilder)
@@ -149,29 +149,29 @@ export const getFoldersColumns = (
                     folder.key;
 
                 return (
-                    <div className="font-medium">{label}</div>
+                    <div className="font-medium text-xs">{label}</div>
                 );
             },
         },
         {
             accessorKey: 'type',
-            header: 'Object',
+            header: () => <span className='font-medium'>Object</span> ,
             cell: ({ row }) => (
-                <div className="capitalize">{row.original.type}</div>
+                <div className="capitalize text-xs">{row.original.type}</div>
             ),
         },
         {
             accessorKey: 'fields_count',
-            header: 'Fields',
+            header: () => <span className='font-medium'>Fields</span> ,
             cell: ({ row }) => (
-                <div>{row.original.custom_folder_fields_count || 0}</div>
+                <div className="text-xs">{row.original.custom_folder_fields_count || 0}</div>
             ),
         },
         {
             accessorKey: 'created_at',
-            header: 'Created On',
+            header: () => <span className='font-medium'>Created On</span> ,
             cell: ({ row }) => (
-                <div className="text-sm text-gray-500">
+                <div className="text-xs text-gray-500">
                     {format(new Date(row.original.created_at), 'M/d/yyyy')}
                 </div>
             ),
