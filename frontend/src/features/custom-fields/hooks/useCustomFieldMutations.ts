@@ -4,21 +4,24 @@ import {
     updateCustomField,
     deleteCustomField,
     restoreCustomField,
+    bulkDeleteCustomFields,
+    bulkRestoreCustomFields,
+    bulkMoveCustomFields,
 } from '../api/custom-fields.api';
-import { CreateFieldDto, UpdateFieldDto } from '../types/custom-fields.types';
+import { UpdateFieldDto, CreateFolderFieldDto } from '../types/custom-fields.types';
 import { toast } from 'sonner'; // or your toast library
 
 export const useCustomFieldMutations = () => {
     const queryClient = useQueryClient();
 
     const create = useMutation({
-        mutationFn: (data: CreateFieldDto) => createCustomField(data),
+        mutationFn: (data: CreateFolderFieldDto) => createCustomField(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field created successfully');
+            toast.success('Field created successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to create field');
+            toast.error(error?.message || 'Failed to create field', { duration: 3000 });
         },
     });
 
@@ -29,7 +32,7 @@ export const useCustomFieldMutations = () => {
             toast.success('Field updated successfully');
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to update field');
+            toast.error(error?.message || 'Failed to update field', { duration: 3000 });
         },
     });
 
@@ -37,10 +40,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => deleteCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field deleted successfully');
+            toast.success('Field deleted successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete field');
+            toast.error(error?.message || 'Failed to delete field', { duration: 3000 });
         },
     });
 
@@ -48,10 +51,45 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => restoreCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field restored successfully');
+            toast.success('Field restored successfully', { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore field');
+            toast.error(error?.message || 'Failed to restore field', { duration: 3000 });
+        },
+    });
+
+    // Bulk operations
+    const bulkDelete = useMutation({
+        mutationFn: (ids: string[]) => bulkDeleteCustomFields(ids),
+        onSuccess: (_, ids) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) moved to trash successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to delete fields', { duration: 3000 });
+        },
+    });
+
+    const bulkRestore = useMutation({
+        mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
+        onSuccess: (_, ids) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) restored successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to restore fields', { duration: 3000 });
+        },
+    });
+
+    const bulkMove = useMutation({
+        mutationFn: ({ ids, folderId }: { ids: string[], folderId: number }) =>
+            bulkMoveCustomFields(ids, folderId),
+        onSuccess: (_, { ids }) => {
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            toast.success(`${ids.length} field(s) moved successfully`, { duration: 3000 });
+        },
+        onError: (error: any) => {
+            toast.error(error?.message || 'Failed to move fields', { duration: 3000 });
         },
     });
 
@@ -60,5 +98,8 @@ export const useCustomFieldMutations = () => {
         update,
         remove,
         restore,
+        bulkDelete,
+        bulkRestore,
+        bulkMove,
     };
 };

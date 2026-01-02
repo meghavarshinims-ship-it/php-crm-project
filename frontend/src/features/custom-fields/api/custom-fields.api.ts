@@ -3,14 +3,14 @@ import {
     CustomField,
     Folder,
     CustomFieldsFilters,
-    CreateFieldDto,
     UpdateFieldDto,
+    CreateFolderFieldDto,
     CreateFolderDto,
     UpdateFolderDto,
     MetaShape,
 } from '../types/custom-fields.types';
 
-const BASE_URL = '/custom-fields';
+const BASE_URL = '/custom-folder-fields';
 
 // ============ FIELDS ============
 export const getCustomFields = async (
@@ -28,7 +28,25 @@ export const getCustomFields = async (
     }
 
     const response = await axios.get(`${BASE_URL}?${params.toString()}`);
-    return response.data;
+    return response.data.data;
+};
+
+export const getTrashedCustomFields = async (
+    page: number,
+    filters?: CustomFieldsFilters
+): Promise<CustomField[]> => {
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.object) params.append('object', filters.object);
+    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.is_deleted !== undefined) {
+        params.append('is_deleted', filters.is_deleted.toString());
+    }
+
+    const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
+    return response.data.data;
 };
 
 export const getCustomFieldsMeta = async (
@@ -47,12 +65,25 @@ export const getCustomFieldsMeta = async (
     return response.data;
 };
 
+export const getTrashedCustomFieldsMeta = async (
+    filters?: CustomFieldsFilters
+): Promise<MetaShape> => {
+    const params = new URLSearchParams();
+
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.object) params.append('object', filters.object);
+    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+
+    const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
+    return response.data;
+};
+
 export const getCustomField = async (id: string): Promise<CustomField> => {
     const response = await axios.get(`${BASE_URL}/${id}`);
     return response.data;
 };
 
-export const createCustomField = async (data: CreateFieldDto): Promise<CustomField> => {
+export const createCustomField = async (data: CreateFolderFieldDto): Promise<CustomField> => {
     const response = await axios.post(BASE_URL, data);
     return response.data;
 };
@@ -71,6 +102,20 @@ export const restoreCustomField = async (id: string): Promise<CustomField> => {
     const response = await axios.post(`${BASE_URL}/${id}/restore`);
     return response.data;
 };
+
+// Bulk operations
+export const bulkDeleteCustomFields = async (ids: string[]): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-delete`, { ids });
+};
+
+export const bulkRestoreCustomFields = async (ids: string[]): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-restore`, { ids });
+};
+
+export const bulkMoveCustomFields = async (ids: string[], folderId: number): Promise<void> => {
+    await axios.post(`${BASE_URL}/bulk-move`, { ids, folder_id: folderId });
+};
+
 
 // ============ FOLDERS ============
 export const getFolders = async (
