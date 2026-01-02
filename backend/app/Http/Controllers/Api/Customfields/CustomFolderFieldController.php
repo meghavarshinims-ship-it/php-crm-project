@@ -155,7 +155,7 @@ class CustomFolderFieldController extends Controller
 
     public function onlyDeleted(Request $request)
     {
-        $query = CustomFolderField::onlyTrashed();
+        $query = CustomFolderField::with('customFolder')->onlyTrashed();
 
         if ($request->filled('custom_folder_id')) {
             $query->where('custom_folder_id', $request->custom_folder_id);
@@ -165,7 +165,7 @@ class CustomFolderFieldController extends Controller
         $data = $query->orderBy('id')->paginate($perPage);
 
         return $this->customFieldsService->jsonResponse(
-            $data,
+             \App\Http\Resources\CustomFolderFieldResource::collection($data),
             'Deleted custom folder fields fetched successfully.',
             'No deleted custom folder fields found.'
         );
@@ -306,7 +306,7 @@ class CustomFolderFieldController extends Controller
     }
     public function bulkUpdateCustomFolder(Request $request)
     {
-        $validator = \Validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [
             'custom_folder_id' => 'required|exists:tenant.custom_folders,id',
             'ids'              => 'required|array|min:1',
             'ids.*'            => 'exists:tenant.custom_folder_fields,id',
@@ -320,7 +320,7 @@ class CustomFolderFieldController extends Controller
             );
         }
 
-        \DB::beginTransaction();
+        DB::beginTransaction();
 
         try {
             $updatedCount = CustomFolderField::whereIn('id', $request->ids)
