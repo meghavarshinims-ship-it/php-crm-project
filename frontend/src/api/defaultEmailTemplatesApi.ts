@@ -10,8 +10,10 @@ export interface DefaultEmailTemplate {
 }
 
 // ✅ Function to fetch all default email templates
-export const getDefaultEmailTemplates = async (): Promise<DefaultEmailTemplate[]> => {
-    const { data } = await axios.get(`/default-email-templates`);
+export const getDefaultEmailTemplates = async (lang?: string): Promise<DefaultEmailTemplate[]> => {
+    const { data } = await axios.get(`/default-email-templates`, {
+        params: { lang},
+    });
 
     // The backend returns { success, message, data: [...] }
     // So we safely return only the data array

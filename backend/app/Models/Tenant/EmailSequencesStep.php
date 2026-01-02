@@ -17,6 +17,7 @@ class EmailSequencesStep extends Model
         'content_type',
         'template_type',
         'template_id',
+        'whatsapp_template_id',
         'sequences_id',
         'action_name',
         'from_name',
@@ -36,6 +37,10 @@ class EmailSequencesStep extends Model
     public function template()
     {
         return $this->belongsTo(EmailTemplate::class, 'template_id');
+    }
+    public function whatsappTemplate()
+    {
+        return $this->belongsTo(WhatsAppTemplate::class, 'whatsapp_template_id');
     }
 
     public function sequence()

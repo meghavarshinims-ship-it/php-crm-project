@@ -83,7 +83,7 @@ const { t, i18n } = useTranslation();
         setLoading(true)
         const fetchTeamMembers = async () => {
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language });
                 const members = res?.data || [];
                 const allOwnerIds = members.map((m: any) => m.id);
                 setOwnerIds(allOwnerIds);
@@ -93,12 +93,12 @@ const { t, i18n } = useTranslation();
             }
         };
         fetchTeamMembers();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500 }, i18n.language);
                 setSources(res || []);
 
                 const allSourceIds = (res || []).map((s: any) => s.id);
@@ -109,7 +109,7 @@ const { t, i18n } = useTranslation();
             }
         };
         fetchSources();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         const allStatuses = ["Converted", "Not Converted"];
@@ -128,7 +128,7 @@ const { t, i18n } = useTranslation();
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before searching.");
+            toast.warning(t("opportunity.please_select_date_range_before_searching"), { duration: 3000 });
             return;
         }
 
@@ -177,7 +177,7 @@ const { t, i18n } = useTranslation();
 
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.");
+            toast.warning(t("opportunity.please_select_date_range_before_exporting"), { duration: 3000 });
             return;
         }
 
@@ -211,10 +211,9 @@ const { t, i18n } = useTranslation();
             link.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded successfully!");
-        } catch (error) {
-            console.error("❌ Excel Export Error:", error);
-            toast.error("Failed to export Excel.");
+            toast.success(t("common.excel_dowload_success"));
+        } catch (_) {
+            toast.error(t("common.excel_dowload_failed"));
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
@@ -239,7 +238,10 @@ const { t, i18n } = useTranslation();
         ownerIds.length > 0 ||
         selectedSources.length > 0 ||
         status.length > 0;
-
+ const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+        
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
@@ -272,12 +274,7 @@ const { t, i18n } = useTranslation();
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                    dateRange.to!,
-                                    "dd MMM yyyy"
-                                )}`
-                                : t("common.select_date_range")}
+                              {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
@@ -319,7 +316,7 @@ const { t, i18n } = useTranslation();
                 {/* SEARCH + CLEAR BUTTONS */}
                 <div className="flex items-center gap-2">
                     <Button
-                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        className="h-[36px] flex items-center gap-2 "
                         onClick={handleSearch}
 
                     >

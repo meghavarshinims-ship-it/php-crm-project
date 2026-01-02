@@ -106,12 +106,12 @@ export const useDeleteCompany = (setPage: (page: number) => void) => {
   })
 }
 
-export const useResellers = () => {
+export const useResellers = (lang: string) => {
   return useQuery({
-    queryKey: ["resellers"],
+    queryKey: ["resellers", lang],
     queryFn: async () => {
       await new Promise((r) => setTimeout(r, 500))
-      return getResellers()
+      return getResellers(lang)
     },
   })
 }

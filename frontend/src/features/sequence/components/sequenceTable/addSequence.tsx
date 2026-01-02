@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { X, PencilLine } from "lucide-react";
 import { useTranslation } from "react-i18next"
 
+
 import {
   Select,
   SelectContent,
@@ -16,9 +17,18 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { createEditedtemplate, getEmailTemplates, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
+import { createEditedtemplate, getEmailTemplates, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
+
+
+
+
+
+
+
+
+
 
 export interface SequenceFormData {
   system_type?: string;
@@ -43,9 +53,12 @@ export interface SequenceFormData {
   finalText?: string;
   id?: number;
   templates: string;
+  whatsapp_template_id: number | null
 }
 
+
 export interface EmailTemplate {
+
 
   id?: number;
   name: string;
@@ -53,9 +66,11 @@ export interface EmailTemplate {
   html_content: string;
   email_template_folder_id?: number | null;
 
+
   // Optional created/updated audit fields
   created_at?: string;
   updated_at?: string;
+
 
   // Folder reference (from API response)
   emailTemplateFolder?: {
@@ -63,11 +78,13 @@ export interface EmailTemplate {
     name: string;
   };
 
+
   // Updated by user info
   updated_by?: {
     id: number;
     first_name: string;
   };
+
 
   // Additional fields needed for POST payload
   text_content?: string;
@@ -75,10 +92,14 @@ export interface EmailTemplate {
   category?: string;
   is_active?: boolean;
 
+
   header_id?: number | null;
   use_default_header?: boolean;
   use_default_footer?: boolean;
+  preview_text?: string
 }
+
+
 
 
 export interface FullSequenceData extends SequenceFormData {
@@ -86,6 +107,18 @@ export interface FullSequenceData extends SequenceFormData {
   from_name: string;
   from_email: string;
 }
+interface WhatsAppTemplate {
+  id: number;
+  name: string;
+  language: string;
+  category: string;
+  template_id: string;
+  status: string;
+  preview_text: string;
+}
+
+
+
 
 interface AddSequenceProps {
   open: boolean;
@@ -95,12 +128,14 @@ interface AddSequenceProps {
   index?: number;
 }
 
+
 /**
  * Small Edit dialog for editing a template's HTML (demo).
  * Replace saveTemplate with real API call as needed.
  */
 const truncate = (text: string, max = 50) =>
   text.length > max ? text.slice(0, max) + "…" : text;
+
 
 function EditTemplateDialog({
   open,
@@ -118,6 +153,11 @@ function EditTemplateDialog({
   const [loading, setLoading] = useState(false);
   const [template, setTemplate] = useState<EmailTemplate | null>(null);
   const [html, setHtml] = useState("");
+
+
+
+
+
 
   useEffect(() => {
     let mounted = true;
@@ -152,8 +192,12 @@ function EditTemplateDialog({
 
 
 
+
+
+
   const saveTemplate = async () => {
     if (!template) return;
+
 
     const payload: any = {
       id: undefined,
@@ -170,8 +214,10 @@ function EditTemplateDialog({
       use_default_footer: template.use_default_footer ?? true,
     };
 
+
     try {
       let updatedTemplate;
+
 
       // create or update
       if (!template.category || template.category !== "Email Sequences") {
@@ -182,22 +228,23 @@ function EditTemplateDialog({
         updatedTemplate = await updateExistingtemplate(payload, template.id);
       }
 
+
       // refresh parent list
       await fetchTemplates();
+
 
       // 🔥 CALL onSave so parent gets updated template
       if (onSave && updatedTemplate) {
         onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
       }
 
+
       onClose();
     } catch (error) {
       console.error("Error saving template:", error);
     }
   };
-
-
-
+  const { t } = useTranslation();
 
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
@@ -205,37 +252,39 @@ function EditTemplateDialog({
         <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[999999]" />
         <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-[999999]">
           <div className="flex justify-between items-center mb-2">
-            <Dialog.Title className="text-lg font-semibold">Edit Template</Dialog.Title>
+            <Dialog.Title className="text-lg font-semibold">{t("sequence.edit_template")} </Dialog.Title>
             <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
               <X />
             </button>
           </div>
 
+
           <div>
             {loading ? (
-              <p>Loading...</p>
+              <p>{t("common.loading")} </p>
             ) : template ? (
               <>
                 <p className="text-sm text-gray-600 mb-2">
-                  Editing: <span className="font-medium">{template.name}</span>
+                  {t("sequence.editing")}: <span className="font-medium">{template.name}</span>
                 </p>
-                <Label className="text-xs">HTML Content</Label>
+                <Label className="text-xs"> {t("sequence.html_content")}</Label>
                 <div className="h-[400px] overflow-y-auto">
                   <RichTextEditor
                     value={html}
                     onChange={(val) => setHtml(val)}
-                    placeholder="Enter Description"
+                    placeholder=  {t("placeholders.plan_description")}
                     error={false}
                   />
                 </div>
 
+
                 <div className="flex justify-end gap-2 mt-3">
-                  <Button variant="outline" onClick={onClose}>Cancel</Button>
-                  <Button onClick={saveTemplate}>Save</Button>
+                  <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
+                  <Button onClick={saveTemplate}>{t("common.save")}</Button>
                 </div>
               </>
             ) : (
-              <p>No template loaded</p>
+              <p>{t("common.no_template_load")}</p>
             )}
           </div>
         </Dialog.Content>
@@ -243,6 +292,7 @@ function EditTemplateDialog({
     </Dialog.Root>
   );
 }
+
 
 export default function AddSequence({
   open,
@@ -266,6 +316,15 @@ export default function AddSequence({
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [whatsappTemplates, setWhatsappTemplates] = useState<WhatsAppTemplate[]>([]);
+  const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
+  const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
+
+
+ 
+
+
+
 
 
 
@@ -284,29 +343,28 @@ export default function AddSequence({
     step_type: "",
     step_order: 1,
     templates: "",
+    whatsapp_template_id: null
   });
+  const isEmailStep = formData.step_type === "sendEmail";
+
+
+
 
   const fetchTemplates = async () => {
-  try {
-    setLoadingTemplates(true);
-
-    const templatesList = await getEmailTemplates();
-    console.log("templatesList=====", templatesList);
-
-    setTemplates(templatesList.data ?? []);  // <-- FIX
-  } catch (error) {
-    console.error("❌ Error fetching templates:", error);
-  } finally {
-    setLoadingTemplates(false);
-  }
-};
-
-
-
-
+    try {
+      setLoadingTemplates(true);
+      const templatesList = await getEmailTemplates();
+      setTemplates(templatesList.data ?? []);  // <-- FIX
+    } catch (error) {
+      console.error("❌ Error fetching templates:", error);
+    } finally {
+      setLoadingTemplates(false);
+    }
+  };
 
   const forbiddenChars = /[!#$%^&*()+={}[\]:;"'<>,?\/\\|]/g;
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
 
   // safe handler: accepts event and optional template
   const handleEdit = (e: React.MouseEvent, template?: EmailTemplate | null) => {
@@ -320,15 +378,18 @@ export default function AddSequence({
     }
   };
 
+
   // open the small EditTemplateDialog when mode/edit + templateData + selectedId present
   useEffect(() => {
     if (mode !== "edit" || !selectedId) return;
+
 
     // ✅ If template already loaded
     if (templateData?.id === selectedId) {
       setOpenEditDialog(true);
       return;
     }
+
 
     getTempletById(selectedId)
       .then((d) => {
@@ -341,6 +402,61 @@ export default function AddSequence({
   }, [mode, selectedId, templateData]);
 
 
+  const getApprovedWhatsappTemplates = async () => {
+    try {
+
+
+      setLoadingWhatsappTemplates(true);
+
+
+      const res = await getWhatsupTemplates();
+      setWhatsappTemplates(res?.templates)
+      // return res?.data?.templates ?? [];
+
+
+    } catch (error) {
+      console.error("❌ Failed to load WhatsApp templates", error);
+      return [];
+    } finally {
+      setLoadingWhatsappTemplates(false);
+    }
+  };
+
+
+
+
+  useEffect(() => {
+    if (formData.step_type === "sendWhatApp") {
+      // clear email-only fields
+      setFormData((prev) => ({
+        ...prev,
+        fromEmail: "",
+        cc: "",
+        bcc: "",
+        subject: "",
+        template: "",
+        templates: "",
+      }));
+      setShowCc(false);
+      setShowBcc(false);
+
+
+      // load whatsapp templates
+      setLoadingWhatsappTemplates(true);
+      getApprovedWhatsappTemplates()
+    }
+
+
+    if (formData.step_type === "sendEmail") {
+      fetchTemplates(); // existing email templates
+    }
+  }, [formData.step_type]);
+
+
+
+
+
+
   const handleEmailChange = (e: any) => {
     let value = e.target.value;
     if (forbiddenChars.test(value)) {
@@ -348,48 +464,60 @@ export default function AddSequence({
     }
     handleChange("fromEmail", value);
 
+
     if (value && !emailPattern.test(value)) {
-      setError("Please enter a valid email address.");
+      setError(t("sequence.valid_email_address"));
     } else {
       setError("");
     }
   };
+
 
   // Fetch templates list on mount
   // 1️⃣ Move this OUTSIDE useEffect so saveTemplate can call it
 
 
 
+
+
+
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
     fetchTemplates();
-    const fetchTemplate = async (templateId: number) => {
-      try {
-        const data = await getTempletById(templateId);
-        if (data) {
-          setTemplateData(data);
-          setFormData((prev) => ({ ...prev }));
-        }
-      } catch (err) {
-        console.error("❌ Error fetching template by ID:", err);
-        setTemplateData(null);
-      }
-    };
+    // const fetchTemplate = async (templateId: number) => {
+    //   try {
+    //     const data = await getTempletById(templateId);
+    //     if (data) {
+    //       setTemplateData(data);
+    //       setFormData((prev) => ({ ...prev }));
+    //     }
+    //   } catch (err) {
+    //     console.error("❌ Error fetching template by ID:", err);
+    //     setTemplateData(null);
+    //   }
+    // };
 
 
+
+
+  //  console.log("editData=======",editData)
 
     if (editData && open) {
       setFormData((prev) => ({
         ...prev,
         ...editData,
-        template: editData.template_id ? String(editData.template_id) : "",
+        template: editData.template_id ? String(editData.template_id) : String(editData.whatsapp_template_id)
       }));
+      console.log("formData===",formData)
 
-      if (editData.template_id) {
-        fetchTemplate(editData.template_id);
-      } else {
-        setTemplateData(null);
-      }
+
+      if (formData.template) {
+        
+      setPreviewtext("template",formData.template)
+      } 
+      // else {
+      //   setTemplateData(null);
+      // }
     } else if (!editData && open) {
       setFormData({
         actionName: "",
@@ -406,6 +534,7 @@ export default function AddSequence({
         step_type: "",
         step_order: (index ?? 0) + 1,
         templates: "",
+        whatsapp_template_id: null
       });
       setShowCc(null);
       setShowBcc(null);
@@ -414,80 +543,141 @@ export default function AddSequence({
     }
   }, [open]);
 
+
   const handleEmailListChange = (key: "cc" | "bcc", value: string) => {
     if (forbiddenChars.test(value)) {
       value = value.replace(forbiddenChars, "");
     }
     handleChange(key, value);
 
+
     const emails = value
       .split(",")
       .map((email) => email.trim())
       .filter((email) => email.length > 0);
 
+
     const invalidEmails = emails.filter((email) => !emailPattern.test(email));
 
+
     if (invalidEmails.length > 0) {
-      setErrors((prev: any) => ({ ...prev, [key]: `Invalid email` }));
+      setErrors((prev: any) => ({ ...prev, [key]: t("sequence.invalid_email") }));
     } else {
       setErrors((prev: any) => ({ ...prev, [key]: "" }));
     }
   };
 
+
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
+    console.log("field========", field,value)
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
+    setPreviewtext(field,value)
+    
+  };
+
+  function setPreviewtext(field:any,value:any){
+    switch (formData.step_type) {
+      case 'sendEmail':
+        setSelectedTemplateType('email');
+        break;
+      case 'sendWhatApp':
+        setSelectedTemplateType('whatsApp');
+        break;
+    }
 
     if (field === "template") {
       if (value && value !== "none") {
         const templateId = Number(value);
-        const selected = templates.find((tpl) => tpl.id === templateId);
+        const arr = selectedTemplateType === "email" ? templates : whatsappTemplates;
+        const selected: any = arr.find((tpl) => tpl.id === templateId);
 
-        if (selected) {
-          setTemplateData(selected);
+
+        if (selected && selectedTemplateType === "email") {
           setFormData((prev) => ({ ...prev, subject: selected.subject }));
+        } else if (selected && selectedTemplateType === "whatsApp") {
+          setFormData((prev) => ({ ...prev, subject: selected.preview_text }));
+
         }
+        setTemplateData(selected);
+
 
         // fetch from API as fallback / ensure latest
-        try {
-          const data = await getTempletById(templateId);
-          if (data) {
-            setTemplateData(data);
-            setFormData((prev) => ({ ...prev, subject: data.subject }));
-          }
-        } catch (err) {
-          console.error("❌ Error fetching template:", err);
-          setTemplateData(null);
-        }
+        // try {
+        //   const data = await getTempletById(templateId);
+        //   if (data) {
+        //     setTemplateData(data);
+        //     setFormData((prev) => ({ ...prev, subject: data.subject }));
+        //   }
+        // } catch (err) {
+        //   console.error("❌ Error fetching template:", err);
+        //   setTemplateData(null);
+        // }
       } else {
         setTemplateData(null);
         setFormData((prev) => ({ ...prev, templates: "" }));
       }
     }
-  };
+
+  }
+
+
+
 
   const validate = () => {
-
     const newErrors: Record<string, string> = {};
-    if (!formData.actionName.trim()) newErrors.actionName = t("sequence.action_name_valid");
-    if (!formData.wait_for) newErrors.wait_for = t("sequence.wait_unit_valid");
-    if (!formData.wait_for_duration) newErrors.wait_for_duration = t("sequence.step_type_valid");
-    if (!formData.step_type) newErrors.step_type = t("sequence.wait_duration_valid");
-    // if (!formData.template) newErrors.template = "template is required";
-    if (!formData.template && (!formData.templates || formData.templates.trim() === "")) {
-      newErrors.templates = t("sequence.template_name") + " is required";
+
+
+    if (!formData.actionName.trim()) {
+      newErrors.actionName = t("sequence.action_name_valid");
+    }
+
+
+    if (!formData.wait_for) {
+      newErrors.wait_for = t("sequence.wait_unit_valid");
+    }
+
+
+    if (!formData.wait_for_duration) {
+      newErrors.wait_for_duration = t("sequence.step_type_valid");
+    }
+
+
+    if (!formData.step_type) {
+      newErrors.step_type = t("sequence.wait_duration_valid");
+    }
+
+
+    // ✅ ONLY validate template name for EMAIL
+    if (
+      isEmailStep &&
+      !formData.template &&
+      !formData.templates.trim()
+    ) {
+      newErrors.templates = `${t("sequence.template_name")} is required`;
+    }
+    if (
+      !isEmailStep &&
+      !formData.template               // WhatsApp template not selected
+    ) {
+      newErrors.template = t("sequence.whatsapp_required");
     }
 
 
     return newErrors;
   };
+
+
   const extractData = <T,>(res: any): T => {
     return res?.data ?? res;
   };
 
 
+
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
 
     // ✅ 1. Validation first
     const newErrors = validate();
@@ -496,9 +686,12 @@ export default function AddSequence({
       return;
     }
 
+
     setSaving(true);
 
+
     let templateIdToUse: number | null = null;
+
 
     try {
       // ✅ CASE 1: Existing template
@@ -506,18 +699,22 @@ export default function AddSequence({
         templateIdToUse = Number(formData.template);
       }
 
+
       // ✅ CASE 2: Template = NONE → create folder + template
       if (!formData.template) {
         let sequenceFolder;
+
 
         // 🟡 STEP 1: Get or create FOLDER
         try {
           const emailFoldersRes = await getEmailFolders();
           const folders = extractData<any[]>(emailFoldersRes) || [];
 
+
           sequenceFolder = folders.find(
             (f) => f?.name?.toLowerCase() === "email sequence"
           );
+
 
           if (!sequenceFolder) {
             const createdFolderRes = await createEmailFolder({
@@ -530,6 +727,7 @@ export default function AddSequence({
           throw new Error("Failed to create or fetch email folder");
         }
 
+
         // 🟡 STEP 2: Create TEMPLATE
         try {
           const newTemplateRes = await createEmailTemplate({
@@ -539,6 +737,7 @@ export default function AddSequence({
             email_template_folder_id: String(sequenceFolder.id),
           });
 
+
           const createdTemplate = extractData<any>(newTemplateRes);
           templateIdToUse = createdTemplate.id;
         } catch (err) {
@@ -547,11 +746,13 @@ export default function AddSequence({
         }
       }
 
+
       // ✅ FINAL CONTENT
       const finalContent =
         templateIdToUse && templateData
           ? templateData.html_content
           : formData.customContent;
+
 
       // ✅ FINAL PAYLOAD
       const fullData: FullSequenceData = {
@@ -561,8 +762,9 @@ export default function AddSequence({
         template_type: templateIdToUse
           ? "Manage Templates"
           : "New from Existing",
-        template_id: templateIdToUse,
+        template_id: selectedTemplateType === "email" ? templateIdToUse : null,
         sequences_id: formData.sequences_id ?? null,
+        whatsapp_template_id: selectedTemplateType === "email" ? null : templateIdToUse,
         action_name: formData.actionName,
         from_name: formData.fromName,
         from_email: formData.fromEmail,
@@ -573,11 +775,16 @@ export default function AddSequence({
         customContent: formData.customContent,
       };
 
+      console.log("finalContent=======", finalContent)
+
+
       if (onSave) onSave(fullData);
       onClose(false);
 
+
     } catch (error: any) {
       console.error("❌ Sequence save failed:", error);
+
 
       // ✅ Optional: user-friendly error message
       // toast.error(error.message || "Failed to save sequence");
@@ -590,9 +797,21 @@ export default function AddSequence({
 
 
 
-  const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((tpl) =>
-  tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
-);
+
+  const activeTemplates =
+    formData.step_type === "sendWhatApp"
+      ? whatsappTemplates
+      : templates;
+
+
+
+
+  const filteredTemplates = (Array.isArray(activeTemplates) ? activeTemplates : [])
+    .filter((tpl: any) =>
+      tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
+    );
+
+
 
   useEffect(() => {
     if (!templateData && textRef.current) {
@@ -609,11 +828,12 @@ export default function AddSequence({
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
           <Dialog.Content
-            className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200 
+            className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200
                      p-4 animate-slideIn z-[100] overflow-y-auto"
           >
             {/* Header */}
             <div className="flex justify-between items-center mb-4 border-b pb-3">
+              {/* Step Type */}
               <div>
                 <Dialog.Title className="text-lg font-semibold leading-none">
                   {editData ? t("sequence.button_edit_action") : t("sequence.label_action")
@@ -628,9 +848,29 @@ export default function AddSequence({
               </button>
             </div>
 
+
             {/* Form */}
             <form onSubmit={handleSubmit}>
               <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)]">
+
+
+                <div>
+                  <Label className="text-sm font-medium mb-1 block">
+                    {t("sequence.step_type")} <span className="text-red-500">*</span>
+                  </Label>
+                  <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder={t("sequence.placeholder_step_type")} />
+                    </SelectTrigger>
+                    <SelectContent className="z-111111">
+                      <SelectGroup>
+                        <SelectItem value="sendEmail"> {t("sequence.send_email")} </SelectItem>
+                        <SelectItem value="sendWhatApp"> {t("sequence.send_whatsapp")} </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {errors.step_type && <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>}
+                </div>
                 {/* Action Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
@@ -646,28 +886,32 @@ export default function AddSequence({
                   {errors.actionName && <p className="text-red-500 text-xs mt-1">{errors.actionName}</p>}
                 </div>
 
+
                 {/* From Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_name")}</Label>
                   <Input type="text" placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className="w-full" />
                 </div>
 
+
                 {/* From Email */}
-                <div>
+                {isEmailStep && <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_email")}</Label>
                   <Input type="text" placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
                   {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
-                </div>
+                </div>}
+
 
                 {/* CC / BCC toggles */}
-                <div className="flex gap-2">
+                {isEmailStep && <div className="flex gap-2">
                   <Button type="button" variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
                     {t("sequence.cc")}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setShowBcc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
                     {t("sequence.bcc")}
                   </Button>
-                </div>
+                </div>}
+
 
                 {showCc && (
                   <div className="transition-all">
@@ -677,6 +921,7 @@ export default function AddSequence({
                   </div>
                 )}
 
+
                 {showBcc && (
                   <div className="transition-all">
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.bcc")}</Label>
@@ -685,23 +930,12 @@ export default function AddSequence({
                   </div>
                 )}
 
-                {/* Step Type */}
-                <div>
-                  <Label className="text-sm font-medium mb-1 block">
-                    {t("sequence.step_type")} <span className="text-red-500">*</span>
-                  </Label>
-                  <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
-                    <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={t("sequence.placeholder_step_type")} />
-                    </SelectTrigger>
-                    <SelectContent className="z-111111">
-                      <SelectGroup>
-                        <SelectItem value="Send Email"> {t("sequence.send_email")} </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {errors.step_type && <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>}
-                </div>
+
+
+
+
+
+
 
                 {/* Wait For & Duration */}
                 <div className="flex flex-col gap-4 w-full max-w-md">
@@ -721,6 +955,7 @@ export default function AddSequence({
                     </Select>
                     {errors.wait_for && <p className="text-red-500 text-xs mt-1">{errors.wait_for}</p>}
                   </div>
+
 
                   <div>
                     <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_duration")} <span className="text-red-500">*</span></Label>
@@ -743,6 +978,7 @@ export default function AddSequence({
                     />
                     {errors.wait_for_duration && <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>}
                   </div>
+
 
                   {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
                     <div className="flex flex-col">
@@ -768,9 +1004,11 @@ export default function AddSequence({
                   )}
                 </div>
 
+
                 {/* Template Selection */}
                 <div className="flex flex-col">
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.template")}<span className="text-red-500">*</span></Label>
+
 
                   <Select
                     onOpenChange={(open) => {
@@ -785,13 +1023,27 @@ export default function AddSequence({
                     value={formData.template ? String(formData.template) : "none"}
                   >
                     <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={loadingTemplates ? t("sequence.loading") : t("sequence.placeholder_template")} />
+                      <SelectValue
+                        placeholder={
+                          formData.step_type === "sendWhatApp"
+                            ? loadingWhatsappTemplates
+                              ? "Loading WhatsApp templates..."
+                              : "Select WhatsApp template"
+                            : loadingTemplates
+                              ? t("sequence.loading")
+                              : t("sequence.placeholder_template")
+                        }
+                      />
+
+
                     </SelectTrigger>
+
 
                     <SelectContent position="popper" className="z-[111111] p-0 w-full" onCloseAutoFocus={(e) => e.preventDefault()}>
                       <div className="p-2 border-b bg-white sticky top-0 z-10" onMouseDown={(e) => e.stopPropagation()}>
                         <Input id="template-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-8" onKeyDown={(e) => e.stopPropagation()} />
                       </div>
+
 
                       <div className="max-h-[200px] overflow-y-auto">
                         <SelectGroup>
@@ -799,16 +1051,33 @@ export default function AddSequence({
                             {t("sequence.none")}
                           </SelectItem>
 
+
                           {!loadingTemplates &&
-                            filteredTemplates.map((tpl) => (
+                            filteredTemplates.map((tpl: any) => (
                               <SelectItem
                                 key={tpl.id}
                                 value={String(tpl.id)}
-                                title={tpl.name}     // ✅ full name on hover
+                                title={tpl.name}
+                                className="flex flex-col items-start"
                               >
-                                {truncate(tpl.name, 40)}
+                                {/* Template Name */}
+                                <span className="font-medium">
+                                  {truncate(tpl.name, 40)}
+                                </span>
+
+
+                                {/* ✅ WhatsApp Preview Text */}
+                                {/* {formData.step_type === "sendWhatApp" && tpl.preview_text && (
+                                  <span className="block text-xs text-gray-500 mt-1">
+                                    {tpl.preview_text.slice(0, 60)}
+                                    {tpl.preview_text.length > 60 ? "…" : ""}
+                                  </span>
+                                )} */}
                               </SelectItem>
                             ))}
+
+
+
 
                           {!loadingTemplates && filteredTemplates.length === 0 && (
                             <SelectItem value="no-results" disabled>
@@ -817,20 +1086,24 @@ export default function AddSequence({
                           )}
                         </SelectGroup>
 
+
                       </div>
                     </SelectContent>
                   </Select>
 
+
                   {errors.template && <p className="text-red-500 text-xs mt-1">{errors.template}</p>}
                 </div>
 
+
                 {/* Show Template Name ONLY when template is NONE */}
-                {!formData.template && (
+                {!formData.template && isEmailStep && (
                   <div>
                     <Label className="text-sm font-medium mb-1 block">
                       {t("sequence.template_name")}
                       <span className="text-red-500">*</span>
                     </Label>
+
 
                     <Input
                       type="text"
@@ -839,10 +1112,12 @@ export default function AddSequence({
                       onChange={(e) => {
                         const value = e.target.value;
 
+
                         setFormData((prev) => ({
                           ...prev,
                           templates: value,
                         }));
+
 
                         // Only clear error if user is typing AND field has value
                         if (errors.templates && value.trim() !== "") {
@@ -851,6 +1126,7 @@ export default function AddSequence({
                       }}
                       className="w-full bg-white"
                     />
+
 
                     {/* ✅ Validation message added here */}
                     {errors.templates && (
@@ -864,8 +1140,12 @@ export default function AddSequence({
 
 
 
+
+
+
+
                 {/* Subject */}
-                <div>
+                {isEmailStep && <div>
                   <Label className="text-sm font-medium mb-1 block">{t("sequence.subject")}</Label>
                   <Input
                     type="text"
@@ -876,6 +1156,8 @@ export default function AddSequence({
                   />
                   {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
                 </div>
+                }
+
 
                 {/* Template Preview / Custom Content */}
                 {/* Template Preview / Custom Content */}
@@ -883,23 +1165,30 @@ export default function AddSequence({
                   <div className="border rounded-md p-4 bg-gray-50">
                     <div className="group relative">
                       <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
-                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || "<p>No content available</p>" }} />
+                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || templateData?.preview_text || "<p>No content available</p>" }} />
                       </div>
 
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
+
+                      {isEmailStep && <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
                         <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
                           <PencilLine className="w-5 h-5 text-muted-foreground" />
                           <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
                         </Button>
-                      </div>
+                      </div>}
                     </div>
+
 
                     <div className="text-xs text-gray-600">
                       <p>
-                        Created On: <span className="font-medium">{templateData?.updated_by?.first_name ?? "N/A"}</span>
+                      {t("sequence.label_created_on")}:{" "}
+                        <span className="font-medium">
+                          {templateData?.created_at
+                            ? templateData.created_at.split("T")[0]
+                            : "N/A"}
+                        </span>
                       </p>
                       <p>
-                        Updated On: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
+                        {t("sequence.label_updated_on")}: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
                       </p>
                     </div>
                   </div>
@@ -914,6 +1203,9 @@ export default function AddSequence({
                         setFile={setAttachedFileData}
                       />
                     </div>
+
+
+
 
 
 
@@ -940,6 +1232,7 @@ export default function AddSequence({
                       </div>
                     )}
 
+
                     <div
                       ref={textRef}
                       contentEditable
@@ -957,8 +1250,10 @@ export default function AddSequence({
                     />
                   </div>
 
+
                 )}
               </div>
+
 
               {/* Footer */}
               <div className="flex justify-end pt-4 border-t mt-3">
@@ -966,18 +1261,19 @@ export default function AddSequence({
                   <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
                   <Button
                     type="submit"
-                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
                     disabled={saving}
                   >
                     {saving
                       ? editData
-                        ? "Updating..."
-                        : "Saving..."
+                        ? t("sequence.update_action")
+                        : t("sequence.save_action")
                       : editData
                         ? t("sequence.update_action")
                         : t("sequence.save_action")
                     }
                   </Button>
+
 
                 </div>
               </div>
@@ -985,6 +1281,7 @@ export default function AddSequence({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
 
       {/* Edit Template Dialog */}
       <EditTemplateDialog
@@ -1004,6 +1301,10 @@ export default function AddSequence({
         }}
       />
 
+
     </>
   );
 }
+
+
+

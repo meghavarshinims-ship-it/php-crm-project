@@ -25,7 +25,7 @@ import {
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
-import { CardContent, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { DialogFooter, DialogHeader } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,7 +44,7 @@ import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-searc
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
@@ -108,10 +108,12 @@ export const BusinessProfile = () => {
   const [error, setError] = useState('')
   const [zipCodeError, setZipCodeError] = useState('')
   const [legalnameError, setLegalNameError] = useState('')
-  const [isFetching, setIsFetching] = useState<boolean>(false)
+  const [, setIsFetching] = useState<boolean>(false)
 
   // save trigger
   const [saveStatus, setSaveStatus] = useState<boolean>(false)
+
+  const [isPageLoading, setIsPageLoading] = useState(true)
 
   // image cropping
   const [cropDialogOpen, setCropDialogOpen] = useState(false)
@@ -140,8 +142,16 @@ export const BusinessProfile = () => {
   }
 
   const handleSelectCountry = (c: any) => {
-    setSelectedCountry(c.id.toString())
-    setSelectedCountryName(c.name)
+    if (selectedCountry !== c.id.toString()) {
+      setSelectedCountry(c.id.toString())
+      setSelectedCountryName(c.name)
+      setSelectedState('')
+      setSelectedStateName('')
+      setSelectedCity('')
+      setSelectedCityName('')
+      setStates([])
+      setCities([])
+    }
     setIsCountryDropdownOpen(false)
   }
 
@@ -183,8 +193,13 @@ export const BusinessProfile = () => {
   };
 
   const handleSelectState = (s: any) => {
-    setSelectedState(s.id.toString())
-    setSelectedStateName(s.name)
+    if (selectedState !== s.id.toString()) {
+      setSelectedState(s.id.toString())
+      setSelectedStateName(s.name)
+      setSelectedCity('')
+      setSelectedCityName('')
+      setCities([])
+    }
     setIsStateDropdownOpen(false)
   }
 
@@ -400,55 +415,90 @@ const getCroppedImg = (
   }
 
   useEffect(() => {
-    getSuperAdmindetils().then((data) => {
-      setBusiness(data)
-      if (data?.company?.logo) setSelectedImage(data.company.logo)
-      if (data?.company?.country?.id)
-        setSelectedCountry(data.company.country.id.toString())
-      if (data?.company?.state?.id)
-        setSelectedState(data.company.state.id.toString())
-      if (data?.company?.city?.id)
-        setSelectedCity(data.company.city.id.toString())
-      if (data?.company?.timezone?.id)
-        setSelectedTimeZone(data.company.timezone.id.toString())
-      if (data?.company?.businessType?.id)
-        setSelectedBusinessType(data.company.businessType.id.toString())
-      if (data?.company?.businessIndustry?.id)
-        setSelectedBusinessIndustry(data.company.businessIndustry.id.toString())
-      if (data?.company?.businessRegistrationType?.id)
-        setSelectedBusinessReg(
-          data.company.businessRegistrationType.id.toString()
-        )
-      if (data?.company?.businessRegions?.length)
-        setSelectedRegions(
-          data.company.businessRegions.map((r: any) => String(r.id))
-        )
-      if (data?.employee?.first_name)
-        setSelectedFirstName(data.employee.first_name)
-      if (data?.employee?.last_name)
-        setSelectedLastName(data.employee.last_name)
-      if (data?.employee?.work_email)
-        setSelectedResEmail(data.employee.work_email)
-      if (data?.employee?.job_title)
-        setSelectedJobPosition(data.employee.job_title)
-      if (data?.employee?.mobile_no)
-        setSelectedWorkPhone(data.employee.mobile_no)
-      if (data?.company?.phone) setSelectedPhone(data.company?.phone)
-      if (data?.company?.business_registration_no)
-        setBusinessRegistrationNo(data.company.business_registration_no)
-    })
+    // getSuperAdmindetils().then((data) => {
+    //   setBusiness(data)
+    const fetchInitialData = async () => {
+      try {
+        setIsPageLoading(true)
+
+        const data = await getSuperAdmindetils()
+        setBusiness(data)
+        if (data?.company?.logo) setSelectedImage(data.company.logo)
+        if (data?.company?.country?.id)
+          setSelectedCountry(data.company.country.id.toString())
+        if (data?.company?.state?.id)
+          setSelectedState(data.company.state.id.toString())
+        if (data?.company?.city?.id)
+          setSelectedCity(data.company.city.id.toString())
+        if (data?.company?.timezone?.id)
+          setSelectedTimeZone(data.company.timezone.id.toString())
+        if (data?.company?.businessType?.id)
+          setSelectedBusinessType(data.company.businessType.id.toString())
+        if (data?.company?.businessIndustry?.id)
+          setSelectedBusinessIndustry(data.company.businessIndustry.id.toString())
+        if (data?.company?.businessRegistrationType?.id)
+          setSelectedBusinessReg(
+            data.company.businessRegistrationType.id.toString()
+          )
+        if (data?.company?.businessRegions?.length)
+          setSelectedRegions(
+            data.company.businessRegions.map((r: any) => String(r.id))
+          )
+        if (data?.employee?.first_name)
+          setSelectedFirstName(data.employee.first_name)
+        if (data?.employee?.last_name)
+          setSelectedLastName(data.employee.last_name)
+        if (data?.employee?.work_email)
+          setSelectedResEmail(data.employee.work_email)
+        if (data?.employee?.job_title)
+          setSelectedJobPosition(data.employee.job_title)
+        if (data?.employee?.mobile_no)
+          setSelectedWorkPhone(data.employee.mobile_no)
+        if (data?.company?.phone) setSelectedPhone(data.company?.phone)
+        if (data?.company?.business_registration_no)
+          setBusinessRegistrationNo(data.company.business_registration_no)
+      } catch (error) {
+        console.error(error)
+        toast.error('Failed to load business profile')
+      } finally {
+        setIsPageLoading(false)
+      }
+    }
+
+    fetchInitialData()
+
     // getAllTime().then(setTimeZones)
-    getAllBusinessType().then(setBusinessTypes)
-    getAllBusinessIndustry().then(setBusinessIndustry)
-    getAllBusinessRegIdTypes().then(setBusinessReg)
+    getAllBusinessType(i18n.language).then(setBusinessTypes)
+    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
+    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
     // getAllBusinessRegions().then(setRegions)
-    getAllCountries().then(setCountries)
   }, [saveStatus])
 
+  // Recall Country API on language change
   useEffect(() => {
-    if (selectedCountry) getAllState(selectedCountry).then(setStates)
-    if (selectedState) getAllCity(selectedState).then(setCities)
-  }, [selectedCountry, selectedState])
+    getAllCountries(i18n.language).then(setCountries)
+    getAllBusinessType(i18n.language).then(setBusinessTypes)
+    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
+    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
+  }, [i18n.language])
+
+  // Recall State API on country or language change
+  useEffect(() => {
+    if (selectedCountry) {
+      getAllState(selectedCountry, i18n.language).then(setStates)
+    } else {
+      setStates([])
+    }
+  }, [selectedCountry, i18n.language])
+
+  // Recall City API on state or language change
+  useEffect(() => {
+    if (selectedState) {
+      getAllCity(selectedState, i18n.language).then(setCities)
+    } else {
+      setCities([])
+    }
+  }, [selectedState, i18n.language])
 
   const validateProfileFields = () => {
     let isValid = true
@@ -523,7 +573,7 @@ const getCroppedImg = (
 
     // ✅ show only the first toast message
     if (!isValid && firstErrorMessage) {
-      toast.error(firstErrorMessage, { duration: 3000 })
+      //toast.error(firstErrorMessage, { duration: 3000 })
     }
 
     return isValid
@@ -728,865 +778,882 @@ const getCroppedImg = (
     detectUserCountry()
   }, []);
 
+  function BusinessProfileSkeleton() {
+    return (
+      <Card className="w-full rounded-xl bg-white shadow-sm">
+        <CardContent className="grid grid-cols-12 gap-6 p-6">
+          {[...Array(12)].map((_, i) => (
+            <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+              <div className="h-4 w-28 bg-gray-300 rounded animate-pulse" />
+              <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
+            </div>
+          ))}
+
+          <div className="col-span-12 mt-6 flex justify-end gap-4">
+            <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
+            <div className="h-10 w-32 bg-gray-200 rounded-md animate-pulse" />
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   return (
     <>
-      {isFetching && (
-        <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
-          <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-          <p className='mt-2 text-sm text-gray-600'>
-            Loading data...
-          </p>
-        </div>
-      )}
-      <div className='mt-2 p-2'>
-        <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
-          <CardTitle className='text-md  ms-7 text-[#111322]'>
-            {t("bussiness_profile.label_logo")}
-          </CardTitle>
-        </div>
+      {isPageLoading ? (
+      <div className='mx-3'>
+        <BusinessProfileSkeleton />
+      </div>
+    ) : (
+      <>
+        <div className='mt-2 p-2'>
+          <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
+            <CardTitle className='text-md  ms-7 text-[#111322]'>
+              {t("bussiness_profile.label_logo")}
+            </CardTitle>
+          </div>
 
-        <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4 mt-4'>
-          <div className='col-span-1 flex items-start justify-start'>
-            {/* Crop Dialog */}
-            <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
-              <DialogContent className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'>
-                <div className='max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white p-6 shadow-lg'>
-                  <DialogHeader className='mb-4'>
-                    <DialogTitle className='text-xl font-semibold'>
-                      {t("bussiness_profile.label_crop_logo")}
-                    </DialogTitle>
-                    <p className='mt-2 text-sm text-gray-600'>
-                      {t("bussiness_profile.label_crop_logo_desc")}
-                    </p>
-                  </DialogHeader>
+          <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4 mt-4'>
+            <div className='col-span-1 flex items-start justify-start'>
+              {/* Crop Dialog */}
+              <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
+                <DialogContent className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'>
+                  <div className='max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white p-6 shadow-lg'>
+                    <DialogHeader className='mb-4'>
+                      <DialogTitle className='text-xl font-semibold'>
+                        {t("bussiness_profile.label_crop_logo")}
+                      </DialogTitle>
+                      <p className='mt-2 text-sm text-gray-600'>
+                        {t("bussiness_profile.label_crop_logo_desc")}
+                      </p>
+                    </DialogHeader>
 
-                  <div className='space-y-6'>
-                    {originalImage && (
-                      <div className='flex justify-center rounded-lg bg-gray-50 p-4'>
-                        <ReactCrop
-                          crop={crop}
-                          onChange={(_, percentCrop) => setCrop(percentCrop)}
-                          onComplete={(c) => setCompletedCrop(c)}
-                          className='max-h-[60vh]'
-                          keepSelection
-                          minWidth={50}
-                          minHeight={50}
-                        >
-                          <img
-                            ref={imageReff}
-                            src={originalImage}
-                            alt='Crop preview'
-                            style={{
-                              maxHeight: '60vh',
-                              maxWidth: '100%',
-                              display: 'block',
-                            }}
-                            onLoad={() => {
-                              // Reset crop to cover entire image when it loads
-                              if (imageReff.current) {
-                                const { width, height } = imageReff.current
-                                const minDimension = Math.min(width, height)
-                                setCrop({
-                                  unit: 'px',
-                                  width: minDimension,
-                                  height: minDimension,
-                                  x: (width - minDimension) / 2,
-                                  y: (height - minDimension) / 2,
-                                })
-                              }
-                            }}
-                          />
-                        </ReactCrop>
-                      </div>
-                    )}
-                  </div>
+                    <div className='space-y-6'>
+                      {originalImage && (
+                        <div className='flex justify-center rounded-lg bg-gray-50 p-4'>
+                          <ReactCrop
+                            crop={crop}
+                            onChange={(_, percentCrop) => setCrop(percentCrop)}
+                            onComplete={(c) => setCompletedCrop(c)}
+                            className='max-h-[60vh]'
+                            keepSelection
+                            minWidth={50}
+                            minHeight={50}
+                          >
+                            <img
+                              ref={imageReff}
+                              src={originalImage}
+                              alt='Crop preview'
+                              style={{
+                                maxHeight: '60vh',
+                                maxWidth: '100%',
+                                display: 'block',
+                              }}
+                              onLoad={() => {
+                                // Reset crop to cover entire image when it loads
+                                if (imageReff.current) {
+                                  const { width, height } = imageReff.current
+                                  const minDimension = Math.min(width, height)
+                                  setCrop({
+                                    unit: 'px',
+                                    width: minDimension,
+                                    height: minDimension,
+                                    x: (width - minDimension) / 2,
+                                    y: (height - minDimension) / 2,
+                                  })
+                                }
+                              }}
+                            />
+                          </ReactCrop>
+                        </div>
+                      )}
+                    </div>
 
-                  <DialogFooter className='mt-6 flex justify-end gap-3'>
-                    <Button
-                      variant='outline'
-                      onClick={handleCropCancel}
-                      className='min-w-[100px]'
-                    >
-                      {t("bussiness_profile.button_cancel")}
-                    </Button>
-                    <Button
-                      onClick={handleCropComplete}
-                      className='min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90'
-                    >
-                      {t("bussiness_profile.button_apply_crop")}
-                    </Button>
-                  </DialogFooter>
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            {/* Logo Display and Upload Section */}
-            <div className='flex flex-col items-center gap-4'>
-              <div className='w-full h-[100px] rounded-md'>
-                {selectedImage?.preview ? (
-                  <img
-                    src={selectedImage.preview}
-                    alt='Business Logo'
-                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
-                  />
-                ) : business?.company?.logo && !logoError ? (
-                  <img
-                    src={business.company.logo}
-                    alt='Business Logo'
-                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
-                    onError={() => {
-                      setLogoError(true);
-                    }}
-                  />
-                ) : fallbackLogo ? (
-                  <img
-                    src={fallbackLogo}
-                    alt='Fallback Logo'
-                    className='max-h-full w-full h-full m-auto object-contain rounded-md'
-                  />
-                ) : (
-                  <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
-                    {(business?.company?.name?.[0] || '').toUpperCase()}
-                  </div>
-                )}
-              </div>
-
-              <div className='text-center'>
-                {/* <Label className=' mb-2 block text-sm font-bold text-[#111322]'>
-                  Company Logo
-                </Label> */}
-                <p className=' text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
-                  {t("bussiness_profile.logo_desc")}
-                </p>
-                {(permission.includes('settings.business_profile.add') ||
-                  permission.includes('settings.business_profile.edit')) && (
-                    <div className='flex flex-col justify-center gap-2 sm:flex-row'>
-                      <input
-                        type='file'
-                        accept='image/*'
-                        ref={fileInputRef}
-                        onChange={handleImageChange}
-                        className='hidden'
-                      />
-
+                    <DialogFooter className='mt-6 flex justify-end gap-3'>
                       <Button
                         variant='outline'
-                        onClick={handleRemove}
-                        disabled={
-                          !hasAccess ||
-                          (!selectedImage?.preview && !business?.company?.logo)
-                        }
-                        className=' gap-2 text-xs sm:w-24'
+                        onClick={handleCropCancel}
+                        className='min-w-[100px]'
                       >
-                        <Trash2 className='h-4 w-4' />
-                        {t("bussiness_profile.button_remove")}
+                        {t("bussiness_profile.button_cancel")}
                       </Button>
-
                       <Button
-                        onClick={handleButtonClick}
-                        className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
+                        onClick={handleCropComplete}
+                        className='min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90'
                       >
-                        <Upload className='h-4 w-4' />
-                        {t("bussiness_profile.button_upload")}
+                        {t("bussiness_profile.button_apply_crop")}
                       </Button>
+                    </DialogFooter>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Logo Display and Upload Section */}
+              <div className='flex flex-col items-center gap-4'>
+                <div className='w-full h-[100px] rounded-md'>
+                  {selectedImage?.preview ? (
+                    <img
+                      src={selectedImage.preview}
+                      alt='Business Logo'
+                      className='max-h-full w-full h-full m-auto object-contain rounded-md'
+                    />
+                  ) : business?.company?.logo && !logoError ? (
+                    <img
+                      src={business.company.logo}
+                      alt='Business Logo'
+                      className='max-h-full w-full h-full m-auto object-contain rounded-md'
+                      onError={() => {
+                        setLogoError(true);
+                      }}
+                    />
+                  ) : fallbackLogo ? (
+                    <img
+                      src={fallbackLogo}
+                      alt='Fallback Logo'
+                      className='max-h-full w-full h-full m-auto object-contain rounded-md'
+                    />
+                  ) : (
+                    <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
+                      {(business?.company?.name?.[0] || '').toUpperCase()}
                     </div>
                   )}
-              </div>
-            </div>
-          </div>
-
-
-
-
-
-
-          {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 gap-4 gap-y-12 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500'>*</span></Label>
-              <Input
-                placeholder={t("bussiness_profile.placeholder_company_name")}
-                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                value={business?.company?.name ?? ''}
-                onChange={(e) => {
-                  const value = e.target.value
-                  const regex = /^[A-Za-z\s]*$/
-
-                  if (!regex.test(value)) {
-                    setLegalNameError('Only alphabets are allowed.')
-                    return
-                  }
-
-                  if (value.length > 100) {
-                    setLegalNameError('Maximum 100 characters allowed.')
-                    return
-                  }
-
-                  setBusiness((prev: any) => ({
-                    ...prev,
-                    company: {
-                      ...prev.company,
-                      name: value,
-                    },
-                  }))
-
-                  if (value.trim()) {
-                    setLegalNameError('')
-                  }
-                }}
-                disabled={!hasAccess}
-              />
-              {legalnameError && (
-                <p className=' text-xs text-red-500'>
-                  {legalnameError}
-                </p>
-              )}
-            </div>
-
-            <div className='space-y-2'>
-              <Label className=' text-sm'>
-                {t("bussiness_profile.label_company_email")}<span className='text-red-500'>*</span>
-              </Label>
-              <Input
-                type='email'
-                placeholder={t("bussiness_profile.placeholder_company_email")}
-                className={` ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                value={business?.company?.email ?? ''}
-                onChange={handleEmailChange}
-                disabled={!hasAccess}
-              />
-              {emailError && (
-                <p className=' text-xs text-red-500'>{emailError}</p>
-              )}
-            </div>
-            {/* <div className='space-y-2'>
-              <Label className=' text-sm'>
-                Company Phone <span className='text-red-500'>*</span>
-              </Label>
-              <Input
-                placeholder='Enter Company Phone'
-                value={formatPhone(business?.company?.phone ?? '')}
-                className={` ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                onChange={handlePhoneChange}
-              />
-              {phoneError && (
-                <p className=' text-xs text-red-500'>{phoneError}</p>
-              )}
-            </div> */}
-
-            <div className='space-y-2'>
-              <Label className=' text-sm text-nowrap'>
-                {t("bussiness_profile.label_company_phone")} <span className='text-red-500'>*</span>
-              </Label>
-              <div>
-                <PhoneInput
-                  country={defaultCountry}
-                  value={selectedPhone}
-                  onChange={(_, __, ___, formattedValue) => {
-                    setSelectedPhone(formattedValue)
-                    setPhoneError('')
-                  }}
-                  inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
-                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                  dropdownClass='overflow-auto top-8'
-                  inputStyle={{ width: '100% !important' }}
-                  containerClass='w-full'
-                  containerStyle={{ width: '100%' }}
-                  inputProps={{
-                    name: 'work_phone',
-                    placeholder: t("bussiness_profile.placeholder_company_phone"),
-                    autoFocus: false,
-                  }}
-                  enableSearch
-                  disabled={!hasAccess}
-                />
-              </div>
-              {phoneError && (
-                <p className=' text-xs text-red-500'>{phoneError}</p>
-              )}
-            </div>
-
-            <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_company_website")}</Label>
-              <Input
-                placeholder={t("bussiness_profile.placeholder_company_website")}
-                className={` py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                value={business?.company?.business_website}
-                onChange={handleWebsiteChange}
-                disabled={!hasAccess}
-              />
-              {websiteError && (
-                <p className='mt-1 text-sm text-red-500'>
-                  {t("bussiness_profile.valid_website_url")}
-                </p>
-              )}
-            </div>
-            <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_industry")}</Label>
-              <Select
-                value={selectedBusinessIndustry}
-                onValueChange={(value: any) =>
-                  setSelectedBusinessIndustry(value)
-                }
-                disabled={!hasAccess}
-              >
-                <SelectTrigger
-                  className={` w-full rounded-md border  py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                >
-                  <SelectValue placeholder={t("bussiness_profile.placeholder_industry")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {businessIndustry.map((ins) => (
-                    <SelectItem key={ins.id} value={ins.id.toString()}>
-                      {ins.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </div>
-      {/* Business Physical Address */}
-      <div className='w-full py-6 px-3 md:px-6'>
-        <Separator />
-        <div className='space-y-6 py-6'>
-          <h3 className='text-md  text-[#111322]'>
-            {t("bussiness_profile.label_company_physical_address")}
-          </h3>
-          {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-            <div className='space-y-2 md:col-span-1'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_address")}</Label>
-              <Textarea
-                id='street'
-                placeholder={t("bussiness_profile.placeholder_address")}
-                className=' min-h-9 rounded-md py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                value={business?.company?.address}
-                onChange={(e) =>
-                  setBusiness((prev: any) => ({
-                    ...prev,
-                    company: {
-                      ...prev.company,
-                      address: e.target.value,
-                    },
-                  }))
-                }
-                disabled={!hasAccess}
-              />
-            </div>
-            {/* <div className='space-y-2'>
-              <Label className=' text-sm'>Country</Label>
-              <Select
-                value={selectedCountry}
-                onValueChange={(value) => setSelectedCountry(value)}
-              >
-                <SelectTrigger
-                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
-                >
-                  <SelectValue placeholder='Select Country' />
-                </SelectTrigger>
-                <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
-                  {countries.map((country) => (
-                    <SelectItem key={country.id} value={country.id.toString()}>
-                      {country.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div> */}
-
-            <div className='relative mt-1' ref={countryDropdownRef}>
-              <label
-                className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
-              >
-                {t("bussiness_profile.label_country")}
-              </label>
-
-              <div className='relative'>
-                <Input
-                  placeholder={userCountry ? userCountry : 'Search or select Country'}
-                  value={selectedCountryName}
-                  onChange={(e) => handleCountrySearch(e.target.value)}
-                  onFocus={handleCountryFocus}
-                  onBlur={() => setIsFocusedCountry(false)}
-                  autoComplete='off'
-                  disabled={!hasAccess}
-                  className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
-                              !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
-                              focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
-                              ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
-                />
-
-                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
-                  <button
-                    type='button'
-                    onClick={toggleCountryDropdown}
-                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCountryDropdownOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
                 </div>
 
-                {isCountryDropdownOpen && (
-                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
-                    {filteredCountries.length > 0 ? (
-                      filteredCountries.map((c) => (
-                        <div
-                          key={c.id}
-                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${c.id.toString() === selectedCountry ? 'bg-blue-50' : ''}`}
-                          onClick={() => handleSelectCountry(c)}
+                <div className='text-center'>
+                  {/* <Label className=' mb-2 block text-sm font-bold text-[#111322]'>
+                    Company Logo
+                  </Label> */}
+                  <p className=' text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
+                    {t("bussiness_profile.logo_desc")}
+                  </p>
+                  {(permission.includes('settings.business_profile.add') ||
+                    permission.includes('settings.business_profile.edit')) && (
+                      <div className='flex flex-col justify-center gap-2 sm:flex-row'>
+                        <input
+                          type='file'
+                          accept='image/*'
+                          ref={fileInputRef}
+                          onChange={handleImageChange}
+                          className='hidden'
+                        />
+
+                        <Button
+                          variant='outline'
+                          onClick={handleRemove}
+                          disabled={
+                            !hasAccess ||
+                            (!selectedImage?.preview && !business?.company?.logo)
+                          }
+                          className=' gap-2 text-xs sm:w-24'
                         >
-                          <span>{c.name}</span>
-                          {c.id.toString() === selectedCountry && (
-                            <span className='font-bold text-blue-500'>✔</span>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <div className='px-3 py-2 text-gray-400'>
-                        {t("bussiness_profile.no_result_found")}
+                          <Trash2 className='h-4 w-4' />
+                          {t("bussiness_profile.button_remove")}
+                        </Button>
+
+                        <Button
+                          onClick={handleButtonClick}
+                          className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
+                        >
+                          <Upload className='h-4 w-4' />
+                          {t("bussiness_profile.button_upload")}
+                        </Button>
                       </div>
                     )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className='relative m-1' ref={stateDropdownRef}>
-              <label
-                className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
-              >
-                {t("bussiness_profile.label_state")}
-              </label>
-
-              <div className='relative'>
-                <Input
-                  placeholder={t("bussiness_profile.placeholder_state")}
-                  value={selectedStateName}
-                  onChange={(e) => handleStateSearch(e.target.value)}
-                  onFocus={handleStateFocus}
-                  onBlur={() => setIsFocusedState(false)}
-                  autoComplete='off'
-                  disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
-                />
-
-                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
-                  <button
-                    type='button'
-                    onClick={toggleStateDropdown}
-                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isStateDropdownOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
                 </div>
-
-                {isStateDropdownOpen && (
-                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
-                    {filteredStates.length > 0 ? (
-                      filteredStates.map((s) => (
-                        <div
-                          key={s.id}
-                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${s.id.toString() === selectedState ? 'bg-blue-50' : ''}`}
-                          onClick={() => handleSelectState(s)}
-                        >
-                          <span>{s.name}</span>
-                          {s.id.toString() === selectedState && (
-                            <span className='font-bold text-blue-500'>✔</span>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <div className='px-3 py-2 text-gray-400'>
-                        {t("bussiness_profile.no_result_found")}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
-            <div className='relative mt-1' ref={cityDropdownRef}>
-              <label
-                className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
-              >
-                {t("bussiness_profile.label_city")}
 
-              </label>
 
-              <div className='relative'>
+
+
+
+
+            {/* Right Column - Form Fields */}
+            <div className='col-span-3 grid grid-cols-1 gap-4 gap-y-12 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500 -ml-1.5'>*</span></Label>
                 <Input
-                  placeholder={t("bussiness_profile.placeholder_city")}
-                  value={selectedCityName}
-                  onChange={(e) => handleCitySearch(e.target.value)}
-                  onFocus={handleCityFocus}
-                  onBlur={() => setIsFocusedCity(false)}
-                  autoComplete='off'
+                  placeholder={t("bussiness_profile.placeholder_company_name")}
+                  className=' py-4.5 '
+                  value={business?.company?.name ?? ''}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    const regex = /^[A-Za-z\s]*$/
+
+                    if (!regex.test(value)) {
+                      setLegalNameError('Only alphabets are allowed.')
+                      return
+                    }
+
+                    if (value.length > 100) {
+                      setLegalNameError('Maximum 100 characters allowed.')
+                      return
+                    }
+
+                    setBusiness((prev: any) => ({
+                      ...prev,
+                      company: {
+                        ...prev.company,
+                        name: value,
+                      },
+                    }))
+
+                    if (value.trim()) {
+                      setLegalNameError('')
+                    }
+                  }}
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
-
-                <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
-                  <button
-                    type='button'
-                    onClick={toggleCityDropdown}
-                    className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                </div>
-
-                {isCityDropdownOpen && (
-                  <div className='absolute z-[999] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
-                    {filteredCities.length > 0 ? (
-                      filteredCities.map((city) => (
-                        <div
-                          key={city.id}
-                          className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${city.id.toString() === selectedCity ? 'bg-blue-50' : ''}`}
-                          onClick={() => handleSelectCity(city)}
-                        >
-                          <span>{city.name}</span>
-                          {city.id.toString() === selectedCity && (
-                            <span className='font-bold text-blue-500'>✔</span>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <div className='px-3 py-2 text-gray-400'>
-                        {t("bussiness_profile.no_result_found")}
-                      </div>
-                    )}
-                  </div>
+                {legalnameError && (
+                  <p className=' text-xs text-red-500'>
+                    {legalnameError}
+                  </p>
                 )}
               </div>
-            </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-            <div className='translate-y-[-8px] space-y-2'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_postal/zip_code")} </Label>
-              <Input
-                id='postal'
-                placeholder={t("bussiness_profile.placeholder_postal/zip_code")}
-                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                value={business?.company?.zip_code ?? ''}
-                onChange={(e) => {
-                  const value = e.target.value
-                  const regex = /^[A-Za-z0-9-]*$/ // letters, numbers, hyphen
 
-                  if (!regex.test(value)) {
-                    setZipCodeError(
-                      'Only letters, numbers, and hyphen (-) are allowed.'
-                    )
-                    return
-                  } else {
-                    setZipCodeError('')
-                  }
-
-                  setBusiness((prev: any) => ({
-                    ...prev,
-                    company: {
-                      ...prev.company,
-                      zip_code: value,
-                    },
-                  }))
-                }}
-                disabled={!hasAccess}
-              />
-              {zipCodeError && (
-                <p className=' text-xs text-red-500'>
-                  {zipCodeError}
-                </p>
-              )}
-            </div>
-            <div className='translate-y-[-8px] space-y-2'>
-              {/* <Label className=' text-sm'>Time Zone</Label>
-
-              <Select
-                value={selectedTimeZone}
-                onValueChange={setSelectedTimeZone}
-                disabled={!hasAccess}
-              >
-                <SelectTrigger className='w-full py-4.5'>
-                  <SelectValue placeholder='Choose Timezone' />
-                </SelectTrigger>
-                <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
-                  {timeZones.map((time) => (
-                    <SelectItem key={time.id} value={time.id.toString()}>
-                      {time.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select> */}
-              <Label className=' text-sm'>{t("bussiness_profile.label_timezone")}</Label>
-              <TimezoneSearch
-                value={selectedTimeZone}
-                onValueChange={(value) =>
-                  setSelectedTimeZone(value)
-                }
-                showLabel={false}
-                useId={true}
-              // errorMessage={errors.timezone}
-              />
-            </div>
-          </div>
-          {/* Row 3 */}
-          {/* <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4'>
-            
-          </div> */}
-        </div>
-      </div>
-      {/* Authorized Representative */}
-      <div className='w-full py-6 px-3 md:px-6 pt-0'>
-        <div className='translate-y-[-25px]'>
-          <Separator />
-        </div>
-        <div className='translate-y-[-20px] space-y-6 py-6'>
-          <h3 className='text-md  text-[#111322]'>
-            {t("bussiness_profile.label_authorized_representative")}
-          </h3>
-          {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>{t("contact.first_name")}</Label>
-              <Input
-                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder={t("contact.placeholder_first_name")}
-                value={selectedFirstName}
-                onChange={(e) => setSelectedFirstName(e.target.value)}
-                disabled={!hasAccess}
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>{t("contact.last_name")}</Label>
-
-              <Input
-                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder={t("contact.placeholder_last_name")}
-                value={selectedLastName}
-                onChange={(e) => setSelectedLastName(e.target.value)}
-                disabled={!hasAccess}
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>
-                {t("bussiness_profile.label_representative_email")}
-              </Label>
-              <Input
-                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder={t("bussiness_profile.placeholder_representative_email")}
-                value={selectedResEmail}
-                onChange={(e) => setSelectedResEmail(e.target.value)}
-                disabled={!hasAccess}
-              />
-            </div>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
-              <Input
-                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder={t("bussiness_profile.placeholder_job_position")}
-                value={selectedJobPosition}
-                onChange={(e) => setSelectedJobPosition(e.target.value)}
-                disabled={!hasAccess}
-              />
-            </div>
-          </div>
-          {/* Row 2 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-            <div className='translate-y-[-8px] space-y-2'>
-              <Label className=' text-sm text-nowrap'>
-                {t("bussiness_profile.label_phone_number")}
-              </Label>
-              <div>
-                <PhoneInput
-                  country={defaultCountry}
-                  value={selectedWorkPhone}
-                  onChange={(_, __, ___, formattedValue) => {
-                    setSelectedWorkPhone(formattedValue)
-                    // if (onCountryCodeChange) {
-                    //   onCountryCodeChange((data as any)?.dialCode || "");
-                    // }
-                  }}
-                  inputClass='flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
-                  buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                  dropdownClass='overflow-auto top-8'
-                  inputStyle={{ width: '100% !important' }}
-                  containerClass='w-full'
-                  containerStyle={{ width: '100%' }}
-                  inputProps={{
-                    name: 'work_phone',
-                    placeholder: t("bussiness_profile.placeholder_company_phone"),
-
-                    autoFocus: false,
-                  }}
-                  enableSearch
+              <div className='space-y-2'>
+                <Label className=' text-sm'>
+                  {t("bussiness_profile.label_company_email")}<span className='text-red-500 -ml-1.5'>*</span>
+                </Label>
+                <Input
+                  type='email'
+                  placeholder={t("bussiness_profile.placeholder_company_email")}
+                  className={` ${emailError ? 'border-red-500' : ''} py-4.5 `}
+                  value={business?.company?.email ?? ''}
+                  onChange={handleEmailChange}
                   disabled={!hasAccess}
                 />
+                {emailError && (
+                  <p className=' text-xs text-red-500'>{emailError}</p>
+                )}
               </div>
-              {/* <div
-                className={`flex items-center overflow-hidden rounded-md border bg-white ${error ? 'border-red-500' : 'border-[#D1D5DB]'} focus-within:ring-2 focus-within:ring-blue-500`}
-              > */}
-              {/* Country code selector */}
-              {/* <div className='flex min-w-[60px] items-center gap-1 border-r border-[#e2e8f0] bg-[#f8fafc] px-3 py-2'>
-                  <span className='text-sm'>
-                    <span>+</span>
-                    {business?.company?.country_code}
-                  </span>
-                </div> */}
-
-              {/* Phone input */}
-              {/* <input
-                  type='tel'
-                  inputMode='numeric'
-                  placeholder='Enter Primary Phone No'
-                  className=' w-full border-none px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none'
-                  value={formatPhone(selectedWorkPhone)}
-                  onChange={handlePhoneCoChange}
+              {/* <div className='space-y-2'>
+                <Label className=' text-sm'>
+                  Company Phone <span className='text-red-500'>*</span>
+                </Label>
+                <Input
+                  placeholder='Enter Company Phone'
+                  value={formatPhone(business?.company?.phone ?? '')}
+                  className={` ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  onChange={handlePhoneChange}
                 />
+                {phoneError && (
+                  <p className=' text-xs text-red-500'>{phoneError}</p>
+                )}
               </div> */}
-              {error && (
-                <p className=' text-xs text-red-500'>{error}</p>
-              )}
+
+              <div className='space-y-2'>
+                <Label className=' text-sm text-nowrap'>
+                  {t("bussiness_profile.label_company_phone")} <span className='text-red-500 -ml-1.5'>*</span>
+                </Label>
+                <div>
+                  <PhoneInput
+                    country={defaultCountry}
+                    value={selectedPhone}
+                    onChange={(_, __, ___, formattedValue) => {
+                      setSelectedPhone(formattedValue)
+                      setPhoneError('')
+                    }}
+                    inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                    buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                    dropdownClass='overflow-auto top-8'
+                    inputStyle={{ width: '100% !important' }}
+                    containerClass='w-full'
+                    containerStyle={{ width: '100%' }}
+                    inputProps={{
+                      name: 'work_phone',
+                      placeholder: t("bussiness_profile.placeholder_company_phone"),
+                      autoFocus: false,
+                    }}
+                    enableSearch
+                    disabled={!hasAccess}
+                  />
+                </div>
+                {phoneError && (
+                  <p className=' text-xs text-red-500'>{phoneError}</p>
+                )}
+              </div>
+
+              <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_company_website")}</Label>
+                <Input
+                  placeholder={t("bussiness_profile.placeholder_company_website")}
+                  className={` py-4.5 `}
+                  value={business?.company?.business_website}
+                  onChange={handleWebsiteChange}
+                  disabled={!hasAccess}
+                />
+                {websiteError && (
+                  <p className='mt-1 text-sm text-red-500'>
+                    {t("bussiness_profile.valid_website_url")}
+                  </p>
+                )}
+              </div>
+              <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_industry")}</Label>
+                <Select
+                  value={selectedBusinessIndustry}
+                  onValueChange={(value: any) =>
+                    setSelectedBusinessIndustry(value)
+                  }
+                  disabled={!hasAccess}
+                >
+                  <SelectTrigger
+                    className={` w-full rounded-md border  py-4.5 `}
+                  >
+                    <SelectValue placeholder={t("bussiness_profile.placeholder_industry")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {businessIndustry.map((ins) => (
+                      <SelectItem key={ins.id} value={ins.id.toString()}>
+                        {ins.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-          </div>
+          </CardContent>
         </div>
-      </div>
-      {/* Business Information */}
-      <div className='w-full py-6 px-3 md:px-6 pt-0'>
-        <div>
+        {/* Business Physical Address */}
+        <div className='w-full py-6 px-3 md:px-6'>
           <Separator />
-        </div>
-        <div className='space-y-6 py-6'>
-          <h3 className='text-md  text-[#111322]'>
-            {t("bussiness_profile.label_company_information")}
-          </h3>
+          <div className='space-y-6 py-6'>
+            <h3 className='text-md  text-[#111322]'>
+              {t("bussiness_profile.label_company_physical_address")}
+            </h3>
+            {/* Row 1 */}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+              <div className='space-y-2 md:col-span-1'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_address")}</Label>
+                <Textarea
+                  id='street'
+                  placeholder={t("bussiness_profile.placeholder_address")}
+                  className=' min-h-9 rounded-md py-2 '
+                  value={business?.company?.address}
+                  onChange={(e) =>
+                    setBusiness((prev: any) => ({
+                      ...prev,
+                      company: {
+                        ...prev.company,
+                        address: e.target.value,
+                      },
+                    }))
+                  }
+                  disabled={!hasAccess}
+                />
+              </div>
+              {/* <div className='space-y-2'>
+                <Label className=' text-sm'>Country</Label>
+                <Select
+                  value={selectedCountry}
+                  onValueChange={(value) => setSelectedCountry(value)}
+                >
+                  <SelectTrigger
+                    className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  >
+                    <SelectValue placeholder='Select Country' />
+                  </SelectTrigger>
+                  <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+                    {countries.map((country) => (
+                      <SelectItem key={country.id} value={country.id.toString()}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div> */}
 
-          {/* Row 1 */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
-            <div className='space-y-2 md:col-span-1'>
-              <Label className=' text-sm'> {t("bussiness_profile.label_company_type")}  </Label>
-              <Select
-                value={selectedBusinessType}
-                onValueChange={(value) => setSelectedBusinessType(value)}
-                disabled={!hasAccess}
-              >
-                <SelectTrigger
-                  className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+              <div className='relative mt-1' ref={countryDropdownRef}>
+                <label
+                  className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
                 >
-                  <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {businessTypes.map((type) => (
-                    <SelectItem key={type.id} value={type.id.toString()}>
-                      {type.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>
-                {t("bussiness_profile.label_registration_id_type")}
-              </Label>
-              <Select
-                value={selectedBusinessReg}
-                onValueChange={(value) => setSelectedBusinessReg(value)}
-                disabled={!hasAccess}
-              >
-                <SelectTrigger
-                  className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  {t("bussiness_profile.label_country")}
+                </label>
+
+                <div className='relative'>
+                  <Input
+                    placeholder={t("bussiness_profile.placeholder_country")}
+                    value={selectedCountryName}
+                    onChange={(e) => handleCountrySearch(e.target.value)}
+                    onFocus={handleCountryFocus}
+                    onBlur={() => setIsFocusedCountry(false)}
+                    autoComplete='off'
+                    disabled={!hasAccess}
+                    className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
+                                !text-sm text-xs placeholder:text-md  sm:text-sm
+                                ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
+                  />
+
+                  <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                    <button
+                      type='button'
+                      onClick={toggleCountryDropdown}
+                      className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCountryDropdownOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+
+                  {isCountryDropdownOpen && (
+                    <div className='absolute z-[9] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                      {filteredCountries.length > 0 ? (
+                        filteredCountries.map((c) => (
+                          <div
+                            key={c.id}
+                            className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${c.id.toString() === selectedCountry ? 'bg-blue-50' : ''}`}
+                            onClick={() => handleSelectCountry(c)}
+                          >
+                            <span>{c.name}</span>
+                            {c.id.toString() === selectedCountry && (
+                              <span className='font-bold text-blue-500'>✔</span>
+                            )}
+                          </div>
+                        ))
+                      ) : (
+                        <div className='px-3 py-2 text-gray-400'>
+                          {t("bussiness_profile.no_result_found")}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className='relative m-1' ref={stateDropdownRef}>
+                <label
+                  className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
                 >
-                  <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {businessReg.map((reg) => (
-                    <SelectItem key={reg.id} value={reg.id.toString()}>
-                      {reg.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  {t("bussiness_profile.label_state")}
+                </label>
+
+                <div className='relative'>
+                  <Input
+                    placeholder={t("bussiness_profile.placeholder_state")}
+                    value={selectedStateName}
+                    onChange={(e) => handleStateSearch(e.target.value)}
+                    onFocus={handleStateFocus}
+                    onBlur={() => setIsFocusedState(false)}
+                    autoComplete='off'
+                    disabled={!hasAccess}
+                    className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-md  sm:text-sm'
+                  />
+
+                  <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                    <button
+                      type='button'
+                      onClick={toggleStateDropdown}
+                      className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isStateDropdownOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+
+                  {isStateDropdownOpen && (
+                    <div className='absolute z-[9] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                      {filteredStates.length > 0 ? (
+                        filteredStates.map((s) => (
+                          <div
+                            key={s.id}
+                            className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${s.id.toString() === selectedState ? 'bg-blue-50' : ''}`}
+                            onClick={() => handleSelectState(s)}
+                          >
+                            <span>{s.name}</span>
+                            {s.id.toString() === selectedState && (
+                              <span className='font-bold text-blue-500'>✔</span>
+                            )}
+                          </div>
+                        ))
+                      ) : (
+                        <div className='px-3 py-2 text-gray-400'>
+                          {t("bussiness_profile.no_result_found")}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className='relative mt-1' ref={cityDropdownRef}>
+                <label
+                  className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
+                >
+                  {t("bussiness_profile.label_city")}
+
+                </label>
+
+                <div className='relative'>
+                  <Input
+                    placeholder={t("bussiness_profile.placeholder_city")}
+                    value={selectedCityName}
+                    onChange={(e) => handleCitySearch(e.target.value)}
+                    onFocus={handleCityFocus}
+                    onBlur={() => setIsFocusedCity(false)}
+                    autoComplete='off'
+                    disabled={!hasAccess}
+                    className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-md  sm:text-sm'
+                  />
+
+                  <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
+                    <button
+                      type='button'
+                      onClick={toggleCityDropdown}
+                      className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+
+                  {isCityDropdownOpen && (
+                    <div className='absolute z-[9] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
+                      {filteredCities.length > 0 ? (
+                        filteredCities.map((city) => (
+                          <div
+                            key={city.id}
+                            className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${city.id.toString() === selectedCity ? 'bg-blue-50' : ''}`}
+                            onClick={() => handleSelectCity(city)}
+                          >
+                            <span>{city.name}</span>
+                            {city.id.toString() === selectedCity && (
+                              <span className='font-bold text-blue-500'>✔</span>
+                            )}
+                          </div>
+                        ))
+                      ) : (
+                        <div className='px-3 py-2 text-gray-400'>
+                          {t("bussiness_profile.no_result_found")}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className='space-y-2'>
-              <Label className=' text-sm'>
-                {t("bussiness_profile.label_company_registration_number")}
-              </Label>
-              <Input
-                id='country'
-                placeholder={t("bussiness_profile.placeholder_company_registration_number")}
-                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                value={businessRegistrationNo}
-                onChange={(e) => setBusinessRegistrationNo(e.target.value)}
-                disabled={!hasAccess}
-              />
+            {/* Row 2 */}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+              <div className='translate-y-[-8px] space-y-2'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_postal/zip_code")} </Label>
+                <Input
+                  id='postal'
+                  placeholder={t("bussiness_profile.placeholder_postal/zip_code")}
+                  className=' py-4.5 '
+                  value={business?.company?.zip_code ?? ''}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    const regex = /^[A-Za-z0-9-]*$/ // letters, numbers, hyphen
+
+                    if (!regex.test(value)) {
+                      setZipCodeError(
+                        'Only letters, numbers, and hyphen (-) are allowed.'
+                      )
+                      return
+                    } else {
+                      setZipCodeError('')
+                    }
+
+                    setBusiness((prev: any) => ({
+                      ...prev,
+                      company: {
+                        ...prev.company,
+                        zip_code: value,
+                      },
+                    }))
+                  }}
+                  disabled={!hasAccess}
+                />
+                {zipCodeError && (
+                  <p className=' text-xs text-red-500'>
+                    {zipCodeError}
+                  </p>
+                )}
+              </div>
+              <div className='translate-y-[-8px] space-y-2'>
+                {/* <Label className=' text-sm'>Time Zone</Label>
+
+                <Select
+                  value={selectedTimeZone}
+                  onValueChange={setSelectedTimeZone}
+                  disabled={!hasAccess}
+                >
+                  <SelectTrigger className='w-full py-4.5'>
+                    <SelectValue placeholder='Choose Timezone' />
+                  </SelectTrigger>
+                  <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+                    {timeZones.map((time) => (
+                      <SelectItem key={time.id} value={time.id.toString()}>
+                        {time.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select> */}
+                <Label className=' text-sm'>{t("bussiness_profile.label_timezone")}</Label>
+                <TimezoneSearch
+                  value={selectedTimeZone}
+                  onValueChange={(value) =>
+                    setSelectedTimeZone(value)
+                  }
+                  showLabel={false}
+                  useId={true}
+                // errorMessage={errors.timezone}
+                />
+              </div>
+            </div>
+            {/* Row 3 */}
+            {/* <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4'>
+              
+            </div> */}
+          </div>
+        </div>
+        {/* Authorized Representative */}
+        <div className='w-full py-6 px-3 md:px-6 pt-0'>
+          <div className='translate-y-[-25px]'>
+            <Separator />
+          </div>
+          <div className='space-y-6'>
+            <h3 className='text-md  text-[#111322]'>
+              {t("bussiness_profile.label_authorized_representative")}
+            </h3>
+            {/* Row 1 */}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>{t("contact.first_name")}</Label>
+                <Input
+                  className=' w-full py-4.5 '
+                  placeholder={t("contact.placeholder_first_name")}
+                  value={selectedFirstName}
+                  onChange={(e) => setSelectedFirstName(e.target.value)}
+                  disabled={!hasAccess}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>{t("contact.last_name")}</Label>
+
+                <Input
+                  className=' w-full py-4.5 '
+                  placeholder={t("contact.placeholder_last_name")}
+                  value={selectedLastName}
+                  onChange={(e) => setSelectedLastName(e.target.value)}
+                  disabled={!hasAccess}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>
+                  {t("bussiness_profile.label_representative_email")}
+                </Label>
+                <Input
+                  className=' w-full py-4.5 '
+                  placeholder={t("bussiness_profile.placeholder_representative_email")}
+                  value={selectedResEmail}
+                  onChange={(e) => setSelectedResEmail(e.target.value)}
+                  disabled={!hasAccess}
+                />
+              </div>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
+                <Input
+                  className=' w-full py-4.5 '
+                  placeholder={t("bussiness_profile.placeholder_job_position")}
+                  value={selectedJobPosition}
+                  onChange={(e) => setSelectedJobPosition(e.target.value)}
+                  disabled={!hasAccess}
+                />
+              </div>
+            </div>
+            {/* Row 2 */}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+              <div className='translate-y-[-8px] space-y-2'>
+                <Label className=' text-sm text-nowrap'>
+                  {t("bussiness_profile.label_phone_number")}
+                </Label>
+                <div>
+                  <PhoneInput
+                    country={defaultCountry}
+                    value={selectedWorkPhone}
+                    onChange={(_, __, ___, formattedValue) => {
+                      setSelectedWorkPhone(formattedValue)
+                      // if (onCountryCodeChange) {
+                      //   onCountryCodeChange((data as any)?.dialCode || "");
+                      // }
+                    }}
+                    inputClass='flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                    buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                    dropdownClass='overflow-auto top-8'
+                    inputStyle={{ width: '100% !important' }}
+                    containerClass='w-full'
+                    containerStyle={{ width: '100%' }}
+                    inputProps={{
+                      name: 'work_phone',
+                      placeholder: t("bussiness_profile.placeholder_company_phone"),
+
+                      autoFocus: false,
+                    }}
+                    enableSearch
+                    disabled={!hasAccess}
+                  />
+                </div>
+                {/* <div
+                  className={`flex items-center overflow-hidden rounded-md border bg-white ${error ? 'border-red-500' : 'border-[#D1D5DB]'} focus-within:ring-2 focus-within:ring-blue-500`}
+                > */}
+                {/* Country code selector */}
+                {/* <div className='flex min-w-[60px] items-center gap-1 border-r border-[#e2e8f0] bg-[#f8fafc] px-3 py-2'>
+                    <span className='text-sm'>
+                      <span>+</span>
+                      {business?.company?.country_code}
+                    </span>
+                  </div> */}
+
+                {/* Phone input */}
+                {/* <input
+                    type='tel'
+                    inputMode='numeric'
+                    placeholder='Enter Primary Phone No'
+                    className=' w-full border-none px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none'
+                    value={formatPhone(selectedWorkPhone)}
+                    onChange={handlePhoneCoChange}
+                  />
+                </div> */}
+                {error && (
+                  <p className=' text-xs text-red-500'>{error}</p>
+                )}
+              </div>
             </div>
           </div>
-          {/* Row 2 */}
-          {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+        </div>
+        {/* Business Information */}
+        <div className='w-full py-6 px-3 md:px-6 pt-0'>
+          <div>
+            <Separator />
+          </div>
+          <div className='space-y-6 py-6'>
+            <h3 className='text-md  text-[#111322]'>
+              {t("bussiness_profile.label_company_information")}
+            </h3>
 
-            
+            {/* Row 1 */}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
+              <div className='space-y-2 md:col-span-1'>
+                <Label className=' text-sm'> {t("bussiness_profile.label_company_type")}  </Label>
+                <Select
+                  value={selectedBusinessType}
+                  onValueChange={(value) => setSelectedBusinessType(value)}
+                  disabled={!hasAccess}
+                >
+                  <SelectTrigger
+                    className={` w-full rounded-md border py-4.5 focus:outline-none`}
+                  >
+                    <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {businessTypes.map((type) => (
+                      <SelectItem key={type.id} value={type.id.toString()}>
+                        {type.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>
+                  {t("bussiness_profile.label_registration_id_type")}
+                </Label>
+                <Select
+                  value={selectedBusinessReg}
+                  onValueChange={(value) => setSelectedBusinessReg(value)}
+                  disabled={!hasAccess}
+                >
+                  <SelectTrigger
+                    className={` w-full rounded-md border py-4.5 focus:outline-none `}
+                  >
+                    <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {businessReg.map((reg) => (
+                      <SelectItem key={reg.id} value={reg.id.toString()}>
+                        {reg.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='space-y-2'>
+                <Label className=' text-sm'>
+                  {t("bussiness_profile.label_company_registration_number")}
+                </Label>
+                <Input
+                  id='country'
+                  placeholder={t("bussiness_profile.placeholder_company_registration_number")}
+                  className=' py-4.5 '
+                  value={businessRegistrationNo}
+                  onChange={(e) => setBusinessRegistrationNo(e.target.value)}
+                  disabled={!hasAccess}
+                />
+              </div>
+            </div>
+            {/* Row 2 */}
+            {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4'>
+
+              
+            </div> */}
+          </div>
+          {/* Business Regions of Operations */}
+          {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div>
+              <label className=' text-sm font-medium text-gray-700'>
+                Company Regions of Operations
+              </label>
+              <div className='mt-3 flex flex-wrap items-center gap-4'>
+                {regions.map((region) => (
+                  <label
+                    key={region.id}
+                    className=' flex cursor-pointer items-center gap-1'
+                  >
+                    <input
+                      type='checkbox'
+                      checked={selectedRegions.includes(region.id.toString())}
+                      onChange={() => handleToggleRegion(region.id)}
+                      className='h-4 w-4'
+                    />
+                    <span className=' text-sm text-gray-800'>
+                      {region.name}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
           </div> */}
         </div>
-        {/* Business Regions of Operations */}
-        {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-          <div>
-            <label className=' text-sm font-medium text-gray-700'>
-              Company Regions of Operations
-            </label>
-            <div className='mt-3 flex flex-wrap items-center gap-4'>
-              {regions.map((region) => (
-                <label
-                  key={region.id}
-                  className=' flex cursor-pointer items-center gap-1'
-                >
-                  <input
-                    type='checkbox'
-                    checked={selectedRegions.includes(region.id.toString())}
-                    onChange={() => handleToggleRegion(region.id)}
-                    className='h-4 w-4'
-                  />
-                  <span className=' text-sm text-gray-800'>
-                    {region.name}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </div> */}
-      </div>
-      {/* Update button with call */}
-      <div className='px-3 md:px-6 flex justify-end'>
-        {(permission.includes('settings.business_profile.add') ||
-          permission.includes('settings.business_profile.edit')) && (
-            <Button
-              className=' rounded bg-[var(--crm-btn-color)] px-6 py-3 text-sm text-white'
-              onClick={handleUpdateProfile}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  {t("bussiness_profile.label_loading")}
-                </>
-              ) : (
+        {/* Update button with call */}
+        <div className='px-3 md:px-6 flex justify-end'>
+          {(permission.includes('settings.business_profile.add') ||
+            permission.includes('settings.business_profile.edit')) && (
+              <Button
+                className=' rounded bg-[var(--crm-btn-color)] px-6 py-3 text-sm text-white'
+                onClick={handleUpdateProfile}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                    {t("bussiness_profile.label_loading")}
+                  </>
+                ) : (
 
-                t("bussiness_profile.button_update")
-              )}
-            </Button>
-          )}
-      </div>
-      {/* {latestBusiness && (
-        <>
-          <AppSidebar business={latestBusiness} />
-        </>
-      )} */}
+                  t("bussiness_profile.button_update")
+                )}
+              </Button>
+            )}
+        </div>
+        {/* {latestBusiness && (
+          <>
+            <AppSidebar business={latestBusiness} />
+          </>
+        )} */}
+      </>
+    )}
     </>
-  )
-}
+  )}
 

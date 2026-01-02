@@ -28,8 +28,11 @@ import { usePermissionStore } from '@/stores/permissionStore'
 import { Input } from "@/components/ui/input"
 
 export const handleSearchContact = async (value: any) => {
+    const { i18n } = useTranslation();
     const params = new URLSearchParams()
     params.append("search", value)
+    params.append("lang", i18n.language);
+
     try {
         const response = await getContacts(params)
         const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
@@ -68,7 +71,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     // }
     // type Priority = string
 
-     const { t } = useTranslation();
+     const { t, i18n } = useTranslation();
     const changeStatusOptions = [
         { label: t("contact.protect"), value: 'protect' },
         { label: t("contact.unprotect"), value: 'unprotect' },
@@ -95,7 +98,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     const handleImportExport = (mode: string) => {
         if (mode === 'export') {
-            handleExport('csv')
+            handleExport('csv', t)
         } else {
             // setOpenImportExport(true)
             setMode(mode)
@@ -158,7 +161,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         const fetchDropdownData = async () => {
             // const realtors = await getRealtors()
             // const priorities = await getPriorities()
-            const tags = await getTags()
+            const tags = await getTags({}, i18n.language);
             // if (realtors.length > 0) {
             //     const prepared = prepareRealtorData(realtors)
             //     setRealtors(prepared)
@@ -174,7 +177,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
             }
         }
         fetchDropdownData()
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         if (!tag?.name || tag.name === lastCreatedTag) return
@@ -183,15 +186,15 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setTags([...tags, { id: response.id, name: response.name }])
-                    toast.success('Tag created successfully!', { duration: 3000 })
+                    toast.success(t('contact.created_tag'), { duration: 3000 })
                     setLastCreatedTag(tag.name)
                 }
             } catch (error) {
-                toast.error('Failed to add tag.', { duration: 3000 })
+                toast.error(t('contact.tag_create_failed'), { duration: 3000 })
             }
         }
         createTagReq(tag)
-    }, [tag, lastCreatedTag])
+    }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
         setSearchInput('')

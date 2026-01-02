@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { getContact } from '@/api/Opportunity'
 import { getAllCalendarsList } from '@/features/calendar/api/get-calendar'
 import AddScheduleModal from '@/features/calendar-event-v2/components/AddScheduleModal'
+import { useTranslation } from 'react-i18next'
 
 export default function BookAppointmentForm({
   data = undefined,
@@ -39,6 +40,7 @@ export default function BookAppointmentForm({
   contactId?: string
   opportunityId?: string
 }) {
+  const {  i18n } = useTranslation()
   const [setCalendars] = useState<any[]>([])
   const [date, setDate] = useState<Date | undefined>()
   const [formData, setFormData] = useState({
@@ -83,8 +85,8 @@ export default function BookAppointmentForm({
     async function load() {
       try {
         const [contactsRes, calendarsRes] = await Promise.allSettled([
-          getContact(),
-          getAllCalendarsList(),
+          getContact(i18n.language),
+          getAllCalendarsList(i18n.language),
         ])
 
         if (contactsRes.status === 'fulfilled') {
@@ -98,7 +100,7 @@ export default function BookAppointmentForm({
       }
     }
     load()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (date) {

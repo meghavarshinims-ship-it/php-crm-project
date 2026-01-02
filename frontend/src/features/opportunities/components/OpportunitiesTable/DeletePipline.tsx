@@ -60,7 +60,7 @@ function DeletePipline(props: {
                                 {t("common.deleting")}
                             </>
                         ) : (
-                           t("common.delete")
+                            t("common.delete")
                         )}
                     </Button>
                 </div>

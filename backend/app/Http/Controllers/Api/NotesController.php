@@ -20,7 +20,11 @@ class NotesController extends Controller
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
         $query = Note::applyFilters($request->all())
             ->when($request->contact_id, function ($q, $contactId) {
                 $q->where('contact_id', $contactId);

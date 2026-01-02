@@ -1,3 +1,6 @@
+
+
+
 import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
@@ -92,12 +95,14 @@ export default function OpportunitiesTable() {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const { i18n } = useTranslation();
+      const { t } = useTranslation();
+
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
         queryKey: ['opportunities',  i18n.language],
         queryFn: async () => {
-            const opps = await getOpportunity({lang: i18n.language});
+            const opps = await getOpportunity({}, i18n.language);
             return opps;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -108,7 +113,7 @@ export default function OpportunitiesTable() {
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
         queryKey: ['pipelines',  i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines({lang: i18n.language});
+            const pipes = await getPipelines ({}, i18n.language);
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -140,7 +145,7 @@ export default function OpportunitiesTable() {
             const data = opportunitiesData
 
             if (!data || data.length === 0) {
-                toast.error('No opportunities to export', { duration: 3000 })
+                toast.error(t("opportunity.no_opportunities_to_export"), { duration: 3000 })
                 return
             }
 
@@ -186,10 +191,10 @@ export default function OpportunitiesTable() {
             document.body.removeChild(link)
             URL.revokeObjectURL(url)
 
-            toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+            toast.success(t("opportunity.add_opportunity.filter"), { duration: 3000 })
         } catch (error) {
             console.error(error)
-            toast.error('Failed to export filtered opportunities', { duration: 3000 })
+            toast.error(t("opportunity.export_filtered_opportunities_failed"), { duration: 3000 })
         }
     }
 
@@ -222,7 +227,7 @@ export default function OpportunitiesTable() {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Export</p>
+                                            <p>{t("opportunity.add_opportunity.export")}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                     <Tooltip>
@@ -234,7 +239,7 @@ export default function OpportunitiesTable() {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Import</p>
+                                            <p>{t("opportunity.add_opportunity.import")}</p>
                                         </TooltipContent>
                                     </Tooltip>
 
@@ -258,7 +263,7 @@ export default function OpportunitiesTable() {
                                                     onClick={() => { handleDirectExport() }}
                                                 >
                                                     <Upload className="w-5 h-5 text-muted-foreground" />
-                                                    <span className="text-sm text-muted-foreground font-medium text-start">Export</span>
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.export")}</span>
                                                 </div>
                                             </div>
                                             <div className="flex flex-col gap-2">
@@ -267,7 +272,7 @@ export default function OpportunitiesTable() {
                                                     onClick={() => { handleImportExport("import") }}
                                                 >
                                                     <Download className="w-5 h-5 text-muted-foreground" />
-                                                    <span className="text-sm text-muted-foreground font-medium text-start">Import</span>
+                                                    <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.import")}</span>
                                                 </div>
                                             </div>
                                             <div className='flex flex-col gap-2'>
@@ -293,7 +298,7 @@ export default function OpportunitiesTable() {
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Export</p>
+                                        <p>{t("opportunity.add_opportunity.export")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                                 <Tooltip>
@@ -305,7 +310,7 @@ export default function OpportunitiesTable() {
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Import</p>
+                                        <p>{t("opportunity.add_opportunity.import")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                                 <FiltersPanel type={viewValue} data={opportunitiesData} />

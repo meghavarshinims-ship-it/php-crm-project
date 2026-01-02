@@ -1,3 +1,20 @@
-.gmailContHidden > li .eRow {
+.gmailContHidden>li .eRow {
     padding: 0 !important;
+}
+
+/* Fade-in animation */
+.fade-in {
+    animation: fadeIn 220ms ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

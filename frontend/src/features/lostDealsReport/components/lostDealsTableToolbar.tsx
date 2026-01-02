@@ -46,7 +46,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-         const { t } = useTranslation();
+         const { t , i18n} = useTranslation();
     
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
@@ -63,14 +63,14 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         setLoading(true)
         const fetchSources = async () => {
             try {
-                const res = await listSources({ page: 1, limit: 500 });
+                const res = await listSources({ page: 1, limit: 500}, i18n.language );
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
             }
         };
         fetchSources();
-    }, []);
+    }, [i18n.language]);
 
     /** Search **/
     const handleSearch = async () => {
@@ -172,10 +172,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             setDateRange({ from: firstDay, to: lastDay });
             setVisibleMonth(firstDay);
 
-            const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
+            const members = (await listTeamMembers({ page: 1, limit: 500, lang: i18n.language }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
-            const src = await listSources({ page: 1, limit: 500 });
+            const src = await listSources({ page: 1, limit: 500 }, i18n.language);
             setSources(src || []);
             setSourceIds(src.map((s: any) => s.id));
 
@@ -183,7 +183,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     useEffect(() => {
         if (initialLoaded) {
@@ -193,7 +193,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
-
+ const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+        
     return (
         <div className="flex flex-col lg:flex-row justify-between w-full gap-4 bg-white mb-3">
 
@@ -204,9 +207,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] h-[36px]">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(dateRange.to!, "dd MMM yyyy")}`
-                                : t("common.select_date_range")}
+                            {dateInfo}
                         </Button>
                     </PopoverTrigger>
 
@@ -230,7 +231,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                 {/* SEARCH */}
                 <Button
-                    className="bg-blue-600 text-white h-[36px]"
+                    className=" h-[36px]"
                     onClick={handleSearch}
                     disabled={loading || exporting}
                 >

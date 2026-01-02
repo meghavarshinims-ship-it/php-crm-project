@@ -631,9 +631,11 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-
 function refactorDateTimezone($date, $format)
 {
+    $request = request();
+    $lang = $request->get('lang', 'en');
+    $translate = $request->get('translation', false);
     $timezone = getUserOrCompanyTimezone();
     
     // If already Carbon instance, clone to avoid mutating original
@@ -645,12 +647,43 @@ function refactorDateTimezone($date, $format)
         $carbon = Carbon::parse($date);
     }
 
-    return $carbon->timezone($timezone)->format($format);
+    $carbon->setTimezone($timezone);
+    
+    if (!$translate || $lang === 'en') {
+        return $carbon->format($format);
+    }
+    
+    // Get the formatted date
+    $formatted = $carbon->format($format);
+    
+    // Translate month abbreviations (Jan, Feb, etc.)
+    $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    foreach ($months as $month) {
+        if (strpos($formatted, $month) !== false) {
+            $translatedMonth = DynamicTranslator::auto_translate(strtolower($month), $lang);
+            $formatted = str_replace($month, $translatedMonth, $formatted);
+            break;
+        }
+    }
+    
+    // Translate AM/PM
+    if (strpos($formatted, 'AM') !== false) {
+        $formatted = str_replace('AM', DynamicTranslator::auto_translate('am', $lang), $formatted);
+    }
+    if (strpos($formatted, 'PM') !== false) {
+        $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
+    }
+  return $formatted;
 }
-function refactorDateTimezoneHuman($date, $format = 'human')
+function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {
     if (empty($date)) {
         return null;
+    }
+
+    // Get language from request if not provided
+    if ($lang === null) {
+        $lang = app('request')->get('lang', 'en');
     }
 
     $timezone = getUserOrCompanyTimezone();
@@ -668,7 +701,14 @@ function refactorDateTimezoneHuman($date, $format = 'human')
 
     // Human friendly relative time (e.g., "2 days ago", "5 minutes ago")
     if (in_array(strtolower((string)$format), ['human', 'relative', 'diff', 'ago'])) {
-        return $carbon->diffForHumans(); // e.g. "1 hour ago"
+        $relativeTime = $carbon->diffForHumans(); // e.g. "1 hour ago"
+        
+        // Translate using DynamicTranslator if not English
+        if ($lang !== 'en') {
+            return \App\Helpers\DynamicTranslator::auto_translate($relativeTime, $lang);
+        }
+        
+        return $relativeTime;
     }
 
     // Backward compatible: when a concrete PHP date format is provided

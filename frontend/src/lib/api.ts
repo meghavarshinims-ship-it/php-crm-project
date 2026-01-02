@@ -356,6 +356,7 @@ export const api = {
       user_id?: number;
       date_from?: string;
       date_to?: string;
+      lang?: string;
     }): Promise<AxiosResponse<BulkActionsResponse>> =>
       axios.get('/contacts-upload-files', { params }),
 

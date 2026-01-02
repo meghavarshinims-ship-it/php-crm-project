@@ -101,7 +101,7 @@ const LotTableToolbar = React.memo(
                 <Search className='h-4 w-4' />
               </span>
               <Input
-                className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-10 text-sm'
+                className='h-10 w-full rounded-sm border border-gray-300 pr-4 pl-9 text-sm'
                 placeholder={t('community.lot.searchByLotNoOrHomeDesigns')}
                 type='text'
                 onChange={(e) => {

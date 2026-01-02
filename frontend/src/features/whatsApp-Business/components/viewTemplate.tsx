@@ -26,6 +26,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useTranslation } from 'react-i18next'
 
 export default function ViewTemplate(type: any) {
   let params: any
@@ -39,6 +40,7 @@ export default function ViewTemplate(type: any) {
       : null
   }
   const navigate = useNavigate()
+  const { t,i18n } = useTranslation()
   const { identifier } = useParams({ strict: false })
   const [analytics, setAnalytics] = useState({
     messages_sent: 0,
@@ -46,7 +48,7 @@ export default function ViewTemplate(type: any) {
     spam_complaints: 0,
   })
 
-  const [templateStatus, setTemplateStatus] = useState()
+  const [templateStatus, setTemplateStatus] = useState<string>('')
   const [chartData, setChartData] = useState<any[]>([])
   const [name, setName] = useState<any[]>([])
   const [tempname, setTempName] = useState<any[]>([])
@@ -76,7 +78,7 @@ export default function ViewTemplate(type: any) {
     end_date: formatDate(range.to),
   }
   useEffect(() => {
-    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId).then(
+    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId,i18n.language).then(
       (data: any) => {
 
         if (data.total_analytics.messages_sent) {
@@ -95,7 +97,7 @@ export default function ViewTemplate(type: any) {
 
   useEffect(() => {
     if (templateViewId) {
-      getViewTemplateById(templateViewId).then((emp) => {
+      getViewTemplateById(templateViewId,i18n.language).then((emp) => {
 
         setAnalytics({
           messages_sent: emp.analytics.messages_sent ?? 0,
@@ -148,7 +150,7 @@ export default function ViewTemplate(type: any) {
         }
       })
     }
-  }, [templateViewId])
+  }, [templateViewId,i18n.language])
 
   useEffect(() => {
     if (date?.from && date?.to) {
@@ -166,7 +168,7 @@ export default function ViewTemplate(type: any) {
   }
 
   return (
-    <div className=' space-y-4 p-2 sm:p-4 lg:p-1'>
+    <div className=' space-y-4 p-2 sm:p-4 lg:p-3 mb-3'>
       {/* Back Button */}
       <div className='mt-2'>
         <Button
@@ -176,13 +178,13 @@ export default function ViewTemplate(type: any) {
           onClick={handleBack}
         >
           <ChevronLeft className='mr-1 h-4 w-4' />
-          Back to Template
+          {t('whatsapp_business_report.back_to_template')}
         </Button>
       </div>
 
       {/* Page Title */}
       <h2 className='text-md font-semibold sm:text-xl lg:text-xl'>
-        Template Report
+        {t('whatsapp_business_report.template_report')}
       </h2>
       <div className='w-full border-b bg-white'></div>
 
@@ -193,7 +195,7 @@ export default function ViewTemplate(type: any) {
             value='numbers'
             className="relative flex items-center px-3 py-2 text-sm text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 data-[state=active]:after:content-[''] sm:px-2 sm:py-1 sm:text-base"
           >
-            Deliverability
+            {t('whatsapp_business_report.deliverability')}
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -214,11 +216,11 @@ export default function ViewTemplate(type: any) {
               {templateStatus === 'APPROVED' && (
                 <Check className='mr-1 h-4 w-4' />
               )}
-              {templateStatus}
+              {templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}
             </span>
           </div>
           <div>
-            <span>{templateStatus}</span>
+            <span>{templateStatus && t(`whatsapp_business.temp_status_${templateStatus?.toLowerCase() || ''}`)}</span>
           </div>
         </div>
 
@@ -229,7 +231,7 @@ export default function ViewTemplate(type: any) {
               <Button
                 id='date'
                 variant='outline'
-                className='h-auto w-full justify-start rounded-xl border bg-blue-50 py-2 text-left font-normal hover:bg-blue-50 sm:w-auto'
+                className='h-auto w-full justify-start rounded-md border bg-blue-50 py-2 text-left font-normal hover:bg-blue-50 sm:w-auto'
               >
                 <CalendarIcon className='mr-2 h-4 w-4' />
                 {date?.from ? (
@@ -239,7 +241,7 @@ export default function ViewTemplate(type: any) {
                       <span className='mx-1'>→</span>
                       {format(date.to, 'dd/MM/yyyy')}
                       <span className='ml-1 font-medium text-blue-600'>
-                        Choose
+                        {t('whatsapp_business_report.choose')}
                       </span>
                     </>
                   ) : (
@@ -265,7 +267,7 @@ export default function ViewTemplate(type: any) {
             className='flex w-full items-center gap-2 bg-blue-700 sm:w-auto'
             onClick={handleCreateTemplate}
           >
-            <span>+</span>Edit Template
+            {t('whatsapp_business.edit_heading')}
           </Button>
         </div>
       </div>
@@ -279,13 +281,15 @@ export default function ViewTemplate(type: any) {
               {/* Message Sent */}
               <div className='rounded-sm border p-3'>
                 <div className='flex items-center justify-between'>
-                  <p className='text-sm font-semibold'>Message Sent</p>
+                  <p className='text-sm font-semibold'>
+                    {t('whatsapp_business_report.message_sent')}
+                  </p>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Info className='h-4 w-4 cursor-pointer text-gray-500' />
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Total number of messages sent.</p>
+                      <p>{t('whatsapp_business_report.message_sent_tooltip')}</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -297,13 +301,15 @@ export default function ViewTemplate(type: any) {
               {/* Message Delivered */}
               <div className='rounded-sm border p-3'>
                 <div className='flex items-center justify-between'>
-                  <p className='text-sm font-semibold'>Message Delivered</p>
+                  <p className='text-sm font-semibold'>
+                    {t('whatsapp_business_report.message_delivered')}
+                  </p>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Info className='h-4 w-4 cursor-pointer text-gray-500' />
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Messages that were successfully delivered.</p>
+                      <p>{t('whatsapp_business_report.message_delivered_tooltip')}</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -315,13 +321,13 @@ export default function ViewTemplate(type: any) {
               {/* Spam Complaints */}
               <div className='rounded-sm border p-3'>
                 <div className='flex items-center justify-between'>
-                  <p className='text-sm font-semibold'>Spam Complaints</p>
+                  <p className='text-sm font-semibold'>{t('whatsapp_business_report.spam_complaints')}</p>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Info className='h-4 w-4 cursor-pointer text-gray-500' />
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>Number of users who marked your message as spam.</p>
+                      <p>{t('whatsapp_business_report.spam_complaints_tooltip')}</p>
                     </TooltipContent>
                   </Tooltip>
                 </div>

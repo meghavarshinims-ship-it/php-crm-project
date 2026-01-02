@@ -31,12 +31,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [attachedFileData, setAttachedFileData] = useState([])
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const [fetching, setFetching] = useState(false);
+    const { t } = useTranslation();
+
 
 
     useEffect(() => {
         if (noteId) {
             setFetching(true);
-            getNoteById(noteId).finally(() => setFetching(false));
+            getNoteById(noteId)
         }
     }, [noteId]);
 
@@ -54,6 +56,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
         } catch (err) {
             toast.error("Failed to load note");
             console.log(err);
+        } finally {
+            setFetching(false);
         }
     };
 
@@ -72,14 +76,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 });
             }
             await addNotes(formData)
-            toast.success('Note added successfully', { duration: 3000 })
+            toast.success(t("common.note_added_successfully"), { duration: 3000 })
             if (textRef.current) {
                 textRef.current.innerHTML = "";
                 setAttachedFileData([])
             }
             refreshData();
         } catch (error) {
-            toast.error('Failed to add note', { duration: 3000 })
+            toast.error(t("common.failed_to_add_note"), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -136,11 +140,11 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
 
             await axios.post(`/notes/${noteId}`, formData);
             refreshData();
-            toast.success("Note updated successfully", { duration: 3000 });
+            toast.success(t("common.notes_updated_successfully"), { duration: 3000 });
 
             clearForm();
         } catch (error) {
-            toast.error("Failed to update note", { duration: 3000 });
+            toast.error(t("common.failed_to_update_notes"), { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -166,21 +170,38 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             </div>
         );
     }
-    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-3">
-            <p className="font-semibold text-sm rounded-lg">{t("opportunity.notes.note")}</p>
+            <p className="font-semibold text-sm rounded-lg">{t("opportunity.opportunity_tab.notes")}</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.innerHTML || "")
-                    }
+                    // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    //     setBodyText(e.currentTarget.innerHTML || "")
+                    // }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                        const el = e.currentTarget;
+                        const html = el.innerHTML;
+
+                        // Normalize invisible content produced by contentEditable
+                        const cleaned = html
+                        .replace(/<br>/g, "")
+                        .replace(/&nbsp;/g, "")
+                        .replace(/<div><\/div>/g, "")
+                        .trim();
+
+                        if (!cleaned) {
+                            el.innerHTML = "";
+                            setBodyText("");
+                        } else {
+                            setBodyText(html);
+                        }
+                    }}
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
-                    data-placeholder={t("opportunity.notes.placeholder_note")}
+                    data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
                 >
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -190,9 +211,6 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                             className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                         >
                             <span className="truncate max-w-[150px]">{file.name}</span>
-                            {/* <span className="text-gray-500 text-xs">
-                                ({Math.round(file.size / 1024)} KB)
-                            </span> */}
                             <button
                                 onClick={() => {
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
@@ -209,7 +227,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.notes.smart_assist")} />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
                     disabled={loading || !bodyText}
@@ -218,10 +236,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? t("common.updating") : t("opportunity.notes.adding")}
+                            {noteId ? t("opportunity.notes.updating") : t("opportunity.notes.adding")}
                         </>
                     ) : (
-                        noteId ? t("common.update_note") : t("opportunity.notes.add_note")
+                        noteId ? t("opportunity.notes.update_note") : t("opportunity.notes.add_note")
                     )}
                 </Button>
             </div>
@@ -268,37 +286,39 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     // const [slots, setSlots] = useState<Slot[]>([])
     // const [slotLoading, setSlotLoading] = useState(false)
     const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
+    const { t, i18n } = useTranslation();
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
         useListTeamMembers({
             q: debouncedSearchValue,
             limit: 10,
+            lang: i18n.language
         })
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
-            toast.error('Please enter title', { duration: 3000 })
+            toast.error(t('common.please_enter_title'), { duration: 3000 })
             return
         }
         if (!textRef.current || textRef.current.textContent?.trim() === '') {
-            toast.error('Please enter description', { duration: 3000 })
+            toast.error(t('common.please_enter_description'), { duration: 3000 })
             return
         }
         if (!taskReq.due_date) {
-            toast.error("Please select date", { duration: 3000 })
+            toast.error(t('common.please_select_date'), { duration: 3000 })
             return
         }
         if (!taskReq.assigned_to) {
-            toast.error("Please assign to an employee", { duration: 3000 })
+            toast.error(t('common.please_assign_employee'), { duration: 3000 })
             return
         }
         if (!taskReq.slot.start_time) {
-            toast.error("Please select start time", { duration: 3000 });
+            toast.error(t('common.please_select_start_time'), { duration: 3000 });
             return;
         }
         if (!taskReq.slot.end_time) {
-            toast.error("Please select end time", { duration: 3000 });
+            toast.error(t('common.please_select_end_time'), { duration: 3000 });
             return;
         }
 
@@ -308,6 +328,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
         // }
         const note = textRef.current?.textContent || ''
         setLoading(true)
+
+        const assignedMember = teamMembersResponse?.data?.find(
+        (member) => String(member.id) === taskReq.assigned_to
+        );
+        const assignedName = assignedMember
+        ? `${assignedMember.first_name ?? ""} ${assignedMember.last_name ?? ""}`.trim()
+        : "";
 
         try {
             const formData = new FormData()
@@ -355,13 +382,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success("Task updated successfully", { duration: 3000 })
+                toast.success(t(`${t("common.task_updated_succesfully")} for ${assignedName}`), { duration: 3000 })
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
             } else {
                 await addTask(formData)
-                toast.success('Task added successfully', { duration: 3000 })
+                toast.success(t(`${t("common.task_added_succesfully")} for ${assignedName}`), { duration: 3000 })
             }
             if (textRef.current) {
                 textRef.current.textContent = "";
@@ -383,7 +410,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             // setSlots([])
             refreshData();
         } catch (error) {
-            toast.error('Failed to add task', { duration: 3000 })
+            toast.error(t('common.failed_to_save_task'), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -506,7 +533,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             </div>
         );
     }
-    const { t } = useTranslation();
 
     return (
         <div className="p-4 flex flex-col gap-4">
@@ -524,9 +550,9 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         }))
                         // setSlots([])
                     }}
-                    placeholder='Select Employee...'
-                    searchPlaceholder='Search employee...'
-                    emptyMessage='No employees found.'
+                    placeholder={t('common.select_employee')}
+                    searchPlaceholder={t('common.search_employee')}
+                    emptyMessage={t('common.no_employee_found')}
                     className={cn('w-full')}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
@@ -548,22 +574,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
-                    onChange={(time) => {
+                         onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
-
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
                         setTaskReq(prev => ({
                             ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
+                            slot: { start_time: time, end_time: endTime }
+                        }));
                     }}
                 />
 
@@ -571,14 +591,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
-                    disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
+                    disabled={true}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
-                            ...prev,
-                            slot: { ...prev.slot, end_time: e }
-                        }))
-                    }}
+                    // onChange={(e) => {
+                    //     setTaskReq((prev) => ({
+                    //         ...prev,
+                    //         slot: { ...prev.slot, end_time: e }
+                    //     }))
+                    // }}
                 />
             </div>
             {/* <div>
@@ -664,9 +684,27 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.textContent || "")
-                    }
+                    // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    //     setBodyText(e.currentTarget.textContent || "")
+                    // }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                        const el = e.currentTarget;
+                        const html = el.innerHTML;
+
+                        // Normalize invisible content produced by contentEditable
+                        const cleaned = html
+                        .replace(/<br>/g, "")
+                        .replace(/&nbsp;/g, "")
+                        .replace(/<div><\/div>/g, "")
+                        .trim();
+
+                        if (!cleaned) {
+                            el.innerHTML = "";
+                            setBodyText("");
+                        } else {
+                            setBodyText(html);
+                        }
+                    }}
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
@@ -702,7 +740,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             {/* Here add the toolbar section for editing text. */}
             <div className="">
                 <div className="flex justify-end gap-3 mb-4">
-                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("opportunity.email.smart_assist")} />
                     <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={() => handleAddTask(editMode)}>
                         {loading ? (
                             <>
@@ -858,21 +896,21 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
 
         // Use isRequestEmailObjEmpty for full empty check
         if (isRequestEmailObjEmpty({ ...requestEmailObj, body: body })) {
-            toast.error("Please fill all the fields", { duration: 3000 });
+            toast.error(t("opportunities.email.please_fill_all_fields"), { duration: 3000 });
             return;
         }
 
         // Also validate individual required fields (optional, for better UX)
         if (!toEmail) {
-            toast.error("Please enter recipient email", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_recipient_email"), { duration: 3000 });
             return;
         }
         if (!subject) {
-            toast.error("Please enter subject", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_subject"), { duration: 3000 });
             return;
         }
         if (!body) {
-            toast.error("Please enter body text", { duration: 3000 });
+            toast.error(t("opportunities.email.please_enter_body_text"), { duration: 3000 });
             return;
         }
 
@@ -908,14 +946,14 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         setLoading(true);
         try {
             await sendMail(formData);
-            toast.success("Email sent successfully", { duration: 3000 });
+            toast.success(t("software_integration.qmi.mail_dialog.email_sent_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
             setBodyText("");
             if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
-            toast.error("Failed to send email", { duration: 3000 });
+            toast.error(t("software_integration.qmi.mail_dialog.email_send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);
@@ -959,7 +997,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             <p className="font-semibold text-sm bg-gray-100 p-2 pl-3 rounded-md">{t("opportunity.email.new_message")}</p>
             <div className="flex items-center gap-3">
                 <span className="text-sm text-gray-500 whitespace-nowrap">
-                    From:
+                    {t("contact.details.sms.from")}:
                 </span>
 
                 {fromEmailLoading ? (
@@ -970,7 +1008,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         onValueChange={(value) => setFromEmail(value)}
                     >
                         <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
-                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                            <SelectValue className="text-[#62748e]" placeholder={t("contact.details.sms.select_from_email")} />
                         </SelectTrigger>
 
                         <SelectContent>
@@ -998,7 +1036,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <div className="flex items-center gap-3 w-full">
                     <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
-                        To:
+                        {t("contact.details.sms.to")}:
                     </span>
                     <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                     <div className="flex items-start gap-5">
@@ -1007,8 +1045,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     </div>
                 </div>
             </div>
-            {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
-            {bccToggle && <Input type="email" placeholder="Bcc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
+            {ccToggle && <Input type="email" placeholder={t("sequence.cc")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
+            {bccToggle && <Input type="email" placeholder={t("sequence.bcc")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.bcc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, bcc: [e.target.value] })} />}
             <Input placeholder={t("opportunity.email.subject")} className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.subject} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, subject: e.target.value })} />
             <div>
                 <div

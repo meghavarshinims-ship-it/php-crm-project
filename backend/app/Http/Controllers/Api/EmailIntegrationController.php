@@ -47,7 +47,6 @@ class EmailIntegrationController extends Controller
             $params = [
                 'client_id' => config('services.google_email.client_id'),
                 'redirect_uri' => config('services.google_email.redirect_uri'),
-                //'scope' => 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
                 'scope' => 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/pubsub',
                 'response_type' => 'code',
                 'access_type' => 'offline',
@@ -87,6 +86,8 @@ class EmailIntegrationController extends Controller
     public function gmailCallback(Request $request)
     {
         try {
+            Log::info('Gmail webhook received', ['Hi'
+            ]);
             $uri = $_SERVER['REQUEST_URI'] ?? '';
             
             // Parse query string manually
@@ -256,7 +257,7 @@ class EmailIntegrationController extends Controller
             ]);
 
             // Setup Gmail webhook for this employee's account
-            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId);
+            $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId, $providerName);
 
             $employeeData = [
                 'access_token' => $accessToken,
@@ -391,7 +392,7 @@ class EmailIntegrationController extends Controller
     /**
      * Setup Gmail webhook for specific employee
      */
-    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId)
+    private function setupGmailWebhookForEmployee($accessToken, $emailAddress, $tenantIdentifier, $employeeId, $providerName=null)
     {
         try {
             $projectId = config('services.google_email.project_id');
@@ -405,7 +406,7 @@ class EmailIntegrationController extends Controller
             }
             
             $topicName = "projects/{$projectId}/topics/{$topicId}";
-            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}";
+            $subscriptionName = "projects/{$projectId}/subscriptions/gmail-webhook-{$tenantIdentifier}-{$employeeId}-{$providerName}";
             $webhookUrl = config('app.url') . "/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             //$webhookUrl = "https://api.archesconstructioncrm.com/api/webhooks/gmail/{$tenantIdentifier}/{$employeeId}";
             
@@ -423,7 +424,12 @@ class EmailIntegrationController extends Controller
                 "gmail-webhook-{$tenantIdentifier}-{$employeeId}", 
                 $webhookUrl
             );
-
+             Log::info('Setting up Gmail webhook for employee', [
+               $subscriptionResult,$projectId, 
+                $topicId, 
+                "gmail-webhook-{$tenantIdentifier}-{$employeeId}", 
+                $webhookUrl
+            ]);
             if (!$subscriptionResult['success']) {
                 return [
                     'success' => false,
@@ -453,6 +459,8 @@ class EmailIntegrationController extends Controller
                 $fullName = strstr($emailAddress, '@', true);
                 
             }
+           
+           
             // Get history ID
             $historyResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -803,7 +811,7 @@ class EmailIntegrationController extends Controller
             ])->get('https://gmail.googleapis.com/gmail/v1/users/me/profile');
 
             $gmailData = $gmailResponse->successful() ? $gmailResponse->json() : [];
-
+            
             return [
                 'id' => $profileData['id'] ?? null,
                 'email' => $profileData['email'] ?? $gmailData['emailAddress'] ?? null,

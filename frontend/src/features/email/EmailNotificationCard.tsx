@@ -8,8 +8,11 @@ import { useState, useEffect } from "react";
 import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg";
 import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg";
 import { useTranslation } from "react-i18next";
+import { Mail, MailOpen } from 'lucide-react';
+import { markAsReadEmail, markAsUnReadEmail } from '@/api/emailApi';
+import { toggleFavorite } from '@/api/emailApi';
 
-const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
+const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpdating, onToggleFavorite }: any) => {
   // Initialize translation hook
   const { t } = useTranslation();
 
@@ -90,6 +93,37 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     };
   }, [email.id]); // ✅ Runs once per card when it mounts or email changes
 
+  const toggleReadStatus = async (
+    e: React.MouseEvent
+  ) => {
+    e.stopPropagation();
+    if (isUpdating) return; // 🚫 prevent double click
+
+    try {
+      if (email.is_read) {
+        await markAsUnReadEmail(email.id, email.connected_email);
+      } else {
+        await markAsReadEmail(email.id, email.connected_email);
+      }
+
+      onToggleRead(email.id, !email.is_read);
+    } catch (err) {
+      console.error("Toggle read/unread failed:", err);
+    }
+  };
+
+  const handleToggleFavorite = async (
+    e: React.MouseEvent
+  ) => {
+    e.stopPropagation(); // prevent opening email
+
+    try {
+      await toggleFavorite(email.id);
+      onToggleFavorite(email.id); // 🔥 notify parent
+    } catch (err) {
+      console.error("Toggle favorite failed:", err);
+    }
+  };
 
   return (
     <div
@@ -145,10 +179,6 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                 {email.contact?.first_name || email.senderEmail}
               </span>
 
-              <span className={`ml-1 cursor-pointer text-yellow-500`}>
-                {email.is_favorite ? "★" : "☆"}
-              </span>
-
               {/* Email read/unread icon */}
               {/* <span className="ml-2">
                 {email.is_read ? (
@@ -164,6 +194,49 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
             </div>
 
             <div className="flex items-center gap-2">
+              <span
+                onClick={handleToggleFavorite}
+                className={`cursor-pointer text-lg ${email.is_favorite
+                    ? "text-yellow-500 hover:text-yellow-600"
+                    : "text-gray-400 hover:text-yellow-500"
+                  }`}
+                title={email.is_favorite ? "Remove from favorites" : "Add to favorites"}
+              >
+                {email.is_favorite ? "★" : "☆"}
+              </span>
+
+              <span
+                onClick={toggleReadStatus}
+                title={email.is_read ? "Mark as unread" : "Mark as read"}
+                className="cursor-pointer text-gray-500 hover:text-blue-600 ml-1"
+              >
+                {isUpdating ? (
+                  <svg
+                    className="w-[14px] h-[14px] animate-spin text-gray-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    />
+                  </svg>
+                ) : email.is_read ? (
+                  <MailOpen className="w-[14px] h-[14px]" />
+                ) : (
+                  <Mail className="w-[14px] h-[14px]" />
+                )}
+              </span>
+
               {/* Provider badge */}
               {email.provider && PROVIDER_MAP[email.provider] && (
                 <div
@@ -199,10 +272,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
             className={`text-gray-900 truncate mr-2 ${!email.is_read ? "font-semibold" : "font-normal"}`}
             title={email.subject || "No Subject"}
           >
-            {email.subject
-              ? email.subject.split(" ").slice(0, 3).join(" ") +
-              (email.subject.split(" ").length > 2 ? "..." : "")
-              : "No Subject"}
+            {email.subject || "No Subject"}
           </h3>
 
 
@@ -258,7 +328,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         </div>
 
 
-        <ul className="gmailContHidden">
+        <ul className="gmailContHidden mt-1">
           <li
             className="text-gray-600 line-clamp-2 truncate"
             dangerouslySetInnerHTML={{

@@ -179,7 +179,7 @@ const QmiTableToolbar = React.memo(
 
     return (
   <TooltipProvider>
-    <div className="flex w-full flex-col gap-4 bg-white p-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex w-full flex-col gap-4 bg-white py-4 lg:flex-row lg:items-end lg:justify-between">
 
       {/* FILTERS SECTION */}
       <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end lg:w-auto">
@@ -309,7 +309,7 @@ const QmiTableToolbar = React.memo(
             <TooltipTrigger asChild>
               <Button
                 onClick={() => onExportClick?.()}
-                className="rounded-lg border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow"
+                className="rounded-md border-[1.5px] border-gray-300 bg-white px-2 hover:bg-gray-300 hover:shadow"
               >
                 <FileDown className="h-5 w-6 text-gray-600" />
               </Button>

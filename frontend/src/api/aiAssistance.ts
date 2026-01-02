@@ -1,6 +1,6 @@
 import axios from "axios"
 
-export const aiSummary = async (options: { email_log_id: number; user_id?: number }) => {
+export const aiSummary = async (options: { email_log_id: number; user_id?: number, lang?: string }) => {
   try {
     const { data } = await axios.post(
       `/ai/email_summary`, 

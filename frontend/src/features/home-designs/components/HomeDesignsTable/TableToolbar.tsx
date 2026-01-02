@@ -14,6 +14,7 @@ import {
 import { Filters } from '../HomeDesignsTable'
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/components/ui/input'
 
 type Props = {
   currentFilters: Filters
@@ -103,7 +104,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
   ]
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-xl bg-white p-4 lg:flex-row lg:items-top lg:justify-between">
+    <div className="flex w-full flex-col gap-4 rounded-xl bg-white py-4 lg:flex-row lg:items-top lg:justify-between">
       
       {/* Search + Filters */}
       <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
@@ -112,12 +113,12 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
           {/* Search */}
           <div className="relative w-full sm:w-50">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-            <input
+            <Input
               type="text"
               placeholder={t('homeDesign.search_placeholder')}
               value={currentFilters.search}
               onChange={e => onFiltersChange({ ...currentFilters, search: e.target.value, page: 1 })}
-              className="h-10 w-full rounded-sm border border-gray-300 pr-3 pl-10 text-sm"
+              className="h-10 w-full rounded-sm border border-gray-300 pr-3 pl-9 text-sm"
             />
           </div>
 
@@ -175,7 +176,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
+                  className="rounded-md bg-[var(--crm-btn-color)] p-2 text-white"
                   onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
                 >
                   <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
@@ -194,7 +195,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             <TooltipTrigger asChild>
               <Button
                 onClick={() => onExportClick?.()}
-                className="hover:bg-gray-200 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
+                className="hover:bg-gray-200 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-md"
               >
                 <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
               </Button>

@@ -10,6 +10,8 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
 
 type Props = {
   value: any;
@@ -22,10 +24,10 @@ type Props = {
   className?: string
 }
 
-const useListTeamMembers = (params: any) => {
+const useListTeamMembers = (params: any, lang: string) => {
   return useQuery({
-    queryKey: ['team-members', params],
-    queryFn: async () => listTeamMembers(params),
+    queryKey: ['team-members', params, lang],
+    queryFn: async () => listTeamMembers({ ...params, lang }),
   })
 }
 
@@ -38,6 +40,7 @@ export const TeamMemberSearch = ({
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
 }: Props) => {
+  const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
     label: string
@@ -45,6 +48,7 @@ export const TeamMemberSearch = ({
   } | null>(null)
 
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+  const {i18n} = useTranslation();
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
     useListTeamMembers({
@@ -52,7 +56,7 @@ export const TeamMemberSearch = ({
       limit: 20,
       is_active: 1,
       q: debouncedSearchValue,
-    })
+    }, i18n.language)
 
   useEffect(() => {
     if (!value) {
@@ -120,8 +124,8 @@ export const TeamMemberSearch = ({
         value={value}
         onValueChange={onValueChange}
         placeholder={placeholder}
-        searchPlaceholder={`Search... `}
-        emptyMessage='No team member found.'
+        searchPlaceholder={t('common.search')}
+        emptyMessage={t('common.no_team_member_found')}
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
           setTeamMemberSearch(searchValue)
@@ -149,7 +153,6 @@ export const TeamMemberMultiSelect = ({
   label,
   required,
   hideLabel = false,
-  placeholder = 'Select..',
   className,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -157,7 +160,7 @@ export const TeamMemberMultiSelect = ({
     Map<string, { label: string; value: string }>
   >(new Map())
   const fetchingRef = useRef<Set<string>>(new Set())
-
+  const {t, i18n} = useTranslation();
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -165,7 +168,7 @@ export const TeamMemberMultiSelect = ({
       page: 1,
       limit: 20,
       q: debouncedSearchValue,
-    })
+    }, i18n.language)
 
   const searchOptions = useMemo(
     () =>
@@ -230,7 +233,7 @@ export const TeamMemberMultiSelect = ({
       // Remove from fetching set
       missingValues.forEach((val) => fetchingRef.current.delete(val))
     })
-  }, [value, searchOptions, cachedMembers])
+  }, [value, searchOptions, cachedMembers, i18n.language])
 
   const mergedOptions = useMemo(() => {
     // Ensure value is an array
@@ -273,8 +276,8 @@ export const TeamMemberMultiSelect = ({
       <SearchableMultiSelect
         value={normalizedValue}
         onValueChange={onValueChange}
-        placeholder={placeholder}
-        searchPlaceholder="Search..."
+        placeholder={t('common.search')}
+        searchPlaceholder={t('common.search')}
         emptyMessage="No team members found."
         className={cn('w-full', errorMessage && 'border-destructive', className)}
         onSearch={async (searchValue) => {
@@ -287,7 +290,7 @@ export const TeamMemberMultiSelect = ({
       />
 
       {errorMessage && (
-        <p className="text-destructive mt-1 text-sm">{errorMessage}</p>
+        <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
       )}
     </div>
   )

@@ -7,7 +7,7 @@ import { NotificationPopup } from "@/components/notifications/notification-popup
 import { ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "@tanstack/react-router"
-import { useAuth } from '@/context/AuthContext'
+// import { useAuth } from '@/context/AuthContext'
 import { cn } from "@/lib/utils"
 
 type PageHeaderProps = {
@@ -28,7 +28,7 @@ export function PageHeader({
   className
 }: PageHeaderProps) {
   const navigate = useNavigate()
-  const { company } = useAuth()
+  // const { company } = useAuth()
 
   const handleBack = () => {
     if (backTo) {
@@ -62,7 +62,8 @@ export function PageHeader({
         <h1 className="text-xs md:text-lg lg:text-xl font-bold">{children} </h1>
       </div>
       <div className="ml-auto flex items-center space-x-4">
-        {company?.crm_type !== "admin" && <NotificationPopup />}
+        {/* {company?.crm_type !== "admin" && <NotificationPopup />} */}
+        <NotificationPopup />
         <ProfileDropdown />
       </div>
     </Header>

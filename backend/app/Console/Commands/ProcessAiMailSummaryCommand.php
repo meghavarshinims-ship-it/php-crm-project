@@ -605,7 +605,7 @@ PROMPT;
                         'response_text' => json_encode($jsonDecoded, JSON_PRETTY_PRINT),
                         'status' => 1,
                         'model' => $model,
-                        'user_id' => 0,
+                        'user_id' => null,
                         'total_token_use' => $usage,
                     ]
                 );

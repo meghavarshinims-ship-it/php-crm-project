@@ -4,13 +4,22 @@ import { ImportRequest } from '../types/upload.types';
 
 const generateUploadSessionId = () => crypto.randomUUID();
 
+const getDynamicChunkSize = (fileSize: number) => {
+  if (fileSize < 10 * 1024 * 1024) return 5 * 1024 * 1024;        // 5MB for files < 10MB
+  if (fileSize < 50 * 1024 * 1024) return 10 * 1024 * 1024;       // 10MB for files < 50MB
+  if (fileSize < 200 * 1024 * 1024) return 20 * 1024 * 1024;      // 20MB for files < 200MB
+  if (fileSize < 500 * 1024 * 1024) return 30 * 1024 * 1024;      // 30MB for files < 500MB
+  return 50 * 1024 * 1024;                                        // 50MB for large files
+};
+
 export const uploadFile = async (
     file: File,
     importMode?: string,
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: number) => void,
+    lang?: string
 ): Promise<FileUploadResponse> => {
 
-    const CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
+    const CHUNK_SIZE = getDynamicChunkSize(file.size); // 5 MB
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
 
     // NEW: Unique upload session for chunk isolation
@@ -33,6 +42,7 @@ export const uploadFile = async (
 
         // NEW: Required for backend temp folder uniqueness
         formData.append("upload_id", uploadSessionId);
+        formData.append("lang", lang || "en");
 
         try {
             const res = await axios.post<FileUploadResponse>(
@@ -67,13 +77,13 @@ export const uploadFile = async (
     };
 };
 
-export const uploadFieldMapping = async (upload_id: number, mapping: Record<string, string>) => {
-    const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, mapping);
+export const uploadFieldMapping = async (upload_id: number, mapping: Record<string, string>, lang?: string) => {
+    const res = await axios.post(`/contacts-upload-mapping-save/${upload_id}`, { ...mapping, lang: lang || "en" });
     return res.data;
 };
 
-export const startImport = async (request: ImportRequest) => {
-    const res = await axios.post('/contacts/import', request);
+export const startImport = async (request: ImportRequest, lang?: string) => {
+    const res = await axios.post('/contacts/import', { ...request, lang: lang || "en" });
     return res.data;
 };
 

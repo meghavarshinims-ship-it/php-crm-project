@@ -37,7 +37,7 @@ export function AddSourceDialog({ setLeadData }: any) {
         //     return;
         // }
         if (!newSource.trim()) {
-            setError("Source is required");
+            setError(t('common.source_required'));
             return;
         }
 
@@ -76,7 +76,8 @@ export function AddSourceDialog({ setLeadData }: any) {
             <Dialog open={open} onOpenChange={(isOpen) => {
                     setOpen(isOpen);
                     if (!isOpen) {
-                        setNewSource(""); // clear the input when dialog closes
+                        setNewSource("");
+                        setError(""); // clear the input when dialog closes
                     }
                     }}>
                <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto">

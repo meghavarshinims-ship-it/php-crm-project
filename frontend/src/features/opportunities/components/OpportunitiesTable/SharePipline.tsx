@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/lib/toast-utils'
 import { Dispatch, SetStateAction } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Pipeline = {
     id: number | string;
@@ -16,6 +17,7 @@ function DeletePipline(props: {
     onDeleteSuccess?: () => void;
 }) {
     const { isOpen, onOpenChange, pipeline, onDeleteSuccess } = props;
+    const { t } = useTranslation();
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -38,7 +40,7 @@ function DeletePipline(props: {
                                     await DeletePipeline(pipeline.id, { name: pipeline.name });
                                     onOpenChange(false);
                                     onDeleteSuccess?.();
-                                    toast.success('Pipeline deleted successfully', { duration: 3000 });
+                                    toast.success(t('opportunity.pipeline_deleted_successfully'), { duration: 3000 });
                                 }
                             } catch (error) {
                                 toast.error('Failed to delete pipeline', { duration: 3000 });

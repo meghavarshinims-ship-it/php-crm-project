@@ -34,9 +34,17 @@ class PiplineController extends Controller
                 if($role=='super_admin' || $role=='administrator'){
                 }
                 else{
-                    return $q->where('piplines.created_by',$loggedin_id)
-                    ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
-                      $shareQuery->where('user_id', $loggedin_id);
+                    return $q->where(function ($query) use ($loggedin_id) {
+                        $query->where('piplines.created_by', $loggedin_id)
+                              ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
+                                  $shareQuery->where('user_id', $loggedin_id);
+                              })
+                              ->orWhereHas('opportunities', function ($oppQuery) use ($loggedin_id) {
+                                  $oppQuery->where('owner_id', $loggedin_id)
+                                           ->orWhereHas('followers', function ($followerQuery) use ($loggedin_id) {
+                                               $followerQuery->where('employees.id', $loggedin_id);
+                                           });
+                              });
                     });
                 }
             })
@@ -52,7 +60,7 @@ class PiplineController extends Controller
     public function store(PiplineRequest $request)
     {
         $pipline = Pipline::createFromRequest($request);
-
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline saved successfully", $pipline);
@@ -63,6 +71,7 @@ class PiplineController extends Controller
      */
     public function show(Pipline $pipline)
     {
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline retrived successfully", $pipline);
@@ -74,7 +83,7 @@ class PiplineController extends Controller
     public function update(PiplineRequest $request, Pipline $pipline)
     {
         $pipline->updateFromRequest($request);
-
+        $pipline->load('stages');
         $pipline = new PiplineResource($pipline);
 
         return apiResponse(200, "Pipline updated successfully", $pipline);

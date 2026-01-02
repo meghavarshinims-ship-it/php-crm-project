@@ -104,6 +104,11 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia, C
     {
         return $this->belongsTo(Timezone::class);
     }
+
+    public function appointments()
+    {
+        return $this->hasMany(CalendarAppointment::class, 'team_member');
+    }
     
     public function contacts()
     {

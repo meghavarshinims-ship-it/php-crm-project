@@ -130,7 +130,13 @@ const OpportunityConversionTable: React.FC = () => {
                 {!loading &&
                   table.getRowModel().rows.map((row) => (
                     <tr key={row.id} className="border border-gray-200 hover:bg-gray-50">
-                      {row.getVisibleCells().map((cell) => (
+                      {row.getVisibleCells().map((cell) => {
+                        
+
+const cellOutput = cell.column.id === "Conversion_Status" 
+    ? t(`report.${String(cell.getValue())}`)
+    : flexRender(cell.column.columnDef.cell, cell.getContext());
+                        return (
                         <td
                           key={cell.id}
                           className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
@@ -140,9 +146,9 @@ const OpportunityConversionTable: React.FC = () => {
                               : ""
                             }`}
                         >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          {cellOutput}
                         </td>
-                      ))}
+                      )} )}
                     </tr>
                   ))}
 

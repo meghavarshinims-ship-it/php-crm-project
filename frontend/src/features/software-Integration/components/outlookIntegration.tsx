@@ -18,8 +18,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { AccountListSkeleton } from "@/features/email/AccountListSkeleton";
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog";
 
+
 export default function OutlookIntegration() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
 
     const [loading, setLoading] = useState(true);
@@ -36,7 +37,7 @@ export default function OutlookIntegration() {
 
     const loadOutlookAccounts = async () => {
         try {
-            const list = await getConnectedAccountsByProvider("outlook");
+            const list = await getConnectedAccountsByProvider("outlook", i18n.language);
 
             if (!list || list.length === 0) {
                 setAccounts([]);
@@ -61,6 +62,10 @@ export default function OutlookIntegration() {
             console.error("Failed to load Outlook accounts", err);
         }
     };
+
+    useEffect(() => {
+        loadOutlookAccounts();
+    }, [i18n.language]);
 
     const confirmDisconnect = async () => {
         if (!selectedAccount) return;
@@ -343,8 +348,8 @@ export default function OutlookIntegration() {
                                             className="flex items-center gap-2"
                                         >
                                             {switching
-                                                ? "Switching..."
-                                                : `Manage accounts (${accounts.length})`}
+                                                ? t("software_integration.gmail_outlook.switching")
+                                                : `${t("software_integration.gmail_outlook.manage_account")}`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>
@@ -357,7 +362,7 @@ export default function OutlookIntegration() {
                                                 accounts={accounts}
                                                 onActivate={async (acc) => {
                                                     setSwitching(true);
-                                                    toast.loading("Switching account...", { id: "switch" });
+                                                    toast.loading(t("software_integration.gmail_outlook.switch_account"), { id: "switch" });
 
                                                     try {
                                                         await activateEmail(acc.email);

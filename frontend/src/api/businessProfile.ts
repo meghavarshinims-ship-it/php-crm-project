@@ -21,18 +21,24 @@ export const updateBusinessLogo = async (body: any) => {
     return data.data;
 };
 
-export const getAllCountries = async (): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/countries`);
+export const getAllCountries = async (lang: string): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/countries`, {
+        params: { lang }
+    });
     return data.data;
 };
 
-export const getAllState = async (countryId: number): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/states/${countryId}`);
+export const getAllState = async (countryId: number, lang: string): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/states/${countryId}`, {
+        params: { lang }
+    });
     return data.data;
 };
 
-export const getAllCity = async (stateId: number): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/cities/${stateId}`);
+export const getAllCity = async (stateId: number, lang: string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/cities/${stateId}`, {
+        params: { lang }
+    });
     return data.data;
 };
 
@@ -41,18 +47,18 @@ export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> 
     return data.data;
 };
 
-export const getAllBusinessType = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-types`);
+export const getAllBusinessType = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-types?lang=${lang}`);
     return data.data;
 };
 
-export const getAllBusinessIndustry = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-industries`);
+export const getAllBusinessIndustry = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-industries?lang=${lang}`);
     return data.data;
 };
 
-export const getAllBusinessRegIdTypes = async (): Promise<any[]> => {
-    const { data } = await axios.get<{ data: any[] }>(`/business-registration-types`);
+export const getAllBusinessRegIdTypes = async (lang:string): Promise<any[]> => {
+    const { data } = await axios.get<{ data: any[] }>(`/business-registration-types?lang=${lang}`);
     return data.data;
 };
 

@@ -14,7 +14,6 @@ import {
   getPipelines,
   getStatuses,
 } from '@/api/Opportunity'
-import { getTags } from '@/api/contact'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Button } from '@/components/ui/button'
@@ -41,10 +40,10 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 // import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslation } from "react-i18next";
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 
 type Pipeline = {
@@ -61,11 +60,6 @@ type Stage = {
 type Status = {
   id: number
   status: string
-}
-
-type Tag = {
-  id: number
-  name: string
 }
 
 type IndustryType = {
@@ -192,19 +186,12 @@ export function AddOpportunityDialog({
     setErrors({})
   }
 
-  const fetchTags = async () => {
-    const data = await getTags()
-    const formattedData = processTags(data)
-    setTags(formattedData as any)
-  }
-
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [selectedStatus, setSelectedStatus] = useState<string>('')
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
-  const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // const [sources, setSources] = useState<any[]>([])
   // const [employees, setEmployees] = useState<any[]>([])
@@ -357,7 +344,7 @@ export function AddOpportunityDialog({
 
       await createOpportunity(dataToSend)
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
-      toast.success('Opportunity added successfully', { duration: 3000 })
+      toast.success(t('opportunity.add_opportunity.opportunity_added_successfully'), { duration: 3000 })
       resetForm()
       onOpenChange(false)
     } catch (error) {
@@ -388,7 +375,7 @@ export function AddOpportunityDialog({
   console.log(errors)
 
   const safeFetch = async <T,>(
-    fn: () => Promise<T>,
+    fn: (lang?: string) => Promise<T>,
     setter: React.Dispatch<React.SetStateAction<T>>,
     identifier?: string // Add an optional identifier
   ): Promise<void> => {
@@ -405,11 +392,11 @@ export function AddOpportunityDialog({
     }
   }
 
-  const fetchStagesForPipeline = async (pipelineId: number) => {
+  const fetchStagesForPipeline = async (pipelineId: number,) => {
     setIsStagesLoading(true)
     try {
       if (pipelineId) {
-        const res = await getOpportunityStages(pipelineId)
+        const res = await getOpportunityStages(pipelineId, "all", i18n.language)
         setStages(res)
       }
     } catch (error) {
@@ -422,10 +409,9 @@ export function AddOpportunityDialog({
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
-        safeFetch(getPipelines, setPipelines),
-        safeFetch(getStatuses, setStatuses),
-        safeFetch(getTags, setTags, "getTags"),
-        safeFetch(getIndustryTypes, setIndustryTypes),
+        safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
+        safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
+        safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),
       ])
@@ -444,7 +430,7 @@ export function AddOpportunityDialog({
     }
     detectUserCountry()
     loadData()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (statuses.length > 0) {
@@ -496,11 +482,11 @@ export function AddOpportunityDialog({
                     className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
                   >
                     <CirclePlus className='h-4 w-4' />
-                    {type === 'grid' ? 'Add' : ''}
+                    {type === t("opportunity.add_opportunity.grid") ? t("opportunity.add_opportunity.add") : ''}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Add Opportunity</p>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -522,7 +508,7 @@ export function AddOpportunityDialog({
               <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
                 <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
                 <p className='mt-2 text-sm text-gray-600'>
-                    {t("opportunity.add_opportunity.submitting_data")}
+                  {t("opportunity.add_opportunity.submitting_data")}
                 </p>
               </div>
             )}
@@ -921,11 +907,18 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className="space-y-2 z-10 tag-multi-select-dropdown">
-                    <TagMultiSelectField
-                      form={form}
-                      tags={tags as any}
-                      fetchTags={fetchTags}
-                      mode='opportunity'
+                    <TagMultiSelect
+                      label={
+                        <Label>
+                          {t("opportunity.add_opportunity.tags")}
+                        </Label>}
+                      value={form.watch("tags") ?? []}
+                      onValueChange={(val) => {
+                        const uniqueValues = Array.from(new Set(val));
+                        form.setValue("tags", uniqueValues as any);
+                      }}
+                      className="bg-white"
+                      placeholder={t("opportunity.add_opportunity.select_tags")}
                     />
                   </div>
 

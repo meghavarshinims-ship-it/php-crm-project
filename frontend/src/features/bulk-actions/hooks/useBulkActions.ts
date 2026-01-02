@@ -22,12 +22,12 @@ export const useBulkActions = (
     });
 };
 
-export const useBulkActionStats = (actionId: number | null) => {
+export const useBulkActionStats = (actionId: number | null, params: any) => {
     return useQuery<BulkActionStatsResponse | null>({
         queryKey: ['bulk-action-stats', actionId],
         queryFn: async () => {
             if (!actionId) return null;
-            const response = await api.contacts.getBulkActionStats(actionId);
+            const response = await api.contacts.getBulkActionStats(actionId, params);
             return response.data.data as unknown as BulkActionStatsResponse;
         },
         enabled: !!actionId,

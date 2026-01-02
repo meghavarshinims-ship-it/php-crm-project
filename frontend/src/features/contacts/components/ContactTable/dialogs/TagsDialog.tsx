@@ -18,6 +18,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { SearchableSelect } from '@/components/SearchableSelect'
 import { transformContactData } from '../table'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   open: boolean
@@ -39,7 +40,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
   const isAnyThingChangedInContactDetails = useContactStore(
     (state) => state.isAnyThingChangedInContactDetails
   )
-
+  const { t, i18n } = useTranslation();
   const filteredTagsData =
     mode === 'remove'
       ? (() => {
@@ -122,28 +123,30 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
         (url === 'contacts-tags' && (!request.data || request.data.length === 0)) ||
         (url === 'remove-contacts-tags' && (!request.ids || request.ids.length === 0))
       ) {
-        toast.error('No tags found to update for selected contacts.', { duration: 3000 })
+        toast.error(t('contact.tags_update_no_tags'), { duration: 3000 })
         setLoading(false)
         return
       }
 
       await updateContactTags(request, url)
 
-      const refreshed = await getContacts()
+      const refreshed = await getContacts({ lang: i18n.language })
       const data: FormattedContact[] = transformContactData(
         refreshed as unknown as RawContact[]
       )
       useContactStore.getState().setContacts(data)
 
-      toast.success(
-        `Tags successfully ${mode === 'add' ? 'added to' : 'removed from'} selected contacts`,
-        { duration: 3000 }
-      )
+      const successMessage =
+        mode === 'add'
+          ? t('contact.tags_update_success_add')
+          : t('contact.tags_update_success_remove')
+
+      toast.success(successMessage, { duration: 3000 })
 
       setOpen(false)
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
     } catch (error) {
-      toast.error('Failed to update tags. Please try again.', { duration: 3000 })
+      toast.error(t('contact.tags_update_failed'), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -172,30 +175,27 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
 
           <DialogHeader>
             <DialogTitle className='mt-2 mb-2'>
-              {mode === 'add' ? 'Add Tags' : 'Remove Tags'}
+              {t(`contact.tags_dialog.title.${mode}`)}
             </DialogTitle>
             {mode !== 'remove' && filteredTagsData.length !== 0 && <DialogDescription className='mb-2'>
-              Specified tags will be {mode === 'add' ? 'added to' : 'removed from'} all
-              selected contacts.
+              {t(`contact.tags_dialog.description.${mode}`)}
             </DialogDescription>}
           </DialogHeader>
 
           {loading ? (
             <div className='py-6 text-center'>
               <div className='mx-auto h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-              <p className='mt-2 text-sm text-gray-600'>Loading contact data...</p>
+              <p className='mt-2 text-sm text-gray-600'>{t('contact.tags_dialog.loading')}</p>
             </div>
           ) : (
             <>
               {mode === 'remove' && filteredTagsData.length === 0 ? (
-                <p className='text-md text-gray-500 italic w-full text-center'>No tags found</p>
+                <p className='text-md text-gray-500 italic w-full text-center'>{t('contact.tags_dialog.no_tags')}</p>
               ) : (
                 <>
                   <div>
                     <DialogDescription className='text-md font-semibold'>
-                      {mode === 'add'
-                        ? 'Add tags to the following contacts'
-                        : 'Remove tags from the following contacts'}
+                      {t(`contact.tags_dialog.contacts_description.${mode}`)}
                     </DialogDescription>
                     <ul className='mt-2 flex items-center'>
                       {selectedContacts.slice(0, 4).map((contact) => (
@@ -227,9 +227,9 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                           className='data-[state=checked]:border-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)]'
                         />
                         <div className='grid gap-2'>
-                          <Label htmlFor='remove-all'>Remove all tags</Label>
+                          <Label htmlFor='remove-all'>{t('contact.tags_dialog.remove_all_label')}</Label>
                           <p className='text-muted-foreground text-sm'>
-                            All tags will be removed from the selected contacts
+                            {t('contact.tags_dialog.remove_all_description')}
                           </p>
                         </div>
                       </div>
@@ -237,7 +237,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
 
                     <div className='grid w-full gap-3'>
                       <Label htmlFor='tags-1' className='mb-1 text-sm font-semibold'>
-                        Tags
+                        {t('contact.tags_dialog.tags_label')}
                       </Label>
                       <SearchableSelect tagsData={filteredTagsData} mode={mode} />
                     </div>
@@ -250,7 +250,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                         setSelectedTags([])
                         setOpen(false)
                         }}>
-                        Cancel
+                        {t('contact.tags_dialog.cancel')}
                       </Button>
                     </DialogClose>
                     <Button
@@ -258,7 +258,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
                       className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
                       disabled={mode === 'remove' && !checkRemoveAllTag && filteredTagsData.length === 0}
                     >
-                      {mode === 'add' ? 'Add' : 'Remove'} Tags
+                      {t(`contact.tags_dialog.button.${mode}`)}
                     </Button>
                   </DialogFooter>
                 </>

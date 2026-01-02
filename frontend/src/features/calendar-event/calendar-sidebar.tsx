@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { useListAppointments } from './hooks/useListAppointments'
 import { ScrollableUserList } from './users-list'
+import { useTranslation } from 'react-i18next'
 
 interface CalendarSidebarProps {
   selectedUsers: string[]
@@ -23,6 +24,7 @@ export function CalendarSidebar({
 }: CalendarSidebarProps) {
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
   const [searchQuery, setSearchQuery] = useState('')
+  const { i18n } = useTranslation()
   // const { data: teamMembers, isLoading } = useListTeamMembers({
   //   page: 1,
   //   limit: 1000,
@@ -33,7 +35,9 @@ export function CalendarSidebar({
     useListAppointments({
       calendar_id: '',
       team_member: '',
-    })
+    },
+    i18n.language
+  )
 
   const handleUserToggle = (user: string) => {
     const newSelection = selectedUsers.includes(user)

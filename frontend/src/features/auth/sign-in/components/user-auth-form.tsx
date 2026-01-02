@@ -167,6 +167,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
                   disabled={isLoading}
                   autoComplete="email"
                   {...field} 
+                  autoFocus
                 />
               </FormControl>
               <FormMessage />

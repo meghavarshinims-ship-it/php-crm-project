@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Mic, MicOff, PhoneOff, PhoneCall, Radio } from "lucide-react"
 import { toast } from "sonner"
+import { useTranslation } from "react-i18next"
 
 export function PhoneCallPopup({
     open,
@@ -23,6 +24,7 @@ export function PhoneCallPopup({
     const [isRecording, setIsRecording] = useState(true)
     const [status, setStatus] = useState<"ringing" | "ongoing" | "ended">("ongoing")
     const [minimized, setMinimized] = useState(false)
+    const { t } = useTranslation();
 
     const handleEndCall = () => {
         hangUp?.()
@@ -33,7 +35,7 @@ export function PhoneCallPopup({
             setMinimized(false)
             setStatus("ringing")
         }, 300)
-        toast.success("Call has been disconnected", {
+        toast.success(t("contact.details.calls.call_disconnected"), {
             duration: 3000
         })
     }
@@ -136,7 +138,7 @@ export function PhoneCallPopup({
                             <Button
                                 // onClick={handleEndCall}
                                 onClick={handleEndCall}
-                                className="rounded-full w-14 h-14 flex items-center justify-center text-white hover:scale-105 transition-transform"
+                                className="rounded-full w-14 h-14 flex items-center justify-center text-white hover:scale-105 transition-transform bg-red-500 hover:bg-red-700"
                                 style={{ backgroundColor: "var(--crm-btn-color)" }}
                             >
                                 <PhoneOff className="w-6 h-6" />

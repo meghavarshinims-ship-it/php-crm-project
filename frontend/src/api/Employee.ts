@@ -34,8 +34,12 @@ interface Employee {
   phone_no: string;
 }
 
-export const getEmployees = async () => {
-  const { data } = await axios.get(`/employees`);
+export const getEmployees = async (lang?: string) => {
+  const { data } = await axios.get(`/employees`, { params: { lang } });
+  return data.data;
+};
+export const getActiveEmployees = async (lang?: string) => {
+  const { data } = await axios.get(`/employees?is_active=1`, { params: { lang } });
   return data.data;
 };
 export const getEmployeeById = async (id: number) => {
@@ -80,10 +84,16 @@ export const getAllTime = async (limit: number | "all" = "all"): Promise<any[]> 
   const { data } = await axios.get<{ data: any[] }>(`/timezones?limit=${limit}`);
   return data.data;
 };
-export const getAllRoleId = async (): Promise<any[]> => {
-  const { data } = await axios.get<{ data: any[] }>(`/roles-permissions/roles`);
+export const getAllRoleId = async (lang: string): Promise<any[]> => {
+  const { data } = await axios.get<{ data: any[] }>(
+    `/roles-permissions/roles`,
+    {
+      params: { lang },
+    }
+  );
   return data.data;
 };
+
 
 export const getUserLocation = async () => {
   const { data } = await axios.get(`/user/location`);
@@ -122,7 +132,7 @@ export const getEmployeesByPage = async (
 };
 
 export const getEmployeesMetaData = async (
-  params?: { q?: string; is_active?: number }
+  params?: { q?: string; is_active?: number, lang?: string}
 ) => {
   const queryParams = new URLSearchParams();
 

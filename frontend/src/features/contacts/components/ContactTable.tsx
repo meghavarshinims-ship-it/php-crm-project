@@ -116,7 +116,7 @@ export default function ContactTable() {
         JSON.stringify(advancedFilter || {}),
         [advancedFilter]
     );
-   const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     // ✅ Simplified filters object with stable reference
     const filters = useMemo(() => ({
         search: searchedValue,
@@ -182,7 +182,7 @@ export default function ContactTable() {
         if (contactsData) {
             setContactData(contactsData);
         }
-    }, [contactsData, setContactData]);
+    }, [contactsData, setContactData, i18n.language]);
 
     // ✅ Reset pagination when filters change
     useEffect(() => {
@@ -231,6 +231,7 @@ export default function ContactTable() {
             const response = await getContacts({
                 order_by_field: field,
                 order_by: newOrder,
+                lang: i18n.language,
             });
 
             const data: FormattedContact[] = transformContactData(
@@ -260,7 +261,7 @@ export default function ContactTable() {
                 sorting,
                 setSorting
             }),
-        [sorting, selectedRows, allSelected, identifier]
+        [sorting, selectedRows, allSelected, identifier, i18n.language]
     )
 
     const table = useReactTable({
@@ -275,7 +276,7 @@ export default function ContactTable() {
         if (!selectedRows || contactData.length < 0) return
         const selectedContacts = contactData.filter((contact) => selectedRows[contact.id]);
         setSelectedRowsState(selectedContacts);
-    }, [selectedRows, contactData, setSelectedRowsState]);
+    }, [selectedRows, contactData, setSelectedRowsState, i18n.language]);
 
     useEffect(() => {
         setIsLoading(false);
@@ -311,12 +312,12 @@ export default function ContactTable() {
                                 emptyState={industryType === 'homeBuilder' ? (
                                     <EmptyCardState
                                         imageSrc={showEmptyIcon}
-                                        title="No buyer found"
+                                        title={t("contact.no_buyer_found")}
                                     />
                                 ) : (
                                     <EmptyCardState
                                         imageSrc={showEmptyIcon}
-                                        title="No contact found"
+                                        title={t("contact.details.contact_not_found")}
                                     />
                                 )}
                             />
@@ -335,12 +336,14 @@ export default function ContactTable() {
                 setOffset={setOffset}
                 fetchMeta={async (filters) => {
                     const params = buildParams(filters, cursor);
+                    params.lang = i18n.language;
                     return await getContactsMetaData(params);
                 }}
                 fetchPage={async (cursor, filters) => {
                     // ✅ Return raw data only, don't fetch here
                     // The useQuery above handles the actual fetching
                     const params = buildParams(filters, cursor);
+                    params.lang = i18n.language;
                     return await getContacts(params);
                 }}
                 moduleKey="contacts"

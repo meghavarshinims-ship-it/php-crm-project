@@ -8,6 +8,7 @@ use App\Models\Tenant\EmailTemplate;
 use App\Models\Tenant\EmailSequence;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class EmailSequencesStepRequest extends FormRequest
 {
@@ -26,6 +27,7 @@ class EmailSequencesStepRequest extends FormRequest
 
             // Template validation (tenant-safe)
             'template_id' => ['nullable', Rule::exists(EmailTemplate::class, 'id')],
+            'whatsapp_template_id' => ['nullable', Rule::exists(WhatsAppTemplate::class, 'id')],
 
             // ✅ Sequence must exist and be required
             'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],

@@ -24,6 +24,7 @@ import { Route as authPrivacyPolicyIndexRouteImport } from './routes/(auth)/priv
 import { Route as authPaymentSuccessIndexRouteImport } from './routes/(auth)/payment-success/index'
 import { Route as IdentifierLostDealsReportIndexRouteImport } from './routes/$identifier/lost-deals-report/index'
 import { Route as IdentifierAuthenticatedIndexRouteImport } from './routes/$identifier/_authenticated/index'
+import { Route as IdentifierAuthenticatedTestProductsRouteImport } from './routes/$identifier/_authenticated/test-products'
 import { Route as Identifiererrors503RouteImport } from './routes/$identifier/(errors)/503'
 import { Route as Identifiererrors500RouteImport } from './routes/$identifier/(errors)/500'
 import { Route as Identifiererrors404RouteImport } from './routes/$identifier/(errors)/404'
@@ -73,6 +74,7 @@ import { Route as IdentifierAuthenticatedCompanyProfileIndexRouteImport } from '
 import { Route as IdentifierAuthenticatedCommunityIndexRouteImport } from './routes/$identifier/_authenticated/community/index'
 import { Route as IdentifierAuthenticatedComingSoonIndexRouteImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexRouteImport } from './routes/$identifier/_authenticated/chats/index'
+import { Route as IdentifierAuthenticatedCampaignIndexRouteImport } from './routes/$identifier/_authenticated/campaign/index'
 import { Route as IdentifierAuthenticatedCalendarIndexRouteImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedCalendarViewIndexRouteImport } from './routes/$identifier/_authenticated/calendar-view/index'
 import { Route as IdentifierAuthenticatedBuilderOptionsIndexRouteImport } from './routes/$identifier/_authenticated/builder-options/index'
@@ -96,6 +98,8 @@ import { Route as IdentifierWidgetBookingCalendarNameIndexRouteImport } from './
 import { Route as IdentifierAuthenticatedResellerIdIndexRouteImport } from './routes/$identifier/_authenticated/reseller/$id/index'
 import { Route as IdentifierAuthenticatedProductsAddIndexRouteImport } from './routes/$identifier/_authenticated/products/add/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexRouteImport } from './routes/$identifier/_authenticated/home-designs/add/index'
+import { Route as IdentifierAuthenticatedContactsUploadIndexRouteImport } from './routes/$identifier/_authenticated/contacts/upload/index'
+import { Route as IdentifierAuthenticatedContactsBulkActionsIndexRouteImport } from './routes/$identifier/_authenticated/contacts/bulk-actions/index'
 import { Route as IdentifierAuthenticatedCompanyIdIndexRouteImport } from './routes/$identifier/_authenticated/company/$id/index'
 import { Route as IdentifierAuthenticatedCommunityIdIndexRouteImport } from './routes/$identifier/_authenticated/community/$id/index'
 import { Route as IdentifierAuthenticatedCalendarIdIndexRouteImport } from './routes/$identifier/_authenticated/calendar/$id/index'
@@ -103,6 +107,7 @@ import { Route as IdentifierAuthenticatedBillingIdIndexRouteImport } from './rou
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdRouteImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
 import { Route as IdentifierAuthenticatedQmiEditQmiIDRouteImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
 import { Route as IdentifierAuthenticatedQmiAddqmiAddRouteImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
+import { Route as IdentifierAuthenticatedProductsEditIdRouteImport } from './routes/$identifier/_authenticated/products/edit/$id'
 import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityRouteImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineRouteImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
@@ -188,6 +193,12 @@ const IdentifierAuthenticatedIndexRoute =
   IdentifierAuthenticatedIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedTestProductsRoute =
+  IdentifierAuthenticatedTestProductsRouteImport.update({
+    id: '/test-products',
+    path: '/test-products',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const Identifiererrors503Route = Identifiererrors503RouteImport.update({
@@ -473,6 +484,12 @@ const IdentifierAuthenticatedChatsIndexRoute =
     path: '/chats/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedCampaignIndexRoute =
+  IdentifierAuthenticatedCampaignIndexRouteImport.update({
+    id: '/campaign/',
+    path: '/campaign/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedCalendarIndexRoute =
   IdentifierAuthenticatedCalendarIndexRouteImport.update({
     id: '/calendar/',
@@ -611,6 +628,18 @@ const IdentifierAuthenticatedHomeDesignsAddIndexRoute =
     path: '/home-designs/add/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedContactsUploadIndexRoute =
+  IdentifierAuthenticatedContactsUploadIndexRouteImport.update({
+    id: '/contacts/upload/',
+    path: '/contacts/upload/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedContactsBulkActionsIndexRoute =
+  IdentifierAuthenticatedContactsBulkActionsIndexRouteImport.update({
+    id: '/contacts/bulk-actions/',
+    path: '/contacts/bulk-actions/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedCompanyIdIndexRoute =
   IdentifierAuthenticatedCompanyIdIndexRouteImport.update({
     id: '/company/$id/',
@@ -651,6 +680,12 @@ const IdentifierAuthenticatedQmiAddqmiAddRoute =
   IdentifierAuthenticatedQmiAddqmiAddRouteImport.update({
     id: '/qmi/Addqmi/add',
     path: '/qmi/Addqmi/add',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedProductsEditIdRoute =
+  IdentifierAuthenticatedProductsEditIdRouteImport.update({
+    id: '/products/edit/$id',
+    path: '/products/edit/$id',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedOpportunitiesEditPipelineRoute =
@@ -747,6 +782,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
@@ -770,6 +806,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/campaign': typeof IdentifierAuthenticatedCampaignIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/community': typeof IdentifierAuthenticatedCommunityIndexRoute
@@ -816,6 +853,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -823,6 +861,8 @@ export interface FileRoutesByFullPath {
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
+  '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
+  '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -850,6 +890,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
@@ -872,6 +913,7 @@ export interface FileRoutesByTo {
   '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/campaign': typeof IdentifierAuthenticatedCampaignIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/community': typeof IdentifierAuthenticatedCommunityIndexRoute
@@ -918,6 +960,7 @@ export interface FileRoutesByTo {
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -925,6 +968,8 @@ export interface FileRoutesByTo {
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
+  '/$identifier/contacts/bulk-actions': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
+  '/$identifier/contacts/upload': typeof IdentifierAuthenticatedContactsUploadIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -957,6 +1002,7 @@ export interface FileRoutesById {
   '/$identifier/(errors)/404': typeof Identifiererrors404Route
   '/$identifier/(errors)/500': typeof Identifiererrors500Route
   '/$identifier/(errors)/503': typeof Identifiererrors503Route
+  '/$identifier/_authenticated/test-products': typeof IdentifierAuthenticatedTestProductsRoute
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
   '/$identifier/lost-deals-report/': typeof IdentifierLostDealsReportIndexRoute
   '/(auth)/payment-success/': typeof authPaymentSuccessIndexRoute
@@ -980,6 +1026,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/builder-options/': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
+  '/$identifier/_authenticated/campaign/': typeof IdentifierAuthenticatedCampaignIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/_authenticated/community/': typeof IdentifierAuthenticatedCommunityIndexRoute
@@ -1026,6 +1073,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   '/$identifier/_authenticated/opportunities/edit/pipeline': typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  '/$identifier/_authenticated/products/edit/$id': typeof IdentifierAuthenticatedProductsEditIdRoute
   '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -1033,6 +1081,8 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/_authenticated/community/$id/': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/_authenticated/company/$id/': typeof IdentifierAuthenticatedCompanyIdIndexRoute
+  '/$identifier/_authenticated/contacts/bulk-actions/': typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
+  '/$identifier/_authenticated/contacts/upload/': typeof IdentifierAuthenticatedContactsUploadIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/_authenticated/products/add/': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -1063,6 +1113,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/test-products'
     | '/$identifier/'
     | '/$identifier/lost-deals-report'
     | '/payment-success'
@@ -1086,6 +1137,7 @@ export interface FileRouteTypes {
     | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
+    | '/$identifier/campaign'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/community'
@@ -1132,6 +1184,7 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
@@ -1139,6 +1192,8 @@ export interface FileRouteTypes {
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/company/$id'
+    | '/$identifier/contacts/bulk-actions'
+    | '/$identifier/contacts/upload'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1166,6 +1221,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/test-products'
     | '/$identifier/lost-deals-report'
     | '/payment-success'
     | '/privacy-policy'
@@ -1188,6 +1244,7 @@ export interface FileRouteTypes {
     | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
+    | '/$identifier/campaign'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/community'
@@ -1234,6 +1291,7 @@ export interface FileRouteTypes {
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
     | '/$identifier/opportunities/edit/pipeline'
+    | '/$identifier/products/edit/$id'
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
@@ -1241,6 +1299,8 @@ export interface FileRouteTypes {
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/company/$id'
+    | '/$identifier/contacts/bulk-actions'
+    | '/$identifier/contacts/upload'
     | '/$identifier/home-designs/add'
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
@@ -1272,6 +1332,7 @@ export interface FileRouteTypes {
     | '/$identifier/(errors)/404'
     | '/$identifier/(errors)/500'
     | '/$identifier/(errors)/503'
+    | '/$identifier/_authenticated/test-products'
     | '/$identifier/_authenticated/'
     | '/$identifier/lost-deals-report/'
     | '/(auth)/payment-success/'
@@ -1295,6 +1356,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/builder-options/'
     | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
+    | '/$identifier/_authenticated/campaign/'
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
     | '/$identifier/_authenticated/community/'
@@ -1341,6 +1403,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/opportunities/edit/opportunity'
     | '/$identifier/_authenticated/opportunities/edit/pipeline'
+    | '/$identifier/_authenticated/products/edit/$id'
     | '/$identifier/_authenticated/qmi/Addqmi/add'
     | '/$identifier/_authenticated/qmi/edit/$qmiID'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
@@ -1348,6 +1411,8 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/calendar/$id/'
     | '/$identifier/_authenticated/community/$id/'
     | '/$identifier/_authenticated/company/$id/'
+    | '/$identifier/_authenticated/contacts/bulk-actions/'
+    | '/$identifier/_authenticated/contacts/upload/'
     | '/$identifier/_authenticated/home-designs/add/'
     | '/$identifier/_authenticated/products/add/'
     | '/$identifier/_authenticated/reseller/$id/'
@@ -1467,6 +1532,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$identifier/'
       preLoaderRoute: typeof IdentifierAuthenticatedIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/test-products': {
+      id: '/$identifier/_authenticated/test-products'
+      path: '/test-products'
+      fullPath: '/$identifier/test-products'
+      preLoaderRoute: typeof IdentifierAuthenticatedTestProductsRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/(errors)/503': {
@@ -1812,6 +1884,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedChatsIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/campaign/': {
+      id: '/$identifier/_authenticated/campaign/'
+      path: '/campaign'
+      fullPath: '/$identifier/campaign'
+      preLoaderRoute: typeof IdentifierAuthenticatedCampaignIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/calendar/': {
       id: '/$identifier/_authenticated/calendar/'
       path: '/calendar'
@@ -1973,6 +2052,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/contacts/upload/': {
+      id: '/$identifier/_authenticated/contacts/upload/'
+      path: '/contacts/upload'
+      fullPath: '/$identifier/contacts/upload'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsUploadIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/contacts/bulk-actions/': {
+      id: '/$identifier/_authenticated/contacts/bulk-actions/'
+      path: '/contacts/bulk-actions'
+      fullPath: '/$identifier/contacts/bulk-actions'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsBulkActionsIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/company/$id/': {
       id: '/$identifier/_authenticated/company/$id/'
       path: '/company/$id'
@@ -2020,6 +2113,13 @@ declare module '@tanstack/react-router' {
       path: '/qmi/Addqmi/add'
       fullPath: '/$identifier/qmi/Addqmi/add'
       preLoaderRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/products/edit/$id': {
+      id: '/$identifier/_authenticated/products/edit/$id'
+      path: '/products/edit/$id'
+      fullPath: '/$identifier/products/edit/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedProductsEditIdRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/opportunities/edit/pipeline': {
@@ -2138,6 +2238,7 @@ const IdentifierAuthenticatedSettingsRouteRouteWithChildren =
 
 interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedSettingsRouteRoute: typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
+  IdentifierAuthenticatedTestProductsRoute: typeof IdentifierAuthenticatedTestProductsRoute
   IdentifierAuthenticatedIndexRoute: typeof IdentifierAuthenticatedIndexRoute
   IdentifierAuthenticatedContactsAddContactRoute: typeof IdentifierAuthenticatedContactsAddContactRoute
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
@@ -2151,6 +2252,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedBuilderOptionsIndexRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
+  IdentifierAuthenticatedCampaignIndexRoute: typeof IdentifierAuthenticatedCampaignIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
   IdentifierAuthenticatedCommunityIndexRoute: typeof IdentifierAuthenticatedCommunityIndexRoute
@@ -2196,6 +2298,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
   IdentifierAuthenticatedOpportunitiesEditPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesEditPipelineRoute
+  IdentifierAuthenticatedProductsEditIdRoute: typeof IdentifierAuthenticatedProductsEditIdRoute
   IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
@@ -2203,6 +2306,8 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
   IdentifierAuthenticatedCommunityIdIndexRoute: typeof IdentifierAuthenticatedCommunityIdIndexRoute
   IdentifierAuthenticatedCompanyIdIndexRoute: typeof IdentifierAuthenticatedCompanyIdIndexRoute
+  IdentifierAuthenticatedContactsBulkActionsIndexRoute: typeof IdentifierAuthenticatedContactsBulkActionsIndexRoute
+  IdentifierAuthenticatedContactsUploadIndexRoute: typeof IdentifierAuthenticatedContactsUploadIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   IdentifierAuthenticatedProductsAddIndexRoute: typeof IdentifierAuthenticatedProductsAddIndexRoute
   IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
@@ -2213,6 +2318,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
   {
     IdentifierAuthenticatedSettingsRouteRoute:
       IdentifierAuthenticatedSettingsRouteRouteWithChildren,
+    IdentifierAuthenticatedTestProductsRoute:
+      IdentifierAuthenticatedTestProductsRoute,
     IdentifierAuthenticatedIndexRoute: IdentifierAuthenticatedIndexRoute,
     IdentifierAuthenticatedContactsAddContactRoute:
       IdentifierAuthenticatedContactsAddContactRoute,
@@ -2238,6 +2345,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCalendarViewIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
       IdentifierAuthenticatedCalendarIndexRoute,
+    IdentifierAuthenticatedCampaignIndexRoute:
+      IdentifierAuthenticatedCampaignIndexRoute,
     IdentifierAuthenticatedChatsIndexRoute:
       IdentifierAuthenticatedChatsIndexRoute,
     IdentifierAuthenticatedComingSoonIndexRoute:
@@ -2326,6 +2435,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedOpportunitiesEditOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesEditPipelineRoute:
       IdentifierAuthenticatedOpportunitiesEditPipelineRoute,
+    IdentifierAuthenticatedProductsEditIdRoute:
+      IdentifierAuthenticatedProductsEditIdRoute,
     IdentifierAuthenticatedQmiAddqmiAddRoute:
       IdentifierAuthenticatedQmiAddqmiAddRoute,
     IdentifierAuthenticatedQmiEditQmiIDRoute:
@@ -2340,6 +2451,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCommunityIdIndexRoute,
     IdentifierAuthenticatedCompanyIdIndexRoute:
       IdentifierAuthenticatedCompanyIdIndexRoute,
+    IdentifierAuthenticatedContactsBulkActionsIndexRoute:
+      IdentifierAuthenticatedContactsBulkActionsIndexRoute,
+    IdentifierAuthenticatedContactsUploadIndexRoute:
+      IdentifierAuthenticatedContactsUploadIndexRoute,
     IdentifierAuthenticatedHomeDesignsAddIndexRoute:
       IdentifierAuthenticatedHomeDesignsAddIndexRoute,
     IdentifierAuthenticatedProductsAddIndexRoute:

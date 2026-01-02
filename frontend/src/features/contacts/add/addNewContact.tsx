@@ -25,7 +25,7 @@ import {
   createContact,
   // getCommunities,
   // getRegions,
-  getTags,
+  // getTags,
   // getHomeDesigns,
   // getRealtors,
   getRelationships,
@@ -40,12 +40,13 @@ import { Separator } from '@/components/ui/separator'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
+// import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 
 interface PhoneInputFieldProps {
@@ -65,7 +66,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }) => {
   const { control } = useFormContext()
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
-
+  const { t } = useTranslation()
 
   // Detect user's country from IP first
   useEffect(() => {
@@ -110,13 +111,13 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         control={control}
         name={name}
         rules={{
-          required: required ? 'Phone number is required' : false,
+          required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
             const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
-              'Invalid phone number'
+              t('common.invalid_phone_number')
             )
           },
         }}
@@ -147,7 +148,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
               />
             </div>
             {fieldState.error && (
-              <div className='text-destructive absolute bottom-[-35px] flex items-center gap-1 text-[12px]'>
+              <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
                 <AlertCircle className='h-4 w-4' />
                 <span>{fieldState.error.message}</span>
               </div>
@@ -196,9 +197,9 @@ function AddContact(): React.ReactElement {
   >([])
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
-  const [tagsOptions, setTagsOptions] = useState<
-    { label: string; value: string }[]
-  >([])
+  // const [tagsOptions, setTagsOptions] = useState<
+  //   { label: string; value: string }[]
+  // >([])
   // const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
   // const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
   const [relationshipOptions, setRelationshipOptions] = useState<
@@ -212,7 +213,7 @@ function AddContact(): React.ReactElement {
   const [sources, setSources] = useState([])
   // const { t } = useTranslation()
   const [country, setCountry] = useState<string | null>(null)
-
+  const { t, i18n } = useTranslation()
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -224,18 +225,19 @@ function AddContact(): React.ReactElement {
   // ]
 
   const fetchSources = async () => {
-    const data = await getSources()
+    const data = await getSources(i18n.language)
     setSources(data)
   }
 
-  const fetchTags = async () => {
-    const data = await getTags()
-    setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
-  }
+  // const fetchTags = async () => {
+  //   const data = await getTags({}, i18n.language)
+  //   setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
+  // }
 
   useEffect(() => {
-    fetchSources()
-  }, [])
+    fetchSources();
+    // fetchTags();
+  }, [i18n.language])
 
 
   // const statusOptions = [
@@ -314,7 +316,7 @@ function AddContact(): React.ReactElement {
 
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
       form.setError('profilePicture', {
-        message: 'Please upload a valid image file (JPEG or PNG)',
+        message: t("common.invalid_image"),
       })
       return
     }
@@ -366,7 +368,7 @@ function AddContact(): React.ReactElement {
     const fetchStates = async () => {
       try {
         setIsStateLoading(true)
-        const res = await getStatesByCountry(selectedCountryId)
+        const res = await getStatesByCountry(selectedCountryId, i18n.language)
         setAllStates(
           res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
         )
@@ -378,7 +380,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchStates()
-  }, [selectedCountryId])
+  }, [selectedCountryId, i18n.language])
 
   // Dynamic: Cities by State
   useEffect(() => {
@@ -386,7 +388,7 @@ function AddContact(): React.ReactElement {
     const fetchCities = async () => {
       try {
         setIsCitiesLoading(true)
-        const res = await getCitiesByState(selectedStateId)
+        const res = await getCitiesByState(selectedStateId, i18n.language)
         setCities(
           res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
         )
@@ -398,7 +400,7 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchCities()
-  }, [selectedStateId])
+  }, [selectedStateId, i18n.language])
 
   useEffect(() => {
     form.register('profilePicture')
@@ -407,7 +409,7 @@ function AddContact(): React.ReactElement {
   useEffect(() => {
     async function fetchEmployees() {
       try {
-        const data = await getEmployees()
+        const data = await getEmployees(i18n.language)
         setEmployees(data)
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
@@ -434,20 +436,20 @@ function AddContact(): React.ReactElement {
           priceRangeRes,
           // communitiesRes,
           // regionsRes,
-          tagsRes,
+          // tagsRes,
           // homeDesignsRes,
           // realtorsRes,
           relationshipsRes,
         ] = await Promise.all([
-          getCountries(),
+          getCountries(i18n.language),
           // getStatesByCountry(1),
           getPriceRanges(),
           // getCommunities(),
           // getRegions(),
-          getTags(),
+          // getTags({}, i18n.language),
           // getHomeDesigns(),
           // getRealtors(),
-          getRelationships(),
+          getRelationships(i18n.language),
         ])
         setCountries(
           countriesRes.map((c: Option) => ({
@@ -464,21 +466,31 @@ function AddContact(): React.ReactElement {
         )
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(
-          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        )
+        // setTagsOptions(
+        //   tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        // )
         // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
+        // setRelationshipOptions(
+        //   relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        // )
+        const options: any = Object.entries(relationshipsRes).map(
+          ([key, value]) => ({
+            label: value,
+            value: key,
+          })
+        );
+
+        setRelationshipOptions(options);
+
+
       } catch (err) {
         console.error('Failed to load form options:', err)
       }
     }
     fetchStaticOptions()
     fetchEmployees()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
@@ -612,7 +624,7 @@ function AddContact(): React.ReactElement {
       }
 
       await createContact(formData)
-      toast.success('Contact created successfully', { duration: 3000 })
+      toast.success(t('common.contact_created_success'), { duration: 3000 })
       setIsSubmitting(false)
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
@@ -622,7 +634,7 @@ function AddContact(): React.ReactElement {
 
       const responseMessage =
         err.response?.data?.message ||
-        'Something went wrong while submitting the form.'
+        t('common.something_went_wrong_submit')
       const fieldErrors = err.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
@@ -707,23 +719,6 @@ function AddContact(): React.ReactElement {
     return trimmedValue
   }
 
-  // const handlePreferredRealtorChange = (val: boolean): void => {
-  //   form.setValue('isPreferredRealtor', val)
-  //   if (!val) {
-  //     form.resetField('realtorFirstName')
-  //     form.resetField('realtorLastName')
-  //     form.resetField('realtorEmail')
-  //     form.resetField('realtorPhone')
-  //   }
-  // }
-
-  // const showPreferredFields = useWatch({
-  //   control: form.control,
-  //   name: 'isPreferredRealtor',
-  // })
-  // console.log(relationshipOptions, 'relationshipOptions');
-  // console.log(communitiesOptions, 'communitiesOptions');
-
   const { contactSource } = form.watch()
 
 
@@ -737,15 +732,15 @@ function AddContact(): React.ReactElement {
     })
   }, [])
 
-  const { t, i18n } = useTranslation()
-  
+
+
   // Re-validate form when language changes to update error messages
   useEffect(() => {
     if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
       form.trigger() // Re-validate all fields to update error messages
     }
   }, [i18n.language, form])
-  
+
   return (
     <>
       {isSubmitting && (
@@ -762,7 +757,7 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className='mb-2 text-lg font-semibold'>{t("contact.add_contact_form.primary_contact")}</h1>
               <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
+              <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
                   <Avatar className='h-16 w-16'>
                     <AvatarImage src={profileImage} alt='Profile left' />
@@ -978,12 +973,25 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
-
-                <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
+                
+                <Controller
+                  control={form.control}
+                  name="tag"
+                  render={({ field }) => (
+                    <TagMultiSelect
+                      label={
+                        <Label>
+                          {t("opportunity.add_opportunity.tags")}
+                        </Label>}
+                      value={field.value ?? []}
+                      onValueChange={(val) => {
+                        const uniqueValues = Array.from(new Set(val));
+                        field.onChange(uniqueValues);
+                      }}
+                      className="bg-white"
+                      placeholder={t("opportunity.add_opportunity.select_tags")}
+                    />
+                  )}
                 />
                 <Controller
                   control={form.control}
@@ -991,7 +999,7 @@ function AddContact(): React.ReactElement {
                   render={({ field }) => (
                     <SourceSearch
                       value={field.value || ""}
-                      label={<Label className='font-semibold'>Source</Label>}
+                      label={<Label className='font-semibold'>{t("common.source")}</Label>}
                       onValueChange={async (value) => {
                         // update the main field
                         field.onChange(value);
@@ -1012,23 +1020,23 @@ function AddContact(): React.ReactElement {
                 />
                 <InputField
                   name='source_url'
-                  label="Source Url"
-                  placeholder="Source Url"
+                  label={t("common.source_url")}
+                  placeholder={t("common.source_url")}
                   type="url"
                   form={form}
-                  // rules={{
-                  //   validate: {
-                  //     isValidUrl: (value: string) => {
-                  //       if (!value) return true; // allow empty if not required
-                  //       try {
-                  //         new URL(value);
-                  //         return true;
-                  //       } catch {
-                  //         return 'Please enter a valid URL.';
-                  //       }
-                  //     }
-                  //   }
-                  // }}
+                // rules={{
+                //   validate: {
+                //     isValidUrl: (value: string) => {
+                //       if (!value) return true; // allow empty if not required
+                //       try {
+                //         new URL(value);
+                //         return true;
+                //       } catch {
+                //         return 'Please enter a valid URL.';
+                //       }
+                //     }
+                //   }
+                // }}
                 />
 
 
@@ -1040,13 +1048,14 @@ function AddContact(): React.ReactElement {
                   name="owner_id"
                   rules={{ required: t("contact.add_contact_form.owner_required") }}
                   render={({ field, fieldState }) => (
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2">
                       <TeamMemberSearch
                         label={
                           <Label className='font-semibold'>
                             {t("contact.add_contact_form.owner")}
                           </Label>
                         }
+
                         value={field.value}
                         onValueChange={(val) => field.onChange(val)}
                         placeholder={t("contact.add_contact_form.placeholder_owner")}
@@ -1067,7 +1076,7 @@ function AddContact(): React.ReactElement {
                   name="followers"
                   render={({ field }) => (
                     <TeamMemberMultiSelect
-                      label={t("contact.add_contact_form.followers")}
+                      label={<Label className='font-semibold'>{t("contact.add_contact_form.followers")}</Label>}
                       value={field.value ?? []}
                       onValueChange={(val) => {
                         const ownerId = form.getValues("owner_id");
@@ -1198,32 +1207,32 @@ function AddContact(): React.ReactElement {
                   label={t("contact.add_contact_form.zip_code")}
                   placeholder={t("contact.add_contact_form.placeholder_zip_code")}
                   form={form}
-                  className="h-15"
+                  className=""
                   rules={{
                     // required: {
                     //   value: true,
                     //   message: t("contact.add_contact_form.zip_required"),
                     // },
-                    validate: {
-                      onlyNumbers: (value: unknown) => {
-                        if (typeof value === "string" && !/^\d*$/.test(value)) {
-                          return "Only numbers are allowed.";
-                        }
-                        return true;
-                      },
-                      minLength: (value: unknown) => {
-                        if (typeof value === "string" && value.length < 5) {
-                          return "Minimum 5 digits required.";
-                        }
-                        return true;
-                      },
-                      maxLength: (value: unknown) => {
-                        if (typeof value === "string" && value.length > 40) {
-                          return "Maximum 40 digits allowed.";
-                        }
-                        return true;
-                      },
-                    },
+                    // validate: {
+                    //   onlyNumbers: (value: unknown) => {
+                    //     if (typeof value === "string" && !/^\d*$/.test(value)) {
+                    //       return t('common.only_allow_number');
+                    //     }
+                    //     return true;
+                    //   },
+                    //   minLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length < 5) {
+                    //       return t("common.validation_5_digts");
+                    //     }
+                    //     return true;
+                    //   },
+                    //   maxLength: (value: unknown) => {
+                    //     if (typeof value === "string" && value.length > 40) {
+                    //       return t('common.validation_40_digts');
+                    //     }
+                    //     return true;
+                    //   },
+                    // },
 
                   }}
                   handleInputTrim={(val: string) => {

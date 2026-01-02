@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { AxiosError } from "axios"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Pipeline } from "@/types/opportunities"
+import { useTranslation } from "react-i18next"
 
 type Stage = {
     id: number
@@ -39,6 +40,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
     const [loading, setLoading] = useState(false)
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
+    const { t } = useTranslation();
 
     useEffect(() => {
         const fetchPipelineData = async () => {
@@ -56,7 +58,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                     })) || [{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true }];
                     setStages(formattedStages);
                 } catch (error) {
-                    toast.error("Failed to load pipeline data", { duration: 3000 });
+                    toast.error(t("opportunities.pipeline_load_failed"), { duration: 3000 });
                 } finally {
                     setLoading(false);
                 }
@@ -131,10 +133,10 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
         try {
             if (isEdit && editData) {
                 await updatePipeline(editData.id, payload);
-                toast.success("Pipeline updated successfully", { duration: 3000 });
+                toast.success(t("opportunities.pipeline_updated_successfully"), { duration: 3000 });
             } else {
                 await CreatePiplines(payload);
-                toast.success("Pipeline added successfully", { duration: 3000 });
+                toast.success(t("opportunities.pipeline_added_successfully"), { duration: 3000 });
             }
 
             setOpen(false);
@@ -189,13 +191,13 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
             </DialogTrigger>
             <DialogContent className="sm:max-w-[980px] w-[50vw] rounded-2xl max-h-[90vh]">
                 <DialogHeader>
-                    <DialogTitle>{isEdit ? 'Edit Pipeline' : 'Add Pipeline'}</DialogTitle>
+                    <DialogTitle>{isEdit ? t('common.edit_pipeline') : t('common.add_pipeline')}</DialogTitle>
                 </DialogHeader>
                 {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                         <p className="mt-2 text-gray-600 text-sm">
-                            {isEdit ? 'Updating' : 'Submitting'} pipeline data...
+                            {isEdit ? t('common.updating') : t('common.submitting')} {t('common.pipeline_data')}
                         </p>
                     </div>
                 )}
@@ -251,7 +253,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                                     onClick={() => handleDeleteStage(stage.id)}
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    Delete
+                                    {t("common.delete")}
                                 </Button>
                             )}
                         </div>

@@ -1,4 +1,5 @@
 import { parsePhoneNumber } from 'libphonenumber-js';
+import { enUS, fr, de, nl, Locale, ar, es, pt, hi } from "date-fns/locale";
 
 export function formatFloatValue(value?: number | null): string {
   if (value === undefined || value === null) return ''
@@ -16,7 +17,7 @@ export function formatFloatValue(value?: number | null): string {
 export const formatPhoneNumber = (phone: string) => {
   try {
     // Ensure phone starts with + for proper parsing
-    const phoneWithPlus = phone.startsWith('+') ? phone : `+${phone}`;
+    const phoneWithPlus = phone.includes('+') ? phone : `+${phone}`;
 
     const phoneNumber = parsePhoneNumber(phoneWithPlus);
 
@@ -27,4 +28,15 @@ export const formatPhoneNumber = (phone: string) => {
     // Fallback: return original phone number
     return phone;
   }
+};
+
+export const localeMap: Record<string, Locale> = {
+  en: enUS,
+  fr,
+  de,
+  nl,
+  ar,
+  es,
+  pt,
+  hi,
 };

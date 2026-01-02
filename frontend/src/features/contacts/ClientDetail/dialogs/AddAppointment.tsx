@@ -25,6 +25,7 @@ import { Loader2 } from "lucide-react"
 import { toast } from '@/lib/toast-utils'
 import { useQueryClient } from "@tanstack/react-query"
 import { contactKeys } from "@/hooks/queries/useContactQueries"
+import { useTranslation } from "react-i18next"
 
 type Props = {
     open: boolean
@@ -39,6 +40,7 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
     const AddAppointmentObj = useContactStore((state) => state.addAppointment)
     const setAddAppointment = useContactStore((state) => state.setAddAppointment)
     const queryClient = useQueryClient()
+    const { t } = useTranslation();
 
     const handleAddAppointmentRequest = async () => {
         const isValidAppointment =
@@ -57,12 +59,12 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
                     setDate(undefined)
                 }
                 setOpen(false)
-                toast.success('Appointment added successfully', {
+                toast.success(t('contact.details.task_tab.appointment_add_success'), {
                     duration: 3000
                 })
             } catch (error) {
                 console.error("Failed to add appointment", error)
-                toast.error('Failed to add appointment', {
+                toast.error(t('contact.details.task_tab.appointment_add_failed'), {
                     duration: 3000
                 })
             } finally {

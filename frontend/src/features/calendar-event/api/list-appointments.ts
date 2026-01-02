@@ -6,9 +6,9 @@ type Params = {
   team_member?: string
 }
 
-export const listAppointments = async (params: Params) => {
+export const listAppointments = async (params: Params, lang?: string) => {
   const { data = [] } = await axios.get(`/calendar-appointment`, {
-    params,
+    params: { ...params, lang },
   })
 
   console.log('Fetched appointments:', data.data)

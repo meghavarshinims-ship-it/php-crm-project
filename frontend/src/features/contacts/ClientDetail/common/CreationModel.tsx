@@ -35,7 +35,6 @@ import { format } from 'date-fns'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
-import { contactKeys } from "@/hooks/queries/useContactQueries";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useTranslation } from "react-i18next"
 import { getConnectedAccounts } from "@/api/emailApi";
@@ -161,7 +160,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     const handleSentEmail = async () => {
         const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
         if (isEmpty) {
-            toast.error("Please fill all the fields", { duration: 3000 });
+            toast.error(t("contact.details.email_box.fill_all_fields"), { duration: 3000 });
             return;
         }
 
@@ -238,8 +237,20 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         setLoading(true);
         try {
             await sendMail(formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(contact_id) });
-            toast.success("Email sent successfully", { duration: 3000 });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'emailLogs' &&
+                    query.queryKey[2] === contact_id
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === contact_id
+            });
+            toast.success(t("contact.details.email_box.send_success"), { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
             onCloseEmail?.();
@@ -247,7 +258,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                 textRef.current.textContent = "";
             }
         } catch (error) {
-            toast.error("Failed to send email", { duration: 3000 });
+            toast.error(t("contact.details.email_box.send_failed"), { duration: 3000 });
             console.log(error);
         } finally {
             setLoading(false);
@@ -305,7 +316,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         onValueChange={(value) => setFromEmail(value)}
                     >
                         <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
-                            <SelectValue className="text-[#62748e]" placeholder="Select from email" />
+                            <SelectValue className="text-[#62748e]" placeholder={t('contact.details.sms.select_from_email')} />
                         </SelectTrigger>
 
                         <SelectContent>
@@ -469,9 +480,20 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
-            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
-            toast.success("Note added successfully", { duration: 3000 });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'notes' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+            toast.success(t('common.note_added_successfully'), { duration: 3000 });
             clearForm();
             onClose?.();
         } catch (error) {
@@ -514,9 +536,20 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await axios.post(`/notes/${noteId}`, formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
-            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
-            toast.success("Note updated successfully", { duration: 3000 });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'notes' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === normalizedContactId
+            });
+            toast.success(t('common.note_updated_successfully'), { duration: 3000 });
 
             clearForm();
             onClose?.();
@@ -549,11 +582,29 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     </div>
                 </div>
             ) : (
-                <div className="border border-[#CBD5E1] rounded-md p-2">
+                <div className="border border-[#CBD5E1] rounded-md py-2 px-1">
                     <div
                         ref={textRef}
                         contentEditable
-                        onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        // onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        onInput={(e) => {
+                            const el = e.currentTarget;
+                            const html = el.innerHTML;
+
+                            // remove invisible content
+                            const cleaned = html
+                                .replace(/<br>/g, "")
+                                .replace(/&nbsp;/g, "")
+                                .replace(/<div><\/div>/g, "")
+                                .trim();
+
+                            if (!cleaned) {
+                                el.innerHTML = "";
+                                setBodyText("");
+                            } else {
+                                setBodyText(html);
+                            }
+                        }}
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
                         data-placeholder={t("contact.details.client_notes_tab.enter_notes_placeholder")}
@@ -591,7 +642,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {noteId ? "Updating..." : "Adding..."}
+                            {noteId ? t('contact.details.task_tab.updating') : t('contact.details.task_tab.adding')}
                         </>
                     ) : (
                         noteId ? t("contact.details.client_notes_tab.update_notes_title") : t("contact.details.client_notes_tab.add_notes_title")
@@ -649,9 +700,9 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
 
     const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
     const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
-    ]
+        "january", "february", "march", "april", "may", "june",
+        "july", "august", "september", "october", "november", "december"
+    ].map(month => t(`common.months.${month}`))
 
     // Handle selecting date
     const handleSelect = (selected: Date | undefined) => {
@@ -774,7 +825,7 @@ export function TimePicker({
     const popoverRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
     const isInitialMount = useRef<string | null>(null);
-
+    const { t } = useTranslation()
     // Close popover when clicking outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -892,12 +943,12 @@ export function TimePicker({
                     className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg"
                 >
                     <div className="p-4">
-                        <div className="text-sm font-semibold mb-3 text-gray-700">Select Time</div>
+                        <div className="text-sm font-semibold mb-3 text-gray-700">{t('common.select_time')}</div>
 
                         <div className="flex gap-3 mb-4">
                             {/* Hour Selector */}
                             <div className="flex-1">
-                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">{t('common.hour')}</div>
                                 <div ref={hourRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {hours.map((hour) => {
                                         const isDisabledHour =
@@ -926,7 +977,7 @@ export function TimePicker({
 
                             {/* Minute Selector */}
                             <div className="flex-1">
-                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">{t('common.minute')}</div>
                                 <div ref={minuteRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {minutes.map((minute) => {
                                         let isDisabledMinute = false;
@@ -1084,7 +1135,6 @@ const TaskModel = ({
         if (!textRef.current || textRef.current.textContent?.trim() === '') return toast.error('Please enter description', { duration: 3000 })
         if (!taskReq.start_date) return toast.error("Please select date", { duration: 3000 })
         if (!taskReq.assigned_to) return toast.error("Please assign to an employee", { duration: 3000 })
-
         const startTime = extractTime(taskReq.slot.start_time);
         const endTime = extractTime(taskReq.slot.end_time);
         if (startTime && endTime) {
@@ -1140,20 +1190,31 @@ const TaskModel = ({
 
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
-                toast.success("Task updated successfully", { duration: 3000 })
+                toast.success(t('common.task_updated_succesfully'), { duration: 3000 })
 
                 setEditMode(false)
                 setSelectedTask(null)
                 setShowCreationModel(false)
 
-                queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
-                queryClient.invalidateQueries({ queryKey: contactKeys.activities(contact_id) });
+                queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'tasks' &&
+                        query.queryKey[2] === contact_id
+                });
+
+                queryClient.invalidateQueries({
+                    predicate: (query) =>
+                        query.queryKey[0] === 'contacts' &&
+                        query.queryKey[1] === 'activities' &&
+                        query.queryKey[2] === contact_id
+                });
                 return
             }
             else {
                 // 🆕 CREATE (POST)
                 await addTask(formData)
-                toast.success("Task added successfully", { duration: 3000 })
+                toast.success(t('common.task_added_succesfully'), { duration: 3000 })
 
                 setTaskReq({
                     title: '',
@@ -1178,7 +1239,19 @@ const TaskModel = ({
             }
 
             // Fetch tasks
-            queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'tasks' &&
+                    query.queryKey[2] === contact_id
+            });
+
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'activities' &&
+                    query.queryKey[2] === contact_id
+            });
 
             // Reset only after create (not required after edit)
             if (!editMode) {
@@ -1189,7 +1262,7 @@ const TaskModel = ({
             }
 
         } catch (error) {
-            toast.error("Failed to save task", { duration: 3000 })
+            toast.error(t('common.failed_to_save_task'), { duration: 3000 })
             console.log(error)
         } finally {
             setLoading(false)
@@ -1352,7 +1425,7 @@ const TaskModel = ({
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Status</p>
+                    <p className="font-semibold text-sm rounded-lg mb-1">{t('common.status')}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -1361,12 +1434,12 @@ const TaskModel = ({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Status" />
+                                <SelectValue placeholder={t('common.select_status')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="todo">To Do</SelectItem>
-                                <SelectItem value="in_progress">In Progress</SelectItem>
-                                <SelectItem value="done">Done</SelectItem>
+                                <SelectItem value="todo">{t('common.to_do')}</SelectItem>
+                                <SelectItem value="in_progress">{t('common.inprogress')}</SelectItem>
+                                <SelectItem value="done">{t('common.done')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -1374,7 +1447,7 @@ const TaskModel = ({
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Priority</p>
+                    <p className="font-semibold text-sm rounded-lg mb-1">{t('common.priority')}</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -1383,12 +1456,12 @@ const TaskModel = ({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Priority" />
+                                <SelectValue placeholder={t('common.select_priority')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="low">Low</SelectItem>
-                                <SelectItem value="medium">Medium</SelectItem>
-                                <SelectItem value="high">High</SelectItem>
+                                <SelectItem value="low">{t('common.low')}</SelectItem>
+                                <SelectItem value="medium">{t('common.medium')}</SelectItem>
+                                <SelectItem value="high">{t('common.high')}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -1407,9 +1480,27 @@ const TaskModel = ({
                 <div className="border border-[#CBD5E1] rounded-md p-2">
                     <div
                         ref={textRef}
-                        onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                            setBodyText(e.currentTarget.textContent || "")
-                        }
+                        // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                        //     setBodyText(e.currentTarget.textContent || "")
+                        // }
+                        onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                            const el = e.currentTarget;
+                            const html = el.innerHTML;
+
+                            // Normalize invisible content produced by contentEditable
+                            const cleaned = html
+                            .replace(/<br>/g, "")
+                            .replace(/&nbsp;/g, "")
+                            .replace(/<div><\/div>/g, "")
+                            .trim();
+
+                            if (!cleaned) {
+                                el.innerHTML = "";
+                                setBodyText("");
+                            } else {
+                                setBodyText(html);
+                            }
+                        }}
                         contentEditable
                         className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                         suppressContentEditableWarning
@@ -1668,7 +1759,12 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
             await addDocument(formData, contact_id)
 
             // refresh the document list in UI
-            queryClient.invalidateQueries({ queryKey: contactKeys.detail(contact_id) })
+            queryClient.invalidateQueries({
+                predicate: (query) =>
+                    query.queryKey[0] === 'contacts' &&
+                    query.queryKey[1] === 'detail' &&
+                    query.queryKey[2] === contact_id
+            });
 
             toast.success("Documents added successfully", { duration: 3000 })
 
@@ -1740,7 +1836,7 @@ const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, on
 
                     {/* File Upload Progress or Preview */}
                     {files.length > 0 && (
-                        <div className="mt-4 space-y-2">
+                        <div className="mt-4 space-y-2 max-h-[300px] overflow-y-auto">
                             {isSimulating ? (
                                 <div className="p-3 border rounded-lg bg-white shadow-sm">
                                     <p className="text-sm text-gray-600 mb-1">

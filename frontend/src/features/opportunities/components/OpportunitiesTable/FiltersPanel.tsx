@@ -52,14 +52,17 @@ export const buildApiParams = (
     pipelineId: string,
     view: string,
     identifier: string,
-    page: number = 1
+    page: number = 1,
+    lang?: string
 ) => {
     const params: Record<string, string | string[] | number> = {}
     params['pipeline_id'] = pipelineId;
     params['view'] = view;
     params['tenantname'] = identifier;
     params['page'] = page;
-
+    if (lang) {
+        params['lang'] = lang;
+    }
     Object.entries(filters).forEach(([label, values]) => {
         if (values.length > 0) {
             const apiKey = apiKeyMap[label]
@@ -75,7 +78,7 @@ export const buildApiParams = (
 export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
 
     const params = buildApiParams(filters, pipelineId, viewValue, identifier)
-    
+    const { t, i18n } = useTranslation();
     //const { identifier } = useParams({ strict: false });
 
     try {
@@ -88,7 +91,7 @@ export const handleFilterChange = async (filters: { [key: string]: string[] }, s
                 page: 1,
                 view: 'grid',
                 pipeline_id: pipelineId,
-
+                lang: i18n.language,
             };
             Object.entries(filters).forEach(([label, values]) => {
                 if (values.length > 0) {
@@ -103,7 +106,7 @@ export const handleFilterChange = async (filters: { [key: string]: string[] }, s
         }
         // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
-        toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
+        toast.error(t("filter_apply_failed", { error }), { duration: 3000 });
     }
 }
 
@@ -133,6 +136,7 @@ export function MultiSelect({
     className?: string
 }) {
     const [selectedValues, setSelectedValues] = useState<string[]>([])
+    const { t , i18n} = useTranslation();
     const toggleOption = (val: string) => {
         if (selected.includes(val)) {
             onChange(selected.filter((s) => s !== val))
@@ -146,7 +150,10 @@ export function MultiSelect({
             setSelectedValues([])
         }
     }, [selected])
-        const { t } = useTranslation();
+    
+    useEffect(() => {
+        setSelectedValues([])
+    }, [i18n.language])
 
     return (
         <div className="space-y-1">
@@ -158,7 +165,7 @@ export function MultiSelect({
                             "w-full justify-between text-muted-foreground overflow-clip",
                             className // ✅ FIXED — now className is used
                         )}>
-                        {selectedValues.length > 0 ? selectedValues.join(", ") : `Select ${label}`}
+                        {selectedValues.length > 0 ? selectedValues.join(", ") : `${t("common.select")} ${label}`}
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="min-w-[400px] p-0 relative z-[100]">
@@ -210,11 +217,11 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
     const { identifier } = useParams({strict: false})
-
-    const { owners, statuses, sources } = useFiltersData()
+    const { t, i18n } = useTranslation();
+    const { owners, statuses, sources } = useFiltersData(i18n.language);
 
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
-        "Opportunity Value": (d) => d.opportunity_value,
+        [t("opportunity.edit_opportunity.opportunity_value")]: (d) => d.opportunity_value,
     }
 
     useEffect(() => {
@@ -222,7 +229,6 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
             setSelectedFilters(activeFilters)
         }
     }, [isOpen, activeFilters])
-  const { t } = useTranslation();
     return (
         <div
             className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
@@ -230,7 +236,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
         >
             {/* Header - NO CHANGES */}
             <div className="flex items-center justify-between p-4 border-b">
-                <h2 className="text-lg font-semibold">Filters</h2>
+                <h2 className="text-lg font-semibold">{t("opportunity.add_opportunity.filters")}</h2>
                 <button onClick={() => setIsOpen(false)}>
                     <X className="h-5 w-5" />
                 </button>
@@ -239,21 +245,21 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
             {/* Scrollable Content - NO CHANGES */}
             <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                 <TeamMemberMultiSelect
-                    label= {t("filter.owner")}
+                    label= {t("opportunity.edit_opportunity.owner")}
                     value={selectedFilters.Owner ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
                     className="bg-white"
                 />
 
                 <TeamMemberMultiSelect
-                    label= {t("filter.followers")}
+                    label= {t("opportunity.edit_opportunity.label_followers")}
                     value={selectedFilters.Followers ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
                 />
 
                 <MultiSelect
-                    label= {t("filter.status")}
+                    label= {t("opportunity.edit_opportunity.label_status")}
                     options={statuses}
                     selected={selectedFilters.Status ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
@@ -261,7 +267,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 />
 
                 <MultiSelect
-                    label={t("filter.opportunity_source")}
+                    label={t("opportunity.edit_opportunity.opportunity_source")}
                     options={sources}
                     selected={selectedFilters['Opportunity Source'] ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
@@ -345,6 +351,7 @@ export function FiltersPanel({ type, data }: any) {
     // }, [])
 
     // mapping filters → data fields
+  const { t } = useTranslation();
 
     return (
         <>
@@ -362,7 +369,7 @@ export function FiltersPanel({ type, data }: any) {
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Filters</p>
+                    <p>{t("opportunity.add_opportunity.filters")}</p>
                 </TooltipContent>
             </Tooltip>
 

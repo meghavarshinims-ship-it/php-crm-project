@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { AlertDialogHeader } from "../ui/alert-dialog";
+import { useTranslation } from "react-i18next";
 // import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
 interface Attachment {
@@ -45,6 +46,7 @@ interface EmailCardProps {
 const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
     ({ email, handlePrint, downloadFile, emailCardRef, open, setOpen }, ref) => {
         const [openPreview, setOpenPreview] = React.useState(false);
+        const { t } = useTranslation();
         return (
             <div
                 ref={emailCardRef}
@@ -163,7 +165,7 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                     <div className="px-6 py-3">
                         <hr className="border-gray-300 border-b-1 w-full mb-2" />
                         <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                            <p className="text-sm font-semibold text-black">Attachments</p>
+                            <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                             <div className="flex gap-2 flex-wrap">
                                 {email.attachments.map((attachment, index) => (
                                     <>

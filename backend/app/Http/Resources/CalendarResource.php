@@ -21,7 +21,7 @@ class CalendarResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $translate = $request->get('translate', false);
+        $translate = $request->get('translation', false);
         $lang = $request->get('lang', 'en');
 
         // Timezone logic (unchanged)

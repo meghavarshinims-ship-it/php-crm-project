@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 import { api } from '@/lib/api' // Correct import
+import { Link } from '@tanstack/react-router'
 
 type ForgotFormProps = HTMLAttributes<HTMLFormElement>
 
@@ -55,7 +56,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
         error.message ||
         'Something went wrong. Please try again.'
 
-      toast.error('Request Failed', {
+      toast.error('Please enter a valid email address', {
         description: errorMessage,
         duration: 3000,
       })
@@ -76,7 +77,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
           name='work_email'
           render={({ field }) => (
             <FormItem className='space-y-1'>
-              <FormLabel>Work Email</FormLabel>
+              <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input
                   placeholder='name@example.com'
@@ -91,6 +92,15 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
         <Button className='mt-5 bg-[#444CE7]' disabled={isLoading}>
           {isLoading ? 'Sending...' : 'Send'}
         </Button>
+
+        <div className="text-center mt-4">
+          <Link
+            to={`/login` as any}
+            className="text-[#444CE7] text-right text-sm font-medium hover:text-black transition-colors underline underline-offset-4"
+          >
+            Back to Login
+          </Link>
+        </div>
       </form>
     </Form>
   )
