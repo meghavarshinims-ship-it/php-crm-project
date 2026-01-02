@@ -574,22 +574,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
-                    onChange={(time) => {
+                         onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
-
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
                         setTaskReq(prev => ({
                             ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
+                            slot: { start_time: time, end_time: endTime }
+                        }));
                     }}
                 />
 
@@ -597,14 +591,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
-                    disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
+                    disabled={true}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
-                            ...prev,
-                            slot: { ...prev.slot, end_time: e }
-                        }))
-                    }}
+                    // onChange={(e) => {
+                    //     setTaskReq((prev) => ({
+                    //         ...prev,
+                    //         slot: { ...prev.slot, end_time: e }
+                    //     }))
+                    // }}
                 />
             </div>
             {/* <div>
