@@ -39,6 +39,8 @@ export const getCustomFieldsColumns = (
             },
             cell: ({ row }) => {
                 const isSelected = selectedIds.includes(row.original.id);
+                // Check if field is deletable - use custom_folder.deletable as indicator
+                const isDeletable = row.original?.deletable !== false;
 
                 return (
                     <div className="flex items-center gap-3">
@@ -46,7 +48,7 @@ export const getCustomFieldsColumns = (
                             checked={isSelected}
                             onCheckedChange={(value) => {
                                 if (value) {
-                                    setSelectedIds([...selectedIds, row.original.id]);
+                                        setSelectedIds([...selectedIds, row.original.id]);
                                 } else {
                                     setSelectedIds(selectedIds.filter(id => id !== row.original.id));
                                 }
@@ -56,6 +58,11 @@ export const getCustomFieldsColumns = (
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
                         <div className="font-medium text-xs">{row.original.fields.label}</div>
+                        {!isDeletable && (
+                            <span className="text-xs text-gray-400 ml-2" title="This field cannot be deleted">
+                                (Protected)
+                            </span>
+                        )}
                     </div>
                 );
             },

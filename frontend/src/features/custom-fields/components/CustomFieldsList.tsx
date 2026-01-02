@@ -38,6 +38,7 @@ import { useEditFieldStore } from '../store/edit-field.store';
 import { EditFieldDialog } from './dialogs/EditFieldDialog';
 import { CustomFieldsFilters, CustomField, Folder } from '../types/custom-fields.types';
 import { debounce } from '../utils/custom-fields.utils';
+import { toast } from 'sonner';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { EmptyState } from './EmptyState';
 import { TableLoadingSkeleton } from './LoadingSkeleton';
@@ -129,10 +130,23 @@ export function CustomFieldsList() {
         setShowBulkDeleteConfirmation(true);
     };
 
-    // ✅ UPDATED: Confirm bulk delete
+    // ✅ UPDATED: Confirm bulk delete with validation for non-deletable fields
     const confirmBulkDelete = async () => {
         if (selectedFieldIds.length === 0) return;
+        
         try {
+            // Check if any selected fields are non-deletable
+            const nonDeletableFields = fieldsData.filter(field =>
+                selectedFieldIds.includes(field.id) && field?.deletable === false
+            );
+            
+            if (nonDeletableFields.length > 0) {
+                // Show error and prevent deletion
+                toast.error(`Cannot delete ${nonDeletableFields.length} field(s) that are protected. Please deselect them first.`, { duration: 3000 });
+                return;
+            }
+            
+            // Proceed with deletion if all fields are deletable
             await bulkDelete.mutateAsync(selectedFieldIds);
             setSelectedFieldIds([]);
             setShowBulkDeleteConfirmation(false);
@@ -199,12 +213,12 @@ export function CustomFieldsList() {
 
     // Build filters based on active tab
     const filters: CustomFieldsFilters = useMemo(() => ({
-        search: search || undefined,
+        label: search || undefined,
         tab: activeTab,
     }), [search, activeTab]);
 
     const folderFieldsFilters: CustomFieldsFilters = useMemo(() => ({
-        folder_id: selectedFolder?.id?.toString(),
+        custom_folder_id: selectedFolder?.id?.toString(),
     }), [selectedFolder]);
 
     // Debounced search handler

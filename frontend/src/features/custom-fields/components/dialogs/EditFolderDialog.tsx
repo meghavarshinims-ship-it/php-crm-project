@@ -159,7 +159,7 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                     </div>
 
                     {/* Collapsed */}
-                    <div className="flex items-center space-x-2">
+                    {/* <div className="flex items-center space-x-2">
                         <Checkbox
                             id="collapsed"
                             checked={watch('collapsed')}
@@ -168,7 +168,7 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                         <Label htmlFor="collapsed" className="text-sm font-normal">
                             Start collapsed by default
                         </Label>
-                    </div>
+                    </div> */}
 
                     {/* Deletable */}
                     <div className="flex items-center space-x-2">

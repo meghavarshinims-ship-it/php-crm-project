@@ -147,7 +147,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
           </div>
 
           {/* Collapsed */}
-          <div className="flex items-center space-x-2">
+          {/* <div className="flex items-center space-x-2">
             <Checkbox
               id="collapsed"
               checked={watch('collapsed')}
@@ -156,7 +156,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
             <Label htmlFor="collapsed" className="text-sm font-normal">
               Start collapsed by default
             </Label>
-          </div>
+          </div> */}
 
           {/* Deletable */}
           <div className="flex items-center space-x-2">

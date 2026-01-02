@@ -64,6 +64,7 @@ export interface CustomField {
     updated_at?: string;
     key: string;
     sort_order?: number;
+    deletable?: boolean;
 }
 
 // ✅ Updated Folder interface to match your API
@@ -92,9 +93,9 @@ export interface Folder {
 }
 
 export interface CustomFieldsFilters {
-    search?: string;
+    label?: string;
     object?: string;
-    folder_id?: string;
+    custom_folder_id?: string;
     is_deleted?: boolean;
     tab?: 'all' | 'folders' | 'deleted';
 }

@@ -20,9 +20,9 @@ export const getCustomFields = async (
     const params = new URLSearchParams();
     params.append('page', page.toString());
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
-    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
@@ -38,9 +38,9 @@ export const getTrashedCustomFields = async (
     const params = new URLSearchParams();
     params.append('page', page.toString());
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
-    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
@@ -54,9 +54,9 @@ export const getCustomFieldsMeta = async (
 ): Promise<MetaShape> => {
     const params = new URLSearchParams();
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
-    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
@@ -70,9 +70,9 @@ export const getTrashedCustomFieldsMeta = async (
 ): Promise<MetaShape> => {
     const params = new URLSearchParams();
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
-    if (filters?.folder_id) params.append('folder_id', filters.folder_id);
+    if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
 
     const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
     return response.data;
@@ -156,7 +156,7 @@ export const getFolders = async (
     const params = new URLSearchParams();
     params.append('page', page.toString());
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
@@ -169,7 +169,7 @@ export const getFoldersMeta = async (
 ): Promise<MetaShape> => {
     const params = new URLSearchParams();
 
-    if (filters?.search) params.append('search', filters.search);
+    if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';

@@ -66,7 +66,8 @@ export const useCustomFieldMutations = () => {
             toast.success(`${ids.length} field(s) moved to trash successfully`, { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete fields', { duration: 3000 });
+            const response = error.response.data;
+            toast.error(response?.message || 'Failed to delete fields', { duration: 3000 });
         },
     });
 
