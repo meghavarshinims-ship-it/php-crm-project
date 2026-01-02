@@ -1,4 +1,4 @@
-  import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -19,7 +19,7 @@ interface MapViewProps {
   leads: Lead[]
   selectedLeads: string[]
   currentRoute: RoutePlan | null
-  userLocation: UserLocation
+  userLocation: UserLocation | null
   onMarkerClick: (leadId: string) => void
   hoveredLeadId: string | null
   mapType: MapType
@@ -41,7 +41,7 @@ function MapBoundsUpdater({
   selectedLeads,
 }: {
   route: RoutePlan | null
-  userLocation: UserLocation
+  userLocation: UserLocation | null
   leads: Lead[]
   selectedLeads: string[]
 }) {
@@ -50,7 +50,7 @@ function MapBoundsUpdater({
   useEffect(() => {
     // Validate userLocation
     if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number' ||
-        isNaN(userLocation.lat) || isNaN(userLocation.lng)) {
+      isNaN(userLocation.lat) || isNaN(userLocation.lng)) {
       return
     }
 
@@ -64,10 +64,10 @@ function MapBoundsUpdater({
     if (route && route.leads && route.leads.length > 0) {
       // Filter valid coordinates
       const validCoords = route.leads
-        .filter((lead) => lead && typeof lead.lat === 'number' && typeof lead.lng === 'number' &&
-          !isNaN(lead.lat) && !isNaN(lead.lng))
+        .map((lead) => ({ ...lead, lat: Number(lead.lat), lng: Number(lead.lng) }))
+        .filter((lead) => !isNaN(lead.lat) && !isNaN(lead.lng))
         .map((lead) => [lead.lat, lead.lng] as [number, number])
-      
+
       if (validCoords.length > 0) {
         const bounds = L.latLngBounds([
           [userLocation.lat, userLocation.lng],
@@ -78,10 +78,10 @@ function MapBoundsUpdater({
     } else if (leadsToShow && leadsToShow.length > 0) {
       // Fit to show selected leads (or all if none selected) - filter valid coordinates
       const validCoords = leadsToShow
-        .filter((lead) => lead && typeof lead.lat === 'number' && typeof lead.lng === 'number' &&
-          !isNaN(lead.lat) && !isNaN(lead.lng))
+        .map((lead) => ({ ...lead, lat: Number(lead.lat), lng: Number(lead.lng) }))
+        .filter((lead) => !isNaN(lead.lat) && !isNaN(lead.lng))
         .map((lead) => [lead.lat, lead.lng] as [number, number])
-      
+
       if (validCoords.length > 0) {
         const bounds = L.latLngBounds([
           [userLocation.lat, userLocation.lng],
@@ -115,9 +115,9 @@ function AnimatedPolyline({
 
     // Filter out invalid positions
     const validPositions = positions.filter(
-      (pos) => pos && Array.isArray(pos) && pos.length === 2 && 
-      typeof pos[0] === 'number' && typeof pos[1] === 'number' &&
-      !isNaN(pos[0]) && !isNaN(pos[1])
+      (pos) => pos && Array.isArray(pos) && pos.length === 2 &&
+        typeof pos[0] === 'number' && typeof pos[1] === 'number' &&
+        !isNaN(pos[0]) && !isNaN(pos[1])
     )
 
     if (validPositions.length === 0) {
@@ -185,9 +185,9 @@ function AnimatedRouteArrow({
 
     // Filter out invalid positions
     const validPositions = positions.filter(
-      (pos) => pos && Array.isArray(pos) && pos.length === 2 && 
-      typeof pos[0] === 'number' && typeof pos[1] === 'number' &&
-      !isNaN(pos[0]) && !isNaN(pos[1])
+      (pos) => pos && Array.isArray(pos) && pos.length === 2 &&
+        typeof pos[0] === 'number' && typeof pos[1] === 'number' &&
+        !isNaN(pos[0]) && !isNaN(pos[1])
     )
 
     if (validPositions.length === 0 || currentIndex >= validPositions.length) {
@@ -205,7 +205,7 @@ function AnimatedRouteArrow({
     }
 
     const [lat, lng] = currentPos
-    
+
     // Validate lat/lng
     if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) {
       return
@@ -290,18 +290,18 @@ export function MapView({
       return () => clearTimeout(timeout)
     }
   }, [currentRoute])
-  // Create custom icons - Pin shaped
+  // Create custom icons - Red Pin for user (matching legend)
   const createUserIcon = () => {
     return L.divIcon({
-      className: 'custom-user-marker',
+      className: 'user-location-marker',
       html: `
-        <svg width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 0C10.477 0 6 4.477 6 10C6 17 16 32 16 32C16 32 26 17 26 10C26 4.477 21.523 0 16 0Z" fill="#ed0202" stroke="white" stroke-width="2"/>
-          <circle cx="16" cy="10" r="4" fill="white"/>
+        <svg width="32" height="32" viewBox="0 0 20 26" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
+          <path d="M10 0C6.686 0 4 2.686 4 6C4 11 10 22 10 22C10 22 16 11 16 6C16 2.686 13.314 0 10 0Z" fill="#ed0202" stroke="white" stroke-width="1.5"/>
+          <circle cx="10" cy="6" r="2.5" fill="white"/>
         </svg>
       `,
-      iconSize: [32, 40],
-      iconAnchor: [16, 40],
+      iconSize: [32, 32],
+      iconAnchor: [16, 32], // Anchor at bottom center
     })
   }
 
@@ -362,21 +362,25 @@ export function MapView({
   // Get polyline coordinates for route
   const getRoutePolyline = (): [number, number][] => {
     if (!currentRoute || !currentRoute.order || currentRoute.order.length === 0) return []
-    
+
     // Validate userLocation
     if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
       return []
     }
 
     const polyline: [number, number][] = [[userLocation.lat, userLocation.lng]]
-    
+
     for (const id of currentRoute.order) {
       const lead = currentRoute.leads.find((l) => l.id === id)
-      if (lead && typeof lead.lat === 'number' && typeof lead.lng === 'number') {
-        polyline.push([lead.lat, lead.lng])
+      if (lead) {
+        const lat = Number(lead.lat)
+        const lng = Number(lead.lng)
+        if (!isNaN(lat) && !isNaN(lng)) {
+          polyline.push([lat, lng])
+        }
       }
     }
-    
+
     return polyline
   }
 
@@ -388,7 +392,16 @@ export function MapView({
     !isNaN(userLocation.lng)
 
   if (!isClient || !hasValidLocation) {
-    return <div className='relative h-full w-full' />
+    return (
+      <div className='relative h-full w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900'>
+        <div className='flex flex-col items-center gap-3'>
+          <div className='h-8 w-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin' />
+          <p className='text-sm font-medium text-slate-500 dark:text-slate-400 animate-pulse'>
+            Detecting your location...
+          </p>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -414,7 +427,7 @@ export function MapView({
           position={[userLocation.lat, userLocation.lng]}
           icon={createUserIcon()}
         >
-          <Popup>Your Location</Popup>
+          <Popup>Current Location</Popup>
         </Marker>
 
         {/* Route Polyline - Animated or Static */}
@@ -447,49 +460,52 @@ export function MapView({
         )}
 
         {/* Lead Markers - Show only selected leads if any are selected, otherwise show all */}
-        {(selectedLeads.length > 0 
+        {(selectedLeads.length > 0
           ? leads.filter((lead) => selectedLeads.includes(lead.id))
           : leads
-        ).map((lead) => {
-          const isSelected = selectedLeads.includes(lead.id)
-          const routePosition = getRoutePosition(lead.id)
-          const inRoute = isInRoute(lead.id)
+        )
+          .map((lead) => ({ ...lead, lat: Number(lead.lat), lng: Number(lead.lng) }))
+          .filter(lead => !isNaN(lead.lat) && !isNaN(lead.lng) && lead.lat !== 0 && lead.lng !== 0)
+          .map((lead) => {
+            const isSelected = selectedLeads.includes(lead.id)
+            const routePosition = getRoutePosition(lead.id)
+            const inRoute = isInRoute(lead.id)
 
-          // Determine icon based on state
-          let icon
-          if (routePosition !== undefined) {
-            icon = createRouteIcon(routePosition)
-          } else if (isSelected) {
-            icon = createSelectedIcon()
-          } else {
-            icon = createDefaultIcon()
-          }
+            // Determine icon based on state
+            let icon
+            if (routePosition !== undefined) {
+              icon = createRouteIcon(routePosition)
+            } else if (isSelected) {
+              icon = createSelectedIcon()
+            } else {
+              icon = createDefaultIcon()
+            }
 
-          // Determine opacity
-          const opacity = inRoute ? 1 : currentRoute ? 0.4 : 1
+            // Determine opacity
+            const opacity = inRoute ? 1 : currentRoute ? 0.4 : 1
 
-          return (
-            <Marker
-              key={lead.id}
-              position={[lead.lat, lead.lng]}
-              icon={icon}
-              eventHandlers={{
-                click: () => onMarkerClick(lead.id),
-              }}
-              opacity={opacity}
-            >
-              <Popup>
-                <div className='space-y-1'>
-                  <div className='font-semibold'>{lead.name}</div>
-                  <div className='text-sm text-muted-foreground'>{lead.company}</div>
-                  <div className='text-sm text-muted-foreground'>
-                    {lead.timeAvailability.start} - {lead.timeAvailability.end}
+            return (
+              <Marker
+                key={lead.id}
+                position={[lead.lat, lead.lng]}
+                icon={icon}
+                eventHandlers={{
+                  click: () => onMarkerClick(lead.id),
+                }}
+                opacity={opacity}
+              >
+                <Popup>
+                  <div className='space-y-1'>
+                    <div className='font-semibold'>{lead.name}</div>
+                    <div className='text-sm text-muted-foreground'>{lead.company}</div>
+                    <div className='text-sm text-muted-foreground'>
+                      {lead.timeAvailability.start} - {lead.timeAvailability.end}
+                    </div>
                   </div>
-                </div>
-              </Popup>
-            </Marker>
-          )
-        })}
+                </Popup>
+              </Marker>
+            )
+          })}
       </MapContainer>
 
       {/* Map Type Selector */}
