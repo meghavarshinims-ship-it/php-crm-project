@@ -85,11 +85,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
         return <>{children}</>
     }
 
-    const trigger = (
-        <PopoverTrigger asChild>
-            {children}
-        </PopoverTrigger>
-    )
+
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
