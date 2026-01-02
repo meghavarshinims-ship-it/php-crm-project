@@ -166,11 +166,29 @@ export function CustomFieldsList() {
         setShowBulkMoveDialog(true);
     };
 
-    // ✅ NEW: Confirm bulk move
+    // ✅ UPDATED: Confirm bulk move with proper payload structure
     const confirmBulkMove = async () => {
         if (selectedFieldIds.length === 0 || selectedMoveFolder === null) return;
         try {
-            await bulkMove.mutateAsync({ ids: selectedFieldIds, folderId: selectedMoveFolder });
+            // Create the payload with the required structure
+            const fieldsToMove = fieldsData.filter(field => selectedFieldIds.includes(field.id));
+            const payload = fieldsToMove.map(field => ({
+                id: field.id,
+                custom_folder_id: field.folder_id ? parseInt(field.folder_id) : 0,
+                key: field.key,
+                label: field.fields.label || field.key,
+                fields: {
+                    label: field.fields.label || field.key,
+                    input_type: field.field_type,
+                    placeholder: field.placeholder || '',
+                    required: field.is_required || false,
+                    value: '',
+                    industry_type: field.fields.industry_type || []
+                },
+                sort_order: field.sort_order || 0,
+                deletable: true
+            }));
+            await bulkMove.mutateAsync({ fields: payload, folderId: selectedMoveFolder });
             setSelectedFieldIds([]);
             setShowBulkMoveDialog(false);
             setSelectedMoveFolder(null);
@@ -182,7 +200,6 @@ export function CustomFieldsList() {
     // Build filters based on active tab
     const filters: CustomFieldsFilters = useMemo(() => ({
         search: search || undefined,
-        is_deleted: activeTab === 'deleted' ? true : undefined,
         tab: activeTab,
     }), [search, activeTab]);
 
@@ -234,8 +251,10 @@ export function CustomFieldsList() {
     });
 
     const handleRowClick = (field: CustomField) => {
-        setEditFieldStore(field);
-        setEditFieldOpen(true);
+        if (activeTab !== "deleted") {
+            setEditFieldStore(field);
+            setEditFieldOpen(true);
+        }
     };
 
     return (
@@ -346,23 +365,23 @@ export function CustomFieldsList() {
                                 )}
 
                                 {activeTab === 'deleted' && (
-                                   <Tooltip>
-                                       <TooltipTrigger asChild>
-                                           <Button
-                                               variant="secondary"
-                                               size="icon"
-                                               className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
-                                               disabled={selectedFieldIds.length === 0}
-                                               onClick={handleBulkRestoreClick}
-                                           >
-                                               <RotateCcw className="h-4 w-4" />
-                                           </Button>
-                                       </TooltipTrigger>
-                                       <TooltipContent>
-                                           <p>Restore fields</p>
-                                       </TooltipContent>
-                                   </Tooltip>
-                               )}
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                variant="secondary"
+                                                size="icon"
+                                                className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
+                                                disabled={selectedFieldIds.length === 0}
+                                                onClick={handleBulkRestoreClick}
+                                            >
+                                                <RotateCcw className="h-4 w-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Restore fields</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                )}
                             </TooltipProvider>
                         </div>
                     </div>

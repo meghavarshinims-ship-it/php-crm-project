@@ -112,8 +112,39 @@ export const bulkRestoreCustomFields = async (ids: string[]): Promise<void> => {
     await axios.patch(`${BASE_URL}/bulk-restore`, { ids });
 };
 
-export const bulkMoveCustomFields = async (ids: string[], folderId: number): Promise<void> => {
-    await axios.post(`${BASE_URL}/bulk-move`, { ids, folder_id: folderId });
+export const bulkMoveCustomFields = async (fields: {
+    id: string;
+    custom_folder_id: number;
+    key: string;
+    label: string;
+    fields: {
+        label: string;
+        input_type: string;
+        placeholder?: string;
+        required?: boolean;
+        value?: string;
+        industry_type?: string[];
+    };
+    sort_order: number;
+    deletable: boolean;
+}[], folderId: number): Promise<void> => {
+    const payload = fields.map(field => ({
+        id: parseInt(field.id),
+        custom_folder_id: folderId,
+        key: field.key,
+        label: field.label,
+        fields: {
+            label: field.fields.label,
+            input_type: field.fields.input_type,
+            placeholder: field.fields.placeholder || '',
+            required: field.fields.required || false,
+            value: field.fields.value || '',
+            industry_type: field.fields.industry_type || []
+        },
+        sort_order: field.sort_order,
+        deletable: field.deletable
+    }));
+    await axios.put(`${BASE_URL}/bulk-update`, payload);
 };
 
 

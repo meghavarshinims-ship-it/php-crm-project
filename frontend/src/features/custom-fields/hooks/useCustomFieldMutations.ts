@@ -29,7 +29,7 @@ export const useCustomFieldMutations = () => {
         mutationFn: (data: UpdateFieldDto) => updateCustomField(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field updated successfully');
+            toast.success('Field updated successfully', { duration: 3000 });
         },
         onError: (error: any) => {
             toast.error(error?.message || 'Failed to update field', { duration: 3000 });
@@ -73,7 +73,7 @@ export const useCustomFieldMutations = () => {
     const bulkRestore = useMutation({
         mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
         onSuccess: (_, ids) => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
+            queryClient.invalidateQueries({ queryKey: ['custom-fields-deleted'] });
             toast.success(`${ids.length} field(s) restored successfully`, { duration: 3000 });
         },
         onError: (error: any) => {
@@ -82,11 +82,28 @@ export const useCustomFieldMutations = () => {
     });
 
     const bulkMove = useMutation({
-        mutationFn: ({ ids, folderId }: { ids: string[], folderId: number }) =>
-            bulkMoveCustomFields(ids, folderId),
-        onSuccess: (_, { ids }) => {
+        mutationFn: ({ fields, folderId }: {
+            fields: {
+                id: string;
+                custom_folder_id: number;
+                key: string;
+                label: string;
+                fields: {
+                    label: string;
+                    input_type: string;
+                    placeholder?: string;
+                    required?: boolean;
+                    value?: string;
+                    industry_type?: string[];
+                };
+                sort_order: number;
+                deletable: boolean;
+            }[],
+            folderId: number
+        }) => bulkMoveCustomFields(fields, folderId),
+        onSuccess: (_, { fields }) => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success(`${ids.length} field(s) moved successfully`, { duration: 3000 });
+            toast.success(`${fields.length} field(s) moved successfully`, { duration: 3000 });
         },
         onError: (error: any) => {
             toast.error(error?.message || 'Failed to move fields', { duration: 3000 });

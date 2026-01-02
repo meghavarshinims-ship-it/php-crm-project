@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { CustomField, Folder } from '../types/custom-fields.types';
 import { Button } from '@/components/ui/button';
-import { Copy, FolderCog, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
+import { Copy, FolderOpen, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -87,7 +87,7 @@ export const getCustomFieldsColumns = (
                     <div className="flex items-center gap-2">
                         {folder ? (
                             <>
-                                <span className="text-gray-600"><FolderCog className="h-4 w-4" /></span>
+                                <span className="text-gray-600"><FolderOpen className="h-4 w-4" /></span>
                                 <span className='text-xs'>{label}</span>
                             </>
                         ) : (
@@ -141,16 +141,30 @@ export const getFoldersColumns = (
             accessorKey: 'fields.label',
             header: () => <span className='font-medium'>Folder Name</span> ,
             cell: ({ row }) => {
-                const folder = row.original;
-                // Handle both label and labels (for homeBuilder)
-                const label = folder.fields.label ||
-                    folder.fields.labels?.default ||
-                    folder.fields.labels?.homeBuilder ||
-                    folder.key;
-
+                let label: any = "";
+                const folder = row?.original;
+                const permission = usePermissionStore(state => state.industryType)
+                if (folder?.fields?.hasOwnProperty("labels")) {
+                    if (permission === "homeBuilder") {
+                        label = folder?.fields?.labels?.homeBuilder;
+                    } else {
+                        label = folder?.fields?.labels?.default;
+                    }
+                } else {
+                    label = folder?.fields?.label
+                }
                 return (
-                    <div className="font-medium text-xs">{label}</div>
-                );
+                    <div className="flex items-center gap-2">
+                        {folder ? (
+                            <>
+                                <span className="text-gray-600"><FolderOpen className="h-4 w-4" /></span>
+                                <span className='text-xs'>{label}</span>
+                            </>
+                        ) : (
+                            <span className="text-gray-400">-</span>
+                        )}
+                    </div>
+                )
             },
         },
         {
