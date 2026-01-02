@@ -12,10 +12,10 @@ export interface Lead {
     end: string
   }
   status: string
-  appointment_date: string
-  phone: string
-  email: string
-  meeting_location: string
+  appointment_date?: string
+  phone?: string
+  email?: string
+  meeting_location?: string
   avatar?: string
   contactId?: string | number
   geoStatus?: string
