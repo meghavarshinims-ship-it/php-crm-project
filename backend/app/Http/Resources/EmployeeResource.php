@@ -25,6 +25,7 @@ class EmployeeResource extends JsonResource
     {
        
         $lang = $request->get('lang', 'en');
+        $appointmentCount = $request->get('appointment_count', false);
         $translate = $request->get('translation', false);
        
         if ($this->view == 'list') {
@@ -111,6 +112,7 @@ class EmployeeResource extends JsonResource
                 "date_of_birth" => $this->date_of_birth,
                 "job_title" => $this->job_title != null ? DynamicTranslator::auto_translate($this->job_title, $lang) : '',
                 "role_id" => $this->role_id,
+                "calendar_appointments_count" => $appointmentCount ? $this->appointments->count() : 0,
                 "permissions" => $this->permissions,
                 "salary_type" => $this->salary_type,
                 "current_pay" => $this->current_pay,
