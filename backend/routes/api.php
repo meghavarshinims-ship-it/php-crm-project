@@ -139,7 +139,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
-    Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+
 
 
 
@@ -306,6 +306,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
+        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
          Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
         });
