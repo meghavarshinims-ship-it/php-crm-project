@@ -352,11 +352,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: DollorIcon,
                 permission: 'settings.calendar_master.view',
               },
-              {
-                title: t("menu.customFields"),
-                url: `/${identifier}/custom-fields`,
-                icon: CustomFieldsIcon,
-              }
+              // {
+              //   title: t("menu.customFields"),
+              //   url: `/${identifier}/custom-fields`,
+              //   icon: CustomFieldsIcon,
+              // }
             ],
           },
           {

@@ -37,12 +37,12 @@ class EmployeeService
  
         $query = Employee::with(["calendar","language",'role','country','city','state','appointments']);
  
-        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+        /*if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
             $employee = Employee::find($user->id);
             if($employee){
                 $query->where('id', $employee->id);
             }
-        }
+        }*/
        
         // Search by name or email
         if ($search = $request->get('q')) {

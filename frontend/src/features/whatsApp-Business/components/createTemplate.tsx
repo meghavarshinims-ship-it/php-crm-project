@@ -13,6 +13,11 @@ import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
 import { useTranslation } from "react-i18next"
+// import {
+//   Dialog,
+//   DialogContent,
+//   DialogFooter,
+// } from "@/components/ui/dialog"
 
 export default function CreateTemplate(type: any) {
     const { t } = useTranslation();
@@ -39,6 +44,7 @@ export default function CreateTemplate(type: any) {
     const [imageUrl, setImageUrl] = useState("");
     const [videoUrl, setVideoUrl] = useState("");
     const [documentUrl, setDocumentUrl] = useState("");
+    // const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const extractApiErrorMessage = (resOrErr: any): string => {
         const data = resOrErr?.data ?? resOrErr?.response?.data ?? resOrErr;
@@ -260,6 +266,10 @@ export default function CreateTemplate(type: any) {
                     window.history.back();
                     setLoading(false);
                     return;
+
+                    // setLoading(false);
+                    // setShowSuccessModal(true);
+                    // return;
                 } else {
                     // Always show error from data.error if present
                     let errorMessage = t("whatsapp_business.failed_to_save_template");
@@ -328,6 +338,7 @@ export default function CreateTemplate(type: any) {
             setLoading(false);
         }
     };
+
     useEffect(() => {
         if (templateId) {
             setShowInputs(true)
@@ -392,6 +403,30 @@ export default function CreateTemplate(type: any) {
 
 
     return (
+        <>
+        {/* <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+            <DialogContent className="sm:max-w-md">
+                <p className="text-sm text-gray-600">
+                    Your WhatsApp templates will be reflected after Meta review.
+                    Once Meta checks the template, it may take up to <b>24 hours</b>
+                    to become active.
+                </p>
+
+                <DialogFooter className="mt-4 flex justify-end">
+                    <Button
+                        className="bg-green-600 text-white hover:bg-green-700"
+                        onClick={() => {
+                            setShowSuccessModal(false);
+                            window.history.back();
+                        }}
+                    >
+                        Okay
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog> */}
+
+        
         <div className="flex flex-col  min-h-screen bg-gray-50">
             {/* Top Navigation */}
             <div className="flex flex-col p-4 border-b bg-white">
@@ -566,7 +601,7 @@ export default function CreateTemplate(type: any) {
                         (
                             <div className="space-y-2">
                                 <Label>
-                                    {t("whatsapp_business.label_title_header_text")}<span className="text-red-500">*</span>
+                                    {t("whatsapp_business.label_title_header_text")}<span className="text-red-500 -ml-1.5">*</span>
                                 </Label>
                                 <Input
                                     placeholder={t("whatsapp_business.label_title_header_text_placeholder")}
@@ -579,11 +614,11 @@ export default function CreateTemplate(type: any) {
                                     }}
                                     className={`${errors.headerText ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
                                 />
-                                {errors.headerText && <p className="text-red-500 text-sm">{errors.headerText}</p>}
+                                {errors.headerText && <p className="text-red-500 text-xs">{errors.headerText}</p>}
                             </div>
                         )}
                     <div className="space-y-2">
-                        <Label>{t("whatsapp_business.label_title_body_text")}<span className="text-red-500">*</span></Label>
+                        <Label>{t("whatsapp_business.label_title_body_text")}<span className="text-red-500 -ml-1.5">*</span></Label>
                         {/* <Textarea
                             placeholder="Enter the body text"
                             value={bodyText}
@@ -622,7 +657,7 @@ export default function CreateTemplate(type: any) {
                                         // setFile={setFile}
                                         showAttachmentButton={false} />
                         </div>
-                        {errors.bodyText && <p className="text-red-500 text-sm">{errors.bodyText}</p>}
+                        {errors.bodyText && <p className="text-red-500 text-xs">{errors.bodyText}</p>}
                     </div>
                     <div className="space-y-2">
                         <Label>{t("whatsapp_business.label_title_footer_text")}<span className="text-xs text-gray-400">({t("whatsapp_business.optional")})</span></Label>
@@ -669,7 +704,7 @@ export default function CreateTemplate(type: any) {
                                             onChange={handleUrlChange}
                                             className={errors.url ? "border-red-500 " : ""}
                                         />
-                                        {errors.url && <p className="text-red-500 text-sm">{errors.url}</p>}
+                                        {errors.url && <p className="text-red-500 text-xs">{errors.url}</p>}
                                     </div>
                                 </div>
                             </div>
@@ -912,6 +947,8 @@ export default function CreateTemplate(type: any) {
                     </div>
                 </div >
             </div >
-        </div >
+        </div>
+
+        </>
     )
 }
