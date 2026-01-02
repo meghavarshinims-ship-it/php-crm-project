@@ -15,7 +15,7 @@ import { useEditFieldStore } from '../../store/edit-field.store';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
 
 export function EditFieldDialog() {
-    const { editingField, open, setOpen } = useEditFieldStore();
+    const { editingField, open, setOpen, setEditingField } = useEditFieldStore();
     const { update } = useCustomFieldMutations();
 
     const {
@@ -47,10 +47,31 @@ export function EditFieldDialog() {
         }
     }, [editingField, setValue]);
 
+    // Reset and populate form when dialog opens
+    useEffect(() => {
+        if (open && editingField) {
+            // Reset form first
+            reset();
+
+            // Then populate with current field data
+            setValue('label', editingField.label);
+            setValue('key', editingField.key);
+
+            if (editingField.fields) {
+                setValue('placeholder', editingField.fields.placeholder);
+                setValue('required', editingField.fields.required);
+                const fieldOpts = editingField.fields.options || [];
+                setOptions(fieldOpts.map((o: any) => typeof o === 'string' ? o : o.name || ''));
+            } else {
+                setValue('placeholder', editingField.placeholder);
+                setOptions([]);
+            }
+        }
+    }, [open, editingField, setValue, reset]);
+
     const handleClose = () => {
         setOpen(false);
-        reset();
-        setOptions([]);
+        // Don't reset form or clear editingField here - keep data for reopening
     };
 
     const handleAddOption = () => {
@@ -91,6 +112,10 @@ export function EditFieldDialog() {
 
         try {
             await update.mutateAsync(payload as any);
+            // Clear the editing field and reset form after successful save
+            setEditingField(null);
+            reset();
+            setOptions([]);
             handleClose();
         } catch (error) {
             // Error handled by mutation

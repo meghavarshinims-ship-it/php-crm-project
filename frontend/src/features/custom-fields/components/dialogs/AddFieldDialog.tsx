@@ -124,7 +124,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
         options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
       },
       sort_order: 0, // Backend might handle this or we need to calculate
-      deletable: false // Default
+      deletable: true // Default
     };
 
     try {

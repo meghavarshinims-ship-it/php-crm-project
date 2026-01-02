@@ -19,10 +19,9 @@ class CalendarBuilder extends Builder
     }
 
     
-    public function orderByLatestWithName()
+    public function orderByLatestWithName($sort_by)
     {
-        // Sort by date part of created_at (ignoring time), then by name
-        return $this->orderBy('name', 'asc');
+        return $this->orderBy('name', $sort_by);
     } 
     
     
@@ -90,25 +89,13 @@ class CalendarBuilder extends Builder
             $this->whereCustomUrl($filters->get('custom_url'));
         }
         if ($filters->has('sort_by') && $filters->get('sort_by')) {
-            $this->applySortingFromFilters($filters);
+            $this->orderByLatestWithName($filters->get('sort_by','asc'));
         }
 
         return $this;
     }
       
-    public function applySortingFromFilters($filters)
-    {
-        // Check if sorting parameters exist
-            $sortBy = $filters->get('sort_by');
-            $sortOrder = $filters->get('sort_order', 'asc'); // default to asc if not specified
-            
-            if ($sortBy === 'latest') {
-                // Latest data with names sorted ascending
-                $this->orderByLatestWithName();
-            } 
-
-        return $this;
-    }
+   
     public function search(string $term)
     {
         return $this->where(function ($query) use ($term) {

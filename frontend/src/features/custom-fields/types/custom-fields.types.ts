@@ -63,6 +63,7 @@ export interface CustomField {
     created_at: string;
     updated_at?: string;
     key: string;
+    sort_order?: number;
 }
 
 // ✅ Updated Folder interface to match your API
