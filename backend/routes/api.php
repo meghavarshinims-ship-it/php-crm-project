@@ -313,12 +313,18 @@ Route::prefix('v1')->group(function () {
             Route::get('/all', [CustomFolderController::class, 'indexByType']);
             Route::get('/types', [CustomFolderController::class, 'getTypes']);
             Route::post('/restore/{id}', [CustomFolderController::class, 'restore']);
+            Route::put('/bulk-update', [CustomFolderController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [CustomFolderController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [CustomFolderController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
         });
         Route::apiResource('custom-folders', CustomFolderController::class);
 
         Route::prefix('custom-folder-fields')->group(function () {
             Route::post('/restore/{id}', [CustomFolderFieldController::class, 'restore']);
+            Route::put('/bulk-update', [CustomFolderFieldController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [CustomFolderFieldController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [CustomFolderFieldController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderFieldController::class, 'onlyDeleted']);
         });
         Route::apiResource('custom-folder-fields', CustomFolderFieldController::class);
