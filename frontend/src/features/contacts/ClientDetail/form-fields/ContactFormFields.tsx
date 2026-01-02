@@ -91,7 +91,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                         />
                     </FormControl>
                     {(error || externalError) && (
-                        <div className="text-destructive text-sm">
+                        <div className="text-destructive text-xs">
                             {error?.message || externalError}
                         </div>
                     )}

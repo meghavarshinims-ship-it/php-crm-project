@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import React, { useState } from "react";
 import plusIcon from "@/assets/whatsappNumber/PlusIcon.svg";
 import { useTranslation } from "react-i18next";
+import { Input } from "@/components/ui/input";
 
 type Props = {
     searchedValue: string;
@@ -26,7 +27,7 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
         <div className="flex justify-end items-center w-full p-3 gap-3 bg-white">
             <div className="relative w-[320px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <input
+                <Input
                     type="text"
                     placeholder={t('whatsapp.search_number_or_company')}
                     value={searchInput}
@@ -40,12 +41,12 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
                             setSearchedValue(searchInput.trim());
                         }
                     }}
-                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full"
+                    className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full"
                 />
             </div>
             <Button
                 onClick={onAddClick}
-                className="text-sm px-5 py-2 font-semibold rounded-lg bg-[#444CE7] text-white hover:bg-[#373fc7] flex items-center gap-2"
+                className="text-sm px-5 py-2 font-semibold rounded-md bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2"
                 aria-label={t('whatsapp.add_number')}
                 disabled={loading}
             >
