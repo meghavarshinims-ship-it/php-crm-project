@@ -395,6 +395,7 @@
     "capabilities": "क्षमताएँ",
     "action": "क्रिया",
     "add_number": "नंबर जोड़ें",
+    "buy_phone_number": "फ़ोन नंबर खरीदें",
     "no_data_found": "कोई डेटा नहीं मिला",
     "delete": "हटाएँ",
     "connect_twillio": "ट्विलियो से कनेक्ट करें",

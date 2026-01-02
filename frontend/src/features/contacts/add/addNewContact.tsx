@@ -148,7 +148,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
               />
             </div>
             {fieldState.error && (
-              <div className='text-destructive absolute bottom-[-35px] flex items-center gap-1 text-[12px]'>
+              <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
                 <AlertCircle className='h-4 w-4' />
                 <span>{fieldState.error.message}</span>
               </div>
@@ -757,7 +757,7 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className='mb-2 text-lg font-semibold'>{t("contact.add_contact_form.primary_contact")}</h1>
               <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
+              <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
                   <Avatar className='h-16 w-16'>
                     <AvatarImage src={profileImage} alt='Profile left' />
@@ -1048,7 +1048,7 @@ function AddContact(): React.ReactElement {
                   name="owner_id"
                   rules={{ required: t("contact.add_contact_form.owner_required") }}
                   render={({ field, fieldState }) => (
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2">
                       <TeamMemberSearch
                         label={
                           <Label className='font-semibold'>
@@ -1076,7 +1076,7 @@ function AddContact(): React.ReactElement {
                   name="followers"
                   render={({ field }) => (
                     <TeamMemberMultiSelect
-                      label={t("contact.add_contact_form.followers")}
+                      label={<Label className='font-semibold'>{t("contact.add_contact_form.followers")}</Label>}
                       value={field.value ?? []}
                       onValueChange={(val) => {
                         const ownerId = form.getValues("owner_id");
@@ -1207,7 +1207,7 @@ function AddContact(): React.ReactElement {
                   label={t("contact.add_contact_form.zip_code")}
                   placeholder={t("contact.add_contact_form.placeholder_zip_code")}
                   form={form}
-                  className="h-15"
+                  className=""
                   rules={{
                     // required: {
                     //   value: true,

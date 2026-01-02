@@ -183,7 +183,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
     <div
       className={cn(
         'flex items-start gap-4 px-5 py-3 cursor-pointer hover:bg-muted/50 transition-colors border-b last:border-b-0',
-        !notification.is_read && 'bg-muted/30'
+        !notification.is_read && 'bg-[#f3f3ff]'
       )}
       onClick={onClick}
     >

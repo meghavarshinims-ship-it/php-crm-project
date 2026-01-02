@@ -395,6 +395,7 @@
     "capabilities": "Capacités",
     "action": "Action",
     "add_number": "Ajouter un numéro",
+    "buy_phone_number": "Acheter un numéro de téléphone",
     "no_data_found": "Aucune donnée trouvée",
     "delete": "Supprimer",
     "connect_twillio": "Connecter Twilio",

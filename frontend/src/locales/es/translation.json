@@ -3362,6 +3362,7 @@
     "capabilities": "Capacidades",
     "action": "Ação",
     "add_number": "Adicionar número",
+    "buy_phone_number": "Comprar número de teléfono",
     "no_data_found": "Nenhum dado encontrado",
     "delete": "Excluir",
     "connect_twillio": "Conectar Twilio",
