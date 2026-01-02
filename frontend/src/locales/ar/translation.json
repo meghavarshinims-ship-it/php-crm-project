@@ -395,6 +395,7 @@
     "capabilities": "القدرات",
     "action": "إجراء",
     "add_number": "إضافة رقم",
+    "buy_phone_number": "شراء رقم الهاتف",
     "no_data_found": "لا توجد بيانات",
     "delete": "حذف",
     "connect_twillio": "الاتصال بـ Twilio",
