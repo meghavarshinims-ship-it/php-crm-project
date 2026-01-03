@@ -112,6 +112,7 @@ use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\SavedRouteController;
 use App\Http\Controllers\Api\Customfields\CustomFolderController;
 use App\Http\Controllers\Api\Customfields\CustomFolderFieldController;
 
@@ -139,7 +140,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
-    Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+
 
 
 
@@ -306,6 +307,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
+        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
          Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
         });
@@ -615,6 +617,14 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
         Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
+
+        // Saved Routes
+        //----------------------------------
+        Route::apiResource("saved-routes", SavedRouteController::class);
+
+        // Geocoded Contacts for Route Planner
+        //----------------------------------
+        Route::get("contacts/geocoded", [\App\Http\Controllers\Api\GeocodedContactsController::class, "index"]);
 
         
         // Model Homes
