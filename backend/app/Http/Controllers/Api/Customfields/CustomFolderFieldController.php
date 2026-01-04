@@ -45,6 +45,11 @@ class CustomFolderFieldController extends Controller
             $query->where('label', 'like', '%' . $request->label . '%');
         }
 
+        // Filter by folder type
+        if ($request->filled('type')) {
+            $query->whereRelation('customFolder', 'type', $request->type);
+        }
+
         $perPage = min((int) $request->get('per_page', 10), 100);
 
         $data = $query
@@ -171,6 +176,11 @@ class CustomFolderFieldController extends Controller
         // Search by label (LIKE)
         if ($request->filled('label')) {
             $query->where('label', 'like', '%' . $request->label . '%');
+        }
+
+        // Filter by folder type
+        if ($request->filled('type')) {
+            $query->whereRelation('customFolder', 'type', $request->type);
         }
 
         $perPage = min((int) $request->get('per_page', 10), 100);
