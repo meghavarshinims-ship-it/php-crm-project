@@ -6,11 +6,17 @@ use Illuminate\Database\Seeder;
 use App\Models\Tenant\Customfields\CustomFolder;
 use App\Enums\CustomFolderType;
 use App\Models\Tenant\Customfields\CustomFolderField;
+use Illuminate\Support\Facades\Schema;
 
 class CustomFolderSeeder extends Seeder
 {
     public function run(): void
     {
+        Schema::disableForeignKeyConstraints();
+        CustomFolderField::truncate();
+        CustomFolder::truncate();
+        Schema::enableForeignKeyConstraints();
+
         $folders = [
             [
                 'key' => 'overview',
