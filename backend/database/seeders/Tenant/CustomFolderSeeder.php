@@ -58,6 +58,30 @@ class CustomFolderSeeder extends Seeder
                     'industry_type' => ['homeBuilder'],
                 ],
             ],
+            [
+                'key' => 'opportunity_buyer_details',
+                'type' => CustomFolderType::OPPORTUNITY,
+                'deletable' => false,
+                'fields' => [
+                    'collapsed' => false,
+                    'industry_type' => [],
+                    'labels' => [
+                        'homeBuilder' => 'Buyer Details',
+                        'default' => 'Contact Details',
+                    ],
+                ],
+            ],
+            [
+                'key' => 'opportunity_details',
+                'type' => CustomFolderType::OPPORTUNITY,
+                'deletable' => false,
+                'fields' => [
+                    'label' => 'Opportunity Details',
+                    'collapsed' => false,
+                    'industry_type' => [],
+                ],
+            ],
+            
         ];
 
         foreach ($folders as $folder) {
@@ -109,7 +133,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "multiple",
                     "placeholder" => "Select tags",
                     "options" => [],
-                    "api_url" => "/api/tags",
+                    "api_url" => "/tags",
                     "required" => false,
                     "value" => [],
                     "industry_type" => []
@@ -179,7 +203,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "single",
                     "placeholder" => "Select source",
                     "options" => [],
-                    "api_url" => "/api/sources",
+                    "api_url" => "/lead-sources",
                     "required" => false,
                     "value" => "",
                     "industry_type" => []
@@ -214,7 +238,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "single",
                     "placeholder" => "Select owner",
                     "options" => [],
-                    "api_url" => "/api/users",
+                    "api_url" => "/employees",
                     "required" => true,
                     "value" => "",
                     "industry_type" => []
@@ -233,7 +257,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "multiple",
                     "placeholder" => "Select followers",
                     "options" => [],
-                    "api_url" => "/api/users",
+                    "api_url" => "/employees",
                     "required" => false,
                     "value" => [],
                     "industry_type" => []
@@ -670,7 +694,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "single",
                     "placeholder" => "Select country",
                     "options" => [],
-                    "api_url" => "/api/v1/countries",
+                    "api_url" => "/countries",
                     "required" => false,
                     "value" => "",
                     "industry_type" => []
@@ -688,7 +712,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "single",
                     "placeholder" => "Select state",
                     "options" => [],
-                    "api_url" => "/api/v1/states",
+                    "api_url" => "/states",
                     "required" => false,
                     "value" => "",
                     "industry_type" => []
@@ -706,7 +730,7 @@ class CustomFolderSeeder extends Seeder
                     "selection_type" => "single",
                     "placeholder" => "Select city",
                     "options" => [],
-                    "api_url" => "/api/v1/cities",
+                    "api_url" => "/cities",
                     "required" => false,
                     "value" => "",
                     "industry_type" => []
@@ -897,6 +921,296 @@ class CustomFolderSeeder extends Seeder
                     "industry_type" => ['homeBuilder']
                 ],
                 'sort_order' => 4,
+                'deletable' => false,
+            ],
+            // Opportunity Buyer Details
+            [
+                'custom_folder_key' => 'opportunity_buyer_details',
+                'key' => 'primary_contact_name',
+                'label' => 'Primary Contact Name',
+                'fields' => [
+                    "label" => "Primary Contact Name",
+                    "input_type" => "text",
+                    "placeholder" => "Suresh Patel",
+                    "required" => true,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 1,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_buyer_details',
+                'key' => 'primary_email',
+                'label' => 'Primary Email',
+                'fields' => [
+                    "label" => "Primary Email",
+                    "input_type" => "email",
+                    "placeholder" => "suresh.patel@example.com",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 2,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_buyer_details',
+                'key' => 'primary_phone_no',
+                'label' => 'Primary Phone No',
+                'fields' => [
+                    "label" => "Primary Phone No",
+                    "input_type" => "phone",
+                    "placeholder" => "+998 87 766 55",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 3,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_buyer_details',
+                'key' => 'additional_contacts',
+                'label' => 'Additional Contacts',
+                'fields' => [
+                    "label" => "Additional Contacts",
+                    "input_type" => "text",
+                    "placeholder" => "Add Additional Contacts",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 4,
+                'deletable' => false,
+            ],
+            // Opportunity Details
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'opportunity_name',
+                'label' => 'Opportunity Name',
+                'fields' => [
+                    "label" => "Opportunity Name",
+                    "input_type" => "text",
+                    "placeholder" => "Mobile App Dev",
+                    "required" => true,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 1,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'pipeline_id',
+                'label' => 'Pipeline',
+                'fields' => [
+                    "label" => "Pipeline",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select pipeline",
+                    "api_url" => "/piplines",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 2,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'stage_id',
+                'label' => 'Stage',
+                'fields' => [
+                    "label" => "Stage",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select stage",
+                    "api_url" => "/opportunity-stages",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 3,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'status_id',
+                'label' => 'Status',
+                'fields' => [
+                    "label" => "Status",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select status",
+                    "api_url" => "/opportunity-statuses",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 4,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'opportunity_value',
+                'label' => 'Opportunity Value',
+                'fields' => [
+                    "label" => "Opportunity Value",
+                    "input_type" => "text",
+                    "placeholder" => "30000.00",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 5,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'owner_id',
+                'label' => 'Owner',
+                'fields' => [
+                    "label" => "Owner",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select owner",
+                    "api_url" => "/employees",
+                    "required" => true,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 6,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'followers',
+                'label' => 'Followers',
+                'fields' => [
+                    "label" => "Followers",
+                    "input_type" => "select",
+                    "selection_type" => "multiple",
+                    "placeholder" => "1 selected",
+                    "api_url" => "/employees",
+                    "required" => false,
+                    "value" => [],
+                    "industry_type" => []
+                ],
+                'sort_order' => 7,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'business_name',
+                'label' => 'Business Name',
+                'fields' => [
+                    "label" => "Business Name",
+                    "input_type" => "text",
+                    "placeholder" => "AppWorld Pvt Ltd",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 8,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'opportunity_source_id',
+                'label' => 'Opportunity Source',
+                'fields' => [
+                    "label" => "Opportunity Source",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select Source",
+                    "api_url" => "/lead-sources",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => []
+                ],
+                'sort_order' => 9,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'tags',
+                'label' => 'Tags',
+                'fields' => [
+                    "label" => "Tags",
+                    "input_type" => "select",
+                    "selection_type" => "multiple",
+                    "placeholder" => "2 selected",
+                    "api_url" => "/tags",
+                    "required" => false,
+                    "value" => [],
+                    "industry_type" => []
+                ],
+                'sort_order' => 10,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'follow_up_id',
+                'label' => 'Follow Up',
+                'fields' => [
+                    "label" => "Follow Up",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select Follow Up",
+                    "api_url" => "/follow-ups",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => ['homeBuilder']
+                ],
+                'sort_order' => 11,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'expected_closing_date',
+                'label' => 'Expected Closing Date',
+                'fields' => [
+                    "label" => "Expected Closing Date",
+                    "input_type" => "date",
+                    "placeholder" => "Pick a date",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => ['homeBuilder']
+                ],
+                'sort_order' => 12,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'estimated_move_in_date',
+                'label' => 'Estimated Move In Date',
+                'fields' => [
+                    "label" => "Estimated Move In Date",
+                    "input_type" => "date",
+                    "placeholder" => "Pick a date",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => ['homeBuilder']
+                ],
+                'sort_order' => 13,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'opportunity_details',
+                'key' => 'industry_id',
+                'label' => 'Industry',
+                'fields' => [
+                    "label" => "Industry",
+                    "input_type" => "select",
+                    "selection_type" => "single",
+                    "placeholder" => "Select Industry Type",
+                    "api_url" => "/industries",
+                    "required" => false,
+                    "value" => "",
+                    "industry_type" => ['homeBuilder']
+                ],
+                'sort_order' => 14,
                 'deletable' => false,
             ],
         ];
