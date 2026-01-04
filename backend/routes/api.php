@@ -461,6 +461,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
+        Route::get('/employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class, 'listEmployeesWithPipeline']);
 
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
