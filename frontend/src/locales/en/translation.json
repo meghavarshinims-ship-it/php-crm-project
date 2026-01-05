@@ -303,7 +303,10 @@
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
     "attachments": "Attachments",
-    "primary_no": "Primary No"
+    "primary_no": "Primary No",
+    "address": "Address",
+    "placeholder_address":"enter valid address"
+  
   },
   "import_export": {
     "export": "Export",
@@ -467,9 +470,9 @@
   "menu": {
     "main_menu": "Main Menu",
     "dashboard": "Dashboard",
-    "contact": "Contact",
-    "buyer": "Buyer",
-    "opportunity": "Opportunity",
+    "contact": "Contacts",
+    "buyer": "Buyers",
+    "opportunity": "Opportunities",
     "calendar": "Calendar",
     "assets": "Assets",
     "employee": "Employee",
@@ -479,13 +482,13 @@
     "sites": "Sites",
     "marketing": "Marketing",
     "automation": "Automation",
-    "sequence": "Sequence",
+    "sequence": "Sequences",
     "emailtemplates": "Email templates",
     "reports": "Reports",
-    "leadconversion": "Lead Conversion",
-    "salesmonthreport": "Sales Month Report",
-    "lostdealsreport": "Lost Deals Report",
-    "convertionreport": "Contact to Opportunity Conversion Report",
+    "leadconversion": "Lead Conversion Reports",
+    "salesmonthreport": "Sales Month Reports",
+    "lostdealsreport": "Lost Deals Reports",
+    "convertionreport": "Contact to Opportunity Conversion Reports",
     "settings": "Settings",
     "company": "Company",
     "roles&permission": "Roles & Permission",
@@ -548,8 +551,8 @@
     "placeholder_realtor": "Enter Realtor",
     "reset": "Reset",
     "apply": "Apply",
-    "contacts_page_title": "Contact",
-    "buyer_page_title": "Buyer",
+    "contacts_page_title": "Contacts",
+    "buyer_page_title": "Buyers",
     "primary_contact": "Primary Contact",
     "profile_picture": "Profile Picture",
     "upload": "Upload",
@@ -1691,7 +1694,7 @@
   },
   "sequence": {
     "sequence_header": "Sequences",
-    "sequence_list": "Sequence List",
+    "sequence_list": "Sequences List",
     "sequence_create": "Create Sequence",
     "label_title": "Title",
     "label_total_enrolled": " Total Enrolled",
@@ -2821,7 +2824,7 @@
     "capital_folder_name": "Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
-    "header_opportunity": "Opportunity",
+    "header_opportunity": "Opportunities",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
     "sucess_pipeline": "Pipeline deleted successfully",
