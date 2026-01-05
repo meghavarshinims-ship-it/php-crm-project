@@ -451,6 +451,8 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'listDropDown']);
+        
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -536,6 +538,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/get-communities', 'getCommunity');
         });
 
+        Route::get("notification-count", [NotificationController::class, "notificationCount"]);
+        
         //Notifications Routes
         Route::prefix('notifications')->group(function () {
             // List all notifications with filters + pagination
@@ -766,6 +770,10 @@ Route::prefix('v1')->group(function () {
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
+        Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
+        Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
+        Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
+        Route::get('/appointment_list', [CalendarAppointmentController::class, 'appointment_list']);
 
          Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);

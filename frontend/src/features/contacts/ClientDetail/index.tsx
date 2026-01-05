@@ -7,7 +7,7 @@ import { useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
-import { checkCanSendCustomMessage, getContactById } from '@/api/contact';
+import { checkCanSendCustomMessage, getContactEditById } from '@/api/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { transformContactData } from '../components/ContactTable/table';
@@ -43,7 +43,7 @@ function ClientDetail() {
     if (!isValidContactId) return;
 
     const fetchContactById = async () => {
-      const response = await getContactById(contactId, i18n.language);
+      const response = await getContactEditById(contactId, i18n.language);
       const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
       setSelectedRowsState(data)
       const whatsConfig = await checkCanSendCustomMessage(contactId)
@@ -51,7 +51,7 @@ function ClientDetail() {
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);
- 
+
   if (!isValidContactId) {
     return (
       <>
@@ -73,8 +73,8 @@ function ClientDetail() {
   return (
     <>
       <Header fixed>
-      <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
-      <div className='ml-auto flex items-center space-x-4'>
+        <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
+        <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
         </div>
       </Header>

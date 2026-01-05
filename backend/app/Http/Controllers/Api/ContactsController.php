@@ -9,11 +9,13 @@ use App\Http\Requests\DeleteContactsRequest;
 use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
+use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 use App\Services\EmailSequenceService;
+use App\Helpers\DynamicTranslator;
 
 class ContactsController extends Controller
 {
@@ -103,6 +105,134 @@ class ContactsController extends Controller
         ]);
 
     }
+    public function listContacts(Request $request)
+    {
+        $user  = $request->user();
+        $data  = $request->all();
+        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); // Cap at 100
+        $lang  = $request->get('lang', 'en');
+        $translate = true;
+
+        $request->merge([
+            'view'        => 'contact_list',
+            'translation' => $translate,
+            'lang'        => $lang,
+        ]);
+
+        $roleSlug = $user?->role?->slug;
+
+        // Build optimized query
+        $query = Contact::query()
+            ->select([
+                'contacts.id',
+                'contacts.first_name',
+                'contacts.last_name',
+                'contacts.email',
+                'contacts.phone_no',
+                'contacts.home_phone_no',
+                'contacts.office_no',
+                'contacts.status',
+                'contacts.priority',
+                'contacts.agent_id',
+                'contacts.created_at',
+                'contacts.updated_at',
+                'contacts.last_contacted_at',
+            ])
+            // Optimized eager loading - only load what's needed
+            ->with([
+                'agent' => function ($query) {
+                    $query->select('id', 'first_name', 'last_name', 'profile_picture')
+                        ->withOnly([]); // Prevent loading nested relations
+                },
+                'tags' => function ($query) {
+                    $query->select('tags.id', 'tags.name')
+                        ->wherePivot('deleted_at', null); // Exclude soft-deleted pivot records
+                },
+                // Optimize media loading
+                'media' => function ($query) {
+                    $query->where('collection_name', 'profile')
+                        ->select('id', 'model_id', 'model_type', 'file_name', 'disk', 'collection_name');
+                }
+            ]);
+            
+        // Apply custom filters & Base filters
+        $contacts = $query->applyFilters($data)
+            ->where('contacts.record_status', 1)
+            // Role-based filtering
+            ->when(
+                $roleSlug === 'general_user',
+                fn ($q) => $q->where('contacts.agent_id', $user->id)
+            )
+            // Optimize ordering - use indexed column
+            ->orderBy('contacts.id', 'desc') // Changed to DESC for latest first
+            // Use cursor pagination for better performance
+            ->cursorPaginate($limit);
+
+        // Transform response manually to avoid Resource overhead
+        // Optimization: Use scalar values where possible to reduce memory usage in large collections
+        $items = collect($contacts->items())->map(function ($contact) use ($translate, $lang) {
+            $firstName = $contact->first_name;
+            $lastName = $contact->last_name;
+            
+            if ($translate) {
+                if ($firstName) {
+                    $firstName = DynamicTranslator::auto_translate($firstName, $lang);
+                }
+                if ($lastName) {
+                    $lastName = DynamicTranslator::auto_translate($lastName, $lang);
+                }
+            }
+
+            return [
+                "id" => $contact->id,
+                "first_name" => $firstName,
+                "last_name" => $lastName ?? '',
+                "email" => $contact->email,
+                "phone_no" => $contact->phone_no,
+                "home_phone_no" => $contact->home_phone_no,
+                "office_no" => $contact->office_no,
+                "status" => $contact->status,
+                "priority" => $contact->priority,
+                "profile" => $contact->profile,
+                // optimized formatting - only format if value exists
+                "formatted_created_at" => $contact->created_at ? 
+                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->created_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->created_at, 'M d, Y h:i a')) 
+                    : null,
+                "formatted_last_contacted_at" => $contact->last_contacted_at ? 
+                    ($translate ? DynamicTranslator::auto_translate(refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a'), $lang) : refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a')) 
+                    : null,
+                "agent" => $contact->agent ? [
+                    "id" => $contact->agent->id,
+                    "first_name" => ($translate && $contact->agent->first_name) ? DynamicTranslator::auto_translate($contact->agent->first_name, $lang) : $contact->agent->first_name,
+                    "last_name" => ($translate && $contact->agent->last_name) ? DynamicTranslator::auto_translate($contact->agent->last_name, $lang) : $contact->agent->last_name,
+                    "profile_picture" => $contact->agent->profile_picture,
+                ] : null,
+                "tags" => $contact->tags->map(function ($tag) use ($translate, $lang) {
+                    return [
+                        "id" => $tag->id,
+                        "name" => ($translate && $tag->name) ? DynamicTranslator::auto_translate($tag->name, $lang) : $tag->name
+                    ];
+                }),
+            ];
+        });
+
+        return response()->json([
+            'code'    => 200,
+            'message' => 'Contacts retrieved successfully',
+            'data'    => $items,
+            'meta'    => [
+                'per_page'    => $contacts->perPage(),
+                'next_cursor' => $contacts->nextCursor()?->encode(),
+                'prev_cursor' => $contacts->previousCursor()?->encode(),
+                'has_more'    => $contacts->hasMorePages(),
+            ],
+            'links'   => [
+                'next' => $contacts->nextPageUrl(),
+                'prev' => $contacts->previousPageUrl(),
+            ],
+        ], 200);
+    }
+
     private function buildCursorLinks($data, $request)
     {
         return [
@@ -167,6 +297,26 @@ class ContactsController extends Controller
         $contact = new ContactResource($contact);
 
         return apiResponse(200, "Contact retrived successfully", $contact);
+    }
+    public function showForEdit(Request $request, Contact $contact)
+    {
+        $lang = $request->get('lang', 'en');
+
+        // Explicit eager loading (ONLY what UI needs)
+        $contact->load([
+            'tags:id,name',
+            'followers:id',
+            'secondaryContact:id,contact_id,first_name,last_name,email,mobile_no,relationship',
+            'realtorInfo:id,contact_id,first_name,last_name,email,phone_no,brokerage,comment',
+            'homeRequirements:id',
+            'source_details:id,name',
+        ]);
+
+        return apiResponse(
+            200,
+            'Contact details fetched successfully',
+            new ContactEditResource($contact, $lang)
+        );
     }
 
     /**

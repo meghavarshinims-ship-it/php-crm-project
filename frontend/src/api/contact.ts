@@ -10,7 +10,7 @@ import { Contact } from '@/types/contact'
 export const getContacts = async (
   params?: Record<string, string> | URLSearchParams
 ): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`/contacts`, {
+  const { data } = await axios.get<{ data: Contact[] }>(`/contacts_list`, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -36,6 +36,11 @@ export const getContactsForAppointment = async (
 
 export const getContactById = async (id: number, lang?: string) => {
   const { data } = await axios.get(`/contacts/${id}`, { params: { lang } })
+  return data.data
+}
+
+export const getContactEditById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/edit_contact_details/${id}`, { params: { lang } })
   return data.data
 }
 
@@ -75,7 +80,7 @@ export const getContactsByPage = async (
 
 export const getContactsMetaData = async (params?: any) => {
   const queryParams = new URLSearchParams(params || {});
-  const url = `/contacts?${queryParams.toString()}`;
+  const url = `/contacts_list?${queryParams.toString()}`;
 
   const { data } = await axios.get(url);
   return {
@@ -214,6 +219,11 @@ export const addAppointment = async (body: any) => {
 
 export const getAppointments = async (id: number, lang?: string) => {
   const { data } = await axios.get(`/calendar-appointment?contact=${id}`, { params: { lang } })
+  return data.data
+}
+
+export const getContactAppointments = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/appointment_list?contact=${id}`, { params: { lang } })
   return data.data
 }
 
