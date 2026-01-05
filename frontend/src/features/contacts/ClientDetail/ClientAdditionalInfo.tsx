@@ -784,8 +784,12 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                 } else if (error?.message) {
                     errorMsg = error.message;
                 }
-
-                toast.error(errorMsg, { duration: 3000 });
+                toast.error(
+                    typeof errorMsg === "string" && errorMsg.trim()
+                        ? errorMsg
+                        : t('contact.details.sms.message_send_failed'),
+                    { duration: 3000 }
+                );
             } finally {
                 setIsLoading(false);
             }

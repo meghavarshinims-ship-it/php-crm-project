@@ -25,6 +25,7 @@ import { sendInvoiceRemainder } from "../api/invoice"
 import { useAuth } from "@/context/AuthContext"
 import { useDownloadInvoicePDF } from "../hooks/useInvoice"
 
+
 export interface Invoice {
   id: number
   company_id: number
@@ -61,7 +62,8 @@ const colorMap = {
   },
 };
 
-const getStatusLabelMap = (t: any): Record<string, keyof typeof colorMap> => ({  paid: "Paid",
+const getStatusLabelMap = (t: any): Record<string, keyof typeof colorMap> => ({
+  paid: "Paid",
   unpaid: t("invoice.pending"), // Translate here
   partially_paid: t("invoice.partially_paid"),
   overdue: t("invoice.over_due"),
@@ -377,7 +379,7 @@ export const getInvoiceColumns = (t: any): ColumnDef<Invoice, any>[] => [
     cell: ({ row }) => {
       const status = row.original.status; // 'paid', 'unpaid', etc.
 
-const uiStatus = getStatusLabelMap(t)[status] ?? "Pending";
+      const uiStatus = getStatusLabelMap(t)[status] ?? "Pending";
       const colors = colorMap[uiStatus] ?? colorMap["Pending"];
 
       return (

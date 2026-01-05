@@ -10,24 +10,19 @@ use App\Models\City;
 
 class SyncCountryCityStateCommand extends Command
 {
-    protected $signature = 'sync-country-city-state';
-    protected $description = 'Fetch countries, states, and cities and insert them into the master MySQL database (fresh import)';
+    protected $signature = 'sync-country-city-state {--country= : Specific country name to sync}';
+    protected $description = 'Fetch countries, states, and cities and insert them into the master MySQL database';
 
     public function handle()
     {
-        $this->info('🚀 Starting fresh country, state, city sync...');
+        $countryFilter = $this->option('country');
+        $this->info('🚀 Starting country, state, city sync' . ($countryFilter ? " for: {$countryFilter}" : "...") );
 
         ini_set('max_execution_time', 0); // unlimited execution time
 
-        // 🔹 Truncate existing data
-        // City::truncate();
-        // State::truncate();
-        // Country::truncate();
-        // $this->info('🗑️ Existing data truncated');
-
-        // Step 1: Import all countries first
-        $this->info('📦 Step 1: Importing all countries...');
-        $countries = $this->importCountries();
+        // Step 1: Import all countries first (or filtered)
+        $this->info('📦 Step 1: Importing countries...');
+        $countries = $this->importCountries($countryFilter);
         
         if (empty($countries)) {
             $this->error('❌ No countries found or failed to fetch countries');
@@ -35,19 +30,24 @@ class SyncCountryCityStateCommand extends Command
         }
 
         // Step 2: Import all states for all countries
-        $this->info('📦 Step 2: Importing all states...');
+        $this->info('📦 Step 2: Importing states...');
         $this->importStates($countries);
 
         // Step 3: Import all cities for all states
-        $this->info('📦 Step 3: Importing all cities...');
+        $this->info('📦 Step 3: Importing cities...');
         $this->importCities($countries);
 
-        $this->info('🎉 Fresh Country, State, City import completed successfully!');
+        $this->info('🎉 Sync completed successfully!');
     }
 
-    protected function importCountries()
+
+    protected function importCountries($filter = null)
     {
-        $response = Http::timeout(120)->get('https://countriesnow.space/api/v0.1/countries/iso');
+        $response = Http::timeout(120)
+            ->when(config('app.env') !== 'production', function ($http) {
+                return $http->withoutVerifying();
+            })
+            ->get('https://countriesnow.space/api/v0.1/countries/iso');
 
         if ($response->failed()) {
             $this->error('❌ Failed to fetch countries');
@@ -58,6 +58,11 @@ class SyncCountryCityStateCommand extends Command
         $importedCountries = [];
 
         foreach ($countriesData as $countryData) {
+            // Apply filter if provided
+            if ($filter && strtolower($countryData['name']) !== strtolower($filter)) {
+                continue;
+            }
+
             try {
                 // Check if country already exists
                 $country = Country::where('name', $countryData['name'])->first();
@@ -82,6 +87,7 @@ class SyncCountryCityStateCommand extends Command
         return $importedCountries;
     }
 
+
     protected function importStates($countries)
     {
         $totalCountries = count($countries);
@@ -92,9 +98,13 @@ class SyncCountryCityStateCommand extends Command
             $this->info("🌍 Processing states for: {$countryName} ({$processed}/{$totalCountries})");
 
             try {
-                $stateResponse = Http::timeout(120)->post('https://countriesnow.space/api/v0.1/countries/states', [
-                    'country' => $countryName,
-                ]);
+                $stateResponse = Http::timeout(120)
+                    ->when(config('app.env') !== 'production', function ($http) {
+                        return $http->withoutVerifying();
+                    })
+                    ->post('https://countriesnow.space/api/v0.1/countries/states', [
+                        'country' => $countryName,
+                    ]);
 
                 if ($stateResponse->failed()) {
                     $this->error('❌ Failed to fetch states for ' . $countryName);
@@ -157,10 +167,14 @@ class SyncCountryCityStateCommand extends Command
                     $this->info("  🔄 Processing cities for state: {$state->name} ({$stateProcessed}/{$totalStates})");
 
                     try {
-                        $cityResponse = Http::timeout(120)->post('https://countriesnow.space/api/v0.1/countries/state/cities', [
-                            'country' => $countryName,
-                            'state' => $state->name,
-                        ]);
+                        $cityResponse = Http::timeout(120)
+                            ->when(config('app.env') !== 'production', function ($http) {
+                                return $http->withoutVerifying();
+                            })
+                            ->post('https://countriesnow.space/api/v0.1/countries/state/cities', [
+                                'country' => $countryName,
+                                'state' => $state->name,
+                            ]);
 
                         if ($cityResponse->failed()) {
                             $this->error('    ❌ Failed to fetch cities for state: ' . $state->name);

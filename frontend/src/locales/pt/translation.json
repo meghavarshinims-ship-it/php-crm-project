@@ -393,6 +393,7 @@
     "capabilities": "Capacidades",
     "action": "Ação",
     "add_number": "Adicionar número",
+    "buy_phone_number": "Comprar número de telefone",
     "no_data_found": "Nenhum dado encontrado",
     "delete": "Eliminar",
     "connect_twillio": "Ligar ao Twilio",

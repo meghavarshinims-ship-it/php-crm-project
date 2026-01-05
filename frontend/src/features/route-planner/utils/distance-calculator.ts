@@ -14,14 +14,23 @@ export function calculateEuclideanDistance(
 ): number {
   // Convert degrees to radians
   const R = 6371 // Earth's radius in kilometers
-  const dLat = ((lat2 - lat1) * Math.PI) / 180
-  const dLng = ((lng2 - lng1) * Math.PI) / 180
+  const lat1Num = Number(lat1)
+  const lng1Num = Number(lng1)
+  const lat2Num = Number(lat2)
+  const lng2Num = Number(lng2)
+
+  if (isNaN(lat1Num) || isNaN(lng1Num) || isNaN(lat2Num) || isNaN(lng2Num)) {
+    return 0
+  }
+
+  const dLat = ((lat2Num - lat1Num) * Math.PI) / 180
+  const dLng = ((lng2Num - lng1Num) * Math.PI) / 180
 
   // Haversine formula (more accurate than simple Euclidean for geographic coordinates)
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
+    Math.cos((lat1Num * Math.PI) / 180) *
+      Math.cos((lat2Num * Math.PI) / 180) *
       Math.sin(dLng / 2) *
       Math.sin(dLng / 2)
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
