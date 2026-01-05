@@ -39,7 +39,6 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
-  CustomFieldsIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
