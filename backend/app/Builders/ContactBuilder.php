@@ -19,13 +19,37 @@ class ContactBuilder extends Builder
 
     public function whereSearch($search)
     {
-        return $this->where(function ($query) use ($search) {
-            $query->where('first_name', 'LIKE', '' . $search . '%');
-             //   ->orWhere('last_name', 'LIKE', '%' . $search . '%')
-           //     ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
-             //   ->orWhere('phone_no', 'LIKE', '%' . $search . '%')
-              //  ->orWhere('email', 'LIKE', '%' . $search . '%');
+
+    
+      /*  return $this->where(function ($query) use ($search) {
+            $query->where('first_name', 'LIKE', '' . $search . '%')
+               ->orWhere('last_name', 'LIKE', '%' . $search . '%')
+                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
+                ->orWhere('phone_no', 'LIKE', '%' . $search . '%')
+                ->orWhere('email', 'LIKE', '%' . $search . '%');
+        });*/
+
+         return $this->where(function ($query) use ($search) {
+
+        
+            $cleanSearch = preg_replace('/[^\p{L}\p{N}\s]/u', '', $search);
+
+            if (mb_strlen($cleanSearch) >= 2) {
+                $query->whereRaw(
+                    "MATCH(first_name, last_name, email) AGAINST (? IN BOOLEAN MODE)",
+                    [$cleanSearch . '*']
+                );
+            }
+
+            $query->orWhere('first_name', 'LIKE', $search . '%')
+                ->orWhere('last_name', 'LIKE', $search . '%')
+                ->orWhere('email', 'LIKE', $search . '%');
+            if (preg_match('/^[0-9+\-\s]+$/', $search)) {
+                $query->orWhere('phone_no', 'LIKE', $search . '%');
+            }
         });
+
+
     }
 
     public function whereSearchName($search)

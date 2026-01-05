@@ -164,8 +164,8 @@ export function ProfileDropdown() {
       const name = data?.name || '';
       setCompanyName(name);
     })
-    .catch((err) => {
-      console.error('Failed to fetch company name', err);
+    .catch((_) => {
+     
     });
 
 }, [i18n.language]);
