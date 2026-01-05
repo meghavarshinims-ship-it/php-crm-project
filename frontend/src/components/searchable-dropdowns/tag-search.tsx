@@ -335,7 +335,7 @@ export const TagMultiSelect = ({
             />
 
             {errorMessage && (
-                <p className="text-destructive mt-1 text-sm">{errorMessage}</p>
+                <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
             )}
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="sm:max-w-[425px]">

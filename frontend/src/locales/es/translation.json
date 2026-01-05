@@ -626,7 +626,7 @@
         "text": "Mensaje",
         "email": "Correo",
         "notes": "Notas",
-        "task": "Tarea",
+        "tasks": "Tareas",
         "docs": "Documento"
       },
       "calls": {
@@ -1290,7 +1290,7 @@
   "product_list": {
     "label_product_name": "Nombre del producto",
     "label_product_code": "Código del producto",
-    "label_product_active": "Producto activo",
+    "label_product_active": "Estado del producto",
     "label_product_owner": "Propietario del producto",
     "button_add_product": "Agregar producto",
     "product_header": "Centro de Productos",
@@ -1340,6 +1340,8 @@
     "placeholder_description": "Ingrese una descripción detallada del producto",
     "product_sucess": "Producto guardado con éxito",
     "product_update_success": "Producto actualizado con éxito",
+    "product_deleted_success": "Producto eliminado con éxito",
+    "products_deleted_success": "Productos eliminados con éxito",
     "active": "Activo",
     "inactive": "Inactivo",
     "manufacture_1": "Fabricante 1",
@@ -1451,7 +1453,9 @@
       "product_owner_required": "El propietario del producto es obligatorio",
       "product_code_required": "El código del producto es obligatorio",
       "product_active_required": "El estado del producto es obligatorio",
-      "product_name_required": "El nombre del producto es obligatorio"
+      "product_name_required": "El nombre del producto es obligatorio",
+      "product_name_min": "El nombre del producto debe tener al menos 3 caracteres",
+      "product_name_max": "El nombre del producto no debe exceder los 50 caracteres"
     }
   },
   "sequence": {
@@ -1468,6 +1472,7 @@
     "label_bounced": "Rebotado",
     "label_owner": "Propietario",
     "label_created_on": "Creado el",
+    "label_updated_on": "Actualizado el",
     "label_status": "Estado",
     "label_enabled/disabled": "Habilitado / Deshabilitado",
     "label_actions": "Acciones",
@@ -1577,6 +1582,11 @@
     "learn_more": "Aprender Más",
     "sender_details": "Detalles del Remitente",
     "contact": "Contacto",
+    "edit_template": "Editar plantilla",
+    "editing": "Editando",
+    "html_content": "Contenido HTML",
+    "no_template_load": "No se cargó ninguna plantilla",
+    "whatsapp_required": "La plantilla de WhatsApp es obligatoria",
     "queue": {
       "monday": "Lunes",
       "tuesday": "Martes",
@@ -3275,10 +3285,10 @@
       "title_edit": "Editar Empresa",
       "logo_alt": "Logo de la Empresa",
       "logo_label": "Logo de la Empresa",
-      "logo_help": "Compatible con PNG, JPG, GIF de menos de 2MB.",
+      "logo_help": "Admite archivos PNG, JPG y GIF de hasta 2 MB",
       "favicon_alt": "Favicon de la Empresa",
       "favicon_label": "Favicon de la Empresa",
-      "favicon_help": "Compatible con PNG, JPG, GIF de menos de 512KB.",
+      "favicon_help": "Admite archivos PNG, JPG y GIF de hasta 512 KB.",
       "reseller_label": "Nombre del Revendedor",
       "reseller_placeholder": "Seleccionar Revendedor",
       "reseller_search": "Buscar Revendedor...",
@@ -3352,6 +3362,7 @@
     "capabilities": "Capacidades",
     "action": "Ação",
     "add_number": "Adicionar número",
+    "buy_phone_number": "Comprar número de teléfono",
     "no_data_found": "Nenhum dado encontrado",
     "delete": "Excluir",
     "connect_twillio": "Conectar Twilio",
@@ -3422,10 +3433,10 @@
       "title_edit": "Editar Revendedor",
       "logo_alt": "Logo del Revendedor",
       "logo_label": "Logo del Revendedor",
-      "logo_help": "Compatible con PNG, JPG, GIF de menos de 2MB.",
+      "logo_help": "Admite archivos PNG, JPG y GIF de hasta 2 MB.",
       "favicon_alt": "Favicon del Revendedor",
       "favicon_label": "Favicon del Revendedor",
-      "favicon_help": "Compatible con PNG, JPG de menos de 512KB.",
+      "favicon_help": "Admite archivos PNG, JPG y GIF de hasta 512 KB.",
       "sections": {
         "business_details": "Detalles del Negocio"
       },

@@ -395,6 +395,7 @@
     "capabilities": "القدرات",
     "action": "إجراء",
     "add_number": "إضافة رقم",
+    "buy_phone_number": "شراء رقم الهاتف",
     "no_data_found": "لا توجد بيانات",
     "delete": "حذف",
     "connect_twillio": "الاتصال بـ Twilio",
@@ -1378,7 +1379,7 @@
   "product_list": {
     "label_product_name": "اسم المنتج",
     "label_product_code": "رمز المنتج",
-    "label_product_active": "المنتج نشط",
+    "label_product_active": "حالة المنتج",
     "label_product_owner": "مالك المنتج",
     "button_add_product": "إضافة منتج",
     "product_header": "مركز المنتجات",
@@ -1427,7 +1428,9 @@
     "placeholder_handler": "اختر المسؤول",
     "placeholder_description": "أدخل وصفًا تفصيليًا للمنتج",
     "product_sucess": "تم حفظ المنتج بنجاح",
-    "product_update_sucess": "تم تحديث المنتج بنجاح",
+    "product_update_success": "تم تحديث المنتج بنجاح",
+    "product_deleted_success": "تم حذف المنتج بنجاح",
+    "products_deleted_success": "تم حذف المنتجات بنجاح",
     "active": "نشط",
     "inactive": "غير نشط",
     "manufacture_1": "المصنّع 1",
@@ -1543,7 +1546,9 @@
       "product_owner_required": "مالك المنتج مطلوب",
       "product_code_required": "رمز المنتج مطلوب",
       "product_active_required": "حالة المنتج مطلوبة",
-      "product_name_required": "اسم المنتج مطلوب"
+      "product_name_required": "اسم المنتج مطلوب",
+      "product_name_min": "اسم المنتج يجب أن يكون على الأقل 3 أحرف",
+      "product_name_max": "اسم المنتج يجب ألا يتجاوز 50 حرفًا"
     }
   },
   "sequence": {
@@ -1669,6 +1674,12 @@
     "learn_more": "تعلم المزيد",
     "sender_details": "تفاصيل المرسل",
     "contact": "جهة اتصال",
+    "edit_template": "تحرير القالب",
+    "editing": "جارٍ التحرير",
+    "html_content": "محتوى HTML",
+    "no_template_load": "لم يتم تحميل أي قالب",
+    "whatsapp_required": "قالب واتساب مطلوب",
+    "email_sucess": "تم حذف قالب البريد الإلكتروني بنجاح",
     "queue": {
       "monday": "الاثنين",
       "tuesday": "الثلاثاء",
@@ -3601,10 +3612,10 @@
       "title_edit": "تعديل شركة",
       "logo_alt": "شعار الشركة",
       "logo_label": "شعار الشركة",
-      "logo_help": "يدعم بي إن جي أو جي بي جي أو جيف بحد أقصى ٢ ميجابايت.",
+      "logo_help": "يدعم ملفات PNG و JPG و GIF بحجم يصل إلى 2 ميجابايت",
       "favicon_alt": "أيقونة الشركة",
       "favicon_label": "أيقونة الشركة",
-      "favicon_help": "يدعم بي إن جي أو جي بي جي أو جيف بحد أقصى ٥١٢ كيلوبايت.",
+      "favicon_help": "يدعم ملفات PNG و JPG و GIF حتى حجم 512 كيلوبايت.",
       "reseller_label": "اسم الموزع",
       "reseller_placeholder": "اختر الموزع",
       "reseller_search": "ابحث عن موزع...",
@@ -3710,10 +3721,10 @@
       "title_edit": "تعديل موزع",
       "logo_alt": "شعار الموزع",
       "logo_label": "شعار الموزع",
-      "logo_help": "ندعم بي إن جي أو جي بي جي أو جيف بحد أقصى ٢ ميجابايت.",
+      "logo_help": "يدعم ملفات PNG و JPG و GIF بحجم يصل إلى 2 ميجابايت",
       "favicon_alt": "أيقونة الموزع",
       "favicon_label": "أيقونة الموزع",
-      "favicon_help": "ندعم بي إن جي أو جي بي جي بحد أقصى ٥١٢ كيلوبايت.",
+      "favicon_help": "يدعم ملفات PNG و JPG و GIF حتى حجم 512 كيلوبايت.",
       "sections": {
         "business_details": "تفاصيل العمل"
       },

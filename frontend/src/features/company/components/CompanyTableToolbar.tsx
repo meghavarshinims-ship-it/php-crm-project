@@ -34,7 +34,8 @@ const CompanyTableToolbar: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSearch?.(e.target.value)
+    const keyword = e.target.value.replace(/[^a-zA-Z0-9 ]/g, '');
+    onSearch?.(keyword);
   }
 
   // const handlePackageChange = (value: string) => {

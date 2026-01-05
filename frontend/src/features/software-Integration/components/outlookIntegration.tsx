@@ -349,7 +349,7 @@ export default function OutlookIntegration() {
                                         >
                                             {switching
                                                 ? t("software_integration.gmail_outlook.switching")
-                                                : `${t("software_integration.gmail_outlook.manage_account")} (${accounts.length})`}
+                                                : `${t("software_integration.gmail_outlook.manage_account")}`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>

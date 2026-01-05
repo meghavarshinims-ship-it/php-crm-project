@@ -35,9 +35,17 @@ class PiplineController extends Controller
                 if($role=='super_admin' || $role=='administrator'){
                 }
                 else{
-                    return $q->where('piplines.created_by',$loggedin_id)
-                    ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
-                      $shareQuery->where('user_id', $loggedin_id);
+                    return $q->where(function ($query) use ($loggedin_id) {
+                        $query->where('piplines.created_by', $loggedin_id)
+                              ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
+                                  $shareQuery->where('user_id', $loggedin_id);
+                              })
+                              ->orWhereHas('opportunities', function ($oppQuery) use ($loggedin_id) {
+                                  $oppQuery->where('owner_id', $loggedin_id)
+                                           ->orWhereHas('followers', function ($followerQuery) use ($loggedin_id) {
+                                               $followerQuery->where('employees.id', $loggedin_id);
+                                           });
+                              });
                     });
                 }
             })

@@ -784,8 +784,12 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                 } else if (error?.message) {
                     errorMsg = error.message;
                 }
-
-                toast.error(errorMsg, { duration: 3000 });
+                toast.error(
+                    typeof errorMsg === "string" && errorMsg.trim()
+                        ? errorMsg
+                        : t('contact.details.sms.message_send_failed'),
+                    { duration: 3000 }
+                );
             } finally {
                 setIsLoading(false);
             }
@@ -1044,7 +1048,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
                                                 <p className="font-semibold text-xs">{t("contact.details.whatsapp_messanger.template_miss_msg")}</p>
-                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">{t("contact.details.whatsapp_messanger.use_template")}</p>
+                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold w-[96px]">{t("contact.details.whatsapp_messanger.use_template")}</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -1679,7 +1683,14 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                         </div>
                     </div>
 
-                    <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-2">
+                    <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-2 w-full md:w-auto">
+                        <Eye
+                            className="w-4 h-4 text-gray-400 sm:hidden"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                setOpen(true)
+                            }}
+                        />
                         <Button
                             variant="ghost"
                             size="icon"
@@ -1690,13 +1701,6 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                         >
                             <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
                         </Button>
-                        <Eye
-                            className="w-4 h-4 text-gray-400 sm:hidden"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                setOpen(true)
-                            }}
-                        />
                     </div>
                 </div>
             </div>
@@ -1924,7 +1928,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
         { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: t("contact.details.tabs.task"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "task", label: t("contact.details.tabs.tasks"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 

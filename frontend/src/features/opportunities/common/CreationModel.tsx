@@ -177,9 +177,27 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.innerHTML || "")
-                    }
+                    // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    //     setBodyText(e.currentTarget.innerHTML || "")
+                    // }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                        const el = e.currentTarget;
+                        const html = el.innerHTML;
+
+                        // Normalize invisible content produced by contentEditable
+                        const cleaned = html
+                        .replace(/<br>/g, "")
+                        .replace(/&nbsp;/g, "")
+                        .replace(/<div><\/div>/g, "")
+                        .trim();
+
+                        if (!cleaned) {
+                            el.innerHTML = "";
+                            setBodyText("");
+                        } else {
+                            setBodyText(html);
+                        }
+                    }}
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
@@ -556,22 +574,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
-                    onChange={(time) => {
+                         onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
-
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
                         setTaskReq(prev => ({
                             ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
+                            slot: { start_time: time, end_time: endTime }
+                        }));
                     }}
                 />
 
@@ -579,14 +591,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
-                    disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
+                    disabled={true}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
-                            ...prev,
-                            slot: { ...prev.slot, end_time: e }
-                        }))
-                    }}
+                    // onChange={(e) => {
+                    //     setTaskReq((prev) => ({
+                    //         ...prev,
+                    //         slot: { ...prev.slot, end_time: e }
+                    //     }))
+                    // }}
                 />
             </div>
             {/* <div>
@@ -672,9 +684,27 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.textContent || "")
-                    }
+                    // onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                    //     setBodyText(e.currentTarget.textContent || "")
+                    // }
+                    onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                        const el = e.currentTarget;
+                        const html = el.innerHTML;
+
+                        // Normalize invisible content produced by contentEditable
+                        const cleaned = html
+                        .replace(/<br>/g, "")
+                        .replace(/&nbsp;/g, "")
+                        .replace(/<div><\/div>/g, "")
+                        .trim();
+
+                        if (!cleaned) {
+                            el.innerHTML = "";
+                            setBodyText("");
+                        } else {
+                            setBodyText(html);
+                        }
+                    }}
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning

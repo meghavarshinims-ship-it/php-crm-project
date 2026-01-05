@@ -33,189 +33,67 @@ class OpportunityController extends Controller
 
     public function index(Request $request)
     {
-        try {
-            $user = $request->user();
-            $roleSlug = $user?->role?->slug;
-
-            $limit = $request->get('limit', config('crm.limit'));
-            $lang = $request->get('lang', 'en');
-            $translate = $lang !== 'en';
-
-            // Filters
-            $stageId     = $request->stage_id;
-            $ownerId     = $request->owner_id;
-            $source      = $request->get('opportunity_source', []);
-            $name        = $request->get('opportunity_name', '');
-            $statusIds   = $request->get('opportunity_status_id', []);
-            $values      = $request->get('opportunity_value', []);
-            $followersId = $request->get('followers_id', []);
-
-            if (in_array(1, $statusIds)) {
-                $statusIds[] = null;
-            }
-
-            /**
-             * Followers → opportunity ids (FAST)
-             */
-            $followerOpportunityIds = [];
-            if (!empty($followersId)) {
-                $followerOpportunityIds = OpportunityFollowers::whereIn('follower_id', $followersId)
-                    ->pluck('opportunity_id')
-                    ->toArray();
-            }
-
-            /**
-             * Base query (MINIMAL columns + eager loading)
-             */
-            $query = Opportunity::query()
-                ->select([
-                    'id',
-                    'opportunity_name',
-                    'opportunity_value',
-                    'opportunity_stage_id',
-                    'opportunity_status_id',
-                    'pipline_id',
-                    'owner_id',
-                    'contact_id',
-                    'business_name',
-                    'source_id',
-                ])
-                ->with([
-                    'contact:id,first_name,last_name,email,phone_no',
-                    'additionalContacts:id',
-                    'pipline:id,name',
-                    'owner:id,first_name,profile_picture',
-                    'followers:id',
-                    'tags:id',
-                ]);
-
-            /**
-             * Role restriction
-             */
-            if ($roleSlug === 'general_user') {
-                $query->where(function ($q) use ($user) {
-                    $q->where('owner_id', $user->id)
-                    ->orWhereHas('followers', fn ($f) => $f->where('follower_id', $user->id));
-                });
-            }
-
-            /**
-             * Filters
-             */
-            if (!empty($ownerId)) {
-                $query->whereIn('owner_id', $ownerId);
-            }
-
-            if (!empty($stageId)) {
-                $query->where('opportunity_stage_id', $stageId);
-            }
-
-            if (!empty($statusIds)) {
-                $query->where(function ($q) use ($statusIds) {
-                    $q->whereIn('opportunity_status_id', $statusIds);
-                    if (in_array(null, $statusIds, true)) {
-                        $q->orWhereNull('opportunity_status_id');
-                    }
-                });
-            }
-
-            if (!empty($source)) {
-                $query->whereIn('source_id', $source);
-            }
-
-            if (!empty($name)) {
-                $query->where('opportunity_name', 'LIKE', "%{$name}%");
-            }
-
-            if (!empty($values)) {
-                $query->whereIn('opportunity_value', $values);
-            }
-
-            if (!empty($followerOpportunityIds)) {
-                $query->whereIn('id', $followerOpportunityIds);
-            }
-
-            /**
-             * Fetch
-             */
-            $opportunities = $query->paginateData($limit);
-
-            /**
-             * 🔥 FAST TRANSFORM (no resources)
-             */
-            $opportunities->setCollection(
-                $opportunities->getCollection()->map(function ($item) use ($translate, $lang) {
-
-                    return [
-                        'id' => $item->id,
-                        'contact' => $item->contact ? [
-                            'id'         => $item->contact->id,
-                            'first_name' => $translate
-                                ? DynamicTranslator::auto_translate($item->contact->first_name, $lang)
-                                : $item->contact->first_name,
-                            'last_name'  => $translate
-                                ? DynamicTranslator::auto_translate($item->contact->last_name, $lang)
-                                : $item->contact->last_name,
-                            'email'      => $item->contact->email,
-                            'phone_no'   => $item->contact->phone_no,
-                        ] : null,
-
-                        'additional_contacts' => $item->additionalContacts
-                            ->pluck('id')
-                            ->map(fn ($id) => ['id' => $id])
-                            ->values(),
-
-                        'opportunity_name' => $translate
-                            ? DynamicTranslator::auto_translate($item->opportunity_name, $lang)
-                            : $item->opportunity_name,
-
-                        'pipeline' => $item->pipline ? [
-                            'id' => $item->pipline->id,
-                        ] : null,
-
-                        'opportunity_stage_id'  => $item->opportunity_stage_id,
-                        'opportunity_status_id' => $item->opportunity_status_id,
-                        'opportunity_value'     => $item->opportunity_value,
-
-                        'owner' => $item->owner ? [
-                            'id'             => $item->owner->id,
-                            'profile_picture'=> $item->owner->profile_picture,
-                        ] : null,
-
-                        'followers' => $item->followers
-                            ->pluck('id')
-                            ->map(fn ($id) => ['id' => $id])
-                            ->values(),
-
-                        'business_name' => $translate && $item->business_name
-                            ? DynamicTranslator::auto_translate($item->business_name, $lang)
-                            : $item->business_name,
-
-                        'opportunity_source' => $item->source_id,
-
-                        'tags' => $item->tags
-                            ->pluck('id')
-                            ->map(fn ($id) => ['id' => $id])
-                            ->values(),
-                    ];
-                })
-            );
-
-            return apiResponse(
-                200,
-                'Opportunities retrieved successfully',
-                $opportunities
-            );
-
-        } catch (\Throwable $e) {
-
-            \Log::error('Opportunity list failed', [
-                'error' => $e->getMessage(),
-                'user_id' => auth()->id(),
-            ]);
-
-            return apiResponse(500, 'Failed to fetch opportunities');
+        $user = $request->user();
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $roleSlug = $user?->role?->slug;
+        $stage_id = $request->stage_id;
+        $owner_id = $request->owner_id;
+        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
+        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
+        if (in_array(1, $opportunity_status_id)) {
+            $opportunity_status_id[] = null;
         }
+        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
+        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $opportunity_list = [];
+        if (!empty($followers_id)) {
+            $followers_list = OpportunityFollowers::whereIn('follower_id', $followers_id)->select('opportunity_id')->get();
+            foreach ($followers_list as $k => $v) {
+                $opportunity_list[] = $v->opportunity_id;
+            }
+        }
+        //applyFilters($request->all())->
+        $userId = $user->id;
+        $opportunities = Opportunity::when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($userId) {
+            $query->where(function ($q) use ($userId) {
+                // 1️⃣ Check if user is the owner
+                $q->where('owner_id', $userId)
+                    // 2️⃣ OR if user is one of the followers
+                    ->orWhereHas('followers', function ($followerQuery) use ($userId) {
+                        $followerQuery->where('employees.id', $userId);
+                    });
+            });
+        })
+            ->when(!empty($owner_id), function ($q) use ($owner_id) {
+                $q->whereIn('owner_id', $owner_id);
+            })
+            ->when(!empty($stage_id), function ($q) use ($stage_id) {
+                $q->where('opportunity_stage_id', $stage_id);
+            })
+            ->when(!empty($opportunity_status_id), function ($q) use ($opportunity_status_id) {
+                $q->whereIn('opportunity_status_id', $opportunity_status_id);
+                if (in_array(null, $opportunity_status_id, true)) {
+                    $q->orWhereNull('opportunity_status_id');
+                }
+            })
+            ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
+                $q->whereIn('source_id', $opportunity_source);
+            })
+            ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
+                $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
+            })
+            ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
+                $q->whereIn('opportunity_value', $opportunity_value);
+            })
+            ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
+                $q->whereIn('id', $opportunity_list);
+            })
+            ->paginateData($limit);
+
+        $opportunities = OpportunityResource::collection($opportunities);
+
+        return apiResponse(200, "Opportunities retrived successfully", $opportunities);
     }
 
     public function editOpportunity(Request $request, Opportunity $opportunity)
@@ -509,11 +387,11 @@ class OpportunityController extends Controller
                 foreach ($opportunityStages as $k => $v) {
                     $stage_ids[] = $v->id;
                     $opportunity_stage_name[$v->id] = $v->name;
-                    $totalAmount = Opportunity::when($roleSlug == "general_user", function ($query) use ($user, $owner_id, $opportunity_status_id) {
+                    $totalAmount = Opportunity::when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($user, $owner_id, $opportunity_status_id) {
                         $query->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -541,7 +419,7 @@ class OpportunityController extends Controller
                         $filterQuery->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($fq) use ($user) {
-                                    $fq->where('follower_id', $user->id);
+                                    $fq->where('employees.id', $user->id);
                                 });
                         });
                     }
@@ -602,7 +480,7 @@ class OpportunityController extends Controller
                         $query->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -620,7 +498,7 @@ class OpportunityController extends Controller
                             $q->where('owner_id', $user->id)
                                 // 2️⃣ OR if user is one of the followers
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -646,7 +524,7 @@ class OpportunityController extends Controller
                         $q->where('owner_id', $user->id)
                             // 2️⃣ OR if user is one of the followers
                             ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                $followerQuery->where('follower_id', $user->id);
+                                $followerQuery->where('employees.id', $user->id);
                             });
                     });
                 })
@@ -675,7 +553,7 @@ class OpportunityController extends Controller
                 ->paginateData($limit);
         }
         $this->lag_trans($request, $opportunity_list);
-        return apiResponse(200, "Opportunities retrived successfully", $this->lag_trans($request, $opportunity_list));
+        return apiResponse(200, "Opportunities1111 retrived successfully", $this->lag_trans($request, $opportunity_list));
     }
 
     /**

@@ -395,6 +395,7 @@
     "capabilities": "Capacités",
     "action": "Action",
     "add_number": "Ajouter un numéro",
+    "buy_phone_number": "Acheter un numéro de téléphone",
     "no_data_found": "Aucune donnée trouvée",
     "delete": "Supprimer",
     "connect_twillio": "Connecter Twilio",
@@ -721,10 +722,10 @@
       "doc_error": "Erreur",
       "tabs": {
         "call": "Appel",
-        "text": "Message",
+        "text": "Texte",
         "email": "Email",
         "notes": "Notes",
-        "task": "Tâche",
+        "tasks": "Tâches",
         "docs": "Document"
       },
       "calls": {
@@ -1385,7 +1386,7 @@
   "product_list": {
     "label_product_name": "Nom du produit",
     "label_product_code": "Code du produit",
-    "label_product_active": "Produit actif",
+    "label_product_active": "Statut du produit",
     "label_product_owner": "Propriétaire du produit",
     "button_add_product": "Ajouter un produit",
     "product_header": "Hub de produits",
@@ -1419,7 +1420,9 @@
     "label_quantity_in_demand": "Quantité demandée",
     "header_description_information": "Informations sur la description",
     "product_sucess": "Produit enregistré avec succès",
-    "product_update_sucess": "Produit mis à jour avec succès",
+    "product_update_success": "Produit mis à jour avec succès",
+    "product_deleted_success": "Produit supprimé avec succès",
+    "products_deleted_success": "Produits supprimés avec succès",
     "label_description": "Description",
     "desc_content": "Fournissez une description complète des caractéristiques et avantages de votre produit",
     "placeholder_product_code": "Saisissez le code produit",
@@ -1546,7 +1549,9 @@
       "product_owner_required": "Le propriétaire du produit est requis",
       "product_code_required": "Le code du produit est requis",
       "product_active_required": "Le statut du produit est requis",
-      "product_name_required": "Le nom du produit est requis"
+      "product_name_required": "Le nom du produit est requis",
+      "product_name_min": "Le nom du produit doit comporter au moins 3 caractères",
+      "product_name_max": "Le nom du produit ne doit pas dépasser 50 caractères"
     }
   },
   "sequence": {
@@ -1562,7 +1567,8 @@
     "label_replied": "Répondu",
     "label_bounced": "Rejeté",
     "label_owner": "Propriétaire",
-    "label_created_on": "Créé le",
+   "label_created_on": "Créé le",
+    "label_updated_on": "Mis à jour le",
     "label_status": "Statut",
     "label_enabled/disabled": "Activé / Désactivé",
     "label_actions": "Actions",
@@ -1672,6 +1678,12 @@
     "learn_more": "En savoir plus",
     "sender_details": "Détails de l'Expéditeur",
     "contact": "Contact",
+    "edit_template": "Modifier le modèle",
+    "editing": "Modification en cours",
+    "html_content": "Contenu HTML",
+    "no_template_load": "Aucun modèle chargé",
+    "whatsapp_required": "Le modèle WhatsApp est obligatoire",
+    "email_sucess": "Modèle d'e-mail supprimé avec succès",
     "queue": {
       "monday": "Lundi",
       "tuesday": "Mardi",
@@ -3355,10 +3367,10 @@
       "title_edit": "Modifier l'Entreprise",
       "logo_alt": "Logo de l'Entreprise",
       "logo_label": "Logo de l'Entreprise",
-      "logo_help": "Prend en charge PNG, JPG, GIF de moins de 2 Mo.",
+      "logo_help": "Prend en charge les fichiers PNG, JPG et GIF jusqu'à 2 Mo.",
       "favicon_alt": "Favicon de l'Entreprise",
       "favicon_label": "Favicon de l'Entreprise",
-      "favicon_help": "Prend en charge PNG, JPG, GIF de moins de 512 Ko.",
+      "favicon_help": "Prend en charge les fichiers PNG, JPG et GIF jusqu'à 512 Ko.",
       "reseller_label": "Nom du Revendeur",
       "reseller_placeholder": "Sélectionner le Revendeur",
       "reseller_search": "Rechercher un Revendeur...",
@@ -3464,10 +3476,10 @@
       "title_edit": "Modifier le Revendeur",
       "logo_alt": "Logo du Revendeur",
       "logo_label": "Logo du Revendeur",
-      "logo_help": "Nous prenons en charge PNG, JPG, GIF de moins de 2 Mo.",
+      "logo_help": "Prend en charge les fichiers PNG, JPG et GIF jusqu'à 2 Mo.",
       "favicon_alt": "Favicon du Revendeur",
       "favicon_label": "Favicon du Revendeur",
-      "favicon_help": "Nous prenons en charge PNG, JPG de moins de 512 Ko.",
+      "favicon_help": "Prend en charge les fichiers PNG, JPG et GIF jusqu'à 512 Ko.",
       "sections": {
         "business_details": "Détails de l'Entreprise"
       },

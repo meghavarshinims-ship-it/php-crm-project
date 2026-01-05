@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: Props) {
     const fetchData = async () => {
       try {
         const data = await getDomainLogoBySubdomain(subdomain || '');
-        console.log(data)
+        //console.log(data)
         if (data?.logo) {
           setCompany(data);
         } else {
@@ -35,10 +35,11 @@ export default function AuthLayout({ children }: Props) {
           document.title = data?.company_name;
         } else {
           document.title = "Arches CRM";
-          link.href = SiteLogo;
+          //link.href = SiteLogo;
+          link.href = '/images/logo-favicon.png';
         }
       } catch (error) {
-        console.log(error)
+        //console.log(error)
         document.title = "Arches CRM";
         link.href = SiteLogo;
         setCompany({ logo: SiteLogo });

@@ -395,6 +395,7 @@
     "capabilities": "क्षमताएँ",
     "action": "क्रिया",
     "add_number": "नंबर जोड़ें",
+    "buy_phone_number": "फ़ोन नंबर खरीदें",
     "no_data_found": "कोई डेटा नहीं मिला",
     "delete": "हटाएँ",
     "connect_twillio": "ट्विलियो से कनेक्ट करें",
@@ -1389,7 +1390,7 @@
   "product_list": {
     "label_product_name": "उत्पाद का नाम",
     "label_product_code": "उत्पाद कोड",
-    "label_product_active": "उत्पाद सक्रिय",
+    "label_product_active": "उत्पाद की स्थिति",
     "label_product_owner": "उत्पाद स्वामी",
     "button_add_product": "उत्पाद जोड़ें",
     "product_header": "प्रोडक्ट हब",
@@ -1423,7 +1424,9 @@
     "label_quantity_in_demand": "मांग में मात्रा",
     "header_description_information": "विवरण जानकारी",
     "product_sucess": "उत्पाद सफलतापूर्वक सहेजा गया",
-    "product_update_sucess": "उत्पाद सफलतापूर्वक अपडेट किया गया",
+    "product_update_success": "उत्पाद सफलतापूर्वक अपडेट किया गया",
+    "product_deleted_success": "उत्पाद सफलतापूर्वक हटाया गया",
+    "products_deleted_success": "उत्पाद सफलतापूर्वक हटाए गए",
     "label_description": "विवरण",
     "desc_content": "अपने उत्पाद की विशेषताओं और लाभों का व्यापक विवरण प्रदान करें",
     "placeholder_product_code": "प्रोडक्ट कोड दर्ज करें",
@@ -1550,7 +1553,9 @@
       "product_owner_required": "उत्पाद स्वामी आवश्यक है",
       "product_code_required": "उत्पाद कोड आवश्यक है",
       "product_active_required": "उत्पाद की स्थिति आवश्यक है",
-      "product_name_required": "उत्पाद नाम आवश्यक है"
+      "product_name_required": "उत्पाद नाम आवश्यक है",
+      "product_name_min": "उत्पाद नाम कम से कम 3 अक्षरों का होना चाहिए",
+      "product_name_max": "उत्पाद नाम 50 अक्षरों से अधिक नहीं होना चाहिए"
     }
   },
   "sequence": {
@@ -1677,6 +1682,12 @@
     "learn_more": "और जानें",
     "sender_details": "प्रेषक विवरण",
     "contact": "संपर्क",
+    "edit_template": "टेम्पलेट संपादित करें",
+    "editing": "संपादन",
+    "html_content": "एचटीएमएल सामग्री",
+    "no_template_load": "कोई टेम्पलेट लोड नहीं हुआ",
+    "whatsapp_required": "व्हाट्सएप टेम्पलेट आवश्यक है",
+    "email_sucess": "ईमेल टेम्पलेट सफलतापूर्वक हटाया गया",
     "queue": {
       "monday": "सोमवार",
       "tuesday": "मंगलवार",
@@ -3274,10 +3285,10 @@
       "title_edit": "कंपनी संपादित करें",
       "logo_alt": "कंपनी लोगो",
       "logo_label": "कंपनी लोगो",
-      "logo_help": "2 एमबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करता है।",
+      "logo_help": "यह 2 MB तक की PNG, JPG और GIF फ़ाइलों को सपोर्ट करता है।",
       "favicon_alt": "कंपनी फ़ेविकॉन",
       "favicon_label": "कंपनी फ़ेविकॉन",
-      "favicon_help": "512 केबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करता है।",
+      "favicon_help": "यह 512KB तक की PNG, JPG और GIF फ़ाइलों को सपोर्ट करता है।",
       "reseller_label": "पुनर्विक्रेता का नाम",
       "reseller_placeholder": "पुनर्विक्रेता चुनें",
       "reseller_search": "पुनर्विक्रेता खोजें...",
@@ -3383,10 +3394,10 @@
       "title_edit": "पुनर्विक्रेता संपादित करें",
       "logo_alt": "पुनर्विक्रेता लोगो",
       "logo_label": "पुनर्विक्रेता लोगो",
-      "logo_help": "हम 2 एमबी से कम के पीएनजी, जेपीजी, जीआईएफ का समर्थन करते हैं।",
+      "logo_help": "यह 2 MB तक की PNG, JPG और GIF फ़ाइलों को सपोर्ट करता है।",
       "favicon_alt": "पुनर्विक्रेता फ़ेविकॉन",
       "favicon_label": "पुनर्विक्रेता फ़ेविकॉन",
-      "favicon_help": "हम 512 केबी से कम के पीएनजी, जेपीजी का समर्थन करते हैं।",
+      "favicon_help": "यह 512KB तक की PNG, JPG और GIF फ़ाइलों को सपोर्ट करता है।",
       "sections": {
         "business_details": "व्यवसाय विवरण"
       },

@@ -69,14 +69,29 @@ export const FormInput: React.FC<FormInputProps> = ({
                             maxLength={50}
                             value={typeof field.value === "string" ? field.value : ""}
                             className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                            // onChange={(e) => {
+                            //     field.onChange(e);
+                            //     onChangeFn?.();
+                            // }}
                             onChange={(e) => {
-                                field.onChange(e);
+                                let value = e.target.value;
+
+                                // ✅ Allow only numbers (and optional decimal) for home_budget
+                                if (name === "home_budget") {
+                                    value = value.replace(/[^0-9.]/g, "");
+
+                                    if ((value.match(/\./g) || []).length > 1) {
+                                        return;
+                                    }
+                                }
+
+                                field.onChange(value);
                                 onChangeFn?.();
                             }}
                         />
                     </FormControl>
                     {(error || externalError) && (
-                        <div className="text-destructive text-sm">
+                        <div className="text-destructive text-xs">
                             {error?.message || externalError}
                         </div>
                     )}

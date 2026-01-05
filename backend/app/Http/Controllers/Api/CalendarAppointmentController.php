@@ -52,10 +52,10 @@ class CalendarAppointmentController extends Controller
             $limit = $request->has('limit') ? $request->limit : 1000000;
             $view = $request->get('view', ''); // Get view parameter
 
-            // Fetch appointments based on role
-            $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'contacts', 'opportunity'])
-                ->applyFilters($request->all())
-                ->latest();
+        // Fetch appointments based on role
+        $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact.city', 'contact.state', 'contacts', 'opportunity'])
+            ->applyFilters($request->all())
+            ->latest();
 
             if (!in_array($role->slug, ['administrator', 'super_admin'])) {
                 $query->where('team_member', auth()->user()->id);
