@@ -63,7 +63,7 @@ class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sales_end_date.after_or_equal' => 'Sales End Date cannot be earlier than Sales Start Date.',
+            'sales_end_date.after_or_equal' => 'Sales end date cannot be earlier than the sales start date.',
             'support_end_date.after_or_equal' => 'Support End Date cannot be earlier than Support Start Date.',
             'product_name.unique' => 'Product Name already exists.',
             'product_code.unique' => 'Product Code already exists.',
