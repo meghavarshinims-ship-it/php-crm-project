@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { MapPin, Clock, Users, FileText, Sparkles, RotateCcw } from 'lucide-react'
 import { RoutePlan, UserLocation, Lead } from '../types'
 import { useState } from 'react'
@@ -10,7 +11,7 @@ import { toast } from '@/lib/toast-utils'
 
 interface RouteSummaryCardProps {
   route: RoutePlan
-  userLocation: UserLocation
+  userLocation: UserLocation | null
   leads: Lead[]
   aiInsight: string | null
   onReOptimize: () => void
@@ -42,6 +43,10 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
   const [isExporting, setIsExporting] = useState(false)
 
   const handleExportPDF = async () => {
+    if (!userLocation) {
+      toast.error(t('route_planner.location_required_for_export'))
+      return
+    }
     setIsExporting(true)
     try {
       await exportRouteToPDF(route, userLocation, leads)
@@ -54,10 +59,12 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
   }
 
   const handleExportGoogleMaps = () => {
+    if (!userLocation) return
     exportToGoogleMaps(route, userLocation, leads)
   }
 
   const handleExportAppleMaps = () => {
+    if (!userLocation) return
     exportToAppleMaps(route, userLocation, leads)
   }
 
@@ -105,85 +112,109 @@ export function RouteSummaryCard({ route, userLocation, leads, aiInsight, onReOp
               <div className='h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center'>
                 <Users className='h-3.5 w-3.5 text-primary' />
               </div>
-{t('route_planner.route_statistics')}
+              {t('route_planner.route_statistics')}
             </h3>
             <div className='flex items-center gap-2'>
-              <button
-                onClick={handleExportPDF}
-                disabled={isExporting}
-                className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50'
-                title={t('route_planner.export_to_pdf')}
-              >
-                <FileText className='h-4 w-4 text-primary' />
-              </button>
-              <button
-                onClick={handleExportGoogleMaps}
-                className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
-                title={t('route_planner.open_in_google_maps')}
-              >
-                <img src={googleMapIcon} alt='Google Maps' className='h-4 w-4' />
-              </button>
-              <button
-                onClick={handleExportAppleMaps}
-                className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
-                title={t('route_planner.open_in_apple_maps')}
-              >
-                <img src={appleMapIcon} alt='Apple Maps' className='h-4 w-4' />
-              </button>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleExportPDF}
+                      disabled={isExporting || !userLocation}
+                      className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors disabled:opacity-50'
+                    >
+                      <FileText className='h-4 w-4 text-primary' />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{t('route_planner.export_to_pdf')}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleExportGoogleMaps}
+                      className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
+                    >
+                      <img src={googleMapIcon} alt='Google Maps' className='h-4 w-4' />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{t('route_planner.open_in_google_maps')}</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={handleExportAppleMaps}
+                      className='p-1.5 rounded-lg hover:bg-primary/10 transition-colors'
+                    >
+                      <img src={appleMapIcon} alt='Apple Maps' className='h-4 w-4' />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{t('route_planner.open_in_apple_maps')}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           </div>
 
-        {/* Stats Grid */}
-        <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3'>
-          {/* Total Distance */}
-          <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
-            <div className='flex items-center justify-between mb-2'>
-              <div className='flex items-center gap-2'>
-                <MapPin className='h-4 w-4 text-primary' />
-                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.distance')}</span>
+          {/* Stats Grid */}
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3'>
+            {/* Total Distance */}
+            <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
+              <div className='flex items-center justify-between mb-2'>
+                <div className='flex items-center gap-2'>
+                  <MapPin className='h-4 w-4 text-primary' />
+                  <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.distance')}</span>
+                </div>
+                <button
+                  onClick={() => setDistanceUnit(distanceUnit === 'km' ? 'miles' : 'km')}
+                  className='text-xs text-primary hover:text-primary/80 font-medium px-1.5 py-0.5 rounded hover:bg-primary/5 transition-colors'
+                >
+                  {distanceUnit === 'km' ? 'mi' : 'km'}
+                </button>
               </div>
-              <button
-                onClick={() => setDistanceUnit(distanceUnit === 'km' ? 'miles' : 'km')}
-                className='text-xs text-primary hover:text-primary/80 font-medium px-1.5 py-0.5 rounded hover:bg-primary/5 transition-colors'
-              >
-                {distanceUnit === 'km' ? 'mi' : 'km'}
-              </button>
+              <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>
+                {displayDistance.toFixed(1)} <span className='text-sm sm:text-base text-slate-500'>{distanceUnitLabel}</span>
+              </p>
             </div>
-            <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>
-              {displayDistance.toFixed(1)} <span className='text-sm sm:text-base text-slate-500'>{distanceUnitLabel}</span>
-            </p>
+
+            {/* Travel Time */}
+            <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
+              <div className='flex items-center gap-2 mb-2'>
+                <Clock className='h-4 w-4 text-primary' />
+                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.travel_time')}</span>
+              </div>
+              <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{timeDisplay}</p>
+            </div>
+
+            {/* Number of Stops */}
+            <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
+              <div className='flex items-center gap-2 mb-2'>
+                <Users className='h-4 w-4 text-primary' />
+                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.stops')}</span>
+              </div>
+              <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{numberOfStops}</p>
+            </div>
+
+            {/* Average Time per Stop */}
+            <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
+              <div className='flex items-center gap-2 mb-2'>
+                <Clock className='h-4 w-4 text-primary' />
+                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.avg_per_stop')}</span>
+              </div>
+              <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{avgTimePerStop}m</p>
+            </div>
           </div>
 
-          {/* Travel Time */}
-          <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
-            <div className='flex items-center gap-2 mb-2'>
-              <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.travel_time')}</span>
-            </div>
-            <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{timeDisplay}</p>
-          </div>
-
-          {/* Number of Stops */}
-          <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
-            <div className='flex items-center gap-2 mb-2'>
-              <Users className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.stops')}</span>
-            </div>
-            <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{numberOfStops}</p>
-          </div>
-
-          {/* Average Time per Stop */}
-          <div className='bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
-            <div className='flex items-center gap-2 mb-2'>
-              <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t('route_planner.avg_per_stop')}</span>
-            </div>
-            <p className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100'>{avgTimePerStop}m</p>
-          </div>
         </div>
-
-         </div>
-       </CardContent>
+      </CardContent>
     </Card>
   )
 }

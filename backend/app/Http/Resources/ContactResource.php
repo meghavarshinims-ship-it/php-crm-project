@@ -69,7 +69,10 @@ class ContactResource extends JsonResource
                 ? refactorDateTimezone($this->updated_at, 'M d, Y') 
                 : null,
                   "owner" => DynamicTranslator::auto_translate($owner,$lang),
-                  "source_url" => $this->utm_url
+                  "source_url" => $this->utm_url,
+                  "latitude" => $this->latitude,
+                  "longitude" => $this->longitude,
+                  "geo_status" => $this->geo_status,
             ];
             
         } else {
@@ -223,9 +226,10 @@ class ContactResource extends JsonResource
             "homeDesigns" => HomeDesignResource::collection(
                 $this->homeDesigns
             ),
-            "source_url" => $this->utm_url
-            
-            
+            "source_url" => $this->utm_url,
+            "latitude" => $this->latitude,
+            "longitude" => $this->longitude,
+            "geo_status" => $this->geo_status,
         ];
         
         }
