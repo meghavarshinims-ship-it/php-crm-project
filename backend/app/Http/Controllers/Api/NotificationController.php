@@ -8,6 +8,7 @@ use App\Http\Resources\NotificationResource;
 use App\Models\Tenant\Notification;
 use Illuminate\Http\Request;
 use App\Helpers\DynamicTranslator;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class NotificationController extends Controller
@@ -150,15 +151,23 @@ class NotificationController extends Controller
                     $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
 
                     if (class_exists($modelClass)) {
-                        $record = $modelClass::query()
-                            ->select('first_name', 'last_name')
-                            ->find($item->related_model_id);
+                        $model = new $modelClass;
+                        $table = $model->getTable();
 
-                        if ($record) {
-                            $relatedData = [
-                                'first_name' => $record->first_name,
-                                'last_name'  => $record->last_name,
-                            ];
+                        if (
+                            Schema::hasColumn($table, 'first_name') &&
+                            Schema::hasColumn($table, 'last_name')
+                        ) {
+                            $record = $modelClass::query()
+                                ->select('first_name', 'last_name')
+                                ->find($item->related_model_id);
+
+                            if ($record) {
+                                $relatedData = [
+                                    'first_name' => $record->first_name,
+                                    'last_name'  => $record->last_name,
+                                ];
+                            }
                         }
                     }
                 }
