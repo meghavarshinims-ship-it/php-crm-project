@@ -41,7 +41,7 @@ class GhlImportCommand extends Command
         $this->info("✅ Connected to tenant DB: {$tenantDb}");
 
         $files = [
-         /*   '3D MODELING.csv',
+           /*'3D MODELING.csv',
             'Arches CRM.csv',
             'Arches ERP.csv',
             'Arches Property Management.csv',
@@ -52,14 +52,14 @@ class GhlImportCommand extends Command
             'Hexagon Solutions.csv',
             'Hexagon_Export_Contacts_All_Jan_2026_9_29_AM.csv',
             'Instantly BIM and Revit campaigns.csv',
-            'Leads from Pipedrive.csv',*/
-           'Leads.csv',
-           /* 'Opportunity Athletics.csv',
+            'Leads from Pipedrive.csv',
+              'Leads.csv',
+            'Opportunity Athletics.csv',
             'Sales Pipeline.csv',
-            'Snitcher.csv',
-            'Tyfoom.csv',*/
-            'UK Leads.csv',
-          /*  'Vinit.csv',
+            'Snitcher.csv',*/
+           'Tyfoom.csv',
+            /* 'UK Leads.csv',
+            'Vinit.csv',
             'Website Lead.csv',*/
         ];
 
@@ -90,6 +90,9 @@ class GhlImportCommand extends Command
             $idxEmail = $headerMap['email'] ?? $headerMap['email address'] ?? null;
             $idxTags = $headerMap['tags'] ?? $headerMap['tag'] ?? null;
             $idxFollowers = $headerMap['followers'] ?? $headerMap['follower'] ?? null;
+            $idxNotes = $headerMap['notes'] ?? $headerMap['note'] ?? null;
+            $idxSource = $headerMap['source'] ?? null;
+            $idxLeadValue = $headerMap['lead value'] ?? null;
 
             $missingCols = [];
             if ($idxName === null) $missingCols[] = 'Contact Name';
@@ -105,6 +108,7 @@ class GhlImportCommand extends Command
             }
 
             $rowLimit = 0; // limit for testing if needed
+            $missingEmailCount = 0;
             while (($row = fgetcsv($handle)) !== false) {
                // sleep(2);
                 // Map data using found indices
@@ -114,6 +118,7 @@ class GhlImportCommand extends Command
 
                  if (!$email) {
                      // Skip if no email
+                     $missingEmailCount++;
                      continue; 
                  }
 
@@ -141,13 +146,26 @@ class GhlImportCommand extends Command
                          $this->info("Deleted existing contact: {$email}");
                      }
 
+                     // Handle Source
+                     $sourceValue = $row[$idxSource] ?? null;
+                     $sourceId = null;
+                     if (!empty($sourceValue)) {
+                         $sourceModel = \App\Models\Tenant\LeadSource::whereRaw('LOWER(name) = ?', [strtolower(trim($sourceValue))])->first();
+                         if (!$sourceModel) {
+                             $sourceModel = \App\Models\Tenant\LeadSource::create(['name' => trim($sourceValue)]);
+                         }
+                         $sourceId = $sourceModel->id;
+                     }
+
                      // Create new
                      $contact = \App\Models\Tenant\Contact::create([
-                         'email' => $email,
                          'first_name' => $firstName,
                          'last_name' => $lastName,
                          'full_name' => $name,
+                         'email' => $email,
                          'phone_no' => $phone,
+                         'source_id' => $sourceId,
+                         'home_budget' => $row[$idxLeadValue] ?? null,
                          'created_at' => now(),
                          'updated_at' => now(),
                      ]);
@@ -186,10 +204,11 @@ class GhlImportCommand extends Command
                      }
 
                      // Handle Followers
+                     $followerIds = [];
                      $followersString = $row[$idxFollowers] ?? '';
                      if (!empty($followersString)) {
                          $followerNames = array_filter(array_map('trim', explode(',', $followersString)));
-                         $followerIds = [];
+                         
                          foreach ($followerNames as $identifier) {
                              $emp = \App\Models\Tenant\Employee::where('id', $identifier)
                                  ->orWhere('work_email', $identifier)
@@ -209,16 +228,41 @@ class GhlImportCommand extends Command
                          }
                      }
 
+                     // Resolve Owner (Assigned)
+                     $assignedName = $row[$headerMap['assigned'] ?? $headerMap['owner'] ?? -1] ?? null;
+                     $ownerId = 1; // Default to Company (ID 1) as requested
+                     if ($assignedName) {
+                         // Try to find employee by full name (first + last)
+                         // Assuming assignedName is "John Doe"
+                         $parts = explode(' ', trim($assignedName), 2);
+                         $fName = $parts[0] ?? '';
+                         $lName = $parts[1] ?? '';
+                         
+                         $employee = \App\Models\Tenant\Employee::where(function($q) use ($assignedName, $fName, $lName) {
+                             $q->where(function($sub) use ($fName, $lName) {
+                                 $sub->where('first_name', $fName)
+                                     ->where('last_name', $lName);
+                             })
+                             ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$assignedName}%"]);
+                         })->first();
+
+                         if ($employee) {
+                             $ownerId = $employee->id;
+                         } else {
+                             $this->warn("⚠️ Assigned user '{$assignedName}' not found. Defaulting to Company (ID 1).");
+                         }
+                     }
+
+                     if ($ownerId) {
+                         $contact->update([
+                             'owner_id' => $ownerId,
+                             'agent_id' => $ownerId
+                         ]);
+                     }
+
                      // Handle Pipeline & Stage
                      $pipelineName = $row[$headerMap['pipeline'] ?? $headerMap['pipeline name'] ?? -1] ?? null;
                      $stageName = $row[$headerMap['stage'] ?? $headerMap['stage name'] ?? -1] ?? null;
-                     
-                     // Helper to handle empty strings as null
-                     $rawOppName = $row[$headerMap['opportunity name'] ?? $headerMap['opportunity'] ?? -1] ?? null;
-                     $opportunityName = (!empty($rawOppName)) ? $rawOppName : ($name . ' Opportunity');
-
-                     $statusName = $row[$headerMap['status'] ?? $headerMap['opportunity status'] ?? -1] ?? null;
-                     $assignedName = $row[$headerMap['assigned'] ?? $headerMap['owner'] ?? -1] ?? null;
 
                      // Strict check: Only create if Pipeline AND Stage are present and not empty
                      if (!empty($pipelineName) && !empty($stageName)) {
@@ -231,6 +275,12 @@ class GhlImportCommand extends Command
                              'pipline_id' => $pipeline->id
                          ]);
 
+                         // Helper to handle empty strings as null
+                         $rawOppName = $row[$headerMap['opportunity name'] ?? $headerMap['opportunity'] ?? -1] ?? null;
+                         $opportunityName = (!empty($rawOppName)) ? $rawOppName : ($name . ' Opportunity');
+
+                         $statusName = $row[$headerMap['status'] ?? $headerMap['opportunity status'] ?? -1] ?? null;
+
                          // Resolve Status
                          $statusId = 1; // Default
                          if ($statusName) {
@@ -241,40 +291,12 @@ class GhlImportCommand extends Command
                              }
                          }
 
-                         // Resolve Owner (Assigned)
-                         $ownerId = 1; // Default to Company (ID 1) as requested
-                         if ($assignedName) {
-                             // Try to find employee by full name (first + last)
-                             // Assuming assignedName is "John Doe"
-                             $parts = explode(' ', trim($assignedName), 2);
-                             $fName = $parts[0] ?? '';
-                             $lName = $parts[1] ?? '';
-                             
-                             $employee = \App\Models\Tenant\Employee::where(function($q) use ($assignedName, $fName, $lName) {
-                                 $q->where(function($sub) use ($fName, $lName) {
-                                     $sub->where('first_name', $fName)
-                                         ->where('last_name', $lName);
-                                 })
-                                 ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$assignedName}%"]);
-                             })->first();
-
-                             if ($employee) {
-                                 $ownerId = $employee->id;
-                             } else {
-                                 $this->warn("⚠️ Assigned user '{$assignedName}' not found. Defaulting to Company (ID 1).");
-                             }
-                         }
-
                          // Assign pipeline to contact
                          $contactData = ['pipline_id' => $pipeline->id];
-                         if ($ownerId) {
-                             $contactData['owner_id'] = $ownerId;
-                             $contactData['agent_id'] = $ownerId; // Also set agent_id as fallback/alias if used
-                         }
                          $contact->update($contactData);
 
                          // Create Opportunity
-                         \App\Models\Tenant\Opportunity::create([
+                         $opportunity = \App\Models\Tenant\Opportunity::create([
                              'contact_id' => $contact->id,
                              'opportunity_name' => $opportunityName, 
                              'pipline_id' => $pipeline->id,
@@ -286,10 +308,37 @@ class GhlImportCommand extends Command
                              'updated_at' => now(),
                          ]);
                          $this->info("Created Opportunity '{$opportunityName}' for: {$email} with Status ID: {$statusId}" . ($ownerId ? " Assigned to: " . ($assignedName ?: "Company (Default)") : ""));
+
+                         if (!empty($followerIds)) {
+                             $opportunity->followers()->sync($followerIds);
+                             $this->info("Attached " . count($followerIds) . " followers to Opportunity.");
+                         }
                      }
+
+                     // Handle Notes
+                     $noteContent = $row[$idxNotes] ?? null;
+                     if (!empty($noteContent)) {
+                        try {
+                            \App\Models\Tenant\Note::create([
+                                'contact_id' => $contact->id,
+                                'opportunity_id' => isset($opportunity) ? $opportunity->id : null, 
+                                'note' => $noteContent,
+                                'agent_id' => $ownerId ?? null, // Assign to owner if exists
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                            $this->info("Added Note to contact: {$email}");
+                        } catch (\Exception $e) {
+                             $this->warn("⚠️ Failed to add note for '{$email}': " . $e->getMessage());
+                        }
+                     }
+
                  } catch (\Exception $e) {
                      $this->error("Error importing {$email}: " . $e->getMessage());
                  }
+            }
+            if ($missingEmailCount > 0) {
+                $this->error("⚠️ Skipped {$missingEmailCount} rows due to missing email address in file: {$file}");
             }
             fclose($handle);
         }
