@@ -425,6 +425,8 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('roles-permissions')->group(function () {
             Route::get('roles', [RolePermissionController::class, 'listRoles']);
+            Route::get('roles_list', [RolePermissionController::class, 'rolesList']);
+
             Route::post('roles', [RolePermissionController::class, 'createRole']);
             Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
@@ -435,7 +437,9 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
-        Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'listDropDown']);
+        Route::get('/employee_list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
+        
+        Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
         
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
@@ -710,6 +714,8 @@ Route::prefix('v1')->group(function () {
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
+        Route::get('pipelines_list', [PiplineController::class, 'pipelinesList']);
+
 
         // Appointments
         //----------------------------------
@@ -819,6 +825,9 @@ Route::prefix('v1')->group(function () {
         // Opportunities
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
+        Route::get('/opportunities_list', [OpportunityController::class, 'opportunitiesList']);
+        Route::get('/edit-opportunity/{opportunity}', [OpportunityController::class, 'editOpportunity']);
+
 
 
         // Update Opportunity
