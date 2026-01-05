@@ -301,7 +301,9 @@
     "failed_to_mark_as_star": "Falha ao marcar como favorito",
     "start_typing": "Comece a digitar...",
     "attachments": "Anexos",
-    "primary_no" :"Número Primário"
+    "primary_no" :"Número Primário",
+     "address": "Endereço",
+  "placeholder_address": "insira um endereço válido"
   },
   "import_export": {
     "export": "Exportar",

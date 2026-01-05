@@ -302,7 +302,10 @@
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
     "attachments": "Attachments",
-    "primary_no": "Primary No"
+    "primary_no": "Primary No",
+    "address": "Address",
+    "placeholder_address":"enter valid address"
+  
   },
   "import_export": {
     "export": "Export",

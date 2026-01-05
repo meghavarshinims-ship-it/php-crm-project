@@ -303,7 +303,9 @@
     "failed_to_mark_as_star": "स्टार मार्क करने में विफल",
     "start_typing": "टाइप करने के लिए शुरू करें...",
     "attachments": "संलग्नता",
-    "primary_no" : "प्राथमिक नंबर"
+    "primary_no" : "प्राथमिक नंबर",
+     "address": "पता",
+  "placeholder_address": "मान्य पता दर्ज करें"
   },
   "import_export": {
     "export": "निर्यात",

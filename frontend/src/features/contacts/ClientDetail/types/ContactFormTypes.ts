@@ -40,6 +40,7 @@ export interface ContactFormValues {
     state: string;
     city: string;
     zip_code: string;
+    address: string;
     notes: string;
     currentlyRenting: string;
     howManyChildren: string;

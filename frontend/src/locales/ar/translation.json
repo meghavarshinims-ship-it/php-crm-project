@@ -303,7 +303,9 @@
     "failed_to_mark_as_star": "فشل في تحديد البريد كمفضلة",
     "start_typing": "ابداء بكتابة...",
     "attachments": "المرفقات",
-    "primary_no" : "الرقم الرئيسي"
+    "primary_no" : "الرقم الرئيسي",
+      "address": "العنوان",
+  "placeholder_address": "أدخل عنوانًا صالحًا"
   },
   "import_export": {
     "export": "تصدير",
