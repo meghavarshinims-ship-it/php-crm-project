@@ -168,32 +168,34 @@ export default function CreateProduct() {
 
       const getValue = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value || ''
 
-      // Client-side validation
+     // Client-side validation
       if (!selects.product_owner) {
-         newErrors.product_owner = t("product_list.validation.product_owner_required")
+        newErrors.product_owner = "product_list.validation.product_owner_required"
       }
 
       if (!getValue('product-code')) {
-        newErrors.product_code = t("product_list.validation.product_code_required")
+        newErrors.product_code = "product_list.validation.product_code_required"
       }
 
-       if (!selects.product_active) {
-        newErrors.product_active = t("product_list.validation.product_active_required")
+      if (!selects.product_active) {
+        newErrors.product_active = "product_list.validation.product_active_required"
       }
-     
+
       const productName = getValue('product-name').trim()
       if (!productName) {
-        newErrors.product_name = t("product_list.validation.product_name_required")
+        newErrors.product_name = "product_list.validation.product_name_required"
       } else if (productName.length < 3) {
-        newErrors.product_name = t("product_list.validation.product_name_min")
+        newErrors.product_name = "product_list.validation.product_name_min"
       } else if (productName.length > 50) {
-        newErrors.product_name = t("product_list.validation.product_name_max")
+        newErrors.product_name = "product_list.validation.product_name_max"
       }
+
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors)
         setLoading(false)
         return
       }
+
       // Correct Field Mapping based on Backend Request
       if (selects.product_owner) formData.append('owner_id', selects.product_owner)
       if (selects.handler) formData.append('handler_id', selects.handler)
@@ -344,7 +346,7 @@ export default function CreateProduct() {
                   {errors.product_owner && (
                     <div className="flex items-center gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                      <span className="text-xs">{errors.product_owner}</span>
+                      <span className="text-xs">{t(errors.product_owner)}</span>
                     </div>
                   )}
               </div>
@@ -369,7 +371,7 @@ export default function CreateProduct() {
                 {errors.product_code && (
                  <div className="flex items-center gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                    <span className="text-xs">{errors.product_code}</span>
+                    <span className="text-xs">{t(errors.product_code)}</span>
                   </div>
                 )}
               </div>
@@ -402,7 +404,7 @@ export default function CreateProduct() {
                   {errors.product_active && (
                     <div className="flex items-center gap-1 text-red-500">
                       <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                      <span className="text-xs">{errors.product_active}</span>
+                      <span className="text-xs">{t(errors.product_active)}</span>
                     </div>
                   )}
               </div>
@@ -423,7 +425,7 @@ export default function CreateProduct() {
                 {errors.product_name && (
                   <div className="flex items-center gap-1 text-red-500">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                    <span className="text-xs">{errors.product_name}</span>
+                    <span className="text-xs">{t(errors.product_name)}</span>
                   </div>
                 )}
               </div>
