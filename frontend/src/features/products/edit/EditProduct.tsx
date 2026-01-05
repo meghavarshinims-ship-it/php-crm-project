@@ -327,8 +327,15 @@ export default function EditProduct() {
 
         } catch (error: any) {
             console.error(error)
-            const errorMessage = error?.response?.data?.message || "Failed to update product"
-            toast.error(errorMessage)
+            if (error?.response?.data?.errors) {
+                const errors = error.response.data.errors
+                Object.values(errors).forEach((err: any) => {
+                    toast.error(Array.isArray(err) ? err[0] : err)
+                })
+            } else {
+                const errorMessage = error?.response?.data?.message || "Failed to update product"
+                toast.error(errorMessage)
+            }
         } finally {
             setLoading(false)
         }

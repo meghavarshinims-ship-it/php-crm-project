@@ -54,13 +54,14 @@ class OpportunityController extends Controller
             }
         }
         //applyFilters($request->all())->
-        $opportunities = Opportunity::when($roleSlug == "general_user", function ($query) use ($user) {
-            $query->where(function ($q) use ($user) {
+        $userId = $user->id;
+        $opportunities = Opportunity::when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($userId) {
+            $query->where(function ($q) use ($userId) {
                 // 1️⃣ Check if user is the owner
-                $q->where('owner_id', $user->id)
+                $q->where('owner_id', $userId)
                     // 2️⃣ OR if user is one of the followers
-                    ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                        $followerQuery->where('follower_id', $user->id);
+                    ->orWhereHas('followers', function ($followerQuery) use ($userId) {
+                        $followerQuery->where('employees.id', $userId);
                     });
             });
         })
@@ -139,11 +140,11 @@ class OpportunityController extends Controller
                 foreach ($opportunityStages as $k => $v) {
                     $stage_ids[] = $v->id;
                     $opportunity_stage_name[$v->id] = $v->name;
-                    $totalAmount = Opportunity::when($roleSlug == "general_user", function ($query) use ($user, $owner_id, $opportunity_status_id) {
+                    $totalAmount = Opportunity::when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($user, $owner_id, $opportunity_status_id) {
                         $query->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -171,7 +172,7 @@ class OpportunityController extends Controller
                         $filterQuery->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($fq) use ($user) {
-                                    $fq->where('follower_id', $user->id);
+                                    $fq->where('employees.id', $user->id);
                                 });
                         });
                     }
@@ -232,7 +233,7 @@ class OpportunityController extends Controller
                         $query->where(function ($q) use ($user) {
                             $q->where('owner_id', $user->id)
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -250,7 +251,7 @@ class OpportunityController extends Controller
                             $q->where('owner_id', $user->id)
                                 // 2️⃣ OR if user is one of the followers
                                 ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                    $followerQuery->where('follower_id', $user->id);
+                                    $followerQuery->where('employees.id', $user->id);
                                 });
                         });
                     })
@@ -276,7 +277,7 @@ class OpportunityController extends Controller
                         $q->where('owner_id', $user->id)
                             // 2️⃣ OR if user is one of the followers
                             ->orWhereHas('followers', function ($followerQuery) use ($user) {
-                                $followerQuery->where('follower_id', $user->id);
+                                $followerQuery->where('employees.id', $user->id);
                             });
                     });
                 })
@@ -305,7 +306,7 @@ class OpportunityController extends Controller
                 ->paginateData($limit);
         }
         $this->lag_trans($request, $opportunity_list);
-        return apiResponse(200, "Opportunities retrived successfully", $this->lag_trans($request, $opportunity_list));
+        return apiResponse(200, "Opportunities1111 retrived successfully", $this->lag_trans($request, $opportunity_list));
     }
 
     /**

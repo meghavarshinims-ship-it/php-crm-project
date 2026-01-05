@@ -183,6 +183,7 @@ type TabKey =
   | 'calls'
   | 'text'
   | 'email'
+
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
