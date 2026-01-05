@@ -31,7 +31,8 @@ class GhlImportCommand extends Command
         $this->info('Starting GHL Import...');
 
         // Connect to specific tenant database
-        $tenantDb = 'archescrm_tenent_ghl';
+       // $tenantDb = 'archescrm_tenent_ghl';
+       $tenantDb = 'archesconscrm_tenant_ghl_test';
         $this->info("Connecting to tenant database: {$tenantDb}");
 
         Config::set('database.connections.tenant.database', $tenantDb);
@@ -41,7 +42,7 @@ class GhlImportCommand extends Command
         $this->info("✅ Connected to tenant DB: {$tenantDb}");
 
         $files = [
-           /*'3D MODELING.csv',
+           '3D MODELING.csv',
             'Arches CRM.csv',
             'Arches ERP.csv',
             'Arches Property Management.csv',
@@ -56,11 +57,11 @@ class GhlImportCommand extends Command
               'Leads.csv',
             'Opportunity Athletics.csv',
             'Sales Pipeline.csv',
-            'Snitcher.csv',*/
-           'Tyfoom.csv',
-            /* 'UK Leads.csv',
-            'Vinit.csv',
-            'Website Lead.csv',*/
+            'Snitcher.csv',
+          'Tyfoom.csv',
+             'UK Leads.csv',
+           'Vinit.csv',
+            'Website Lead.csv'
         ];
 
         foreach ($files as $file) {
