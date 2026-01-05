@@ -99,6 +99,7 @@ export interface CustomFieldsFilters {
     custom_folder_id?: string;
     is_deleted?: boolean;
     tab?: 'all' | 'folders' | 'deleted';
+    type?: string;
 }
 
 export interface CreateFieldDto {

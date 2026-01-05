@@ -29,7 +29,7 @@ export const getCustomFields = async (
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
@@ -47,7 +47,7 @@ export const getTrashedCustomFields = async (
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
@@ -63,7 +63,7 @@ export const getCustomFieldsMeta = async (
     const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
@@ -79,7 +79,7 @@ export const getTrashedCustomFieldsMeta = async (
     const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
 
     const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
@@ -165,7 +165,7 @@ export const getFolders = async (
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
     const response = await axios.get(`${url}?${params.toString()}`);
@@ -178,7 +178,7 @@ export const getFoldersMeta = async (
     const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
-    if (filters?.object) params.append('object', filters.object);
+    if (filters?.type) params.append('type', filters?.type);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
     const response = await axios.get(`${url}?${params.toString()}`);
