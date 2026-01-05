@@ -1,4 +1,5 @@
 import axios from 'axios';
+import i18n from '@/i18n';
 import {
     CustomField,
     Folder,
@@ -12,12 +13,19 @@ import {
 
 const BASE_URL = '/custom-folder-fields';
 
+// Helper to get params with language
+const getParams = (existingParams?: URLSearchParams) => {
+    const params = existingParams || new URLSearchParams();
+    params.append('lang', i18n.language);
+    return params;
+};
+
 // ============ FIELDS ============
 export const getCustomFields = async (
     page: number,
     filters?: CustomFieldsFilters
 ): Promise<CustomField[]> => {
-    const params = new URLSearchParams();
+    const params = getParams();
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
@@ -35,7 +43,7 @@ export const getTrashedCustomFields = async (
     page: number,
     filters?: CustomFieldsFilters
 ): Promise<CustomField[]> => {
-    const params = new URLSearchParams();
+    const params = getParams();
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
@@ -52,7 +60,7 @@ export const getTrashedCustomFields = async (
 export const getCustomFieldsMeta = async (
     filters?: CustomFieldsFilters
 ): Promise<MetaShape> => {
-    const params = new URLSearchParams();
+    const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
@@ -68,7 +76,7 @@ export const getCustomFieldsMeta = async (
 export const getTrashedCustomFieldsMeta = async (
     filters?: CustomFieldsFilters
 ): Promise<MetaShape> => {
-    const params = new URLSearchParams();
+    const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
@@ -79,37 +87,37 @@ export const getTrashedCustomFieldsMeta = async (
 };
 
 export const getCustomField = async (id: string): Promise<CustomField> => {
-    const response = await axios.get(`${BASE_URL}/${id}`);
+    const response = await axios.get(`${BASE_URL}/${id}`, { params: { lang: i18n.language } });
     return response.data;
 };
 
 export const createCustomField = async (data: CreateFolderFieldDto): Promise<CustomField> => {
-    const response = await axios.post(BASE_URL, data);
+    const response = await axios.post(`${BASE_URL}?lang=${i18n.language}`, data);
     return response.data;
 };
 
 export const updateCustomField = async (data: UpdateFieldDto): Promise<CustomField> => {
     const { id, ...updateData } = data;
-    const response = await axios.put(`${BASE_URL}/${id}`, updateData);
+    const response = await axios.put(`${BASE_URL}/${id}?lang=${i18n.language}`, updateData);
     return response.data;
 };
 
 export const deleteCustomField = async (id: string): Promise<void> => {
-    await axios.delete(`${BASE_URL}/${id}`);
+    await axios.delete(`${BASE_URL}/${id}?lang=${i18n.language}`);
 };
 
 export const restoreCustomField = async (id: string): Promise<CustomField> => {
-    const response = await axios.patch(`${BASE_URL}/${id}/restore`);
+    const response = await axios.patch(`${BASE_URL}/${id}/restore?lang=${i18n.language}`);
     return response.data;
 };
 
 // Bulk operations
 export const bulkDeleteCustomFields = async (ids: string[]): Promise<void> => {
-    await axios.delete(`${BASE_URL}/bulk-delete`, { data: { ids } });
+    await axios.delete(`${BASE_URL}/bulk-delete?lang=${i18n.language}`, { data: { ids } });
 };
 
 export const bulkRestoreCustomFields = async (ids: string[]): Promise<void> => {
-    await axios.patch(`${BASE_URL}/bulk-restore`, { ids });
+    await axios.patch(`${BASE_URL}/bulk-restore?lang=${i18n.language}`, { ids });
 };
 
 export const bulkMoveCustomFields = async (fields: {
@@ -144,7 +152,7 @@ export const bulkMoveCustomFields = async (fields: {
         sort_order: field.sort_order,
         deletable: field.deletable
     }));
-    await axios.put(`${BASE_URL}/bulk-update`, payload);
+    await axios.put(`${BASE_URL}/bulk-update?lang=${i18n.language}`, payload);
 };
 
 
@@ -153,7 +161,7 @@ export const getFolders = async (
     page: number,
     filters?: CustomFieldsFilters
 ): Promise<Folder[]> => {
-    const params = new URLSearchParams();
+    const params = getParams();
     params.append('page', page.toString());
 
     if (filters?.label) params.append('label', filters.label);
@@ -167,7 +175,7 @@ export const getFolders = async (
 export const getFoldersMeta = async (
     filters?: CustomFieldsFilters
 ): Promise<MetaShape> => {
-    const params = new URLSearchParams();
+    const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
     if (filters?.object) params.append('object', filters.object);
@@ -178,31 +186,31 @@ export const getFoldersMeta = async (
 };
 
 export const getFolder = async (id: number): Promise<Folder> => {
-    const response = await axios.get(`/custom-folders/${id}`);
+    const response = await axios.get(`/custom-folders/${id}`, { params: { lang: i18n.language } });
     return response.data.data;
 };
 
 export const getFolderTypes = async (): Promise<string[]> => {
-    const response = await axios.get(`/custom-folders/types`);
+    const response = await axios.get(`/custom-folders/types`, { params: { lang: i18n.language } });
     return response.data;
 };
 
 export const createFolder = async (data: CreateFolderDto): Promise<Folder> => {
-    const response = await axios.post(`/custom-folders`, data);
+    const response = await axios.post(`/custom-folders?lang=${i18n.language}`, data);
     return response.data.data;
 };
 
 export const updateFolder = async (data: UpdateFolderDto): Promise<Folder> => {
     const { id, ...updateData } = data;
-    const response = await axios.put(`/custom-folders/${id}`, updateData);
+    const response = await axios.put(`/custom-folders/${id}?lang=${i18n.language}`, updateData);
     return response.data.data;
 };
 
 export const deleteFolder = async (id: string | number): Promise<void> => {
-    await axios.delete(`/custom-folders/${id}`);
+    await axios.delete(`/custom-folders/${id}?lang=${i18n.language}`);
 };
 
 export const restoreFolder = async (id: number): Promise<Folder> => {
-    const response = await axios.post(`/custom-folders/restore/${id}`);
+    const response = await axios.post(`/custom-folders/restore/${id}?lang=${i18n.language}`);
     return response.data.data;
 };

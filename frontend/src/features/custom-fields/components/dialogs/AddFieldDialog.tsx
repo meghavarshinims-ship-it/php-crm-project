@@ -1,6 +1,7 @@
 // src/features/custom-fields/components/dialogs/AddFieldDialog.tsx
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -30,16 +31,17 @@ import { useCustomFieldsStore } from '../../store/custom-fields.store';
 import { FieldPreview } from '../field-types/FieldPreview';
 
 interface AddFieldDialogProps {
-open: boolean;
-onOpenChange: (open: boolean) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-// ✅ NEW: Extended CreateFieldDto to include deletable property
+// Extended CreateFieldDto to include deletable property
 interface ExtendedCreateFieldDto extends CreateFieldDto {
-deletable?: boolean;
+  deletable?: boolean;
 }
 
 export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState<'type' | 'config'>('type');
   const [selectedType, setSelectedType] = useState<FieldType | null>(null);
   const { create } = useCustomFieldMutations();
@@ -55,7 +57,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
     formState: { errors },
   } = useForm<ExtendedCreateFieldDto>({
     defaultValues: {
-      deletable: true // ✅ NEW: Default to allow deletion
+      deletable: true // Default to allow deletion
     }
   });
 
@@ -103,9 +105,6 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
     const needsOptions = ['dropdown_single', 'dropdown_multiple', 'radio_select'].includes(data.field_type);
 
-    // Find the folder object to double check if needed, but ID is enough
-    // const folder = folders?.find(f => f.id === folderId) || folders![0];
-
     const mapInputType = (type: FieldType): string => {
       switch (type) {
         case 'single_line': return 'text';
@@ -132,8 +131,8 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
         selection_type: data.field_type === 'dropdown_multiple' ? 'multiple' : 'single',
         options: needsOptions ? options.filter(opt => opt.name.trim()).map(o => o.name) : undefined
       },
-      sort_order: 0, // Backend might handle this or we need to calculate
-      deletable: watch('deletable') !== false // Use form value, default to true
+      sort_order: 0,
+      deletable: watch('deletable') !== false
     };
 
     try {
@@ -146,10 +145,10 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
   const renderFieldTypeSelector = () => {
     const categories = [
-      { key: 'text_input', label: 'Text Input' },
-      { key: 'values', label: 'Values' },
-      { key: 'choosing_options', label: 'Choosing Options' },
-      { key: 'others', label: 'Others' },
+      { key: 'text_input', label: t('custom_fields.field_types.text_input') },
+      { key: 'values', label: t('custom_fields.field_types.values') },
+      { key: 'choosing_options', label: t('custom_fields.field_types.choosing_options') },
+      { key: 'others', label: t('custom_fields.field_types.others') },
     ];
 
     return (
@@ -176,7 +175,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                   className="h-20 flex flex-col items-center justify-center hover:bg-[var(--crm-btn-color)] hover:text-white transition-all"
                   onClick={() => handleTypeSelect(fieldType.value)}
                 >
-                  <span className="text-sm font-medium">{fieldType.label}</span>
+                  <span className="text-sm font-medium">{t(`custom_fields.field_types.${fieldType.value}`)}</span>
                 </Button>
               ))}
             </div>
@@ -195,16 +194,16 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
           <div className="space-y-4">
             {/* Field Type Badge */}
             <div className="bg-gray-600 text-white px-4 py-2 rounded-md text-center">
-              {FIELD_TYPES.find(ft => ft.value === selectedType)?.label}
+              {t(`custom_fields.field_types.${selectedType}`)}
             </div>
 
             {/* Field Name */}
             <div className="space-y-2">
-              <Label htmlFor="field_name">Field Name *</Label>
+              <Label htmlFor="field_name">{t('custom_fields.form.field_name')} *</Label>
               <Input
                 id="field_name"
-                placeholder="Enter field name"
-                {...register('field_name', { required: 'Field name is required' })}
+                placeholder={t('custom_fields.form.field_name_placeholder')}
+                {...register('field_name', { required: t('custom_fields.dialog.field_name_required') })}
               />
               {errors.field_name && (
                 <p className="text-sm text-red-500">{errors.field_name.message}</p>
@@ -213,35 +212,35 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
 
             {/* Object Selection */}
             <div className="space-y-2">
-              <Label htmlFor="object">Object *</Label>
+              <Label htmlFor="object">{t('custom_fields.form.object')} *</Label>
               <Select onValueChange={(v) => setValue('object', v)}>
                 <SelectTrigger className='w-full'>
-                  <SelectValue placeholder="Select object" />
+                  <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {OBJECTS.map((obj) => (
                     <SelectItem key={obj.value} value={obj.value}>
-                      {obj.label}
+                      {t(`custom_fields.objects.${obj.value}`, { defaultValue: obj.label })}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               {errors.object && (
-                <p className="text-sm text-red-500">{errors.object.message}</p>
+                <p className="text-sm text-red-500">{t('custom_fields.dialog.object_required')}</p>
               )}
             </div>
 
             {/* Folder Selection */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <Label htmlFor="folder_id">Folder *</Label>
+                <Label htmlFor="folder_id">{t('custom_fields.table.folder')} *</Label>
                 <Button
                   type="button"
                   variant="link"
                   className="h-auto p-0 text-xs text-blue-600"
                   onClick={() => setAddFolderOpen(true)}
                 >
-                  + New Folder
+                  {t('custom_fields.add_folder')}
                 </Button>
               </div>
               <Select
@@ -249,7 +248,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                 onValueChange={(v) => setValue('folder_id', v)}
               >
                 <SelectTrigger className='w-full'>
-                  <SelectValue placeholder="Select folder" />
+                  <SelectValue placeholder={t('custom_fields.form.target_folder_placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {folders?.map((folder) => (
@@ -260,21 +259,21 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                 </SelectContent>
               </Select>
               {errors.folder_id && (
-                <p className="text-sm text-red-500">{errors.folder_id.message}</p>
+                <p className="text-sm text-red-500">{t('custom_fields.dialog.folder_name_required')}</p>
               )}
             </div>
 
             {/* Placeholder */}
             <div className="space-y-2">
-              <Label htmlFor="placeholder">Placeholder</Label>
+              <Label htmlFor="placeholder">{t('custom_fields.form.placeholder')}</Label>
               <Input
                 id="placeholder"
-                placeholder="Enter placeholder text"
+                placeholder={t('custom_fields.form.placeholder_placeholder')}
                 {...register('placeholder')}
               />
             </div>
 
-            {/* ✅ NEW: Deletable Checkbox */}
+            {/* Deletable Checkbox */}
             <div className="flex items-center space-x-2">
               <Checkbox
                 id="deletable"
@@ -282,7 +281,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                 onCheckedChange={(checked) => setValue('deletable', checked as boolean, { shouldDirty: true })}
               />
               <Label htmlFor="deletable" className="text-sm font-normal">
-                Allow deletion (custom folder)
+                {t('custom_fields.form.allow_deletion')}
               </Label>
             </div>
 
@@ -290,7 +289,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
             {needsOptions && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label>Options</Label>
+                  <Label>{t('custom_fields.form.options')}</Label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -298,7 +297,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                     onClick={handleAddOption}
                   >
                     <Plus className="h-4 w-4 mr-1" />
-                    Add Option
+                    {t('custom_fields.form.add_option')}
                   </Button>
                 </div>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -306,7 +305,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                     <div key={index} className="flex items-center gap-2">
                       <GripVertical className="h-4 w-4 text-gray-400" />
                       <Input
-                        placeholder="Option name"
+                        placeholder={t('custom_fields.form.option_name')}
                         value={option.name}
                         onChange={(e) => handleOptionChange(index, e.target.value)}
                       />
@@ -330,7 +329,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
                     onCheckedChange={(checked) => setValue('allow_custom_values', checked as boolean)}
                   />
                   <Label htmlFor="allow_custom" className="text-sm font-normal">
-                    Allow custom values
+                    {t('custom_fields.form.allow_custom_values')}
                   </Label>
                 </div>
               </div>
@@ -340,17 +339,17 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
           {/* Preview Section */}
           <div className="space-y-4">
             <div className="bg-gray-50/50 rounded-lg p-6 border border-gray-100 h-full">
-              <h3 className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">Preview</h3>
+              <h3 className="text-sm font-medium text-gray-500 mb-4 uppercase tracking-wider">{t('custom_fields.preview.title')}</h3>
               <div className="bg-white p-4 rounded-md border shadow-sm">
                 <FieldPreview
                   fieldType={selectedType as FieldType}
                   placeholder={watch('placeholder')}
                   options={options}
-                  label={watch('field_name') || 'Field Label'}
+                  label={watch('field_name') || t('custom_fields.preview.label')}
                 />
               </div>
               <p className="text-xs text-gray-400 mt-4 text-center">
-                This is how the field will appear in forms
+                {t('custom_fields.preview.description')}
               </p>
             </div>
           </div>
@@ -359,10 +358,10 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
         {/* Action Buttons */}
         <div className="flex justify-end gap-2 pt-4 border-t">
           <Button type="button" variant="outline" onClick={() => setStep('type')}>
-            Back
+            {t('custom_fields.dialog.back')}
           </Button>
           <Button type="submit" disabled={create.isPending}>
-            {create.isPending ? 'Saving...' : 'Save'}
+            {create.isPending ? t('custom_fields.dialog.saving') : t('custom_fields.dialog.save')}
           </Button>
         </div>
       </form>
@@ -377,16 +376,8 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
       )}>
         <DialogHeader>
           <DialogTitle>
-            {step === 'type' ? 'New Custom Field' : 'Field Configuration'}
+            {step === 'type' ? t('custom_fields.dialog.new_field') : t('custom_fields.dialog.field_configuration')}
           </DialogTitle>
-          {/* <Button
-            variant="ghost"
-            size="sm"
-            className="absolute right-4 top-4"
-            onClick={handleClose}
-          >
-            <X className="h-4 w-4" />
-          </Button> */}
         </DialogHeader>
 
         <div className="py-4">

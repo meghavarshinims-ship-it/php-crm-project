@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import {
     Dialog,
     DialogContent,
@@ -15,6 +16,7 @@ import { useEditFieldStore } from '../../store/edit-field.store';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
 
 export function EditFieldDialog() {
+    const { t } = useTranslation();
     const { editingField, open, setOpen, setEditingField } = useEditFieldStore();
     const { update } = useCustomFieldMutations();
 
@@ -44,7 +46,7 @@ export function EditFieldDialog() {
                 // Legacy structure fallback
                 setValue('placeholder', editingField.placeholder);
             }
-            // ✅ NEW: Set deletable value from custom_folder.deletable
+            // Set deletable value from custom_folder.deletable
             setValue('deletable', editingField.custom_folder?.deletable !== false);
         }
     }, [editingField, setValue]);
@@ -97,12 +99,10 @@ export function EditFieldDialog() {
         const inputType = editingField.fields?.input_type || 'text';
         const needsOptions = ['select', 'radio', 'checkbox'].includes(inputType);
 
-        // ✅ UPDATED: Construct update payload with deletable property
-        // Assuming we can update basic props
+        // Construct update payload with deletable property
         const payload = {
             id: editingField.id, // Using string or number ID
             label: data.label,
-            // key: data.key, // Key might not be editable
             fields: {
                 ...editingField.fields,
                 label: data.label,
@@ -133,19 +133,19 @@ export function EditFieldDialog() {
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg bg-white">
                 <DialogHeader>
-                    <DialogTitle>Edit Custom Field</DialogTitle>
+                    <DialogTitle>{t('custom_fields.edit_field')}</DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 py-4">
 
                     {/* Field Label */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-label">Field Label</Label>
+                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')}</Label>
                         <Input
                             id="edit-label"
-                            {...register('label', { required: 'Label is required' })}
+                            {...register('label', { required: t('custom_fields.dialog.label_required') })}
                         />
                         {errors.label && (
                             <p className="text-sm text-red-500">{errors.label.message as string}</p>
@@ -154,7 +154,7 @@ export function EditFieldDialog() {
 
                     {/* Read-only Key */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-key">Field Key (Read-only)</Label>
+                        <Label htmlFor="edit-key">{t('custom_fields.form.field_key_readonly')}</Label>
                         <Input
                             id="edit-key"
                             disabled
@@ -165,7 +165,7 @@ export function EditFieldDialog() {
 
                     {/* Placeholder */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-placeholder">Placeholder</Label>
+                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}</Label>
                         <Input
                             id="edit-placeholder"
                             {...register('placeholder')}
@@ -176,7 +176,7 @@ export function EditFieldDialog() {
                     {needsOptions && (
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label>Options</Label>
+                                <Label>{t('custom_fields.form.options')}</Label>
                                 <Button
                                     type="button"
                                     variant="ghost"
@@ -184,7 +184,7 @@ export function EditFieldDialog() {
                                     onClick={handleAddOption}
                                 >
                                     <Plus className="h-4 w-4 mr-1" />
-                                    Add Option
+                                    {t('custom_fields.form.add_option')}
                                 </Button>
                             </div>
                             <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-2">
@@ -192,7 +192,7 @@ export function EditFieldDialog() {
                                     <div key={index} className="flex items-center gap-2">
                                         <GripVertical className="h-4 w-4 text-gray-400" />
                                         <Input
-                                            placeholder="Option name"
+                                            placeholder={t('custom_fields.form.option_name')}
                                             value={option}
                                             onChange={(e) => handleOptionChange(index, e.target.value)}
                                         />
@@ -219,11 +219,11 @@ export function EditFieldDialog() {
                             onCheckedChange={(checked) => setValue('required', checked as boolean)}
                         />
                         <Label htmlFor="edit-required" className="text-sm font-normal">
-                            Required Field
+                            {t('custom_fields.form.required_field')}
                         </Label>
                     </div>
 
-                    {/* ✅ NEW: Deletable Checkbox */}
+                    {/* Deletable Checkbox */}
                     <div className="flex items-center space-x-2">
                         <Checkbox
                             id="edit-deletable"
@@ -231,14 +231,14 @@ export function EditFieldDialog() {
                             onCheckedChange={(checked) => setValue('deletable', checked as boolean, { shouldDirty: true })}
                         />
                         <Label htmlFor="edit-deletable" className="text-sm font-normal">
-                            Allow deletion (custom folder)
+                            {t('custom_fields.form.allow_deletion')}
                         </Label>
                     </div>
 
                     <div className="flex justify-end gap-2 pt-4 border-t">
-                        <Button type="button" variant="outline" onClick={handleClose}>Cancel</Button>
+                        <Button type="button" variant="outline" onClick={handleClose}>{t('custom_fields.dialog.cancel')}</Button>
                         <Button type="submit" disabled={update.isPending}>
-                            {update.isPending ? 'Saving...' : 'Save Changes'}
+                            {update.isPending ? t('custom_fields.dialog.saving') : t('custom_fields.dialog.save_changes')}
                         </Button>
                     </div>
 

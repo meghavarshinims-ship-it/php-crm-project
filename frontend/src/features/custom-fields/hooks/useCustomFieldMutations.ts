@@ -9,19 +9,21 @@ import {
     bulkMoveCustomFields,
 } from '../api/custom-fields.api';
 import { UpdateFieldDto, CreateFolderFieldDto } from '../types/custom-fields.types';
-import { toast } from 'sonner'; // or your toast library
+import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 export const useCustomFieldMutations = () => {
     const queryClient = useQueryClient();
+    const { t } = useTranslation();
 
     const create = useMutation({
         mutationFn: (data: CreateFolderFieldDto) => createCustomField(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field created successfully', { duration: 3000 });
+            toast.success(t('custom_fields.messages.field_created'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to create field', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.create_failed'), { duration: 3000 });
         },
     });
 
@@ -29,10 +31,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (data: UpdateFieldDto) => updateCustomField(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field updated successfully', { duration: 3000 });
+            toast.success(t('custom_fields.messages.field_updated'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to update field', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.update_failed'), { duration: 3000 });
         },
     });
 
@@ -40,10 +42,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => deleteCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field deleted successfully', { duration: 3000 });
+            toast.success(t('custom_fields.messages.field_deleted'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete field', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.delete_failed'), { duration: 3000 });
         },
     });
 
@@ -51,10 +53,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (id: string) => restoreCustomField(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success('Field restored successfully', { duration: 3000 });
+            toast.success(t('custom_fields.messages.field_restored'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore field', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.restore_failed'), { duration: 3000 });
         },
     });
 
@@ -63,11 +65,11 @@ export const useCustomFieldMutations = () => {
         mutationFn: (ids: string[]) => bulkDeleteCustomFields(ids),
         onSuccess: (_, ids) => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success(`${ids.length} field(s) moved to trash successfully`, { duration: 3000 });
+            toast.success(t('custom_fields.messages.bulk_delete_success', { count: ids.length }), { duration: 3000 });
         },
         onError: (error: any) => {
-            const response = error.response.data;
-            toast.error(response?.message || 'Failed to delete fields', { duration: 3000 });
+            const response = error.response?.data;
+            toast.error(response?.message || t('custom_fields.messages.bulk_delete_failed'), { duration: 3000 });
         },
     });
 
@@ -75,10 +77,10 @@ export const useCustomFieldMutations = () => {
         mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
         onSuccess: (_, ids) => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields-deleted'] });
-            toast.success(`${ids.length} field(s) restored successfully`, { duration: 3000 });
+            toast.success(t('custom_fields.messages.bulk_restore_success', { count: ids.length }), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore fields', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.bulk_restore_failed'), { duration: 3000 });
         },
     });
 
@@ -104,10 +106,10 @@ export const useCustomFieldMutations = () => {
         }) => bulkMoveCustomFields(fields, folderId),
         onSuccess: (_, { fields }) => {
             queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
-            toast.success(`${fields.length} field(s) moved successfully`, { duration: 3000 });
+            toast.success(t('custom_fields.messages.bulk_move_success', { count: fields.length }), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to move fields', { duration: 3000 });
+            toast.error(error?.message || t('custom_fields.messages.bulk_move_failed'), { duration: 3000 });
         },
     });
 

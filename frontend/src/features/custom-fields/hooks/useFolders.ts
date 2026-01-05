@@ -11,6 +11,7 @@ import {
 } from '../api/custom-fields.api';
 import { CustomFieldsFilters, CreateFolderDto, UpdateFolderDto } from '../types/custom-fields.types';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 
 export const useFolders = (page: number, filters?: CustomFieldsFilters, options?: any) => {
     return useQuery({
@@ -50,6 +51,7 @@ export const useFolderTypes = () => {
 
 export const useFolderMutations = () => {
     const queryClient = useQueryClient();
+    const { t } = useTranslation();
 
     const invalidateFolders = () => {
         queryClient.invalidateQueries({ queryKey: ['custom-fields', 'folders'] });
@@ -60,10 +62,10 @@ export const useFolderMutations = () => {
         mutationFn: (data: CreateFolderDto) => createFolder(data),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder created successfully', { duration: 3000});
+            toast.success(t('custom_fields.messages.folder_created'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to create folder', { duration: 3000});
+            toast.error(error?.message || t('custom_fields.messages.folder_created_failed'), { duration: 3000 });
         },
     });
 
@@ -71,10 +73,10 @@ export const useFolderMutations = () => {
         mutationFn: (data: UpdateFolderDto) => updateFolder(data),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder updated successfully', { duration: 3000});
+            toast.success(t('custom_fields.messages.folder_updated'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to update folder', { duration: 3000});
+            toast.error(error?.message || t('custom_fields.messages.folder_updated_failed'), { duration: 3000 });
         },
     });
 
@@ -82,10 +84,10 @@ export const useFolderMutations = () => {
         mutationFn: (id: string | number) => deleteFolder(id),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder deleted successfully', { duration: 3000});
+            toast.success(t('custom_fields.messages.folder_deleted'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to delete folder', { duration: 3000});
+            toast.error(error?.message || t('custom_fields.messages.folder_deleted_failed'), { duration: 3000 });
         },
     });
 
@@ -93,10 +95,10 @@ export const useFolderMutations = () => {
         mutationFn: (id: number) => restoreFolder(id),
         onSuccess: () => {
             invalidateFolders();
-            toast.success('Folder restored successfully', { duration: 3000});
+            toast.success(t('custom_fields.messages.folder_restored'), { duration: 3000 });
         },
         onError: (error: any) => {
-            toast.error(error?.message || 'Failed to restore folder', { duration: 3000});
+            toast.error(error?.message || t('custom_fields.messages.folder_restored_failed'), { duration: 3000 });
         },
     });
 

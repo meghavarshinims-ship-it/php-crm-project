@@ -7,11 +7,13 @@ import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissionStore } from '@/stores/permissionStore';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TFunction } from 'i18next';
 
 export const getCustomFieldsColumns = (
     selectedIds: string[],
     setSelectedIds: (ids: string[]) => void,
-    allIds: string[]
+    allIds: string[],
+    t: TFunction
 ): ColumnDef<CustomField>[] => [
         {
             accessorKey: 'field_name',
@@ -30,10 +32,10 @@ export const getCustomFieldsColumns = (
                                     setSelectedIds([]);
                                 }
                             }}
-                            aria-label="Select all"
+                            aria-label={t('custom_fields.table.select_all')}
                             className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
-                        <span className='font-medium'>Field Name</span>
+                        <span className='font-medium'>{t('custom_fields.table.field_name')}</span>
                     </div>
                 );
             },
@@ -48,19 +50,19 @@ export const getCustomFieldsColumns = (
                             checked={isSelected}
                             onCheckedChange={(value) => {
                                 if (value) {
-                                        setSelectedIds([...selectedIds, row.original.id]);
+                                    setSelectedIds([...selectedIds, row.original.id]);
                                 } else {
                                     setSelectedIds(selectedIds.filter(id => id !== row.original.id));
                                 }
                             }}
-                            aria-label="Select row"
+                            aria-label={t('custom_fields.table.select_row')}
                             onClick={(e) => e.stopPropagation()}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
                         <div className="font-medium text-xs">{row.original.fields.label}</div>
                         {!isDeletable && (
-                            <span className="text-xs text-gray-400 ml-2" title="This field cannot be deleted">
-                                (Protected)
+                            <span className="text-xs text-gray-400 ml-2" title={t('custom_fields.messages.protected_fields_error', { count: 1 })}>
+                                ({t('custom_fields.form.required_field')})
                             </span>
                         )}
                     </div>
@@ -69,14 +71,17 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'object',
-            header: () => <span className='font-medium'>Object</span> ,
-            cell: ({ row }) => (
-                <div className="capitalize text-xs">{row.original?.custom_folder?.type}</div>
-            ),
+            header: () => <span className='font-medium'>{t('custom_fields.table.object')}</span>,
+            cell: ({ row }) => {
+                const objectKey = row.original?.custom_folder?.type;
+                return (
+                    <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
+                );
+            },
         },
         {
             accessorKey: 'folder',
-            header: () => <span className='font-medium'>Folder</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.table.folder')}</span>,
             cell: ({ row }) => {
                 let label: any = "";
                 const folder = row?.original?.custom_folder;
@@ -106,7 +111,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'unique_key',
-            header: () => <span className='font-medium'>Unique Key</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.table.unique_key')}</span>,
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <code className="text-xs bg-gray-100 px-2 py-1 rounded">
@@ -119,7 +124,7 @@ export const getCustomFieldsColumns = (
                         onClick={(e) => {
                             e.stopPropagation();
                             navigator.clipboard.writeText(row.original.key);
-                            toast.success('Unique key copied to clipboard');
+                            toast.success(t('custom_fields.messages.unique_key_copied'));
                         }}
                     >
                         <Copy className="h-4 w-4" />
@@ -129,24 +134,24 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'created_at',
-            header: () => <span className='font-medium'>Created On</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.table.created_on')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs text-gray-500">
-                    {format(new Date(row.original.created_at), 'M/d/yyyy')} at{' '}
+                    {format(new Date(row.original.created_at), 'M/d/yyyy')} {t('common.at')} {' '}
                     {format(new Date(row.original.created_at), 'h:mm a')}
                 </div>
             ),
         },
     ];
 
-// ✅ Updated folder columns to match your API structure
 export const getFoldersColumns = (
     onEdit: (folder: Folder) => void,
-    onDelete: (folder: Folder) => void
+    onDelete: (folder: Folder) => void,
+    t: TFunction
 ): ColumnDef<Folder>[] => [
         {
             accessorKey: 'fields.label',
-            header: () => <span className='font-medium'>Folder Name</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.form.folder_name')}</span>,
             cell: ({ row }) => {
                 let label: any = "";
                 const folder = row?.original;
@@ -176,21 +181,24 @@ export const getFoldersColumns = (
         },
         {
             accessorKey: 'type',
-            header: () => <span className='font-medium'>Object</span> ,
-            cell: ({ row }) => (
-                <div className="capitalize text-xs">{row.original.type}</div>
-            ),
+            header: () => <span className='font-medium'>{t('custom_fields.table.object')}</span>,
+            cell: ({ row }) => {
+                const objectKey = row.original.type;
+                return (
+                    <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
+                );
+            },
         },
         {
             accessorKey: 'fields_count',
-            header: () => <span className='font-medium'>Fields</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.table.fields_count')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs">{row.original.custom_folder_fields_count || 0}</div>
             ),
         },
         {
             accessorKey: 'created_at',
-            header: () => <span className='font-medium'>Created On</span> ,
+            header: () => <span className='font-medium'>{t('custom_fields.table.created_on')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs text-gray-500">
                     {format(new Date(row.original.created_at), 'M/d/yyyy')}
@@ -199,7 +207,7 @@ export const getFoldersColumns = (
         },
         {
             id: 'actions',
-            header: 'Actions',
+            header: t('custom_fields.bulk_actions.bulk_actions'),
             cell: ({ row }) => {
                 const folder = row.original;
                 const canEdit = folder.deletable;
@@ -214,24 +222,20 @@ export const getFoldersColumns = (
                         </PopoverTrigger>
                         <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
                             <div className="flex flex-col">
-                                {/* {canEdit && ( */}
                                 <Button
-                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
+                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         onEdit(folder);
                                     }}
                                     disabled={!canEdit}
                                 >
-                                    {/* <img src={EditIcon} alt="" className="w-5 h-5" /> */}
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium text-start">Edit</span>
+                                    <span className="text-sm text-muted-foreground font-medium text-start">{t('common.edit', { defaultValue: 'Edit' })}</span>
                                 </Button>
-                                {/* )} */}
 
-                                {/* {canDelete && ( */}
                                 <Button
-                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent"
+                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
                                     onClick={(event) => {
                                         event.stopPropagation();
                                         onDelete(folder);
@@ -239,9 +243,8 @@ export const getFoldersColumns = (
                                     disabled={!canDelete}
                                 >
                                     <Trash2 className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground font-medium text-start">Delete</span>
+                                    <span className="text-sm text-muted-foreground font-medium text-start">{t('common.delete', { defaultValue: 'Delete' })}</span>
                                 </Button>
-                                {/* )} */}
                             </div>
                         </PopoverContent>
                     </Popover>

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface CustomFieldsState {
     // Main Custom Fields List Tab
@@ -8,12 +9,27 @@ interface CustomFieldsState {
     // Add Field Dialog Category Tab
     activeAddFieldTab: string;
     setActiveAddFieldTab: (tab: string) => void;
+
+    // Reset state
+    reset: () => void;
 }
 
-export const useCustomFieldsStore = create<CustomFieldsState>((set) => ({
-    activeListTab: 'all',
-    setActiveListTab: (tab) => set({ activeListTab: tab }),
-
+const initialState = {
+    activeListTab: 'all' as const,
     activeAddFieldTab: 'text_input',
-    setActiveAddFieldTab: (tab) => set({ activeAddFieldTab: tab }),
-}));
+};
+
+export const useCustomFieldsStore = create<CustomFieldsState>()(
+    persist(
+        (set) => ({
+            ...initialState,
+            setActiveListTab: (tab) => set({ activeListTab: tab }),
+            setActiveAddFieldTab: (tab) => set({ activeAddFieldTab: tab }),
+            reset: () => set(initialState),
+        }),
+        {
+            name: 'custom-fields-store',
+            storage: createJSONStorage(() => localStorage),
+        }
+    )
+);

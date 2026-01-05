@@ -20,6 +20,7 @@ import { Trash2, FolderInput, Download, ChevronDown } from 'lucide-react';
 import { useCustomFieldMutations } from '../hooks/useCustomFieldMutations';
 import { exportFieldsToCSV, downloadCSV } from '../utils/custom-fields.utils';
 import { CustomField } from '../types/custom-fields.types';
+import { useTranslation } from 'react-i18next';
 
 interface BulkActionsProps {
     selectedFields: CustomField[];
@@ -32,6 +33,7 @@ export function BulkActions({
     onSelectionClear,
     onMoveToFolder
 }: BulkActionsProps) {
+    const { t } = useTranslation();
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const { remove } = useCustomFieldMutations();
 
@@ -60,7 +62,7 @@ export function BulkActions({
         <>
             <div className="flex items-center gap-2 p-4 bg-blue-50 border-b border-blue-200">
                 <span className="text-sm font-medium text-blue-900">
-                    {selectedFields.length} field{selectedFields.length > 1 ? 's' : ''} selected
+                    {t('custom_fields.bulk_actions.selected', { count: selectedFields.length })}
                 </span>
 
                 <div className="flex-1" />
@@ -68,7 +70,7 @@ export function BulkActions({
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" size="sm">
-                            Bulk Actions
+                            {t('custom_fields.bulk_actions.bulk_actions')}
                             <ChevronDown className="ml-2 h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -76,19 +78,19 @@ export function BulkActions({
                         {onMoveToFolder && (
                             <DropdownMenuItem onClick={() => onMoveToFolder('folder-1')}>
                                 <FolderInput className="mr-2 h-4 w-4" />
-                                Move to Folder
+                                {t('custom_fields.bulk_actions.move_to_folder')}
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuItem onClick={handleExport}>
                             <Download className="mr-2 h-4 w-4" />
-                            Export Selected
+                            {t('custom_fields.bulk_actions.export_selected')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={() => setShowDeleteConfirm(true)}
                             className="text-red-600"
                         >
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete Selected
+                            {t('custom_fields.bulk_actions.delete_selected')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -98,25 +100,25 @@ export function BulkActions({
                     size="sm"
                     onClick={onSelectionClear}
                 >
-                    Clear Selection
+                    {t('custom_fields.bulk_actions.clear_selection')}
                 </Button>
             </div>
 
             <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Delete {selectedFields.length} field(s)?</AlertDialogTitle>
+                        <AlertDialogTitle>{t('custom_fields.bulk_actions.delete_confirm_title', { count: selectedFields.length })}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            These fields will be moved to the Deleted Fields tab and can be restored later.
+                            {t('custom_fields.bulk_actions.delete_confirm_description', { count: selectedFields.length })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t('custom_fields.dialog.cancel')}</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleBulkDelete}
                             className="bg-red-500 hover:bg-red-600"
                         >
-                            Delete
+                            {t('custom_fields.dialog.delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

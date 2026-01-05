@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-// import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -51,6 +51,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export function CustomFieldsList() {
+    const { t } = useTranslation();
     const { activeListTab: activeTab, setActiveListTab: setActiveTab } = useCustomFieldsStore();
     const { setEditingField: setEditFieldStore, setOpen: setEditFieldOpen } = useEditFieldStore();
     const { bulkDelete, bulkRestore, bulkMove } = useCustomFieldMutations();
@@ -58,6 +59,7 @@ export function CustomFieldsList() {
 
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
+    const [searchInput, setSearchInput] = useState('');
     const [showAddFieldDialog, setShowAddFieldDialog] = useState(false);
     const [showAddFolderDialog, setShowAddFolderDialog] = useState(false);
     const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
@@ -133,19 +135,19 @@ export function CustomFieldsList() {
     // ✅ UPDATED: Confirm bulk delete with validation for non-deletable fields
     const confirmBulkDelete = async () => {
         if (selectedFieldIds.length === 0) return;
-        
+
         try {
             // ✅ FIXED: Check if any selected fields are non-deletable using correct property
             const nonDeletableFields = fieldsData.filter(field =>
                 selectedFieldIds.includes(field.id) && field.deletable === false
             );
-            
+
             if (nonDeletableFields.length > 0) {
                 // Show error and prevent deletion
-                toast.error(`Cannot delete ${nonDeletableFields.length} field(s) that are protected. Please deselect them first.`, { duration: 3000 });
+                toast.error(t('custom_fields.messages.protected_fields_error', { count: nonDeletableFields.length }), { duration: 3000 });
                 return;
             }
-            
+
             // Proceed with deletion if all fields are deletable
             await bulkDelete.mutateAsync(selectedFieldIds);
             setSelectedFieldIds([]);
@@ -177,7 +179,7 @@ export function CustomFieldsList() {
     // ✅ UPDATED: Show move to folder dialog with folder loading
     const handleBulkMoveClick = () => {
         if (selectedFieldIds.length === 0) return;
-        
+
         // Ensure folders are loaded before showing the dialog
         if (foldersData.length === 0) {
             setIsLoading(true);
@@ -188,7 +190,7 @@ export function CustomFieldsList() {
                 setShowBulkMoveDialog(true);
             }).catch(() => {
                 setIsLoading(false);
-                toast.error('Failed to load folders');
+                toast.error(t('custom_fields.messages.load_folders_failed'));
             });
         } else {
             setShowBulkMoveDialog(true);
@@ -234,7 +236,8 @@ export function CustomFieldsList() {
 
     const folderFieldsFilters: CustomFieldsFilters = useMemo(() => ({
         custom_folder_id: selectedFolder?.id?.toString(),
-    }), [selectedFolder]);
+        label: search || undefined,
+    }), [selectedFolder, search]);
 
     // Debounced search handler
     const handleSearchChange = useMemo(
@@ -245,19 +248,25 @@ export function CustomFieldsList() {
         []
     );
 
+    const onSearchInputChange = (value: string) => {
+        setSearchInput(value);
+        handleSearchChange(value);
+    };
+
     // Create columns with selection state
     const customFieldsColumns = useMemo(
         () => getCustomFieldsColumns(
             selectedFieldIds,
             setSelectedFieldIds,
-            fieldsData.map(f => f.id)
+            fieldsData.map(f => f.id),
+            t
         ),
-        [selectedFieldIds, fieldsData]
+        [selectedFieldIds, fieldsData, t]
     );
 
     const foldersColumns = useMemo(
-        () => getFoldersColumns(handleEditFolder, handleDeleteFolder),
-        []
+        () => getFoldersColumns(handleEditFolder, handleDeleteFolder, t),
+        [t]
     );
 
     // Create minimal table instances for pagination
@@ -292,6 +301,8 @@ export function CustomFieldsList() {
             <div className="flex items-center justify-between">
                 <Tabs value={activeTab} onValueChange={(v) => {
                     setActiveTab(v as any);
+                    setSearch('');
+                    setSearchInput('');
                     handlePageChange(1);
                     setSelectedFieldIds([]);
                     setSelectedFolder(null);
@@ -302,18 +313,22 @@ export function CustomFieldsList() {
                             after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
                             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
                         >
-                            All Fields
+                            {t('custom_fields.tabs.all_fields')}
                         </TabsTrigger>
                         <TabsTrigger value="folders"
                             className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
                             after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
                             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
-                        >Folders</TabsTrigger>
+                        >
+                            {t('custom_fields.tabs.folders')}
+                        </TabsTrigger>
                         <TabsTrigger value="deleted"
                             className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
                         after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
                         data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
-                        >Deleted Fields</TabsTrigger>
+                        >
+                            {t('custom_fields.tabs.deleted_fields')}
+                        </TabsTrigger>
                     </TabsList>
                 </Tabs>
 
@@ -323,11 +338,11 @@ export function CustomFieldsList() {
                         onClick={() => setShowAddFolderDialog(true)}
                     >
                         <FolderPlus className="h-4 w-4 mr-2" />
-                        Add Folder
+                        {t('custom_fields.add_folder')}
                     </Button>
                     <Button onClick={() => setShowAddFieldDialog(true)}>
                         <Plus className="h-4 w-4 mr-2" />
-                        Add Field
+                        {t('custom_fields.add_field')}
                     </Button>
                 </div>
             </div>
@@ -335,6 +350,8 @@ export function CustomFieldsList() {
             {/* Tabs */}
             <Tabs value={activeTab} onValueChange={(v) => {
                 setActiveTab(v as any);
+                setSearch('');
+                setSearchInput('');
                 handlePageChange(1);
                 setSelectedFieldIds([]);
                 setSelectedFolder(null);
@@ -346,8 +363,9 @@ export function CustomFieldsList() {
                         <div className="relative w-64">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                             <Input
-                                placeholder="Search fields..."
-                                onChange={(e) => handleSearchChange(e.target.value)}
+                                placeholder={t('custom_fields.search_placeholder')}
+                                value={searchInput}
+                                onChange={(e) => onSearchInputChange(e.target.value)}
                                 className="pl-9 h-9"
                             />
                         </div>
@@ -370,7 +388,7 @@ export function CustomFieldsList() {
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>Move to folder</p>
+                                                <p>{t('custom_fields.bulk_actions.move_to_folder')}</p>
                                             </TooltipContent>
                                         </Tooltip>
 
@@ -387,7 +405,7 @@ export function CustomFieldsList() {
                                                 </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>Delete fields</p>
+                                                <p>{t('custom_fields.bulk_actions.delete_selected')}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                     </>
@@ -407,7 +425,7 @@ export function CustomFieldsList() {
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <p>Restore fields</p>
+                                            <p>{t('custom_fields.restore_field')}</p>
                                         </TooltipContent>
                                     </Tooltip>
                                 )}
@@ -460,7 +478,7 @@ export function CustomFieldsList() {
                             <div className="flex items-center gap-2 mb-4">
                                 <Button variant="ghost" size="sm" onClick={handleBackToFolders}>
                                     <ArrowLeft className="h-4 w-4 mr-2" />
-                                    Back to Folders
+                                    {t('custom_fields.back_to_folders')}
                                 </Button>
                                 <h2 className="text-lg font-semibold border-l pl-4 border-gray-300">
                                     {selectedFolder.fields.label || selectedFolder.key}
@@ -605,22 +623,21 @@ export function CustomFieldsList() {
             <AlertDialog open={showBulkDeleteConfirmation} onOpenChange={setShowBulkDeleteConfirmation}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Delete {selectedFieldIds.length} field(s)?</AlertDialogTitle>
+                        <AlertDialogTitle>{t('custom_fields.bulk_actions.delete_confirm_title', { count: selectedFieldIds.length })}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Are you sure you want to delete {selectedFieldIds.length} selected field(s)?
-                            This action will move them to the Deleted Fields tab where they can be restored later.
+                            {t('custom_fields.bulk_actions.delete_confirm_description', { count: selectedFieldIds.length })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel onClick={() => setShowBulkDeleteConfirmation(false)}>
-                            Cancel
+                            {t('custom_fields.dialog.cancel')}
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmBulkDelete}
                             disabled={bulkDelete.isPending}
                             className="bg-red-600 hover:bg-red-700"
                         >
-                            {bulkDelete.isPending ? 'Deleting...' : 'Delete'}
+                            {bulkDelete.isPending ? t('custom_fields.dialog.deleting') : t('custom_fields.delete_confirm.delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -630,22 +647,22 @@ export function CustomFieldsList() {
             <Dialog open={showBulkMoveDialog} onOpenChange={setShowBulkMoveDialog}>
                 <DialogContent className="max-w-md bg-white">
                     <DialogHeader>
-                        <DialogTitle>Move {selectedFieldIds.length} field(s) to folder</DialogTitle>
+                        <DialogTitle>{t('custom_fields.bulk_actions.move_to_folder_title', { count: selectedFieldIds.length })}</DialogTitle>
                         <DialogDescription>
-                            Select a folder to move the selected fields into.
+                            {t('custom_fields.bulk_actions.move_to_folder_description')}
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="py-4">
                         <Label htmlFor="target-folder" className="mb-2 block">
-                            Target Folder
+                            {t('custom_fields.form.target_folder')}
                         </Label>
                         <Select
                             value={selectedMoveFolder?.toString()}
                             onValueChange={(value) => setSelectedMoveFolder(Number(value))}
                         >
                             <SelectTrigger id="target-folder" className='w-full'>
-                                <SelectValue placeholder="Select a folder" />
+                                <SelectValue placeholder={t('custom_fields.form.target_folder_placeholder')} />
                             </SelectTrigger>
                             <SelectContent>
                                 {foldersData.map((folder) => (
@@ -668,13 +685,13 @@ export function CustomFieldsList() {
                                 setSelectedMoveFolder(null);
                             }}
                         >
-                            Cancel
+                            {t('custom_fields.dialog.cancel')}
                         </Button>
                         <Button
                             onClick={confirmBulkMove}
                             disabled={!selectedMoveFolder || bulkMove.isPending}
                         >
-                            {bulkMove.isPending ? 'Moving...' : 'Move Fields'}
+                            {bulkMove.isPending ? t('custom_fields.dialog.moving') : t('custom_fields.dialog.move_fields')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -684,22 +701,21 @@ export function CustomFieldsList() {
             <AlertDialog open={showBulkRestoreConfirmation} onOpenChange={setShowBulkRestoreConfirmation}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Restore {selectedFieldIds.length} field(s)?</AlertDialogTitle>
+                        <AlertDialogTitle>{t('custom_fields.bulk_actions.restore_confirm_title', { count: selectedFieldIds.length })}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Are you sure you want to restore {selectedFieldIds.length} selected field(s)?
-                            This will move them back to the All Fields tab.
+                            {t('custom_fields.bulk_actions.restore_confirm_description', { count: selectedFieldIds.length })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel onClick={() => setShowBulkRestoreConfirmation(false)}>
-                            Cancel
+                            {t('custom_fields.dialog.cancel')}
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmBulkRestore}
                             disabled={bulkRestore.isPending}
                             className="bg-green-600 hover:bg-green-700"
                         >
-                            {bulkRestore.isPending ? 'Restoring...' : 'Restore'}
+                            {bulkRestore.isPending ? t('custom_fields.dialog.restoring') : t('custom_fields.dialog.restore')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -709,20 +725,19 @@ export function CustomFieldsList() {
             <AlertDialog open={!!deletingFolder} onOpenChange={(open) => !open && setDeletingFolder(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogTitle>{t('custom_fields.delete_confirm.folder_title')}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the folder
-                            "{deletingFolder?.fields?.label || deletingFolder?.key}" and remove your data from our servers.
+                            {t('custom_fields.delete_confirm.folder_description', { name: deletingFolder?.fields?.label || deletingFolder?.key })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{t('custom_fields.dialog.cancel')}</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmDeleteFolder}
                             disabled={removeFolder.isPending}
                             className="bg-red-600 hover:bg-red-700"
                         >
-                            {removeFolder.isPending ? 'Deleting...' : 'Delete'}
+                            {removeFolder.isPending ? t('custom_fields.dialog.deleting') : t('custom_fields.dialog.delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
