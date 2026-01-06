@@ -47,10 +47,8 @@ class ItMatrixController extends Controller
         }
 
         $companyName = $request->input('company_name');
-        $email = trim( $request->input('email'));
-        $password = trim($request->input('password'));
-
-   
+        $email = $request->input('email');
+        $password = $request->input('password');
 
         // 2. Find Company by Name (Master DB)
         $company = Company::where('name', $companyName)->first();
@@ -68,23 +66,16 @@ class ItMatrixController extends Controller
 
             // 4. Find User in Tenant Database
             // Check against username or work_email
-            $employee = Employee::first();
+            $employee = Employee::where(function ($query) use ($email) {
+                $query->where('username', $email)
+                      ->orWhere('work_email', $email);
+            })->first();
 
             // 5. Verify User and Password
-            if (!$employee ) {
+            if (!$employee || !Hash::check($password, $employee->password)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Invalid credentials',
-                    'password' => $password,
-                    'email' => $email,
-                    'employee' => $employee,
-                    'company' => $company,
-                    'debug' => [
-                        'current_db_connection' => \DB::connection()->getName(),
-                        'current_db_database' => \DB::connection()->getDatabaseName(),
-                        'employee_count' => Employee::count(),
-                        'first_employee' => Employee::first(),
-                    ]
+                    'message' => 'Invalid credentials'
                 ], 401);
             }
 
