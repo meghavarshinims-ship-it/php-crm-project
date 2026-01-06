@@ -4,7 +4,7 @@ import { SearchBar } from './search-bar'
 import { LeadCard } from './lead-card'
 import { Button } from '@/components/ui/button'
 import { RouteSummaryCard } from './route-summary-card'
-import { RotateCcw, Filter, ArrowUpDown, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { RotateCcw, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
 import { format, addDays, subDays } from 'date-fns'
@@ -243,7 +243,7 @@ export function LeadListPanel({
               </div>
             ) : (
               <div className='mb-2'>
-                <h1 className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight'>
+                <h1 className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3'>
                   {format(targetDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') ? "Today's Appointments" : "Scheduled Appointments"}
                 </h1>
 
@@ -287,7 +287,7 @@ export function LeadListPanel({
                     <ChevronRight className='h-4 w-4' />
                   </Button>
                 </div>
-                <p className='text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium'>
+                <p className='text-xs text-slate-500 dark:text-slate-400 mt-3 font-medium'>
                   Organize your route effectively
                 </p>
               </div>
@@ -418,11 +418,11 @@ export function LeadListPanel({
           {!currentRoute && (
             <div className='border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50/50 to-white dark:from-slate-900 dark:to-slate-800/50 px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3'>
               {/* Filter Section */}
-              <div className='flex items-center gap-2.5 flex-1 sm:flex-initial'>
-                <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
+              <div className='flex items-center gap-2.5 sm:w-1/2'>
+                {/* <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
                   <Filter className='h-4 w-4 text-primary' />
-                </div>
-                <div className='relative flex-1 sm:flex-initial sm:min-w-[140px]'>
+                </div> */}
+                <div className='relative flex-1'>
                   <select
                     value={timeFilter}
                     onChange={(e) => onTimeFilterChange(e.target.value as 'all' | 'morning' | 'afternoon')}
@@ -441,11 +441,11 @@ export function LeadListPanel({
               </div>
 
               {/* Sort Section */}
-              <div className='flex items-center gap-2.5'>
-                <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
+              <div className='flex items-center gap-2.5 sm:w-1/2'>
+                {/* <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
                   <ArrowUpDown className='h-4 w-4 text-primary' />
-                </div>
-                <div className='relative flex-1 sm:flex-initial sm:min-w-[160px]'>
+                </div> */}
+                <div className='relative flex-1'>
                   <select
                     value={sortBy}
                     onChange={(e) => onSortChange(e.target.value as 'default' | 'time' | 'name')}
@@ -595,12 +595,14 @@ export function LeadListPanel({
         open={!!viewAppointmentId}
         onClose={() => setViewAppointmentId(null)}
         appointmentId={viewAppointmentId}
+        onReset={onReset}
       />
 
       <ViewScheduleModal
         open={!!viewAppointmentId}
         onClose={() => setViewAppointmentId(null)}
         appointmentId={viewAppointmentId}
+        onReset={onReset}
       />
     </div>
   )

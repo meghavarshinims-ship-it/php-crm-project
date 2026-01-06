@@ -184,6 +184,15 @@ type TabKey =
   | 'text'
   | 'email'
 
+const tabs: { value: TabKey; label: string }[] = [
+  { value: 'opportunity details', label: 'Opportunity Details' },
+  { value: 'manage appointment', label: 'Manage Appointment' },
+  { value: 'calls', label: 'Call' },
+  { value: 'text', label: 'Text' },
+  { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Tasks' },
+]
 // type Props = {
 //     open: boolean;
 //     setOpen: (open: boolean) => void

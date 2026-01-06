@@ -417,6 +417,9 @@ const BulkActionsPage: React.FC = () => {
                                         onMonthChange={setVisibleMonth}
                                         initialFocus
                                         showOutsideDays={false}
+                                        classNames={{
+                                          months: 'flex flex-row gap-4',
+                                        }}
                                     />
                                 </PopoverContent>
                             </Popover>

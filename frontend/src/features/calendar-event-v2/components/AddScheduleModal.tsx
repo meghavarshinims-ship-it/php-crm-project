@@ -67,6 +67,7 @@ interface AddScheduleModalProps {
   opportunityId?: string | number
   selectedDate?: Date | null
   contactInvalidateQueries?: () => void
+  onReset: () => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -117,6 +118,7 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
+  onReset
   // contactInvalidateQueries
 }: AddScheduleModalProps) {
 
@@ -496,6 +498,7 @@ export default function AddScheduleModal({
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
       onClose()
+      onReset()
     } catch (err) {
       console.error("❌ Failed:", err)
       toast.error(isEditMode ? t("calendar.update_appointment_error") : t("calendar.create_appointment_error"), { duration: 3000 })
@@ -1711,7 +1714,14 @@ export default function AddScheduleModal({
             </Button>
             <Button onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isEditMode ? t('common.update') : t('common.save')}
+
+              {isSaving
+                ? isEditMode
+                  ? t('common.updating', 'Updating...')
+                  : t('common.saving', 'Saving...')
+                : isEditMode
+                  ? t('common.update', 'Update')
+                  : t('common.save', 'Save')}
             </Button>
           </div>
         </div>

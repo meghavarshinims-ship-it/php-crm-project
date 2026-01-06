@@ -131,17 +131,17 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                         </div>
                     ) : existingNotes.length > 0 ? (
                         <div className="max-h-32 overflow-y-auto border rounded-md p-2 bg-slate-50 dark:bg-slate-800/50">
-                            <p className="text-xs font-medium text-muted-foreground mb-2">
+                            <p className="text-[13px] font-medium text-black mb-2">
                                 {t('route_planner.recent_notes', 'Recent Notes')} ({existingNotes.length})
                             </p>
                             <div className="space-y-2">
                                 {existingNotes.slice(0, 3).map((noteItem) => (
                                     <div key={noteItem.id} className="text-xs border-b border-slate-200 dark:border-slate-700 pb-2 last:border-0">
-                                        <p className="text-slate-700 dark:text-slate-300 line-clamp-2">
+                                        <p className="text-black-900 dark:text-slate-300 line-clamp-2 text-[14px]">
                                             {stripHtml(noteItem.note)}
                                         </p>
-                                        <p className="text-muted-foreground mt-1">
-                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name} • {' '}
+                                        <p className="text-gray-800 mt-2">
+                                          {noteItem.agent?.first_name} {noteItem.agent?.last_name} 
                                             {noteItem.created_at && format(new Date(noteItem.created_at), 'MMM dd, yyyy h:mm a')}
                                         </p>
                                     </div>
