@@ -48,7 +48,6 @@ class ContactEditResource extends JsonResource
             // ================= TAGS =================
             'tags' => $this->tags->map(fn ($tag) => [
                 'id' => $tag->id,
-                'name' => $t($tag->name),
             ]),
 
             // ================= SOURCE =================
@@ -56,7 +55,6 @@ class ContactEditResource extends JsonResource
             'source_detail' => $this->source_details
                 ? [
                     'id' => $this->source_details->id,
-                    'name' => $t($this->source_details->name),
                 ]
                 : null,
 

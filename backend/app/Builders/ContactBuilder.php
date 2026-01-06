@@ -60,7 +60,7 @@ class ContactBuilder extends Builder
             if ($this->isNumericSearch($search)) {
                 $cleanPhone = preg_replace('/[^0-9]/', '', $search);
                 if (strlen($cleanPhone) >= 3) {
-                    $query->orWhere('phone_no', 'LIKE', '%' . $cleanPhone . '%');
+                    $query->orWhere('phone_no', 'LIKE', $cleanPhone . '%');
                 }
             }
         });
