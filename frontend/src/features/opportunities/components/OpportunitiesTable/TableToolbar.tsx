@@ -42,14 +42,12 @@ type TableToolbarProps = {
 }
 
 
-const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: TableToolbarProps) => {
+const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
-    // const [openImportExport, setOpenImportExport] = useState(false)
-    // const [mode, setMode] = useState('add')
-    // const [searchOpportunities, setSearchOpportunities] = useState('')
-    const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
-    const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
+
+
+
 
     // const [searchPipelines, setSearchPipelines] = useState('')
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
@@ -101,25 +99,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         }
     }, [i18n.language]);
 
-    useEffect(() => {
-        const fetchAllOpportunities = async () => {
-            const res = await getOpportunity({}, i18n.language);
-            setOpportunities(res);
-            setFilteredOpportunities(res);
-        };
-        fetchAllOpportunities();
-    }, [i18n.language]);
 
-    useEffect(() => {
-        if (searchOpportunities.trim() === '') {
-            setFilteredOpportunities(opportunities);
-        } else {
-            const filtered = opportunities.filter(opportunity =>
-                opportunity.opportunity_name.toLowerCase().includes(searchOpportunities.toLowerCase())
-            );
-            setFilteredOpportunities(filtered);
-        }
-    }, [searchOpportunities, opportunities, i18n.language]);
+
+
 
     const handlePipelineChange = (value: string, setSelectedPipeline: (value: number) => void) => {
         setSelectedPipeline(Number(value));
@@ -418,7 +400,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             onSearch={handlePipelineSearch}
                             searchResults={pipelineSearchResults}
                             isLoading={isSearchingPipelines}
-                            options={(pipelineData || []).map((p) => ({
+                            options={(pipelineData || []).map((p:any) => ({
                                 label: truncate(p.name),
                                 value: p.id.toString(),
                             }))}
