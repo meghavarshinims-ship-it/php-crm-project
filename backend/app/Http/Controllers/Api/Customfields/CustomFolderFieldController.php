@@ -69,9 +69,10 @@ class CustomFolderFieldController extends Controller
             ],
             'label'     => 'required|string|max:191',
             'fields'    => 'required|array',
-            'sort_order' => 'integer',
-            'deletable' => 'boolean'
+            'sort_order' => 'integer'
         ]);
+        
+        $validated['deletable'] = true;
 
         $field = CustomFolderField::create($validated);
 
