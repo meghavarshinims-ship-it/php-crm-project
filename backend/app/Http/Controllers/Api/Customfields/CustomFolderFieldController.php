@@ -329,7 +329,8 @@ class CustomFolderFieldController extends Controller
 
             return $this->customFieldsService->jsonResponse(
                 ['updated' => $updatedCount],
-                $updatedCount . ' custom folder fields updated successfully.'
+                $updatedCount . ' custom folder fields updated successfully.',
+                'No custom folder fields updated.'
             );
         } catch (\Throwable $e) {
             DB::rollBack();
