@@ -301,7 +301,9 @@
     "failed_to_mark_as_star": "Falha ao marcar como favorito",
     "start_typing": "Comece a digitar...",
     "attachments": "Anexos",
-    "primary_no" :"Número Primário"
+    "primary_no" :"Número Primário",
+    "list_view": "Visualização de lista",
+    "grid_view" :"Visualização em grade"
   },
   "import_export": {
     "export": "Exportar",

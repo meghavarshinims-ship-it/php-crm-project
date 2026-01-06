@@ -302,8 +302,9 @@
     "failed_to_mark_as_star": "Échec de la marque comme stella",
     "start_typing": "Commencez à taper...",
     "attachments": "Pièces jointes",
-    "primary_no" :"Numéro Principal"
-
+    "primary_no" :"Numéro Principal",
+    "list_view": "Vue en liste",
+    "grid_view" :"Vue Grille"
   },
   "import_export": {
     "export": "Exporter",

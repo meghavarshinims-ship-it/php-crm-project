@@ -302,7 +302,9 @@
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
     "attachments": "Attachments",
-    "primary_no": "Primary No"
+    "primary_no": "Primary No",
+    "list_view": "List View",
+    "grid_view" :"Grid View"
   },
   "import_export": {
     "export": "Export",
