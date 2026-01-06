@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -10,6 +10,9 @@ use App\Services\TenantService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\JsonResponse;
+use Laravel\Sanctum\PersonalAccessToken;
+use App\Models\Tenant\Contact;
+use Carbon\Carbon;
 
 class ItMatrixController extends Controller
 {
@@ -158,7 +161,7 @@ class ItMatrixController extends Controller
                 // Fallback: Try manually retrieving token from header if guard fails context switch
                 $token = $request->bearerToken();
                 if ($token) {
-                    $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
+                    $accessToken = PersonalAccessToken::findToken($token);
                     if ($accessToken) {
                          $user = $accessToken->tokenable;
                     }
@@ -173,6 +176,63 @@ class ItMatrixController extends Controller
             }
 
             // 5. Return Success with User Info
+            // 5. Contact Creation Logic
+            $contactData = $request->only([
+                'first_name', 'last_name', 'email', 'phone_no', 'address', 'dob', 'owner_id'
+            ]);
+
+            // Validate Contact fields if they are present
+            if (!empty($contactData)) {
+                $contactValidator = Validator::make($contactData, [
+                    'first_name' => 'required|string',
+                    'email' => 'required|email',
+                ]);
+
+                if ($contactValidator->fails()) {
+                     return response()->json([
+                        'success' => false,
+                        'message' => 'Contact validation failed',
+                        'errors' => $contactValidator->errors()
+                    ], 422);
+                }
+
+                 // Check if contact exists
+                $contact = Contact::where('email', $contactData['email'])->first();
+
+                if (!$contact) {
+                    // Create new contact
+                    
+                    // Handle DOB
+                    if (!empty($contactData['dob'])) {
+                        try {
+                             $contactData['dob'] = Carbon::parse($contactData['dob'])->format('Y-m-d');
+                        } catch (\Exception $e) {
+                             // Ignore invalid date or handle error
+                             unset($contactData['dob']);
+                        }
+                    }
+
+                    
+        
+                    $fullName = trim(($contactData['first_name'] ?? '') . ' ' . ($contactData['last_name'] ?? ''));
+
+                    $contact = Contact::create([
+                        'first_name' => $contactData['first_name'],
+                        'last_name' => $contactData['last_name'] ?? null,
+                        'full_name' => $fullName,
+                        'email' => $contactData['email'],
+                        'phone_no' => $contactData['phone_no'] ?? null,
+                        'address' => $contactData['address'] ?? null,
+                        'dob' => $contactData['dob'] ?? null,
+                        'owner_id' => $contactData['owner_id'] ?? $user->id,
+                        'created_by' => $user->id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // 6. Return Success with User Info and Contact ID
             return response()->json([
                 'success' => true,
                 'message' => 'Import Matrix initialized successfully',
@@ -182,7 +242,8 @@ class ItMatrixController extends Controller
                         'name' => $user->first_name . ' ' . $user->last_name,
                         'email' => $user->work_email,
                         'company_name' => $company->name
-                    ]
+                    ],
+                    'contact_id' => $contact ? $contact->id : null
                 ]
             ]);
 
