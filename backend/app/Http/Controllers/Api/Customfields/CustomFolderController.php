@@ -32,23 +32,7 @@ class CustomFolderController extends Controller
             'created_at',
             'updated_at'
         );
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->filled('key')) {
-            $query->where('key', 'like', '%' . $request->key . '%');
-        }
-
-        if ($request->filled('label')) {
-            $label = $request->label;
-
-            $query->where(function ($q) use ($label) {
-                $q->where('fields->label', 'like', '%' . $label . '%')
-                    ->orWhere('fields->labels->default', 'like', '%' . $label . '%')
-                    ->orWhere('fields->labels->homeBuilder', 'like', '%' . $label . '%');
-            });
-        }
+        $query->applyFilters($request);
 
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->withCount('customFolderFields')->orderBy('id')->paginate($perPage);
@@ -168,23 +152,7 @@ class CustomFolderController extends Controller
                 'updated_at',
                 'deleted_at'
             );
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->filled('key')) {
-            $query->where('key', 'like', '%' . $request->key . '%');
-        }
-
-        if ($request->filled('label')) {
-            $label = $request->label;
-
-            $query->where(function ($q) use ($label) {
-                $q->where('fields->label', 'like', '%' . $label . '%')
-                    ->orWhere('fields->labels->default', 'like', '%' . $label . '%')
-                    ->orWhere('fields->labels->homeBuilder', 'like', '%' . $label . '%');
-            });
-        }
+        $query->applyFilters($request);
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
         return $this->customFieldsService->jsonResponse(
