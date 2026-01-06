@@ -283,7 +283,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
+
                             {opportunitiesData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                     <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
