@@ -202,14 +202,14 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 13,
                 'deletable' => false,
             ],
-            [
-                'custom_folder_key' => 'overview',
-                'key' => 'preferredArea',
-                'label' => 'Preferred Area',
-                'fields' => ["label" => "Preferred Area", "input_type" => "text", "placeholder" => "Enter preferred area", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 14,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'overview',
+            //     'key' => 'preferredArea',
+            //     'label' => 'Preferred Area',
+            //     'fields' => ["label" => "Preferred Area", "input_type" => "text", "placeholder" => "Enter preferred area", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 14,
+            //     'deletable' => false,
+            // ],
             [
                 'custom_folder_key' => 'overview',
                 'key' => 'home_type',
@@ -428,14 +428,14 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 7,
                 'deletable' => false,
             ],
-            [
-                'custom_folder_key' => 'general_information',
-                'key' => 'documentUpload',
-                'label' => 'Document Upload',
-                'fields' => ["label" => "Document Upload", "input_type" => "file", "placeholder" => "Upload documents", "required" => false, "value" => "", "industry_type" => []],
-                'sort_order' => 8,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'general_information',
+            //     'key' => 'documentUpload',
+            //     'label' => 'Document Upload',
+            //     'fields' => ["label" => "Document Upload", "input_type" => "file", "placeholder" => "Upload documents", "required" => false, "value" => "", "industry_type" => []],
+            //     'sort_order' => 8,
+            //     'deletable' => false,
+            // ],
 
             // --- ADDITIONAL INFORMATION FOLDER ---
             // [
