@@ -188,7 +188,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
             social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
-            owner_id: 0, followers: [], dob: null, source_url: ''
+            owner_id: 0, followers: [], dob: null, source_url: '', address: ''
 
 
 
@@ -383,6 +383,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
+        form.setValue('address', contact.address || '')
 
     }, [contact]);
 
@@ -725,6 +726,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 externalError={verifyingPersonalEmailError}
                             />
 
+                            <FormInput
+                                control={form.control}
+                                name="address"
+                                label={t("common.address")} 
+                                placeholder={t("common.placeholder_address")} 
+                            />
                             <TeamMemberSearch
                                 label={
                                     <Label>
