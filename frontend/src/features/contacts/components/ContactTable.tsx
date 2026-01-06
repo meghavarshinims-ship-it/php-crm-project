@@ -174,6 +174,7 @@ export default function ContactTable() {
             params.order_by = sorting.sortOrder;
             return await getContacts(params);
         },
+        placeholderData: previousData => previousData,
     });
 
     const contactRows = useMemo(
