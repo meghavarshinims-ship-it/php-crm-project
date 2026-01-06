@@ -428,6 +428,67 @@ class CustomFolderSeeder extends Seeder
                 'sort_order' => 7,
                 'deletable' => false,
             ],
+            [
+                'custom_folder_key' => 'general_information',
+                'key' => 'dnd_calls_voicemails',
+                'label' => 'Calls & Voicemails',
+                'fields' => [
+                    "label" => "Calls & Voicemails",
+                    "input_type" => "checkbox",
+                    "placeholder" => "",
+                    "required" => false,
+                    "value" => false,
+                    "industry_type" => []
+                ],
+                'sort_order' => 8,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'general_information',
+                'key' => 'dnd_email',
+                'label' => 'Email',
+                'fields' => [
+                    "label" => "Email",
+                    "input_type" => "checkbox",
+                    "placeholder" => "",
+                    "required" => false,
+                    "value" => false,
+                    "industry_type" => []
+                ],
+                'sort_order' => 9,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'general_information',
+                'key' => 'dnd_text_messages',
+                'label' => 'Text Messages',
+                'fields' => [
+                    "label" => "Text Messages",
+                    "input_type" => "checkbox",
+                    "placeholder" => "",
+                    "required" => false,
+                    "value" => false,
+                    "industry_type" => []
+                ],
+                'sort_order' => 10,
+                'deletable' => false,
+            ],
+            [
+                'custom_folder_key' => 'general_information',
+                'key' => 'dnd_whatsapp',
+                'label' => 'WhatsApp',
+                'fields' => [
+                    "label" => "WhatsApp",
+                    "input_type" => "checkbox",
+                    "placeholder" => "",
+                    "required" => false,
+                    "value" => false,
+                    "industry_type" => []
+                ],
+                'sort_order' => 11,
+                'deletable' => false,
+            ],
+
             // [
             //     'custom_folder_key' => 'general_information',
             //     'key' => 'documentUpload',
