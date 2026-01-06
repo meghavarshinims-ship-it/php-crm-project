@@ -13,76 +13,69 @@ class GeocodeService
      * @param string $address
      * @return array|null ['lat' => float, 'lng' => float] or null on failure
      */
-    public function getLatLng(string $address): ?array
-    {
-        try {
-            $response = Http::withHeaders([
-                'User-Agent' => config('app.name', 'LaravelApp') . '/1.0'
-            ])
-            ->when(config('app.env') !== 'production', function ($http) {
-                return $http->withoutVerifying();
-            })
-            ->timeout(10)->get('https://nominatim.openstreetmap.org/search', [
-                'q' => $address,
-                'format' => 'json',
-                'limit' => 1
-            ]);
-
-            if ($response->successful()) {
-                $data = $response->json();
-
-                if (!empty($data) && isset($data[0]['lat']) && isset($data[0]['lon'])) {
-                    return [
-                        'lat' => (float) $data[0]['lat'],
-                        'lng' => (float) $data[0]['lon'],
-                    ];
-                }
-            }
-
-            // Optional: Fallback to Google Maps if implemented/key provided
-            return $this->fallbackToGoogle($address);
-
-        } catch (\Exception $e) {
-            Log::error("Geocoding failed for address: {$address}. Error: " . $e->getMessage());
-            return null;
-        }
-    }
-
     /**
-     * Fallback to Google Maps Geocoding API if key is available.
+     * Get latitude and longitude for a given address using Google Maps API.
+     * Incorporates daily quota management.
      *
      * @param string $address
-     * @return array|null
+     * @return array|null ['lat' => float, 'lng' => float] or null on failure
      */
-    protected function fallbackToGoogle(string $address): ?array
+    public function getLatLng(string $address): ?array
     {
-        $apiKey = config('services.google.maps_api_key');
+        $apiKey = config('services.google_maps.api_key');
+        $dailyLimit = (int) config('services.google_maps.daily_limit', 2500);
 
         if (!$apiKey) {
+            Log::error("GeocodeService: Google Maps API key is missing.");
+            return null; // Or fallback to Nominatim if you want to keep it as backup
+        }
+
+        // Check Daily Quota
+        $cacheKey = 'google_maps_daily_usage:' . now()->format('Y-m-d');
+        $currentUsage = \Illuminate\Support\Facades\Cache::get($cacheKey, 0);
+
+        if ($currentUsage >= $dailyLimit) {
+            Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping geocoding.");
             return null;
         }
 
         try {
-            $response = Http::when(config('app.env') !== 'production', function ($http) {
-                return $http->withoutVerifying();
-            })
-            ->get('https://maps.googleapis.com/maps/api/geocode/json', [
-                'address' => $address,
-                'key' => $apiKey,
-            ]);
+            $response = Http::timeout(10)
+                ->when(config('app.env') !== 'production', function ($http) {
+                    return $http->withoutVerifying();
+                })
+                ->get('https://maps.googleapis.com/maps/api/geocode/json', [
+                    'address' => $address,
+                    'key' => $apiKey,
+                ]);
 
             if ($response->successful()) {
                 $data = $response->json();
 
-                if ($data['status'] === 'OK') {
+                if (isset($data['status']) && $data['status'] === 'OK') {
+                    // Increment Usage Only on Success (or attempt, depending on policy. API charges per request)
+                    // Google charges per request, so we should increment regardless of status if the request verified. 
+                    // But usually, we track 'attempts' that hit the API.
+                    \Illuminate\Support\Facades\Cache::increment($cacheKey);
+
+                    $geometry = $data['results'][0]['geometry']['location'];
                     return [
-                        'lat' => (float) $data['results'][0]['geometry']['location']['lat'],
-                        'lng' => (float) $data['results'][0]['geometry']['location']['lng'],
+                        'lat' => (float) $geometry['lat'],
+                        'lng' => (float) $geometry['lng'],
                     ];
+                } elseif (isset($data['status']) && $data['status'] === 'ZERO_RESULTS') {
+                    // Valid request, just no data. Count it? Usually yes.
+                    \Illuminate\Support\Facades\Cache::increment($cacheKey);
+                    Log::warning("GeocodeService: No results found for address: {$address}");
+                } else {
+                    Log::error("GeocodeService: Google Maps error. Status: {$data['status']}. Message: " . ($data['error_message'] ?? ''));
                 }
+            } else {
+                Log::error("GeocodeService: HTTP Request failed. Status: {$response->status()}");
             }
+
         } catch (\Exception $e) {
-            Log::error("Google Geocoding fallback failed: " . $e->getMessage());
+            Log::error("GeocodeService: Exception while geocoding address: {$address}. Error: " . $e->getMessage());
         }
 
         return null;
