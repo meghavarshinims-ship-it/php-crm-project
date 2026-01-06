@@ -23,7 +23,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
@@ -99,14 +99,18 @@ export default function OpportunitiesTable() {
 
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
+    const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+
+    // Fetch opportunities using TanStack Query
     const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
-        queryKey: ['opportunities',  i18n.language],
+        queryKey: ['opportunities',  i18n.language, searchedValue],
         queryFn: async () => {
-            const opps = await getOpportunity({}, i18n.language);
+            const opps = await getOpportunity(searchedValue, i18n.language);
             return opps;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
         refetchOnWindowFocus: false,
+        placeholderData: keepPreviousData,
     })
 
     // Fetch pipelines using TanStack Query
