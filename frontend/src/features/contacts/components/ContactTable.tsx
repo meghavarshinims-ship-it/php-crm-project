@@ -165,7 +165,11 @@ export default function ContactTable() {
         return params;
     }, []);
 
-    const { data, isLoading: isContactsLoading } = useQuery<ContactsApiResponse>({
+    const {
+        data,
+        isLoading,
+        isFetching,
+    } = useQuery<ContactsApiResponse>({
         queryKey: ["contacts", cursor, filters, sorting, i18n.language],
         queryFn: async () => {
             const params = buildParams(filters, cursor);
@@ -271,7 +275,7 @@ export default function ContactTable() {
         setSelectedRowsState(selectedContacts);
     }, [selectedRows, contactData, setSelectedRowsState, i18n.language]);
 
-    if (isContactsLoading && !contactData.length) {
+    if (isLoading && !contactData.length) {
         return <ContactTableSkeleton />;
     }
 
@@ -280,7 +284,13 @@ export default function ContactTable() {
             <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                 <CardContent className="pl-1 md:pl-3 pr-0">
                     <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
-                    {isContactsLoading ? (
+                    {/* FIRST LOAD */}
+                    {isLoading && !contactData.length && (
+                        <ContactTableSkeleton />
+                    )}
+
+                    {/* PAGINATION / SORT LOADING */}
+                    {isFetching && contactData.length > 0 ? (
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">
                                 <div className="grid grid-cols-6 gap-4 px-6 py-3">
@@ -292,24 +302,26 @@ export default function ContactTable() {
                             <ContactTableContentSkeleton />
                         </div>
                     ) : (
-                        <div className='pr-3'>
-                            <CommonTable<Contact>
-                                columns={columns}
-                                data={contactData}
-                                toggleRow={toggleRow}
-                                emptyState={industryType === 'homeBuilder' ? (
-                                    <EmptyCardState
-                                        imageSrc={showEmptyIcon}
-                                        title={t("contact.no_buyer_found")}
-                                    />
-                                ) : (
-                                    <EmptyCardState
-                                        imageSrc={showEmptyIcon}
-                                        title={t("contact.details.contact_not_found")}
-                                    />
-                                )}
-                            />
-                        </div>
+                        !isLoading && (
+                            <div className="pr-3">
+                                <CommonTable<Contact>
+                                    columns={columns}
+                                    data={contactData}
+                                    toggleRow={toggleRow}
+                                    emptyState={industryType === 'homeBuilder' ? (
+                                        <EmptyCardState
+                                            imageSrc={showEmptyIcon}
+                                            title={t("contact.no_buyer_found")}
+                                        />
+                                    ) : (
+                                        <EmptyCardState
+                                            imageSrc={showEmptyIcon}
+                                            title={t("contact.details.contact_not_found")}
+                                        />
+                                    )}
+                                />
+                            </div>
+                        )
                     )}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
@@ -323,7 +335,7 @@ export default function ContactTable() {
                 offset={offset}
                 setOffset={setOffset}
                 meta={meta}          // ✅ PASS META DIRECTLY
-                isLoading={isContactsLoading}
+                isLoading={isLoading}
             />
         </>
     )
