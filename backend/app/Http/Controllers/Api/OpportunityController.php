@@ -37,15 +37,15 @@ class OpportunityController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $roleSlug = $user?->role?->slug;
         $stage_id = $request->stage_id;
-        $owner_id = $request->owner_id;
-        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $owner_id = (array) $request->owner_id;
+        $opportunity_source = $request->has('opportunity_source') ? (array) $request->opportunity_source : [];
         $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
-        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
+        $opportunity_status_id = $request->has('opportunity_status_id') ? (array) $request->opportunity_status_id : [];
         if (in_array(1, $opportunity_status_id)) {
             $opportunity_status_id[] = null;
         }
-        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
-        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
+        $followers_id = $request->has('followers_id') ? (array) $request->followers_id : [];
         $opportunity_list = [];
         if (!empty($followers_id)) {
             $followers_list = OpportunityFollowers::whereIn('follower_id', $followers_id)->select('opportunity_id')->get();
@@ -102,7 +102,7 @@ class OpportunityController extends Controller
     public function opportunity_data(Request $request)
     {
         $user = $request->user();
-        $owner_id = $request->owner_id;
+        $owner_id = (array) $request->owner_id;
 
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
@@ -114,12 +114,12 @@ class OpportunityController extends Controller
         $roleSlug = $user?->role?->slug;
         $pipeline_id =  $request->has('pipeline_id') ? $request->pipeline_id : 4;
         $stage_id = $request->has('stage_id') ? $request->stage_id : 0;
-        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
-        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $opportunity_status_id = $request->has('opportunity_status_id') ? (array) $request->opportunity_status_id : [];
+        $opportunity_source = $request->has('opportunity_source') ? (array) $request->opportunity_source : [];
         if (in_array(1, $opportunity_status_id)) {
             $opportunity_status_id[] = null;
         }
-        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
+        $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
         //dd($opportunity_status_id);
         $total = [];
         $count = [];
@@ -127,7 +127,7 @@ class OpportunityController extends Controller
         $opportunity_stage_name = [];
         $view = $request->view;
         $stage_ids = [];
-        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $followers_id = $request->has('followers_id') ? (array) $request->followers_id : [];
         $opportunity_list = [];
         if (!empty($followers_id)) {
             $followers_list = OpportunityFollowers::whereIn('follower_id', $followers_id)->select('opportunity_id')->get();
