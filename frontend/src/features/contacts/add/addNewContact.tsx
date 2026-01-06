@@ -31,9 +31,9 @@ import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { InputField } from '../form/InputField'
 import { SelectField } from '../form/SelectField'
-import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
@@ -60,38 +60,12 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
 }) => {
   const { control } = useFormContext()
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const defaultCountry = 'in'
   const { t } = useTranslation()
 
+  // Default country is set to 'in' by default
   useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-          if (data?.country_calling_code) {
-            const dial = String(data.country_calling_code).replace('+', '')
-            onCountryCodeChange?.(dial)
-          }
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
-      }
-    }
-    detectUserCountry()
-  }, [onCountryCodeChange])
-
-  useEffect(() => {
-    getUserLocation().then((res) => {
-      if (res?.country?.phone_code) {
-        onCountryCodeChange?.(String(res.country.phone_code))
-      }
-      if (res?.country?.iso2) {
-        setDefaultCountry(res.country.iso2.toLowerCase())
-      }
-    })
+    // onCountryCodeChange can still be used if needed, but we remove the automatic detection
   }, [onCountryCodeChange])
 
   return (
@@ -167,6 +141,7 @@ function AddContact(): React.ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
+  const [isLoadingFields, setIsLoadingFields] = useState(true)
 
   // Legacy state for backward compatibility with existing form
   const [cities, setCities] = useState([])
@@ -178,10 +153,11 @@ function AddContact(): React.ReactElement {
   const [relationshipOptions, setRelationshipOptions] = useState<{ value: string; label: string }[]>([])
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isStateLoading, setIsStateLoading] = useState(false)
-  const [country, setCountry] = useState<string | null>(null)
+  const country = null;
 
   useEffect(() => {
     const fetchCustomFields = async () => {
+      setIsLoadingFields(true)
       try {
         const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language })
         if (response?.data) {
@@ -189,6 +165,8 @@ function AddContact(): React.ReactElement {
         }
       } catch (err) {
         console.error('Failed to load custom fields:', err)
+      } finally {
+        setIsLoadingFields(false)
       }
     }
     fetchCustomFields()
@@ -295,11 +273,9 @@ function AddContact(): React.ReactElement {
     fetchStaticOptions()
   }, [i18n.language])
 
+  // Removed unnecessary location call
   useEffect(() => {
-    getUserLocation().then((res) => {
-      setCountry(res.country.name)
-      setSelectedCountryId(res?.country?.id)
-    })
+    // Default country/location handling if any
   }, [])
 
   const form = useForm<Contact>({
@@ -348,7 +324,11 @@ function AddContact(): React.ReactElement {
           if (Array.isArray(value)) {
             value.forEach((v) => formData.append(`${key}[]`, v))
           } else {
-            formData.append(key, value.toString())
+            if (key === "gender" || key === "home_type") {
+              formData.append(key, value.toUpperCase().trim())
+            } else {
+              formData.append(key, value.toString())
+            }
           }
         }
       })
@@ -394,8 +374,7 @@ function AddContact(): React.ReactElement {
 
     if (apiUrl) {
       if (!dynamicOptions[field.key] && !loadingOptions[field.key]) {
-        const url = apiUrl.split('/api')[1]
-        fetchOptionsFromAPI(field.key, url)
+        fetchOptionsFromAPI(field.key, apiUrl)
       }
 
       const options = dynamicOptions[field.key] || []
@@ -413,15 +392,18 @@ function AddContact(): React.ReactElement {
 
   const renderDynamicField = (field: CustomField) => {
     const fieldName = `custom_fields.${field.key}`
-    const fieldLabel = field.fields?.label || field.key
+    let fieldLabel = field.fields?.label || field.key
     const fieldPlaceholder = field.fields?.placeholder || ""
     const isRequired = field.fields?.required || false
     const inputType = field.fields?.input_type
     const selectionType = field.fields?.selection_type
     const isLoading = loadingOptions[field.key]
+    if (isRequired) {
+      fieldLabel = `${fieldLabel} *`
+    }
 
     // Special handling for specific field keys to use legacy components
-    if (field.key === 'owner') {
+    if (field.key === 'owner_id') {
       return (
         <Controller
           key={field.id}
@@ -665,7 +647,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          required={isRequired}
+          // required={isRequired}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
         />
       )
@@ -747,6 +729,29 @@ function AddContact(): React.ReactElement {
     return null
   }
 
+  const ContactFormSkeleton = () => (
+    <div className="space-y-8">
+      {[1, 2, 3].map((i) => (
+        <Card key={i} className="p-6">
+          <div className="space-y-4">
+            <div>
+              <Skeleton className="h-7 w-48 mb-2" />
+              <Separator className="mb-4" />
+            </div>
+            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+              {[1, 2, 3, 4, 5, 6].map((j) => (
+                <div key={j} className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
+
   return (
     <>
       {isSubmitting && (
@@ -759,80 +764,84 @@ function AddContact(): React.ReactElement {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
             <div className="space-y-8">
-              {Object.entries(
-                customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
-                  const folderId = field.custom_folder_id || 'no-folder'
-                  if (!acc[folderId]) acc[folderId] = {
-                    folder: field.custom_folder || field.folder,
-                    fields: []
+              {isLoadingFields ? (
+                <ContactFormSkeleton />
+              ) : (
+                Object.entries(
+                  customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
+                    const folderId = field.custom_folder_id || 'no-folder'
+                    if (!acc[folderId]) acc[folderId] = {
+                      folder: field.custom_folder || field.folder,
+                      fields: []
+                    }
+                    acc[folderId].fields.push(field)
+                    return acc
+                  }, {} as Record<string, { folder: any, fields: CustomField[] }>)
+                ).map(([folderId, { folder, fields }]) => {
+                  const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default'
+                  const folderIndustryTypes = folder?.fields?.industry_type || []
+
+                  if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
+                    return null
                   }
-                  acc[folderId].fields.push(field)
-                  return acc
-                }, {} as Record<string, { folder: any, fields: CustomField[] }>)
-              ).map(([folderId, { folder, fields }]) => {
-                const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default'
-                const folderIndustryTypes = folder?.fields?.industry_type || []
 
-                if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
-                  return null
-                }
+                  const filteredFields = fields.filter(field => {
+                    const fieldIndustryTypes = field.fields?.industry_type || []
+                    if (fieldIndustryTypes.length === 0) return true
+                    return fieldIndustryTypes.includes(permission)
+                  })
 
-                const filteredFields = fields.filter(field => {
-                  const fieldIndustryTypes = field.fields?.industry_type || []
-                  if (fieldIndustryTypes.length === 0) return true
-                  return fieldIndustryTypes.includes(permission)
-                })
+                  if (filteredFields.length === 0) return null
 
-                if (filteredFields.length === 0) return null
-
-                return (
-                  <Card key={folderId} className="p-6">
-                    <div className="space-y-4">
-                      {folder && (
-                        <div>
-                          <h2 className="text-lg font-semibold mb-2">
-                            {folder?.fields?.labels?.[industryType] || folder?.fields?.label || folder?.key || t("custom_fields.title")}
-                          </h2>
-                          <Separator className="mb-4" />
-                        </div>
-                      )}
-                      <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
-                        {folderId === 'no-folder' && (
-                          <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
-                            <Avatar className='h-16 w-16'>
-                              <AvatarImage src={profileImage} alt='Profile left' />
-                            </Avatar>
-                            <div className='relative'>
-                              <p className='mb-2 text-xs font-semibold'>{t("contact.add_contact_form.profile_picture")}</p>
-                              <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
-                                {!hasCustomImage && (
-                                  <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
-                                    <Upload className='mr-1 h-4 w-4' />
-                                    {t("contact.add_contact_form.upload")}
-                                  </Button>
-                                )}
-                                {hasCustomImage && (
-                                  <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
-                                    {t("contact.add_contact_form.remove")}
-                                  </Button>
-                                )}
-                              </div>
-                              <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
-                              {form.formState.errors.profilePicture && (
-                                <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
-                              )}
-                            </div>
+                  return (
+                    <Card key={folderId} className="p-6">
+                      <div className="space-y-4">
+                        {folder && (
+                          <div>
+                            <h2 className="text-lg font-semibold mb-2">
+                              {folder?.fields?.labels?.[industryType] || folder?.fields?.label || folder?.key || t("custom_fields.title")}
+                            </h2>
+                            <Separator className="mb-4" />
                           </div>
                         )}
+                        <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                          {folderId === 'no-folder' && (
+                            <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
+                              <Avatar className='h-16 w-16'>
+                                <AvatarImage src={profileImage} alt='Profile left' />
+                              </Avatar>
+                              <div className='relative'>
+                                <p className='mb-2 text-xs font-semibold'>{t("contact.add_contact_form.profile_picture")}</p>
+                                <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
+                                  {!hasCustomImage && (
+                                    <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
+                                      <Upload className='mr-1 h-4 w-4' />
+                                      {t("contact.add_contact_form.upload")}
+                                    </Button>
+                                  )}
+                                  {hasCustomImage && (
+                                    <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
+                                      {t("contact.add_contact_form.remove")}
+                                    </Button>
+                                  )}
+                                </div>
+                                <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
+                                {form.formState.errors.profilePicture && (
+                                  <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
+                                )}
+                              </div>
+                            </div>
+                          )}
 
-                        {filteredFields
-                          .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                          .map((field) => renderDynamicField(field))}
+                          {filteredFields
+                            .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                            .map((field) => renderDynamicField(field))}
+                        </div>
                       </div>
-                    </div>
-                  </Card>
-                )
-              })}
+                    </Card>
+                  )
+                })
+              )}
             </div>
             <div className='flex justify-end gap-2 pt-6'>
               <Button type='button' variant='outline' onClick={() => navigate({ to: `/${identifier}/contacts/` })}>
