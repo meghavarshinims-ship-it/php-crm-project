@@ -11,12 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-            DB::statement("
-            ALTER TABLE contacts
-            ADD FULLTEXT INDEX ft_contacts_name_email
-            (first_name, last_name, email)
-            WITH PARSER ngram
-        ");
+        //     DB::statement("
+        //     ALTER TABLE contacts
+        //     ADD FULLTEXT INDEX ft_contacts_name_email
+        //     (first_name, last_name, email)
+        //     WITH PARSER ngram
+        // ");
     }
 
     public function down(): void

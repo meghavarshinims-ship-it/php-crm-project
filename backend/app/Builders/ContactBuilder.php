@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Builders;
-
+use DB;
 use Illuminate\Database\Eloquent\Builder;
 
 class ContactBuilder extends Builder
@@ -19,37 +19,98 @@ class ContactBuilder extends Builder
 
     public function whereSearch($search)
     {
+        $search = trim($search);
 
-    
-      /*  return $this->where(function ($query) use ($search) {
-            $query->where('first_name', 'LIKE', '' . $search . '%')
-               ->orWhere('last_name', 'LIKE', '%' . $search . '%')
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
-                ->orWhere('phone_no', 'LIKE', '%' . $search . '%')
-                ->orWhere('email', 'LIKE', '%' . $search . '%');
-        });*/
+        if ($search === '') {
+            return $this;
+        }
 
-         return $this->where(function ($query) use ($search) {
-
-        
-            $cleanSearch = preg_replace('/[^\p{L}\p{N}\s]/u', '', $search);
-
-            if (mb_strlen($cleanSearch) >= 2) {
+        return $this->where(function ($query) use ($search) {
+            $searchLength = mb_strlen($search);
+            $hasSpecialChars = $this->hasSpecialCharacters($search);
+            
+            // Strategy 1: FULLTEXT for 3+ characters (FASTEST - uses fulltext index)
+            // Skip FULLTEXT if search has email special chars (@, ., +, -)
+            if ($searchLength >= 3 && !$this->isNumericSearch($search) && !$hasSpecialChars) {
                 $query->whereRaw(
                     "MATCH(first_name, last_name, email) AGAINST (? IN BOOLEAN MODE)",
-                    [$cleanSearch . '*']
+                    [$this->prepareFulltextSearch($search)]
                 );
+                 return;
+            }
+            
+            // Strategy 2: Email search (for searches with @ or special chars)
+            if ($this->isEmailSearch($search)) {
+                $query->orWhere('email', 'LIKE', $search . '%')
+                    ->orWhere('email', 'LIKE', '%' . $search . '%');
+            }
+            // Strategy 3: Name prefix match (uses prefix indexes)
+            elseif ($searchLength < 10 && !$hasSpecialChars) {
+                $query->orWhere('first_name', 'LIKE', $search . '%')
+                    ->orWhere('last_name', 'LIKE', $search . '%');
+            }
+            // Strategy 4: General LIKE search for special characters
+            elseif ($hasSpecialChars) {
+                $query->orWhere('first_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('last_name', 'LIKE', '%' . $search . '%')
+                    ->orWhere('email', 'LIKE', '%' . $search . '%');
             }
 
-            $query->orWhere('first_name', 'LIKE', $search . '%')
-                ->orWhere('last_name', 'LIKE', $search . '%')
-                ->orWhere('email', 'LIKE', $search . '%');
-            if (preg_match('/^[0-9+\-\s]+$/', $search)) {
-                $query->orWhere('phone_no', 'LIKE', $search . '%');
+            // Strategy 5: Phone number search (indexed, numeric only)
+            if ($this->isNumericSearch($search)) {
+                $cleanPhone = preg_replace('/[^0-9]/', '', $search);
+                if (strlen($cleanPhone) >= 3) {
+                    $query->orWhere('phone_no', 'LIKE', '%' . $cleanPhone . '%');
+                }
             }
         });
+    }
+    private function hasSpecialCharacters($search)
+    {
+        // Check for email and other special characters
+        return preg_match('/[@.+\-_]/', $search);
+    }
+    private function isEmailSearch($search)
+    {
+        // Contains @ or looks like email pattern
+        return strpos($search, '@') !== false || 
+               filter_var($search, FILTER_VALIDATE_EMAIL) !== false ||
+               preg_match('/^[a-zA-Z0-9._%+-]+@?/', $search);
+    }
 
+    /**
+     * Check if search is numeric (phone number)
+     */
+    
 
+    /**
+     * Prepare fulltext search query with wildcards
+     * Only called when search doesn't have special chars
+     */
+    private function prepareFulltextSearch($search)
+    {
+        // Remove any potential special characters just in case
+        $search = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $search);
+        
+        // Split into words and add wildcard to each
+        $words = array_filter(explode(' ', $search));
+        $terms = array_map(function($word) {
+            // Escape and prepare for boolean mode
+            $word = trim($word);
+            return strlen($word) >= 2 ? '+' . $word . '*' : '';
+        }, $words);
+        
+        return implode(' ', array_filter($terms));
+    }
+    
+
+    /**
+     * Check if search is numeric (phone number)
+     */
+    private function isNumericSearch($search)
+    {
+        $cleanSearch = str_replace(['+', '-', '(', ')', ' '], '', $search);
+        return ctype_digit($cleanSearch) && strlen($cleanSearch) >= 3;
     }
 
     public function whereSearchName($search)
@@ -116,9 +177,14 @@ class ContactBuilder extends Builder
         });
     }
 
+    /**
+     * Apply all filters with optimization
+     */
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
+
+        // Apply search first for best index usage
         if ($filters->has('search')) {
             $this->whereSearch($filters->get('search'));
         }

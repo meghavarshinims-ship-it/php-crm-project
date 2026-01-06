@@ -109,9 +109,9 @@ class ContactsController extends Controller
     {
         $user  = $request->user();
         $data  = $request->all();
-        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); // Cap at 100
+        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); 
         $lang  = $request->get('lang', 'en');
-        $translate = true;
+        $translate = $lang !== 'en';
 
         $request->merge([
             'view'        => 'contact_list',
