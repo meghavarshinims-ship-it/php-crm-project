@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Contact } from '@/types/contact'
+import { Contact, RawContact } from '@/types/contact'
 
 // const API_URL = 'http://localhost/crm/backend/public/api/v1' //For development
 // const API_URL = 'https://api.archesconstructioncrm.com/api/v1' //For production
@@ -7,20 +7,30 @@ import { Contact } from '@/types/contact'
 
 // Add Contact page
 
+export interface ContactsApiResponse {
+  data: RawContact[];
+  meta: {
+    per_page: number;
+    next_cursor: string | null;
+    prev_cursor: string | null;
+  };
+}
+
 export const getContacts = async (
   params?: Record<string, string> | URLSearchParams
-): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`/contacts_list`, {
+): Promise<ContactsApiResponse> => {
+  const { data } = await axios.get<ContactsApiResponse>(`/contacts_list`, {
     headers: {
       'Content-Type': 'application/json',
     },
     params,
-  })
-  return data.data
-}
+  });
+
+  return data;
+};
 
 export const getContactsForAppointment = async (
-  params?: Record<string, string> | URLSearchParams,  lang?: string
+  params?: Record<string, string> | URLSearchParams, lang?: string
 ): Promise<{ id: number; first_name: string; last_name: string }[]> => {
   const { data } = await axios.get<{
     data: { id: number; first_name: string; last_name: string }[]

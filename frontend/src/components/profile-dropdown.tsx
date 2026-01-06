@@ -75,7 +75,13 @@ export function ProfileDropdown() {
     return null;
   });
   const ismobile = useIsMobile();
-  const [companyName, setCompanyName] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState<string | null>(() => {
+    const stored = localStorage.getItem("company_name");
+    if (stored && stored !== 'undefined' && stored !== 'null') {
+      return stored;
+    }
+    return null;
+  });
 
   // const fetchFavicon = async () => {
   //   try {
@@ -169,16 +175,19 @@ export function ProfileDropdown() {
 
 
   useEffect(() => {
-    getCompanyName(i18n.language)
-      .then((data) => {
-        const name = data?.name || '';
-        setCompanyName(name);
-      })
-      .catch((_) => {
+    if (!companyName) {
+      getCompanyName(i18n.language)
+        .then((data) => {
+          const name = data?.name || '';
+          setCompanyName(name);
+          localStorage.setItem("company_name", name);
+        })
+        .catch((_) => {
 
-      });
+        });
+    }
 
-  }, [i18n.language]);
+  }, [i18n.language, companyName]);
 
   return (
     <DropdownMenu modal={false}>
