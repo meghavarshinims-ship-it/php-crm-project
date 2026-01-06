@@ -10,6 +10,8 @@ use App\Models\Tenant\Employee;
 use App\Models\Tenant\LeadSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Tenant\Customfields\CustomFolderField;
+use App\Enums\CustomFolderType;
 
 class ContactRequest extends FormRequest
 {
@@ -232,7 +234,7 @@ class ContactRequest extends FormRequest
                 "realtor_infos.email" => ["nullable", "email:rfc,dns"],
                 "realtor_infos.mobile_no" => ["nullable", "min:5"],
                 "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
-                "custom_fields" => ["nullable"],
+                "custom_fields" => ["nullable", "array"],
             ];
         }else{
             $rules = [
@@ -397,7 +399,7 @@ class ContactRequest extends FormRequest
                 "realtor_infos.email" => ["nullable", "email:rfc,dns"],
                 "realtor_infos.mobile_no" => ["nullable", "min:5"],
                 "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
-                "custom_fields" => ["nullable"],
+                "custom_fields" => ["nullable", "array"],
             ];
         }
         
@@ -433,17 +435,46 @@ class ContactRequest extends FormRequest
             $rules["is_email_verified"] = ["nullable", "boolean"];
             $rules["is_business_email_verified"] = ["nullable", "boolean"];
         }
-         return $rules;
+
+        // Dynamic Custom Fields Validation
+        $customFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::CONTACT);
+        })->where('deletable', true)->get();
+        foreach ($customFields as $field) {
+            $fieldRules = [];
+            $fieldData = is_string($field->fields) ? json_decode($field->fields, true) : $field->fields;
+
+            if (!empty($fieldData['required'])) {
+                $fieldRules[] = 'required';
+            } else {
+                $fieldRules[] = 'nullable';
+            }
+
+            if (!empty($fieldData['input_type'])) {
+                switch ($fieldData['input_type']) {
+                    case 'email':
+                        $fieldRules[] = 'email';
+                        break;
+                    case 'number':
+                        $fieldRules[] = 'numeric';
+                        break;
+                    case 'date':
+                        $fieldRules[] = 'date';
+                        break;
+                }
+            }
+
+            $rules["custom_fields." . $field->key] = $fieldRules;
+        }
+
+        return $rules;
     }
 
     public function getContactPayload()
     {
         $user = $this->user();
-        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
-
         $validated = collect($this->validated());
 
-        // Native columns (from basic schema + added ones)
         $nativeFields = [
             "first_name", "last_name", "gender", "nick_name", "email", "phone_no", "password",
             "home_phone_no", "address", "office_no", "city_id", "country_id", "state_id",
@@ -456,30 +487,36 @@ class ContactRequest extends FormRequest
             "no_of_children", "pipline_id", "dnd_whatsapp", "dnd_sms", "dnd_call", "dnd_mail",
             "priority", "home_budget", "intend_to_buy", "employer_name", "special_instruction",
             "phone_number_country_code", "home_phone_number_country_code", "is_email_verified",
-            "is_business_email_verified", "source", "source_id", "dob"
+            "is_business_email_verified", "source", "source_id", "dob", "owner_id"
         ];
 
-        // Extract native data
         $payload = $validated->only($nativeFields)->toArray();
 
-        // Dynamic fields: everything else in validated data that's not native
-        $excludeDynamic = array_merge($nativeFields, ['communities', 'tags', 'home_requirements', 'cities', 'regions', 'home_designs', 'followers', 'secondary_contacts', 'realtor_infos', 'profile_picture', 'documents', 'custom_fields']);
+        // Query which fields are actually defined in the custom folder fields table (filtering by deletable as per snippet)
+        $definedFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::CONTACT);
+        })->where('deletable', true)->pluck('key')->toArray();
 
-        $dynamicFields = $validated->except($excludeDynamic)->toArray();
-
-        // If explicit custom_fields array is passed, merge it
-        if ($this->has('custom_fields') && is_array($this->custom_fields)) {
-            $dynamicFields = array_merge($dynamicFields, $this->custom_fields);
+        $customFieldsPayload = [];
+        
+        // 1. Check top-level request for defined keys
+        foreach ($definedFields as $key) {
+            if ($this->has($key)) {
+                $customFieldsPayload[$key] = $this->input($key);
+            }
         }
 
-        $payload['custom_fields'] = !empty($dynamicFields) ? $dynamicFields : null;
+        // 2. Check the explicit 'custom_fields' array for defined keys
+        if ($this->has('custom_fields') && is_array($this->custom_fields)) {
+            foreach ($this->custom_fields as $key => $value) {
+                if (in_array($key, $definedFields)) {
+                    $customFieldsPayload[$key] = $value;
+                }
+            }
+        }
 
-        return collect($payload)
-            ->merge([
-                "owner_id" => $this->owner_id ?? $user->id,
-                "agent_id" => $checkEmployee ? $user->id : null,
-                "agent_assign_date" => $checkEmployee ? now() : null,
-            ])
-            ->toArray();
+        $payload['custom_fields'] = !empty($customFieldsPayload) ? $customFieldsPayload : null;
+
+        return $payload;
     }
 }
