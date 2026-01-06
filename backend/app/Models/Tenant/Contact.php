@@ -42,6 +42,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         "last_contacted_at" => "datetime",
+        'custom_fields' => 'json',
     ];
 
     public const GENDER_MALE = 'MALE';

@@ -40,7 +40,7 @@ class CustomFolderFieldController extends Controller
         $perPage = min((int) $request->get('per_page', 10), 100);
 
         $data = $query
-            ->orderBy('sort_order')
+            // ->orderBy('sort_order')
             ->orderBy('id')
             ->paginate($perPage);
 
