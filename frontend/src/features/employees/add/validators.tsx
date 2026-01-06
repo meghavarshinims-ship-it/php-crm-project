@@ -283,8 +283,8 @@ export const useEmployeeFormValidator = (
         error = validatePhone(
           t('common.secondary_phone_number'),
           value,
-          phoneCountryCodeMobile,
-          phoneIsoMobile,
+          phoneCountryCodeWork,
+          phoneIsoWork,
           t
         );
         break;

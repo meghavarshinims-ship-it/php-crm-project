@@ -89,6 +89,7 @@ export const SourceSearch = ({
       onValueChange(newSourceId.toString())
       
       setNewSource('')
+      resetDialog()
       setOpen(false)
       onSourceAdd?.()
       refetch() // Refresh the sources list
@@ -160,6 +161,12 @@ export const SourceSearch = ({
     return Array.from(optionsMap.values())
   }
 
+  const resetDialog = () => {
+    setNewSource('')
+    setError('')
+    setLoading(false)
+  }
+
   return (
     <div>
       <div className='flex items-center justify-between w-full mb-1'>
@@ -202,11 +209,10 @@ export const SourceSearch = ({
       {/* Add Source Dialog */}
       <Dialog
         open={open}
-        onOpenChange={(val) => {
-          setOpen(val)
-          if (!val) {
-            setNewSource('')
-            setError('')
+        onOpenChange={(isOpen) => {
+          setOpen(isOpen)
+          if (!isOpen) {
+            resetDialog()
           }
         }}
       >
