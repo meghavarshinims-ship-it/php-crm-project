@@ -26,6 +26,11 @@ class CustomFolderField extends Model
         'sort_order' => 'integer'
     ];
 
+    public function newEloquentBuilder($builder)
+    {
+        return new \App\Builders\CustomFolderFieldBuilder($builder);
+    }
+
     public function customFolder()
     {
         return $this->belongsTo(CustomFolder::class);

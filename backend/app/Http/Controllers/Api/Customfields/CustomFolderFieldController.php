@@ -35,20 +35,7 @@ class CustomFolderFieldController extends Controller
             'updated_at'
         )->with('customFolder');
 
-        // Filter by custom_folder_id
-        if ($request->filled('custom_folder_id')) {
-            $query->where('custom_folder_id', $request->custom_folder_id);
-        }
-
-        // Search by label (LIKE)
-        if ($request->filled('label')) {
-            $query->where('label', 'like', '%' . $request->label . '%');
-        }
-
-        // Filter by folder type
-        if ($request->filled('type')) {
-            $query->whereRelation('customFolder', 'type', $request->type);
-        }
+        $query->applyFilters($request->all());
 
         $perPage = min((int) $request->get('per_page', 10), 100);
 
@@ -169,19 +156,7 @@ class CustomFolderFieldController extends Controller
     {
         $query = CustomFolderField::with('customFolder')->onlyTrashed();
 
-         if ($request->filled('custom_folder_id')) {
-            $query->where('custom_folder_id', $request->custom_folder_id);
-        }
-
-        // Search by label (LIKE)
-        if ($request->filled('label')) {
-            $query->where('label', 'like', '%' . $request->label . '%');
-        }
-
-        // Filter by folder type
-        if ($request->filled('type')) {
-            $query->whereRelation('customFolder', 'type', $request->type);
-        }
+        $query->applyFilters($request->all());
 
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
@@ -354,7 +329,8 @@ class CustomFolderFieldController extends Controller
 
             return $this->customFieldsService->jsonResponse(
                 ['updated' => $updatedCount],
-                $updatedCount . ' custom folder fields updated successfully.'
+                $updatedCount . ' custom folder fields updated successfully.',
+                'No custom folder fields updated.'
             );
         } catch (\Throwable $e) {
             DB::rollBack();
