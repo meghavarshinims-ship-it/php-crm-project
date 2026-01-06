@@ -376,7 +376,7 @@ export function CustomFieldsList() {
                         {/* Action Toolbar */}
                         <div className="flex items-center gap-2">
                             <TooltipProvider>
-                                {activeTab === 'all' || (activeTab === 'folders' && selectedFolder) && (
+                                {(activeTab === 'all' || (activeTab === 'folders' && selectedFolder)) && (
                                     <>
                                         <Tooltip>
                                             <TooltipTrigger asChild>

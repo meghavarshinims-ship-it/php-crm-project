@@ -224,7 +224,7 @@ export function EditFieldDialog() {
                     </div>
 
                     {/* Deletable Checkbox */}
-                    <div className="flex items-center space-x-2">
+                    {/* <div className="flex items-center space-x-2">
                         <Checkbox
                             id="edit-deletable"
                             checked={watch('deletable') !== false}
@@ -233,7 +233,7 @@ export function EditFieldDialog() {
                         <Label htmlFor="edit-deletable" className="text-sm font-normal">
                             {t('custom_fields.form.allow_deletion')}
                         </Label>
-                    </div>
+                    </div> */}
 
                     <div className="flex justify-end gap-2 pt-4 border-t">
                         <Button type="button" variant="outline" onClick={handleClose}>{t('custom_fields.dialog.cancel')}</Button>

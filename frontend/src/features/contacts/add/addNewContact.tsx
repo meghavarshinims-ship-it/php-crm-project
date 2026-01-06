@@ -1,21 +1,27 @@
 import React, { useState, useRef, ChangeEvent, useEffect } from 'react'
 import { AxiosError } from 'axios'
+import axios from 'axios'
 import {
   useForm,
+  FieldError,
   useFormContext,
   Controller,
 } from 'react-hook-form'
-import type { FieldError } from 'react-hook-form'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees } from '@/api/Opportunity'
+import { getEmployees, getSourcesById } from '@/api/Opportunity'
 import { useTranslation } from "react-i18next"
 import {
+  getCountries,
+  getStatesByCountry,
+  getCitiesByState,
+  getPriceRanges,
   createContact,
+  getRelationships,
 } from '@/api/contact'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
@@ -29,6 +35,10 @@ import { InputField } from '../form/InputField'
 import { SelectField } from '../form/SelectField'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { Label } from '@/components/ui/label'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { CheckboxField } from '../form/CheckboxField'
@@ -56,7 +66,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json')
+        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
         const data = await resp.json()
         if (data?.country) {
           const detected = String(data.country).toLowerCase()
@@ -147,9 +157,7 @@ function AddContact(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [profileImage, setProfileImage] = useState<string>(
-    '/images/formAvatar.png'
-  )
+  const [profileImage, setProfileImage] = useState<string>('/images/formAvatar.png')
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   const permission = usePermissionStore((state) => state.industryType)
   const { t, i18n } = useTranslation()
@@ -157,11 +165,25 @@ function AddContact(): React.ReactElement {
   const [customFields, setCustomFields] = useState<CustomField[]>([])
   const [openDropdown, setOpenDropdown] = useState<any>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
+  const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
+
+  // Legacy state for backward compatibility with existing form
+  const [cities, setCities] = useState([])
+  const [countries, setCountries] = useState<{ label: string; value: string }[]>([])
+  const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([])
+  const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null)
+  const [selectedStateId, setSelectedStateId] = useState<number | null>(null)
+  const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([])
+  const [relationshipOptions, setRelationshipOptions] = useState<{ value: string; label: string }[]>([])
+  const [isCitiesLoading, setIsCitiesLoading] = useState(false)
+  const [isStateLoading, setIsStateLoading] = useState(false)
+  const [country, setCountry] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchCustomFields = async () => {
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'contact', limit: 'all', lang: i18n.language })
+        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language })
         if (response?.data) {
           setCustomFields(response.data)
         }
@@ -179,9 +201,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-            permission !== 'homeBuilder'
-              ? String(user?.id)
-              : data[0].id.toString(),
+            permission !== 'homeBuilder' ? String(user?.id) : data[0].id.toString(),
             { shouldValidate: true }
           )
         }
@@ -191,6 +211,96 @@ function AddContact(): React.ReactElement {
     }
     fetchEmployees()
   }, [i18n.language, permission, user?.id])
+
+  const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
+    if (dynamicOptions[fieldKey]) return
+
+    setLoadingOptions(prev => ({ ...prev, [fieldKey]: true }))
+    try {
+      const response = await axios.get(`${apiUrl}?lang=${i18n.language}`)
+
+      let options = []
+      if (response.data?.data) {
+        options = response.data.data
+      } else if (Array.isArray(response.data)) {
+        options = response.data
+      } else {
+        options = []
+      }
+
+      setDynamicOptions(prev => ({ ...prev, [fieldKey]: options }))
+    } catch (error) {
+      console.error(`Failed to load options from ${apiUrl}:`, error)
+      setDynamicOptions(prev => ({ ...prev, [fieldKey]: [] }))
+    } finally {
+      setLoadingOptions(prev => ({ ...prev, [fieldKey]: false }))
+    }
+  }
+
+  useEffect(() => {
+    if (!selectedCountryId) {
+      setAllStates([])
+      return
+    }
+    const fetchStates = async () => {
+      try {
+        setIsStateLoading(true)
+        const res = await getStatesByCountry(selectedCountryId, i18n.language)
+        setAllStates(res.map((s: any) => ({ label: s.name, value: String(s.id) })))
+      } catch (err) {
+        console.error('Failed to load states:', err)
+      } finally {
+        setIsStateLoading(false)
+      }
+    }
+    fetchStates()
+  }, [selectedCountryId, i18n.language])
+
+  useEffect(() => {
+    if (!selectedStateId) return
+    const fetchCities = async () => {
+      try {
+        setIsCitiesLoading(true)
+        const res = await getCitiesByState(selectedStateId, i18n.language)
+        setCities(res.map((c: any) => ({ label: c.name, value: String(c.id) })))
+      } catch (err) {
+        console.error('Failed to load cities:', err)
+        setCities([])
+      } finally {
+        setIsCitiesLoading(false)
+      }
+    }
+    fetchCities()
+  }, [selectedStateId, i18n.language])
+
+  useEffect(() => {
+    const fetchStaticOptions = async () => {
+      try {
+        const [countriesRes, priceRangeRes, relationshipsRes] = await Promise.all([
+          getCountries(i18n.language),
+          getPriceRanges(),
+          getRelationships(i18n.language),
+        ])
+        setCountries(countriesRes.map((c: any) => ({ label: c.name, value: String(c.id) })))
+        setPriceRanges(priceRangeRes.map((p: any) => ({ label: p.range || '', value: String(p.id) })))
+        const options: any = Object.entries(relationshipsRes).map(([key, value]) => ({
+          label: value,
+          value: key,
+        }))
+        setRelationshipOptions(options)
+      } catch (err) {
+        console.error('Failed to load form options:', err)
+      }
+    }
+    fetchStaticOptions()
+  }, [i18n.language])
+
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      setCountry(res.country.name)
+      setSelectedCountryId(res?.country?.id)
+    })
+  }, [])
 
   const form = useForm<Contact>({
     defaultValues: {
@@ -231,7 +341,7 @@ function AddContact(): React.ReactElement {
     try {
       const formData = new FormData()
       if (data.profilePicture) {
-        formData.append('profile_picture', data.profilePicture);
+        formData.append('profile_picture', data.profilePicture)
       }
       Object.entries(data.custom_fields || {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
@@ -278,7 +388,29 @@ function AddContact(): React.ReactElement {
     )
   }
 
-  // Helper function to render fields dynamically based on input_type
+  const getFieldOptions = (field: CustomField) => {
+    const apiUrl = field.fields?.api_url
+    const staticOptions = field.fields?.options || []
+
+    if (apiUrl) {
+      if (!dynamicOptions[field.key] && !loadingOptions[field.key]) {
+        const url = apiUrl.split('/api')[1]
+        fetchOptionsFromAPI(field.key, url)
+      }
+
+      const options = dynamicOptions[field.key] || []
+      return options.map((opt: any) => ({
+        label: opt.name || opt.label || opt.title || opt.value || opt,
+        value: opt.id?.toString() || opt.value || opt.name || opt
+      }))
+    }
+
+    return staticOptions.map((opt: any) => ({
+      label: typeof opt === 'string' ? opt : (opt.name || opt.label || opt.value),
+      value: typeof opt === 'string' ? opt : (opt.id?.toString() || opt.value || opt.name)
+    }))
+  }
+
   const renderDynamicField = (field: CustomField) => {
     const fieldName = `custom_fields.${field.key}`
     const fieldLabel = field.fields?.label || field.key
@@ -286,9 +418,199 @@ function AddContact(): React.ReactElement {
     const isRequired = field.fields?.required || false
     const inputType = field.fields?.input_type
     const selectionType = field.fields?.selection_type
-    const options = field.fields?.options || []
+    const isLoading = loadingOptions[field.key]
 
-    // Handle text-based inputs
+    // Special handling for specific field keys to use legacy components
+    if (field.key === 'owner') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={{ required: isRequired ? t("contact.add_contact_form.owner_required") : false }}
+          render={({ field: controllerField, fieldState }) => (
+            <div className="space-y-2">
+              <TeamMemberSearch
+                label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                value={controllerField.value}
+                onValueChange={(val) => controllerField.onChange(val)}
+                placeholder={fieldPlaceholder}
+              />
+              {fieldState.error && (
+                <p className="text-destructive flex items-center gap-1 text-sm">
+                  <AlertCircle className="h-4 w-4" />
+                  {fieldState.error.message}
+                </p>
+              )}
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'followers') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TeamMemberMultiSelect
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              value={controllerField.value ?? []}
+              onValueChange={(val) => {
+                const ownerId = form.getValues("custom_fields.owner_id")
+                const filtered = val.filter((v: string) => v !== ownerId)
+                const uniqueValues = Array.from(new Set(filtered))
+                controllerField.onChange(uniqueValues)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'tags' || field.key === 'tag') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TagMultiSelect
+              label={<Label>{fieldLabel}</Label>}
+              value={controllerField.value ?? []}
+              onValueChange={(val) => {
+                const uniqueValues = Array.from(new Set(val))
+                controllerField.onChange(uniqueValues)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'source_id' || field.key === 'source') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <SourceSearch
+              value={controllerField.value || ""}
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              onValueChange={async (value) => {
+                controllerField.onChange(value)
+                form.setValue(fieldName as any, value)
+                try {
+                  const source = await getSourcesById(Number(value), i18n.language)
+                  form.setValue("custom_fields.source" as any, source?.name || "")
+                } catch (error) {
+                  console.error("Failed to fetch source:", error)
+                }
+              }}
+            />
+          )}
+        />
+      )
+    }
+
+    // Handle country with special state management
+    if (field.key === 'country' || field.key === 'country_id') {
+      return (
+        <SelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={country ? <span className="text-black">{country}</span> : fieldPlaceholder}
+          options={countries}
+          form={form}
+          onValueChange={(val) => {
+            setSelectedCountryId(Number(val))
+            form.setValue(fieldName as any, val)
+            form.setValue('custom_fields.state' as any, '')
+            form.setValue('custom_fields.city' as any, '')
+          }}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle state with dependency on country
+    if (field.key === 'state' || field.key === 'state_id') {
+      return (
+        <SelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={allStates}
+          form={form}
+          onValueChange={(val) => {
+            setSelectedStateId(Number(val))
+            form.setValue(fieldName as any, val)
+            form.setValue('custom_fields.city' as any, '')
+          }}
+          loading={isStateLoading}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle city with dependency on state
+    if (field.key === 'city' || field.key === 'city_id') {
+      return (
+        <SelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={cities}
+          form={form}
+          loading={isCitiesLoading}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle price range with homeBuilder permission
+    if (field.key === 'price_range' || field.key === 'price_range_id') {
+      if (permission !== 'homeBuilder') return null
+      return (
+        <SelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={priceRanges}
+          form={form}
+          className="h-[15px] gap-0"
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle relationship with static options
+    if (field.key === 'secondaryRelationship' || field.key === 'relationship') {
+      return (
+        <SelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={relationshipOptions}
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Standard field rendering
     if (inputType === 'text') {
       return (
         <InputField
@@ -304,7 +626,6 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Handle number inputs
     if (inputType === 'number') {
       return (
         <InputField
@@ -320,7 +641,6 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Handle email inputs
     if (inputType === 'email') {
       return (
         <InputField
@@ -332,17 +652,12 @@ function AddContact(): React.ReactElement {
           form={form}
           rules={isRequired ? {
             required: { value: true, message: `${fieldLabel} is required` },
-            // pattern: {
-            //   value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-            //   message: 'Invalid email address'
-            // }
           } : {}}
           handleInputTrim={handleInputTrim}
         />
       )
     }
 
-    // Handle phone inputs
     if (inputType === 'phone') {
       return (
         <PhoneInputField
@@ -356,7 +671,6 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Handle textarea
     if (inputType === 'textarea') {
       return (
         <InputField
@@ -372,7 +686,6 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Handle date inputs
     if (inputType === 'date') {
       return (
         <DatePickerDOB
@@ -385,38 +698,31 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Handle select inputs
     if (inputType === 'select') {
-      // Single select
+      const options = getFieldOptions(field)
+
       if (selectionType === 'single') {
         return (
           <SelectField
             key={field.id}
             name={fieldName as any}
             label={fieldLabel}
-            placeholder={fieldPlaceholder}
-            options={options.map((opt: any) => ({
-              label: typeof opt === 'string' ? opt : opt.name,
-              value: typeof opt === 'string' ? opt : opt.name
-            }))}
+            placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
+            options={options}
             form={form}
             rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
           />
         )
       }
 
-      // Multiple select
       if (selectionType === 'multiple') {
         return (
           <MultiSelectField
             key={field.id}
             name={fieldName as any}
             label={fieldLabel}
-            placeholder={fieldPlaceholder}
-            options={options.map((opt: any) => ({
-              label: typeof opt === 'string' ? opt : opt.name,
-              value: typeof opt === 'string' ? opt : opt.name
-            }))}
+            placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
+            options={options}
             form={form}
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
@@ -425,7 +731,6 @@ function AddContact(): React.ReactElement {
       }
     }
 
-    // Handle checkbox
     if (inputType === 'checkbox') {
       return (
         <div key={field.id} className="flex items-center pt-8">
@@ -439,7 +744,6 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    // Default return null for unknown types
     return null
   }
 
@@ -469,12 +773,10 @@ function AddContact(): React.ReactElement {
                 const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default'
                 const folderIndustryTypes = folder?.fields?.industry_type || []
 
-                // Filter folder based on industry type
                 if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
                   return null
                 }
 
-                // Filter fields based on industry type
                 const filteredFields = fields.filter(field => {
                   const fieldIndustryTypes = field.fields?.industry_type || []
                   if (fieldIndustryTypes.length === 0) return true

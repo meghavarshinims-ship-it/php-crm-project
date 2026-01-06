@@ -274,7 +274,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
             </div>
 
             {/* Deletable Checkbox */}
-            <div className="flex items-center space-x-2">
+            {/* <div className="flex items-center space-x-2">
               <Checkbox
                 id="deletable"
                 checked={watch('deletable') !== false}
@@ -283,7 +283,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
               <Label htmlFor="deletable" className="text-sm font-normal">
                 {t('custom_fields.form.allow_deletion')}
               </Label>
-            </div>
+            </div> */}
 
             {/* Options (for dropdown, radio, etc.) */}
             {needsOptions && (
