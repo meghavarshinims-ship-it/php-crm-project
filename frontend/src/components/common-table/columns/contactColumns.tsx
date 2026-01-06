@@ -12,7 +12,12 @@ import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { useTranslation } from "react-i18next";
 import { formatPhoneNumber } from '@/utils/numberFormat'
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
   toggleRow: (row: Contact) => void
@@ -231,25 +236,21 @@ export const getContactColumns = ({
             </Avatar>
 
             {/* Wrap ONLY the name + tooltip in its own hover group */}
-            <div className="relative inline-block">
-              <span className="text-sm cursor-pointer peer">
-                {agent.name.length > 10
-                  ? `${agent.name.substring(0, 10)}...`
-                  : agent.name}
-              </span>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="text-sm cursor-pointer">
+                    {agent.name.length > 10
+                      ? `${agent.name.substring(0, 10)}...`
+                      : agent.name}
+                  </span>
+                </TooltipTrigger>
 
-              {/* Tooltip */}
-              <div
-                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1
-                        hidden peer-hover:block
-                        bg-gray-800 text-white text-xs rounded px-2 py-1
-                        whitespace-nowrap z-50 shadow-md
-                        opacity-0 peer-hover:opacity-100
-                        transition-opacity duration-200"
-              >
-                {agent.name}
-              </div>
-            </div>
+                <TooltipContent side="top" align="center">
+                  {agent.name}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
         );
       },
