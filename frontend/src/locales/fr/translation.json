@@ -2782,7 +2782,8 @@
       "load_more_opportunities_failed": "Échec du chargement de plus d’opportunités",
       "reorder_deals_failed": "Échec du réordonnancement des opportunités",
       "deal_moved_successfully": "Déplacé avec succès vers {{stage}}",
-      "opportunity_stage_update_failed": "Échec de la mise à jour de l’étape de l’opportunité"
+      "opportunity_stage_update_failed": "Échec de la mise à jour de l’étape de l’opportunité",
+       "search_opportunity": "Rechercher par Opportunité"
     },
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",

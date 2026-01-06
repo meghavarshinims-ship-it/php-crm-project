@@ -2851,7 +2851,8 @@
       "load_more_opportunities_failed": "Falha ao carregar mais oportunidades",
       "reorder_deals_failed": "Falha ao reordenar negócios",
       "deal_moved_successfully": "Movido com sucesso para {{stage}}",
-      "opportunity_stage_update_failed": "Falha ao atualizar a fase da oportunidade"
+      "opportunity_stage_update_failed": "Falha ao atualizar a fase da oportunidade",
+       "search_opportunity": "Pesquisar por Oportunidade"
     },
     "add_opportunity": {
       "header_contact_details": "Detalhes do Contacto",

@@ -2851,7 +2851,9 @@
       "load_more_opportunities_failed": "Failed to load more opportunities",
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
-      "opportunity_stage_update_failed": "Failed to update opportunity stage"
+      "opportunity_stage_update_failed": "Failed to update opportunity stage",
+      "search_opportunity":"Search by Opportunity"
+
     },
     "add_opportunity": {
       "header_contact_details": "Contact Details",

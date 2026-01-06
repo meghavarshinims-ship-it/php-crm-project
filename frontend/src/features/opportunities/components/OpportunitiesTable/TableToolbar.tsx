@@ -418,12 +418,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             onSearch={handlePipelineSearch}
                             searchResults={pipelineSearchResults}
                             isLoading={isSearchingPipelines}
-                            options={(pipelineData || []).map((p) => ({
+                            options={(pipelineData || []).map((p:any) => ({
                                 label: truncate(p.name),
                                 value: p.id.toString(),
                             }))}
                             placeholder={t("opportunity.switch_tab.select_a_pipeline")}
-                            searchPlaceholder={t("opportunity.switch_tab.search_pipeline")}
+                            searchPlaceholder={t("common.search_pipeline")}
                             className="w-[180px]"
                         />
                     )}

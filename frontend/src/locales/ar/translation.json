@@ -3041,7 +3041,8 @@
       "load_more_opportunities_failed": "فشل تحميل المزيد من الفرص",
       "reorder_deals_failed": "فشل إعادة ترتيب الصفقات",
       "deal_moved_successfully": "تم النقل بنجاح إلى {{stage}}",
-      "opportunity_stage_update_failed": "فشل تحديث مرحلة الفرصة"
+      "opportunity_stage_update_failed": "فشل تحديث مرحلة الفرصة",
+       "search_opportunity": "البحث حسب الفرصة"
     },
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",

@@ -2814,7 +2814,8 @@
       "load_more_opportunities_failed": "अधिक अवसर लोड करने में विफल",
       "reorder_deals_failed": "डील्स को पुनः क्रमबद्ध करने में विफल",
       "deal_moved_successfully": "{{stage}} में सफलतापूर्वक स्थानांतरित किया गया",
-      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल"
+      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल",
+       "search_opportunity": "अवसर से खोजें"
     },    
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
