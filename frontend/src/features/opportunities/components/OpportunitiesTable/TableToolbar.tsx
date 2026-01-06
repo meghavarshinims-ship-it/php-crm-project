@@ -287,7 +287,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder="Search by Opportunity"
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
@@ -398,7 +398,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder="Search by Opportunity"
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all

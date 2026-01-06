@@ -1869,7 +1869,7 @@
       "reorder_deals_failed": "Error al reordenar las oportunidades",
       "deal_moved_successfully": "Movido correctamente a {{stage}}",
       "opportunity_stage_update_failed": "Error al actualizar la etapa de la oportunidad",
-        "search_opportunity": "Buscar por Oportunidad"
+      "search_opportunity": "Buscar por Oportunidad"
     },
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
