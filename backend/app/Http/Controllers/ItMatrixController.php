@@ -178,7 +178,7 @@ class ItMatrixController extends Controller
             // 5. Return Success with User Info
             // 5. Contact Creation Logic
             $contactData = $request->only([
-                'first_name', 'email', 'phone_no', 'phone_number_country_code', 'address', 'dob', 'owner_id'
+                'first_name', 'last_name', 'email', 'phone_no', 'phone_number_country_code', 'address', 'dob', 'owner_id'
             ]);
 
             // Validate Contact fields if they are present
@@ -212,7 +212,6 @@ class ItMatrixController extends Controller
                         }
                     }
 
-
                     
                     if (!empty($contactData['phone_number_country_code']) && !empty($contactData['phone_no'])) {
                         $code = preg_replace('/[^0-9]/', '', $contactData['phone_number_country_code']);
@@ -222,8 +221,12 @@ class ItMatrixController extends Controller
                     
                     } 
 
+                    $fullName = trim(($contactData['first_name'] ?? '') . ' ' . ($contactData['last_name'] ?? ''));
+
                     $contact = Contact::create([
                         'first_name' => $contactData['first_name'],
+                        'last_name' => $contactData['last_name'] ?? null,
+                        'full_name' => $fullName,
                         'email' => $contactData['email'],
                         'phone_no' => $contactData['phone_no'] ?? null,
                         'address' => $contactData['address'] ?? null,
