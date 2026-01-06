@@ -1,69 +1,45 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-export interface MetaShape {
-    meta: {
+interface Props {
+    table: Table<any>;
+    cursor: string | null;
+    setCursor: (v: string | null) => void;
+    offset: number;
+    setOffset: (v: number) => void;
+    meta?: {
         per_page: number;
         next_cursor: string | null;
         prev_cursor: string | null;
     };
+    isLoading: boolean;
 }
 
-interface Props<TRow = any> {
-    table: Table<TRow>;
-    cursor: string | null;
-    setCursor: React.Dispatch<React.SetStateAction<string | null>>;
-    offset: number;
-    setOffset: React.Dispatch<React.SetStateAction<number>>;
-    fetchMeta: (filters?: any) => Promise<MetaShape | null>;
-    moduleKey?: string;
-    filters?: any;
-}
-
-export function DataTableNewPagination<TRow = any>({
+export function DataTableNewPagination({
     table,
     cursor,
     setCursor,
     offset,
     setOffset,
-    fetchMeta,
-    moduleKey = "datatable",
-    filters,
-}: Props<TRow>) {
+    meta,
+    isLoading,
+}: Props) {
     const { t } = useTranslation();
 
-    // 🔹 Track page count locally
-    const [currentPage, setCurrentPage] = useState(1);
+    const perPage = meta?.per_page ?? 10;
+    const nextCursor = meta?.next_cursor ?? null;
+    const prevCursor = meta?.prev_cursor ?? null;
 
-    // 🔹 Fetch cursor meta
-    const metaQuery = useQuery({
-        queryKey: [moduleKey, "meta", cursor, filters],
-        queryFn: () => fetchMeta(filters),
-        staleTime: 60_000,
-        refetchOnWindowFocus: false,
-    });
+    // ✅ DERIVED page number (fix)
+    const currentPage = Math.floor(offset / perPage) + 1;
 
-    const isLoading = metaQuery.isFetching;
-    const meta = metaQuery.data;
-    const perPage = meta?.meta?.per_page ?? 10;
-    const nextCursor = meta?.meta?.next_cursor ?? null;
-    const prevCursor = meta?.meta?.prev_cursor ?? null;
-
-    // 🔹 Keep react-table single page
+    // Keep react-table single page
     useEffect(() => {
         table.setPageIndex(0);
     }, [cursor, table]);
-
-    // 🔹 Reset when filters change
-    useEffect(() => {
-        setCurrentPage(1);
-        setCursor(null);
-        setOffset(0);
-    }, [filters]);
 
     return (
         <div className="flex items-center justify-between pr-4 py-3 text-sm">
@@ -78,7 +54,6 @@ export function DataTableNewPagination<TRow = any>({
                     onClick={() => {
                         setCursor(prevCursor);
                         setOffset(prev => Math.max(prev - perPage, 0));
-                        setCurrentPage(p => Math.max(p - 1, 1));
                     }}
                 >
                     {isLoading ? (
@@ -89,7 +64,7 @@ export function DataTableNewPagination<TRow = any>({
                     {t("common.previous")}
                 </Button>
 
-                {/* Current Page Indicator */}
+                {/* Page Indicator */}
                 <div className="min-w-[36px] text-center font-semibold bg-[#444ce7] text-white rounded-md py-1">
                     {currentPage}
                 </div>
@@ -103,7 +78,6 @@ export function DataTableNewPagination<TRow = any>({
                     onClick={() => {
                         setCursor(nextCursor);
                         setOffset(prev => prev + perPage);
-                        setCurrentPage(p => p + 1);
                     }}
                 >
                     {t("common.next")}
