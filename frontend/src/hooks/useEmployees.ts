@@ -3,7 +3,7 @@ import { createEmployee, searchEmployees, uploadEmployees } from "@/api/Employee
 import { toast } from "sonner";
 
 import { useMemo } from "react";
-
+import { useTranslation } from "react-i18next";
 export interface EmployeeApiResponse {
     id: number;
     name: string;
@@ -79,13 +79,14 @@ export const useEmployee = ({
 export const useImportEmployees = () => {
     const queryClient = useQueryClient();
 
+    const { t } = useTranslation();
     return useMutation({
         mutationFn: uploadEmployees,
         onSuccess: (res) => {
             if (res.failures_count && res.failures_count > 0) {
                 toast.error(res.failures_count ? `${res.failures_count} contacts failed to import` : res.message, { duration: 3000 });
             } else {
-                toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 });
+                toast.success(t('import_export.file_upload_success_message'), { duration: 3000 });
             }
 
             queryClient.invalidateQueries({ queryKey: ["employees"] });
@@ -93,7 +94,7 @@ export const useImportEmployees = () => {
         onError: (error: any) => {
             const message =
                 error?.response?.data?.message ||
-                "Failed to import employees. Please try again.";
+                t('import_export.failed_to_import_employee');
             toast.error(message, { duration: 3000 });
         },
     });

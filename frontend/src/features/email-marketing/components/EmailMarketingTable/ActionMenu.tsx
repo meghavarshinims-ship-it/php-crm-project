@@ -16,6 +16,8 @@ import {
 import { useEmailTemplateById, useDeleteEmailTemplate } from "../../hooks/useEmailTemplates"
 import EditTemplateDialog from "./EditTemplateDialog"
 import { useQueryClient } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next";
+
 
 export interface DocumentItem {
   id: number
@@ -97,6 +99,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
       },
     })
   }
+  const { t } = useTranslation();
 
 
   return (
@@ -117,7 +120,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
               onClick={handlePreview}
             >
               <Eye className="w-5 h-5 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground font-medium">Preview</span>
+              <span className="text-sm text-muted-foreground font-medium">{t("email_template.preview")}</span>
             </button>
 
             {/* ===== Edit ===== */}
@@ -126,7 +129,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
               onClick={handleEdit}
             >
               <PencilLine className="w-5 h-5 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground font-medium">Edit</span>
+              <span className="text-sm text-muted-foreground font-medium">{t("common.edit")}</span>
             </button>
 
             {/* ===== Delete ===== */}
@@ -135,7 +138,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
               onClick={handleDeleteClick}
             >
               <Trash2 className="w-5 h-5" />
-              <span className="text-sm font-medium">Delete</span>
+              <span className="text-sm font-medium">{t("common.delete")}</span>
             </button>
           </div>
         </PopoverContent>
@@ -157,7 +160,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
             <div className="px-2 md:px-6 pt-6 pb-2">
               <DialogHeader className="text-left">
                 <DialogTitle className="mb-2">
-                  Preview:{" "}
+                  {t("email_template.preview")}:{" "}
                   <span className="font-semibold text-gray-800">
                     {templateData?.name || "Untitled Template"}
                   </span>
@@ -168,7 +171,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
             <div className="pb-0 overflow-y-auto px-2 md:px-6">
               <div className="border border-gray-300 rounded-md p-3 bg-white">
                 {isLoading ? (
-                  <p>Loading content...</p>
+                  <p> {t("email_template.loading_content")}</p>
                 ) : templateData ? (
                   <>
                     
@@ -181,7 +184,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
                     />
                   </>
                 ) : (
-                  <p>No template found.</p>
+                  <p>{t("email_template.no_template_found")}</p>
                 )}
               </div>
             </div>
@@ -194,7 +197,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
                   setMode(null)
                 }}
               >
-                Close
+                {t("common.close")}
               </Button>
             </DialogFooter>
           </div>
@@ -205,16 +208,16 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
       <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Delete Template</DialogTitle>
+            <DialogTitle> {t("email_template.delete_template")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete <strong>{item.name}</strong>?
+            {t("email_template.desc_template")} <strong>{item.name}</strong>?
             </DialogDescription>
           </DialogHeader>
 
           <DialogFooter className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
-                Cancel
+               {t("common.cancel")}
               </Button>
             </DialogClose>
             <Button
@@ -222,7 +225,7 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
               disabled={isPending}
               variant="destructive"
             >
-              {isPending ? "Deleting..." : "Yes, Delete"}
+              {isPending ?  t("common.delete") : t("email_template.yes_delete") }
             </Button>
           </DialogFooter>
         </DialogContent>

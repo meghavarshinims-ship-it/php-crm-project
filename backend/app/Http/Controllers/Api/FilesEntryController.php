@@ -19,7 +19,9 @@ use Aws\S3\S3Client;
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Facades\Cache;
 use Intervention\Image\ImageManager;
+use App\Http\Resources\FilesResource;
 use Intervention\Image\Drivers\Gd\Driver;
+use App\Helpers\DynamicTranslator;
 
 
 class FilesEntryController extends Controller
@@ -103,13 +105,19 @@ class FilesEntryController extends Controller
 
 public function listFilesOnly(Request $request)
 {
+     $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
     $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
     if (!$filesEntry || !$filesEntry->token) {
         return response()->json([
             'error'   => true,
-            'message' => 'No authentication token found. Please login first.',
-        ], 403);
+            'message' => DynamicTranslator::auto_translate('No authentication token found. Please login first.', $lang),
+            ], 403);
     }
 
     $folderId = $request->input('folder', "root");
@@ -120,9 +128,14 @@ public function listFilesOnly(Request $request)
     $meta = $result['meta'] ?? [];
      $total = $result['total'] ?? count($files);
 
-
+    $files = isset($result['files']) ? $result['files'] : [];
+    $result_files =[];
+    foreach ($files as $files_data) {
+        $files_data['name'] = DynamicTranslator::auto_translate($files_data['name'], $lang);
+         $result_files[] = $files_data;
+    }  
     return response()->json([
-        'data'           => $files,
+        'data'           => $result_files,
         'per_page'       => $perPage,
         'current_page'   => $page,
         'current_folder' => $folderId,
@@ -208,11 +221,28 @@ public function listFolders(Request $request)
     $folderId = $request->input('folder', "root");
 
     $result = $this->fetchFolders($filesEntry->token, $folderId,$request);
-   
+    $lang = $request->input('lang', 'en');
+    
+    
+    
+    
+    $folders = isset($result['folders']) ? $result['folders'] : [];
+    $result_folder =[];
+    foreach ($folders as $folder_data) {
+        $folder_data['name'] = DynamicTranslator::auto_translate($folder_data['name'], $lang);
+         $result_folder[] = $folder_data;
+    }  
+
+    $breadcrumbs = isset($result['breadcrumbs']) ? $result['breadcrumbs'] : [];
+    $result_folder_bredcrumb =[];
+    foreach ($breadcrumbs as $breadcrumb_data) {
+        $breadcrumb_data['name'] = DynamicTranslator::auto_translate($breadcrumb_data['name'], $lang);
+        $result_folder_bredcrumb[] = $breadcrumb_data;
+    }  
     return response()->json([
-        'folders'        => $result['folders'],
+        'folders'        => $result_folder,
         'current_folder' => $folderId,
-        'breadcrumbs' =>  $result['breadcrumbs'],
+        'breadcrumbs' =>  $result_folder_bredcrumb,
     ]);
 }
 
@@ -892,6 +922,7 @@ public function upload(Request $request)
 
     public function viewTrash(Request $request)
     {
+        $lang = $request->input('lang', 'en');
         $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
@@ -960,7 +991,7 @@ public function upload(Request $request)
             $fileData = [
                 'type'           => $isFolder ? 'dir' : 'file',
                 'path'           => $file['key'],
-                'name'           => $file['title_of_assest'] ?? null,
+                'name'           =>  DynamicTranslator::auto_translate($file['title_of_assest'],$lang) ?? null,
                 'size'           => (int) ($file['file_size'] ?? 0),
                 'size_formatted' => $this->formatFileSize($file['file_size'] ?? 0),
                 'timestamp'      => $file['deleted_at'] ?? null,

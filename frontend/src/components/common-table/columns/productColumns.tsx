@@ -2,7 +2,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { Product } from '@/features/products/types/product'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Check, ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
+import { ArrowUp, ArrowDown, ArrowDownUpIcon, ArrowUpDown } from 'lucide-react'
 import { avatarPalette } from './contactColumns'
 
 import { MoreVertical, PencilLine, Trash2 } from 'lucide-react'
@@ -14,9 +14,9 @@ interface ProductColumnOptions {
   toggleRow: (row: Product) => void
   allSelected: boolean
   toggleSelectAll: () => void
-  setSorting: (fn: (prev: any) => any) => void
-  sorting: any
-  handleSort: (field: string, currentOrder: 'asc' | 'desc', setSorting: any) => void
+  // setSorting: (fn: (prev: any) => any) => void
+  // sorting: any
+  // handleSort: (field: string, currentOrder: 'asc' | 'desc', setSorting: any) => void
   t: (key: string) => string
   setOpenDelete: (open: boolean) => void
   setProductToDelete: (id: number | null) => void
@@ -39,9 +39,9 @@ export const getProductColumns = ({
   toggleRow,
   allSelected,
   toggleSelectAll,
-  handleSort,
-  sorting,
-  setSorting,
+  // handleSort,
+  // sorting,
+  // setSorting,
   t,
   setOpenDelete,
   setProductToDelete,
@@ -52,7 +52,7 @@ export const getProductColumns = ({
   return [
     {
       accessorKey: 'product_name',
-      header: () => (
+      header: ({ column }) => (
         <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
           <Checkbox
             checked={allSelected}
@@ -63,7 +63,7 @@ export const getProductColumns = ({
             data-[state=checked]:text-[var(--crm-btn-color)] 
             data-[state=checked]:border-[var(--crm-btn-color)]"
           />
-          <div
+          {/* <div
             className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
             onClick={() => handleSort('product_name', sorting.sortOrder, setSorting)}
           >
@@ -71,7 +71,15 @@ export const getProductColumns = ({
             {getSortIcon(
               sorting.sortBy === 'product_name' ? sorting.sortOrder : undefined
             )}
-          </div>
+          </div> */}
+          <Button
+            variant="ghost"
+            className="pl-4 font-bold text-black flex items-center gap-1 hover:bg-transparent !p-0"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            {t("product_list.label_product_name")}
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
         </div>
       ),
       cell: ({ row }) => {
@@ -91,13 +99,10 @@ export const getProductColumns = ({
               data-[state=checked]:border-[var(--crm-btn-color)]"
             />
             <Avatar>
-              {product.image_url ? (
-                <AvatarImage src={product.image_url} className="object-cover" />
-              ) : (
-                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }}>
-                  {product.product_name?.[0]?.toUpperCase() || 'P'}
-                </AvatarFallback>
-              )}
+              {typeof product.image_url === "string" && product.image_url.trim() !== "" ? ( <AvatarImage src={product.image_url} className="object-cover" />
+                ) : ( <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }}>
+               {product.product_name?.[0]?.toUpperCase() || 'P'}
+                </AvatarFallback> )}
             </Avatar>
             <div className="w-full text-wrap">
               {product.product_name}
@@ -110,13 +115,21 @@ export const getProductColumns = ({
     // 🔹 PRODUCT CODE
     {
       accessorKey: 'product_code',
-      header: () => (
-        <div className="font-bold text-black cursor-pointer flex items-center gap-1">
-          {t("product_list.label_product_code")}
-          {getSortIcon(
-            sorting.sortBy === 'product_code' ? sorting.sortOrder : undefined
-          )}
-        </div>
+      header: ({ column }) => (
+        // <div className="font-bold text-black cursor-pointer flex items-center gap-1">
+        //   {t("product_list.label_product_code")}
+        //   {getSortIcon(
+        //     sorting.sortBy === 'product_code' ? sorting.sortOrder : undefined
+        //   )}
+        // </div>
+        <Button
+            variant="ghost"
+            className="pl-4 font-bold text-black flex items-center gap-1 hover:bg-transparent !p-0"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            {t("product_list.label_product_code")}
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+        </Button>
       ),
       cell: ({ row }) => (
         <div className="font-medium text-xs text-[#64676E]">
@@ -131,32 +144,56 @@ export const getProductColumns = ({
       header: () => (
         <div className="font-bold text-black cursor-pointer flex items-center gap-1">
           {t("product_list.label_product_active")}
-          {getSortIcon(
+          {/* {getSortIcon(
             sorting.sortBy === 'is_active' ? sorting.sortOrder : undefined
-          )}
+          )} */}
         </div>
       ),
-      cell: ({ row }) => (
-        <div className="flex items-center">
-          {row.original.is_active ? (
-            <Check className="w-5 h-5 text-green-600" />
-          ) : (
-            <div className="w-5 h-5" />
-          )}
-        </div>
-      ),
-    },
+      cell: ({ row }) => {
+        const status = row.original.is_active ? "active" : "inactive"
 
+        const color =
+          status === "active"
+            ? "text-green-600 bg-green-100"
+            : "text-red-600 bg-red-100"
+
+        const dotColor =
+          status === "active"
+            ? "bg-green-600"
+            : "bg-red-600"
+
+        return (
+          <div
+            className={`flex items-center justify-center gap-2 max-w-[100px] font-medium capitalize p-1 px-2 rounded-sm ${color}`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor}`}
+            ></span>
+            <div className="truncate">
+              {t(`common.${status}`)}
+            </div>
+          </div>
+        )
+      },
+    },
     // 🔹 PRODUCT OWNER
     {
       accessorKey: 'owner', // Changed to owner object
-      header: () => (
-        <div className="font-bold text-black cursor-pointer flex items-center gap-1">
-          {t("product_list.label_product_owner")}
-          {getSortIcon(
-            sorting.sortBy === 'owner_id' ? sorting.sortOrder : undefined
-          )}
-        </div>
+      header: ({ column }) => (
+        // <div className="font-bold text-black cursor-pointer flex items-center gap-1">
+        //   {t("product_list.label_product_owner")}
+        //   {getSortIcon(
+        //     sorting.sortBy === 'owner_id' ? sorting.sortOrder : undefined
+        //   )}
+        // </div>
+        <Button
+            variant="ghost"
+            className="pl-4 font-bold text-black flex items-center gap-1 hover:bg-transparent !p-0"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          >
+            {t("product_list.label_product_owner")}
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+        </Button>
       ),
       cell: ({ row }) => {
         const owner = row.original.owner
@@ -197,7 +234,7 @@ export const getProductColumns = ({
                     }}
                   >
                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground font-medium text-start">Edit</span>
+                    <span className="text-sm text-muted-foreground font-medium text-start">{t("common.edit")}</span>
                   </div>
 
                   <div
@@ -210,7 +247,7 @@ export const getProductColumns = ({
                     }}
                   >
                     <Trash2 className="w-5 h-5 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground font-medium text-start">Delete</span>
+                    <span className="text-sm text-muted-foreground font-medium text-start">{t("common.delete")}</span>
                   </div>
                 </div>
               </PopoverContent>

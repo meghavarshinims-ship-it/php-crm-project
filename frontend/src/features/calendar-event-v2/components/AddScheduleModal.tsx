@@ -124,7 +124,7 @@ export default function AddScheduleModal({
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
 
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
@@ -151,7 +151,6 @@ export default function AddScheduleModal({
   // ✅ Static time dropdown values
   const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
   const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
-
   // Location type: 'in_person' shows address, 'online' shows meeting link
   const [locationType, setLocationType] = useState<'In Person' | 'Online'>('Online')
   const [location, setLocation] = useState("")
@@ -172,7 +171,7 @@ export default function AddScheduleModal({
     person_address?: string
   }>({})
   const [isSaving, setIsSaving] = useState(false)
-
+  
   const textRef = useRef<HTMLDivElement | null>(null)
   const [teamMember, setTeamMember] = useState<string>('')
   const { user } = useAuth()
@@ -323,7 +322,7 @@ export default function AddScheduleModal({
   // Fetch calendars
   async function fetchCalendars() {
     try {
-      const items: any = await getAllCalendarsList()
+      const items: any = await getAllCalendarsList(i18n.language)
       if (Array.isArray(items.data) && items.data.length > 0) {
         setCalendars(items.data)
       } else {
@@ -364,7 +363,7 @@ export default function AddScheduleModal({
         }
       })();
     }
-  }, [open, user?.id, calendars.length]);
+  }, [open, user?.id, calendars.length, i18n.language]);
 
   useEffect(() => {
     if (!open) setSelectedCalendarId('');
@@ -372,7 +371,7 @@ export default function AddScheduleModal({
 
   useEffect(() => {
     fetchCalendars()
-  }, [])
+  }, [i18n.language])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {

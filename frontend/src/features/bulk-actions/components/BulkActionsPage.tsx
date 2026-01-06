@@ -23,22 +23,9 @@ import showEmptyIcon from "@/assets/Contact/tableListEmpty.svg"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
-
-const STATUS: Record<string, string> = {
-    "pending": "Pending",
-    "completed": "Completed",
-    "failed": "Failed",
-    "Queued": "Queued",
-    "processing": "Processing"
-}
-
-const TYPE: Record<string, string> = {
-    "create": "Create",
-    "update": "Update",
-    "create-or-update": "Create and Update"
-}
-
-
+import { useTranslation } from 'react-i18next';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import i18n from '@/i18n';
 // const BulkActionsTableSkeleton: React.FC = () => (
 //     <div className="bg-white rounded-lg shadow-sm">
 //         {/* Table Header Skeleton */}
@@ -138,6 +125,7 @@ const TYPE: Record<string, string> = {
 // );
 
 const BulkActionsPage: React.FC = () => {
+    const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [page, setPage] = useState(1);
     const [filters, setFilters] = useState<BulkActionFilters>({});
@@ -194,6 +182,7 @@ const BulkActionsPage: React.FC = () => {
         const response = await api.contacts.getBulkActions({
             page: pageNum,
             per_page: 10,
+            lang: i18n.language,
             ...pageFilters,
         });
         return response.data.data;
@@ -206,6 +195,7 @@ const BulkActionsPage: React.FC = () => {
         const response = await api.contacts.getBulkActions({
             page: 1, // We need meta for current filters, page doesn't matter for meta
             per_page: 10,
+            lang: i18n.language,
             ...pageFilters,
         });
         return {
@@ -255,11 +245,26 @@ const BulkActionsPage: React.FC = () => {
         return colors[index];
     };
 
+    const getStatusLabel = (status: string) => {
+        if (status === 'completed') return t('bulk_actions.table.status.completed');
+        if (status === 'uploaded') return t('bulk_actions.table.status.uploaded');
+        if (status === 'failed') return t('bulk_actions.table.status.failed');
+        if (status === 'processing') return t('bulk_actions.table.status.processing');
+        if (status === 'Queued' || status === 'queued') return t('bulk_actions.table.status.queued');
+        return status;
+    };
+
+    const getTypeLabel = (type: string) => {
+        if (type === 'create') return t('bulk_actions.table.type.create');
+        if (type === 'update') return t('bulk_actions.table.type.update');
+        if (type === 'create-or-update') return t('bulk_actions.table.type.create_or_update');
+        return type;
+    };
 
     const columns: ColumnDef<any>[] = [
         {
             accessorKey: 'action_label',
-            header: 'Action Label',
+            header: t('bulk_actions.table.columns.action_label'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900 font-medium">
                     {row.original.file_name}
@@ -268,14 +273,16 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'type',
-            header: 'Type',
+            header: t('bulk_actions.table.columns.type'),
             cell: ({ row }) => (
-                <span className="font-medium text-xs text-[#64676E]">{TYPE[row.original.type]}</span>
+                <span className="font-medium text-xs text-[#64676E]">
+                    {getTypeLabel(row.original.type)}
+                </span>
             ),
         },
         {
             accessorKey: 'status',
-            header: 'Status',
+            header: t('bulk_actions.table.columns.status'),
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium text-xs text-[#64676E] ${row.original.status === 'completed'
@@ -287,13 +294,13 @@ const BulkActionsPage: React.FC = () => {
                                 : 'bg-orange-100 text-orange-800'
                         }`}
                 >
-                    {STATUS[row.original.status]}
+                    {getStatusLabel(row.original.status)}
                 </span>
             )
         },
         {
             accessorKey: 'user',
-            header: 'User',
+            header: t('bulk_actions.table.columns.user'),
             cell: ({ row }) => {
                 const user = row.original.employee;
                 const initials = getUserInitials(user.name);
@@ -313,13 +320,13 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'created_at',
-            header: 'Created',
+            header: t('bulk_actions.table.columns.created_at'),
             cell: ({ row }) => {
                 const date = new Date(row.original.created_at);
                 return (
                     <div className="flex flex-col text-sm">
                         <span className="text-gray-900">
-                            {format(date, 'MMM dd yyyy')}
+                           {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
                         </span>
                         <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
@@ -328,7 +335,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'completed_at',
-            header: 'Completed',
+            header: t('bulk_actions.table.columns.completed_at'),
             cell: ({ row }) => {
                 if (!row.original.completed_at) {
                     return <span className="text-sm text-gray-400">-</span>;
@@ -337,7 +344,7 @@ const BulkActionsPage: React.FC = () => {
                 return (
                     <div className="flex flex-col text-sm">
                         <span className="text-gray-900">
-                            {format(date, 'MMM dd yyyy')}
+                              {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
                         </span>
                         <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
                     </div>
@@ -346,9 +353,9 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             id: 'statistics',
-            header: 'Statistics',
+            header: t('bulk_actions.table.columns.statistics'),
             cell: ({ row }) => {
-                const isQueued = row.original.status === 'Queued';
+                const isQueued = row.original.status === 'Queued' || row.original.status === 'queued';
                 return (
                     <button
                         onClick={() =>
@@ -357,7 +364,16 @@ const BulkActionsPage: React.FC = () => {
                         className={`text-blue-600 hover:text-blue-800 transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
                         disabled={isQueued}
                     >
-                        <BarChart3 className="h-6 w-6" />
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <BarChart3 className="h-6 w-6" />
+                                </TooltipTrigger>
+                                {isQueued && <TooltipContent>
+                                    <p>{t('bulk_actions.table.columns.statistics_queued_message')}</p>
+                                </TooltipContent>}
+                            </Tooltip>
+                        </TooltipProvider>
                     </button>
                 );
             },
@@ -387,7 +403,7 @@ const BulkActionsPage: React.FC = () => {
                                                 dateRange.to!,
                                                 "dd MMM yyyy"
                                             )}`
-                                            : "Select date range"}
+                                            : t('common.select_date_range')}
                                     </Button>
                                 </PopoverTrigger>
 
@@ -400,7 +416,7 @@ const BulkActionsPage: React.FC = () => {
                                         month={visibleMonth}
                                         onMonthChange={setVisibleMonth}
                                         initialFocus
-                                        showOutsideDays={false}   // ⭐ hides outside days (1–31 only)
+                                        showOutsideDays={false}
                                     />
                                 </PopoverContent>
                             </Popover>
@@ -416,14 +432,24 @@ const BulkActionsPage: React.FC = () => {
                                 }
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="All Status" />
+                                    <SelectValue placeholder={t('bulk_actions.filters.all_status')} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">All Status</SelectItem>
-                                    <SelectItem value="completed">Completed</SelectItem>
-                                    <SelectItem value="processing">Processing</SelectItem>
-                                    <SelectItem value="failed">Failed</SelectItem>
-                                    <SelectItem value="queued">Queued</SelectItem>
+                                    <SelectItem value="all">
+                                        {t('bulk_actions.filters.all_status')}
+                                    </SelectItem>
+                                    <SelectItem value="completed">
+                                        {t('bulk_actions.table.status.completed')}
+                                    </SelectItem>
+                                    <SelectItem value="processing">
+                                        {t('bulk_actions.table.status.processing')}
+                                    </SelectItem>
+                                    <SelectItem value="failed">
+                                        {t('bulk_actions.table.status.failed')}
+                                    </SelectItem>
+                                    <SelectItem value="queued">
+                                        {t('bulk_actions.table.status.queued')}
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                             {dateRange?.from && (
@@ -433,7 +459,7 @@ const BulkActionsPage: React.FC = () => {
                                     onClick={() => setDateRange(undefined)}
                                     className="text-gray-500 hover:text-gray-700"
                                 >
-                                    Clear
+                                    {t('common.clear')}
                                 </Button>
                             )}
                         </div>
@@ -471,8 +497,8 @@ const BulkActionsPage: React.FC = () => {
                         data={bulkActionsData}
                         emptyState={
                             <EmptyCardState
-                                title="No bulk actions found"
-                                description="Start by importing or exporting contacts"
+                                title={t('bulk_actions.table.empty.title')}
+                                description={t('bulk_actions.table.empty.description')}
                                 imageSrc={showEmptyIcon}
                             />
                         }

@@ -41,7 +41,13 @@ class ProductController extends Controller
 
         $products = $query->paginate($limit);
         
-        return apiResponse(200, "Products retrieved successfully", ProductResource::collection($products));
+        // Append image URL to each product
+        $products->getCollection()->transform(function ($product) {
+            $product->image_url = url($product->product_image);
+            return $product;
+        });
+
+        return apiResponse(200, "Products retrieved successfully", $products);
     }
 
     /**
@@ -52,6 +58,7 @@ class ProductController extends Controller
         try {
             $product = Product::createFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
+            $product->image_url = url($product->product_image);
 
             return apiResponse(201, "Product created successfully", new ProductResource($product));
         } catch (\Exception $e) {
@@ -70,6 +77,8 @@ class ProductController extends Controller
             return apiResponse(404, "Product not found");
         }
 
+        $product->image_url = url($product->product_image);
+
         return apiResponse(200, "Product retrieved successfully", new ProductResource($product));
     }
 
@@ -87,6 +96,7 @@ class ProductController extends Controller
         try {
             $product->updateFromRequest($request);
             $product->load(['owner', 'handler', 'category']);
+            $product->image_url = url($product->product_image);
 
             return apiResponse(200, "Product updated successfully", new ProductResource($product));
         } catch (\Exception $e) {

@@ -68,7 +68,7 @@ const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInpu
 };
 
 const AddBillingForm: React.FC = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { identifier, id } = useParams({ strict: false })
   const billingId = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
@@ -167,10 +167,10 @@ const AddBillingForm: React.FC = () => {
       setLoadingBilling(true);
       try {
         const resellerId = company?.reseller_id ?? 0;
-        const formRes = await getBillingFormData(resellerId);
+        const formRes = await getBillingFormData(resellerId, i18n.language);
         setFormData(formRes);
         if (billingId) {
-          const billingData = await getBillById(billingId);
+          const billingData = await getBillById(billingId, i18n.language);
           const companyId = String(billingData.company_id ?? "");
           form.reset({
             company_id: companyId,
@@ -194,7 +194,7 @@ const AddBillingForm: React.FC = () => {
       }
     };
     fetchFormAndBilling();
-  }, [billingId, company?.reseller_id, t]);
+  }, [billingId, company?.reseller_id, t, i18n.language]);
 
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
@@ -309,7 +309,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
     const fetchAndSetClients = async () => {
       try {
-        const orgData = await getBillingOrganization(type);
+        const orgData = await getBillingOrganization(type, i18n.language);
         setFormData(prev => ({
           ...prev,
           ...orgData,
@@ -322,7 +322,7 @@ const AddBillingForm: React.FC = () => {
     };
 
     fetchAndSetClients();
-  }, [type]);
+  }, [type, i18n.language]);
 
   return (
     <>

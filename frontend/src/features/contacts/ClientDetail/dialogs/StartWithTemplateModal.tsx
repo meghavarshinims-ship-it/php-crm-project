@@ -14,10 +14,11 @@ import { useEffect, useState } from "react"
 import { getApprovedWhatsAppTemplates } from "@/api/contact"
 // import { toast } from "sonner"
 import { useContactStore } from "@/stores/contactStore"
+import { useTranslation } from "react-i18next"
 
-const fetchAllWhatsAppTemplates = async () => {
+const fetchAllWhatsAppTemplates = async (lang: any) => {
     try {
-        const response = await getApprovedWhatsAppTemplates();
+        const response = await getApprovedWhatsAppTemplates(lang);
         return response.templates
     } catch (error) {
         // toast.error('Failed to fetch templates.', { duration: 3000 })
@@ -26,10 +27,10 @@ const fetchAllWhatsAppTemplates = async () => {
 const StartWithTemplateModal = ({ open, setOpen, setOpenTemplateEdit, setTemplateList, templateList }: any) => {
     const [template, setTemplate] = useState('')
     const setSelectedWhatsAppTemplate = useContactStore(state => state.setSelectedWhatsAppTemplate)
-
+    const { i18n } = useTranslation()
 
     useEffect(() => {
-        fetchAllWhatsAppTemplates().then(res => {
+        fetchAllWhatsAppTemplates(i18n.language).then(res => {
             setTemplateList(res)
         })
     }, [])

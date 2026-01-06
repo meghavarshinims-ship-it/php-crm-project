@@ -81,7 +81,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
 
             try {
-                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const res = await listTeamMembers({ page: 1, limit: 500, lang: i18n.language });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch (err) {
                 console.error("Team members fetch error:", err);
@@ -91,7 +91,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         };
 
         loadDefaults();
-    }, []);
+    }, [i18n.language]);
 
     /** Auto Search After Defaults Loaded */
     useEffect(() => {
@@ -222,7 +222,10 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
 
     const hasActiveFilters = dateRange?.from || dateRange?.to || ownerIds.length > 0;
-
+    const dateInfo = dateRange?.from
+        ? `${format(dateRange.from, "dd ")}${t(`months.${format(dateRange.from, "MMM").toLowerCase()}`)} ${format(dateRange.from, "yyyy")} - ${format(dateRange.to!, "dd ")}${t(`months.${format(dateRange.to!, "MMM").toLowerCase()}`)} ${format(dateRange.to!, "yyyy")}`
+        : t("common.select_date_range");
+        
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
@@ -234,9 +237,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] h-[36px]">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from
-                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(dateRange.to!, "dd MMM yyyy")}`
-                                : t("common.select_date_range")}
+                              {dateInfo}
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full">
@@ -263,7 +264,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 </div>
 
                 {/* Search */}
-                <Button className="bg-blue-600 text-white" onClick={handleSearch}>
+                <Button className="" onClick={handleSearch}>
                     <Search className="w-4 h-4" />
                     {loading ? t("common.searching") : t("common.search")}
                 </Button>

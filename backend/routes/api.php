@@ -113,6 +113,8 @@ use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SavedRouteController;
+use App\Http\Controllers\Api\Customfields\CustomFolderController;
+use App\Http\Controllers\Api\Customfields\CustomFolderFieldController;
 
 
 
@@ -138,7 +140,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
     //----------------------------------
-    Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+
 
 
 
@@ -305,6 +307,22 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
+        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+         Route::prefix('whatapp-sequences')->group(function () {
+            Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 
+        });
+        Route::prefix('custom-folders')->group(function () {
+            Route::get('/types', [CustomFolderController::class, 'getTypes']);
+            Route::post('/restore/{id}', [CustomFolderController::class, 'restore']);
+            Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
+        });
+        Route::apiResource('custom-folders', CustomFolderController::class);
+
+        Route::prefix('custom-folder-fields')->group(function () {
+            Route::post('/restore/{id}', [CustomFolderFieldController::class, 'restore']);
+            Route::get('/trashed', [CustomFolderFieldController::class, 'onlyDeleted']);
+        });
+        Route::apiResource('custom-folder-fields', CustomFolderFieldController::class);
 
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
@@ -907,6 +925,7 @@ Route::prefix('v1')->group(function () {
         // Get Business Profile
         //----------------------------------
         Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+        Route::get("get-company-name/{lang}", [BusinessProfileController::class, "getCompanyName"]);
 
         // Get Business Logo
         //----------------------------------

@@ -71,7 +71,7 @@ export const FilesSection = ({
   const handleCopyLink = async (url:string) => {
     try {
       await navigator.clipboard.writeText(url as string)
-      toast.success('Link copied to clipboard', { duration: 2000 })
+      toast.success(t("assets.link_copied"), { duration: 2000 })
     } catch (_) {
       toast.error('Failed to copy link', { duration: 2000 })
     }
@@ -86,7 +86,7 @@ export const FilesSection = ({
       {/* Header with title left and toggle right */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold">
-          {isTrashEnabled ? 'Trash' :  t("assets.files")}
+          {isTrashEnabled ? t("common.trash") :  t("assets.files")}
         </h2>
 
         <ToggleGroup

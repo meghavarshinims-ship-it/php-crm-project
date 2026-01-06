@@ -54,7 +54,7 @@ const LinqhiveCard = () => {
             } else if (status?.exists && status?.status !== "disconnected") {
                 const syncResult = await syncLinqhiveProfile();
                 setProfileLinks(syncResult);
-                toast.success(t('software_integration.common.loading'));
+                toast.success(t('common.loading'));
                 if (status?.sso_url) window.open(status.sso_url, "_blank", "noopener,noreferrer");
             }
         } catch (error) {
@@ -85,9 +85,9 @@ const LinqhiveCard = () => {
         try {
             const syncResult = await syncLinqhiveProfile();
             setProfileLinks(syncResult);
-            toast.success(t('software_integration.common.loading'));
+            toast.success(t('common.loading'));
         } catch (error) {
-            toast.error(t('software_integration.common.something_went_wrong'));
+            toast.error(t('software_integration.something_went_wrong'));
             console.error(error);
         }
     };
@@ -114,7 +114,7 @@ const permission = usePermissionStore((state) => state.permissions);
                             onClick={handleCreateClick}
                             disabled={loading}
                         >
-                            {status === null ? t('software_integration.common.loading') : !status.exists || status.status === "disconnected" ? t('software_integration.linqhive.create_website') : t('software_integration.linqhive.login')}
+                            {status === null ? t('common.loading') : !status.exists || status.status === "disconnected" ? t('software_integration.linqhive.create_website') : t('software_integration.linqhive.login')}
                         </Button>
                         }
 

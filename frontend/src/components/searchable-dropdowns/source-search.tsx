@@ -32,9 +32,11 @@ type Props = {
 }
 
 const useListSources = (params: any) => {
+  const { i18n } = useTranslation();
+
   return useQuery({
-    queryKey: ['sources', params],
-    queryFn: async () => getSourcesBySearch(params),
+    queryKey: ['sources', params, i18n.language],
+    queryFn: async () => getSourcesBySearch(params, i18n.language),
   })
 }
 
@@ -59,7 +61,8 @@ export const SourceSearch = ({
   const [open, setOpen] = useState(false)
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
-    const { t } = useTranslation();
+  const [loading, setLoading] = useState(false)
+    const { t , i18n} = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -72,11 +75,12 @@ export const SourceSearch = ({
 
   const handleAddSource = async () => {
     if (!newSource.trim()) {
-      setError('Source is required')
+      setError(t('common.source_required'))
       return
     }
 
     try {
+      setLoading(true)
       setError('')
       const response = await createSource({ name: newSource, status: 'active' })
       
@@ -92,6 +96,8 @@ export const SourceSearch = ({
     } catch (error) {
       console.error('Failed to create source:', error)
       toast.error('Failed to create source')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -128,7 +134,7 @@ export const SourceSearch = ({
           console.error('Failed to fetch source:', error)
         })
     }
-  }, [value, sourcesResponse])
+  }, [value, sourcesResponse, i18n.language])
 
   // Merge selected source with search results to persist selection
   const mergedOptions = () => {
@@ -156,12 +162,12 @@ export const SourceSearch = ({
 
   return (
     <div>
-      <div className='flex items-center justify-between w-full mb-2'>
+      <div className='flex items-center justify-between w-full mb-1'>
         {label ? (
           label
         ) : (
           <Label>
-            Source {required && <span className='text-destructive'>*</span>}
+            {t("contact.source")} {required && <span className='text-destructive'>*</span>}
           </Label>
         )}
         <PlusCircle
@@ -253,8 +259,9 @@ export const SourceSearch = ({
             <Button
               onClick={handleAddSource}
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+              disabled={loading}
             >
-                {t("contact.add")}
+              { loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
             </Button>
           </DialogFooter>
         </DialogContent>

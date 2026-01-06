@@ -9,8 +9,8 @@ export const updateProfile = async (body: any) => {
     const { data } = await axios.post(`/employee-profile`, body);
     return data.data;
 };
-export const getAllCalendars = async (): Promise<calender[]> => {
-    const { data } = await axios.get<{ data: calender[] }>(`/calendars`);
+export const getAllCalendars = async (params?: any): Promise<calender[]> => {
+    const { data } = await axios.get<{ data: calender[] }>(`/calendars`, {params});
     return data.data;
 };
 export const getLoginEmployee = async () => {
@@ -32,4 +32,10 @@ export const deleteProfilePictureApi = async (employeeId?: number) => {
     employee_id: employeeId ?? undefined,
   });
   return res.data.data;
+};
+
+export const getCompanyName = async (lang: string) => {
+    const { data } = await axios.get<{ data: any }>(`/get-company-name/${lang}`);
+
+    return data.data;
 };

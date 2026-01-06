@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
@@ -93,7 +93,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
+// import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 // import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
@@ -201,50 +201,64 @@ type TaskCardProps = {
   onEdit?: () => void
 }
 
-function transformTasks(rawTasks: any[]) {
+function transformTasks(rawTasks: any[], t: any) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
       new Date(a.start_date ?? a.created_at).getTime() -
       new Date(b.start_date ?? b.created_at).getTime()
-  )
+  );
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date ?? task.created_at)
+      const dateObj = new Date(task.start_date ?? task.created_at);
 
-      // Month-Year header (e.g. "Aug, 2025")
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
+      const year = dateObj.getFullYear();
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase();
 
-      // Simplified task
+      // Month-Year header (translated)
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+
+      // Translated due date (same format as notes)
+      const dueDateObj = task.due_date
+        ? new Date(task.due_date)
+        : null;
+
+      const formattedDueDate = dueDateObj
+        ? `${dueDateObj.getDate()} ${t(
+          `months.${dueDateObj
+            .toLocaleString('en-US', { month: 'short' })
+            .toLowerCase()}`
+        )}, ${dueDateObj.getFullYear()}`
+        : '';
+
       const formattedTask = {
         id: task.id,
         title: task.title,
-        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
+        user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''
+          }`.trim(),
         startDate: task.formatted_start_date,
-        dueDate: task.formatted_due_date,
-        status: task.status || 'Upcoming', // fallback if null
+        dueDate: formattedDueDate,
+        status: task.status || 'Upcoming',
         description: task.description,
         attachments: task.attachments,
-      }
+      };
 
       if (!acc[monthYear]) {
-        acc[monthYear] = []
+        acc[monthYear] = [];
       }
-      acc[monthYear].push(formattedTask)
 
-      return acc
+      acc[monthYear].push(formattedTask);
+
+      return acc;
     },
-    {} as Record<
-      string,
-      { title: string; user: string; date: string; status: string }[]
-    >
-  )
+    {} as Record<string, any[]>
+  );
 }
+
 
 
 function TaskCard({
@@ -260,7 +274,7 @@ function TaskCard({
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   const descriptionElement = useRef<HTMLParagraphElement>(null);
-
+  const { t } = useTranslation();
   useEffect(() => {
     if (descriptionElement.current) {
       descriptionElement.current.innerHTML = description;
@@ -276,10 +290,10 @@ function TaskCard({
   const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
   const statusLabelMap = {
-    todo: 'To Do',
-    in_progress: 'In Progress',
-    done: 'Done',
-  } as const
+    todo: t('opportunity.tasks.todo'),
+    in_progress: t('opportunity.tasks.in_progress'),
+    done: t('common.done'),
+  } as const;
 
   const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
@@ -310,7 +324,7 @@ function TaskCard({
                     alt='calendar'
                     className='h-4 w-4'
                   />
-                  <span className='mt-[2px]'>Start Date:</span>
+                  <span className='mt-[2px]'>{t("common.start_date")}:</span>
                   <span className='mt-[2px] font-medium text-black'>
                     {date.startDate}
                   </span>
@@ -393,7 +407,7 @@ function TaskCard({
         <div className='px-6 py-3'>
           <hr className='mb-2 w-full border-b-1 border-gray-300' />
           <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-            <p className='text-sm font-semibold text-black'>Attachments</p>
+            <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
             <div className='flex flex-wrap gap-2'>
               {attachments.map((attachment, index) => (
                 <div
@@ -442,22 +456,23 @@ type Note = {
   attachments: any[]
 }
 
-function transformNotes(rawData: any[]) {
+function transformNotes(rawData: any[], t: any) {
   return rawData.reduce(
     (acc, item) => {
+
+
       // Format month & year key ("Aug, 2025")
       const dateObj = new Date(item.date)
-      const monthYear = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        year: 'numeric',
-      })
 
-      // Format readable date ("Aug 17, 2025")
-      const formattedDate = dateObj.toLocaleString('en-US', {
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric',
-      })
+      const year = dateObj.getFullYear()
+      const day = dateObj.getDate()
+      const monthKey = dateObj
+        .toLocaleString('en-US', { month: 'short' })
+        .toLowerCase()
+
+      const monthYear = `${t(`months.${monthKey}`)} ${year}`
+
+      const formattedDate = `${day} ${t(`months.${monthKey}`)}, ${year}`
 
       // Construct transformed note
       const note = {
@@ -498,6 +513,7 @@ function NoteCard({
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
   const contentElement = useRef<HTMLParagraphElement>(null);
+  const { t } = useTranslation()
 
   const toggleExpanded = () => setExpanded((prev) => !prev)
 
@@ -562,7 +578,7 @@ function NoteCard({
             <div className='px-6 py-3'>
               <hr className='mb-2 w-full border-b-1 border-gray-300' />
               <div className='min-h-32 w-full bg-[#F9F9FF] p-4'>
-                <p className='text-sm font-semibold text-black'>Attachments</p>
+                <p className='text-sm font-semibold text-black'>{t("common.attachments")}</p>
                 <div className='flex flex-wrap gap-2'>
                   {attachments.map((attachment, index) => (
                     <div
@@ -840,9 +856,10 @@ function MessagesList({
   isWhatsApp,
   MessageStatusIcon,
 }: any) {
+  const { t } = useTranslation();
   const getDateLabel = (date: Date) => {
-    if (isToday(date)) return 'Today'
-    if (isYesterday(date)) return 'Yesterday'
+    if (isToday(date)) return t("common.today")
+    if (isYesterday(date)) return t("common.yesterday")
     return format(date, 'dd MMM yyyy')
   }
 
@@ -1288,7 +1305,7 @@ function ChatSection({
   // Handle template send
   const handleTemplateSend = async () => {
     if (!selectedWhatsAppTemplate) {
-      toast.error('Please select a template first!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.validation_select_template'), { duration: 3000 })
       return
     }
 
@@ -1322,7 +1339,7 @@ function ChatSection({
       setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      toast.success('Template message sent successfully!', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.template_message_sent_successfully'), { duration: 3000 })
 
       // Clear selected template and close modals
       setSelectedWhatsAppTemplate(null as any)
@@ -1331,7 +1348,7 @@ function ChatSection({
     } catch (error) {
       console.error('Error sending template:', error)
       updateMessageStatus(messageId, 'failed')
-      toast.error('Failed to send template message!', { duration: 3000 })
+      toast.error(t('opportunity.edit_opportunity.template_message_send_failed'), { duration: 3000 })
     } finally {
       setIsLoading(false)
     }
@@ -1374,18 +1391,18 @@ function ChatSection({
         setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000)
 
         setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-        toast.success('Message sent successfully!', { duration: 3000 })
+        toast.success(t('opportunity.edit_opportunity.message_sent_successfully'), { duration: 3000 })
       } catch (error) {
         console.error('Error sending message:', error)
         updateMessageStatus(messageId, 'failed')
-        toast.error('Failed to send message!', { duration: 3000 })
+        toast.error(t('opportunity.edit_opportunity.message_send_failed'), { duration: 3000 })
       } finally {
         setIsLoading(false)
       }
 
       setInput('')
     } else {
-      toast.error('Please check your message details!', { duration: 3000 })
+      toast.error(t('check_message_details'), { duration: 3000 })
     }
   }
 
@@ -1490,7 +1507,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1547,12 +1564,12 @@ function ChatSection({
                     contactData.dnd_whatsapp !== 1) ? (
                   contactData.dnd_sms === 1 ? (
                     <div className='text-center text-sm text-gray-500'>
-                      You are on Do Not Disturb mode. You can't send messages.
+                      {t("common.do_not_complete_api")}
                     </div>
                   ) : twilioStatus ?
                     (!contactData?.phone_no) ? (
                       <div className='text-center text-sm text-gray-500'>
-                        Please add a phone number to send messages.
+                        {t("contact.details.sms.phone_no_miss")}
                       </div>
                     ) :
                       (
@@ -1595,7 +1612,7 @@ function ChatSection({
                               handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                             }
                             className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
-                            placeholder='Start typing...'
+                            placeholder={t("common.start_typing")}
                           />
 
                           {isWhatsApp && (
@@ -1684,18 +1701,18 @@ function ChatSection({
                             navigate({ to: `/${identifier}/integrations` })
                           }
                         >
-                          {t("opportunity.calls_opportunity.connect_twilio")}
+                          {t("contact.details.calls.connect_twilio")}
                         </Button>
                       </div>
                     )
                 ) : contactData.dnd_whatsapp === 1 ? (
                   <div className='text-center text-sm text-gray-500'>
-                    You are on Do Not Disturb mode. You can't send messages.
+                    {t("common.do_not_complete_api")}
                   </div>
                 ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ?
                   (!contactData?.phone_no) ? (
                     <div className='text-center text-sm text-gray-500'>
-                      Please add a phone number to send messages.
+                      {t("contact.details.sms.phone_no_miss")}
                     </div>
                   ) :
                     (
@@ -1705,10 +1722,10 @@ function ChatSection({
                           onClick={() => setOpenStartWithTemplate(true)}
                         >
                           <p className='text-xs font-semibold'>
-                            Please make sure to use the template before starting a chat.
+                            {t("contact.details.whatsapp_messanger.template_miss_msg")}
                           </p>
                           <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                            Use Template
+                            {t("contact.details.whatsapp_messanger.use_template")}
                           </p>
                         </div>
                       </div>
@@ -1719,7 +1736,7 @@ function ChatSection({
                         className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                       >
-                        Connect WhatsApp
+                        {t("contact.details.whatsapp_messanger.connect_whatsapp")}
                       </Button>
                     </div>
                   )}
@@ -1760,6 +1777,7 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { DocumentViewer } from '@/components/DocumentViewer'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
 
 type Email = {
   id: string
@@ -1821,13 +1839,20 @@ function formatEmail(email: any) {
   }
 }
 
-function groupEmailsByMonth(data: any) {
+function groupEmailsByMonth(data: any, t: any) {
   return data.reduce((acc: Record<string, Email[]>, email: any) => {
     const dateObj = new Date(email.sent_at)
-    const monthYear = dateObj.toLocaleString('en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
+    const year = dateObj.getFullYear();
+    const monthKey = dateObj
+      .toLocaleString('en-US', { month: 'short' })
+      .toLowerCase();
+
+    // Month-Year header (translated)
+    const monthYear = `${t(`months.${monthKey}`)} ${year}`;
+    // const monthYear = dateObj.toLocaleString('en-US', {
+    //   month: 'short',
+    //   year: 'numeric',
+    // })
 
     const formattedEmail = formatEmail(email)
 
@@ -1858,11 +1883,11 @@ function EmailHistory({
       await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
       refreshData()
       toast.success(
-        `Email marked as ${isStarred ? 'favorite' : 'normal'}.`,
+        `${t("common.email_marked_as")} ${isStarred ? t("common.favorite") : t("common.normal")}.`,
         { duration: 3000 }
-      )
+      );
     } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
+      toast.error(t("common.failed_to_mark_as_star"), { duration: 3000 })
     }
   }
 
@@ -2123,13 +2148,16 @@ function normalizeOpportunityData(apiData: any): FormValues {
     businessName: apiData?.business_name ?? '',
     opportunitySource: apiData?.opportunity_source ?? '',
 
-    tags: apiData?.tags?.map((t: any) => t.id) ?? [],
+    tags: Array.from(new Set([
+      ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
+      ...(apiData?.tags?.map((t: any) => t.id) ?? [])
+    ])),
 
     industryTypeId:
       apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
     followUpId: apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
     expectedClosingDate: apiData?.expected_closing_date ?? null,
-    estimatedMoveInDate: apiData?.contact?.estimated_move_in ?? null,
+    estimatedMoveInDate: apiData?.estimated_move_in ?? null,
     industry: apiData?.industry?.name ?? null,
     priority: apiData?.priority ?? null,
     interestedId: apiData?.interested?.id ?? null,
@@ -2194,12 +2222,18 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
     if (!selectedFiles.length) return
 
     if (selectedFiles.length >= MAX_FILES) {
-      toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+      toast.error(
+        t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+        { duration: 3000 }
+      );
     }
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2208,16 +2242,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2241,7 +2284,10 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
 
     setFiles((prev: any) => {
       if (prev.length >= MAX_FILES) {
-        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        toast.error(
+          t("opportunity.edit_opportunity.upload_max_files_error", { count: MAX_FILES }),
+          { duration: 3000 }
+        );
         return prev
       }
 
@@ -2250,16 +2296,25 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
         // Check file type
         if (!isAllowedFileType(file.name)) {
           toast.error(
-            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            t("opportunity.edit_opportunity.file_type_not_supported", {
+              file: file.name,
+              formats: ALLOWED_EXTENSIONS.join(", "),
+            }),
             { duration: 4000 }
-          )
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'format' })
         }
 
         // Check file size
         const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
         if (isTooLarge) {
-          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          toast.error(
+            t("opportunity.edit_opportunity.file_size_exceeded", {
+              file: file.name,
+              size: MAX_FILE_SIZE_MB,
+            }),
+            { duration: 4000 }
+          );
           return Object.assign(file, { invalid: true, invalidReason: 'size' })
         }
 
@@ -2438,7 +2493,7 @@ function FormSkeleton() {
       </div>
 
       <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-        Opportunity Details
+        {t("opportunity.edit_opportunity.header_opportunity_details")}
       </h3>
 
       <div className='grid grid-cols-2 gap-4'>
@@ -2472,7 +2527,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [statuses, setStatuses] = useState<Status[]>([])
   // const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
-  const [tags, setTags] = useState<any>([])
+  // const [tags, setTags] = useState<any>([])
   // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [followUps, setFollowUps] = useState<any[]>([])
   const [industries, setIndustries] = useState<any[]>([])
@@ -2486,7 +2541,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [removedFileData, setRemovedFileData] = useState<any>([]);
   const [files, setFiles] = useState<File[]>([])
   const [defaultCountry, setDefaultCountry] = useState<string>('in');
-
+  const { t, i18n } = useTranslation();
   // const employeeOptions: { label: string; value: string }[] = employees.map(
   //   (emp) => ({
   //     label: `${emp.username}`,
@@ -2502,30 +2557,30 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         statusesRes,
         // employeesRes,
         contactsRes,
-        tagsRes,
+        // tagsRes,
         // industryTypesRes,
         followUpsRes,
         industriesRes,
         // interestedRes,
         sourcesRes,
       ] = await Promise.all([
-        getPipelines(),
-        getStatuses(),
+        getPipelines({}, i18n.language),
+        getStatuses(i18n.language),
         // getEmployees(),
-        getContact(),
-        getTags(),
+        getContact(i18n.language),
+        getTags({}, i18n.language),
         // getIndustryTypes(),
-        getFollowUps(),
-        getIndustries(),
+        getFollowUps(i18n.language),
+        getIndustries(i18n.language),
         // getInterested(),
-        getSources(),
+        getSources(i18n.language),
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
       // setEmployees(employeesRes)
       setContacts(contactsRes)
-      const formattedTags = processTags(tagsRes)
-      setTags(formattedTags)
+      // const formattedTags = processTags(tagsRes)
+      // setTags(formattedTags)
       // setIndustryTypes(industryTypesRes)
       setFollowUps(followUpsRes)
       setIndustries(industriesRes)
@@ -2538,16 +2593,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-  const fetchTags = async () => {
-    const data = await getTags()
-    const formattedData = processTags(data)
-    setTags(formattedData)
-  }
-  const { t } = useTranslation();
+  // const fetchTags = async () => {
+  //   const data = await getTags()
+  //   const formattedData = processTags(data)
+  //   setTags(formattedData)
+  // }
+
 
   useEffect(() => {
     fetchSelectData()
-  }, [open])
+  }, [open, i18n.language])
 
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
@@ -2563,7 +2618,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       return;
     }
 
-    getOpportunityStages(pipelineId)
+    getOpportunityStages(pipelineId, "all", i18n.language)
       .then((res: Stage[]) => {
         let stagesFromApi: Stage[] = res || [];
 
@@ -2576,14 +2631,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         setStages(stagesFromApi);
 
         // Set stageId
-        const initialStageId = data?.opportunityStage?.id;
+        const initialStageId = data?.opportunityStage?.id ?? data.opportunity_stage_id;
         setValue("stageId", initialStageId || null);
       })
       .catch(() => {
         setStages([]);
         setValue("stageId", null);
       });
-  }, [pipelineId, data, setValue]);
+  }, [pipelineId, i18n.language, data, setValue,]);
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -2618,22 +2673,22 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }, [data, selectDataLoading]);
 
-  // const tagsKey = useMemo(() => {
-  //   if (!data) return '';
-  //   return JSON.stringify(data.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
-  // }, [data?.tags, data?.id]);
+  const tagsKey = useMemo(() => {
+    if (!data) return '';
+    return JSON.stringify(data?.contact?.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+  }, [data?.contact?.tags, data?.contact?.id]);
 
-  // useEffect(() => {
+  useEffect(() => {
 
-  //   // Always sync tags with data data
-  //   const tags = data.tags || [];
-  //   // Also update form value
-  //   if (tags.length > 0) {
-  //     form.setValue('tags', tags.map((t: any) => String(t.id)));
-  //   } else {
-  //     form.setValue('tags', []);
-  //   }
-  // }, [tagsKey, data?.id]);
+    // Always sync tags with data data
+    const tags = data?.contact?.tags || [];
+    // Also update form value
+    if (tags.length > 0) {
+      form.setValue('tags', tags.map((t: any) => String(t.id)));
+    } else {
+      form.setValue('tags', []);
+    }
+  }, [tagsKey, data?.contact?.id]);
 
   const toggleAdditionalContact = (contactId: number) => {
     let newContacts = additionalContactsSelected ?? []
@@ -2659,7 +2714,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       tags: values.tags,
       industry_type_id: values.industryTypeId,
       follow_up_id: values.followUpId,
-      expected_closing_date: values.expectedClosingDate,
+      expected_closing_date: values.expectedClosingDate ? format(values.expectedClosingDate, 'yyyy-MM-dd') : null,
       industry: values.industry,
       priority: values.priority,
       interested_id: values.interestedId,
@@ -2670,6 +2725,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       source_id: values.source_id,
       additional_contact_ids: values.additionalContacts,
       followers: values.followers,
+      estimated_move_in: values.estimatedMoveInDate ? format(values.estimatedMoveInDate, 'yyyy-MM-dd') : null
     }
 
     if (values.attachments) {
@@ -2715,7 +2771,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
-      toast.success('Opportunity updated successfully', { duration: 3000 })
+      toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
@@ -2857,7 +2913,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
-                    ? `${additionalContactsSelected.length} selected`
+                    ? `${additionalContactsSelected.length} ${t("common.selected")}`
                     : t("opportunity.edit_opportunity.add_contacts_addition")}
                 </Button>
               </PopoverTrigger>
@@ -3156,13 +3212,27 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div>
-
-          <TagMultiSelectField
-            form={form}
-            tags={tags}
-            fetchTags={fetchTags}
-            mode='opportunity'
-          />
+          <div>
+            <Controller
+              control={form.control}
+              name="tags"
+              render={({ field }) => (
+                <TagMultiSelect
+                  label={
+                    <Label>
+                      {t("opportunity.add_opportunity.tags")}
+                    </Label>}
+                  value={field.value ?? []}
+                  onValueChange={(val) => {
+                    const uniqueValues = Array.from(new Set(val));
+                    field.onChange(uniqueValues);
+                  }}
+                  className="bg-white"
+                  placeholder={t("opportunity.add_opportunity.select_tags")}
+                />
+              )}
+            />
+          </div>
 
           {industryType === 'homeBuilder' && (
             <>
@@ -3252,8 +3322,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           />
         </div>
 
-        <div className='mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between'>
-          <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
+        <div className='mt-6 flex flex-col sm:flex-row sm:items-center justify-end px-2'>
+          {/* <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
               {t("opportunity.edit_opportunity.created_by")}:{' '}
               <span className='text-[#455DE4] capitalize'>
@@ -3273,7 +3343,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 {data?.updated_at_formatted_date || 'N/A'}
               </span>
             </p>
-          </div>
+          </div> */}
           <div className='mt-4 flex gap-4 sm:mt-0'>
             <Button className='' variant='outline' onClick={(e) => {
               e.preventDefault()
@@ -3347,6 +3417,7 @@ const EditOpportunities = ({ }) => {
   const twilioStatus = useConnectionStatusStore(
     (state) => state.twilioConnectionStatus
   )
+  const { i18n, t } = useTranslation();
 
   const refreshData = () => setReloadFlag((prev) => prev + 1)
 
@@ -3354,8 +3425,8 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNoteLogs(contact_id)
-      const formattedData = transformNotes(response)
+      const response = await getNoteLogs(contact_id, i18n.language)
+      const formattedData = transformNotes(response, t)
       setNotesData(formattedData)
     } catch (error) { }
   }
@@ -3363,8 +3434,8 @@ const EditOpportunities = ({ }) => {
   const fetchAllTasks = async () => {
     try {
       if (!contact_id) return
-      const res = await getTasksLogs(contact_id)
-      const formattedData = transformTasks(res)
+      const res = await getTasksLogs(contact_id, i18n.language)
+      const formattedData = transformTasks(res, t)
       setTaskData(formattedData)
     } catch (error) {
       console.error(error)
@@ -3372,7 +3443,7 @@ const EditOpportunities = ({ }) => {
   }
   const fetchContactById = async () => {
     try {
-      const response = await getContactById(contact_id)
+      const response = await getContactById(contact_id, i18n.language)
       setContactDataById(response)
       if (response.email) {
         setEmails([response.email])
@@ -3389,7 +3460,7 @@ const EditOpportunities = ({ }) => {
   const fetchCallLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getCallLogs(contact_id)
+      const response = await getCallLogs(contact_id, i18n.language)
       const data = transformCalls(response, opportunityData)
       setCallLogsData(data)
     } catch (error) {
@@ -3401,8 +3472,8 @@ const EditOpportunities = ({ }) => {
   const fetchEmailLogs = async () => {
     try {
       if (contact_id === undefined) return
-      const response = await getMailLogs(contact_id)
-      const data = groupEmailsByMonth(response)
+      const response = await getMailLogs(contact_id, i18n.language)
+      const data = groupEmailsByMonth(response, t)
       setEmailLogsData(data)
     } catch (error) { }
   }
@@ -3410,7 +3481,7 @@ const EditOpportunities = ({ }) => {
   const fetchMessagesLogs = async (type?: any) => {
     try {
       if (contact_id === undefined) return
-      const response = await getMessagesLogs(contact_id, type)
+      const response = await getMessagesLogs(contact_id, type, i18n.language)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
     } catch (error) { }
@@ -3444,7 +3515,7 @@ const EditOpportunities = ({ }) => {
       const res = await axios.get(`/tasks/${task.id}`)
       setSelectedTask(res.data.data)
     } catch (err) {
-      toast.error("Failed to fetch task details")
+      toast.error(t('opportunity.edit_opportunity.task_fetch_failed'), { duration: 3000 })
       console.log(err)
     } finally {
       setFetchingUpdatedTask(false)
@@ -3495,17 +3566,7 @@ const EditOpportunities = ({ }) => {
         setShowCreationModel(false)
       }
     }
-  }, [id, reloadFlag])
-  const { t } = useTranslation();
-  const tabs: { value: TabKey; label: string }[] = [
-    { value: 'opportunity details', label: t("opportunity.opportunity_tab.opportunity_details") },
-    { value: 'manage appointment', label: t("opportunity.opportunity_tab.manage_appointment") },
-    { value: 'calls', label: t("opportunity.opportunity_tab.calls") },
-    { value: 'text', label: t("opportunity.opportunity_tab.text") },
-    { value: 'email', label: t("opportunity.opportunity_tab.email") },
-    { value: 'notes', label: t("opportunity.opportunity_tab.notes") },
-    { value: 'tasks', label: t("opportunity.opportunity_tab.tasks") },
-  ];
+  }, [id, reloadFlag, i18n.language])
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab
@@ -3560,7 +3621,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchTasks}
                   onChange={(e) => setSearchTasks(e.target.value)}
                 />
@@ -3592,7 +3653,7 @@ const EditOpportunities = ({ }) => {
                   }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  Discard
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
@@ -3665,7 +3726,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchNotes}
                   onChange={(e) => setSearchNotes(e.target.value)}
                 />
@@ -3683,16 +3744,16 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  {t("opportunity.notes.add_note")}
+                  {t("common.add_note")}
                 </Button>
               ) : (
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => { setShowCreationModel(false); setEditMode(false); setSelectedTask(null); setSelectedNoteId(null); }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
-                  {t("opportunity.notes.discard")}
+                  {t("common.discard")}
                 </Button>
               )}
             </div>
@@ -3760,7 +3821,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchCallLogs}
                   onChange={(e) => setSearchCallLogs(e.target.value)}
                 />
@@ -3786,7 +3847,7 @@ const EditOpportunities = ({ }) => {
                     disabled={!opportunityData?.contact?.phone_no}
                   >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? 'No Number' : 'Dial Now' : 'Connect Twilio'}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? t('phone.no_numbers') : t('common.dial_now') : t('contact.details.calls.connect_twilio')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
@@ -3814,7 +3875,7 @@ const EditOpportunities = ({ }) => {
                       }}
                     >
                       <span className='text-muted-foreground text-xs font-semibold'>
-                        Primary No:
+                        {t("common.primary_no")}
                       </span>
                       <span className='text-xs font-semibold'>
                         {opportunityData?.contact?.phone_no}
@@ -3915,7 +3976,7 @@ const EditOpportunities = ({ }) => {
                                         {searchNotes.length === 0 && <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />}
                                     </div> */}
               <span className='text-lg font-medium text-black'>
-                {showTextChat ? 'Text' : 'WhatsApp'}
+                {showTextChat ? t("contact.details.tabs.text") : t("common.whatsapp")}
               </span>
               <div className='flex items-center gap-2'>
                 <Button
@@ -3987,7 +4048,7 @@ const EditOpportunities = ({ }) => {
                 <Input
                   type='text'
                   className='w-full pl-[30px] placeholder:p-0'
-                  placeholder='Search'
+                  placeholder={t('common.search')}
                   value={searchEmailLogs}
                   onChange={(e) => setSearchEmailLogs(e.target.value)}
                 />

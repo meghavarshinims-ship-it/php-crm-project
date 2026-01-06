@@ -131,11 +131,11 @@ export const createResellerSchema = (t: TFunction) =>
       city_id: z.string().nonempty(t("reseller.form.validation.city_required", { defaultValue: "City is required" })),
       state_id: z.string().nonempty(t("reseller.form.validation.state_required", { defaultValue: "State is required" })),
       country_id: z.string().nonempty(t("reseller.form.validation.country_required", { defaultValue: "Country is required" })),
-      zip: z
-        .string()
-        .min(5, t("reseller.form.validation.zip_min", { defaultValue: "ZIP code must be at least 5 characters" }))
-        .max(10, t("reseller.form.validation.zip_max", { defaultValue: "ZIP code must not exceed 10 characters" }))
-        .nonempty(t("reseller.form.validation.zip_required", { defaultValue: "ZIP code is required" })),
+      zip: z.string()
+      .nonempty(t("reseller.form.validation.zip_required", { defaultValue: "ZIP code is required",}))
+      .regex(/^\d+$/, { message: t("reseller.form.validation.zip_numeric", { defaultValue: "ZIP code must contain only numbers",}), })
+      .min(5, t("reseller.form.validation.zip_min", {defaultValue: "ZIP code must be at least 5 characters",}))
+      .max(10, t("reseller.form.validation.zip_max", {defaultValue: "ZIP code must not exceed 10 characters",})),
       password: z
         .string()
         .max(50, t("reseller.form.validation.password_max", { defaultValue: "Password cannot exceed 50 characters" }))
@@ -216,7 +216,7 @@ const AddResellerForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
   const resellerId = id && id !== 'add' ? Number(id) : null
   const navigate = useNavigate()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const form = useForm<ResellerFormValues>({
     resolver: zodResolver(createResellerSchema(t)),
@@ -265,28 +265,28 @@ const AddResellerForm: React.FC = () => {
   const citySearchRef = React.useRef<HTMLInputElement>(null);
   useEffect(() => {
     (async () => {
-      const data = await getCountries()
+      const data = await getCountries(i18n.language)
       setCountries(data.map((c: any) => ({ label: c.label, value: String(c.value) })))
     })()
-  }, [])
+  }, [i18n.language])
 
   useEffect(() => {
     const loadFormData = async () => {
       if (!resellerId || !resellerData) return
 
       try {
-        const countries = await getCountries()
+        const countries = await getCountries(i18n.language)
         setCountries(countries.map((c: any) => ({ label: c.label, value: String(c.value) })))
 
         let statesData: any[] = []
         if (resellerData.country_id) {
-          statesData = await getStatesByCountry(resellerData.country_id)
+          statesData = await getStatesByCountry(resellerData.country_id, i18n.language)
           setStates(statesData.map((s: any) => ({ label: s.label, value: String(s.value) })))
         }
 
         let citiesData: any[] = []
         if (resellerData.state_id) {
-          citiesData = await getCitiesByState(resellerData.state_id)
+          citiesData = await getCitiesByState(resellerData.state_id, i18n.language)
           setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })))
         }
 
@@ -317,7 +317,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     loadFormData()
-  }, [resellerId, resellerData, form])
+  }, [resellerId, resellerData, form, i18n.language])
 
   useEffect(() => {
     if (!resellerId && !initialLoadDone) {
@@ -336,7 +336,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     (async () => {
-      const statesData = await getStatesByCountry(Number(countryValue))
+      const statesData = await getStatesByCountry(Number(countryValue), i18n.language)
       const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }))
       setStates(mappedStates)
       setCities([])
@@ -346,7 +346,7 @@ const AddResellerForm: React.FC = () => {
         form.setValue('city_id', '')
       }
     })()
-  }, [countryValue, initialLoadDone])
+  }, [countryValue, initialLoadDone, i18n.language])
 
   useEffect(() => {
     if (!initialLoadDone) return
@@ -357,7 +357,7 @@ const AddResellerForm: React.FC = () => {
     }
 
     (async () => {
-      const citiesData = await getCitiesByState(Number(stateValue))
+      const citiesData = await getCitiesByState(Number(stateValue), i18n.language)
       const mappedCities = citiesData.map((c: any) => ({ label: c.label, value: String(c.value) }))
       setCities(mappedCities)
 
@@ -365,7 +365,7 @@ const AddResellerForm: React.FC = () => {
         form.setValue('city_id', '')
       }
     })()
-  }, [stateValue, initialLoadDone])
+  }, [stateValue, initialLoadDone, i18n.language])
 
   useEffect(() => {
     if (states.length && initialStateId) {
@@ -787,9 +787,9 @@ const AddResellerForm: React.FC = () => {
                                   className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
                                 >
                                   {showPassword ? (
-                                    <EyeOff className='h-5 w-5' />
-                                  ) : (
                                     <Eye className='h-5 w-5' />
+                                  ) : (
+                                    <EyeOff className='h-5 w-5' />
                                   )}
                                 </button>
                               </div>
@@ -839,9 +839,9 @@ const AddResellerForm: React.FC = () => {
                                   className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
                                 >
                                   {showConfirmPassword ? (
-                                    <EyeOff className='h-5 w-5' />
+                                     <Eye className='h-5 w-5' />
                                   ) : (
-                                    <Eye className='h-5 w-5' />
+                                    <EyeOff className='h-5 w-5' />
                                   )}
                                 </button>
                               </div>

@@ -14,6 +14,7 @@ import { getOpportunityData,uploadOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { downloadOpportunity } from "@/api/Opportunity"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { useTranslation } from "react-i18next"
 
 type Props = {
   open: boolean
@@ -26,7 +27,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const [file, setFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [loading, setLoading] = useState(false)
-
+  const { t } = useTranslation();
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
     if (selected) {
@@ -61,10 +62,16 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      toast.success(`Opportunities exported as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.success(
+        t("opportunities_exported_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
       setOpen(false);
     } catch (error) {
-      toast.error(`Failed to export opportunities as ${format.toUpperCase()}`, { duration: 3000 })
+      toast.error(
+        t("opportunities_export_failed_as", { format: format.toUpperCase() }),
+        { duration: 3000 }
+      );
     } finally {
       setLoading(false)
     }
@@ -81,12 +88,12 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       const response = await getOpportunityData()
       // const data: FormattedOpportunity[] = transformContactData(response as unknown as RawOpportunity[]);
       useOpportunitiesStore.setState({ opportunities: response })
-      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
+      toast.success(t('opportunity.import_success'), { duration: 3000 })
       setOpen(false)
       setFile(null)
     } catch (error) {
       console.log(error)
-      toast.error("Failed to import Opportunity. Please try again.")
+      toast.error(t('import_export.failed_import_opportunity'))
     } finally {
       setLoading(false)
     }
@@ -118,11 +125,11 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           </Button>
         </DialogClose>
         <DialogHeader>
-          <DialogTitle>{mode === 'export' ? 'Export' : 'Import'}</DialogTitle>
+          <DialogTitle>{mode === 'export' ? t("opportunity.export_title") : t("opportunity.import_title")}</DialogTitle>
           <DialogDescription>
             {mode === 'export'
-              ? 'Export Opportunities to CSV or PDF'
-              : 'Import Opportunities from CSV'}
+              ? t("opportunity.export_description")
+              : t("opportunity.import_description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -130,7 +137,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
             <p className="mt-2 text-gray-600 text-sm">
-              {mode === 'import' ? 'Importing opportunities...' : 'Preparing download...'}
+              {mode === 'import' ? t("opportunity.importing") : t("opportunity.preparing_download")}
             </p>
           </div>
         ) : (
@@ -150,10 +157,10 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                 >
                   <UploadCloud className="w-6 h-6 text-gray-400" />
                   <div className="flex items-center gap-1">
-                    <p className="font-medium">Click to upload</p>
-                    <p className="text-gray-500">or drag and drop</p>
+                    <p className="font-medium"> {t("opportunity.click_to_upload")}</p>
+                    <p className="text-gray-500">{t("opportunity.drag_and_drop")}</p>
                   </div>
-                  <p className="text-gray-400 text-xs">CSV (max 1MB)</p>
+                  <p className="text-gray-400 text-xs"> {t("opportunity.csv_max_size")}</p>
                   <input
                     id="fileInput"
                     type="file"
@@ -172,7 +179,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                         <div className="">
                           <p className="font-medium">{file.name}</p>
                           <p className="text-xs text-gray-500">
-                            {(file.size / 1024).toFixed(0)} KB – 100% uploaded
+                            {(file.size / 1024).toFixed(0)} {t("import_export.kb_uploaded")}
                           </p>
                         </div>
                       </div>
@@ -187,7 +194,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                     </button>
                   </div>
                 )}
-                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}> {t("opportunity.sample_csv")}</span>
               </>
             )}
 
@@ -201,7 +208,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                   <div className="flex flex-col items-center gap-2">
                     <FileText className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
                     <p>
-                      Export as CSV
+                      {t("opportunity.export_csv")}
                     </p>
                   </div>
                 </Button>
@@ -213,7 +220,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                   <div className="flex flex-col items-center gap-2">
                     <FileDown className="w-5 h-5 text-gray-500 scale-[3.5] mb-4" />
                     <p>
-                      Export as PDF
+                      {t("opportunity.export_pdf")}
                     </p>
                   </div>
                 </Button>
@@ -226,9 +233,9 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
             <Button variant="outline" onClick={() => {
               setOpen(false)
               // setFile(null)
-            }}>Cancel</Button>
+            }}>  {t("common.cancel")}</Button>
           </DialogClose>
-          {mode === 'import' && <Button disabled={!file} onClick={importOpportunity}>Upload</Button>}
+          {mode === 'import' && <Button disabled={!file} onClick={importOpportunity}>{t("common.upload")}</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

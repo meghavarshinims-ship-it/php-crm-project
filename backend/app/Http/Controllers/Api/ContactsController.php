@@ -46,7 +46,7 @@ class ContactsController extends Controller
                 'lang' => $lang,
             ]);
         $roleSlug = $user?->role?->slug;
-        $s_data = Contact::applyFilters($data)
+        $s_data = Contact::with(['tags'])->applyFilters($data)
         ->when($roleSlug == "general_user", function ($query) use ($user) {
             //$query->where("agent_id", $user->id);
         })
@@ -161,7 +161,7 @@ class ContactsController extends Controller
         $lang = $request->get('lang', 'en');
 
         $request->merge([
-                'translate' => true,
+                'translation' => true,
                 'lang' => $lang,
             ]);
         $contact = new ContactResource($contact);

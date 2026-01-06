@@ -200,11 +200,11 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   // ✅ Core Validation Function
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
-    const templateNameError = validateTemplateName("Template name", templateName, 3, 50);
+    const templateNameError = validateTemplateName(t("email_template.template_required"), templateName, 3, 50);
     if (templateNameError) newErrors.templateName = templateNameError;
-    if (!subject.trim()) newErrors.subject = "Email subject is required"
-    if (!folder.trim()) newErrors.folder = "Folder selection is required"
-    if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
+    if (!subject.trim()) newErrors.subject = t("email_template.email_subject_required")
+    if (!folder.trim()) newErrors.folder = t("email_template.folder_select")
+    if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode =  t("email_template.main_required")
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -326,7 +326,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
       resetForm();                    // 🔹 reset your form
       fetchTemplates();               // 🔹 trigger API only when dialog opens
     }
-  }, [openTemplate]);
+  }, [openTemplate, i18n.language]);
 
   const [templates, setTemplates] = useState<DefaultEmailTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -334,7 +334,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
   const fetchTemplates = async () => {
     setLoading(true);                 // 🔹 moved here for clarity
     try {
-      const response = await getDefaultEmailTemplates();
+      const response = await getDefaultEmailTemplates(i18n.language);
       setTemplates(response);
     } catch (error) {
       console.error("❌ Failed to fetch templates", error);
@@ -372,8 +372,8 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
         }}
       >
         <SelectTrigger
-          className="w-full bg-blue-600 hover:bg-blue-700 focus:outline-none
-                     text-white data-[placeholder]:text-white
+          className="w-full bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white focus:outline-none
+                      data-[placeholder]:text-white
                      [&>svg]:stroke-white"
         >
           <SelectValue placeholder={t("email_template.placeholder_template")} />

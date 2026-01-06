@@ -15,7 +15,6 @@ import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
 import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
@@ -172,9 +171,9 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessName} alt="" />
                             <p className="text-xs text-gray-500">
-                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}
+                                {deal?.business ? "Business Name: " : t("opportunity.list_opportunity.name")}:&nbsp;
                                 <span className="text-black font-semibold">
-                                    {deal?.business || deal?.name || "N/A"}
+                                    {deal?.business || deal?.name || t("common.na")}
                                 </span>
                             </p>
                         </div>
@@ -182,7 +181,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || "N/A"}</span>
+                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
                             </p>
                         </div>
 
@@ -365,6 +364,7 @@ function Column({
             }
         };
     }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
+     const { t } = useTranslation();
 
     return (
         <Card
@@ -393,7 +393,7 @@ function Column({
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
                                             <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
-                                        <span className="text-[#64748B]">{column.count} Leads</span>
+                                        <span className="text-[#64748B]">{column.count}  {t("opportunity.list_opportunity.leads")}</span>
                                     </div>
                                 </h3>
                             </div>
@@ -410,7 +410,7 @@ function Column({
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
-                        Drop deals here
+                      {t("opportunity.list_opportunity.drop_here")}
                     </div>
                 ) : (
                     <>
@@ -478,30 +478,29 @@ export function KanbanBoardSkeleton() {
 
 // Main Board
 export default function KanbanBoard() {
-    const [openEditDialog, setOpenEditDialog] = useState(false);
     const [columns, setColumns] = useState<Column[]>([]);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
     const [columnData, setColumnData] = useState<any>(null);
     const { identifier } = useParams({ strict: false });
-
+    const { i18n, t } = useTranslation();
     const queryClient = useQueryClient();
 
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
 
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
-        queryKey: ['opportunity-stages', selectedPipeline],
+        queryKey: ['opportunity-stages', selectedPipeline, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline) return [];
-            return await getOpportunityStages(selectedPipeline);
+            return await getOpportunityStages(selectedPipeline, "all", i18n.language);
         },
         enabled: !!selectedPipeline,
     });
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
@@ -511,7 +510,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier,
-                1
+                1,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -573,7 +573,7 @@ export default function KanbanBoard() {
         });
 
         setColumns(newColumns);
-    }, [stages, opportunitiesData]);
+    }, [stages, opportunitiesData, i18n.language]);
 
     // Load more opportunities for a specific stage with throttling
     const loadMoreForStage = useCallback(async (stageName: string) => {
@@ -595,7 +595,8 @@ export default function KanbanBoard() {
                 selectedPipeline,
                 'grid',
                 identifier as string,
-                nextPage
+                nextPage,
+                i18n.language
             );
 
             const response = await getOpportunitiesByStage(params as any);
@@ -631,7 +632,7 @@ export default function KanbanBoard() {
             }
         } catch (error) {
             console.error("Error loading more opportunities:", error);
-            toast.error("Failed to load more opportunities");
+            toast.error(t("opportunity.kanban_view.load_more_opportunities_failed"), { duration: 3000 });
 
             setColumns(prev => prev.map(col =>
                 col.title === stageName
@@ -639,7 +640,7 @@ export default function KanbanBoard() {
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier, activeFilters]);
+    }, [columns, selectedPipeline, identifier, activeFilters, i18n.language]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -651,7 +652,7 @@ export default function KanbanBoard() {
         },
         onError: (error) => {
             console.error("Reorder error:", error);
-            toast.error("Failed to reorder deals", { duration: 3000 });
+            toast.error(t("opportunity.kanban_view.reorder_deals_failed"), { duration: 3000 });
         }
     });
 
@@ -672,14 +673,19 @@ export default function KanbanBoard() {
         },
         onSuccess: (_, variables) => {
             const stageName = columns.find(col => col.id === variables.stageId)?.title;
-            toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+            // toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+            toast.success(
+                t("opportunity.kanban_view.deal_moved_successfully", { stage: stageName }),
+                { duration: 3000 }
+            );
+
 
             // Refetch to get updated data
             queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
         },
         onError: (error) => {
             console.error("Update stage error:", error);
-            toast.error("Failed to update opportunity stage", { duration: 3000 });
+            toast.error(t("opportunity.kanban_view.opportunity_stage_update_failed"), { duration: 3000 });
         }
     });
 
@@ -936,7 +942,7 @@ export default function KanbanBoard() {
                 <div className="flex items-center justify-center h-40">
                     <EmptyCardState
                         imageSrc={showEmptyIconOpportunity}
-                        title="No Deals Found"
+                        title={t("common.no_data_found")}
                     />
                 </div>
             ) : (
@@ -969,7 +975,6 @@ export default function KanbanBoard() {
                 />
             )}
 
-            <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
         </div>
     );
 }

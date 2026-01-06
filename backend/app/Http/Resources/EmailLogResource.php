@@ -1,11 +1,11 @@
 <?php
-
+ 
 namespace App\Http\Resources;
-
+ 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Helpers\DynamicTranslator;
-
+ 
 class EmailLogResource extends JsonResource
 {
     /**
@@ -22,24 +22,27 @@ class EmailLogResource extends JsonResource
         if(!empty($provider_arr)){
             $provider = $provider_arr[0];
         }
-        $translate = $request->get('translation', false);
-        
+       
+        // AUTO-TRANSLATE if language is not English (remove translation parameter check)
+        $shouldTranslate = $lang !== 'en';
+       
         // Helper function for conditional translation
-        $translateField = function ($value) use ($translate, $lang) {
-            if (!$translate || empty($value)) {
-                return $value;
+        $translateField = function ($value) use ($shouldTranslate, $lang) {
+            // Check if translation should happen AND value is not empty
+            if ($shouldTranslate && !empty($value)) {
+                return DynamicTranslator::auto_translate($value, $lang);
             }
-            return DynamicTranslator::auto_translate($value, $lang);
+            return $value;
         };
-        
+       
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
-            "to_email" => $this->to_email,
+            "to_email" => $this->cleanEmail($this->to_email),
             "cc" => $this->cc,
             "bcc" => $this->bcc,
-            "subject" => $translateField($this->subject ?? ''),
-            "body" => $translateField($this->body ?? ''),
+            "subject" => $translateField($this->subject),
+            "body" => $translateField($this->body),
             "sent_at" => $this->sent_at,
             "parent_id" => $this->parent_id,
 
@@ -62,25 +65,33 @@ class EmailLogResource extends JsonResource
             'attachments' => $this->attachments,
 
             // Pass translation parameters to nested resources
-            "employee" => $this->whenLoaded('agent', function () use ($lang, $translate) {
-                return new EmployeeResource($this->agent);
-            }),
+             "employee" => new EmployeeResource(
+                $this->agent
+            ),
 
-            "contact" => $this->whenLoaded('contact', function () use ($lang, $translate) {
-                return new EmailLogContactResource($this->contact);
-            }),
-            
-            'replies' => $this->whenLoaded('replies', function () use ($lang, $translate) {
-                // Create custom request for nested replies
-                $customRequest = new \Illuminate\Http\Request();
-                $customRequest->merge([
-                    'lang' => $lang,
-                    'translation' => $translate
-                ]);
-                return EmailLogResource::collection($this->replies)->toArray($customRequest);
-            }),
+            // "contact" => new ContactResource(
+            //     $this->contact
+            // ),
+            "contact" => new EmailLogContactResource(
+                $this->contact
+            ),
+            'replies' => EmailLogResource::collection($this->replies),
             'connected_email' => $this->connected_email,
             'provider'       => $provider
         ];
+    }
+    private function cleanEmail($email)
+    {
+        if (empty($email)) {
+            return null;
+        }
+
+        // If format: "Name" <email@example.com>
+        if (preg_match('/<([^>]+)>/', $email, $matches)) {
+            return trim($matches[1]);
+        }
+
+        // Remove extra quotes
+        return trim($email, "\"' ");
     }
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from '@tanstack/react-router'
-import { LoaderCircle, MoreVertical, Search, X } from 'lucide-react'
+import { Archive, ArchiveRestore, Check, Copy, LoaderCircle, MoreVertical, Search, Share2, Trash2, X } from 'lucide-react'
 import showEmptyIconCalender from '@/assets/calender_management.svg'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Badge } from '@/components/ui/badge'
@@ -76,7 +76,9 @@ export default function CalendarManagement() {
   const { data: teamMember, isLoading: teamMemberLoading } = useListTeamMembers(
     {
       q: debouncedSearchValue,
-    }
+      lang: i18n.language,
+    },
+
   )
 
   const { mutateAsync: duplicateCalendar, isPending: isDuplicating } =
@@ -473,7 +475,7 @@ const TableRow = ({
       </td>
       <td className='px-4 py-4'>
         <div>
-          <div className='font-medium text-gray-900'>{calendar.name}</div>
+          <div className='text-sm font-medium text-gray-900'>{calendar.name}</div>
           {/* <div className='text-sm text-gray-500'>id: {calendar.id}</div> */}
         </div>
       </td>
@@ -516,17 +518,18 @@ const TableRow = ({
           >
             <Button
               variant='ghost'
-              className='w-full justify-start'
+              className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
               onClick={() => {
                 setActionsOpen(false)
                 setShareModalOpen(true)
               }}
             >
+              <Share2 className="w-5 h-5" />
               {t('calendar.share')}
             </Button>
             <Button
               variant='ghost'
-              className='w-full justify-start'
+              className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
               size='sm'
               onClick={() =>
                 handleDuplicateCalendar(calendar.id?.toString()).finally(() =>
@@ -538,11 +541,12 @@ const TableRow = ({
               {isDuplicating ? (
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
+              <Copy className="w-5 h-5" />
               {t('calendar.duplicate')}
             </Button>
             <Button
               variant='ghost'
-              className='w-full justify-start'
+              className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
               size='sm'
               onClick={() =>
                 handleArchieveCalendar(calendar.id?.toString()).finally(() =>
@@ -554,11 +558,12 @@ const TableRow = ({
               {isArchiving ? (
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
+              {calendar.is_archive === 1 ? <Archive className="w-5 h-5" /> : <ArchiveRestore className="w-5 h-5" />}
               {calendar.is_archive === 1 ? t('calendar.unarchive') : t('calendar.archive')}
             </Button>
             <Button
               variant='ghost'
-              className='w-full justify-start'
+              className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
               size='sm'
               onClick={() =>
                 toggleStatus(calendar.id?.toString()).finally(() =>
@@ -571,6 +576,9 @@ const TableRow = ({
                 <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
               ) : null}
               {calendar.status?.toLowerCase() === 'active'
+                ? <X className="w-5 h-5" />
+                : <Check className="w-5 h-5" />}
+              {calendar.status?.toLowerCase() === 'active'
                 ? t('calendar.deactivate')
                 : t('calendar.activate')}
             </Button>
@@ -578,7 +586,7 @@ const TableRow = ({
             {permission.includes('settings.calendar_master.delete') && (
               <Button
                 variant='ghost'
-                className='w-full justify-start text-red-600'
+                className='w-full justify-start text-red-600 hover:text-red-600 hover:bg-red-100'
                 size='sm'
                 onClick={() =>
                   handleDeleteCalendar(calendar.id?.toString()).finally(() =>
@@ -590,6 +598,7 @@ const TableRow = ({
                 {isDeleting ? (
                   <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
                 ) : null}
+                <Trash2 className="w-5 h-5" />
                 {t('calendar.delete')}
               </Button>
             )}

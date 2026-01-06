@@ -47,9 +47,11 @@ export const getAllTemplet = async (lang?: string) => {
   return data;
 };
 
-export const getSequenceById = async (seqId?: number) => {
+export const getSequenceById = async (seqId?: number, lang?: string) => {
   if (!seqId) return; // optional safety
-  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`);
+  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`, {
+    params: { lang },
+  });
   return data.data;
 };
 
@@ -63,13 +65,15 @@ export const updateEmailSequenceStep= async (payload:any) => {
 };
 export const getEmailTemplates = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  lang?: string
 ): Promise<any> => {
   const { data } = await axios.get("/email-templates", {
     params: {
       page,
       search: searchQuery,
-      limit: 1000,   // ⭐ added limit here
+      limit: 1000,
+      lang,   // ⭐ added limit here
     },
   });
 
@@ -77,9 +81,11 @@ export const getEmailTemplates = async (
 };
 
 
-export const getTempletById = async (TempletId?: number) => {
+export const getTempletById = async (TempletId?: number, lang?: string) => {
   if (!TempletId) return; // optional safety
-  const { data } = await axios.get(`/email-templates/${TempletId}`);
+  const { data } = await axios.get(`/email-templates/${TempletId}`, {
+    params: { lang },
+  });
   return data.data;
 };
 
@@ -145,6 +151,20 @@ export const PushToLive= async (payload:any,seqId?: number) => {
 
 export const gettimezones = async () => {
   const { data } = await axios.get(`/timezones`);
+  return data.data;
+};
+
+  export const getWhatsupTemplates = async (
+  page = 1,
+  searchQuery = ""
+): Promise<any> => {
+  const { data } = await axios.get("/whatsapp-templates/approved", {
+    params: { page, search: searchQuery },
+  });
+ 
+  console.log("Fetched whatsapp-templates:", data);
+ 
+  // ✅ Return only the actual list (the `data` array inside)
   return data.data;
 };
 

@@ -48,6 +48,14 @@ class ContactService
 
             $this->syncRelations($contact, $request);
 
+            // Dispatch Geocode Job
+            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
+            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
+            
+            if ($company) {
+                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
+            }
+
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });
     }
@@ -74,6 +82,14 @@ class ContactService
             }
 
             $this->syncRelations($contact, $request);
+
+            // Dispatch Geocode Job
+            $tenantIdentifier = request()->attributes->get('requestIdentifier') ?? request()->header('x-tenant');
+            $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
+            
+            if ($company) {
+                 \App\Jobs\GeocodeTenantContactJob::dispatch($company->id, $contact->id);
+            }
 
             return $contact->load(['tags', 'employees', 'secondaryContacts', 'notes']);
         });

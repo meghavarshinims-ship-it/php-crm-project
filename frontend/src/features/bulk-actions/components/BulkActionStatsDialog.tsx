@@ -15,6 +15,8 @@ import { ColumnDef } from '@tanstack/react-table';
 import type { LogEntry, BulkActionStatsResponse } from '../types/bulk-actions.types';
 import { CommonTable } from '@/components/common-table/CommonTable';
 import { api } from '@/lib/api';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 
 interface BulkActionStatsDialogProps {
     open: boolean;
@@ -28,13 +30,29 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     onClose,
     actionId,
 }) => {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<'all' | 'success' | 'warning' | 'error'>('all');
     const [cursor, setCursor] = useState<number | null>(null);
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
     const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
-    const { data: statsResponse, isLoading } = useBulkActionStats(actionId);
+    const { data: statsResponse, isLoading } = useBulkActionStats(actionId, {lang: i18n.language});
     const downloadReport = useDownloadBulkActionReport();
+
+      const getTypeLabel = (type: string) => {
+        if (type === 'create') return t('bulk_actions.table.type.create');
+        if (type === 'update') return t('bulk_actions.table.type.update');
+        if (type === 'create-or-update') return t('bulk_actions.table.type.create_or_update');
+        return type;
+    };
+        const getStatusLabel = (status: string) => {
+        if (status === 'completed') return t('bulk_actions.table.status.completed');
+        if (status === 'uploaded') return t('bulk_actions.table.status.uploaded');
+        if (status === 'failed') return t('bulk_actions.table.status.failed');
+        if (status === 'processing') return t('bulk_actions.table.status.processing');
+        if (status === 'Queued' || status === 'queued') return t('bulk_actions.table.status.queued');
+        return status;
+    };
 
     // Reset cursor and force pagination refresh when tab changes
     useEffect(() => {
@@ -65,6 +83,8 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             params.status = activeTab;
         }
 
+        params.lang = i18n.language
+
         const response = await api.contacts.getBulkActionStats(actionId, params);
         const responseData = response.data.data as unknown as BulkActionStatsResponse;
 
@@ -92,35 +112,35 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const columns: ColumnDef<LogEntry>[] = [
         {
             accessorKey: 'row_number',
-            header: 'Row',
+            header: t('bulk_actions.stats.table.columns.row'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.row_number}</span>
             ),
         },
         {
             accessorKey: 'first_name',
-            header: 'First Name',
+            header: t('bulk_actions.stats.table.columns.first_name'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.first_name}</span>
             ),
         },
         {
             accessorKey: 'last_name',
-            header: 'Last Name',
+            header: t('bulk_actions.stats.table.columns.last_name'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.last_name}</span>
             ),
         },
         {
             accessorKey: 'email',
-            header: 'Email',
+            header: t('bulk_actions.stats.table.columns.email'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.email}</span>
             ),
         },
         {
             accessorKey: 'status',
-            header: 'Status',
+            header: t('bulk_actions.stats.table.columns.status'),
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'success'
@@ -136,7 +156,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'message',
-            header: 'Message',
+            header: t('bulk_actions.stats.table.columns.message'),
             cell: ({ row }) => (
                 <span
                     className="text-sm text-gray-900 truncate block max-w-xs"
@@ -148,7 +168,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'created_at',
-            header: 'Created At',
+            header: t('bulk_actions.stats.table.columns.created_at'),
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{new Date(row.original.created_at).toLocaleString()}</span>
             ),
@@ -160,7 +180,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
             <DialogContent className="max-h-[80vh] overflow-hidden flex flex-col bg-white sm:max-w-[80%]">
                 <DialogHeader className="flex flex-row items-center justify-between pb-4">
                     <DialogTitle className="text-xl font-bold">
-                        Bulk Import Stats
+                        {t('bulk_actions.stats.header.title')}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -172,21 +192,42 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     <div className="flex-1 overflow-auto">
                         {/* Upload Info */}
                         <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                            <h3 className="text-lg font-semibold mb-2">Upload Details</h3>
-                            <p className='text-xs'><strong className='text-gray-400 text-sm'>File:</strong> {statsResponse.upload.file_name}</p>
-                            <p className='text-xs'><strong className='text-gray-400 text-sm'>Type:</strong> {statsResponse.upload.type}</p>
-                            <p className='text-xs'><strong className='text-gray-400 text-sm'>Status:</strong> {statsResponse.totals.processing_status}</p>
+                            <h3 className="text-lg font-semibold mb-2">
+                                {t('bulk_actions.stats.upload_details.title')}
+                            </h3>
+                            <p className='text-xs'>
+                                <strong className='text-gray-400 text-sm'>
+                                    {t('bulk_actions.stats.upload_details.file')}:
+                                </strong>{' '}
+                                {statsResponse.upload.file_name}
+                            </p>
+                            <p className='text-xs'>
+                                <strong className='text-gray-400 text-sm'>
+                                    {t('bulk_actions.stats.upload_details.type')}:
+                                </strong>{' '}
+                                {getTypeLabel(statsResponse.upload.type)}
+                            </p>
+                            <p className='text-xs'>
+                                <strong className='text-gray-400 text-sm'>
+                                    {t('bulk_actions.stats.upload_details.status')}:
+                                </strong>{' '}
+                                {getStatusLabel(statsResponse.totals.processing_status)}
+                            </p>
                         </div>
 
                         {/* Statistics Cards */}
                         <div className="grid grid-cols-4 gap-4 mb-6">
                             <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">Total Rows</p>
+                                <p className="text-sm text-gray-600 mb-1">
+                                    {t('bulk_actions.stats.cards.total_rows')}
+                                </p>
                                 <p className="text-3xl font-bold text-gray-900">{statsResponse.totals.total_rows}</p>
                             </div>
                             <div className="bg-white border rounded-lg p-4">
                                 <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">Success</p>
+                                    <p className="text-sm text-gray-600">
+                                        {t('bulk_actions.stats.cards.success')}
+                                    </p>
                                     <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded">
                                         {statsResponse.totals.success_percentage}%
                                     </span>
@@ -195,7 +236,9 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                             </div>
                             <div className="bg-white border rounded-lg p-4">
                                 <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">Warning</p>
+                                    <p className="text-sm text-gray-600">
+                                        {t('bulk_actions.stats.cards.warning')}
+                                    </p>
                                     <span className="text-xs font-semibold text-yellow-600 bg-yellow-50 px-2 py-1 rounded">
                                         {statsResponse.totals.warning_percentage}%
                                     </span>
@@ -204,7 +247,9 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                             </div>
                             <div className="bg-white border rounded-lg p-4">
                                 <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">Error</p>
+                                    <p className="text-sm text-gray-600">
+                                        {t('bulk_actions.stats.cards.error')}
+                                    </p>
                                     <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded">
                                         {statsResponse.totals.error_percentage}%
                                     </span>
@@ -222,7 +267,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                All ({statsResponse.totals.total_rows})
+                                {t('bulk_actions.stats.tabs.all')} ({statsResponse.totals.total_rows})
                             </button>
                             <button
                                 onClick={() => handleTabChange('success')}
@@ -231,7 +276,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                Success ({statsResponse.totals.success_count})
+                                {t('bulk_actions.stats.tabs.success')} ({statsResponse.totals.success_count})
                             </button>
                             <button
                                 onClick={() => handleTabChange('warning')}
@@ -240,7 +285,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                Warning ({statsResponse.totals.warning_count})
+                                {t('bulk_actions.stats.tabs.warning')} ({statsResponse.totals.warning_count})
                             </button>
                             <button
                                 onClick={() => handleTabChange('error')}
@@ -249,7 +294,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                     : 'text-gray-600 hover:text-gray-900'
                                     }`}
                             >
-                                Error ({statsResponse.totals.error_count})
+                                {t('bulk_actions.stats.tabs.error')} ({statsResponse.totals.error_count})
                             </button>
                         </div>
 
@@ -260,7 +305,9 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 data={currentLogs}
                                 emptyState={
                                     <div className="text-center py-8 text-gray-500">
-                                        No {activeTab} logs found
+                                        {t('bulk_actions.stats.empty', {
+                                            tab: t(`bulk_actions.stats.tabs.${activeTab}`),
+                                        })}
                                     </div>
                                 }
                             />
@@ -285,12 +332,12 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                                 {downloadReport.isPending ? (
                                     <>
                                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Downloading...
+                                        {t('bulk_actions.stats.download.downloading')}
                                     </>
                                 ) : (
                                     <>
                                         <Download className="mr-2 h-4 w-4" />
-                                        Download
+                                        {t('bulk_actions.stats.download.button')}
                                     </>
                                 )}
                             </Button>
@@ -298,7 +345,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     </div>
                 ) : (
                     <div className="text-center py-8 text-gray-500">
-                        No statistics available
+                        {t('bulk_actions.stats.no_data')}
                     </div>
                 )}
             </DialogContent>

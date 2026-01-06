@@ -6,10 +6,11 @@ export const useListAppointments = (params: {
   team_member?: string
   start_date?: string
   end_date?: string
-}) => {
+},
+lang?: string) => {
   console.log(`@appointment-params`, params)
   return useQuery({
-    queryKey: ['list-appointments', params],
-    queryFn: () => listRawAppointments(params),
+    queryKey: ['list-appointments', params, lang],
+    queryFn: () => listRawAppointments(params, lang),
   })
 }

@@ -2,9 +2,8 @@ import { FC, useState, useEffect, useMemo } from 'react'
 import { Mail, MessageCircle, Search } from 'lucide-react'
 import {
   getInboxEmail,
-  sentEmail,
+  // sentEmail,
   markAsReadEmail,
-  markAsUnReadEmail,
   ThreadEmail,
   // getSmsType,
   getListMessage,
@@ -35,8 +34,6 @@ import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useCont
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
 
-
-
 type Email = {
   id: number
   sender: string
@@ -49,6 +46,7 @@ type Email = {
   senderAvatar: string
   starred?: boolean
   is_read: boolean
+  is_favorite: boolean
   connected_email: string
 }
 
@@ -56,7 +54,6 @@ const Email: FC = () => {
   const { t, i18n } = useTranslation();
 
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
-  const [sentEmails, setSentEmails] = useState<Email[]>([])
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState<'email' | 'chat'>('email')
@@ -75,11 +72,15 @@ const Email: FC = () => {
   const [contactId, setContactId] = useState<number>(1);
   const [contactData, setContactData] = useState<any>(null);
   const setChatsLoading = useContactStore((state) => state.setChatsLoading)
+  const [inboxPage, setInboxPage] = useState(1);
+  const [hasMoreInbox, setHasMoreInbox] = useState(true);
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  const [readUpdatingIds, setReadUpdatingIds] = useState<Set<number>>(new Set());
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
-  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp);
-  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp);
+  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp,i18n.language);
+  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp,i18n.language);
 
 
   type ChatMessage = { text: string; fromMe?: boolean }
@@ -113,7 +114,7 @@ const Email: FC = () => {
   useEffect(() => {
     if (activeTab === 'chat') {
       setIsLoadingChats(true)
-      getListMessage()
+      getListMessage({ lang: i18n.language})
         .then((res) => {
           setchatDetails(res)
         })
@@ -138,20 +139,49 @@ const Email: FC = () => {
 
 
   const refreshEmails = async () => {
-    setIsLoadingEmails(true)
+    setIsLoadingEmails(true);
     try {
-      const [inboxData, sentData] = await Promise.all([
-        getInboxEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
-        sentEmail(activeEmailFromSwitcher ?? undefined, i18n.language),
-      ]);
-      setInboxEmails(inboxData)
-      setSentEmails(sentData)
+      const res = await getInboxEmail(
+        activeEmailFromSwitcher ?? undefined,
+        i18n.language,
+        1
+      );
+
+      setInboxEmails(res.data);
+      setInboxPage(1);
+      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
     } catch (err) {
-      console.error('Error fetching emails:', err)
+      console.error("Inbox load failed:", err);
     } finally {
-      setIsLoadingEmails(false)
+      setIsLoadingEmails(false);
     }
-  }
+  };
+
+  const loadMoreInboxEmails = async () => {
+    if (!hasMoreInbox || isFetchingMore) return;
+
+    setIsFetchingMore(true);
+
+    try {
+      const nextPage = inboxPage + 1;
+
+      console.log("📥 Loading inbox page:", nextPage);
+
+      const res = await getInboxEmail(
+        activeEmailFromSwitcher ?? undefined,
+        i18n.language,
+        nextPage
+      );
+
+      setInboxEmails((prev) => [...prev, ...res.data]);
+      setInboxPage(nextPage);
+      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
+    } catch (err) {
+      console.error("Load more inbox failed:", err);
+    } finally {
+      setIsFetchingMore(false);
+    }
+  };
 
   useEffect(() => {
     if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
@@ -181,42 +211,89 @@ const Email: FC = () => {
     )
 
   const filteredInbox = filterEmails(inboxEmails)
-  const filteredSent = filterEmails(sentEmails)
 
   const handleSelectEmail = async (email: Email | null) => {
-    // 👇 Close compose when opening any email
-    setShowCompose(false)
+    setShowCompose(false);
+    if (!email) return;
 
-    if (!email) return
-
-    setIsLoadingEmailDetails(true)      // START loader
-    setSelectedEmail(null)
+    setIsLoadingEmailDetails(true);
+    setSelectedEmail(null);
 
     try {
-      const threadResponse = await ThreadEmail(email.id, i18n.language, email.connected_email)
-      // 🔹 Set the selected email with full thread data
-      setSelectedEmail(threadResponse)
+      const threadResponse = await ThreadEmail(
+        email.id,
+        i18n.language,
+        email.connected_email
+      );
+
+      setSelectedEmail(threadResponse);
+
+      // ✅ READ ONLY (no toggle here)
       if (!email.is_read) {
-        await markAsReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
+        console.log("📩 Marking email as READ (click)", {
+          id: email.id,
+          from: email.connected_email,
+        });
+
+        await markAsReadEmail(email.id, email.connected_email);
+
         setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
-        )
-      } else {
-        await markAsUnReadEmail(email.id, activeEmailFromSwitcher ?? undefined);
-        setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
-        )
+          prev.map((e) =>
+            e.id === email.id ? { ...e, is_read: true } : e
+          )
+        );
       }
     } catch (err) {
-      console.error('Failed to update read/unread state:', err)
+      console.error("Failed to open email:", err);
     } finally {
-      setIsLoadingEmailDetails(false)   // STOP loader
+      setIsLoadingEmailDetails(false);
     }
-  }
+  };
 
   useEffect(() => {
     setChatsLoading(isWhatsApp ? whatsappLoading : smsLoading);
   }, [isWhatsApp, smsLoading, whatsappLoading, setChatsLoading]);
+
+  const handleToggleRead = async (emailId: number, isRead: boolean) => {
+    // ⏳ start loader
+    setReadUpdatingIds((prev) => new Set(prev).add(emailId));
+
+    try {
+      setInboxEmails((prev) =>
+        prev.map((e) =>
+          e.id === emailId ? { ...e, is_read: isRead } : e
+        )
+      );
+
+      setSelectedEmail((prev) =>
+        prev?.id === emailId ? { ...prev, is_read: isRead } : prev
+      );
+    } finally {
+      // ✅ stop loader
+      setReadUpdatingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(emailId);
+        return next;
+      });
+    }
+  };
+
+  const onToggleFavorite = (emailId: number) => {
+    setInboxEmails((prev) =>
+      prev.map((email) =>
+        email.id === emailId
+          ? { ...email, is_favorite: !email.is_favorite }
+          : email
+      )
+    );
+
+    // also update selected email if open
+    setSelectedEmail((prev) =>
+      prev?.id === emailId
+        ? { ...prev, is_favorite: !prev.is_favorite }
+        : prev
+    );
+  };
 
   return (
     <>
@@ -317,7 +394,7 @@ const Email: FC = () => {
 
                       {/* Email List */}
                       {/* Email List */}
-                      <div className='mt-2 flex-1 overflow-auto'>
+                      <div className='flex-1 overflow-auto'>
                         {isLoadingEmails ? (
                           <EmailListSkeleton />
                         ) : emailSubTab === 'inbox' ? (
@@ -325,11 +402,16 @@ const Email: FC = () => {
                             emails={filteredInbox}
                             selectedEmail={selectedEmail}
                             setSelectedEmail={handleSelectEmail}
+                            isFetchingMore={isFetchingMore}
+                            onLoadMore={loadMoreInboxEmails}
                             setShowCompose={setShowCompose}
+                            onToggleRead={handleToggleRead}
+                            onToggleFavorite={onToggleFavorite}
+                            readUpdatingIds={readUpdatingIds}
                           />
                         ) : (
                           <SentEmailViewer
-                            sentEmails={filteredSent}
+                            sentEmails={[]}
                             setSelectedEmail={(email: Email) =>
                               setSelectedEmail(email)
                             }
@@ -391,7 +473,7 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title={t("inbox.empty_card_title")}
                           description={t("inbox.empty_card_desc")}
-                          primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
+                          primaryButton={{ label: t('common.compose'), onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
@@ -442,7 +524,7 @@ const Email: FC = () => {
                         <input
                           type="text"
                           placeholder={t("inbox.placeholder_chat")}
-                          className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
                         />
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>

@@ -14,17 +14,24 @@ class EmailTemplatesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
-    {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-
-        $emailTemplates = EmailTemplate::applyFilters($request->all())
-            ->paginateData($limit);
-
-        $emailTemplates = EmailTemplateResource::collection($emailTemplates);
-
-        return apiResponse(200, "Email Templates retrived successfully", $emailTemplates);
+public function index(Request $request)
+{
+    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+    $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English, or use request parameter
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
     }
+    
+    $emailTemplates = EmailTemplate::applyFilters($request->all())
+        ->paginateData($limit);
+    
+    $emailTemplates = EmailTemplateResource::collection($emailTemplates)
+        ->toArray($request);
+
+    return apiResponse(200, "Email Templates retrieved successfully", $emailTemplates);
+}
 
     /**
      * Store a newly created resource in storage.

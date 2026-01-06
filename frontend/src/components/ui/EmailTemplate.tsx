@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface RequestData {
   applicantName: string
@@ -19,6 +20,7 @@ const EmailTemplate: React.FC<EmailTemplateProps> = ({ data }) => {
   const companyLogoUrl = data.companyLogoUrl
 
   const textColor = '#111322'
+  const { t } = useTranslation()
 
   return (
     <div
@@ -66,7 +68,7 @@ const EmailTemplate: React.FC<EmailTemplateProps> = ({ data }) => {
       {attachments.length > 0 && (
         <div style={{ marginTop: '20px' }}>
           <h3 style={{ fontSize: '14px', color: textColor }}>
-            <strong>Attachments:</strong>
+            <strong>{t("common.attachments")}:</strong>
           </h3>
           <ul style={{ listStyle: 'none', paddingLeft: 0, marginTop: '10px' }}>
             {attachments.map((file, index) => (

@@ -10,6 +10,7 @@ import {
   parse,
 } from 'date-fns'
 import { useListAppointments } from '../hooks/useListAppointments'
+import { useTranslation } from 'react-i18next'
 
 type Task = {
   id: string
@@ -55,7 +56,7 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
   const [selectedCalendars, setSelectedCalendars] = useState<string[]>([])
   const [calendarType, setCalendarType] = useState<ViewType>('month')
   const [currentDate, setCurrentDate] = useState(new Date())
-
+  const { i18n } = useTranslation()
   const getDateFilter = () => {
     if (calendarType === 'day') {
       return {
@@ -81,7 +82,7 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
     calendar_id: selectedCalendars?.join(',') || '',
     team_member: selectedUsers?.join(',') || '',
     ...getDateFilter(),
-  })
+  }, i18n.language)
 
   return (
     <CalendarContext.Provider

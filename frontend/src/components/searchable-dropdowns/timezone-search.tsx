@@ -17,18 +17,18 @@ type Props = {
   useId?: boolean // NEW: Flag to determine if we use ID or name
 }
 
-const useListTimezones = (params: any) => {
+const useListTimezones = (params: any, lang: string) => {
   return useQuery({
-    queryKey: ['timezones', params],
-    queryFn: async () => listTimezones(params),
+    queryKey: ['timezones', params, lang],
+    queryFn: async () => listTimezones(params, lang),
   })
 }
 
-const getTimezoneByIdOrName = async (value: string, useId: boolean) => {
+const getTimezoneByIdOrName = async (value: string, useId: boolean, lang: string) => {
   const timezones = await listTimezones({
     [useId ? 'id' : 'name']: value,
     limit: 1,
-  })
+  }, lang)
   if (timezones.length > 0) {
     return { data: timezones[0] }
   }
@@ -48,7 +48,7 @@ export const TimezoneSearch = ({
     label: string
     value: string
   } | null>(null)
-const { t } = useTranslation();
+  const { t , i18n} = useTranslation();
 
   const debouncedSearchValue = useDebounce(timezoneSearch, 500)
 
@@ -56,7 +56,7 @@ const { t } = useTranslation();
     useListTimezones({
       name: debouncedSearchValue,
       limit: 20,
-    })
+    },i18n.language)
 
   // Fetch the selected timezone if it's not in the current list
   useEffect(() => {
@@ -81,7 +81,7 @@ const { t } = useTranslation();
 
     // If not in list and we don't have it cached, fetch it
     if (!selectedTimezone || selectedTimezone.value !== value) {
-      getTimezoneByIdOrName(value, useId)
+      getTimezoneByIdOrName(value, useId, i18n.language)
         .then((response) => {
           if (response?.data) {
             setSelectedTimezone({
@@ -96,7 +96,7 @@ const { t } = useTranslation();
           console.error('Failed to fetch timezone:', error)
         })
     }
-  }, [value, timezonesResponse, useId])
+  }, [value, timezonesResponse, useId, i18n.language])
 
   // Merge selected timezone with search results to persist selection
   const mergedOptions = () => {
@@ -128,7 +128,7 @@ const { t } = useTranslation();
         value={value}
         onValueChange={onValueChange}
        placeholder={t("bussiness_profile.placeholder_timezone")}
-        searchPlaceholder='Search timezones...'
+        searchPlaceholder= {t("common.search_timezones")}
         emptyMessage='No timezone found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {

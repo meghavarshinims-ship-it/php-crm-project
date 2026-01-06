@@ -18,9 +18,8 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
     }, []);
 
     const filtered = query.length
-        ? allContacts.filter((c) =>
-            (`${c.first_name} ${c.last_name}`.toLowerCase() + c.email.toLowerCase())
-                .includes(query.toLowerCase())
+        ? allContacts?.filter((c) => (`${c?.first_name} ${c?.last_name}`?.toLowerCase() + c?.email?.toLowerCase())
+            .includes(query?.toLowerCase())
         )
         : allContacts;
 

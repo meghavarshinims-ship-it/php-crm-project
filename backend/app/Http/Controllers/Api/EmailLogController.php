@@ -39,32 +39,32 @@ class EmailLogController extends Controller
     /**
      * Get inbox emails (status = 'received')
      */
- public function inbox(Request $request)
-{
-    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-    $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
-    $provider = EmailLog::getProvider($request);
-    $user = $request->user();
-    
-    // Get language from request only, no user preference fallback
-    $lang = $request->input('lang', 'en');
-    
-    // Force translation if not English, or use request parameter
-    if ($lang !== 'en' && !$request->has('translation')) {
-        $request->merge(['translation' => true]);
-    }
-    
-    $emailLogs = EmailLog::applyFilters($request->all())
+    public function inbox(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
+        $from_email_address = $request->has('from_email_address') ? $request->from_email_address : null;
+        $provider = EmailLog::getProvider($request);
+        $user = $request->user();
+        $emailLogs = EmailLog::applyFilters($request->all())
         ->where('status', EmailLog::STATUS_RECEIVED)
-        ->orderBy('received_at', 'desc')
+        ->whereIn('id', function ($q) {
+            $q->selectRaw('MAX(id)')
+              ->from('email_logs')
+              ->where('status', EmailLog::STATUS_RECEIVED)
+              ->groupBy('thread_id');
+        })
+        ->orderByDesc('id')
         ->paginateData($limit);
 
-    // Pass the modified request to the resource
-    $emailLogs = EmailLogResource::collection($emailLogs)
-        ->toArray($request);
+        $emailLogs = EmailLogResource::collection($emailLogs);
 
-    return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
-}
+        return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
+    }
 
     /**
      * Get sent emails (status = 'SENT')
@@ -232,8 +232,9 @@ class EmailLogController extends Controller
     public function markAsRead(Request $request, EmailLog $emailLog)
     {
         $provider = EmailLog::getProvider($request);
-
-        if ($emailLog->provider !== $provider) {
+       
+        
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
@@ -247,7 +248,7 @@ class EmailLogController extends Controller
     {
         $provider = EmailLog::getProvider($request);
 
-        if ($emailLog->provider !== $provider) {
+        if (empty($emailLog->provider)) {
             return apiResponse(404, "Email not found for provider {$provider}");
         }
 
@@ -256,35 +257,44 @@ class EmailLogController extends Controller
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
         return apiResponse(200, "{$providerName} email marked as unread successfully");
     }
-public function thread(Request $request, EmailLog $emailLog)
-{
-    $provider = EmailLog::getProvider($request);
 
-    // if ($emailLog->provider !== $provider) {
-    //     return apiResponse(404, "Email not found for provider {$provider}");
-    // }
+    public function thread(Request $request, EmailLog $emailLog)
+    {
+        $provider = EmailLog::getProvider($request);
+        
+        //  Log::error('Email Log Provider', [
+        //         $provider,$emailLog->provider
+        //     ]);
 
-    // Add translation logic - same pattern as invoice
-    $lang = $request->input('lang', 'en');
+        // if ($emailLog->provider !== $provider) {
+        //     return apiResponse(404, "Email not found for provider {$provider}");
+        // }
+ $lang = $request->input('lang', 'en');
     
     // Force translation if not English, or use request parameter
     if ($lang !== 'en' && !$request->has('translation')) {
         $request->merge(['translation' => true]);
     }
 
-    $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-    $thread = EmailLog::where(function ($q) use ($parentEmail) {
+        $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
+        $thread = EmailLog::where('provider', $provider)
+            ->where(function ($q) use ($parentEmail) {
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
             ->first();
 
-    $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-    
-    // Pass the modified request to the resource
-    return apiResponse(200, "{$providerName} email thread retrieved successfully", 
-        new EmailLogResource($thread));
-}
+        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+        if (!$thread) {
+            return apiResponse(
+                404,
+                'Email thread not found',
+                null
+            );
+        }
+            
+        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
+    }
 
     /**
      * Store a newly created resource in storage (your existing method).

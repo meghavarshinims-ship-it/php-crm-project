@@ -13,7 +13,7 @@ import DeleteConfirmDialog from './ProductTable/dialogs/DeleteConfirmDialog'
 import { toast } from '@/lib/toast-utils'
 
 export default function ProductTable() {
-  const { t } = useTranslation();
+  const { t ,i18n} = useTranslation();
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
 
@@ -22,27 +22,26 @@ export default function ProductTable() {
   // State for query params
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [sorting, setSorting] = useState({
-    sortBy: 'product_name',
-    sortOrder: 'asc' as 'asc' | 'desc',
-  })
+  // const [sorting, setSorting] = useState({
+  //   sortBy: 'product_name',
+  //   sortOrder: 'asc' as 'asc' | 'desc',
+  // })
 
   // Delete State
   const [openDelete, setOpenDelete] = useState(false)
   const [productToDelete, setProductToDelete] = useState<number | null>(null)
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
-
   // Combined filters for the pagination component
   const filters = useMemo(() => ({
     search,
-    sort_by: sorting.sortBy,
-    sort_order: sorting.sortOrder
-  }), [search, sorting])
+    // sort_by: sorting.sortBy,
+    // sort_order: sorting.sortOrder
+  }), [search])
 
   const fetchMeta = async (currentFilters: any) => {
     try {
-      const response = await getProducts({ page: 1, per_page: 10, ...currentFilters })
+      const response = await getProducts({ page: 1, per_page: 10, ...currentFilters }, i18n.language)
       return { meta: response.meta, links: response.links }
     } catch (error) {
       console.error("Failed to fetch meta", error)
@@ -52,14 +51,13 @@ export default function ProductTable() {
 
   const fetchPage = async (pageParam: number, currentFilters: any) => {
     try {
-      const response = await getProducts({ page: pageParam, per_page: 10, ...currentFilters })
+      const response = await getProducts({ page: pageParam, per_page: 10, ...currentFilters }, i18n.language)
       return response.data
     } catch (error) {
       console.error("Failed to fetch page", error)
       return []
     }
   }
-
   const allSelected = products.length > 0 && products.every(d => selectedRows[d.id])
 
   const toggleSelectAll = () => {
@@ -78,15 +76,15 @@ export default function ProductTable() {
     })
   }
 
-  const handleSort = (
-    field: string,
-    currentOrder: 'asc' | 'desc',
-    setSortingState: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
-  ) => {
-    const newOrder = currentOrder === 'asc' ? 'desc' : 'asc'
-    setSortingState({ sortBy: field, sortOrder: newOrder })
-    // Page reset handled by filters change in DataTableNewPagination
-  }
+  // const handleSort = (
+  //   field: string,
+  //   currentOrder: 'asc' | 'desc',
+  //   setSortingState: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
+  // ) => {
+  //   const newOrder = currentOrder === 'asc' ? 'desc' : 'asc'
+  //   setSortingState({ sortBy: field, sortOrder: newOrder })
+  //   // Page reset handled by filters change in DataTableNewPagination
+  // }
 
   const handleDeleteConfirm = async () => {
     if (productToDelete) {
@@ -123,16 +121,16 @@ export default function ProductTable() {
         toggleRow,
         toggleSelectAll,
         allSelected,
-        handleSort,
-        sorting,
-        setSorting,
+        // handleSort,
+        // sorting,
+        // setSorting,
         t,
         setOpenDelete,
         setProductToDelete,
         identifier,
         navigate
       }),
-    [sorting, selectedRows, allSelected, t, identifier, navigate]
+    [selectedRows, allSelected, t, identifier, navigate]
   )
 
   const table = useReactTable({

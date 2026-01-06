@@ -69,9 +69,9 @@ interface Appointment {
 }
 
 const getAppointmentById = async (id: string) => {
-    const res = await axios.get(`/calendar-appointment/${id}`)
-    return res?.data?.data as Appointment
-}
+    const res = await axios.get(`/calendar-appointment/${id}`);
+    return res?.data?.data as Appointment;
+};
 
 export default function ViewScheduleModal({
     open,
@@ -85,7 +85,7 @@ export default function ViewScheduleModal({
     const [isDeleting, setIsDeleting] = useState(false);
 
     const { data, isLoading, isError } = useQuery({
-        queryKey: ["appointment", appointmentId],
+        queryKey: ["appointment", appointmentId,],
         queryFn: () => getAppointmentById(appointmentId!),
         enabled: !!appointmentId && open,
         staleTime: 1000 * 60 * 5,
@@ -226,7 +226,7 @@ export default function ViewScheduleModal({
                                                         onClick={async () => {
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
-                                                                const freshData = await getAppointmentById(appointmentId!);
+                                                            const freshData = await getAppointmentById(appointmentId!);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {

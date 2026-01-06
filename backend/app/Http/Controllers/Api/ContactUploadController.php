@@ -7,13 +7,15 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tenant\ContactUpload;
 use App\Models\Tenant\ContactUploadLog;
-
+use App\Helpers\DynamicTranslator;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Illuminate\Support\Facades\Storage;
 use App\Constants\ContactMapping;
 use App\Jobs\ProcessContactUpload;
 use App\Models\Tenant\Employee;
+use Illuminate\Support\Facades\Log;
+
 
 
 class ContactUploadController extends Controller
@@ -197,7 +199,6 @@ public function getUserUploads(Request $request)
         ? (int)$request->limit 
         : config('crm.limit', 10);
 
-
     $uploads = ContactUpload::where('user_id', $userId)
         ->with(['employee:id,first_name,last_name,work_email']);
 
@@ -230,22 +231,77 @@ public function getUserUploads(Request $request)
                 'type',
                 'status',
                 'created_at',
+                 'completed_at', // ADD THIS
+
             ]
         );
 
-        $uploads->getCollection()->transform(function ($upload) {
+    $allUserUploads = ContactUpload::where('user_id', $userId)
+        ->orderBy('created_at', 'asc')
+        ->get(['id', 'file_name', 'created_at']);
 
-    if ($upload->employee) {
-        $upload->employee->setAttribute('name',
-            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
-        );
-
-        $upload->employee->setAttribute('email', $upload->employee->work_email);
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $request) { 
+        // ADD THESE LINES - Remove timestamp and handle duplicates
+    if ($upload->file_name) {
+        $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
+        
+        $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
+        $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
+        
+        $duplicateCount = 0;
+        foreach ($allUserUploads as $otherUpload) {
+            if ($otherUpload->id === $upload->id) {
+                break;
+            }
+            
+            $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
+            $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
+            $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
+            
+            if ($otherBaseName === $baseName && $otherExtension === $extension) {
+                $duplicateCount++;
+            }
+        }
+        
+        if ($duplicateCount > 0) {
+            $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
+        }
+        
+        $lang = $request->get('lang', 'en');
+        $translate = $request->get('translation', false);
+        
+        // FORCE TRANSLATION FOR TESTING
+        $forceTranslate = true;
+        
+        if ($forceTranslate) {
+            $upload->file_name = DynamicTranslator::auto_translate($cleanName, $lang);
+        } else {
+            $upload->file_name = $cleanName;
+        }
     }
 
-    return $upload;
-});
+   if ($upload->status === 'completed' && $upload->file_path) {
+            $actualFileName = $upload->getRawOriginal('file_name');
+            $paths = ["contacts_uploads/{$actualFileName}", storage_path("app/contacts_uploads/{$actualFileName}"), $upload->file_path];
+            
+            foreach ($paths as $path) {
+                if (str_starts_with($path, 'contacts_uploads/') && Storage::exists($path)) {
+                    Storage::delete($path);
+                    break;
+                } elseif (file_exists($path)) {
+                    unlink($path);
+                    break;
+                }
+            }
+        }
 
+        if ($upload->employee) {
+            $upload->employee->setAttribute('name', trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? '')));
+            $upload->employee->setAttribute('email', $upload->employee->work_email);
+        }
+
+        return $upload;
+    });
 
     return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }
@@ -263,7 +319,7 @@ public function getUploadLogs(Request $request, $upload_id)
         return apiResponse(403, "Unauthorized access", null);
     }
 
-        // Get totals
+    // Get totals
     $totals = [
         'total_rows' => $upload->total_rows ?? 0,
         'success_count' => $upload->success_count ?? 0,
@@ -286,7 +342,8 @@ public function getUploadLogs(Request $request, $upload_id)
 
     $logsQuery = ContactUploadLog::where('upload_id', $upload_id)
         ->orderBy('row_number', 'asc');
-      if (!empty($statusFilter)) {
+    
+    if (!empty($statusFilter)) {
         $logsQuery->where('status', $statusFilter);
     }
 
@@ -294,31 +351,60 @@ public function getUploadLogs(Request $request, $upload_id)
     if ($cursor) {
         $logsQuery->where('id', '>', $cursor);
     }
-
+ $lang = $request->get('lang', 'en');
+    $translate = $request->get('translation', false);
+    
+    // FORCE TRANSLATION FOR TESTING (or use $translate variable)
+    $forceTranslate = true;
+    
     $logs = $logsQuery->limit($perPage)->get();
 
     // Transform logs to include contact details
-    $transformedLogs = $logs->map(function ($log) {
+    $transformedLogs = $logs->map(function ($log) use ($lang, $forceTranslate) {
         $data = $log->data ?? [];
+        
+         $firstName = $data['first_name'] ?? '';
+        $lastName = $data['last_name'] ?? '';
+        $message = $log->message;
+        $status = $log->status; 
+        
+        if ($forceTranslate) {
+            $message = DynamicTranslator::auto_translate($message, $lang);
+            $status = DynamicTranslator::auto_translate($status, $lang); // Translate status
+        }
+        
         return [
             'id' => $log->id,
-            'row_number' => $log->row_number,
-            'status' => $log->status,
-            'first_name' => $data['first_name'] ?? '',
-            'last_name' => $data['last_name'] ?? '',
+            'row_number' => $log->row_number - 1,
+            'status' => $status, // Changed from $log->status to $status
+            'first_name' => $firstName,
+            'last_name' => $lastName,
             'email' => $data['email'] ?? '',
-            'message' => $log->message,
+            'message' => $message,
             'created_at' => $log->created_at,
         ];
-    });
+    })->filter(); // Remove null entries
 
     // Get next cursor
     $nextCursor = $logs->isNotEmpty() ? $logs->last()->id : null;
+    
+   $fileName = $upload->file_name;
+    if ($fileName) {
+        // Remove timestamp prefix (numbers followed by underscore at the beginning)
+        $cleanName = preg_replace('/^[0-9]+_/', '', $fileName);
+        
+        if ($forceTranslate) {
+            $fileName = DynamicTranslator::auto_translate($cleanName, $lang);
+        } else {
+            $fileName = $cleanName;
+        }
+    }
+
 
     return apiResponse(200, "Upload logs retrieved successfully", [
         'upload' => [
             'id' => $upload->id,
-            'file_name' => $upload->file_name,
+            'file_name' => $fileName, // Changed from $upload->file_name to $fileName
             'type' => $upload->type,
         ],
         'totals' => $totals,

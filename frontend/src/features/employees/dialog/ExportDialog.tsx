@@ -12,6 +12,7 @@ import {
 import { FileText, FileDown } from "lucide-react"
 import { toast } from "sonner"
 import { exportEmployees } from "@/api/Employee"
+import { useTranslation } from "react-i18next"
 
 type Employee = {
     id: number;
@@ -30,7 +31,7 @@ type Props = {
     exportData: Employee[]
 }
 
-export const handleExport = async (type: "PDF" | "CSV",search:string,status:string) => {
+export const handleExport = async (type: "PDF" | "CSV",search:string,status:string, t?: any) => {
 
     // setLoading(true);
     try {
@@ -60,10 +61,10 @@ export const handleExport = async (type: "PDF" | "CSV",search:string,status:stri
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
-        toast.success(`Employees exported as ${type}`, { duration: 3000 });
+        toast.success(`${t('import_export.employee_exported_as')} ${type}`, { duration: 3000 });
         // setOpen(false);
     } catch (err) {
-        toast.error(`Failed to export ${type}`, { duration: 3000 });
+        toast.error(`${t('import_export.failed_to_export')} ${type}`, { duration: 3000 });
     } finally {
         // setLoading(false);
     }
@@ -71,7 +72,7 @@ export const handleExport = async (type: "PDF" | "CSV",search:string,status:stri
 
 const ExportEmployeeDialog = ({ open, setOpen }: Props) => {
     const [loading, setLoading] = useState(false);
-
+    const { t } = useTranslation()
     const handleExport = async (type: "PDF" | "CSV") => {
         setLoading(true);
         try {
@@ -101,7 +102,7 @@ const ExportEmployeeDialog = ({ open, setOpen }: Props) => {
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
-            toast.success(`Employees exported as ${type}`, { duration: 3000 });
+            toast.success(`${t('import_export.employee_exported_as')} ${type}`, { duration: 3000 });
             setOpen(false);
         } catch (err) {
             toast.error(`Failed to export ${type}`, { duration: 3000 });

@@ -26,13 +26,17 @@ export interface ProductsResponse {
 }
 
 export const getProducts = async (
-  params?: Record<string, string | number> | URLSearchParams
+  params?: Record<string, string | number> | URLSearchParams,
+  lang?: string
 ): Promise<ProductsResponse> => {
   const { data } = await axios.get<ProductsResponse>(`/products`, {
     headers: {
       'Content-Type': 'application/json',
     },
-    params,
+    params: {
+      ...params,
+      lang,
+    },
   })
   return data
 }
@@ -60,8 +64,12 @@ export const deleteProduct = async (id: number) => {
     return data
 }
 
-export const getProduct = async (id: number): Promise<Product> => {
-  const { data } = await axios.get<{ data: Product }>(`/products/${id}`)
+export const getProduct = async (id: number, lang?: string): Promise<Product> => {
+  const { data } = await axios.get<{ data: Product }>(`/products/${id}`, {
+    params: {
+      lang,
+    },
+  })
   return data.data
 }
 

@@ -41,6 +41,16 @@ return [
     'redirect_uri' => env('STRIPE_CONNECT_REDIRECT_URI', '/api/v1/stripe/connect/callback'),
     'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
 ],
+    'google_maps' => [
+        'api_key' => env('GOOGLE_MAPS_API_KEY'),
+        'daily_limit' => env('GOOGLE_MAPS_DAILY_LIMIT', 2500),
+    ],
+
+    'mailgun' => [
+        'domain' => env('MAILGUN_DOMAIN'),
+        'secret' => env('MAILGUN_SECRET'),
+        'endpoint' => env('MAILGUN_ENDPOINT', 'api.mailgun.net'),
+    ],
     'twilio' => [
         'sid' => env('TWILIO_SID'),
         'token' => env('TWILIO_TOKEN'),

@@ -17,7 +17,6 @@ import {
   Package,
   Calendar,
   Building2,
-  CheckCircle2,
   CalendarIcon
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
@@ -27,7 +26,8 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { toast } from '@/lib/toast-utils'
 import { useTranslation } from "react-i18next"
 import { createProduct } from '@/api/product'
-import { getEmployees } from '@/api/Employee'
+import { getActiveEmployees } from '@/api/Employee'
+import { SearchableSingleSelect } from '@/components/SearchableSingleSelect'
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -97,7 +97,7 @@ const DatePicker = ({ id, value, onChange, placeholder = "Select date", classNam
 
 export default function CreateProduct() {
   const navigate = useNavigate()
-  const { t } = useTranslation();
+  const { t , i18n } = useTranslation();
 
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
@@ -129,7 +129,7 @@ export default function CreateProduct() {
   useEffect(() => {
     const fetchEmployees = async () => {
       try {
-        const data = await getEmployees()
+        const data = await getActiveEmployees(i18n.language)
         if (Array.isArray(data)) {
           setEmployees(data)
         }
@@ -138,7 +138,7 @@ export default function CreateProduct() {
       }
     }
     fetchEmployees()
-  }, [])
+  }, [i18n.language])
 
   const [taxable, setTaxable] = useState(false)
   const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
@@ -168,26 +168,40 @@ export default function CreateProduct() {
 
       // Client-side validation
       if (!selects.product_owner) {
-        toast.error("Product Owner is required")
-        setLoading(false)
-        return
-      }
-      if (!getValue('product-code')) {
-        toast.error("Product Code is required")
-        setLoading(false)
-        return
-      }
-      if (!selects.product_active) {
-        toast.error("Product Active status is required")
-        setLoading(false)
-        return
-      }
-      if (!getValue('product-name')) {
-        toast.error("Product Name is required")
+        toast.error(t("product_list.validation.product_owner_required"))
         setLoading(false)
         return
       }
 
+      if (!getValue('product-code')) {
+        toast.error(t("product_list.validation.product_code_required"))
+        setLoading(false)
+        return
+      }
+
+      if (!selects.product_active) {
+        toast.error(t("product_list.validation.product_active_required"))
+        setLoading(false)
+        return
+      }
+
+      if (!getValue('product-name')) {
+        toast.error(t("product_list.validation.product_name_required"))
+        setLoading(false)
+        return
+      }
+
+      if (getValue('product-name').trim().length < 3) {
+        toast.error(t("product_list.validation.product_name_min"))
+        setLoading(false)
+        return
+      }
+
+      if (getValue('product-name').trim().length > 50) {
+        toast.error(t("product_list.validation.product_name_max"))
+        setLoading(false)
+        return
+      }
       // Correct Field Mapping based on Backend Request
       if (selects.product_owner) formData.append('owner_id', selects.product_owner)
       if (selects.handler) formData.append('handler_id', selects.handler)
@@ -229,7 +243,7 @@ export default function CreateProduct() {
 
       await createProduct(formData)
 
-      toast.success(t("product_list.product_success"))
+      toast.success(t("product_list.product_sucess"))
 
       if (saveAndNew) {
         window.location.reload()
@@ -263,32 +277,6 @@ export default function CreateProduct() {
               <h1 className="p-2 text-2xl font-bold text-gray-900">{t("product_list.product_create_header")}</h1>
             </div>
           </div>
-        </div>
-        <div className="flex gap-2 w-full sm:w-auto">
-          <Button
-            type="button"
-            onClick={handleCancel}
-            disabled={loading}
-            className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
-          >
-            {t("product_list.button_cancel")}
-          </Button>
-          <Button
-            type="button"
-            onClick={() => handleSave(true)}
-            disabled={loading}
-            className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
-          >
-            {t("product_list.button_save_new")}
-          </Button>
-          <Button
-            type="button"
-            className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
-            onClick={() => handleSave(false)}
-            disabled={loading}
-          >
-            {extractLoadingText(loading, t("product_list.button_save"))}
-          </Button>
         </div>
       </div>
 
@@ -343,36 +331,41 @@ export default function CreateProduct() {
           <CardContent>
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700">
+                <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700 gap-0">
                   {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
                 </Label>
-                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_owner: val }))} value={selects.product_owner}>
-                  <SelectTrigger id="product-owner" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder={t("product_list.select_owner") || "Select Owner"} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {employees.map((emp) => (
-                      <SelectItem key={emp.employee_id || emp.id} value={String(emp.id)}>
-                        {emp.first_name} {emp.last_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSingleSelect
+                    options={employees.map(emp => ({
+                      value: String(emp.id),
+                      label: `${emp.first_name} ${emp.last_name}`,
+                    }))}
+                    value={selects.product_owner}
+                    onValueChange={(val) => setSelects(prev => ({ ...prev, product_owner: val }))}
+                    placeholder={t("contact.details.select_owner") || "Select Owner"}
+                    searchPlaceholder={t("common.search") || "Search"}
+                    emptyMessage={t("contact.no_match_found") || "No employees found."}
+                    className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)]"
+                  />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="product-code" className="text-sm font-semibold text-gray-700">
+                <Label htmlFor="product-code" className="text-sm font-semibold text-gray-700 gap-0">
                   {t("product_list.label_product_code")}<span className="text-destructive ml-1">*</span>
                 </Label>
                 <Input
                   id="product-code"
                   placeholder={t("product_list.placeholder_product_code")}
+                  maxLength={20}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
+                  onKeyDown={(e) => {
+                  const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab",];
+                    if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {e.preventDefault();}}}
+                  onPaste={(e) => {const paste = e.clipboardData.getData("text"); if (!/^\d+$/.test(paste)) { e.preventDefault();}}}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700">
+                <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700 gap-0">
                   {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
                 </Label>
                 <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_active: val }))} value={selects.product_active}>
@@ -382,13 +375,11 @@ export default function CreateProduct() {
                   <SelectContent>
                     <SelectItem value="yes">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-green-600" />
                         <span>{t("product_list.active")}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="no">
                       <div className="flex items-center gap-2">
-                        <div className="h-4 w-4 rounded-full border-2 border-gray-400"></div>
                         <span>{t("product_list.inactive")}</span>
                       </div>
                     </SelectItem>
@@ -397,12 +388,13 @@ export default function CreateProduct() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="product-name" className="text-sm font-semibold text-gray-700">
+                <Label htmlFor="product-name" className="text-sm font-semibold text-gray-700 gap-0">
                   {t("product_list.label_product_name")}<span className="text-destructive ml-1">*</span>
                 </Label>
                 <Input
                   id="product-name"
                   placeholder={t("product_list.placeholder_product_name")}
+                  maxLength={50}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -612,18 +604,19 @@ export default function CreateProduct() {
                 <Label htmlFor="handler" className="text-sm font-semibold text-gray-700">
                   {t("product_list.label_handler")}
                 </Label>
-                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, handler: val }))} value={selects.handler}>
-                  <SelectTrigger id="handler" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder={t("product_list.placeholder_handler")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {employees.map((emp) => (
-                      <SelectItem key={emp.employee_id || emp.id} value={String(emp.id)}>
-                        {emp.first_name} {emp.last_name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SearchableSingleSelect
+                    options={employees.map(emp => ({
+                      value: String(emp.id),
+                      label: `${emp.first_name} ${emp.last_name}`,
+                    }))}
+                    value={selects.handler}
+                    onValueChange={(val) => setSelects(prev => ({ ...prev, handler: val }))}
+                    placeholder={t("product_list.placeholder_handler") || "Select Handler"}
+                    searchPlaceholder={t("common.search") || "Search"}
+                    emptyMessage={t("contact.no_employees_found") || "No employees found"}
+                    className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)]"
+                  />
+
               </div>
 
               <div className="space-y-2">
@@ -675,7 +668,7 @@ export default function CreateProduct() {
           </CardHeader>
           <CardContent>
             <div className="">
-              <Label htmlFor="description" className="text-sm font-semibold text-gray-700">
+              <Label htmlFor="description" className="text-sm font-semibold text-gray-700 mb-3">
                 {t("product_list.label_description")}
               </Label>
               <Textarea
@@ -683,17 +676,43 @@ export default function CreateProduct() {
                 placeholder={t("product_list.placeholder_description")}
                 className="min-h-[140px] border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20 resize-none"
               />
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted-foreground mt-3">
                 {t("product_list.desc_content")}
               </p>
             </div>
           </CardContent>
         </Card>
+        <div className="flex gap-2 w-full sm:w-auto justify-end">
+          <Button
+            type="button"
+            onClick={handleCancel}
+            disabled={loading}
+            className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
+          >
+            {t("product_list.button_cancel")}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => handleSave(true)}
+            disabled={loading}
+            className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
+          >
+            {t("product_list.button_save_new")}
+          </Button>
+          <Button
+            type="button"
+            className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium"
+            onClick={() => handleSave(false)}
+            disabled={loading}
+          >
+            {extractLoadingText(loading, t("product_list.button_save"), t)}
+          </Button>
+        </div>
       </div>
     </div>
   )
 }
 
-function extractLoadingText(loading: boolean, text: string) {
-  return loading ? "Saving..." : text;
+function extractLoadingText(loading: boolean, text: string, t: any) {
+  return loading ? t("common.saving") : text;
 }

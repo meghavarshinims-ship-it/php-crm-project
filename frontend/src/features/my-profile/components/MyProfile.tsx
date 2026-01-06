@@ -21,7 +21,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next"
-
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -60,22 +67,22 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
-    const [time, setTime] = useState('');
+    const [time , setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
     const [showFallback, setShowFallback] = useState(true);
     const [selectedTimeZoneName, setSelectedTimeZoneName] = useState('');
     const [isTimezoneDropdownOpen, setIsTimezoneDropdownOpen] = useState(false);
-    const [filteredTimeZones, setFilteredTimeZones] = useState(timeZones);
+    //const [, setFilteredTimeZones] = useState(timeZones);
     const [selectedLanguageName, setSelectedLanguageName] = useState('');
     const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
-    const [filteredLanguages, setFilteredLanguages] = useState(languages);
+    const [, setFilteredLanguages] = useState(languages);
     const languageDropdownRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const [selectedCalendarName, setSelectedCalendarName] = useState('');
     const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
-    const [filteredCalendars, setFilteredCalendars] = useState(calendars);
+    const [, setFilteredCalendars] = useState(calendars);
     const calendarDropdownRef = useRef<HTMLDivElement>(null);
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
@@ -84,8 +91,29 @@ const MyProfile = () => {
     const { t } = useTranslation();
     const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
+    const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
+    const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
+    const calendarSearchRef = useRef<HTMLInputElement>(null);
 
+    const filteredCalendars = calendars.filter((c) =>
+        c.name.toLowerCase().includes(calendarSearchTerm.toLowerCase())
+    );
 
+    const [languageSelectOpen, setLanguageSelectOpen] = useState(false);
+    const [languageSearchTerm, setLanguageSearchTerm] = useState('');
+    const languageSearchRef = useRef<HTMLInputElement>(null);
+
+    const filteredLanguages = languages.filter((l) =>
+        l.name.toLowerCase().includes(languageSearchTerm.toLowerCase())
+    );
+
+    const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false);
+    const [timezoneSearchTerm, setTimezoneSearchTerm] = useState('');
+    const timezoneSearchRef = useRef<HTMLInputElement>(null);
+
+    const filteredTimeZones = timeZones.filter((tz) =>
+        tz.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
+    );
 
 
 
@@ -135,35 +163,35 @@ const MyProfile = () => {
         detectUserCountry()
     }, [])
 
-    const handleTimezoneSearch = (value: any) => {
-        setSelectedTimeZoneName(value);
-        setFilteredTimeZones(
-            timeZones.filter((tz) =>
-                tz.name.toLowerCase().includes(value.toLowerCase())
-            )
-        );
-    };
+    // const handleTimezoneSearch = (value: any) => {
+    //     setSelectedTimeZoneName(value);
+    //     setFilteredTimeZones(
+    //         timeZones.filter((tz) =>
+    //             tz.name.toLowerCase().includes(value.toLowerCase())
+    //         )
+    //     );
+    // };
 
     const handleSelectTimezone = (tz: any) => {
-        setSelectedTimeZone(tz.id);
+        setSelectedTimeZone(String(tz.id));
         setSelectedTimeZoneName(tz.name);
         setIsTimezoneDropdownOpen(false);
     };
 
-    const toggleTimezoneDropdown = () => {
-        setIsTimezoneDropdownOpen((prev) => !prev);
-    };
+    // const toggleTimezoneDropdown = () => {
+    //     setIsTimezoneDropdownOpen((prev) => !prev);
+    // };
 
-    const handleTimezoneFocus = () => {
-        // setIsFocusedTimezone(true);
-        setIsTimezoneDropdownOpen(true);
-        setFilteredTimeZones(timeZones);
-    };
+    // const handleTimezoneFocus = () => {
+    //     // setIsFocusedTimezone(true);
+    //     setIsTimezoneDropdownOpen(true);
+    //     setFilteredTimeZones(timeZones);
+    // };
 
     useEffect(() => {
         if (selectedTimeZone && timeZones.length > 0) {
             const tz = timeZones.find(t => t.id.toString() === selectedTimeZone);
-            setSelectedTimeZoneName(tz?.name);
+            setSelectedTimeZoneName(tz?.name || '');
         }
     }, [selectedTimeZone, timeZones]);
 
@@ -236,6 +264,7 @@ const MyProfile = () => {
         } else {
             setSelectedImage(null);
         }
+        setSelectedTimeZone(user_details?.timezone?.id ? String(user_details.timezone.id) : "");
         setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
@@ -271,13 +300,13 @@ const MyProfile = () => {
         }
     }
 
-    const getAllApis = async () => {
+    const getAllApis = async (calendarSort?: any) => {
 
         getAllLanguages().then((langs) => {
             setLanguages(langs);
         });
 
-        getAllCalendars().then((fetchedCalendars) => {
+        getAllCalendars(calendarSort).then((fetchedCalendars) => {
             setCalendars(fetchedCalendars);
         });
 
@@ -287,7 +316,7 @@ const MyProfile = () => {
 
 
     useEffect(() => {
-        getAllApis();
+        getAllApis({sort_by: "asc"});
 
     }, []);
 
@@ -319,6 +348,10 @@ const MyProfile = () => {
         setNewPassword(password)
         const error = validatePassword(password)
         setPasswordError(error)
+        setErrors((prev) => ({
+            ...prev,
+            newPassword: ''
+        }));
         // Also validate confirm password when password changes
         if (confirmPassword && password !== confirmPassword) {
             setConfirmPasswordError('Confirm password must match new password.')
@@ -480,11 +513,11 @@ const MyProfile = () => {
             const message = err?.response?.data?.message;
             toast.error(message, { duration: 3000 });
             if (message?.toLowerCase().includes("current password")) {
-                toast.error(message, { duration: 3000 });
+                // toast.error(message, { duration: 3000 });
                 setErrors((prev) => ({ ...prev, currentPassword: message }));
             }
             if (message?.toLowerCase().includes("password")) {
-                toast.error(message, { duration: 3000 });
+                // toast.error(message, { duration: 3000 });
                 setErrors((prev) => ({ ...prev, newPassword: message }));
             }
         }
@@ -638,7 +671,7 @@ const MyProfile = () => {
         getUserLocation().then((res) => {
             setTime(res.timezone.name)
         })
-    })
+    },[])
 
     useEffect(() => {
         if (textRef.current && textRef.current.innerHTML !== signature) {
@@ -918,7 +951,65 @@ const MyProfile = () => {
                 <h2 className='block text-md font-medium  text-[#030712]'>  {t("user_profile.language_and_event_detail")}</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
-                    <div className="relative mb-3" ref={calendarDropdownRef}>
+                    <div className="space-y-2">
+                        <Label className="text-sm font-medium">
+                            {t("user_profile.calendar")}
+                        </Label>
+                        <Select
+                            value={selectedCalendar?.id?.toString()}
+                            open={calendarSelectOpen}
+                            onOpenChange={(open) => {
+                                setCalendarSelectOpen(open);
+                                if (!open) setCalendarSearchTerm('');
+                                if (open) setTimeout(() => calendarSearchRef.current?.focus(), 30);
+                            }}
+                            onValueChange={(value) => {
+                                const cal = calendars.find(c => c.id.toString() === value);
+                                if (cal) handleSelectCalendar(cal);
+                            }}
+                        >
+                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                                <SelectValue placeholder={t("user_profile.placeholder_calendar")} />
+                            </SelectTrigger>
+                            <SelectContent side="bottom">
+                                {/* 🔍 Search */}
+                                <div className="sticky top-0 z-10 bg-white px-3 py-2">
+                                    <input
+                                        ref={calendarSearchRef}
+                                        className="w-full rounded border px-2 py-1 text-sm"
+                                        placeholder={t("common.searching")}
+                                        value={calendarSearchTerm}
+                                        onChange={(e) => setCalendarSearchTerm(e.target.value)}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') setCalendarSelectOpen(false);
+                                        }}
+                                    />
+                                </div>
+                                {/* 📋 List */}
+                                <div className="max-h-64 overflow-y-auto">
+                                    {filteredCalendars.length > 0 ? (
+                                        filteredCalendars.map((cal) => (
+                                            <SelectItem
+                                                key={cal.id}
+                                                value={cal.id.toString()}
+                                                className="text-xs sm:text-sm cursor-pointer"
+                                            >
+                                                {cal.name}
+                                            </SelectItem>
+                                        ))
+                                    ) : (
+                                    <div className="px-4 py-2 text-sm text-muted-foreground">
+                                        {t("common.no_data_found")}
+                                    </div>
+                                    )}
+                                </div>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="relative mb-3 hidden" ref={calendarDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
@@ -950,7 +1041,7 @@ const MyProfile = () => {
                             </div>
 
                             {isCalendarDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredCalendars.length > 0 ? (
                                         filteredCalendars.map((cal) => (
                                             <div
@@ -975,9 +1066,66 @@ const MyProfile = () => {
                             )}
                         </div>
                     </div>
+                    
+                    <div className="space-y-2">
+                        <Label className="text-sm font-medium">
+                            {t("user_profile.label_platform")}
+                        </Label>
+                        <Select
+                            value={selectedLanguage?.id?.toString()}
+                            open={languageSelectOpen}
+                            onOpenChange={(open) => {
+                                setLanguageSelectOpen(open);
+                                if (!open) setLanguageSearchTerm('');
+                                if (open) setTimeout(() => languageSearchRef.current?.focus(), 30);
+                            }}
+                            onValueChange={(value) => {
+                                const lang = languages.find(l => l.id.toString() === value);
+                                if (lang) handleSelectLanguage(lang);
+                            }}
+                        >
+                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                                <SelectValue placeholder={t("user_profile.placeholder_language")} />
+                            </SelectTrigger>
+                            <SelectContent side="bottom">
+                                {/* 🔍 Search input */}
+                                <div className="sticky top-0 z-10 bg-white px-3 py-2">
+                                    <input
+                                        ref={languageSearchRef}
+                                        className="w-full rounded border px-2 py-1 text-sm"
+                                        placeholder={t("common.searching")}
+                                        value={languageSearchTerm}
+                                        onChange={(e) => setLanguageSearchTerm(e.target.value)}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') setLanguageSelectOpen(false);
+                                        }}
+                                    />
+                                </div>
+                                {/* 📋 List */}
+                                <div className="max-h-64 overflow-y-auto">
+                                    {filteredLanguages.length > 0 ? (
+                                        filteredLanguages.map((lang) => (
+                                            <SelectItem
+                                                key={lang.id}
+                                                value={lang.id.toString()}
+                                                className="text-xs sm:text-sm cursor-pointer"
+                                            >
+                                                {lang.name}
+                                            </SelectItem>
+                                        ))
+                                    ) : (
+                                    <div className="px-4 py-2 text-sm text-muted-foreground">
+                                        {t("common.no_data_found")}
+                                    </div>
+                                    )}
+                                </div>
+                            </SelectContent>
+                        </Select>
+                    </div>
 
-
-                    <div className="relative" ref={languageDropdownRef}>
+                    <div className="relative hidden" ref={languageDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
@@ -1009,7 +1157,7 @@ const MyProfile = () => {
                             </div>
 
                             {isLanguageDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredLanguages.length > 0 ? (
                                         filteredLanguages.map((lan) => (
                                             <div
@@ -1036,7 +1184,67 @@ const MyProfile = () => {
                     </div>
                     {/* Time Zone */}
 
-                    <div className="relative" ref={dropdownRef}>
+                    <div className="space-y-2">
+                        <Label className="text-sm font-medium">
+                            {t("user_profile.time_zone")}
+                        </Label>
+                        <Select
+                            value={selectedTimeZone}
+                            open={timezoneSelectOpen}
+                            onOpenChange={(open) => {
+                                setTimezoneSelectOpen(open);
+                                if (!open) setTimezoneSearchTerm('');
+                                if (open) setTimeout(() => timezoneSearchRef.current?.focus(), 30);
+                            }}
+                            onValueChange={(value) => {
+                                const tz = timeZones.find(t => String(t.id) === value);
+                                if (tz) handleSelectTimezone(tz);
+                            }}
+                        >
+                            <SelectTrigger className="w-full text-xs sm:text-sm">
+                                <SelectValue placeholder={time ? time : t("user_profile.placeholder_timezone")}>
+                                    {selectedTimeZoneName || t("user_profile.placeholder_timezone")}
+                                </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent side="bottom">
+                                {/* 🔍 Search */}
+                                <div className="sticky top-0 z-10 bg-white px-3 py-2">
+                                    <input
+                                        ref={timezoneSearchRef}
+                                        className="w-full rounded border px-2 py-1 text-sm"
+                                        placeholder={t("common.searching")}
+                                        value={timezoneSearchTerm}
+                                        onChange={(e) => setTimezoneSearchTerm(e.target.value)}
+                                        onMouseDown={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => {
+                                            e.stopPropagation();
+                                            if (e.key === 'Escape') setTimezoneSelectOpen(false);
+                                        }}
+                                    />
+                                </div>
+                                {/* 🌍 Timezone list */}
+                                <div className="max-h-64 overflow-y-auto">
+                                    {filteredTimeZones.length > 0 ? (
+                                        filteredTimeZones.map((tz) => (
+                                            <SelectItem
+                                                key={tz.id}
+                                                value={tz.id.toString()}
+                                                className="text-xs sm:text-sm cursor-pointer"
+                                            >
+                                                {tz.name}
+                                            </SelectItem>
+                                        ))
+                                    ) : (
+                                    <div className="px-4 py-2 text-sm text-muted-foreground">
+                                        {t("common.no_data_found")}
+                                    </div>
+                                    )}
+                                </div>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* <div className="relative hidden" ref={dropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
@@ -1069,7 +1277,7 @@ const MyProfile = () => {
                             </div>
 
                             {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[9] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
                                         filteredTimeZones.map((tz) => (
                                             <div
@@ -1089,7 +1297,7 @@ const MyProfile = () => {
                                 </div>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Password */}
@@ -1121,7 +1329,7 @@ const MyProfile = () => {
                                 )}
                                 <button
                                     type="button"
-                                    className="absolute inset-y-0 right-0 pr-3 flex items-center z-10"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center z-8 h-[36px]"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? (
@@ -1139,7 +1347,7 @@ const MyProfile = () => {
                             <label
                                 className={` mb-1 block text-sm font-medium`}
                             >
-                                {t("user_profile.placeholder_password")}
+                                {t("user_profile.label_new_password")}
                             </label>
                             <div className='relative overflow-visible'>
                                 <Input
@@ -1152,7 +1360,7 @@ const MyProfile = () => {
                                 />
                                 <button
                                     type='button'
-                                    className='absolute inset-y-0 right-0 flex items-center pr-3 z-10'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-3 z-8 h-[36px]'
                                     onClick={() => setShowNewPassword(!showNewPassword)}
                                 >
                                     {showNewPassword ? (
@@ -1184,14 +1392,14 @@ const MyProfile = () => {
                             {/* Password requirements checklist */}
                             {newPassword.length > 0 && (
                                 <div className="mt-2 space-y-1">
-                                    <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
+                                    {/* <div className={`flex items-center text-xs ${newPassword.length >= 8 && newPassword.length <= 15 ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
                                         {t("user_profile.requirements")}
-                                    </div>
-                                    <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
+                                    </div> */}
+                                    {/* <div className={`flex items-center text-xs ${/(?=.*[A-Z])(?=.*[a-z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?])/.test(newPassword) ? 'text-green-600' : 'text-red-600'}`}>
                                         <span className="mr-1">•</span>
                                         {t("user_profile.requirements_char")}
-                                    </div>
+                                    </div> */}
                                 </div>
                             )}
 
@@ -1222,7 +1430,7 @@ const MyProfile = () => {
                                 />
                                 <button
                                     type='button'
-                                    className='absolute inset-y-0 right-0 flex items-center pr-4 z-10'
+                                    className='absolute inset-y-0 right-0 flex items-center pr-4 z-8 h-[36px]'
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
                                     {showConfirmPassword ? (
@@ -1247,7 +1455,7 @@ const MyProfile = () => {
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
                                 <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
-                                    {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'}
+                                    {/* {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'} */}
                                 </p>
                             )}
 

@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, } from '@tanstack/react-router';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { Check, MoreVertical, Search, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -38,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import plusIcon from "@/assets/whatsappNumber/PlusIcon.svg";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -96,7 +97,7 @@ function TemplateListSkeleton() {
 }
 
 export const PhoneNumberListView = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [data, setData] = useState<PhoneRow[]>([]);
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
@@ -176,7 +177,7 @@ export const PhoneNumberListView = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const apiData = await getWhatsappPhoneNumbers();
+            const apiData = await getWhatsappPhoneNumbers(i18n.language);
             setData(mapApiToRows(apiData));
         } catch (error) {
             toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
@@ -186,6 +187,10 @@ export const PhoneNumberListView = () => {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        fetchData();
+    }, [i18n.language]);
 
     const fetchSearchResults = async (query: string) => {
         if (!query.trim()) {
@@ -227,6 +232,7 @@ export const PhoneNumberListView = () => {
     });
     const filters = {
         search: searchedValue,
+        lang: i18n.language
     };
 
     return (
@@ -264,14 +270,14 @@ export const PhoneNumberListView = () => {
                                     const lastPage = metaData?.meta?.last_page ?? 1;
                                     if (p < lastPage) {
                                         queryClient.prefetchQuery({
-                                            queryKey: ["phone", "page", p + 1, filters], // ✅ Add filters
+                                            queryKey: ["phone", "page", p + 1, filters, i18n.language], // ✅ Add filters
                                             queryFn: () => getWhatsappPhoneNumbersByPage(p + 1, filters as any), // ✅ Pass filters
                                         });
                                     }
                                 }}
                                 fetchMeta={async (currentFilters) => {
                                     // ✅ Build params from currentFilters
-                                    const params = currentFilters?.search ? { q: currentFilters.search } : undefined;
+                                    const params = currentFilters?.search ? { q: currentFilters.search, lang: i18n.language } : undefined;
                                     const res = await getWhatsappPhoneNumbersMetaData(params);
                                     if (res?.meta) {
                                         setMetaData({ meta: res.meta, links: res.links });
@@ -297,15 +303,15 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [templates, setTemplates] = useState<any[]>([]);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
     const [tokenMessage, setTokenMessage] = useState("")
-    const [metaStatus, setMetaStatus] = useState(t('whatsapp.loading'))
-    const [verificationStatus, setVerificationStatus] = useState(t('whatsapp.loading'))
-    const [accountName, setAccountName] = useState(t('whatsapp.loading'))
+    const [metaStatus, setMetaStatus] = useState('loading')
+    const [verificationStatus, setVerificationStatus] = useState('loading')
+    const [accountName, setAccountName] = useState(t('whatsapp_business.loading'))
     const [templatesLoading, setTemplatesLoading] = useState(true)
     const [searchValue, setSearchValue] = useState("")
     // Add state for message analytics
@@ -344,7 +350,7 @@ export const WhatsAppBusiness = () => {
         const checkMetaStatus = async () => {
             try {
                 setAnalyticsLoading(true);
-                const data = await getMetaBusinessStatus();
+                const data = await getMetaBusinessStatus(i18n.language);
 
                 if (data?.account_status) {
                     setMetaStatus(data.account_status);
@@ -392,13 +398,13 @@ export const WhatsAppBusiness = () => {
         };
 
         checkMetaStatus();
-    }, [])
+    }, [i18n.language])
 
     useEffect(() => {
         const loadTemplates = async () => {
             try {
                 setTemplatesLoading(true);
-                const data = await getAllWhatsappTemplates();
+                const data = await getAllWhatsappTemplates(i18n.language);
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
@@ -412,7 +418,9 @@ export const WhatsAppBusiness = () => {
         };
 
         loadTemplates();
-    }, []);
+    }, [i18n.language]);
+    
+
 
     const handleCreateTemplate = async () => {
         try {
@@ -485,7 +493,7 @@ export const WhatsAppBusiness = () => {
             }
 
             // Reload templates after sync
-            const data = await getAllWhatsappTemplates();
+            const data = await getAllWhatsappTemplates(i18n.language);
             setTemplates(Array.isArray(data) ? data : []);
 
             toast.success(t('whatsapp.templates_synced_successfully'));
@@ -540,7 +548,7 @@ export const WhatsAppBusiness = () => {
                                             'text-blue-700 bg-blue-100'
                                     }`}
                             >
-                                ✓ {metaStatus}
+                                ✓ {t(`whatsapp_business.meta_status_${metaStatus.toLowerCase()}`)} 
                             </Badge>
                             <span className="font-medium text-sm ">{t('whatsapp.meta_business_verification')}</span>
                             <Badge
@@ -552,7 +560,7 @@ export const WhatsAppBusiness = () => {
                                         : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
-                                {verificationStatus}
+                                {t(`whatsapp_business.${verificationStatus.toLowerCase()}`)}
                             </Badge>
                         </div>
                     </div>
@@ -589,7 +597,7 @@ export const WhatsAppBusiness = () => {
             {/* Tabs */}
             <div className="flex flex-col gap-4 mb-6">
                 <Tabs defaultValue="numbers" className="w-full">
-                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b">
+                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-b">
                         <TabsTrigger
                             value="numbers"
                             className="flex items-center p-2 relative px-4 py-3 text-gray-600
@@ -642,10 +650,10 @@ export const WhatsAppBusiness = () => {
                                     {templatesLoading ? t('whatsapp.syncing') : t('whatsapp.sync_templates_from_facebook')}
                                 </Button>
                                 <Button
-                                    className="bg-[#373DC0] hover:bg-blue-600 text-white "
+                                    className=" text-white "
                                     onClick={handleCreateTemplate}
                                 >
-                                    <span className="mr-1">＋</span> {t('whatsapp.create_template')}
+                                    <img src={plusIcon} alt="plusIcon" /> {t('whatsapp.create_template')}
                                 </Button>
                             </div>
                         </div>
@@ -695,7 +703,7 @@ export const WhatsAppBusiness = () => {
                                                 </div>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <button className="p-1 rounded-full hover:bg-gray-100">
+                                                        <button className="p-1 rounded-md hover:bg-gray-100">
                                                             <MoreVertical className="h-5 w-5 text-dark-500" />
                                                         </button>
                                                     </DropdownMenuTrigger>
@@ -715,7 +723,8 @@ export const WhatsAppBusiness = () => {
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}
                                             >
-                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{tpl.status}
+                                                {tpl.status === "APPROVED" && <Check className="mr-1 h-4 w-4" />}{t(`whatsapp_business.temp_status_${tpl.status.toLowerCase()}`)}
+
                                             </span>
                                             {
                                                 tpl.components?.map(
@@ -734,7 +743,7 @@ export const WhatsAppBusiness = () => {
                                         <CardFooter className="">
                                             <Button
                                                 variant="secondary"
-                                                className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                                className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-md px-4"
                                                 onClick={() => handleView(tpl.id)}
                                             >
                                                 {t('whatsapp.view_report')} <TrendingUp className="ml-1 h-4 w-4" />

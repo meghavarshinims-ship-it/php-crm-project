@@ -18,6 +18,7 @@ class ContactUpload extends Model
         'file_name',
         'file_path',
         'status',
+        'completed_at',
         'file_size',
         'type',
         'mapping',
@@ -27,11 +28,14 @@ class ContactUpload extends Model
         'error_count',
         'warning_count',
         'processing_status',
-        'error_message'
+        'error_message',
+
     ];
 
     protected $casts = [
         'mapping' => 'array',
+                'completed_at' => 'datetime',
+
     ];
 
     public function user()

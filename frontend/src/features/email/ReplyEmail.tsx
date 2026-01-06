@@ -1,4 +1,4 @@
-import { composeEmail, fetchContactEmails, getConnectedAccounts } from '@/api/emailApi';
+import { composeEmail, fetchContactEmails } from '@/api/emailApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { SearchableDropdown } from './Contactdrapdown';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
@@ -13,7 +13,9 @@ import {
   FileArchive,
   File,
 } from "lucide-react"
-import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from "react-i18next"
+
+// import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
 interface EmailOption {
@@ -75,16 +77,18 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
   const textRef = useRef<HTMLDivElement>(null);
   const [isSending, setIsSending] = useState(false);
-  const [fromEmailLoading, setFromEmailLoading] = useState(true);
+  // const [fromEmailLoading, setFromEmailLoading] = useState(true);
   // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
   const [fromEmail, setFromEmail] = useState<string>("");
+                      const { t } = useTranslation();
+  
 
   // Initialize reply data
   useEffect(() => {
     // Set subject with "Re: " prefix
     const replySubject = originalEmail.subject.startsWith('Re: ')
       ? originalEmail.subject
-      : `Re: ${originalEmail.subject}`;
+      : `${t("common.re")}: ${originalEmail.subject}`;
     setSubject(replySubject);
 
     if (originalEmail.to_email) {
@@ -116,6 +120,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       textRef.current.innerHTML = `<br><br>${quotedContent}`;
     }
     const loadContacts = async () => {
+      // setFromEmailLoading(true)         
       try {
         const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
         const contactsArray = res.contacts?.data ?? [];
@@ -127,73 +132,12 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         setDropdownOptions(opts);
       } catch (err) {
         console.error("Failed to load contact options:", err);
+      } finally {
+        // setFromEmailLoading(false)   
       }
     };
     loadContacts();
-    const loadFromEmail = async () => {
-      try {
-        setFromEmailLoading(true)
-
-        const accounts = await getConnectedAccounts()
-        if (!accounts || accounts.length === 0) return
-
-        // setFromEmailAccounts(accounts)
-
-        // 🔥 Active first, fallback to first
-        const active =
-          accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
-
-        setFromEmail(active.connected_account)
-      } catch (err) {
-        console.error("Failed to load connected accounts:", err)
-      } finally {
-        setFromEmailLoading(false)
-      }
-    }
-
-    loadFromEmail()
   }, [originalEmail, replyType]);
-
-  // Load contact options
-  // useEffect(() => {
-  //   const loadContacts = async () => {
-  //     try {
-  //       const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
-  //       const contactsArray = res.contacts?.data ?? [];
-  //       const opts: EmailOption[] = contactsArray.map((c: any) => ({
-  //         id: c.id,
-  //         value: c.email,
-  //         label: c.display_text || `${c.name}`,
-  //       }));
-  //       setDropdownOptions(opts);
-  //     } catch (err) {
-  //       console.error("Failed to load contact options:", err);
-  //     }
-  //   };
-  //   loadContacts();
-  //   const loadFromEmail = async () => {
-  //     try {
-  //       setFromEmailLoading(true)
-
-  //       const accounts = await getConnectedAccounts()
-  //       if (!accounts || accounts.length === 0) return
-
-  //       setFromEmailAccounts(accounts)
-
-  //       // 🔥 Active first, fallback to first
-  //       const active =
-  //         accounts.find((acc: any) => acc.isActive === 1) ?? accounts[0]
-
-  //       setFromEmail(active.connected_account)
-  //     } catch (err) {
-  //       console.error("Failed to load connected accounts:", err)
-  //     } finally {
-  //       setFromEmailLoading(false)
-  //     }
-  //   }
-
-  //   loadFromEmail()
-  // }, []);
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
     const date = email.inbox_formatted_received_at
@@ -202,7 +146,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     return `
       <div style="border-left: 3px solid #ccc; padding-left: 10px; margin-top: 20px; color: #666;">
         <p style="margin: 0; font-size: 12px;">
-          <strong style="font-style: italic;">On ${date}, ${email.employee?.first_name || email.fromName || email.from} <span style="font-style: normal;">wrote:</span></strong>
+          <strong style="font-style: italic;"> ${t("inbox.on")} ${date}, ${email.employee?.first_name || email.fromName || email.from}
+      <span style="font-style: normal;">${t("inbox.wrote")}:</span></strong>
         </p>
         <div style="margin-top: 8px;">
           ${email.body}
@@ -210,57 +155,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </div>
     `;
   };
-
-  // const handleSend = async () => {
-  //   const body = textRef.current?.innerHTML || "";
-
-  //   const formData = new FormData();
-
-  //   // Original email reference
-  //   formData.append("parent_id", originalEmail?.parent_id?.toString() || originalEmail?.id.toString());
-  //   // formData.append("original_email_id", originalEmail.id.toString());
-
-  //   if (Array.isArray(selectedTo)) {
-  //     const toArray = selectedTo.map((c) => c.value);
-  //     formData.append("to_email", toArray.join(","));
-  //     formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
-  //   } else {
-  //     formData.append("to_email", selectedTo?.value || "");
-  //     formData.append("contact_id", originalEmail?.contact?.id || "");
-  //   }
-  //   formData.append("cc", selectedCc.map((c) => c.value).join(","));
-  //   formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
-  //   formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
-  //   formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
-
-  //   // Content
-  //   formData.append("subject", subject);
-  //   formData.append("body", body);
-
-  //   // Attachments
-  //   attachedFiles.forEach((file) => {
-  //     formData.append("attachments[]", file);
-  //   });
-
-  //   try {
-  //     await composeEmail(formData);
-  //     // alert("Reply sent successfully!");
-  //     toast.success("Reply sent successfully!", { duration: 3000 });
-
-  //     // Reset
-  //     setSelectedTo(null);
-  //     setSelectedCc([]);
-  //     setSelectedBcc([]);
-  //     setSubject("");
-  //     if (textRef.current) textRef.current.innerHTML = "";
-  //     setAttachedFiles([]);
-  //     setShowCcBcc(false);
-  //     onClose?.();
-  //   } catch (err) {
-  //     console.error("Failed to send reply:", err);
-  //     toast.error("Failed to send reply!", { duration: 3000 });
-  //   }
-  // };
 
   const handleSend = async () => {
     // --- Basic validation ---
@@ -322,7 +216,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Reply sent successfully!", { duration: 3000 });
+      toast.success(t("common.reply_send_success"), { duration: 3000 });
 
       // --- Reset form fields ---
       setSelectedTo(null);
@@ -334,8 +228,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       setShowCcBcc(false);
       onClose?.();
     } catch (err) {
-      console.error("Failed to send reply:", err);
-      toast.error("Failed to send reply!", { duration: 3000 });
+      console.error(t("inbox.ai_message"), err);
+      toast.error(t("inbox.ai_message"), { duration: 3000 });
     } finally {
       setIsSending(false);
     }
@@ -448,29 +342,29 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </button>
 
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
-        {replyType === 'replyAll' ? 'Reply All' : 'Reply'}
+        {replyType === 'replyAll' ? t("common.reply_all") : t("common.reply")}
       </div>
 
       <div className="flex items-center gap-0 py-2">
-        {fromEmailLoading ? (
+        {/* {fromEmailLoading ? (
           <Skeleton className="h-8 w-full rounded-md" />
-        ) : (
+        ) : ( */}
           <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
             <span className="text-md font-medium text-gray-500 whitespace-nowrap">
-              From:
+             {t("common.from")}
             </span>
 
             <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
               {fromEmail}
             </span>
           </div>
-        )}
+        {/* )} */}
       </div>
 
       {/* To */}
       <div className="px-4 py-3 border-b">
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-gray-500 font-medium">To:</span>
+          <span className="text-gray-500 font-medium">{t("common.To")}</span>
 
           <span className="bg-gray-100 px-2 py-1 rounded text-gray-800">
             {selectedTo?.label}
@@ -484,7 +378,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
           className="text-xs text-blue-600 hover:underline"
           disabled={isSending}
         >
-          {showCcBcc ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+          {showCcBcc ? t("inbox.hide_cc/bcc") : t("inbox.show_cc/bcc")}
         </button>
       </div>
 
@@ -495,7 +389,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              placeholder={t("common.cc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -505,7 +399,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder="Bcc"
+              placeholder={t("common.bcc")}
               multiple={true}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
@@ -555,14 +449,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
       <div className="border-t px-4 py-4 mt-auto">
         <div className="flex justify-end items-center space-x-4">
-          {/* <Button
-          variant={'ghost'}
-            onClick={handleDiscard}
-            className="text-sm border"
-            disabled={isSending}
-          >
-            Discard
-          </Button> */}
           <AiAssistanceButton
             textRef={textRef}
             setBodyText={setBodyText}

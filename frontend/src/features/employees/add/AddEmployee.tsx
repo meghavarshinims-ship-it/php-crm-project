@@ -219,11 +219,11 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     const loadCascade = async () => {
       try {
         if (empObj.country) {
-          const st = await getStatesByCountry(Number(empObj.country));
+          const st = await getStatesByCountry(Number(empObj.country), i18n.language);
           setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })));
         }
         if (empObj.state) {
-          const ct = await getCitiesByState(Number(empObj.state));
+          const ct = await getCitiesByState(Number(empObj.state), i18n.language);
           setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })));
         }
       } catch (err) {
@@ -243,7 +243,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
     (async () => {
       try {
-        const st = await getStatesByCountry(Number(selectedCountryId))
+        const st = await getStatesByCountry(Number(selectedCountryId), i18n.language)
         setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })))
         // If formData.country differs (manual selection vs auto) keep formData in sync:
         if (formData.country !== selectedCountryId) {
@@ -303,17 +303,51 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     setCitySearchTerm('')
   }
 
+  // const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0]
+  //   if (!file) return
+  //   if (!['image/jpeg', 'image/png'].includes(file.type)) {
+  //     toast.error(t('common:invalid_image'), { duration: 3000 })
+  //     return
+  //   }
+  //   setRemoveProfile(false)
+  //   setProfileFile(file)
+  //   const previewUrl = URL.createObjectURL(file)
+  //   setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
+  // }
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      toast.error(t('common:invalid_image'), { duration: 3000 })
+
+    // ✅ Allowed types
+    const allowedTypes = ['image/jpeg', 'image/png']
+    if (!allowedTypes.includes(file.type)) {
+      toast.error(t('common.invalid_image') || 'Only JPG or PNG files are allowed.', {
+        duration: 3000,
+      })
+      e.target.value = ''
       return
     }
+
+    // ✅ Max size 2MB
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(t('common.invalid_image_size') || 'Image size must be under 2MB.', {
+        duration: 3000,
+      })
+      e.target.value = ''
+      return
+    }
+
+    // ✅ Valid image
     setRemoveProfile(false)
     setProfileFile(file)
+
     const previewUrl = URL.createObjectURL(file)
-    setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
+    setFormData((prev: any) => ({
+      ...prev,
+      profile_picture: previewUrl,
+    }))
   }
 
   const fetchPhoneOptionsbySearch = async (val: string) => {
@@ -337,7 +371,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     // Countries
     const fetchCountries = async () => {
       try {
-        const res = await getCountries()
+        const res = await getCountries(i18n.language)
         setCountries(res.map((c: any) => ({ label: c.name ?? c.label ?? c.country_name, value: String(c.id ?? c.value) })))
       } catch (e) {
         toast.error('Failed to load countries.', { duration: 3000 })
@@ -349,7 +383,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
     // timezones + roles
     getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */ })
-    getAllRoleId().then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
+    getAllRoleId(i18n.language).then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
 
     // allocated phones
     (async () => {
@@ -360,7 +394,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         toast.error('Failed to load phone numbers.', { duration: 3000 })
       }
     })()
-  }, [])
+  }, [i18n.language])
 
   // Detect user's country from IP first
   useEffect(() => {
@@ -944,7 +978,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   placeholder={t('employee.enter_address')}
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
-                  className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
+                  className={`h-20 w-full resize-none px-3 py-2 text-sm leading-tight`}
                   aria-invalid={!!errors.address}
                   aria-describedby='address-error'
                   maxLength={300}

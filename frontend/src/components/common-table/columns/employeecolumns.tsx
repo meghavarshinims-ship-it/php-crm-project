@@ -106,22 +106,24 @@ export const getEmployeeColumns = ({
             cell: ({ row }) => <div className='text-xs text-muted-foreground'>{row?.original?.city || "-"}</div>,
         },
         {
-            accessorKey: 'status',
+            accessorKey: "is_active",
             header: () => (
-                <div className="font-semibold w-[100px]">{t('common.status')}</div>
+                <div className="font-semibold w-[100px]">
+                {t("common.status")}
+                </div>
             ),
             cell: ({ row }) => {
-                const status = row.original.status ?? "Unknown";
-                const isActive = status.toLowerCase() === "active";
+                const isActive = row.original.status;
                 return (
-                    <div
-                        className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${isActive
-                            ? "bg-[#E3F8EA] text-[#2AAE6C]"
-                            : "bg-[#FDE9EA] text-[#ED4C5C]"
-                            }`}
-                    >
-                        {status}
-                    </div>
+                <div
+                    className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${
+                    (isActive === 'Active')
+                        ? "bg-[#E3F8EA] text-[#2AAE6C]"
+                        : "bg-[#FDE9EA] text-[#ED4C5C]"
+                    }`}
+                >
+                    {(isActive === 'Active') ? t("common.active") : t("common.inactive")}
+                </div>
                 );
             },
             size: 100,

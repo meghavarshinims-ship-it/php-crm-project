@@ -12,7 +12,9 @@ type Params = {
 
 export const listTeamMembers = async (params: Params) => {
   const { data } = await axios.get<TeamMemberResponse>(`/employees`, {
-    params,
+    params: {
+      ...params,
+    },
   })
   return data
 }

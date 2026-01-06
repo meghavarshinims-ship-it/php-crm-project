@@ -17,7 +17,7 @@ class MessageLogResource extends JsonResource
     {
 
         $templateData = null;
-        $lang = auth()->user()->preferred_language ?? 'en';
+        $lang = $request->get('lang', 'en');
         // Check if this is a template message
         if ($this->type === 'WHATSAPP' && $this->template_id) {
             $template = WhatsAppTemplate::find($this->template_id);
@@ -35,6 +35,9 @@ class MessageLogResource extends JsonResource
                 ];
             }
         }
+        $formattedCreatedAt = $this->created_at
+            ? refactorDateTimezone($this->created_at, 'd M Y, h:i A')
+            : null;
 
         return [
             "id" => $this->id,
@@ -48,9 +51,7 @@ class MessageLogResource extends JsonResource
             "is_read" => $this->is_read,
             "response" => $this->response,
             "attachments" => $this->attachments,
-            "formatted_created_at" => $this->created_at 
-                ? refactorDateTimezone($this->created_at, 'd M Y, h:i A') 
-                : null,
+            "formatted_created_at" => DynamicTranslator::auto_translate($formattedCreatedAt, $lang),
             // Template data (only for template messages)
             'template_data' => $templateData,
             'is_template_message' => !is_null($templateData),

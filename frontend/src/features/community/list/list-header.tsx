@@ -89,7 +89,7 @@ export default function CommunityListHeader({
 
 
   return (
-    <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
+    <div className='flex w-full flex-col gap-4 rounded-xl bg-white py-4'>
       <div className='flex items-center gap-3 flex-wrap'>
         {/* Left Controls */}
         <div className='flex flex-1 items-center gap-3 flex-wrap'>
@@ -170,7 +170,7 @@ export default function CommunityListHeader({
                     <Button
                       onClick={() => navigate({ to: `/${identifier}/community/add` })}
                       size='icon'
-                      className='rounded-lg  text-white '
+                      className='rounded-md  text-white '
                     >
                       <PlusCircle className='h-5 w-5' />
                     </Button>
@@ -190,7 +190,7 @@ export default function CommunityListHeader({
                     onClick={() => setExportDialogOpen(true)}
                     size='icon'
                     variant='outline'
-                    className='rounded-lg'
+                    className='rounded-md'
                   >
                     <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
                   </Button>

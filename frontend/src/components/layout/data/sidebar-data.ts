@@ -39,6 +39,7 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
+  CustomFieldsIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
@@ -145,7 +146,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: 'MAIN MENU',
+        title: t("dashboard.main_menu"),
         items: [
           {
             title: t("menu.dashboard"),
@@ -223,6 +224,12 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'sites.view',
           },
           // {
+          //   title: t("menu.marketing"),
+          //   url: `/${identifier}/marketing`,
+          //   icon: SitesNewsidebarIcon,
+          //   // permission: 'sites.view',
+          // },
+          // {
           //   title: 'Automation',
           //   url: `/${identifier}/sequence`,
           //   icon: SurveyLinkIcon,
@@ -243,12 +250,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
-              {
-                title:"Campaign",
-                url: `/${identifier}/Campaign`,
-                icon: Emailsidebaricon,
-              },
-              
+              // {
+              //   title: t("menu.campaign"),
+              //   url: `/${identifier}/Campaign`,
+              //   icon: Emailsidebaricon,
+              // },
             ],
           },
           // {
@@ -346,6 +352,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: DollorIcon,
                 permission: 'settings.calendar_master.view',
               },
+              // {
+              //   title: t("menu.customFields"),
+              //   url: `/${identifier}/custom-fields`,
+              //   icon: CustomFieldsIcon,
+              // }
             ],
           },
           {

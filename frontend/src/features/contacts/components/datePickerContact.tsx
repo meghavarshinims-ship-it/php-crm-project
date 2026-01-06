@@ -6,6 +6,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
 import { CalendarIcon } from "@radix-ui/react-icons"
+import { useTranslation } from "react-i18next"
 
 interface DatePickerDOBProps {
   value: Date | string | null
@@ -22,6 +23,7 @@ export function DatePickerDOB({
   placeholder = "Select Date of Birth",
   error,
 }: DatePickerDOBProps) {
+  const { t } = useTranslation()
   const today = new Date()
   const [date, setDate] = React.useState<Date | undefined>(value ? new Date(value) : undefined)
   const [open, setOpen] = React.useState(false)
@@ -35,9 +37,9 @@ export function DatePickerDOB({
   // Year and Month arrays
   const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
   const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+    "january", "february", "march", "april", "may", "june",
+    "july", "august", "september", "october", "november", "december"
+  ].map(month => t(`common.months.${month}`))
 
   // When user selects a date
   const handleSelect = (selected: Date | undefined) => {
@@ -73,7 +75,7 @@ export function DatePickerDOB({
 
   return (
     <div className="w-full space-y-1">
-      {label && <label className="block mb-2 text-sm font-semibold"><span>{label}</span></label>}
+      {label && <label className="block text-sm font-semibold"><span>{label}</span></label>}
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -97,7 +99,7 @@ export function DatePickerDOB({
 
         <PopoverContent className="w-auto p-2" align="start">
           {/* Dropdowns for year and month */}
-          <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]" >
+          <div className="flex justify-center items-center gap-1 mb-1 mt-0 w-[265px]" >
             <select
               value={currentMonth.getFullYear()}
               onChange={handleYearChange}

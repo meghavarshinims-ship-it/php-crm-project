@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use App\Services\EmailSequenceService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use App\Helpers\DynamicTranslator;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class EmailSequenceController extends Controller
 {
@@ -40,9 +41,9 @@ class EmailSequenceController extends Controller
         $lang = $request->get('lang', 'en');
 
         $request->merge([
-                'translate' => true,
-                'lang' => $lang,
-            ]);
+            'translate' => true,
+            'lang' => $lang,
+        ]);
 
         $allowedSorts = ['name', 'trigger_event', 'trigger_model', 'created_at'];
 
@@ -68,7 +69,7 @@ class EmailSequenceController extends Controller
             );
 
             // OPTIONAL: translate trigger event / model if needed
-           
+
 
             // ❌ DO NOT translate employee names (best practice)
             if ($sequence->employee) {
@@ -293,16 +294,23 @@ class EmailSequenceController extends Controller
             ], 404);
         }
     }
-    public function getSequenceModel()
+    public function getSequenceModel(Request $request)
     {
+        $lang = $request->input('lang');
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->SequenceModel(),
+            'data' => ['key' => ['Contacts', 'Opportunities', 'Appointments'], 'data' => $this->emailSequenceService->SequenceModel($lang)],
         ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
     public function getSequenceModellist($model)
     {
         return $this->emailSequenceService->jsonResponse([
             'data' => $this->emailSequenceService->SequenceModellist($model),
+        ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
+    }
+    public function whatapp($template_id)
+    {
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $this->emailSequenceService->whatappmessagesent(18064994, $template_id),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
 }

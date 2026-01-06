@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreVertical,
+  PencilLine,
+  Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -164,7 +166,7 @@ function CustomPagination({
   }
 
   if (totalItems === 0) return null
-
+  const { t } = useTranslation()
   const startItem = (currentPage - 1) * itemsPerPage + 1
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
@@ -178,7 +180,7 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage - 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          <ChevronLeft className='text-blue-600' /> Go Back
+          <ChevronLeft className='text-blue-600' /> {t('pagination.go_back')}
         </Button>
 
         <div className='flex items-center space-x-1'>
@@ -212,13 +214,13 @@ function CustomPagination({
           onClick={() => onPageChange(currentPage + 1)}
           className='h-[40px] hover:text-blue-600 disabled:text-gray-500'
         >
-          Next <ChevronRight className='text-blue-600' />
+          {t('pagination.next')} <ChevronRight className='text-blue-600' />
         </Button>
       </div>
 
       <div className='flex items-center space-x-4'>
         <div className='font-semibold text-gray-600'>
-          Showing {startItem} to {endItem} of {totalItems} results
+          {t('pagination.showing')} {startItem} {t('common.to')} {endItem} {t('common.of')} {totalItems} {t('pagination.results')}
         </div>
       </div>
     </div>
@@ -621,14 +623,16 @@ function UserRoleTableContentSkeleton() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align='end'>
-                            <DropdownMenuItem onClick={() => handleEdit(role)}>
+                            <DropdownMenuItem className='cursor-pointer font-medium text-muted-foreground data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-muted-foreground' onClick={() => handleEdit(role)}>
+                              <PencilLine className="w-5 h-5 text-muted-foreground" />
                               {t('user_role.edit')}
                             </DropdownMenuItem>
                             {role.is_protected !== 1 && (
                               <DropdownMenuItem
                                 onClick={() => handleDelete(role)}
-                                className='text-red-600 hover:bg-red-500 hover:text-white'
+                                className='text-red-600 cursor-pointer font-medium data-[highlighted]:bg-red-200 data-[highlighted]:text-red-600'
                               >
+                                <Trash2 className="w-5 h-5 text-red-600" />
                                 {t('user_role.delete')}
                               </DropdownMenuItem>
                             )}

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react"
+import React, { useCallback, useMemo, useRef, useState } from "react"
 import {
     Tabs,
     TabsContent,
@@ -83,7 +83,6 @@ import {
     useSendMessage,
     useUpdateEmailLog,
     useInvalidateContactQueries,
-    contactKeys
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
@@ -130,7 +129,7 @@ function transformCalls(rawData: CallRecord[], contactDataById: Record<string, a
             minute: "2-digit",
             hour12: true,
         })
-        
+
         const call: TransformedCall = {
             id: String(item.id),
             number: item.contact?.phone_no || "",
@@ -356,9 +355,10 @@ export function MessageAttachments({ msg, downloadFileFromChat }: any) {
 }
 
 function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
+    const { t } = useTranslation();
     const getDateLabel = (date: Date) => {
-        if (isToday(date)) return "Today";
-        if (isYesterday(date)) return "Yesterday";
+        if (isToday(date)) return t("common.today");
+        if (isYesterday(date)) return t("common.yesterday");
         return format(date, "dd MMM yyyy");
     };
     const chatsLoading = useContactStore((state) => state.chatsLoading);
@@ -688,7 +688,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
 
     const handleTemplateSend = async () => {
         if (!selectedWhatsAppTemplate) {
-            toast.error('Please select a template first!', { duration: 3000 });
+            toast.error(t('contact.details.whatsapp_messanger.select_template_first'), { duration: 3000 });
             return;
         }
 
@@ -711,7 +711,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             setTimeout(() => updateMessageStatus(messageId, 'delivered'), 2000);
 
             invalidateContactQueries(contactId);
-            toast.success('Template message sent successfully!', { duration: 3000 });
+            toast.success(t('contact.details.whatsapp_messanger.template_sent_success'), { duration: 3000 });
 
             setSelectedWhatsAppTemplate(null as any);
             setOpenStartWithTemplate(false);
@@ -720,7 +720,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
         } catch (error: any) {
             console.error('Error sending template:', error);
             updateMessageStatus(messageId, 'failed');
-            let errorMsg = 'Failed to send template message!';
+            let errorMsg = t('contact.details.whatsapp_messanger.template_send_failed');
             if (error?.response?.data?.message) {
                 errorMsg = error.response.data.message;
             } else if (error?.message) {
@@ -734,7 +734,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
 
     const handleSend = async (number: string, inputValue?: any) => {
         const text = inputValue || input;
-        if (!text.trim() && attachments.length === 0) return toast.error('Please enter message', { duration: 3000 });
+        if (!text.trim() && attachments.length === 0) return toast.error(t('contact.details.sms.enter_message'), { duration: 3000 });
 
         const messageId = Date.now();
         const type = isWhatsApp ? "WHATSAPP" : "SMS";
@@ -773,26 +773,30 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                 setTimeout(() => updateMessageStatus(messageId, "delivered"), 2000);
 
                 invalidateContactQueries(contactId);
-                toast.success("Message sent successfully!", { duration: 3000 });
+                toast.success(t('contact.details.sms.message_sent_success'), { duration: 3000 });
             } catch (error: any) {
                 console.error("Error sending message:", error);
                 updateMessageStatus(messageId, "failed");
 
-                let errorMsg = "Failed to send message!";
+                let errorMsg = t('contact.details.sms.message_send_failed');
                 if (error?.response?.data?.message) {
                     errorMsg = error.response.data.message;
                 } else if (error?.message) {
                     errorMsg = error.message;
                 }
-
-                toast.error(errorMsg, { duration: 3000 });
+                toast.error(
+                    typeof errorMsg === "string" && errorMsg.trim()
+                        ? errorMsg
+                        : t('contact.details.sms.message_send_failed'),
+                    { duration: 3000 }
+                );
             } finally {
                 setIsLoading(false);
             }
 
             setInput("");
         } else {
-            toast.error("Please check your message details!", { duration: 3000 });
+            toast.error(t('contact.details.sms.check_message_details'), { duration: 3000 });
         }
     };
 
@@ -936,7 +940,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             ) :
                 <>
                     {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
                             twilioStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
@@ -976,7 +980,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                                 onChange={(e) => setInput(e.target.value)}
                                                 onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
                                                 className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                                                placeholder="Start typing..."
+                                                placeholder={t("common.start_typing")}
                                             />
 
                                             {isWhatsApp && <Popover>
@@ -1027,13 +1031,13 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                         { t("inbox.connect_twillo")}
+                                            {t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
-                            <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
+                            <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
                             : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
@@ -1044,7 +1048,7 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
                                         <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                             <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
                                                 <p className="font-semibold text-xs">{t("contact.details.whatsapp_messanger.template_miss_msg")}</p>
-                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">{t("contact.details.whatsapp_messanger.use_template")}</p>
+                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold w-[96px]">{t("contact.details.whatsapp_messanger.use_template")}</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -1184,7 +1188,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
         const normalizedContactId = resolveContactId(emailContactId);
         if (!normalizedContactId) {
-            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            toast.error(t('contact.details.unable_identify_contact_email'), { duration: 3000 });
             return;
         }
 
@@ -1373,7 +1377,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
                         <div className="px-6 py-3">
                             <hr className="border-gray-300 border-b-1 w-full mb-2" />
                             <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                                <p className="text-sm font-semibold text-black">Attachments</p>
+                                <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                                 <div className="flex gap-2 flex-wrap">
                                     {attachments.map((attachment, index) => (
                                         <div
@@ -1482,9 +1486,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
     const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
 
     const statusLabelMap = {
-        todo: 'To Do',
-        in_progress: 'In Progress',
-        done: 'Done',
+        todo: t('common.to_do'),
+        in_progress: t('common.inprogress'),
+        done: t('common.done'),
     } as const
 
     const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
@@ -1515,7 +1519,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                     alt="calendar"
                                     className="w-4 h-4"
                                 />
-                                <span className="font-semibold mt-[2px]">Start Date:</span>
+                                <span className="font-semibold mt-[2px]">{t('common.start_date')}:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
                             </div>}
                         </div>
@@ -1570,8 +1574,8 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                     <p
                         ref={descriptionElement}
                         className={`transition-all duration-300 ${expanded
-                                ? "whitespace-normal break-words" 
-                                : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
+                            ? "whitespace-normal break-words"
+                            : "overflow-hidden text-ellipsis whitespace-nowrap line-clamp-2"
                             }`}
                         title={!expanded ? description : ""}
                     >
@@ -1586,7 +1590,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                 <div className="px-6 py-3">
                     <hr className="border-gray-300 border-b-1 w-full mb-2" />
                     <div className="bg-[#F9F9FF] w-full min-h-32 p-4">
-                        <p className="text-sm font-semibold text-black">Attachments</p>
+                        <p className="text-sm font-semibold text-black">{t("common.attachments")}</p>
                         <div className="flex gap-2 flex-wrap">
                             {attachments.map((attachment, index) => (
                                 <div
@@ -1679,7 +1683,14 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                         </div>
                     </div>
 
-                    <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-2">
+                    <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-2 w-full md:w-auto">
+                        <Eye
+                            className="w-4 h-4 text-gray-400 sm:hidden"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                setOpen(true)
+                            }}
+                        />
                         <Button
                             variant="ghost"
                             size="icon"
@@ -1690,13 +1701,6 @@ export function DocumentCard({ file, onDelete }: DocumentCardProps) {
                         >
                             <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
                         </Button>
-                        <Eye
-                            className="w-4 h-4 text-gray-400 sm:hidden"
-                            onClick={(e) => {
-                                e.stopPropagation()
-                                setOpen(true)
-                            }}
-                        />
                     </div>
                 </div>
             </div>
@@ -1798,15 +1802,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const queryClient = useQueryClient();
     const normalizedContactId = Number(contactId);
+    const { i18n } = useTranslation();
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
-    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId);
-    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId);
+    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId, i18n.language);
+    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language);
     const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !showWhatsAppChat);
     const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', showWhatsAppChat);
-    const { data: notes, isLoading: notesLoading } = useNotes(contactId);
-    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId);
+    const { data: notes, isLoading: notesLoading } = useNotes(contactId, i18n.language);
+    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId, i18n.language);
     const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
     const invalidateContactQueries = useInvalidateContactQueries();
 
@@ -1886,32 +1891,32 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
-            text: "Dial Now",
+            text: t('common.dial_now'),
             icon: <Phone className="w-5 h-5" />,
             type: "component",
         },
         chat: {
-            text: "Start Chat",
+            text: t('common.start_chart'),
             icon: <MessageSquareMore className="w-5 h-5" />,
             type: "component",
         },
         email: {
-            text: "Compose",
+            text: t('common.compose'),
             icon: <Mail className="w-5 h-5" />,
             type: "component",
         },
         notes: {
-            text: "Add Note",
+            text: t('common.add_note'),
             icon: "/images/ClientInfoIcons/notes.svg",
             type: "image",
         },
         task: {
-            text: "Add Task",
+            text: t('common.add_task'),
             icon: "/images/ClientInfoIcons/task.svg",
             type: "image",
         },
         document: {
-            text: "Upload",
+            text: t('common.upload'),
             icon: <UploadIcon className="w-5 h-5" />,
             type: "component",
         },
@@ -1923,13 +1928,16 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         { value: "chat", label: t("contact.details.tabs.text"), icon: <MessageSquareMore className="w-5 h-5" /> },
         { value: "email", label: t("contact.details.tabs.email"), icon: <Mail className="w-5 h-5" /> },
         { value: "notes", label: t("contact.details.tabs.notes"), icon: "/images/ClientInfoIcons/notes.svg", isImage: true },
-        { value: "task", label: t("contact.details.tabs.task"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
+        { value: "task", label: t("contact.details.tabs.tasks"), icon: "/images/ClientInfoIcons/task.svg", isImage: true },
         { value: "document", label: t("contact.details.tabs.docs"), icon: "/images/clientdetail/folder.svg", isImage: true },
     ];
 
-    const refreshData = () => {
-        invalidateContactQueries(contactId);
-    }
+    const refreshData = useCallback(() => {
+        if (!normalizedContactId) return;
+
+        // Invalidate all contact-related queries at once
+        invalidateContactQueries(normalizedContactId);
+    }, [normalizedContactId, invalidateContactQueries]);
 
     const hasData = (tab: TabKey): boolean => {
         switch (tab) {
@@ -2015,7 +2023,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-6 md:grid-cols-9 lg:grid-cols-9 xl:grid-cols-9 2xl:grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label }) => (
                         <TabsTrigger
                             key={value}
@@ -2025,7 +2033,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 "data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white",
                                 "data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]",
                                 "rounded-md p-2 transition-all border border-gray-300",
-                                label === "Document" ? "col-span-3" : "col-span-2"
+                                label === "Document" ? "col-span-3" : "col-span-3 md:col-span-3 lg:col-span-3 xl:col-span-3 2xl:col-span-2"
                             )}
                         >
                             <span className="text-xs">{label}</span>
@@ -2094,12 +2102,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         </div>
                     ) : (
                         (hasData(activeTab) || showCreationModel) && (
-                            rightButton.text !== 'Dial Now' ? (
+                            (!['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) ? (
                                 !showCreationModel ? (
                                     <Button
                                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                         onClick={() => {
-                                            if (rightButton.text === 'Dial Now') {
+                                            if (['Dial Now', "اتصل الآن", "Marcar Ahora", "Composer Maintenant", "अभी कॉल करें", "Ligar Agora"].includes(rightButton.text)) {
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
@@ -2203,7 +2211,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         number={selectedCallingNumber}
                                         hangUp={hangUp}
                                         toggleMute={toggleMute}
-                                        refreshData={refreshData}
+                                        refreshData={() => {
+                                            queryClient.invalidateQueries({
+                                                predicate: (query) =>
+                                                    query.queryKey[0] === 'contacts' &&
+                                                    query.queryKey[1] === 'callLogs' &&
+                                                    query.queryKey[2] === contactId
+                                            });
+                                        }}
                                     />
                                 </>
                             )
@@ -2252,7 +2267,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             )}
                         />
-                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={refreshData} contactId={contactId} />
+                        <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId}
+                            refreshData={() => {
+                                queryClient.invalidateQueries({
+                                    predicate: (query) =>
+                                        query.queryKey[0] === 'contacts' &&
+                                        query.queryKey[1] === 'callLogs' &&
+                                        query.queryKey[2] === contactId
+                                });
+                            }} contactId={contactId} />
                     </TabsContent>
                 </div>
                 <TabsContent value="chat" className="flex-1 overflow-hidden">
@@ -2279,7 +2302,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         setShowCreationModel={setShowCreationModel}
                         contactId={contactId}
                     />
-                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
+                    <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => {
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'emailLogs' &&
+                                query.queryKey[2] === contactId
+                        });
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2330,8 +2360,18 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         />
                     </div>
                     <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
-                        queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) })
-                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'notes' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'activities' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
                     }} />
                 </TabsContent>
 
@@ -2384,8 +2424,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         )}
                     </div>
                     <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
-                        queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) })
-                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'tasks' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
+
+                        queryClient.invalidateQueries({
+                            predicate: (query) =>
+                                query.queryKey[0] === 'contacts' &&
+                                query.queryKey[1] === 'activities' &&
+                                query.queryKey[2] === normalizedContactId
+                        });
                     }} />
                 </TabsContent>
 
