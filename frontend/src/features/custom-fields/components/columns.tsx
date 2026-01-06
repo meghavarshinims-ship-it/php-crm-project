@@ -62,7 +62,7 @@ export const getCustomFieldsColumns = (
                         <div className="font-medium text-xs">{row.original.fields.label}</div>
                         {!isDeletable && (
                             <span className="text-xs text-gray-400 ml-2" title={t('custom_fields.messages.protected_fields_error', { count: 1 })}>
-                                ({t('custom_fields.form.required_field')})
+                                ({t('custom_fields.form.protected')})
                             </span>
                         )}
                     </div>

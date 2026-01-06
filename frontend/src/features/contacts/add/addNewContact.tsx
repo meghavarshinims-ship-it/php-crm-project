@@ -143,12 +143,6 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   )
 }
 
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-}
-
 function AddContact(): React.ReactElement {
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
@@ -157,7 +151,6 @@ function AddContact(): React.ReactElement {
     '/images/formAvatar.png'
   )
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
-  const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
@@ -168,7 +161,7 @@ function AddContact(): React.ReactElement {
   useEffect(() => {
     const fetchCustomFields = async () => {
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'contact' })
+        const response: any = await getCustomFieldsMeta({ type: 'contact', limit: 'all', lang: i18n.language })
         if (response?.data) {
           setCustomFields(response.data)
         }
@@ -183,7 +176,6 @@ function AddContact(): React.ReactElement {
     const fetchEmployees = async () => {
       try {
         const data = await getEmployees(i18n.language)
-        setEmployees(data)
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
@@ -286,6 +278,171 @@ function AddContact(): React.ReactElement {
     )
   }
 
+  // Helper function to render fields dynamically based on input_type
+  const renderDynamicField = (field: CustomField) => {
+    const fieldName = `custom_fields.${field.key}`
+    const fieldLabel = field.fields?.label || field.key
+    const fieldPlaceholder = field.fields?.placeholder || ""
+    const isRequired = field.fields?.required || false
+    const inputType = field.fields?.input_type
+    const selectionType = field.fields?.selection_type
+    const options = field.fields?.options || []
+
+    // Handle text-based inputs
+    if (inputType === 'text') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="text"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    // Handle number inputs
+    if (inputType === 'number') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="number"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    // Handle email inputs
+    if (inputType === 'email') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="email"
+          form={form}
+          rules={isRequired ? {
+            required: { value: true, message: `${fieldLabel} is required` },
+            // pattern: {
+            //   value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+            //   message: 'Invalid email address'
+            // }
+          } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    // Handle phone inputs
+    if (inputType === 'phone') {
+      return (
+        <PhoneInputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          required={isRequired}
+          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+        />
+      )
+    }
+
+    // Handle textarea
+    if (inputType === 'textarea') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          as="textarea"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    // Handle date inputs
+    if (inputType === 'date') {
+      return (
+        <DatePickerDOB
+          key={field.id}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          value={form.watch(fieldName as any) || ''}
+          onChange={(val) => form.setValue(fieldName as any, val)}
+        />
+      )
+    }
+
+    // Handle select inputs
+    if (inputType === 'select') {
+      // Single select
+      if (selectionType === 'single') {
+        return (
+          <SelectField
+            key={field.id}
+            name={fieldName as any}
+            label={fieldLabel}
+            placeholder={fieldPlaceholder}
+            options={options.map((opt: any) => ({
+              label: typeof opt === 'string' ? opt : opt.name,
+              value: typeof opt === 'string' ? opt : opt.name
+            }))}
+            form={form}
+            rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          />
+        )
+      }
+
+      // Multiple select
+      if (selectionType === 'multiple') {
+        return (
+          <MultiSelectField
+            key={field.id}
+            name={fieldName as any}
+            label={fieldLabel}
+            placeholder={fieldPlaceholder}
+            options={options.map((opt: any) => ({
+              label: typeof opt === 'string' ? opt : opt.name,
+              value: typeof opt === 'string' ? opt : opt.name
+            }))}
+            form={form}
+            openDropdown={openDropdown}
+            setOpenDropdown={setOpenDropdown}
+          />
+        )
+      }
+    }
+
+    // Handle checkbox
+    if (inputType === 'checkbox') {
+      return (
+        <div key={field.id} className="flex items-center pt-8">
+          <CheckboxField
+            name={fieldName as any}
+            label={fieldLabel}
+            form={form}
+            required={isRequired}
+          />
+        </div>
+      )
+    }
+
+    // Default return null for unknown types
+    return null
+  }
+
   return (
     <>
       {isSubmitting && (
@@ -299,8 +456,8 @@ function AddContact(): React.ReactElement {
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
             <div className="space-y-8">
               {Object.entries(
-                customFields.reduce((acc, field) => {
-                  const folderId = field.folder_id || 'no-folder'
+                customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
+                  const folderId = field.custom_folder_id || 'no-folder'
                   if (!acc[folderId]) acc[folderId] = {
                     folder: field.custom_folder || field.folder,
                     fields: []
@@ -311,9 +468,20 @@ function AddContact(): React.ReactElement {
               ).map(([folderId, { folder, fields }]) => {
                 const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default'
                 const folderIndustryTypes = folder?.fields?.industry_type || []
+
+                // Filter folder based on industry type
                 if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
                   return null
                 }
+
+                // Filter fields based on industry type
+                const filteredFields = fields.filter(field => {
+                  const fieldIndustryTypes = field.fields?.industry_type || []
+                  if (fieldIndustryTypes.length === 0) return true
+                  return fieldIndustryTypes.includes(permission)
+                })
+
+                if (filteredFields.length === 0) return null
 
                 return (
                   <Card key={folderId} className="p-6">
@@ -355,105 +523,9 @@ function AddContact(): React.ReactElement {
                           </div>
                         )}
 
-                        {fields
+                        {filteredFields
                           .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                          .map((field) => {
-                            const fieldName = `custom_fields.${field.key}`
-                            const fieldLabel = field.fields?.label || field.key
-                            const fieldPlaceholder = field.fields?.placeholder || ""
-                            const isRequired = field.fields?.required || false
-
-                            switch (field.field_type) {
-                              case 'single_line':
-                              case 'number':
-                              case 'monetary':
-                                return (
-                                  <InputField
-                                    key={field.id}
-                                    name={fieldName as any}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    type={field.field_type === 'number' || field.field_type === 'monetary' ? 'number' : 'text'}
-                                    form={form}
-                                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
-                                    handleInputTrim={handleInputTrim}
-                                  />
-                                )
-                              case 'phone':
-                                return (
-                                  <PhoneInputField
-                                    key={field.id}
-                                    name={fieldName as any}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    required={isRequired}
-                                    onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
-                                  />
-                                )
-                              case 'multi_line':
-                                return (
-                                  <InputField
-                                    key={field.id}
-                                    name={fieldName as any}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    as="textarea"
-                                    form={form}
-                                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
-                                    handleInputTrim={handleInputTrim}
-                                  />
-                                )
-                              case 'dropdown_single':
-                              case 'radio_select':
-                                return (
-                                  <SelectField
-                                    key={field.id}
-                                    name={fieldName as any}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    options={(field.options || []).map(opt => ({ label: opt.name, value: opt.name }))}
-                                    form={form}
-                                    rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
-                                  />
-                                )
-                              case 'dropdown_multiple':
-                                return (
-                                  <MultiSelectField
-                                    key={field.id}
-                                    name={fieldName as any}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    options={(field.options || []).map(opt => ({ label: opt.name, value: opt.name }))}
-                                    form={form}
-                                    openDropdown={openDropdown}
-                                    setOpenDropdown={setOpenDropdown}
-                                  />
-                                )
-                              case 'checkbox':
-                                return (
-                                  <div key={field.id} className="flex items-center pt-8">
-                                    <CheckboxField
-                                      name={fieldName as any}
-                                      label={fieldLabel}
-                                      form={form}
-                                      required={isRequired}
-                                    />
-                                  </div>
-                                )
-                              case 'date_picker':
-                                return (
-                                  <DatePickerDOB
-                                    key={field.id}
-                                    label={fieldLabel}
-                                    placeholder={fieldPlaceholder}
-                                    value={form.watch(fieldName as any) || ''}
-                                    onChange={(val) => form.setValue(fieldName as any, val)}
-                                  />
-                                )
-                              default:
-                                return null
-                            }
-                          })}
+                          .map((field) => renderDynamicField(field))}
                       </div>
                     </div>
                   </Card>

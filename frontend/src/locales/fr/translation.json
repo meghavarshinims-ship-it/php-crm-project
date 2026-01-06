@@ -4028,6 +4028,7 @@
       "target_folder": "Dossier Cible",
       "target_folder_placeholder": "Sélectionnez un dossier",
       "required_field": "Champ Requis",
+      "protected": "Protéger",
       "allow_deletion": "Autoriser la suppression (dossier personnalisé)"
     },
     "empty_state": {

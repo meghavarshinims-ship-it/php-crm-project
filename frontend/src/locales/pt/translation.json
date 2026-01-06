@@ -4034,6 +4034,7 @@
       "target_folder": "Pasta de Destino",
       "target_folder_placeholder": "Selecione uma pasta",
       "required_field": "Campo Obrigatório",
+      "protected": "Protegido",
       "allow_deletion": "Permitir exclusão (pasta personalizada)"
     },
     "empty_state": {

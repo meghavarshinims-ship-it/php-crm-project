@@ -136,23 +136,12 @@ export const bulkMoveCustomFields = async (fields: {
     sort_order: number;
     deletable: boolean;
 }[], folderId: number): Promise<void> => {
-    const payload = fields.map(field => ({
-        id: parseInt(field.id),
+    const payload = {
         custom_folder_id: folderId,
-        key: field.key,
-        label: field.label,
-        fields: {
-            label: field.fields.label,
-            input_type: field.fields.input_type,
-            placeholder: field.fields.placeholder || '',
-            required: field.fields.required || false,
-            value: field.fields.value || '',
-            industry_type: field.fields.industry_type || []
-        },
-        sort_order: field.sort_order,
-        deletable: field.deletable
-    }));
-    await axios.put(`${BASE_URL}/bulk-update?lang=${i18n.language}`, payload);
+        ids: fields.map(field => parseInt(field.id))
+    };
+
+    await axios.post(`${BASE_URL}/bulk-update-custom-folder?lang=${i18n.language}`, payload);
 };
 
 

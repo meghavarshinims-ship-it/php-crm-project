@@ -49,6 +49,7 @@ import { useCustomFieldsStore } from '../store/custom-fields.store';
 import { useCustomFieldMutations } from '../hooks/useCustomFieldMutations';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import i18n from '@/i18n';
 
 export function CustomFieldsList() {
     const { t } = useTranslation();
@@ -232,12 +233,14 @@ export function CustomFieldsList() {
     const filters: CustomFieldsFilters = useMemo(() => ({
         label: search || undefined,
         tab: activeTab,
-    }), [search, activeTab]);
+        lang: i18n.language
+    }), [search, activeTab, i18n.language]);
 
     const folderFieldsFilters: CustomFieldsFilters = useMemo(() => ({
         custom_folder_id: selectedFolder?.id?.toString(),
         label: search || undefined,
-    }), [selectedFolder, search]);
+        lang: i18n.language
+    }), [selectedFolder, search, i18n.language]);
 
     // Debounced search handler
     const handleSearchChange = useMemo(
@@ -373,7 +376,7 @@ export function CustomFieldsList() {
                         {/* Action Toolbar */}
                         <div className="flex items-center gap-2">
                             <TooltipProvider>
-                                {activeTab === 'all' && (
+                                {activeTab === 'all' || (activeTab === 'folders' && selectedFolder) && (
                                     <>
                                         <Tooltip>
                                             <TooltipTrigger asChild>

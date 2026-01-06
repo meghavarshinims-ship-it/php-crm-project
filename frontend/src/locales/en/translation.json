@@ -4048,7 +4048,8 @@
       "target_folder": "Target Folder",
       "target_folder_placeholder": "Select a folder",
       "required_field": "Required Field",
-      "allow_deletion": "Allow deletion (custom folder)"
+      "allow_deletion": "Allow deletion (custom folder)",
+      "protected": "Protected"
     },
     "empty_state": {
       "no_fields": "No Custom Fields Found",

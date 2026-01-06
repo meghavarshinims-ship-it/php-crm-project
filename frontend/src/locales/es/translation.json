@@ -3984,6 +3984,7 @@
       "target_folder": "Carpeta Destino",
       "target_folder_placeholder": "Seleccione una carpeta",
       "required_field": "Campo Obligatorio",
+      "protected": "Protegido",
       "allow_deletion": "Permitir eliminación (carpeta personalizada)"
     },
     "empty_state": {

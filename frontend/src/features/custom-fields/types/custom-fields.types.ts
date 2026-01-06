@@ -36,6 +36,8 @@ export interface CustomField {
         values?: string,
         api_url?: string,
         validation?: string
+        selection_type?: 'single' | 'multiple',
+        options?: FieldOption[]
     };
     custom_folder: {
         id: number;
@@ -65,6 +67,7 @@ export interface CustomField {
     key: string;
     sort_order?: number;
     deletable?: boolean;
+    custom_folder_id?: number;
 }
 
 // ✅ Updated Folder interface to match your API
@@ -100,6 +103,8 @@ export interface CustomFieldsFilters {
     is_deleted?: boolean;
     tab?: 'all' | 'folders' | 'deleted';
     type?: string;
+    limit?: string;
+    lang?: string;
 }
 
 export interface CreateFieldDto {

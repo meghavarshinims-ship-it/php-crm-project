@@ -4008,6 +4008,7 @@
       "target_folder": "लक्ष्य फोल्डर",
       "target_folder_placeholder": "फोल्डर चुनें",
       "required_field": "आवश्यक फ़ील्ड",
+      "proteted": "सुरक्षित",
       "allow_deletion": "हटाने की अनुमति दें (कस्टम फोल्डर)"
     },
     "empty_state": {
