@@ -51,7 +51,7 @@ interface ViewScheduleModalProps {
     open: boolean
     onClose: () => void
     appointmentId: string | null
-    onReset: () => void
+    onReset?: () => void
 }
 
 interface Appointment {
@@ -199,7 +199,7 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit md:max-w-[32vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
+            <DialogContent className="w-fit md:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
                 {/* Header with Edit button */}
                 <DialogHeader className="p-5 border-b flex justify-end items-center border-0 pb-2">
                     <div className="grid grid-cols-2 items-center justify-end gap-3 w-full">
