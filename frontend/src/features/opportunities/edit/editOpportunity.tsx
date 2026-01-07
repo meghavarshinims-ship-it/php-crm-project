@@ -3,6 +3,7 @@ import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
   Check,
@@ -2756,6 +2757,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   }
   // console.log(data.id, 'data.id');
 
+  const queryClient = useQueryClient()
   const onSubmit = async (values: FormValues) => {
     try {
       setLoading(true)
@@ -2781,6 +2783,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
+      await queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
