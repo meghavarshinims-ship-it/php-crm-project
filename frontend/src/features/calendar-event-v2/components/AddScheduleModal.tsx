@@ -501,7 +501,7 @@ export default function AddScheduleModal({
       onReset()
     } catch (err) {
       console.error("❌ Failed:", err)
-      toast.error(isEditMode ? t("calendar.update_appointment_error") : t("calendar.create_appointment_error"), { duration: 3000 })
+      toast.error(isEditMode ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
     } finally {
       setIsSaving(false)
     }

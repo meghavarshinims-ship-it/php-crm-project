@@ -606,6 +606,7 @@
     "placeholder_tag_name": "Introduzir nome da etiqueta",
     "add_tag": "Adicionar",
     "tags_required": "O nome da etiqueta é obrigatório",
+    "tags_max_length": "Máximo de 25 caracteres permitidos",
     "enter_tag_name": "Introduzir nome da etiqueta",
     "add_new_source": "Adicionar Nova Origem",
     "create_new_source": "Criar uma nova origem",
@@ -1688,7 +1689,9 @@
       "product_active_required": "O status do produto é obrigatório",
       "product_name_required": "O nome do produto é obrigatório",
       "product_name_min": "O nome do produto deve ter pelo menos 3 caracteres",
-      "product_name_max": "O nome do produto não deve exceder 50 caracteres"
+      "product_name_max": "O nome do produto não deve exceder 50 caracteres",
+      "image_type": "Somente imagens JPG ou PNG são permitidas",
+      "image_size": "O tamanho da imagem deve ser inferior a 2 MB"
     }
   },
   "sequence": {

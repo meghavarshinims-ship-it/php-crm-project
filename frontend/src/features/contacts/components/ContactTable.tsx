@@ -109,7 +109,7 @@ export default function ContactTable() {
     const industryType = usePermissionStore((state) => state.industryType)
     const [cursor, setCursor] = useState<string | null>(null);
     const [offset, setOffset] = useState(0);
-
+    const [searchInput, setSearchInput] = useState('')
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
 
@@ -238,7 +238,7 @@ export default function ContactTable() {
         setSorting({ sortBy: field, sortOrder: newOrder });
         setCursor(null);
         setOffset(0);
-
+        setSearchInput('')
         queryClient.invalidateQueries({ queryKey: ["contacts"] });
     };
 
@@ -283,7 +283,7 @@ export default function ContactTable() {
         <>
             <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                 <CardContent className="pl-1 md:pl-3 pr-0">
-                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
+                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} searchValue={searchInput} setSearchValue={setSearchInput} />
                     {/* FIRST LOAD */}
                     {isLoading && !contactData.length && (
                         <ContactTableSkeleton />

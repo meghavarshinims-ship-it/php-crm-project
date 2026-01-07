@@ -613,6 +613,7 @@
     "placeholder_tag_name": "Entrer le nom de l'étiquette",
     "add_tag": "Ajouter",
     "tags_required": "Le nom de l'étiquette est requis",
+    "tags_max_length": "25 caractères maximum autorisés",
     "enter_tag_name": "Entrer le nom de l'étiquette",
     "add_new_source": "Ajouter une nouvelle source",
     "create_new_source": "Créer une nouvelle source",
@@ -1558,7 +1559,9 @@
       "product_active_required": "Le statut du produit est requis",
       "product_name_required": "Le nom du produit est requis",
       "product_name_min": "Le nom du produit doit comporter au moins 3 caractères",
-      "product_name_max": "Le nom du produit ne doit pas dépasser 50 caractères"
+      "product_name_max": "Le nom du produit ne doit pas dépasser 50 caractères",
+      "image_type": "Seules les images JPG ou PNG sont autorisées",
+      "image_size": "La taille de l'image doit être inférieure à 2 Mo"
     }
   },
   "sequence": {

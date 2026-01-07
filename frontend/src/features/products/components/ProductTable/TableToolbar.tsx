@@ -1,4 +1,4 @@
-import { Search, Plus, Trash2 } from 'lucide-react'
+import { Search, Trash2, CirclePlus } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
@@ -45,7 +45,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
           <input
             type="text"
-            placeholder={t("common.search_placeholder") || "Search"}
+            placeholder={t("common.search") || "Search"}
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
             className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
@@ -61,7 +61,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
                   className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow h-9 w-9"
                   onClick={handleCreateProduct}
                 >
-                  <Plus className="h-5 w-5" />
+                  <CirclePlus className="h-5 w-5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>

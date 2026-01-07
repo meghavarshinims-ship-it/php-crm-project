@@ -9,9 +9,13 @@ export const getCalendar = async (id: string) => {
   return response.data
 }
 
-export const getAllCalendarsList = async (lang?: string) => {
-  const { data } = await axios.get<ICalendar[]>('/calendars', { params: { lang } })
-  console.log(data);
-  
+export const getAllCalendarsList = async (lang?: string, sort_by: string = "asc") => {
+  const { data } = await axios.get<ICalendar[]>('/calendars', { 
+    params: { 
+      lang,
+      sort_by 
+    } 
+  })
+
   return data
 }

@@ -144,8 +144,8 @@ export const getRegions = async () => {
   return data.data
 }
 
-export const getTags = async (params?: any, lang?: string) => {
-  const { data } = await axios.get(`/tags`, { params: { ...params, lang } })
+export const getTags = async (params?: any, lang?: string, sort_by?: string) => {
+  const { data } = await axios.get(`/tags`, { params: { ...params, lang, sort_by } })
   return data.data
 }
 

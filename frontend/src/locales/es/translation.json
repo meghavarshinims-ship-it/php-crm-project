@@ -490,6 +490,7 @@
     "search": "Buscar",
     "add_contact": "Agregar contacto",
     "add_tags": "Agregar etiquetas",
+    "tags_max_length": "Se permiten un máximo de 25 caracteres",
     "remove_tags": "Eliminar etiquetas",
     "import": "Importar contactos",
     "export": "Exportar contactos",
@@ -1461,7 +1462,9 @@
       "product_active_required": "El estado del producto es obligatorio",
       "product_name_required": "El nombre del producto es obligatorio",
       "product_name_min": "El nombre del producto debe tener al menos 3 caracteres",
-      "product_name_max": "El nombre del producto no debe exceder los 50 caracteres"
+      "product_name_max": "El nombre del producto no debe exceder los 50 caracteres",
+      "image_type": "Solo se permiten imágenes JPG o PNG",
+      "image_size": "El tamaño de la imagen debe ser inferior a 2 MB"
     }
   },
   "sequence": {

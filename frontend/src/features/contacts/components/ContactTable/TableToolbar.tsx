@@ -42,7 +42,7 @@ export const handleSearchContact = async (value: any) => {
     }
 
 }
-export default function TableToolbar({ selectedRowsData, setSelectedRows }: TableToolbarProps) {
+export default function TableToolbar({ selectedRowsData, setSelectedRows , searchValue, setSearchValue }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
     const [openTags, setOpenTags] = useState(false)
@@ -58,7 +58,6 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     const { identifier } = useParams({ strict: false })
     const tag = useContactStore((state) => state.tag)
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
-    const [searchInput, setSearchInput] = useState('')
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
 
     const handleAddContact = () => {
@@ -151,11 +150,11 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            setSearchedValue(searchInput);
+            setSearchedValue(searchValue);
         }, 500);
 
         return () => clearTimeout(delayDebounce);
-    }, [searchInput]);
+    }, [searchValue]);
 
     useEffect(() => {
         const fetchDropdownData = async () => {
@@ -197,7 +196,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
-        setSearchInput('')
+        setSearchValue('')
         handleSearchContact('')
     }, [clearAllFilters])
 
@@ -212,9 +211,9 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                         <Input
                             type="text"
                             placeholder={t("contact.search")}
-                            value={searchInput}
+                            value={searchValue}
                             // onChange={e => setSearchInput(e.target.value)}
-                            onChange={(e) => setSearchInput(e.target.value)}
+                            onChange={(e) => setSearchValue(e.target.value)}
                             // onKeyUp={() => handleSearchContact(searchInput)}
                             // onKeyDown={e => {
                             //     if (e.key === "Enter") handleSearchContact(searchInput)

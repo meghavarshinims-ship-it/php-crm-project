@@ -23,6 +23,12 @@ import {
 import AddScheduleModal from './AddScheduleModal'
 import { useTranslation } from 'react-i18next'
 import MeetingIcon from './MeetingIcon'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 interface MonthViewProps {
   date: Date
@@ -163,9 +169,18 @@ export default function MonthView({ date }: MonthViewProps) {
                               color={event.appointment_color ?? "#4DB251"}
                             />
 
-                            <div className="flex-1 truncate font-semibold">
-                              {event.title}
-                            </div>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="flex-1 truncate font-semibold">
+                                    {event.title}
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {event.title}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
 
                             <div className="font-medium ml-1">
                               {parseTime(event.start_time)}
@@ -196,7 +211,7 @@ export default function MonthView({ date }: MonthViewProps) {
                           }}
                             side={popoverSide}
                             align="center"
-                            className="w-60 bg-white shadow-md border rounded-lg p-[10px] pb-1"
+                            className="w-60 bg-white shadow-md border rounded-lg p-[10px] pb-1 z-[9]"
                           >
                             <div className="mb-2 text-sm font-semibold">
                               {format(day, 'EEEE, MMM d')}
@@ -246,12 +261,14 @@ export default function MonthView({ date }: MonthViewProps) {
         open={openViewDialog}
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
+        onReset={() => {}}
       />
 
       <AddScheduleModal
         open={openAddDialog}
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
+        onReset={() => {}}
       />
 
     </div>
