@@ -208,6 +208,7 @@ export const TagMultiSelect = ({
             setLocalTags(updated as any)
             toast.success("Tag created successfully!", { duration: 3000 })
             queryClient.invalidateQueries({ queryKey: ['tags'] })
+            resetDialog()
             setOpen(false)
             setNewTag("")
         } catch (error) {
@@ -300,6 +301,12 @@ export const TagMultiSelect = ({
         return valueArray.map(v => String(v))
     }, [value])
 
+    const resetDialog = () => {
+        setNewTag("")
+        setError("")
+        setLoading(false)
+    }
+
     return (
         <div>
             <div className='flex items-center justify-between w-full mb-2'>
@@ -337,7 +344,14 @@ export const TagMultiSelect = ({
             {errorMessage && (
                 <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
             )}
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog 
+                open={open} 
+                onOpenChange={(isOpen) => {
+                    setOpen(isOpen)
+                    if (!isOpen) {
+                        resetDialog()
+                    }
+                }}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
                         <DialogTitle>{t("contact.add_new_tag")}</DialogTitle>
@@ -361,7 +375,7 @@ export const TagMultiSelect = ({
                                     : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
-                        {error && <p className="text-red-500 text-sm translate-y-[-15px]">{error}</p>}
+                        {error && <p className="text-red-500 text-xs translate-y-[-15px]">{error}</p>}
                     </div>
 
                     <DialogFooter>

@@ -14,6 +14,8 @@ import {
   getPipelines,
   getStatuses,
 } from '@/api/Opportunity'
+import { SearchableSelect } from "@/components/ui/searchable-dropdown"
+import { useCallback } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Button } from '@/components/ui/button'
@@ -30,7 +32,6 @@ import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -213,6 +214,32 @@ export function AddOpportunityDialog({
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
+
+   // Async pipeline search state
+   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+   const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+
+    const truncate = (text: string, max = 30) =>
+        text.length > max ? text.slice(0, max) + "…" : text;
+
+   // Initialize search results with initial data
+   useEffect(() => {
+       if (pipelines) {
+           setPipelineSearchResults(pipelines.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+       }
+   }, [pipelines]);
+
+   const handlePipelineSearch = useCallback(async (query: string) => {
+       setIsSearchingPipelines(true);
+       try {
+           const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+           setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+       } catch (error) {
+           console.error("Failed to search pipelines", error);
+       } finally {
+           setIsSearchingPipelines(false);
+       }
+   }, [i18n.language]);
 
 
   const formatPhoneNumber = (value: string): string => {
@@ -446,13 +473,10 @@ export function AddOpportunityDialog({
       setValue('opportunity_stage_id', stageId)
     }
     (async function () {
-      if (pipeline && pipeline.id !== 0) {
+      if (type === 'column' && pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
-      } else if (selectedPipeline) {
-        await fetchStagesForPipeline(selectedPipeline)
-        setValue('pipline_id', selectedPipeline.toString())
-      }
+      } 
       setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
@@ -703,41 +727,25 @@ export function AddOpportunityDialog({
                     <Label>
                       {t("opportunity.add_opportunity.label_pipeline")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                     </Label>
-                    <Select
-                      onValueChange={(val) => {
+                    <SearchableSelect
+                      value={formData?.pipline_id?.toString() || ''}
+                       onValueChange={(val) => {
                         handleChange('pipline_id', val)
                         if (val) {
                           fetchStagesForPipeline(Number(val))
-                          // setFormData((prev) => ({ ...prev, stage: "" }));
                         }
-                        // fetchStagesForPipeline(Number(val));
                       }}
-                      //  value={selectedPipeline?.toString() || ""}
-                      value={formData?.pipline_id?.toString() || ''}
-                    >
-                      <SelectTrigger className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}>
-                        <SelectValue placeholder={t("opportunity.add_opportunity.placeholder_pipeline")} />
-                      </SelectTrigger>
-                      <SelectContent >
-                        <SelectGroup>
-                          {pipelines.length > 0 ? (
-                            pipelines.map((pipeline) => (
-                              <SelectItem
-                                key={pipeline.id}
-                                value={pipeline.id.toString()}
-                                className="truncate max-w-[200px]"
-                              >
-                                {pipeline.name}
-                              </SelectItem>
-                            ))
-                          ) : (
-                            <div className='text-muted-foreground px-4 py-2 text-sm'>
-                              {t("opportunity.add_opportunity.no_data_found")}
-                            </div>
-                          )}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                      onSearch={handlePipelineSearch}
+                      searchResults={pipelineSearchResults}
+                      isLoading={isSearchingPipelines}
+                      options={(pipelines || []).map((p) => ({
+                          label: truncate(p.name),
+                          value: p.id.toString(),
+                      }))}
+                      placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
+                      searchPlaceholder={t("common.search_pipeline")}
+                      className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}
+                    />
                     {errors.pipline_id && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />

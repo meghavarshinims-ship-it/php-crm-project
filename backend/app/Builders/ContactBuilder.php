@@ -60,7 +60,7 @@ class ContactBuilder extends Builder
             if ($this->isNumericSearch($search)) {
                 $cleanPhone = preg_replace('/[^0-9]/', '', $search);
                 if (strlen($cleanPhone) >= 3) {
-                    $query->orWhere('phone_no', 'LIKE', '%' . $cleanPhone . '%');
+                    $query->orWhere('phone_no', 'LIKE', $cleanPhone . '%');
                 }
             }
         });
@@ -149,22 +149,29 @@ class ContactBuilder extends Builder
 
     public function whereFirstName($firstName)
     {
-        $this->where('first_name', 'LIKE', '%' . $firstName . '%');
+        // Optimization: Use prefix search to utilize B-Tree index
+        $this->where('first_name', 'LIKE', $firstName . '%');
     }
 
     public function whereLastName($lastName)
     {
-        $this->where('last_name', 'LIKE', '%' . $lastName . '%');
+        // Optimization: Use prefix search to utilize B-Tree index
+        $this->where('last_name', 'LIKE', $lastName . '%');
     }
 
     public function whereEmail($email)
     {
-        $this->where('email', 'LIKE', '%' . $email . '%');
+        // Optimization: Use prefix search to utilize B-Tree index
+        $this->where('email', 'LIKE', $email . '%');
     }
 
     public function wherePhoneNo($phoneNo)
     {
-        $this->where('phone_no', 'LIKE', '%' . $phoneNo . '%');
+        // Optimization: Remove non-numeric chars and use prefix search for index
+        $cleanPhone = preg_replace('/[^0-9]/', '', $phoneNo);
+        if (!empty($cleanPhone)) {
+             $this->where('phone_no', 'LIKE', $cleanPhone . '%');
+        }
     }
 
     // ✅ New: Filter by tag(s)
