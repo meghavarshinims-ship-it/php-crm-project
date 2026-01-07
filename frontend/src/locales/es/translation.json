@@ -490,6 +490,7 @@
     "search": "Buscar",
     "add_contact": "Agregar contacto",
     "add_tags": "Agregar etiquetas",
+    "tags_max_length": "Se permiten un máximo de 25 caracteres",
     "remove_tags": "Eliminar etiquetas",
     "import": "Importar contactos",
     "export": "Exportar contactos",
@@ -1868,7 +1869,8 @@
       "load_more_opportunities_failed": "Error al cargar más oportunidades",
       "reorder_deals_failed": "Error al reordenar las oportunidades",
       "deal_moved_successfully": "Movido correctamente a {{stage}}",
-      "opportunity_stage_update_failed": "Error al actualizar la etapa de la oportunidad"
+      "opportunity_stage_update_failed": "Error al actualizar la etapa de la oportunidad",
+      "search_opportunity": "Buscar por Oportunidad"
     },
     "add_opportunity": {
       "header_contact_details": "Detalles de Contacto",
@@ -1933,7 +1935,8 @@
       "submitting_data": "Enviando datos de oportunidad...",
       "no_opportunities_found": "No se encontraron oportunidades",
       "filter": "Oportunidades filtradas exportadas como archivo CSV",
-      "opportunity_added_successfully": "Oportunidad agregada con éxito"
+      "opportunity_added_successfully": "Oportunidad agregada con éxito",
+      "label_stages": "Número de Etapas"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",

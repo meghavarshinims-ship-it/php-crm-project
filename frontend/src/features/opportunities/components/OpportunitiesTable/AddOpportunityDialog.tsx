@@ -743,7 +743,7 @@ export function AddOpportunityDialog({
                           value: p.id.toString(),
                       }))}
                       placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
-                      searchPlaceholder={t("opportunity.switch_tab.search_pipeline")}
+                      searchPlaceholder={t("common.search_pipeline")}
                       className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}
                     />
                     {errors.pipline_id && (

@@ -29,7 +29,9 @@ class PiplineController extends Controller
             $q->where('user_id', $loggedin_id)
             ->where('record_status', 1)
             ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
-        }])->applyFilters($request->all())
+        }])->when($request->boolean('count'), function ($q) {
+            $q->withCount('stages');
+        })->applyFilters($request->all())
             ->when($role, function ($q) use($role, $loggedin_id) {
                 if($role=='super_admin' || $role=='administrator'){
                 }
