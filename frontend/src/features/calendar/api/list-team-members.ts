@@ -8,6 +8,7 @@ type Params = {
   q?: string
   name?: string
   lang?: string
+  appointment_count?: boolean | number
 }
 
 export const listTeamMembers = async (params: Params,sort_by = "asc",) => {
