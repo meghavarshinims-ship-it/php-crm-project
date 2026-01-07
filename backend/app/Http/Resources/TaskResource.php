@@ -32,7 +32,13 @@ class TaskResource extends JsonResource
                     : null,
                 "due_date" => $this->due_date,
                 'start_time' => $this->start_time, // HH:MM
-                'end_time' => $this->end_time,     // HH:MM
+                'end_time' => $this->end_time,     // HH:MM                
+                "formatted_start_datetime" => ($this->start_date && $this->start_time) 
+                    ? refactorDateTimezone($this->start_date->format('Y-m-d') . ' ' . $this->start_time, "Y-m-d h:i") 
+                    : null,
+                "formatted_end_datetime" => ($this->due_date && $this->end_time)
+                    ? refactorDateTimezone($this->due_date->format('Y-m-d') . ' ' . $this->end_time, "Y-m-d h:i")
+                    : null,
 
                 // appointment datetimes
                 'appointment_start_time' => $this->appointment_start_time ? $this->appointment_start_time : null,
@@ -75,6 +81,13 @@ class TaskResource extends JsonResource
                 "due_date" => $this->due_date,
                 'start_time' => $this->start_time, // HH:MM
                 'end_time' => $this->end_time,     // HH:MM
+                
+                "formatted_start_datetime" => ($this->start_date && $this->start_time) 
+                    ? refactorDateTimezone($this->start_date->format('Y-m-d') . ' ' . $this->start_time, "Y-m-d h:i") 
+                    : null,
+                "formatted_end_datetime" => ($this->due_date && $this->end_time)
+                    ? refactorDateTimezone($this->due_date->format('Y-m-d') . ' ' . $this->end_time, "Y-m-d h:i")
+                    : null,
 
                 // appointment datetimes
                 'appointment_start_time' => $this->appointment_start_time ? $this->appointment_start_time : null,

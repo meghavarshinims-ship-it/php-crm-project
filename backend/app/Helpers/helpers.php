@@ -125,7 +125,7 @@ function getAuditTitle($audit)
             return json_encode($msg);
         }
 
-        foreach ($modified as $field => $change) {
+        foreach ($modified as $field => $change) {            
             $old = $change['old'] ?? [];
             $new = $change['new'] ?? [];
 
@@ -174,6 +174,9 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
+                    if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
+                        return "Contact ".$audit->event;
+                    }
                     return \Illuminate\Support\Str::of($field)
                         ->replace('_', ' ')
                         ->title() . ' updated';
