@@ -10,9 +10,12 @@ import { useCreateSavedRoute } from './hooks/use-saved-routes'
 import { toast } from '@/lib/toast-utils'
 import { format } from 'date-fns'
 import './styles/route-planner.css'
+import { PageHeader } from '@/components/ui/page-header'
+import { useTranslation } from 'react-i18next'
 
 export default function RoutePlanner() {
   const { state, actions } = useRoutePlanner()
+  const {t} = useTranslation()
   const {
     searchQuery,
     selectedLeads,
@@ -278,8 +281,10 @@ export default function RoutePlanner() {
   }
 
   return (
+    <>      
+    <PageHeader>{t("menu.route_planner")}</PageHeader>
     <Main className='h-full overflow-hidden p-0'>
-      <div className='flex flex-col lg:flex-row h-full w-full'>
+      <div className='flex flex-col lg:flex-row h-[calc(100vh-70px)] w-full overflow-y-auto'>
         <LeadListPanel
           leads={filteredLeads}
           selectedLeads={selectedLeads}
@@ -328,5 +333,6 @@ export default function RoutePlanner() {
         </div>
       </div>
     </Main>
+    </>
   )
 }

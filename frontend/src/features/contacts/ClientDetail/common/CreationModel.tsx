@@ -320,22 +320,28 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                         </SelectTrigger>
 
                         <SelectContent>
-                            {fromEmailAccounts.map((acc: any) => (
-                                <SelectItem className="cursor-pointer"
-                                    key={acc.id}
-                                    value={acc.connected_account}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-[#62748e]">{acc.connected_account}</span>
-
-                                        {/* {acc.isActive === 1 && (
-                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
-                                                (Active)
-                                            </span>
-                                        )} */}
-                                    </div>
-                                </SelectItem>
-                            ))}
+                            {fromEmailAccounts && fromEmailAccounts.length > 0 ? (
+                                fromEmailAccounts.map((acc: any) => (
+                                    <SelectItem className="cursor-pointer"
+                                        key={acc.id}
+                                        value={acc.connected_account}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[#62748e]">{acc.connected_account}</span>
+            
+                                            {/* {acc.isActive === 1 && (
+                                                <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                    (Active)
+                                                </span>
+                                            )} */}
+                                        </div>
+                                    </SelectItem>
+                                )
+                            )) : (
+                                <div className="px-4 py-2 text-sm text-gray-500">
+                                    {t("contact.details.sms.emails_not_configured")}
+                                </div>
+                            )}
                         </SelectContent>
                     </Select>
                 )}
@@ -400,7 +406,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
             </div>
             <div className="flex justify-end gap-3 relative">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label={t("contact.details.email_box.smart_assist")} />
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading || !fromEmailAccounts || fromEmailAccounts.length === 0}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -791,7 +797,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                             mode="single"
                             selected={date}
                             onSelect={handleSelect}
-                            //   disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
+                            disabled={(d) => d.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)}
                             month={currentMonth}
                             onMonthChange={handleMonthChangeFromCalendar}
                             modifiersClassNames={{
