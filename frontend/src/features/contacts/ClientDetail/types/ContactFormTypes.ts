@@ -4,7 +4,6 @@ import { Control, FieldPath } from "react-hook-form";
 
 export interface ContactFormValues {
     custom_fields: {
-
         username: string,
         tags: string[],
         personalNo: string,
@@ -15,10 +14,11 @@ export interface ContactFormValues {
         business_email: string,
         home_budget: string,
         preferredArea: string,
-        homeType: string,
+        home_type: string,
         intend_to_buy: string,
         homeRequirement: string,
         employerName: string,
+        employer_name: string,
         job_title: string,
         gender: string,
         business_name: string,
@@ -32,8 +32,11 @@ export interface ContactFormValues {
         relationship: string,
         estimated_move_in: Date | null,
         aboutClient: string,
+        description: string,
         specialInstruction: string,
+        special_instruction: string,
         totalFamilyMembers: string,
+        no_of_people: string,
         knowAboutUs: string,
         businessName: string,
         first_contact_date: Date | null,
@@ -45,7 +48,9 @@ export interface ContactFormValues {
         address: string,
         notes: string,
         currentlyRenting: string,
+        currently_renting: string,
         howManyChildren: string,
+        no_of_children: string,
         realtorName: string,
         realtorEmail: string,
         realtorPhoneNo: string,

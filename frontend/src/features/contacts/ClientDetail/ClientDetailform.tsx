@@ -101,7 +101,7 @@ function ClientDetailSkeleton() {
 }
 
 // Checkbox Row Component
-const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
+const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate = false }: any) => {
     if (isHeader) {
         return (
             <div className="py-2">
@@ -114,8 +114,8 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
         <div className="flex items-center justify-between py-3">
             <label className="text-md text-gray-900 font-semibold">{label}</label>
             <Checkbox
-                checked={checked}
-                onCheckedChange={(e) => onChange(e)}
+                checked={indeterminate ? "indeterminate" : checked}
+                onCheckedChange={() => onChange()}
                 className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
             />
         </div>
@@ -280,50 +280,58 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Populate custom_fields from contact data
         const customFieldsData: Record<string, any> = {};
 
-        // Map all contact properties to custom_fields
+        // Initialize customFieldsData with contact data
         customFieldsData.first_name = contact.first_name || '';
         customFieldsData.last_name = contact.last_name || '';
-        customFieldsData.phone_no = contact.phone_no || '';
-        customFieldsData.phone_number_country_code = contact.phone_number_country_code || '';
-        customFieldsData.home_phone_no = contact.home_phone_no || '';
-        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || '';
         customFieldsData.email = contact.email || '';
-        customFieldsData.business_email = contact.business_email || '';
-        customFieldsData.home_budget = contact.home_budget ? String(contact.home_budget) : '';
-        customFieldsData.home_type = contact.home_type || '';
+        customFieldsData.phone_no = contact.phone_no || '';
+        customFieldsData.phone_number_country_code = contact.phone_number_country_code || '91';
+        customFieldsData.home_phone_no = contact.home_phone_no || '';
+        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || '91';
+        customFieldsData.gender = contact.gender?.toUpperCase() || '';
+        customFieldsData.home_type = contact.home_type?.toUpperCase() || '';
         customFieldsData.intend_to_buy = contact.intend_to_buy || '';
         customFieldsData.employer_name = contact.employer_name || '';
         customFieldsData.social_reference = contact?.social_reference || '';
+        customFieldsData.dnd_all = contact.dnd_all || 0;
+        customFieldsData.dnd_call = contact.dnd_call || 0;
+        customFieldsData.dnd_mail = contact.dnd_mail || 0;
+        customFieldsData.dnd_sms = contact.dnd_sms || 0;
+        customFieldsData.dnd_whatsapp = contact.dnd_whatsapp || 0;
+        customFieldsData.currently_renting = contact.currently_renting === 1 ? 'Yes' : 'No';
+        customFieldsData.no_of_children = contact.no_of_children ? String(contact.no_of_children) : '';
+        customFieldsData.comment = contact.additional_information || '';
+        customFieldsData.description = contact.description || '';
+        customFieldsData.special_instruction = contact.special_instruction || '';
+        customFieldsData.no_of_people = contact.no_of_people ? String(contact.no_of_people) : '';
+        customFieldsData.source_url = contact.source_url || '';
+
+        // Populate both normalized and original keys for location
+        customFieldsData.country = contact.country_id ? String(contact.country_id) : '';
+        customFieldsData.country_id = contact.country_id ? String(contact.country_id) : '';
+        customFieldsData.state = contact.state_id ? String(contact.state_id) : '';
+        customFieldsData.state_id = contact.state_id ? String(contact.state_id) : '';
+        customFieldsData.city = contact.city_id ? String(contact.city_id) : '';
+        customFieldsData.city_id = contact.city_id ? String(contact.city_id) : '';
+
+        customFieldsData.address = contact.address || '';
+        customFieldsData.zip_code = contact.zip_code || '';
+        customFieldsData.dob = contact.dob || null;
+        customFieldsData.owner_id = contact.owner_id ? Number(contact.owner_id) : null;
+        customFieldsData.followers = contact.followers ? contact.followers.map((f: any) => typeof f === 'object' ? f.id : f) : [];
+        customFieldsData.tags = contact.tags ? contact.tags.map((t: any) => typeof t === 'object' ? t.name : t) : [];
+        customFieldsData.source_id = contact.source_id ? String(contact.source_id) : '';
+        customFieldsData.business_email = contact.business_email || '';
+        customFieldsData.home_budget = contact.home_budget ? String(contact.home_budget) : '';
         customFieldsData.job_title = contact.job_title || '';
-        customFieldsData.gender = contact.gender || '';
         customFieldsData.industry = contact.industry || '';
         customFieldsData.business_name = contact.business_name || '';
         customFieldsData.linkedin_url = contact.linkedin_url || '';
         customFieldsData.facebook_url = contact.facebook_url || '';
         customFieldsData.instagram_url = contact.instagram_url || '';
         customFieldsData.estimated_move_in = contact.estimated_move_in ? contact.estimated_move_in.split("T")[0] : null;
-        customFieldsData.aboutClient = contact.description || '';
-        customFieldsData.specialInstruction = contact.special_instruction || '';
-        customFieldsData.totalFamilyMembers = contact.no_of_people ? String(contact.no_of_people) : '';
-        customFieldsData.first_contact_date = contact.first_contact_date && contact.first_contact_date.split('T')[0] || '';
-        customFieldsData.second_contact_date = contact.second_contact_date && contact.second_contact_date.split('T')[0] || '';
-        customFieldsData.country = contact.country_id ? String(contact.country_id) : '';
-        customFieldsData.state = contact.state_id ? String(contact.state_id) : '';
-        customFieldsData.city = contact.city_id ? String(contact.city_id) : '';
-        customFieldsData.zip_code = contact.zip_code || '';
-        customFieldsData.dnd_call = contact.dnd_call ? contact.dnd_call : 0;
-        customFieldsData.dnd_mail = contact.dnd_mail ? contact.dnd_mail : 0;
-        customFieldsData.dnd_sms = contact.dnd_sms ? contact.dnd_sms : 0;
-        customFieldsData.dnd_whatsapp = contact.dnd_whatsapp ? contact.dnd_whatsapp : 0;
-        customFieldsData.currentlyRenting = contact.currently_renting === 1 ? 'Yes' : 'No';
-        customFieldsData.howManyChildren = contact.no_of_children ? String(contact.no_of_children) : '';
-        customFieldsData.comment = contact.additional_information || '';
-        customFieldsData.followers = contact.followers?.map((f: any) => f.id) ?? [];
-        customFieldsData.owner_id = contact.owner_id || '';
-        customFieldsData.source_url = contact.source_url || '';
-        customFieldsData.address = contact.address || '';
-        customFieldsData.dob = contact.dob || null;
-
+        customFieldsData.first_contact_date = contact.first_contact_date ? contact.first_contact_date.split('T')[0] : '';
+        customFieldsData.second_contact_date = contact.second_contact_date ? contact.second_contact_date.split('T')[0] : '';
         // Home requirements
         if (contact.homeRequirements?.length) {
             customFieldsData.homeRequirement = contact.homeRequirements.map((r: any) => String(r.id));
@@ -521,18 +529,25 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             first_contact_date: customFieldsData.first_contact_date
                 ? new Date(customFieldsData.first_contact_date).toISOString().split('T')[0]
                 : null,
-            employer_name: customFieldsData.employerName || '',
-            description: customFieldsData.aboutClient || '',
-            special_instruction: customFieldsData.specialInstruction || '',
-            no_of_people: customFieldsData.totalFamilyMembers || '',
             intend_to_buy: customFieldsData.intend_to_buy || '',
-            no_of_children: customFieldsData.howManyChildren || '',
+            employer_name: customFieldsData.employer_name || '',
+            description: customFieldsData.description || '',
+            special_instruction: customFieldsData.special_instruction || '',
+            no_of_people: customFieldsData.no_of_people || '',
+            no_of_children: customFieldsData.no_of_children || '',
+            currently_renting: customFieldsData.currently_renting === 'Yes' ? 1 : 0,
             tags: customFieldsData.tags || [],
             owner_id: customFieldsData.owner_id,
             followers: customFieldsData.followers || [],
             source_url: customFieldsData.source_url || '',
             address: customFieldsData.address || '',
             dob: customFieldsData.dob || null,
+            home_type: customFieldsData.home_type?.toUpperCase() || '',
+            dnd_all: customFieldsData.dnd_all ?? 0,
+            dnd_call: customFieldsData.dnd_call ?? 0,
+            dnd_mail: customFieldsData.dnd_mail ?? 0,
+            dnd_sms: customFieldsData.dnd_sms ?? 0,
+            dnd_whatsapp: customFieldsData.dnd_whatsapp ?? 0,
         };
 
         // Add all other custom fields
