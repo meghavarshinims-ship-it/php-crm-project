@@ -103,7 +103,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const response = await fetch('https://ipinfo.io/json')
+        const response = await fetch('https://ipinfo.io/json?token=168765ae763d56')
         const data = await response.json()
         if (data.country) {
           const detectedCountry = data.country.toLowerCase()

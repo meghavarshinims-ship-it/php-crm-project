@@ -115,7 +115,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     useEffect(() => {
         const detectUserCountry = async () => {
             try {
-                const resp = await fetch('https://ipinfo.io/json');
+                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56');
                 const data = await resp.json();
                 if (data?.country) {
                     const detected = String(data.country).toLowerCase();
