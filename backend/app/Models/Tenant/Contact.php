@@ -61,6 +61,18 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     protected static function booted()
     {
+        static::updating(function ($contact) {
+            $dirty = $contact->getDirty();
+            $addressFields = ['address', 'city_id', 'state_id', 'zip_code', 'country_id'];
+
+            if (count(array_intersect(array_keys($dirty), $addressFields)) > 0) {
+                // If any address field changed, reset geocoding
+                $contact->geo_status = 'pending';
+                $contact->latitude = null;
+                $contact->longitude = null;
+            }
+        });
+
         static::deleting(function ($contact) {
             if ($contact->isForceDeleting()) {
                 $contact->tags()->detach();
