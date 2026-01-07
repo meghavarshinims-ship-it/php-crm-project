@@ -35,7 +35,7 @@ type Props = {
 const useListTags = (params: any, lang: string) => {
     return useQuery({
         queryKey: ['tags', params, lang],
-        queryFn: async () => getTags(params, lang),
+        queryFn: async () => getTags(params, lang, "asc"),
     })
 }
 
