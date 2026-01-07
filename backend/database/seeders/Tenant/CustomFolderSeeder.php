@@ -126,7 +126,7 @@ class CustomFolderSeeder extends Seeder
                 'custom_folder_key' => 'overview',
                 'key' => 'phone_no',
                 'label' => 'Phone No',
-                'fields' => ["label" => "Phone No", "input_type" => "phone", "placeholder" => "Enter primary number", "country_code" => "country_code", "required" => true, "value" => "", "industry_type" => []],
+                'fields' => ["label" => "Phone No", "input_type" => "phone", "placeholder" => "Enter primary number", "country_code" => "country_code", "required" => ["required_without"=>"email"], "value" => "", "industry_type" => []],
                 'sort_order' => 4,
                 'deletable' => false,
             ],
@@ -142,7 +142,7 @@ class CustomFolderSeeder extends Seeder
                 'custom_folder_key' => 'overview',
                 'key' => 'email',
                 'label' => 'Primary Email',
-                'fields' => ["label" => "Primary Email", "input_type" => "email", "placeholder" => "Enter email address", "required" => true, "value" => "", "verification" => ['api_url' => '/check-email'], "industry_type" => []],
+                'fields' => ["label" => "Primary Email", "input_type" => "email", "placeholder" => "Enter email address", "required" => ["required_without"=>"phone_no"], "value" => "", "verification" => ['api_url' => '/check-email'], "industry_type" => []],
                 'sort_order' => 6,
                 'deletable' => false,
             ],
@@ -430,7 +430,7 @@ class CustomFolderSeeder extends Seeder
             ],
             [
                 'custom_folder_key' => 'general_information',
-                'key' => 'dnd_calls_voicemails',
+                'key' => 'dnd_call',
                 'label' => 'Calls & Voicemails',
                 'fields' => [
                     "label" => "Calls & Voicemails",
@@ -445,7 +445,7 @@ class CustomFolderSeeder extends Seeder
             ],
             [
                 'custom_folder_key' => 'general_information',
-                'key' => 'dnd_email',
+                'key' => 'dnd_mail',
                 'label' => 'Email',
                 'fields' => [
                     "label" => "Email",
@@ -460,7 +460,7 @@ class CustomFolderSeeder extends Seeder
             ],
             [
                 'custom_folder_key' => 'general_information',
-                'key' => 'dnd_text_messages',
+                'key' => 'dnd_sms',
                 'label' => 'Text Messages',
                 'fields' => [
                     "label" => "Text Messages",

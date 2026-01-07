@@ -72,11 +72,14 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "required",
+                    "required_without:phone_no",
+                    "nullable",
                     "email:rfc,dns",
                     Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
                 ],
                 "phone_no" => [
+                    "required_without:email",
+                    "nullable",
                     "min:5",
                     // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                     Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
@@ -243,8 +246,11 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "nullable"],
+                    "required_without:phone_no",
+                    "nullable"
+                ],
                 "phone_no" => [
+                    "required_without:email",
                     "nullable"
                 ],
                 "phone_number_country_code" => [
