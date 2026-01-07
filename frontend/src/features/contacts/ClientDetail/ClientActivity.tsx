@@ -6,7 +6,7 @@ import zoomIcon from "@/assets/zoomIcon.svg";
 import teamsIcon from "@/assets/teamsIcon.svg";
 import addIcon from '@/assets/addAppointmentIcon.svg';
 import calendar from '@/assets/appointmentCalendar.svg';
-import locationIcon from '@/assets/appointmentLocation.svg';
+// import locationIcon from '@/assets/appointmentLocation.svg';
 import selectCalendar from '@/assets/appointmentSelectCalendar.svg';
 import timerIcon from '@/assets/timer.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -315,19 +315,19 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                         </div>
                       )}
 
-                      {item.start_time && (
+                      {item.formatted_start_datetime && (
                         <div className='flex items-center gap-1'>
                           <img src={timerIcon} alt='' className='h-4 w-4' />
                           <p className='whitespace-nowrap text-xs'>
-                            {item.start_time} - {item.end_time}
+                            {item.formatted_start_datetime} - {item.formatted_end_datetime}
                           </p>
                         </div>
                       )}
 
-                      <div className='flex items-center gap-1'>
+                      {/* <div className='flex items-center gap-1'>
                         <img src={locationIcon} alt='' className='h-4 w-4' />
                         <p>{item.meeting_location}</p>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>
