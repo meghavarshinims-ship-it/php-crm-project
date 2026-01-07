@@ -187,7 +187,7 @@ export function CommonTable<TData extends RowData>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className='group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'
+                className='group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5] bg-[#F3F4F8]'
               >
                 {headerGroup.headers.map((header) => (
                   <TableCell
