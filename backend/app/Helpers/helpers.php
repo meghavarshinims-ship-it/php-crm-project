@@ -300,12 +300,33 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'created_by', 'created_ip', 'created_at',
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
-        'record_status', 'last_stage_changed_at'
+        'record_status', 'last_stage_changed_at',
+        'order',
     ];
+
+    // 👇 Add Task-specific fields to ignore
+    if ($classBaseName === 'Task') {
+        $ignoreAuditFields = array_merge($ignoreAuditFields, [
+            'appointment_id', // Ignore appointment ID changes
+            'appointment_start_time', // Ignore appointment time changes
+            'appointment_end_time', // Ignore appointment time changes
+            'task_id', // Ignore task_id field if it exists
+        ]);
+    }
 
     // Filter out ignored fields BEFORE formatting
     $oldValues = array_diff_key($oldValues, array_flip($ignoreAuditFields));
     $newValues = array_diff_key($newValues, array_flip($ignoreAuditFields));
+
+    // Debug for Opportunity audits
+    if ($classBaseName === 'Opportunity' && isset($oldValues['source_id']) || isset($newValues['source_id'])) {
+        \Log::info('Opportunity source_id audit data:', [
+            'old_source_id' => $oldValues['source_id'] ?? null,
+            'new_source_id' => $newValues['source_id'] ?? null,
+            'old_values' => $oldValues,
+            'new_values' => $newValues
+        ]);
+    }
 
     // Format field changes
     $formatChanges = function ($oldValues, $newValues) use ($lookups) {
@@ -321,6 +342,14 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
             $oldFormatted = mapFieldValue($field, $old, $lookups);
             $newFormatted = mapFieldValue($field, $new, $lookups);
+
+            \Log::info("Field change processing:", [
+                'field' => $field,
+                'old' => $old,
+                'new' => $new,
+                'oldFormatted' => $oldFormatted,
+                'newFormatted' => $newFormatted
+            ]);
 
             if ((is_array($old) || is_array($new)) && !in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
                 $changes[] = Str::of($field)->snake()->replace('_', ' ')->title() . " was updated";
@@ -344,6 +373,8 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     $label = 'Opportunity Status';
                 } elseif ($field === 'opportunity_stage_id') {
                     $label = 'Opportunity Stage';
+                } elseif ($field === 'source_id' || $field === 'opportunity_source') {
+                    $label = 'Opportunity Source';
                 } else {
                     $label = Str::of($field)->snake()->replace('_', ' ')->title();
                 }
@@ -375,7 +406,6 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
     switch ($classBaseName) {
         case 'Contact':
-
             if ($isContact) {
                 if ($audit->event === "created") {
                     return "Contact created";
@@ -397,7 +427,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
             } else {
                 if ($audit->event === "created") {
-                    return "Contact {$newValues['first_name']} was created";
+                    return "Contact " . ($newValues['first_name'] ?? 'Unknown') . " was created";
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
@@ -405,33 +435,56 @@ function getDashboardAuditTitle($audit, $isContact=false)
                         if ($newValues["message"] == "Call connected") {
                             return $newValues["message"] . " for contact " . $contact?->first_name;
                         }
+                        // Check for task-related messages
+                        if (strpos($newValues["message"], 'Task Added') !== false) {
+                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task Added";
+                        }
+                        if (strpos($newValues["message"], 'Task updated') !== false) {
+                            return "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: Task updated";
+                        }
                     }
                     return !empty($changes)
-                        ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
-                        : "Contact {$contact?->first_name} was updated";
+                        ? "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated: " . implode(', ', $changes)
+                        : "Contact " . ($contact?->first_name ?? 'Unknown') . " was updated";
                 }
                 if ($audit->event === "deleted") {
-                    return "Contact {$oldValues['first_name']} was deleted";
+                    return "Contact " . ($oldValues['first_name'] ?? 'Unknown') . " was deleted";
                 }
             }
-
-            
             break;
 
         case 'Opportunity':
+            // First check for message field
             if (array_key_exists("message", $newValues)) {
-                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+                $message = $newValues["message"];
+                $oppName = $audit?->auditable?->opportunity_name ?? $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
+                
+                // Clean up the message - remove duplicate "Opportunity" patterns
+                // Remove "Opportunity" from the beginning if followed by space and then "Opportunity" or "was"
+                $message = preg_replace('/^Opportunity\s+(Opportunity|was)/i', '$1', $message);
+                
+                // If message starts with "was updated", prepend "Opportunity"
+                if (preg_match('/^was\s+updated/i', $message)) {
+                    $message = "Opportunity " . $message;
+                }
+                
+                return $message . ' for ' . $oppName;
             }
-            $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
+            
+            $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? $audit?->auditable?->opportunity_name ?? 'Opportunity';
+            
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
             }
+            
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
+                \Log::info('Opportunity changes:', ['changes' => $changes, 'oppName' => $oppName]);
                 return !empty($changes)
                     ? "Opportunity {$oppName} was updated: " . implode(', ', $changes)
                     : "Opportunity {$oppName} was updated";
             }
+            
             if ($audit->event === "deleted") {
                 return "Opportunity {$oppName} was deleted";
             }
@@ -440,7 +493,16 @@ function getDashboardAuditTitle($audit, $isContact=false)
         case 'CalendarAppointment':
             if ($audit->event === "created") {
                 $title = $newValues['title'] ?? $newValues['appointment_title'] ?? 'Appointment';
-                return "Calendar appointment {$title} was created" . ($contact ? " with {$contact->first_name}" : '');
+                return "Calendar appointment {$title} was created";
+            }
+            if ($audit->event === "updated") {
+                $title = $newValues['title'] ?? $newValues['appointment_title'] ?? $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
+                // Simplified message for CalendarAppointment updates
+                return "Calendar appointment {$title} was updated";
+            }
+            if ($audit->event === "deleted") {
+                $title = $oldValues['title'] ?? $oldValues['appointment_title'] ?? 'Appointment';
+                return "Calendar appointment {$title} was deleted";
             }
             break;
 
@@ -466,7 +528,6 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'MessageLog':
-            case 'MessageLog':
             if ($audit->event === "created") {
                 $msg = $newValues['message'] ?? null;
                 $direction = $newValues['direction'] ?? 'outgoing';
@@ -529,19 +590,64 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 return "Call was initiated" . ($contact ? " with {$contact->first_name}" : '');
             }
             break;
+
+        case 'Task':
+            if ($audit->event === "created") {
+                $title = $newValues['title'] ?? 'Task';
+                return "Task {$title} was created" . ($contact ? " for {$contact->first_name}" : '');
+            }
+            if ($audit->event === "updated") {
+                $title = $newValues['title'] ?? $oldValues['title'] ?? 'Task';
+                $changes = $formatChanges($oldValues, $newValues);
+                
+                // If there are no changes (after filtering), don't show the update
+                if (empty($changes)) {
+                    return '';
+                }
+                
+                // Simplified message for Task updates
+                return "Task {$title} was updated" . ($contact ? " for {$contact->first_name}" : '');
+            }
+            if ($audit->event === "deleted") {
+                $title = $oldValues['title'] ?? 'Task';
+                return "Task {$title} was deleted";
+            }
+            break;
+
+        default:
+            return '';
     }
-
-    return "Activity was recorded" . ($contact ? " for {$contact->first_name}" : '');
+    return '';
 }
-
 function preloadAuditLookups()
 {
+    \Log::info('Loading audit lookups...');
+    
+    // Get all lead sources with IDs
+    $leadSources = \App\Models\Tenant\LeadSource::all();
+    
+    // Debug: Show the actual data structure
+    $sourcesArray = [];
+    foreach ($leadSources as $source) {
+        $sourcesArray[$source->id] = $source->name;
+        \Log::info("LeadSource: ID={$source->id}, Name={$source->name}");
+    }
+    
+    // Also try pluck method
+    $pluckedSources = \App\Models\Tenant\LeadSource::pluck('name', 'id')->toArray();
+    \Log::info('Plucked sources array keys:', array_keys($pluckedSources));
+    \Log::info('Plucked sources array:', $pluckedSources);
+    
+    // Use the manually built array to ensure proper structure
+    $sources = $sourcesArray;
+    
     return [
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
         'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
+        'sources'   => $sources,
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
     ];
 }
@@ -558,23 +664,47 @@ function mapFieldValue($field, $value, $lookups)
         $value = [$value];
     }
 
-    $value = array_map(function ($v) {
+    $value = array_map(function ($v) use ($field) {  // 👈 Add $field parameter
+        // Handle currency fields - add $ before the number
+        if (in_array($field, ['opportunity_value', 'value', 'amount', 'price'])) {
+            if (is_numeric($v)) {
+                return '$' . number_format((float)$v, 2);
+            }
+        }
         return is_scalar($v) ? $v : json_encode($v);
-    }, $value);
+    }, $value);  // 👈 Pass $field to the closure
 
     switch ($field) {
         case 'tags':
-            return collect($value)->map(fn($id) => $lookups['tags'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['tags'][$id] ?? $lookups['tags'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'cities':
-            return collect($value)->map(fn($id) => $lookups['cities'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['cities'][$id] ?? $lookups['cities'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'followers':
-            return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['employees'][$id] ?? $lookups['employees'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'opportunity_stage_id':
-            return collect($value)->map(fn($id) => $lookups['stages'][$id] ?? $id)->implode(', ');
-        case 'opportunity_status_id': // ✅ added
-            return collect($value)->map(fn($id) => $lookups['statuses'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'opportunity_status_id':
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['statuses'][$id] ?? $lookups['statuses'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'source_id':
+        case 'opportunity_source': // ✅ ADD THIS - handle both field names
+            return collect($value)->map(function ($id) use ($lookups) {
+                // Try string key first, then integer key
+                return $lookups['sources'][$id] ?? $lookups['sources'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'homeRequirements':
-            return collect($value)->map(fn($id) => $lookups['homeRequirements'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['homeRequirements'][$id] ?? $lookups['homeRequirements'][(int)$id] ?? $id;
+            })->implode(', ');
         default:
             return implode(', ', $value);
     }
