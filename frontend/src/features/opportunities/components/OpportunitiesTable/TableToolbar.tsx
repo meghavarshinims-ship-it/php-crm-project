@@ -246,8 +246,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
-                                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                                    >
+                                        onClick={() => {
+                                            setSearchedValue({ name: '' })
+                                            navigate({ to: `/${identifier}/opportunities/add/pipeline` })
+                                        }}                                    >
                                         <CirclePlus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
