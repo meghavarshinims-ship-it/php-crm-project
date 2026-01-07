@@ -68,7 +68,7 @@ function CalendarHome() {
             {calendarType === 'week' && <WeekView date={currentDate} />}
             {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} />
+          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => {}} />
         </div>
       </Main>
     </>
