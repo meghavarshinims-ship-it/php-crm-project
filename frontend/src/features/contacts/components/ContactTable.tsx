@@ -107,7 +107,7 @@ export default function ContactTable() {
     const industryType = usePermissionStore((state) => state.industryType)
     const [cursor, setCursor] = useState<string | null>(null);
     const [offset, setOffset] = useState(0);
-
+    const [searchInput, setSearchInput] = useState('')
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
 
@@ -240,6 +240,7 @@ export default function ContactTable() {
 
             setContactData(data);
             setCursor(null);
+            setSearchInput('')
         } catch (error) {
             console.error('Error fetching sorted contacts:', error);
         }
@@ -291,7 +292,7 @@ export default function ContactTable() {
         <>
             <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                 <CardContent className="pl-1 md:pl-3 pr-0">
-                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
+                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} searchValue={searchInput}   setSearchValue={setSearchInput} />
                     {isContactsLoading ? (
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">

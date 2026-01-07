@@ -187,8 +187,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/email_summary', [AiMailController::class, 'getAiMailSummary']);
     });
 
+
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/it-matrix/login', [\App\Http\Controllers\Api\ItMatrixController::class, 'login']);
+     Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
 
@@ -307,6 +310,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
+       
+
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
          Route::prefix('whatapp-sequences')->group(function () {
             Route::post('/{id}', [EmailSequenceController::class, 'whatapp']); 

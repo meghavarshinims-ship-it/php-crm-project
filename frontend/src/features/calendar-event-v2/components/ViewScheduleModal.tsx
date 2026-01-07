@@ -51,6 +51,7 @@ interface ViewScheduleModalProps {
     open: boolean
     onClose: () => void
     appointmentId: string | null
+    onReset: () => void
 }
 
 interface Appointment {
@@ -77,6 +78,7 @@ export default function ViewScheduleModal({
     open,
     onClose,
     appointmentId,
+    onReset
 }: ViewScheduleModalProps) {
     const { t } = useTranslation()
     const [openEditModal, setOpenEditModal] = useState(false)
@@ -488,6 +490,7 @@ export default function ViewScheduleModal({
                     isEditMode
                     appointmentId={appointmentId || ""}
                     editData={editData}
+                    onReset= {onReset}
                 />
             </DialogContent>
         </Dialog >

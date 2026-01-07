@@ -66,7 +66,7 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
     return (
         <div className="space-y-3 p-4">
             {/* Header with Date Filter */}
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-4">
                 <div className="flex-1">
                     <DatePicker
                         value={dateFilter}
@@ -100,9 +100,9 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                     <p className="text-sm">{t('route_planner.save_route_hint', 'Try clearing filters or plan a new route')}</p>
                 </div>
             )}
-
+            <div className='max-h-[calc(100vh-280px)] overflow-y-auto flex flex-col gap-[15px]'>
             {!isLoading && routes && routes.length > 0 && routes.map((route: any) => (
-                <Card key={route.id} className="cursor-pointer hover:shadow-md transition-shadow group">
+                <Card key={route.id} className="cursor-pointer hover:shadow-md transition-shadow group py-3">
                     <CardHeader className="p-4 pb-2">
                         <div className="flex items-start justify-between">
                             <div className="flex-1" onClick={() => onLoadRoute(route.id)}>
@@ -189,7 +189,7 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                     </CardContent>
                 </Card>
             ))}
-
+            </div>
             <Dialog open={!!editingRoute} onOpenChange={(open) => !open && setEditingRoute(null)}>
                 <DialogContent>
                     <DialogHeader>
@@ -199,8 +199,8 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSaveRename}>
-                        <div className="py-4">
-                            <Label htmlFor="name" className="text-right pb-2 block">
+                        <div className="pb-4">
+                            <Label htmlFor="name" className="text-left pb-2 block">
                                 {t('common.name', 'Name')}
                             </Label>
                             <Input
@@ -216,9 +216,14 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                                 {t('common.cancel', 'Cancel')}
                             </Button>
                             <Button type="submit" disabled={updateMutation.isPending}>
-                                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                {t('common.save', 'Save')}
+                                {updateMutation.isPending && (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                )}
+                                {updateMutation.isPending
+                                    ? t('common.saving', 'Saving...')
+                                    : t('common.save', 'Save')}
                             </Button>
+
                         </DialogFooter>
                     </form>
                 </DialogContent>

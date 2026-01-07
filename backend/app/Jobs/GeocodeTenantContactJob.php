@@ -47,7 +47,7 @@ class GeocodeTenantContactJob implements ShouldQueue
             $tenantService->switchToTenantDatabase($company);
             DB::reconnect('tenant');
 
-            $contact = Contact::find($this->contactId);
+            $contact = Contact::with(['country', 'state', 'city'])->find($this->contactId);
             if (!$contact) {
                 Log::error("GeocodeTenantContactJob: Contact not found. ID: {$this->contactId} in Company: {$company->identifier}");
                 return;
@@ -68,8 +68,20 @@ class GeocodeTenantContactJob implements ShouldQueue
                 $contact->update(['geo_status' => 'failed']);
                 return;
             }
+            
+            // Build Context for Validation
+            $context = [];
+            if ($contact->country) {
+                $context['country_code'] = $contact->country->iso_code ?? $contact->country->code;
+            }
+            if ($contact->state) {
+                $context['state_name'] = $contact->state->name;
+            }
+            if ($contact->zip_code) {
+                $context['zip'] = $contact->zip_code;
+            }
 
-            $coords = $geocodeService->getLatLng($fullAddress);
+            $coords = $geocodeService->getLatLng($fullAddress, $context);
 
             if ($coords) {
                 $contact->update([
@@ -79,6 +91,7 @@ class GeocodeTenantContactJob implements ShouldQueue
                 ]);
             } else {
                 $contact->update(['geo_status' => 'failed']);
+                Log::warning("GeocodeTenantContactJob: Validation failed for ID: {$contact->id}"); 
             }
 
         } catch (\Exception $e) {

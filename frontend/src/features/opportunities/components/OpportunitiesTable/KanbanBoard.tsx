@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef, useCallback } from "react"
+import { useEffect, useState, useRef, useCallback, useMemo } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -23,7 +23,7 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState"
 import showEmptyIconOpportunity from "@/assets/Opportunity/tableListEmptyOpportunity.svg"
 import { Separator } from "@/components/ui/separator"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query"
 import {
     Tooltip,
     TooltipContent,
@@ -75,7 +75,7 @@ function throttle<T extends (...args: any[]) => any>(
     let timeoutId: NodeJS.Timeout | null = null;
     let lastRan = 0;
 
-    return function (this: any, ...args: Parameters<T>) {
+    return function (this: ThisParameterType<T>, ...args: Parameters<T>) {
         const now = Date.now();
 
         if (now - lastRan >= delay) {
@@ -90,6 +90,7 @@ function throttle<T extends (...args: any[]) => any>(
         }
     };
 }
+
 
 function DraggableCard({ deal }: { deal: Deal }) {
     const navigate = useNavigate();
@@ -165,7 +166,17 @@ function DraggableCard({ deal }: { deal: Deal }) {
 
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center gap-2">
-                            <p className="font-medium text-lg capitalize max-w-[250px] truncate">{deal.opp_name}</p>
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <p className="font-medium text-lg capitalize max-w-[240px] truncate">{deal.opp_name}</p>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {deal.opp_name}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                            
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -331,14 +342,22 @@ function Column({
         onDrop(e, column.title); // Pass stage name instead of ID
     };
 
+    // Keep track of latest props to avoid stale closures in throttled function
+    const latestProps = useRef({ column, onLoadMore });
+    useEffect(() => {
+        latestProps.current = { column, onLoadMore };
+    });
+
     // Throttled load more function (500ms throttle)
-    const throttledLoadMore = useRef(
-        throttle(() => {
+    const throttledLoadMore = useMemo(
+        () => throttle(() => {
+            const { column, onLoadMore } = latestProps.current;
             if (column.hasMore && !column.isLoadingMore) {
                 onLoadMore();
             }
-        }, 500)
-    ).current;
+        }, 500),
+        []
+    );
 
     // Intersection Observer for infinite scroll
     useEffect(() => {
@@ -434,7 +453,7 @@ function Column({
 }
 
 // Transform API data to Deal format
-function transformApiDataToDeal(apiDeal: any): Deal {
+function transformApiDataToDeal(apiDeal: Record<string, any>): Deal {
     return {
         id: String(apiDeal.opportunity_id),
         opp_name: apiDeal.opportunity_name || "Untitled",
@@ -498,14 +517,16 @@ export default function KanbanBoard() {
         enabled: !!selectedPipeline,
     });
 
+    const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters, i18n.language],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters, searchedValue, i18n.language],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
             // ⭐ CHANGED: Use buildApiParams with activeFilters
-            const params = buildApiParams(
+            const params: any = buildApiParams(
                 activeFilters,
                 selectedPipeline,
                 'grid',
@@ -514,12 +535,27 @@ export default function KanbanBoard() {
                 i18n.language
             );
 
+             // Add search value
+             if (searchedValue) {
+                if (typeof searchedValue === 'string') {
+                    params.opportunity_name = searchedValue;
+                } else {
+                    if (searchedValue.opportunity_name) {
+                        params.opportunity_name = searchedValue.opportunity_name;
+                    }
+                    if (searchedValue.name) {
+                        params.name = searchedValue.name;
+                    }
+                }
+             }
+
             const response = await getOpportunitiesByStage(params as any);
             return response;
         },
         enabled: !!selectedPipeline && !!identifier,
         staleTime: 30000,
         refetchOnWindowFocus: false,
+        placeholderData: keepPreviousData,
     });
 
     // Initialize columns from stages and opportunities data
@@ -590,7 +626,7 @@ export default function KanbanBoard() {
 
         try {
             // ⭐ CHANGED: Use buildApiParams with activeFilters
-            const params = buildApiParams(
+            const params: any = buildApiParams(
                 activeFilters,
                 selectedPipeline,
                 'grid',
@@ -598,6 +634,21 @@ export default function KanbanBoard() {
                 nextPage,
                 i18n.language
             );
+            params.stage_id = column.id; // Pass stage_id to trigger specific stage pagination
+
+            // Add search value
+             if (searchedValue) {
+                if (typeof searchedValue === 'string') {
+                    params.opportunity_name = searchedValue;
+                } else {
+                    if (searchedValue.opportunity_name) {
+                        params.opportunity_name = searchedValue.opportunity_name;
+                    }
+                    if (searchedValue.name) {
+                        params.name = searchedValue.name;
+                    }
+                }
+             }
 
             const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
@@ -612,12 +663,16 @@ export default function KanbanBoard() {
 
                 setColumns(prev => prev.map(col => {
                     if (col.title === stageName) {
-                        const updatedDeals = [...col.deals, ...newDeals];
+                         // Deduplicate
+                         const existingIds = new Set(col.deals.map(d => d.id));
+                         const uniqueNewDeals = newDeals.filter(d => !existingIds.has(d.id));
+
+                        const updatedDeals = [...col.deals, ...uniqueNewDeals];
                         return {
                             ...col,
                             deals: updatedDeals,
                             currentPage: nextPage,
-                            hasMore: updatedDeals.length < col.count,
+                            hasMore: uniqueNewDeals.length > 0 && updatedDeals.length < col.count, // Updated condition
                             isLoadingMore: false
                         };
                     }
@@ -630,8 +685,8 @@ export default function KanbanBoard() {
                         : col
                 ));
             }
-        } catch (error) {
-            console.error("Error loading more opportunities:", error);
+        } catch (_error) {
+            // console.error("Error loading more opportunities:", _error);
             toast.error(t("opportunity.kanban_view.load_more_opportunities_failed"), { duration: 3000 });
 
             setColumns(prev => prev.map(col =>
@@ -640,7 +695,7 @@ export default function KanbanBoard() {
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier, activeFilters, i18n.language]);
+    }, [columns, selectedPipeline, identifier, activeFilters, i18n.language, searchedValue, t]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -650,8 +705,8 @@ export default function KanbanBoard() {
                 order: order
             });
         },
-        onError: (error) => {
-            console.error("Reorder error:", error);
+        onError: (_error) => {
+            // console.error("Reorder error:", _error);
             toast.error(t("opportunity.kanban_view.reorder_deals_failed"), { duration: 3000 });
         }
     });
@@ -683,8 +738,8 @@ export default function KanbanBoard() {
             // Refetch to get updated data
             queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
         },
-        onError: (error) => {
-            console.error("Update stage error:", error);
+        onError: (_error) => {
+            // console.error("Update stage error:", _error);
             toast.error(t("opportunity.kanban_view.opportunity_stage_update_failed"), { duration: 3000 });
         }
     });
@@ -926,7 +981,7 @@ export default function KanbanBoard() {
             }
 
         } catch (error) {
-            console.error("Error during drag and drop:", error);
+            // console.error("Error during drag and drop:", error);
             // Revert to previous state on error
             setColumns(previousColumns);
         }
