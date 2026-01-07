@@ -12,6 +12,7 @@ use App\Http\Resources\ContactResource;
 use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
+use App\Models\Tenant\SystemCount;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 use App\Services\EmailSequenceService;
@@ -82,7 +83,7 @@ class ContactsController extends Controller
                     cursor: $currentCursor
                 );
                
-            // Move further back (page 3 → 2 → 1)
+            // Navigate to previous pages iteratively
             
             $currentCursor = $prevPage->previousCursor()?->encode();
         }
@@ -121,9 +122,25 @@ class ContactsController extends Controller
 
         $roleSlug = $user?->role?->slug;
 
-        // Build optimized query
-        $query = Contact::query()
-            ->select([
+        // 🟢 Optimized Query Execution Strategy
+        
+        // 1. Prepare Base Query (Filters only, NO sorting/eager loading yet)
+        // We clone this BASE query for counting to avoid overhead of sorts/joins/selects
+        $baseQuery = Contact::query()
+             // Base Conditions
+            ->where('contacts.record_status', 1)
+             // Role Scoping
+            ->when(
+                $roleSlug === 'general_user',
+                fn ($q) => $q->where('contacts.agent_id', $user->id)
+            );
+         
+        // Apply Filters to Base Query
+        $baseQuery->applyFilters($data);
+        
+        // 2. Prepare Data Query (Add Selects, Eager Loads, Sorting)
+        $dataQuery = clone $baseQuery;
+        $dataQuery->select([
                 'contacts.id',
                 'contacts.first_name',
                 'contacts.last_name',
@@ -138,35 +155,46 @@ class ContactsController extends Controller
                 'contacts.updated_at',
                 'contacts.last_contacted_at',
             ])
-            // Optimized eager loading - only load what's needed
             ->with([
                 'agent' => function ($query) {
-                    $query->select('id', 'first_name', 'last_name', 'profile_picture')
-                        ->withOnly([]); // Prevent loading nested relations
+                    $query->select('id', 'first_name', 'last_name', 'profile_picture')->withOnly([]); 
                 },
                 'tags' => function ($query) {
-                    $query->select('tags.id', 'tags.name')
-                        ->wherePivot('deleted_at', null); // Exclude soft-deleted pivot records
+                    $query->select('tags.id', 'tags.name')->wherePivot('deleted_at', null);
                 },
-                // Optimize media loading
                 'media' => function ($query) {
                     $query->where('collection_name', 'profile')
                         ->select('id', 'model_id', 'model_type', 'file_name', 'disk', 'collection_name');
                 }
-            ]);
-            
-        // Apply custom filters & Base filters
-        $contacts = $query->applyFilters($data)
-            ->where('contacts.record_status', 1)
-            // Role-based filtering
-            ->when(
-                $roleSlug === 'general_user',
-                fn ($q) => $q->where('contacts.agent_id', $user->id)
-            )
-            // Optimize ordering - use indexed column
-            ->orderBy('contacts.id', 'desc') // Changed to DESC for latest first
-            // Use cursor pagination for better performance
-            ->cursorPaginate($limit);
+            ])
+            ->orderBy('contacts.id', 'desc');
+
+        // 3. Execute Data Query
+        $contacts = $dataQuery->cursorPaginate($limit);
+
+        // 4. Execute Count Strategy
+        // Define trigger keys
+        $filterKeys = ['search', 'name', 'sell_through', 'lease_through', 'priorites', 'realtor', 'first_name', 'last_name', 'email', 'phone_no', 'tags'];
+        $hasFilters = collect($data)->only($filterKeys)->filter()->isNotEmpty();
+        $isRestrictedUser = ($roleSlug === 'general_user');
+        
+        $totalContacts = 0;
+
+        if ($hasFilters || $isRestrictedUser) {
+             // Smart Counting
+             $isFirstPage = empty($request->cursor);
+             
+             if ($isFirstPage && !$contacts->hasMorePages()) {
+                 // Optimization: If results fit on one page, just count the array
+                 $totalContacts = $contacts->count();
+             } else {
+                 // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
+                 $totalContacts = $baseQuery->toBase()->count();
+             }
+        } else {
+             // FAST PATH: Global cached count
+             $totalContacts = SystemCount::where('type', 'contact')->value('count') ?? 0;
+        }
 
         // Transform response manually to avoid Resource overhead
         // Optimization: Use scalar values where possible to reduce memory usage in large collections
@@ -225,6 +253,7 @@ class ContactsController extends Controller
                 'next_cursor' => $contacts->nextCursor()?->encode(),
                 'prev_cursor' => $contacts->previousCursor()?->encode(),
                 'has_more'    => $contacts->hasMorePages(),
+                'total_contacts' => (int) $totalContacts,
             ],
             'links'   => [
                 'next' => $contacts->nextPageUrl(),
