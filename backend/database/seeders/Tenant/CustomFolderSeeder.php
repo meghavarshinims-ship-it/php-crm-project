@@ -214,7 +214,7 @@ class CustomFolderSeeder extends Seeder
                 'custom_folder_key' => 'overview',
                 'key' => 'home_type',
                 'label' => 'Home Type',
-                'fields' => ["label" => "Home Type", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select home type", "options" => ["Apartment", "Villa", "House", "Plot"], "api_url" => null, "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+                'fields' => ["label" => "Home Type", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select home type", "options" => [], "api_url" => '/custom-folders/home-types', "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
                 'sort_order' => 15,
                 'deletable' => false,
             ],

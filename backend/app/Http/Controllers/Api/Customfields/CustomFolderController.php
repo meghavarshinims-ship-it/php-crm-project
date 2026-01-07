@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Customfields\CustomFieldsService;
 use Illuminate\Validation\Rule;
 use App\Helpers\DynamicTranslator;
+use App\Enums\ContactHomeTypeEnum;
 
 class CustomFolderController extends Controller
 {
@@ -175,6 +176,27 @@ class CustomFolderController extends Controller
                     ucfirst($case->value),
                     $lang
                 ),
+            ];
+        });
+        return $this->customFieldsService->jsonResponse(
+            $types,
+            'Custom folder types fetched successfully.',
+            'No custom folder types found.'
+        );
+    }
+    public function getHomeTypes(Request $request)
+    {
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
+        $types = collect(ContactHomeTypeEnum::cases())->map(function ($case) use ($lang) {
+            return [
+                $case->value  => DynamicTranslator::auto_translate(
+                    ucfirst(str_replace('_', ' ', $case->value)),
+                    $lang
+                )
             ];
         });
         return $this->customFieldsService->jsonResponse(

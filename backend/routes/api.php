@@ -323,6 +323,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/bulk-delete', [CustomFolderController::class, 'bulkDelete']);
             Route::patch('/bulk-restore', [CustomFolderController::class, 'bulkRestore']);
             Route::get('/trashed', [CustomFolderController::class, 'onlyDeleted']);
+            Route::get('/home-types', [CustomFolderController::class, 'getHomeTypes']);
         });
         Route::apiResource('custom-folders', CustomFolderController::class);
 
