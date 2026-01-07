@@ -1685,10 +1685,10 @@
     "delete_confirmation_multiple_delete": "Are you sure you want to delete",
     "delete_confirmation_multiple_products": "products? This action cannot be undone.",
     "validation": {
-      "product_owner_required": "Product Owner is required",
-      "product_code_required": "Product Code is required",
-      "product_active_required": "Product Active status is required",
-      "product_name_required": "Product Name is required",
+      "product_owner_required": "Product owner is required",
+      "product_code_required": "Product code is required",
+      "product_active_required": "Product active status is required",
+      "product_name_required": "Product name is required",
       "product_name_min": "Product name must be at least 3 characters",
       "product_name_max": "Product name must not exceed 50 characters"
     }
