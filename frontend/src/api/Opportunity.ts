@@ -81,7 +81,7 @@ export const getOpportunityStages = async (pipelineId: number, limit: number | "
   return data.data;
 };
 
-export const getPipelines = async (params?: any, lang?: string) => {
+export const getPipelines = async (params?: any, lang?: string,sort_by = "asc",) => {
   const { data } = await axios.get(`/piplines`, {
     headers: {
       'Content-Type': 'application/json',
@@ -89,6 +89,7 @@ export const getPipelines = async (params?: any, lang?: string) => {
      params: {
       ...params,
       lang, 
+      sort_by,
     },
   })
   return data.data
