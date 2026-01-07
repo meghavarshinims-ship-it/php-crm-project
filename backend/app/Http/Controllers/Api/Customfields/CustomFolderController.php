@@ -202,8 +202,8 @@ class CustomFolderController extends Controller
         });
         return $this->customFieldsService->jsonResponse(
             $types,
-            'Custom folder types fetched successfully.',
-            'No custom folder types found.'
+            'Home types fetched successfully.',
+            'No Home types found.'
         );
     }
     public function bulkUpdate(Request $request)
