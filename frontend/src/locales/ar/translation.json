@@ -1553,7 +1553,9 @@
       "product_active_required": "حالة المنتج مطلوبة",
       "product_name_required": "اسم المنتج مطلوب",
       "product_name_min": "اسم المنتج يجب أن يكون على الأقل 3 أحرف",
-      "product_name_max": "اسم المنتج يجب ألا يتجاوز 50 حرفًا"
+      "product_name_max": "اسم المنتج يجب ألا يتجاوز 50 حرفًا",
+      "image_type": "يُسمح فقط بصور JPG أو PNG",
+      "image_size": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت"
     }
   },
   "sequence": {
