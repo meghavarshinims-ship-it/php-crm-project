@@ -53,7 +53,7 @@ export const SearchableSingleSelect: React.FC<SearchableSingleSelectProps> = ({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn("w-full justify-between bg-white", className)}
+          className={cn("w-full justify-between bg-white font-normal", selectedOption ? "text-black" : "text-gray-500", className)}
           disabled={disabled}
         >
           {selectedOption ? selectedOption.label : placeholder}

@@ -16,7 +16,7 @@ import {
 } from '@/api/Opportunity'
 import { SearchableSelect } from "@/components/ui/searchable-dropdown"
 import { useCallback } from 'react'
-// import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+//import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Button } from '@/components/ui/button'
 import {
@@ -208,9 +208,9 @@ export function AddOpportunityDialog({
   // )
   const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
-  // const selectedPipeline = useOpportunitiesStore(
-  //   (state) => state.selectedPipeline
-  // )
+ /* const selectedPipeline = useOpportunitiesStore(
+    (state) => state.selectedPipeline
+  )*/
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
