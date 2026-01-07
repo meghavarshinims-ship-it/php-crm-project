@@ -2,6 +2,12 @@
 
 import { format, parse } from 'date-fns'
 import { getEventColors } from '../helper'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 interface EventBlockProps {
   event: {
@@ -82,7 +88,17 @@ export default function EventBlock({
         ...style,
       }}
     >
-      <div className="truncate w-full font-bold">{event.title}</div>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="truncate w-full font-bold">{event.title}</div>
+          </TooltipTrigger>
+          <TooltipContent>
+            {event.title}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      
 
       {(viewType === 'day' || viewType === 'week') && showTime && (
         <div className="font-medium text-xs truncate w-full">

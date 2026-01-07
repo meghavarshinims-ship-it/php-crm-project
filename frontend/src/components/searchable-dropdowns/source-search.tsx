@@ -74,9 +74,16 @@ export const SourceSearch = ({
     })
 
   const handleAddSource = async () => {
+    const trimmedSource = newSource.trim()
+
     if (!newSource.trim()) {
       setError(t('common.source_required'))
       return
+    }
+
+    if (trimmedSource.length > 25) {
+        setError(t("contact.tags_max_length"))
+        return
     }
 
     try {
@@ -96,7 +103,7 @@ export const SourceSearch = ({
       toast.success('Source created successfully', { duration: 3000 })
     } catch (error) {
       console.error('Failed to create source:', error)
-      toast.error('Failed to create source')
+      toast.error('Failed to create source', { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -224,7 +231,7 @@ export const SourceSearch = ({
 
           <div className='grid gap-4'>
             <Label htmlFor='newSource' className='translate-y-2'>
-              {t("contact.new_source")}<span className='text-red-500'>*</span>
+              {t("contact.new_source")}<span className='text-red-500 -ml-1.5'>*</span>
             </Label>
             <Input
               id='newSource'

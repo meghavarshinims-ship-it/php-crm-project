@@ -490,6 +490,7 @@
     "search": "Buscar",
     "add_contact": "Agregar contacto",
     "add_tags": "Agregar etiquetas",
+    "tags_max_length": "Se permiten un máximo de 25 caracteres",
     "remove_tags": "Eliminar etiquetas",
     "import": "Importar contactos",
     "export": "Exportar contactos",

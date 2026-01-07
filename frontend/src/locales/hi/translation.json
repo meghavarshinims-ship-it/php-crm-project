@@ -617,6 +617,7 @@
     "placeholder_tag_name": "टैग का नाम दर्ज करें",
     "add_tag": "जोड़ें",
     "tags_required": "टैग नाम आवश्यक है",
+    "tags_max_length": "अधिकतम 25 अक्षर अनुमत हैं",
     "enter_tag_name": "टैग नाम दर्ज करें",
     "add_new_source": "नया स्रोत जोड़ें",
     "create_new_source": "नया स्रोत बनाएं",
