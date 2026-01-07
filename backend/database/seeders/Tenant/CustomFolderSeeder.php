@@ -424,7 +424,7 @@ class CustomFolderSeeder extends Seeder
                 'custom_folder_key' => 'general_information',
                 'key' => 'dnd_all',
                 'label' => 'DND All Channels',
-                'fields' => ["label" => "DND All Channels", "input_type" => "checkbox", "placeholder" => "", "required" => false, "value" => false, "industry_type" => []],
+                'fields' => ["label" => "DND All Channels", "input_type" => "checkbox", "placeholder" => "", "required" => false, "value" => 0, "industry_type" => []],
                 'sort_order' => 7,
                 'deletable' => false,
             ],
@@ -437,7 +437,7 @@ class CustomFolderSeeder extends Seeder
                     "input_type" => "checkbox",
                     "placeholder" => "",
                     "required" => false,
-                    "value" => false,
+                    "value" => 0,
                     "industry_type" => []
                 ],
                 'sort_order' => 8,
@@ -452,7 +452,7 @@ class CustomFolderSeeder extends Seeder
                     "input_type" => "checkbox",
                     "placeholder" => "",
                     "required" => false,
-                    "value" => false,
+                    "value" => 0,
                     "industry_type" => []
                 ],
                 'sort_order' => 9,
@@ -467,7 +467,7 @@ class CustomFolderSeeder extends Seeder
                     "input_type" => "checkbox",
                     "placeholder" => "",
                     "required" => false,
-                    "value" => false,
+                    "value" => 0,
                     "industry_type" => []
                 ],
                 'sort_order' => 10,
@@ -482,7 +482,7 @@ class CustomFolderSeeder extends Seeder
                     "input_type" => "checkbox",
                     "placeholder" => "",
                     "required" => false,
-                    "value" => false,
+                    "value" => 0,
                     "industry_type" => []
                 ],
                 'sort_order' => 11,
