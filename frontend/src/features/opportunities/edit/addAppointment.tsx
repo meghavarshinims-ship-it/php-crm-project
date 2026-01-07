@@ -118,6 +118,8 @@ export default function BookAppointmentForm({
       appointmentId={data?.id}   // only for edit mode
       appointmentSource="Opportunity Source"
       contactId={contactId}
-      opportunityId={opportunityId} />
+      opportunityId={opportunityId} 
+      onReset={() => {}}
+    />
   )
 }

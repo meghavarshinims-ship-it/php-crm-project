@@ -208,9 +208,9 @@ export function AddOpportunityDialog({
   // )
   const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
-  const selectedPipeline = useOpportunitiesStore(
+ /* const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
-  )
+  )*/
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
