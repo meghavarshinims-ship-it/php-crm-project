@@ -237,12 +237,14 @@ export default function DayView({ date }: DayViewProps) {
         open={openViewDialog}
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
+        onReset={() => {}}
       />
 
       <AddScheduleModal
         open={openAddDialog}
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
+        onReset={() => {}}
       />
     </div>
   )
