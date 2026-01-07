@@ -64,6 +64,7 @@ class GeocodePendingContactsCommand extends Command
                 $tenantService->resetToMasterDatabase();
 
                 foreach ($pendingContacts as $contactId) {
+                    $this->info("Dispatching job for contact ID: {$contactId}");
                     GeocodeTenantContactJob::dispatch($company->id, $contactId);
                 }
 

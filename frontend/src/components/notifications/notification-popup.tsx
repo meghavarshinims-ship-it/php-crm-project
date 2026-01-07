@@ -10,9 +10,16 @@ import { NotificationItem } from './notification-item';
 import { useParams } from '@tanstack/react-router';
 import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
 import { useTranslation } from "react-i18next"
+import { useAuth } from '@/context/AuthContext'
 
 export function NotificationPopup() {
   const [open, setOpen] = React.useState(false);
+
+
+  const { company } = useAuth();
+  if (company?.crm_type == 'admin') {
+    return null;
+  }
 
   const {
     notifications,

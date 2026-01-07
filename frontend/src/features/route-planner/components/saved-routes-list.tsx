@@ -199,8 +199,8 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSaveRename}>
-                        <div className="py-4">
-                            <Label htmlFor="name" className="text-right pb-2 block">
+                        <div className="pb-4">
+                            <Label htmlFor="name" className="text-left pb-2 block">
                                 {t('common.name', 'Name')}
                             </Label>
                             <Input
@@ -216,9 +216,14 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                                 {t('common.cancel', 'Cancel')}
                             </Button>
                             <Button type="submit" disabled={updateMutation.isPending}>
-                                {updateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                {t('common.save', 'Save')}
+                                {updateMutation.isPending && (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                )}
+                                {updateMutation.isPending
+                                    ? t('common.saving', 'Saving...')
+                                    : t('common.save', 'Save')}
                             </Button>
+
                         </DialogFooter>
                     </form>
                 </DialogContent>
