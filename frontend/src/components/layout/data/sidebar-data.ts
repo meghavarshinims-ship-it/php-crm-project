@@ -208,7 +208,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: t("menu.route_planner"),
-            url: `/${identifier}/route`,
+            url: `/${identifier}/route/`,
             icon: RoutePlannerIcon,
           },
           {

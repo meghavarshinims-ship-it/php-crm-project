@@ -49,7 +49,7 @@ export default function LanguageSwitcher() {
         <SelectItem className="cursor-pointer data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-900 !rounded-[2px] focus:bg-gray-100" value="en">English</SelectItem>
         {/* <SelectItem value="hi">Hindi</SelectItem> */}
         <SelectItem className="cursor-pointer data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-900 !rounded-[2px] focus:bg-gray-100" value="fr">French</SelectItem>
-        <SelectItem className="cursor-pointer data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-900 !rounded-[2px] focus:bg-gray-100" value="es">Spanish</SelectItem>
+        <SelectItem className="cursor-pointer data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-900 !rounded-[2px] focus:bg-gray-100" value="es">Español</SelectItem>
         <SelectItem className="cursor-pointer data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-900 !rounded-[2px] focus:bg-gray-100" value="pt">Portuguese</SelectItem>
         {/* <SelectItem value="ar">Arabic</SelectItem> */}
       </SelectContent>

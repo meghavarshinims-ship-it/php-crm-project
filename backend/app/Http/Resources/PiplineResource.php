@@ -56,6 +56,7 @@ class PiplineResource extends JsonResource
                 "id" => $this->id,
                 "name" => DynamicTranslator::auto_translate($this->name, $lang),
  
+                "stages_count" => $this->stages_count ?? $this->stages->count() ?? 0,
                 "stages" => $this->relationLoaded('stages')
                     ? OpportunityStageResource::collection($this->stages->sortBy('order')->values())
                     : [],

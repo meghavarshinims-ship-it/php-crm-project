@@ -496,7 +496,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
                 {t("inbox.sending")}
               </>
             ) : (
-              t("inbox.sending")
+              t("contact.details.email_box.send")
             )}
           </button>
         </div>
