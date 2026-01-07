@@ -193,10 +193,11 @@ class CustomFolderController extends Controller
         ]);
         $types = collect(ContactHomeTypeEnum::cases())->map(function ($case) use ($lang) {
             return [
-                $case->value  => DynamicTranslator::auto_translate(
+                'label' => DynamicTranslator::auto_translate(
                     ucfirst(str_replace('_', ' ', $case->value)),
                     $lang
-                )
+                ),
+                'value' => $case->value
             ];
         });
         return $this->customFieldsService->jsonResponse(
