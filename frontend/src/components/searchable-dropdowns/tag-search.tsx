@@ -194,8 +194,14 @@ export const TagMultiSelect = ({
     )
 
     const handleAddTag = async () => {
+        const trimmedTag = newTag.trim()
         if (!newTag.trim()) {
             setError(t("contact.tags_required"))
+            return
+        }
+
+        if (trimmedTag.length > 25) {
+            setError(t("contact.tags_max_length"))
             return
         }
 
@@ -360,7 +366,7 @@ export const TagMultiSelect = ({
 
                     <div className="grid gap-4 py-4">
                         <Label htmlFor="newTag"
-                            className="translate-y-2">{t("opportunity.add_opportunity.select_tags")}<span className='text-red-500'>*</span></Label>
+                            className="translate-y-2">{t("contact.tag_name")}<span className='text-red-500 -ml-1.5'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder={t("contact.enter_tag_name")}

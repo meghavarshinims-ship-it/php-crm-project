@@ -606,6 +606,7 @@
     "placeholder_tag_name": "Introduzir nome da etiqueta",
     "add_tag": "Adicionar",
     "tags_required": "O nome da etiqueta é obrigatório",
+    "tags_max_length": "Máximo de 25 caracteres permitidos",
     "enter_tag_name": "Introduzir nome da etiqueta",
     "add_new_source": "Adicionar Nova Origem",
     "create_new_source": "Criar uma nova origem",

@@ -333,6 +333,26 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
 export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
 
+    useEffect(() => {
+        const main = document.querySelector("main")
+        if (!main) return
+
+        const firstDiv = main.querySelector(":scope > div")
+        if (!firstDiv) return
+
+        if (isOpen) {
+            firstDiv.classList.remove("sticky")
+        } else {
+            firstDiv.classList.add("sticky")
+        }
+
+        // optional cleanup (in case component unmounts while open)
+        return () => {
+            firstDiv.classList.add("sticky")
+        }
+    }, [isOpen])
+
+
     // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state
     // const [owners, setOwners] = useState<string[]>([])

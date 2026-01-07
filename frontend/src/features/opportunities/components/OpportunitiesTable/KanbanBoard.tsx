@@ -165,7 +165,17 @@ function DraggableCard({ deal }: { deal: Deal }) {
 
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center gap-2">
-                            <p className="font-medium text-lg capitalize max-w-[250px] truncate">{deal.opp_name}</p>
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <p className="font-medium text-lg capitalize max-w-[240px] truncate">{deal.opp_name}</p>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {deal.opp_name}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                            
                         </div>
 
                         <div className="flex items-center gap-2">

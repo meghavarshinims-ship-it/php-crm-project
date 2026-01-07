@@ -383,7 +383,26 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                         }}
                     >
                         <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder={t("opportunity.switch_tab.select_a_pipeline")} />
+                            {/* <SelectValue placeholder={t("opportunity.switch_tab.select_a_pipeline")} /> */}
+                            <SelectValue>
+                                {(() => {
+                                    const selectedName =
+                                    pipelineData.find(p => p.id.toString() === selectedPipeline)?.name || ""
+
+                                    const isTruncated = selectedName.length > 20
+
+                                    return (
+                                    <span
+                                        className="block max-w-[150px] truncate"
+                                        title={isTruncated ? selectedName : undefined}
+                                    >
+                                        {selectedPipeline
+                                        ? truncate(selectedName, 20)
+                                        : t("opportunity.switch_tab.select_a_pipeline")}
+                                    </span>
+                                    )
+                                })()}
+                            </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="w-full">
                             <SelectGroup>
