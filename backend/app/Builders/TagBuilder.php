@@ -16,6 +16,17 @@ class TagBuilder extends Builder
 
         return $this->paginate($limit);
     }
+   public function orderByLatestWithName($sort_by)
+    {
+        return $this->orderBy('name', $sort_by);
+    } 
+    
+    
+    public function orderByLatestOnly()
+    {
+        // Just latest without alphabetical sorting
+        return $this->latest();
+    }
 
     public function whereName($name)
     {
@@ -30,6 +41,10 @@ class TagBuilder extends Builder
 
         if ($filters->has('name')) {
             $this->whereName($filters->get('name'));
+        }
+           if ($filters->has('sort_by') && $filters->get('sort_by')) {
+            
+            $this->orderByLatestWithName($filters->get('sort_by','asc'));
         }
 
         return $this;

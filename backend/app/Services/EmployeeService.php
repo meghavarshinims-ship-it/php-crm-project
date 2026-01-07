@@ -34,16 +34,16 @@ class EmployeeService
                 'lang' => $lang,
             ]);
         $user = auth()->user();
- 
+
         $query = Employee::with(["calendar","language",'role','country','city','state','appointments']);
- 
+
         /*if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
             $employee = Employee::find($user->id);
             if($employee){
                 $query->where('id', $employee->id);
             }
         }*/
-       
+    
         // Search by name or email
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -54,25 +54,35 @@ class EmployeeService
                 ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             });
         }
- 
+
         // ✅ Filter by role_name
         if ($roleName = $request->get('role_name')) {
             $query->whereHas('role', function ($roleQuery) use ($roleName) {
                 $roleQuery->where('name', 'LIKE', "%{$roleName}%");
             });
         }
- 
+
         // Filter by is_active
         if (!is_null($request->get('is_active'))) {
             $query->where('is_active', $request->get('is_active'));
         }
 
+        // ✅ Add sort_by parameter for first_name
+        if ($sortBy = $request->get('sort_by')) {
+            if ($sortBy === 'asc' || $sortBy === 'desc') {
+                $query->orderBy('first_name', $sortBy);
+            }
+        } else {
+            // Default sorting if no sort_by parameter
+            $query->orderBy('id', 'desc');
+        }
+
         if($limit == 'all'){
-            $employees = $query->orderBy('id', 'desc')->get();
+            $employees = $query->get();
             return EmployeeResource::collection($employees);
         }
         
-        $employees = $query->orderBy('id', 'desc')->paginate($limit);
+        $employees = $query->paginate($limit);
         return EmployeeResource::collection($employees);
     }
  

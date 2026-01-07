@@ -208,13 +208,14 @@ export const getSources = async (lang?: string) => {
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", }, lang?: string, sort_by = "asc",) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
-      lang
+      lang,
+      sort_by, 
     },
   });
   return data.data;
