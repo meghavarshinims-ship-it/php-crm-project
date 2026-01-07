@@ -385,6 +385,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
+        // const obj = contact.custom_fields;
+        // for (const key in obj) {
+        //     form.setValue(`${key}`, obj[key]);
+        // }
 
         // Set all custom fields at once
         form.setValue('custom_fields', customFieldsData as any);
@@ -550,12 +554,23 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             dnd_whatsapp: customFieldsData.dnd_whatsapp ?? 0,
         };
 
+        const customFieldsPayload: Record<string, any> = {};
+
         // Add all other custom fields
         Object.entries(customFieldsData).forEach(([key, value]) => {
-            if (!payload.hasOwnProperty(key) && value !== undefined && value !== null && value !== '') {
-                payload[key] = value;
+            if (value !== undefined && value !== null && value !== '') {
+                const fieldMeta = customFields.find((f) => f.key === key);
+                if (fieldMeta?.deletable) {
+                    customFieldsPayload[key] = value;
+                } else if (!payload.hasOwnProperty(key)) {
+                    payload[key] = value;
+                }
             }
         });
+
+        if (Object.keys(customFieldsPayload).length > 0) {
+            payload.custom_fields = customFieldsPayload;
+        }
 
         // Add source if exists
         if (customFieldsData.source_id) {

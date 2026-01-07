@@ -372,19 +372,30 @@ function AddContact(): React.ReactElement {
       if (data.profilePicture) {
         formData.append('profile_picture', data.profilePicture)
       }
+      const customFieldsPayload: Record<string, any> = {}
+
       Object.entries(data.custom_fields || {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
-          if (Array.isArray(value)) {
-            value.forEach((v) => formData.append(`${key}[]`, v))
+          const fieldMeta = customFields.find((f) => f.key === key)
+          if (fieldMeta?.deletable) {
+            customFieldsPayload[key] = value
           } else {
-            if (key === "gender") {
-              formData.append(key, value.toUpperCase().trim())
+            if (Array.isArray(value)) {
+              value.forEach((v) => formData.append(`${key}[]`, v))
             } else {
-              formData.append(key, value.toString())
+              if (key === "gender") {
+                formData.append(key, value.toUpperCase().trim())
+              } else {
+                formData.append(key, value.toString())
+              }
             }
           }
         }
       })
+
+      if (Object.keys(customFieldsPayload).length > 0) {
+        formData.append('custom_fields', JSON.stringify(customFieldsPayload))
+      }
       formData.append('is_email_verified', '1')
       formData.append('is_business_email_verified', '1')
 
