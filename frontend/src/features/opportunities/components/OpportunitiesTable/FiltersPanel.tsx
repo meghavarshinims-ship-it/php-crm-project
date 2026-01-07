@@ -221,7 +221,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     }, [isOpen, activeFilters])
     return (
         <div
-            className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
+            className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[50] 
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
         >
             {/* Header - NO CHANGES */}
@@ -319,6 +319,26 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
 export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
 
+    useEffect(() => {
+        const main = document.querySelector("main")
+        if (!main) return
+
+        const firstDiv = main.querySelector(":scope > div")
+        if (!firstDiv) return
+
+        if (isOpen) {
+            firstDiv.classList.remove("sticky")
+        } else {
+            firstDiv.classList.add("sticky")
+        }
+
+        // optional cleanup (in case component unmounts while open)
+        return () => {
+            firstDiv.classList.add("sticky")
+        }
+    }, [isOpen])
+
+
     // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state
     // const [owners, setOwners] = useState<string[]>([])
@@ -363,7 +383,7 @@ export function FiltersPanel({ type, data }: any) {
             {/* Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/40 z-[90]"
+                    className="fixed inset-0 bg-black/40 z-[50]"
                     onClick={() => setIsOpen(false)}
                 />
             )}

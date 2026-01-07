@@ -18,7 +18,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 // import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import {  getPipelines } from "@/api/Opportunity"
+import { getPipelines } from "@/api/Opportunity"
 // import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
@@ -243,8 +243,10 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
-                                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                                    >
+                                        onClick={() => {
+                                            setSearchedValue({ name: '' })
+                                            navigate({ to: `/${identifier}/opportunities/add/pipeline` })
+                                        }}                                    >
                                         <CirclePlus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>

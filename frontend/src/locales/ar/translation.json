@@ -611,6 +611,7 @@
     "placeholder_tag_name": "أدخل اسم العلامة",
     "add_tag": "إضافة",
     "tags_required": "اسم العلامة مطلوب",
+    "tags_max_length": "الحد الأقصى المسموح به هو 25 حرفًا",
     "enter_tag_name": "أدخل اسم العلامة",
     "add_new_source": "إضافة مصدر جديد",
     "create_new_source": "إنشاء مصدر جديد",
