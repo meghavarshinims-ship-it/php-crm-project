@@ -17,14 +17,14 @@ class GeocodePendingContactsCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'contacts:geocode-pending {--limit=100}';
+    protected $signature = 'contacts:geocode-pending {--limit=100} {--tenant= : The identifier of the tenant to process}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Find pending geocoding contacts across all tenants and dispatch jobs';
+    protected $description = 'Find pending geocoding contacts across all tenants (or specific tenant) and dispatch jobs';
 
     /**
      * Execute the console command.
@@ -33,8 +33,18 @@ class GeocodePendingContactsCommand extends Command
     {
         $this->info('Starting geocoding process for pending contacts...');
         $limit = $this->option('limit');
+        $tenantIdentifier = $this->option('tenant');
 
-        $companies = Company::all();
+        if ($tenantIdentifier) {
+            $companies = Company::where('identifier', $tenantIdentifier)->get();
+            if ($companies->isEmpty()) {
+                $this->error("Tenant with identifier '{$tenantIdentifier}' not found.");
+                return 1;
+            }
+            $this->info("Processing specific tenant: {$tenantIdentifier}");
+        } else {
+            $companies = Company::all();
+        }
 
         foreach ($companies as $company) {
             $this->info("Scanning tenant: {$company->identifier}");
