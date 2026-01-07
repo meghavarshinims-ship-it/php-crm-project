@@ -221,7 +221,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     }, [isOpen, activeFilters])
     return (
         <div
-            className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
+            className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[50] 
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
         >
             {/* Header - NO CHANGES */}
@@ -383,7 +383,7 @@ export function FiltersPanel({ type, data }: any) {
             {/* Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/40 z-[90]"
+                    className="fixed inset-0 bg-black/40 z-[50]"
                     onClick={() => setIsOpen(false)}
                 />
             )}

@@ -250,11 +250,11 @@ export default function CreateProduct() {
       if (error?.response?.data?.errors) {
         const errors = error.response.data.errors
         Object.values(errors).forEach((err: any) => {
-          toast.error(Array.isArray(err) ? err[0] : err)
+          toast.error(Array.isArray(err) ? err[0] : err, {duration: 3000})
         })
       } else {
         const errorMessage = error?.response?.data?.message || "Failed to create product"
-        toast.error(errorMessage)
+        toast.error(errorMessage, {duration: 3000})
       }
     } finally {
       setLoading(false)
