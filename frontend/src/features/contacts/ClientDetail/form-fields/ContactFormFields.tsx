@@ -111,7 +111,39 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
 
     // Default country is set to 'in' by default
     useEffect(() => {
+<<<<<<< HEAD
         // onCountryCodeChange can still be used if needed, but we remove the automatic detection
+=======
+        const detectUserCountry = async () => {
+            try {
+                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56');
+                const data = await resp.json();
+                if (data?.country) {
+                    const detected = String(data.country).toLowerCase();
+                    setDefaultCountry(detected || 'in');
+                    if (data?.country_calling_code) {
+                        const dial = String(data.country_calling_code).replace('+', '');
+                        onCountryCodeChange?.(dial);
+                    }
+                }
+            } catch {
+                console.warn(t('form.console.ipDetectionFailed'));
+            }
+        };
+        detectUserCountry();
+    }, [onCountryCodeChange, t]);
+
+    // Fallback: getUserLocation from backend if available
+    useEffect(() => {
+        getUserLocation().then((res) => {
+            if (res?.country?.phone_code) {
+                onCountryCodeChange?.(String(res.country.phone_code));
+            }
+            if (res?.country?.iso2) {
+                setDefaultCountry(res.country.iso2.toLowerCase());
+            }
+        });
+>>>>>>> fd8660e4ac172e1e978e7eaf3f349b3fdae94fb5
     }, [onCountryCodeChange]);
 
     return (

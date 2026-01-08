@@ -215,31 +215,31 @@ export function AddOpportunityDialog({
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
 
-   // Async pipeline search state
-   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
-   const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+  // Async pipeline search state
+  const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+  const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
 
-    const truncate = (text: string, max = 30) =>
-        text.length > max ? text.slice(0, max) + "…" : text;
+  const truncate = (text: string, max = 30) =>
+    text.length > max ? text.slice(0, max) + "…" : text;
 
-   // Initialize search results with initial data
-   useEffect(() => {
-       if (pipelines) {
-           setPipelineSearchResults(pipelines.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
-       }
-   }, [pipelines]);
+  // Initialize search results with initial data
+  useEffect(() => {
+    if (pipelines) {
+      setPipelineSearchResults(pipelines.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+    }
+  }, [pipelines]);
 
-   const handlePipelineSearch = useCallback(async (query: string) => {
-       setIsSearchingPipelines(true);
-       try {
-           const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
-           setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
-       } catch (error) {
-           console.error("Failed to search pipelines", error);
-       } finally {
-           setIsSearchingPipelines(false);
-       }
-   }, [i18n.language]);
+  const handlePipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingPipelines(true);
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+      setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+    } catch (error) {
+      console.error("Failed to search pipelines", error);
+    } finally {
+      setIsSearchingPipelines(false);
+    }
+  }, [i18n.language]);
 
 
   const formatPhoneNumber = (value: string): string => {
@@ -476,7 +476,7 @@ export function AddOpportunityDialog({
       if (type === 'column' && pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
-      } 
+      }
       setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
@@ -560,6 +560,8 @@ export function AddOpportunityDialog({
                           const contact = await getContactById(parseInt(value, 10))
                           setValue('email', contact.email || '')
                           setValue('phone_no', contact.phone_no || '')
+                          setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
+                          setValue('source_id', contact.source_detail?.id || '')
                         } catch (error) {
                           setValue('email', '')
                           setValue('phone_no', '')
@@ -729,7 +731,7 @@ export function AddOpportunityDialog({
                     </Label>
                     <SearchableSelect
                       value={formData?.pipline_id?.toString() || ''}
-                       onValueChange={(val) => {
+                      onValueChange={(val) => {
                         handleChange('pipline_id', val)
                         if (val) {
                           fetchStagesForPipeline(Number(val))
@@ -739,8 +741,8 @@ export function AddOpportunityDialog({
                       searchResults={pipelineSearchResults}
                       isLoading={isSearchingPipelines}
                       options={(pipelines || []).map((p) => ({
-                          label: truncate(p.name),
-                          value: p.id.toString(),
+                        label: truncate(p.name),
+                        value: p.id.toString(),
                       }))}
                       placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
                       searchPlaceholder={t("common.search_pipeline")}

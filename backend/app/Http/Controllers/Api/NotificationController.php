@@ -7,87 +7,259 @@ use App\Http\Requests\NotificationRequest;
 use App\Http\Resources\NotificationResource;
 use App\Models\Tenant\Notification;
 use Illuminate\Http\Request;
+use App\Helpers\DynamicTranslator;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class NotificationController extends Controller
 {
- public function index(Request $request)
-{
-    $limit = $request->get('limit', 15);
-    $user = $request->user();
+    // public function index(Request $request)
+    // {
+    //     $limit = $request->get('limit', 15);
+    //     $user = $request->user();
 
-    // ✅ language params
-    $lang = $request->get('lang', 'en');
-    $translate = $request->get('translation', false);
+    //     // ✅ language params
+    //     $lang = $request->get('lang', 'en');
+    //     $translate = $request->get('translation', false);
 
-    try {
-        $query = Notification::query()
-            ->where('is_active', true)
-            ->where(function ($q) use ($user) {
-                $q->where('assigned_to_user_id', $user->id)
-                  ->orWhere('created_by_user_id', $user->id);
-            })
-            ->applyFilters($request->all());
+    //     try {
+    //         $query = Notification::query()
+    //             ->where('is_active', true)
+    //             ->where(function ($q) use ($user) {
+    //                 $q->where('assigned_to_user_id', $user->id)
+    //                 ->orWhere('created_by_user_id', $user->id);
+    //             })
+    //             ->applyFilters($request->all());
 
-        $notifications = $query
-            ->orderBy('created_at', 'desc')
-            ->paginateData($limit);
+    //         $notifications = $query
+    //             ->orderBy('created_at', 'desc')
+    //             ->paginateData($limit);
 
-        $filteredCollection = $notifications->getCollection()->filter(function ($item) {
-            if (empty($item->related_model) || empty($item->related_model_id)) {
-                return false;
-            }
+    //         $filteredCollection = $notifications->getCollection()->filter(function ($item) {
+    //             if (empty($item->related_model) || empty($item->related_model_id)) {
+    //                 return false;
+    //             }
 
-            $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
-            if (!class_exists($modelClass)) {
-                return false;
-            }
+    //             $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+    //             if (!class_exists($modelClass)) {
+    //                 return false;
+    //             }
 
-            return $modelClass::where('id', $item->related_model_id)->exists();
-        })->values();
+    //             return $modelClass::where('id', $item->related_model_id)->exists();
+    //         })->values();
 
-        $currentPage = $notifications->currentPage();
-        $perPage = $notifications->perPage();
-        $totalFiltered = $filteredCollection->count();
+    //         $currentPage = $notifications->currentPage();
+    //         $perPage = $notifications->perPage();
+    //         $totalFiltered = $filteredCollection->count();
 
-        $paginated = new LengthAwarePaginator(
-            $filteredCollection->forPage($currentPage, $perPage)->values(),
-            $totalFiltered,
-            $perPage,
-            $currentPage,
-            [
-                'path' => request()->url(),
-                'query' => request()->query(),
-            ]
-        );
+    //         $paginated = new LengthAwarePaginator(
+    //             $filteredCollection->forPage($currentPage, $perPage)->values(),
+    //             $totalFiltered,
+    //             $perPage,
+    //             $currentPage,
+    //             [
+    //                 'path' => request()->url(),
+    //                 'query' => request()->query(),
+    //             ]
+    //         );
 
-        $totalUnread = $filteredCollection->filter(function ($item) use ($user) {
-            return !$item->is_read && (
-                $item->assigned_to_user_id == $user->id ||
-                $item->created_by_user_id == $user->id
+    //         $totalUnread = $filteredCollection->filter(function ($item) use ($user) {
+    //             return !$item->is_read && (
+    //                 $item->assigned_to_user_id == $user->id ||
+    //                 $item->created_by_user_id == $user->id
+    //             );
+    //         })->count();
+
+    //         return apiResponse(
+    //             200,
+    //             'Notifications fetched successfully',
+    //             \App\Http\Resources\NotificationResource::collection($paginated)
+    //                 ->additional([
+    //                     'lang' => $lang,
+    //                     'translation' => $translate
+    //                 ]),
+    //             ['total_unread' => $totalUnread]
+    //         );
+
+    //     } catch (\Exception $e) {
+    //         \Log::error('Failed fetching notifications', [
+    //             'error' => $e->getMessage(),
+    //             'user_id' => $user->id ?? null,
+    //         ]);
+
+    //             return apiResponse(500, 'Failed to fetch notifications');
+    //         }
+    // }
+    public function index(Request $request)
+    {
+        $limit = (int) $request->get('limit', 10);
+        $user  = $request->user();
+
+        $lang      = $request->get('lang', 'en');
+        $translate = $request->boolean('translation', false);
+
+        try {
+            /**
+             * STEP 1: FETCH (NO PAGINATION)
+             */
+            $notifications = Notification::query()
+                ->where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                    ->orWhere('created_by_user_id', $user->id);
+                })
+                ->applyFilters($request->all())
+                ->orderByDesc('created_at')
+                ->get();
+
+            /**
+             * STEP 2: FILTER INVALID RELATED MODELS
+             */
+            $filtered = $notifications->filter(function ($item) {
+                if (!$item->related_model || !$item->related_model_id) {
+                    return false;
+                }
+
+                $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+
+                return class_exists($modelClass)
+                    && $modelClass::whereKey($item->related_model_id)->exists();
+            })->values();
+
+            /**
+             * STEP 3: UNREAD COUNT
+             */
+            $totalUnread = $filtered->filter(function ($item) use ($user) {
+                return !$item->is_read && (
+                    $item->assigned_to_user_id == $user->id ||
+                    $item->created_by_user_id == $user->id
+                );
+            })->count();
+
+            /**
+             * STEP 4: TRANSFORM (LIGHTWEIGHT)
+             */
+            $transformed = $filtered->map(function ($item) use ($translate, $lang) {
+
+                $description = $translate && $item->description
+                    ? DynamicTranslator::auto_translate($item->description, $lang)
+                    : $item->description;
+
+                $relatedData = null;
+
+                if ($item->related_model && $item->related_model_id) {
+                    $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+
+                    if (class_exists($modelClass)) {
+                        $model = new $modelClass;
+                        $table = $model->getTable();
+
+                        if (
+                            Schema::hasColumn($table, 'first_name') &&
+                            Schema::hasColumn($table, 'last_name')
+                        ) {
+                            $record = $modelClass::query()
+                                ->select('first_name', 'last_name')
+                                ->find($item->related_model_id);
+
+                            if ($record) {
+                                $relatedData = [
+                                    'first_name' => $record->first_name,
+                                    'last_name'  => $record->last_name,
+                                ];
+                            }
+                        }
+                    }
+                }
+
+                return [
+                    'id'           => $item->id,
+                    'description'  => $description,
+                    'created_at'   => refactorDateTimezoneHuman($item->created_at),
+                    'related_data' => $relatedData,
+                ];
+            });
+
+            /**
+             * STEP 5: MANUAL PAGINATION (CORRECT)
+             */
+            $page   = LengthAwarePaginator::resolveCurrentPage();
+            $total  = $transformed->count();
+            $items  = $transformed->slice(($page - 1) * $limit, $limit)->values();
+
+            $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
+                $items,
+                $total,
+                $limit,
+                $page,
+                [
+                    'path'  => request()->url(),
+                    'query' => request()->query(),
+                ]
             );
-        })->count();
 
-        return apiResponse(
-            200,
-            'Notifications fetched successfully',
-            \App\Http\Resources\NotificationResource::collection($paginated)
-                ->additional([
-                    'lang' => $lang,
-                    'translation' => $translate
-                ]),
-            ['total_unread' => $totalUnread]
-        );
+            return apiResponse(
+                200,
+                'Notifications fetched successfully',
+                $paginated,
+                ['total_unread' => $totalUnread]
+            );
 
-    } catch (\Exception $e) {
-        \Log::error('Failed fetching notifications', [
-            'error' => $e->getMessage(),
-            'user_id' => $user->id ?? null,
-        ]);
+        } catch (\Throwable $e) {
+            \Log::error('Failed fetching lite notifications', [
+                'error'   => $e->getMessage(),
+                'user_id'=> $user->id ?? null,
+            ]);
 
-        return apiResponse(500, 'Failed to fetch notifications');
+            return apiResponse(500, 'Failed to fetch notifications');
+        }
     }
-}
+    public function notificationCount(Request $request)
+    {
+        try {
+            $user = $request->user();
+
+            $count = Notification::query()
+                ->where('is_active', true)
+                ->where('is_read', false)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                    ->orWhere('created_by_user_id', $user->id);
+                })
+                ->whereNotNull('related_model')
+                ->whereNotNull('related_model_id')
+                ->get([
+                    'related_model',
+                    'related_model_id'
+                ])
+                ->filter(function ($item) {
+                    $modelClass = 'App\\Models\\Tenant\\' . $item->related_model;
+
+                    return class_exists($modelClass)
+                        && $modelClass::whereKey($item->related_model_id)->exists();
+                })
+                ->count();
+
+            return apiResponse(
+                200,
+                'Notification count fetched successfully',
+                [
+                    'count' => $count
+                ]
+            );
+
+        } catch (\Throwable $e) {
+            \Log::error('Failed fetching notification count', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id ?? null,
+            ]);
+
+            return apiResponse(
+                500,
+                'Failed to fetch notification count'
+            );
+        }
+    }
 
     public function store(NotificationRequest $request)
     {

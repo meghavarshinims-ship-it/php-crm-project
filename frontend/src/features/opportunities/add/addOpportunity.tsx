@@ -431,6 +431,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                         const contact = await getContactById(parseInt(value, 10))
                         setValue('email', contact.email || '')
                         setValue('phone_no', contact.phone_no || '')
+                        setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
+                        setValue('opportunity_source', contact.source_detail?.id || '')
                       } catch (error) {
                         setValue('email', '')
                         setValue('phone_no', '')

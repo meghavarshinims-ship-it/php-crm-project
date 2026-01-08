@@ -1,18 +1,19 @@
 import * as React from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-notifications';
 import { NotificationItem } from './notification-item';
 import { useParams } from '@tanstack/react-router';
 import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
-  import { useTranslation } from "react-i18next"
+import { useTranslation } from "react-i18next"
 import { useAuth } from '@/context/AuthContext'
+
 export function NotificationPopup() {
+  const [open, setOpen] = React.useState(false);
 
 
   const { company } = useAuth();
@@ -24,16 +25,14 @@ export function NotificationPopup() {
     notifications,
     unreadCount,
     isLoading,
+    isFetching,
     hasMore,
     activeTab,
     setActiveTab,
     loadMore,
     markAsRead,
     markAllAsRead,
-  } = useNotifications();
-
-
-  const [open, setOpen] = React.useState(false);
+  } = useNotifications(open);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
   // adapter to satisfy Tabs onValueChange signature (string) => void
@@ -99,7 +98,7 @@ export function NotificationPopup() {
   const { t } = useTranslation()
 
   return (
-    
+
     <Popover open={open} onOpenChange={setOpen}>
       <LanguageSwitcher />
       <PopoverTrigger asChild>
@@ -137,7 +136,7 @@ export function NotificationPopup() {
                 'py-3 font-medium'
               )}
             >
-                 {t("notification.all")}
+              {t("notification.all")}
             </TabsTrigger>
             <TabsTrigger
               value="unread"
@@ -146,7 +145,7 @@ export function NotificationPopup() {
                 'py-3 font-medium'
               )}
             >
-                {t("notification.unread")}
+              {t("notification.unread")}
             </TabsTrigger>
           </TabsList>
 
@@ -156,17 +155,10 @@ export function NotificationPopup() {
               ref={scrollAreaRef}
               onScroll={handleScroll}
             >
-              {isLoading && notifications.length === 0 ? (
-                <div className="space-y-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-start gap-3 p-4">
-                      <Skeleton className="h-10 w-10 rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                        <Skeleton className="h-3 w-full" />
-                      </div>
-                    </div>
-                  ))}
+              {((isLoading || isFetching) && notifications.length === 0) ? (
+                <div className="flex flex-col items-center justify-center py-12 text-sm text-muted-foreground gap-2">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <span>Loading...</span>
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -182,9 +174,10 @@ export function NotificationPopup() {
                       onClick={() => handleNotificationClick(notification)}
                     />
                   ))}
-                  {isLoading && (
-                    <div className="p-4">
-                      <Skeleton className="h-16 w-full" />
+                  {isFetching && notifications.length > 0 && (
+                    <div className="p-4 flex justify-center items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Loading more...</span>
                     </div>
                   )}
                 </>
@@ -197,17 +190,10 @@ export function NotificationPopup() {
               className="h-[400px]"
               onScroll={handleScroll}
             >
-              {isLoading && notifications.filter(n => !n.is_read).length === 0 ? (
-                <div className="space-y-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-start gap-3 p-4">
-                      <Skeleton className="h-10 w-10 rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-3/4" />
-                        <Skeleton className="h-3 w-full" />
-                      </div>
-                    </div>
-                  ))}
+              {((isLoading || isFetching) && notifications.filter(n => !n.is_read).length === 0) ? (
+                <div className="flex flex-col items-center justify-center py-12 text-sm text-muted-foreground gap-2">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <span>Loading...</span>
                 </div>
               ) : notifications.filter(n => !n.is_read).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -225,9 +211,10 @@ export function NotificationPopup() {
                         onClick={() => handleNotificationClick(notification)}
                       />
                     ))}
-                  {isLoading && (
-                    <div className="p-4">
-                      <Skeleton className="h-16 w-full" />
+                  {isFetching && notifications.filter(n => !n.is_read).length > 0 && (
+                    <div className="p-4 flex justify-center items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Loading more...</span>
                     </div>
                   )}
                 </>

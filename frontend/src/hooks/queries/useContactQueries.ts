@@ -1,5 +1,5 @@
 // src/hooks/queries/useContactQueries.ts (FIXED VERSION)
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import {
     getContactById,
     getAppointments,
@@ -20,7 +20,8 @@ import {
     getTags,
     getRelationships,
     getStatesByCountry,
-    getCitiesByState
+    getCitiesByState,
+    getContactAppointments
 } from '@/api/contact';
 
 // ============================================
@@ -68,6 +69,16 @@ export const useAppointments = (contactId: number, lang?: string) => {
     });
 };
 
+export const useContactAppointments = (contactId: number, lang?: string) => {
+    return useQuery({
+        queryKey: contactKeys.appointments(contactId, lang),
+        queryFn: () => getContactAppointments(contactId, lang),
+        staleTime: 2 * 60 * 1000,
+        enabled: !!contactId,
+    });
+};
+
+
 export const useRecentActivities = (contactId: number, lang?: string) => {
     return useQuery({
         queryKey: contactKeys.activities(contactId, lang),
@@ -77,63 +88,98 @@ export const useRecentActivities = (contactId: number, lang?: string) => {
     });
 };
 
-export const useCallLogs = (contactId: number, lang?: string) => {
-    return useQuery({
+export const useInfiniteCallLogs = (contactId: number, lang?: string, enabled = true) => {
+    return useInfiniteQuery({
         queryKey: contactKeys.callLogs(contactId, lang),
-        queryFn: () => getCallLogs(contactId, lang),
+        queryFn: ({ pageParam = 1 }) => getCallLogs(contactId, { lang, page: pageParam }),
+        getNextPageParam: (lastPage) => {
+            const current = lastPage.current_page || lastPage.meta?.current_page;
+            const last = lastPage.last_page || lastPage.meta?.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
         staleTime: 1 * 60 * 1000,
-        enabled: !!contactId,
+        enabled: !!contactId && enabled,
     });
 };
 
-export const useEmailLogs = (contactId: number, lang?: string) => {
+export const useEmailLogs = (contactId: number, lang?: string, enabled = true) => {
     return useQuery({
         queryKey: contactKeys.emailLogs(contactId, lang),
         queryFn: () => getMailLogs(contactId, lang),
         staleTime: 2 * 60 * 1000,
-        enabled: !!contactId,
+        enabled: !!contactId && enabled,
     });
 };
 
-export const useMessageLogs = (
+export const useInfiniteMessageLogs = (
     contactId: number,
     type: 'SMS' | 'WHATSAPP',
     enabled = true,
     lang?: string
 ) => {
-    return useQuery({
+    return useInfiniteQuery({
         queryKey: contactKeys.messageLogs(contactId, type, lang),
-        queryFn: () => getMessagesLogs(contactId, type, lang),
+        queryFn: ({ pageParam = 1 }) => getMessagesLogs(contactId, type, { lang, page: pageParam }),
+        getNextPageParam: (lastPage) => {
+            const current = lastPage.current_page || lastPage.meta?.current_page;
+            const last = lastPage.last_page || lastPage.meta?.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
         staleTime: 30 * 1000,
-        refetchInterval: 30 * 1000,
         enabled: !!contactId && enabled,
     });
 };
 
-export const useNotes = (contactId: number, lang?: string) => {
-    return useQuery({
+export const useInfiniteNotes = (contactId: number, lang?: string, enabled = true) => {
+    return useInfiniteQuery({
         queryKey: contactKeys.notes(contactId, lang),
-        queryFn: () => getNotes(contactId, 'contact_id', lang),
+        queryFn: ({ pageParam = 1 }) => getNotes(contactId, 'contact_id', { lang, page: pageParam }),
+        getNextPageParam: (lastPage) => {
+            const current = lastPage.current_page || lastPage.meta?.current_page;
+            const last = lastPage.last_page || lastPage.meta?.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
         staleTime: 2 * 60 * 1000,
-        enabled: !!contactId,
+        enabled: !!contactId && enabled,
     });
 };
 
-export const useTasks = (contactId: number, lang?: string) => {
-    return useQuery({
+export const useInfiniteTasks = (contactId: number, lang?: string, enabled = true) => {
+    return useInfiniteQuery({
         queryKey: contactKeys.tasks(contactId, lang),
-        queryFn: () => getTasks(contactId, 'contact_id', lang),
+        queryFn: ({ pageParam = 1 }) => getTasks(contactId, 'contact_id', { lang, page: pageParam }),
+        getNextPageParam: (lastPage) => {
+            const current = lastPage.current_page || lastPage.meta?.current_page;
+            const last = lastPage.last_page || lastPage.meta?.last_page;
+            if (current && last && Number(current) < Number(last)) {
+                return Number(current) + 1;
+            }
+            return undefined;
+        },
+        initialPageParam: 1,
         staleTime: 2 * 60 * 1000,
-        enabled: !!contactId,
+        enabled: !!contactId && enabled,
     });
 };
 
-export const useCanSendCustomMessage = (contactId: number) => {
+export const useCanSendCustomMessage = (contactId: number, enabled = true) => {
     return useQuery({
         queryKey: contactKeys.canSendCustom(contactId),
         queryFn: () => checkCanSendCustomMessage(contactId),
         staleTime: 5 * 60 * 1000,
-        enabled: !!contactId,
+        enabled: !!contactId && enabled,
     });
 };
 

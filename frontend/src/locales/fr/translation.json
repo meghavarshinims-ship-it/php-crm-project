@@ -1560,7 +1560,9 @@
       "product_active_required": "Le statut du produit est requis",
       "product_name_required": "Le nom du produit est requis",
       "product_name_min": "Le nom du produit doit comporter au moins 3 caractères",
-      "product_name_max": "Le nom du produit ne doit pas dépasser 50 caractères"
+      "product_name_max": "Le nom du produit ne doit pas dépasser 50 caractères",
+      "image_type": "Seules les images JPG ou PNG sont autorisées",
+      "image_size": "La taille de l'image doit être inférieure à 2 Mo"
     }
   },
   "sequence": {

@@ -144,16 +144,37 @@ export default function CreateProduct() {
   const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
+  const MAX_IMAGE_SIZE = 2 * 1024 * 1024 // 2MB
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        setProductImagePreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
+    if (!file) return
+
+    const validTypes = ["image/jpeg", "image/png"]
+    if (!validTypes.includes(file.type)) {
+      setErrors(prev => ({
+        ...prev,
+        image: "product_list.validation.image_type",
+      }))
+      e.target.value = ""
+      return
     }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setErrors(prev => ({
+        ...prev,
+        image: "product_list.validation.image_size",
+      }))
+      e.target.value = ""
+      return
+    }
+    setErrors(prev => ({ ...prev, image: "" }))
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      setProductImagePreview(reader.result as string)
+    }
+    reader.readAsDataURL(file)
   }
+
 
   const handleCancel = () => {
     navigate({ to: `/${identifier}/products` })
@@ -164,7 +185,9 @@ export default function CreateProduct() {
   const createProductMutation = useMutation({
     mutationFn: (formData: FormData) => createProduct(formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(['products'])
+      queryClient.invalidateQueries({
+        queryKey: ['products'],
+      })
     },
     onError: (error: any) => {
       console.error(error)
@@ -294,46 +317,6 @@ export default function CreateProduct() {
       </div>
 
       <div className="px-2 space-y-6">
-        {/* Product Image Section - Enhanced */}
-        <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              {t("product_list.label_product_image")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-6">
-              <div className="relative group">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--crm-btn-color)]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
-                <Avatar className="h-28 w-28 rounded-full border-4 border-white shadow-lg ring-2 ring-gray-100 relative z-10">
-                  <AvatarImage src={productImagePreview || "https://skadai.hexagonsolutions.net/static/images/logo-bot-arche-crm-removebg-preview.png"} alt="Product" className="object-cover" />
-                  <AvatarFallback className="bg-gradient-to-br from-blue-100 to-purple-100">
-                    <Package className="h-12 w-12 text-blue-600" />
-                  </AvatarFallback>
-                </Avatar>
-                <label
-                  htmlFor="product-image-upload"
-                  className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--crm-btn-color)] text-white shadow-lg hover:bg-[var(--crm-btnHover-color)] hover:scale-110 transition-transform ring-4 ring-white z-20"
-                >
-                  <Upload className="h-4 w-4" />
-                  <input
-                    id="product-image-upload"
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleImageUpload}
-                    ref={fileInputRef}
-                  />
-                </label>
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-700 mb-1">{t("product_list.label_upload_product_image")}</p>
-                <p className="text-xs text-muted-foreground">{t("product_list.label_upload_product_image_desc")}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Product Information Section - Enhanced */}
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
           <CardHeader>
@@ -342,7 +325,44 @@ export default function CreateProduct() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              <div className="space-y-2">
+                 <div className="flex items-center gap-6">
+                    <div className="relative group z-1">
+                      <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[var(--crm-btn-color)]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity blur-xl"></div>
+                      <Avatar className="h-28 w-28 rounded-full border-4 border-white shadow-lg ring-2 ring-gray-100 relative z-10">
+                        <AvatarImage src={productImagePreview || "https://skadai.hexagonsolutions.net/static/images/logo-bot-arche-crm-removebg-preview.png"} alt="Product" className="object-cover" />
+                        <AvatarFallback className="bg-gradient-to-br from-blue-100 to-purple-100">
+                          <Package className="h-12 w-12 text-blue-600" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <label
+                        htmlFor="product-image-upload"
+                        className="absolute -bottom-1 -right-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--crm-btn-color)] text-white shadow-lg hover:bg-[var(--crm-btnHover-color)] hover:scale-110 transition-transform ring-4 ring-white z-20"
+                      >
+                        <Upload className="h-4 w-4" />
+                        <input
+                          id="product-image-upload"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleImageUpload}
+                          ref={fileInputRef}
+                        />
+                      </label>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-700 mb-1">{t("product_list.label_upload_product_image")}</p>
+                      <p className="text-xs text-muted-foreground">{t("company.form.logo_help")}</p>
+                    </div>
+                  </div>
+                  {errors.image && (
+                      <div className="mt-2 flex items-center gap-1 text-red-500">
+                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                        <span className="text-xs">{t(errors.image)}</span>
+                      </div>
+                    )}
+                </div>
               <div className="space-y-2">
                 <Label htmlFor="product-owner" className="text-sm font-semibold text-black gap-0">
                   {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
@@ -717,12 +737,12 @@ export default function CreateProduct() {
 
         {/* Description Information Section - Enhanced */}
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-          <CardHeader>
+          {/* <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               {t("product_list.header_description_information")}
 
             </CardTitle>
-          </CardHeader>
+          </CardHeader> */}
           <CardContent>
             <div className="">
               <Label htmlFor="description" className="text-sm font-semibold text-black mb-3">

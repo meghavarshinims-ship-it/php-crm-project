@@ -2157,7 +2157,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         : null),
     followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
-    opportunitySource: apiData?.opportunity_source ?? '',
+    opportunitySource: apiData?.contact?.source_detail?.id ?? '',
 
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
@@ -2175,7 +2175,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
     intendedClosingDay: apiData?.intended_closing_day ?? null,
     notesModifiedDate: apiData?.notes_modified_date ?? null,
     attachments: null,
-    source_id: apiData.source_id,
+    source_id: apiData?.contact?.source_detail?.id,
     phone_no: apiData?.contact?.phone_no ?? '',
   }
 }

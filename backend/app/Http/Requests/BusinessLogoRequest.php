@@ -30,6 +30,13 @@ class BusinessLogoRequest extends FormRequest
                 'max:2048'
             ],
             "remove_logo" => ["nullable", "boolean"],
+            "favicon" => [
+                'nullable',
+                'file',
+                'mimes:jpg,png,ico',
+                'max:1024'
+            ],
+            "remove_favicon" => ["nullable", "boolean"],
         ];
     }
 

@@ -23,39 +23,68 @@ class TasksController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
-
+        $traslate = true;
+        if($lang == 'en'){
+            $traslate = false;
+        }
         $request->merge([
-                'translation' => true,
+                'translation' => $traslate,
                 'lang' => $lang,
             ]);
         $user = auth()->user();
         $roleSlug = $user?->role?->slug;
 
-        $query = Task::applyFilters($request->all());
+        $query = Task::query()
+            ->select([
+                'id',
+                'title',
+                'description',
+                'status',
+                'priority',
+                'start_date',
+                'due_date',
+                'start_time',
+                'end_time',
+                'appointment_start_time',
+                'appointment_end_time',
+                'appointment_id',
+                'contact_id',
+                'opportunity_id',
+                'agent_id',
+                'created_by',
+                'created_at',
+            ])
+            ->applyFilters($request->all());
+
+        // 🔐 Role-based access
         if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
-            $query->where(function ($q) use ($user) {
-                $q->where('created_by', $user->id);
-            });
+            $query->where('created_by', $user->id);
         }
+
+        // 🎯 Scope filtering
         if ($request->filled('contact_id')) {
             $query->where('contact_id', $request->contact_id);
         } elseif ($request->filled('opportunity_id')) {
             $query->where('opportunity_id', $request->opportunity_id);
-        } elseif ($request->has('all_tasks')) {
-            $query = $query;
-        } else {
-            $tasks = $query->paginateData($limit);
-
-            $tasks = TaskResource::collection($tasks);
-            // return empty paginated data
-            return apiResponse(200, "Tasks retrieved successfully", $tasks);
+        } elseif (!$request->has('all_tasks')) {
+            // No valid scope → empty response
+            return apiResponse(200, 'Tasks retrieved successfully', []);
         }
 
-        $tasks = $query->paginateData($limit);
+        // ✅ Eager load ONLY required relations & fields
+        $tasks = $query
+            ->with([
+                'contact:id,first_name,last_name',
+                'agent:id,username,first_name,last_name',
+            ])
+            ->latest('created_at')
+            ->paginate($limit);
 
-        $tasks = TaskResource::collection($tasks);
-
-        return apiResponse(200, "Tasks retrived successfully", $tasks);
+        return apiResponse(
+            200,
+            'Tasks retrieved successfully',
+            TaskResource::collection($tasks)
+        );
     }
 
     /**
@@ -65,6 +94,7 @@ class TasksController extends Controller
     {
         try {
             $task = Task::createFromRequest($request);
+            $timezone = $request->timezone ?? config('app.timezone');
             $taskResource = new TaskResource($task);
             try {
                 $this->emailSequenceService->triggerWelcomeEmails('Task Created', 'Task', $taskResource->id);
@@ -73,7 +103,7 @@ class TasksController extends Controller
 
             }
             if ($request->assigned_to) {
-                $appointmentResult = createCalendarAppointmentFromTask($task);
+                $appointmentResult = createCalendarAppointmentFromTask($task,$timezone);
                 if (!$appointmentResult['success']) {
                     return apiResponse(
                         409,
@@ -125,8 +155,9 @@ class TasksController extends Controller
     {
 
         $task->updateFromRequest($request);
-
-        $appointmentResult = updateCalendarAppointmentFromTask($task);
+        $timezone = $request->timezone ?? config('app.timezone');
+        
+        $appointmentResult = updateCalendarAppointmentFromTask($task,$timezone);
 
         // Prepare resource only for response
         $taskResource = new TaskResource($task);
