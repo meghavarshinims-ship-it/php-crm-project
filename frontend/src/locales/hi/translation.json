@@ -617,6 +617,7 @@
     "placeholder_tag_name": "टैग का नाम दर्ज करें",
     "add_tag": "जोड़ें",
     "tags_required": "टैग नाम आवश्यक है",
+    "tags_max_length": "अधिकतम 25 अक्षर अनुमत हैं",
     "enter_tag_name": "टैग नाम दर्ज करें",
     "add_new_source": "नया स्रोत जोड़ें",
     "create_new_source": "नया स्रोत बनाएं",
@@ -2814,7 +2815,8 @@
       "load_more_opportunities_failed": "अधिक अवसर लोड करने में विफल",
       "reorder_deals_failed": "डील्स को पुनः क्रमबद्ध करने में विफल",
       "deal_moved_successfully": "{{stage}} में सफलतापूर्वक स्थानांतरित किया गया",
-      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल"
+      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल",
+       "search_opportunity": "अवसर से खोजें"
     },    
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
@@ -2881,7 +2883,9 @@
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
       "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
-      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया"
+      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया",
+      "label_stages": "चरणों की संख्या"
+
 
     },
     "edit_opportunity": {

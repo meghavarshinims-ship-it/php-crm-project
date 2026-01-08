@@ -606,6 +606,7 @@
     "placeholder_tag_name": "Introduzir nome da etiqueta",
     "add_tag": "Adicionar",
     "tags_required": "O nome da etiqueta é obrigatório",
+    "tags_max_length": "Máximo de 25 caracteres permitidos",
     "enter_tag_name": "Introduzir nome da etiqueta",
     "add_new_source": "Adicionar Nova Origem",
     "create_new_source": "Criar uma nova origem",
@@ -2851,7 +2852,8 @@
       "load_more_opportunities_failed": "Falha ao carregar mais oportunidades",
       "reorder_deals_failed": "Falha ao reordenar negócios",
       "deal_moved_successfully": "Movido com sucesso para {{stage}}",
-      "opportunity_stage_update_failed": "Falha ao atualizar a fase da oportunidade"
+      "opportunity_stage_update_failed": "Falha ao atualizar a fase da oportunidade",
+       "search_opportunity": "Pesquisar por Oportunidade"
     },
     "add_opportunity": {
       "header_contact_details": "Detalhes do Contacto",
@@ -2920,7 +2922,8 @@
       "filter": "Oportunidades filtradas exportadas como CSV",
       "opportunity_added_successfully": "Oportunidade adicionada com sucesso",
       "pipeline_load_failed": "Falha ao carregar dados do gasoduto",
-      "pipeline_updated_successfully": "Pipeline atualizado com sucesso"
+      "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
+      "label_stages": "Número de Estágios"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",

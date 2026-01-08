@@ -35,7 +35,7 @@ function CalendarHome() {
     <>
       <PageHeader>{t('calendar.title')}</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
-        <div className='flex w-full flex-1 flex-col'>
+        <div className='flex w-full flex-1 flex-col z-[99] relative'>
           <Header
             view={calendarType}
             setView={setCalendarType}

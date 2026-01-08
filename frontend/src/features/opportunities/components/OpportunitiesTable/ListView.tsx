@@ -13,6 +13,7 @@ import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptySt
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next'
+import { apiKeyMap } from './FiltersPanel'
 
 export function ListViewSkeleton() {
     return (
@@ -88,6 +89,9 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
+    const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
+    
+    console.log("ListView: Rendered. activeFilters:", activeFilters);
 
     const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const [loading, setLoading] = useState(true);
@@ -106,14 +110,59 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const isInitialLoad = useRef(true);
     const previousFilters = useRef({
         searchedValue: JSON.stringify(searchedValue),
-        selectedPipeline
+        selectedPipeline,
+        activeFilters: JSON.stringify(activeFilters)
     });
 
+
+
     // ✅ Memoize filters to prevent unnecessary re-renders
-    const oppFilters = useMemo(() => ({
-        search: searchedValue,
-        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
-    }), [searchedValue, selectedPipeline]);
+    const oppFilters = useMemo(() => {
+        console.log("ListView: oppFilters memo updating. activeFilters:", activeFilters);
+        return {
+            search: searchedValue,
+            selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
+            ...activeFilters // Include activeFilters
+        };
+    }, [searchedValue, selectedPipeline, activeFilters]);
+
+    // ...
+
+    // ✅ Improved buildParams functions with proper search handling
+    const buildOpportunityParams = useCallback((currentFilters: any) => {
+        let params: any = {};
+
+        // Handle pipeline filter
+        if (currentFilters?.selectedPipeline) {
+            params.pipline_id = currentFilters.selectedPipeline;
+        }
+
+        // Handle active filters (using apiKeyMap)
+        Object.keys(apiKeyMap).forEach((label) => {
+             // currentFilters might contain keys like "Owner", "Status" directly because we spread them in oppFilters
+             if (currentFilters[label] && currentFilters[label].length > 0) {
+                 const apiKey = apiKeyMap[label];
+                 params[apiKey] = currentFilters[label];
+             }
+        });
+
+        // Handle search - check if search is an object with properties
+        if (currentFilters?.search) {
+            if (typeof currentFilters.search === 'object') {
+                // If it's an object, spread all its properties into params
+                Object.entries(currentFilters.search).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params[key] = value;
+                    }
+                });
+            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
+                // If it's a string, use it as opportunity_name
+                params.opportunity_name = currentFilters.search;
+            }
+        }
+
+        return params;
+    }, []);
 
     const pipFilters = useMemo(() => ({
         search: searchedValue,
@@ -142,35 +191,10 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         });
     };
 
-    // ✅ Improved buildParams functions with proper search handling
-    const buildOpportunityParams = useCallback((currentFilters: any) => {
-        let params: any = {};
 
-        // Handle pipeline filter
-        if (currentFilters?.selectedPipeline) {
-            params.pipline_id = currentFilters.selectedPipeline;
-        }
-
-        // Handle search - check if search is an object with properties
-        if (currentFilters?.search) {
-            if (typeof currentFilters.search === 'object') {
-                // If it's an object, spread all its properties into params
-                Object.entries(currentFilters.search).forEach(([key, value]) => {
-                    if (value !== undefined && value !== null && value !== '') {
-                        params[key] = value;
-                    }
-                });
-            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
-                // If it's a string, use it as opportunity_name
-                params.opportunity_name = currentFilters.search;
-            }
-        }
-
-        return params;
-    }, []);
 
     const buildPipelineParams = useCallback((currentFilters: any) => {
-        let params: any = {};
+        let params: any = { count: true };
 
         // Handle pipeline filter
         if (currentFilters?.selectedPipeline) {
@@ -229,21 +253,33 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
 
         // Check if filters actually changed (stringify for deep comparison)
         const currentSearchString = JSON.stringify(searchedValue);
+        const currentActiveFilters = JSON.stringify(activeFilters);
+        
+        console.log("ListView: useEffect checking filters.", {
+            prevSearch: previousFilters.current.searchedValue,
+            currSearch: currentSearchString,
+            prevActive: previousFilters.current.activeFilters,
+            currActive: currentActiveFilters
+        });
+
         const filtersChanged =
             previousFilters.current.searchedValue !== currentSearchString ||
-            previousFilters.current.selectedPipeline !== selectedPipeline;
+            previousFilters.current.selectedPipeline !== selectedPipeline ||
+            previousFilters.current.activeFilters !== currentActiveFilters;
 
         if (filtersChanged) {
+            console.log("ListView: Filters changed! Invalidating queries.");
             previousFilters.current = {
                 searchedValue: currentSearchString,
-                selectedPipeline
+                selectedPipeline,
+                activeFilters: currentActiveFilters
             };
             setPage(1);
             queryClient.invalidateQueries({
                 queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]
             });
         }
-    }, [searchedValue, selectedPipeline, queryClient, tabsValue]);
+    }, [searchedValue, selectedPipeline, activeFilters, queryClient, tabsValue]);
 
     // ✅ Handle reload flag separately (for manual refresh)
     useEffect(() => {
@@ -283,7 +319,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
+
                             {opportunitiesData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                     <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>

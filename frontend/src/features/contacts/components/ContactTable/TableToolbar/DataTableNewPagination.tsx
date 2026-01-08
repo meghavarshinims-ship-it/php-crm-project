@@ -207,7 +207,7 @@ export function DataTableNewPagination<TRow = any>({
             <div className="text-[#64748B] font-semibold">
                 {metaQuery.isLoading
                     ? t('common.loading')
-                    : `${t('common.showing')} ${offset + 1}–${offset + table.getRowModel().rows.length} ${t('common.result')} `}
+                    : `${t('common.showing')} ${offset + 1}–${offset + table.getRowModel().rows.length} ${t('pagination.results')} `}
             </div>
         </div>
     );

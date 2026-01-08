@@ -97,6 +97,7 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\ResellerController;
+use App\Http\Controllers\Api\StripeConnectController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
 
@@ -190,7 +191,8 @@ Route::prefix('v1')->group(function () {
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/it-matrix/login', [\App\Http\Controllers\ItMatrixController::class, 'login']);
+    Route::post('/it-matrix/login', [\App\Http\Controllers\Api\ItMatrixController::class, 'login']);
+     Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\Api\ItMatrixController::class, 'importMatrix']);
     //Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'test']);
 
 
@@ -309,7 +311,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
             
         });
-        Route::post('/it-matrix/import-matrix', [\App\Http\Controllers\ItMatrixController::class, 'importMatrix']);
+       
 
         Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
          Route::prefix('whatapp-sequences')->group(function () {

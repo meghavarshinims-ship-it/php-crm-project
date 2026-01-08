@@ -48,4 +48,7 @@ export interface Pipeline {
     id: number
     name: string
     profile_picture: string
+    formatted_created_at?: string
+    formatted_updated_at?: string
+    stages_count?: number
 }

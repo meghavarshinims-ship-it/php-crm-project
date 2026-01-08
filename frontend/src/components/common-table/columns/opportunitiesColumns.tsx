@@ -77,11 +77,12 @@ function DialogDemo({ open, setOpen, pipeline }: any) {
   }, [open])
   
   useEffect(() => {
+    if(!open) return;
     const delay = setTimeout(() => {
       fetchUsers(search, false)
     }, 400)
     return () => clearTimeout(delay)
-  }, [search])
+  }, [search, open])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -452,6 +453,27 @@ export const getPipelineColumns = ({
                     </div>
                 )
             }
+        },
+        {
+            accessorKey: 'Stages',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.label_stages")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E] pl-4">{row.original.stages_count || 0}</div>
+            ),
+        },
+        {
+            accessorKey: 'Created On',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.created_on")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.formatted_created_at || '-'}</div>
+            ),
+        },
+        {
+            accessorKey: 'Updated On',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.updated_on")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.formatted_updated_at || '-'}</div>
+            ),
         },
         {
             accessorKey: 'Action',

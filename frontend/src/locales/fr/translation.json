@@ -613,6 +613,7 @@
     "placeholder_tag_name": "Entrer le nom de l'étiquette",
     "add_tag": "Ajouter",
     "tags_required": "Le nom de l'étiquette est requis",
+    "tags_max_length": "25 caractères maximum autorisés",
     "enter_tag_name": "Entrer le nom de l'étiquette",
     "add_new_source": "Ajouter une nouvelle source",
     "create_new_source": "Créer une nouvelle source",
@@ -2782,7 +2783,8 @@
       "load_more_opportunities_failed": "Échec du chargement de plus d’opportunités",
       "reorder_deals_failed": "Échec du réordonnancement des opportunités",
       "deal_moved_successfully": "Déplacé avec succès vers {{stage}}",
-      "opportunity_stage_update_failed": "Échec de la mise à jour de l’étape de l’opportunité"
+      "opportunity_stage_update_failed": "Échec de la mise à jour de l’étape de l’opportunité",
+       "search_opportunity": "Rechercher par Opportunité"
     },
     "add_opportunity": {
       "header_contact_details": "Détails du Contact",
@@ -2848,7 +2850,9 @@
       "submitting_data": "Envoi des données d'opportunité...",
       "no_opportunities_found": "Aucune opportunité trouvée",
       "filter": "Opportunités filtrées exportées en fichier CSV",
-      "opportunity_added_successfully": "Opportunité ajoutée avec succès"
+      "opportunity_added_successfully": "Opportunité ajoutée avec succès",
+      "label_stages": "Nombre d'Étapes"
+
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

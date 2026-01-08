@@ -412,15 +412,14 @@ export default function CreateTemplate(type: any) {
         <>
         <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
             <DialogContent className="sm:max-w-md">
-                <p className="text-sm text-gray-600">
+                <p className="text-[15px] text-gray-600">
                     Your WhatsApp templates will be reflected after Meta review.
-                    Once Meta checks the template, it may take up to <b>24 hours</b>
-                    to become active.
+                    Once Meta checks the template, it may take up to <b>24 hours</b>&nbsp;to become active.
                 </p>
 
-                <DialogFooter className="mt-4 flex justify-end">
+                <DialogFooter className="flex justify-end">
                     <Button
-                        className="bg-green-600 text-white hover:bg-green-700"
+                        className="text-white"
                         onClick={() => {
                             setShowSuccessModal(false);
                             window.history.back();

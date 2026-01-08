@@ -4,7 +4,7 @@ import { SearchBar } from './search-bar'
 import { LeadCard } from './lead-card'
 import { Button } from '@/components/ui/button'
 import { RouteSummaryCard } from './route-summary-card'
-import { RotateCcw, Filter, ArrowUpDown, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { RotateCcw, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
 import { format, addDays, subDays } from 'date-fns'
@@ -163,7 +163,9 @@ export function LeadListPanel({
   // Apply time filter
   if (timeFilter !== 'all') {
     filteredLeads = filteredLeads.filter((lead) => {
-      const [hours] = lead.timeAvailability.start.split(':').map(Number)
+      const timeStart = lead.timeAvailability?.start
+      if (!timeStart) return true // Keep if data missing
+      const [hours] = timeStart.split(':').map(Number)
       if (timeFilter === 'morning') return hours < 12
       if (timeFilter === 'afternoon') return hours >= 12
       return true
@@ -215,7 +217,7 @@ export function LeadListPanel({
     <div className='flex h-full w-full lg:w-[400px] xl:w-[450px] flex-col border-r border-b lg:border-b-0 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'>
       <Tabs defaultValue='appointments' className='flex-1 flex flex-col h-full'>
         {/* Header */}
-        <div className='bg-gradient-to-br from-slate-50 via-white to-slate-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/50 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4 sm:py-6 shadow-sm'>
+        <div className='bg-gradient-to-br from-slate-50 via-white to-slate-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/50 border-b border-slate-200 dark:border-slate-800 px-4 px-4 pt-4 pb-3  shadow-sm'>
           {/* Title Section */}
           <div className='mb-4'>
             {showNearbyPanel ? (
@@ -243,7 +245,7 @@ export function LeadListPanel({
               </div>
             ) : (
               <div className='mb-2'>
-                <h1 className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight'>
+                <h1 className='text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3'>
                   {format(targetDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') ? "Today's Appointments" : "Scheduled Appointments"}
                 </h1>
 
@@ -287,7 +289,7 @@ export function LeadListPanel({
                     <ChevronRight className='h-4 w-4' />
                   </Button>
                 </div>
-                <p className='text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium'>
+                <p className='text-xs text-slate-500 dark:text-slate-400 mt-3 font-medium'>
                   Organize your route effectively
                 </p>
               </div>
@@ -302,7 +304,7 @@ export function LeadListPanel({
 
         <TabsContent value="appointments" className="flex-1 flex flex-col min-h-0 m-0 data-[state=inactive]:hidden">
           {/* Search Bar - Moved inside tab content */}
-          <div className='px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50'>
+          <div className='px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50'>
             <SearchBar
               value={searchQuery}
               onChange={onSearchChange}
@@ -311,7 +313,7 @@ export function LeadListPanel({
           </div>
 
           {/* Action Buttons */}
-          <div className='px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800'>
+          <div className='px-4 py-3 border-b border-slate-100 dark:border-slate-800'>
             <div className='space-y-2'>
               <div className="relative group w-full">
                 <Button
@@ -353,7 +355,7 @@ export function LeadListPanel({
                     // The button click just calls `onPlanRoute`.
                   }}
                   disabled={selectedLeads.length === 0 || isCalculating || !!locationError || !userLocation}
-                  className='w-full h-11 sm:h-12 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base font-semibold rounded-xl border-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none'
+                  className='w-full h-[38px] py-2 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base font-semibold rounded-[6px] border-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none'
                   size='lg'
                 >
                   {isCalculating ? (
@@ -405,9 +407,9 @@ export function LeadListPanel({
                   onClick={onReset}
                   variant='ghost'
                   size='sm'
-                  className='w-full mt-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  className='w-full text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 >
-                  <RotateCcw className='h-4 w-4 mr-2' />
+                  <RotateCcw className='h-4 w-4 mr-1' />
                   Reset
                 </Button>
               )}
@@ -418,11 +420,11 @@ export function LeadListPanel({
           {!currentRoute && (
             <div className='border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-50/50 to-white dark:from-slate-900 dark:to-slate-800/50 px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3'>
               {/* Filter Section */}
-              <div className='flex items-center gap-2.5 flex-1 sm:flex-initial'>
-                <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
+              <div className='flex items-center gap-2.5 sm:w-1/2'>
+                {/* <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
                   <Filter className='h-4 w-4 text-primary' />
-                </div>
-                <div className='relative flex-1 sm:flex-initial sm:min-w-[140px]'>
+                </div> */}
+                <div className='relative flex-1'>
                   <select
                     value={timeFilter}
                     onChange={(e) => onTimeFilterChange(e.target.value as 'all' | 'morning' | 'afternoon')}
@@ -441,11 +443,11 @@ export function LeadListPanel({
               </div>
 
               {/* Sort Section */}
-              <div className='flex items-center gap-2.5'>
-                <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
+              <div className='flex items-center gap-2.5 sm:w-1/2'>
+                {/* <div className='flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0'>
                   <ArrowUpDown className='h-4 w-4 text-primary' />
-                </div>
-                <div className='relative flex-1 sm:flex-initial sm:min-w-[160px]'>
+                </div> */}
+                <div className='relative flex-1'>
                   <select
                     value={sortBy}
                     onChange={(e) => onSortChange(e.target.value as 'default' | 'time' | 'name')}
@@ -467,7 +469,7 @@ export function LeadListPanel({
 
           {/* Content - Scrollable */}
           <div className='flex-1 overflow-y-auto route-planner-scrollbar bg-slate-50/30 dark:bg-slate-900/30'>
-            <div className='p-3 sm:p-4 lg:p-5 space-y-2 sm:space-y-3'>
+            <div className='p-3 sm:p-4 lg:p-5 space-y-2 sm:space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto'>
               {/* Combined Route Summary Card */}
               {currentRoute && (
                 <RouteSummaryCard
@@ -486,7 +488,7 @@ export function LeadListPanel({
                   <p className='text-sm font-medium'>Fetching appointments...</p>
                 </div>
               ) : displayLeads.length === 0 ? (
-                <div className='py-20 flex flex-col items-center justify-center text-center'>
+                <div className='py-3 flex flex-col items-center justify-center text-center'>
                   <div className='h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4'>
                     <CalendarIcon className='h-8 w-8 text-slate-300 dark:text-slate-600' />
                   </div>
@@ -595,12 +597,14 @@ export function LeadListPanel({
         open={!!viewAppointmentId}
         onClose={() => setViewAppointmentId(null)}
         appointmentId={viewAppointmentId}
+        onReset={onReset}
       />
 
       <ViewScheduleModal
         open={!!viewAppointmentId}
         onClose={() => setViewAppointmentId(null)}
         appointmentId={viewAppointmentId}
+        onReset={onReset}
       />
     </div>
   )

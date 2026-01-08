@@ -27,24 +27,17 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { TeamMemberMultiSelect } from "@/components/searchable-dropdowns/team-member-search"
-import { useParams } from "@tanstack/react-router"
+
 import { useTranslation } from "react-i18next"
 
 
 // label → API key
-const apiKeyMap: Record<string, string> = {
+export const apiKeyMap: Record<string, string> = {
     Owner: "owner_id",
     Followers: "followers_id",
     Status: "opportunity_status_id",
     "Opportunity Source": "opportunity_source",
     "Opportunity Value": "opportunity_value",
-    // "Last Stage Change Date": "last_stage_changed_at_formatted_date",
-    // "Last Status Change Date": "last_status_changed_at_formatted_date",
-    // "Opportunity Won On": "won_at",
-    // "Opportunity Lost On": "lost_at",
-    // "Created On": "created_at",
-    // "Updated On": "updated_at",
-    
 }
 
 export const buildApiParams = (
@@ -213,10 +206,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
 
     const setActiveFilters = useOpportunitiesStore((state) => state.setActiveFilters)
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
-    const viewValue = useOpportunitiesStore((state) => state.viewValue)
-    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
-    const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
-    const { identifier } = useParams({strict: false})
+
     const { t, i18n } = useTranslation();
     const { owners, statuses, sources } = useFiltersData(i18n.language);
 
@@ -312,13 +302,9 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 </Button>
                 <Button
                     onClick={() => {
-                        if (viewValue == 'list') {
-                            handleFilterChange(selectedFilters, setOpportunitiesData, viewValue, pipelineId, identifier)
-                            setIsOpen(false)
-                        } else {
-                            setActiveFilters(selectedFilters)
-                            setIsOpen(false)
-                        }
+                        console.log("FiltersPanel: Apply clicked with filters:", selectedFilters);
+                        setActiveFilters(selectedFilters)
+                        setIsOpen(false)
                     }}
                     disabled={Object.keys(selectedFilters).length === 0}
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
@@ -332,6 +318,26 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
 
 export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
+
+    useEffect(() => {
+        const main = document.querySelector("main")
+        if (!main) return
+
+        const firstDiv = main.querySelector(":scope > div")
+        if (!firstDiv) return
+
+        if (isOpen) {
+            firstDiv.classList.remove("sticky")
+        } else {
+            firstDiv.classList.add("sticky")
+        }
+
+        // optional cleanup (in case component unmounts while open)
+        return () => {
+            firstDiv.classList.add("sticky")
+        }
+    }, [isOpen])
+
 
     // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state

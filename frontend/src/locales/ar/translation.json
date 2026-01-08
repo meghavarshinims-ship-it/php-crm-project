@@ -611,6 +611,7 @@
     "placeholder_tag_name": "أدخل اسم العلامة",
     "add_tag": "إضافة",
     "tags_required": "اسم العلامة مطلوب",
+    "tags_max_length": "الحد الأقصى المسموح به هو 25 حرفًا",
     "enter_tag_name": "أدخل اسم العلامة",
     "add_new_source": "إضافة مصدر جديد",
     "create_new_source": "إنشاء مصدر جديد",
@@ -3041,7 +3042,8 @@
       "load_more_opportunities_failed": "فشل تحميل المزيد من الفرص",
       "reorder_deals_failed": "فشل إعادة ترتيب الصفقات",
       "deal_moved_successfully": "تم النقل بنجاح إلى {{stage}}",
-      "opportunity_stage_update_failed": "فشل تحديث مرحلة الفرصة"
+      "opportunity_stage_update_failed": "فشل تحديث مرحلة الفرصة",
+       "search_opportunity": "البحث حسب الفرصة"
     },
     "add_opportunity": {
       "header_contact_details": "تفاصيل الاتصال",
@@ -3106,7 +3108,8 @@
       "filters": "مرشحات",
       "submitting_data": "جارٍ إرسال بيانات الفرصة...",
       "no_opportunities_found": "لم يتم العثور على فرص.",
-      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح"
+      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
+       "label_stages": "عدد المراحل"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",

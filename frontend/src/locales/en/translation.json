@@ -304,10 +304,9 @@
     "attachments": "Attachments",
     "primary_no": "Primary No",
     "list_view": "List View",
-    "grid_view" :"Grid View",
+    "grid_view": "Grid View",
     "address": "Address",
-    "placeholder_address":"enter valid address"
-  
+    "placeholder_address": "enter valid address"
   },
   "import_export": {
     "export": "Export",
@@ -608,6 +607,7 @@
     "placeholder_tag_name": "Enter tag name",
     "add_tag": "  Add",
     "tags_required": "Tag name is required",
+    "tags_max_length": "Maximum 25 characters allowed",
     "enter_tag_name": "Enter tag name",
     "add_new_source": "Add New Source",
     "create_new_source": " Create a new source",
@@ -2833,8 +2833,8 @@
     "share_pipeline": "Share Pipeline",
     "pipeline_added_successfully": "Pipeline added successfully",
     "pipeline_updated_successfully": "Pipeline updated successfully",
-    "search_users": "select search users",
-    "save_changes": "save changes",
+    "search_users": "or search users",
+    "save_changes": "Save Changes",
     "header_add_opportunity": "Add Opportunity",
     "filter_apply_failed": "Failed to apply filter ({{error}})",
     "fields_configuration_updated_successfully": "Fields configuration updated successfully!",
@@ -2851,7 +2851,8 @@
       "load_more_opportunities_failed": "Failed to load more opportunities",
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
-      "opportunity_stage_update_failed": "Failed to update opportunity stage"
+      "opportunity_stage_update_failed": "Failed to update opportunity stage",
+      "search_opportunity":"Search by Opportunity"
     },
     "add_opportunity": {
       "header_contact_details": "Contact Details",
@@ -2920,7 +2921,8 @@
       "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
       "pipeline_load_failed": "Failed to load pipeline data",
-      "pipeline_updated_successfully": "Pipeline updated successfully"
+      "pipeline_updated_successfully": "Pipeline updated successfully",
+      "label_stages": "Number of Stages"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",
