@@ -45,8 +45,17 @@ class SavedRouteController extends Controller
 
     public function store(Request $request)
     {
+        $user = auth()->user();
         $validated = $request->validate([
-            'name' => 'nullable|string|max:255', // Made optional
+            'name' => [
+                'nullable',
+                'string',
+                'max:255',
+                \Illuminate\Validation\Rule::unique('saved_routes')->where(function ($query) use ($request, $user) {
+                    return $query->where('created_by', $user->id)
+                                 ->where('route_date', $request->route_date);
+                }),
+            ],
             'route_date' => 'required|date',
             'total_distance' => 'nullable|numeric',
             'estimated_time' => 'nullable|numeric',
@@ -56,11 +65,11 @@ class SavedRouteController extends Controller
             'stops.*.stop_order' => 'required|integer',
             'stops.*.latitude' => 'required|numeric',
             'stops.*.longitude' => 'required|numeric',
+            'stops.*.meta' => 'nullable',
         ]);
 
         try {
-            return DB::connection('tenant')->transaction(function () use ($validated) {
-                $user = auth()->user();
+            return DB::connection('tenant')->transaction(function () use ($validated, $user) {
                 
                 // Auto-generate name if missing
                 if (empty($validated['name'])) {

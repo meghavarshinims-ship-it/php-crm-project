@@ -1,4 +1,4 @@
-import { MapPin, Calendar, Clock, GripVertical, MessageSquare, Navigation } from 'lucide-react'
+import { MapPin, Clock, GripVertical, MessageSquare, Navigation } from 'lucide-react'
 import { ContactNotePopover } from './contact-note-popover'
 import { calculateEuclideanDistance } from '../utils/distance-calculator'
 import { Lead } from '../types'
@@ -14,7 +14,7 @@ interface LeadCardProps {
   routePosition?: number // If in route, show number
   onSelect: () => void
   onFindNearby: () => void
-  onCalendarClick: () => void
+
   isHovered: boolean
   route?: RoutePlan | null
   userLocation?: UserLocation | null
@@ -28,7 +28,7 @@ export function LeadCard({
   routePosition,
   onSelect,
   onFindNearby,
-  onCalendarClick,
+
   isHovered,
   route,
   userLocation,
@@ -187,7 +187,27 @@ export function LeadCard({
                     hours = hours % 12 || 12
                     return `${hours}:${minutes} ${suffix}`
                   }
-                  return `${formatTime12h(lead.timeAvailability.start)} - ${formatTime12h(lead.timeAvailability.end)}`
+
+                  // Format Date if available
+                  let dateStr = ''
+                  if (lead.appointment_date) {
+                    try {
+                      // Handle "YYYY-MM-DD" string manually to avoid timezone issues or use format if parsed correctly
+                      // Simple approach: parse date string
+                      const dateObj = new Date(lead.appointment_date)
+                      if (!isNaN(dateObj.getTime())) {
+                        // Use Intl for simple "Jan 08" format to avoid adding date-fns import just for this if not already there
+                        // But we should usually stick to project patterns. 
+                        // Check imports first? I'll assume standard date handling or import format/parseISO if strictly needed.
+                        // Let's use Intl.DateTimeFormat for "Jan 08" which is short 'MMM DD'
+                        dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: '2-digit' }) + ' '
+                      }
+                    } catch (e) {
+                      // ignore error
+                    }
+                  }
+
+                  return `${dateStr}${formatTime12h(lead.timeAvailability.start)} - ${formatTime12h(lead.timeAvailability.end)}`
                 })()}
               </span>
               {timeWindowInfo && (
@@ -246,24 +266,7 @@ export function LeadCard({
                 </button>
               </ContactNotePopover>
 
-              {lead.type === 'appointment' && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onCalendarClick()
-                      }}
-                      className='flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-colors'
-                    >
-                      <Calendar className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>View Schedule</p>
-                  </TooltipContent>
-                </Tooltip>
-              )}
+              {/* View Schedule button removed */}
             </TooltipProvider>
           </div>
         </div>
