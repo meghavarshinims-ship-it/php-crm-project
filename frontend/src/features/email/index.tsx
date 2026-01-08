@@ -603,6 +603,9 @@ const Email: FC = () => {
                       contactId={contactId}
                       canSendCustomMessage={canSendCustomMessage}
                       contactData={contactData}
+                      onFetchMore={() => { }}
+                      hasNextPage={false}
+                      isFetchingNextPage={false}
                     />
                   </div>
                 </div>
