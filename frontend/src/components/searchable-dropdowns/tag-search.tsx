@@ -194,8 +194,14 @@ export const TagMultiSelect = ({
     )
 
     const handleAddTag = async () => {
+        const trimmedTag = newTag.trim()
         if (!newTag.trim()) {
             setError(t("contact.tags_required"))
+            return
+        }
+
+        if (trimmedTag.length > 25) {
+            setError(t("contact.tags_max_length"))
             return
         }
 
@@ -208,6 +214,7 @@ export const TagMultiSelect = ({
             setLocalTags(updated as any)
             toast.success("Tag created successfully!", { duration: 3000 })
             queryClient.invalidateQueries({ queryKey: ['tags'] })
+            resetDialog()
             setOpen(false)
             setNewTag("")
         } catch (error) {
@@ -300,6 +307,12 @@ export const TagMultiSelect = ({
         return valueArray.map(v => String(v))
     }, [value])
 
+    const resetDialog = () => {
+        setNewTag("")
+        setError("")
+        setLoading(false)
+    }
+
     return (
         <div>
             <div className='flex items-center justify-between w-full mb-2'>
@@ -337,7 +350,14 @@ export const TagMultiSelect = ({
             {errorMessage && (
                 <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
             )}
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog 
+                open={open} 
+                onOpenChange={(isOpen) => {
+                    setOpen(isOpen)
+                    if (!isOpen) {
+                        resetDialog()
+                    }
+                }}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
                         <DialogTitle>{t("contact.add_new_tag")}</DialogTitle>
@@ -346,7 +366,7 @@ export const TagMultiSelect = ({
 
                     <div className="grid gap-4 py-4">
                         <Label htmlFor="newTag"
-                            className="translate-y-2">{t("opportunity.add_opportunity.select_tags")}<span className='text-red-500'>*</span></Label>
+                            className="translate-y-2">{t("contact.tag_name")}<span className='text-red-500 -ml-1.5'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder={t("contact.enter_tag_name")}
@@ -361,7 +381,7 @@ export const TagMultiSelect = ({
                                     : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
-                        {error && <p className="text-red-500 text-sm translate-y-[-15px]">{error}</p>}
+                        {error && <p className="text-red-500 text-xs translate-y-[-15px]">{error}</p>}
                     </div>
 
                     <DialogFooter>

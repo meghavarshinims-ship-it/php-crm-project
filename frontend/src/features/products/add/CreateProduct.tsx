@@ -17,7 +17,8 @@ import {
   Package,
   Calendar,
   Building2,
-  CalendarIcon
+  CalendarIcon,
+  AlertCircle
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -122,7 +123,7 @@ export default function CreateProduct() {
     handler: '',
     product_owner: ''
   })
-
+  const [errors, setErrors] = useState<Record<string, string>>({})
   // Employees State
   const [employees, setEmployees] = useState<any[]>([])
 
@@ -161,47 +162,40 @@ export default function CreateProduct() {
 
   const handleSave = async (saveAndNew = false) => {
     setLoading(true)
+    const newErrors: Record<string, string> = {}
     try {
       const formData = new FormData()
 
       const getValue = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value || ''
 
-      // Client-side validation
+     // Client-side validation
       if (!selects.product_owner) {
-        toast.error(t("product_list.validation.product_owner_required"))
-        setLoading(false)
-        return
+        newErrors.product_owner = "product_list.validation.product_owner_required"
       }
 
       if (!getValue('product-code')) {
-        toast.error(t("product_list.validation.product_code_required"))
-        setLoading(false)
-        return
+        newErrors.product_code = "product_list.validation.product_code_required"
       }
 
       if (!selects.product_active) {
-        toast.error(t("product_list.validation.product_active_required"))
+        newErrors.product_active = "product_list.validation.product_active_required"
+      }
+
+      const productName = getValue('product-name').trim()
+      if (!productName) {
+        newErrors.product_name = "product_list.validation.product_name_required"
+      } else if (productName.length < 3) {
+        newErrors.product_name = "product_list.validation.product_name_min"
+      } else if (productName.length > 50) {
+        newErrors.product_name = "product_list.validation.product_name_max"
+      }
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors)
         setLoading(false)
         return
       }
 
-      if (!getValue('product-name')) {
-        toast.error(t("product_list.validation.product_name_required"))
-        setLoading(false)
-        return
-      }
-
-      if (getValue('product-name').trim().length < 3) {
-        toast.error(t("product_list.validation.product_name_min"))
-        setLoading(false)
-        return
-      }
-
-      if (getValue('product-name').trim().length > 50) {
-        toast.error(t("product_list.validation.product_name_max"))
-        setLoading(false)
-        return
-      }
       // Correct Field Mapping based on Backend Request
       if (selects.product_owner) formData.append('owner_id', selects.product_owner)
       if (selects.handler) formData.append('handler_id', selects.handler)
@@ -243,7 +237,7 @@ export default function CreateProduct() {
 
       await createProduct(formData)
 
-      toast.success(t("product_list.product_sucess"))
+      toast.success(t("product_list.product_sucess"), {duration: 3000})
 
       if (saveAndNew) {
         window.location.reload()
@@ -340,12 +334,21 @@ export default function CreateProduct() {
                       label: `${emp.first_name} ${emp.last_name}`,
                     }))}
                     value={selects.product_owner}
-                    onValueChange={(val) => setSelects(prev => ({ ...prev, product_owner: val }))}
+                    onValueChange={(val) => {
+                      setSelects(prev => ({ ...prev, product_owner: val }))
+                      setErrors(prev => ({ ...prev, product_owner: "" }))
+                    }}
                     placeholder={t("contact.details.select_owner") || "Select Owner"}
                     searchPlaceholder={t("common.search") || "Search"}
                     emptyMessage={t("contact.no_match_found") || "No employees found."}
                     className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)]"
                   />
+                  {errors.product_owner && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <span className="text-xs">{t(errors.product_owner)}</span>
+                    </div>
+                  )}
               </div>
 
               <div className="space-y-2">
@@ -356,19 +359,32 @@ export default function CreateProduct() {
                   id="product-code"
                   placeholder={t("product_list.placeholder_product_code")}
                   maxLength={20}
+                  onChange={() =>
+                    setErrors(prev => ({ ...prev, product_code: "" }))
+                  }
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                   onKeyDown={(e) => {
                   const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab",];
                     if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {e.preventDefault();}}}
                   onPaste={(e) => {const paste = e.clipboardData.getData("text"); if (!/^\d+$/.test(paste)) { e.preventDefault();}}}
                 />
+                {errors.product_code && (
+                 <div className="flex items-center gap-1 text-red-500">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-xs">{t(errors.product_code)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700 gap-0">
                   {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
                 </Label>
-                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_active: val }))} value={selects.product_active}>
+                <Select onValueChange={(val: string) => {
+                    setSelects(prev => ({ ...prev, product_active: val }))
+                    setErrors(prev => ({ ...prev, product_active: "" }))
+                  }}
+                  value={selects.product_active}>
                   <SelectTrigger id="product-active" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
                     <SelectValue placeholder={t("product_list.placeholder_product_active")} />
                   </SelectTrigger>
@@ -385,6 +401,12 @@ export default function CreateProduct() {
                     </SelectItem>
                   </SelectContent>
                 </Select>
+                  {errors.product_active && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <span className="text-xs">{t(errors.product_active)}</span>
+                    </div>
+                  )}
               </div>
 
               <div className="space-y-2">
@@ -394,9 +416,18 @@ export default function CreateProduct() {
                 <Input
                   id="product-name"
                   placeholder={t("product_list.placeholder_product_name")}
+                  onChange={() =>
+                    setErrors(prev => ({ ...prev, product_name: "" }))
+                  }
                   maxLength={50}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
+                {errors.product_name && (
+                  <div className="flex items-center gap-1 text-red-500">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-xs">{t(errors.product_name)}</span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">

@@ -723,9 +723,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                         const isCountryChanged =
                           newCountry && lastCountry && newCountry !== lastCountry;
 
-                        // -----------------------------------
                         // 1️⃣ If country changed → clear error
-                        // -----------------------------------
                         if (isCountryChanged) {
                           clearError(field);   // remove red error
                         }
@@ -735,24 +733,20 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                           setLastCountry(newCountry);
                         }
 
-                        // -----------------------------------
                         // 2️⃣ Update dialCode / ISO first
-                        // -----------------------------------
                         if (data && typeof data === "object") {
-                          if ("dialCode" in data) {
-                            if (field === "mobile_no") setPhoneCountryCodeMobile(data.dialCode);
-                            else setPhoneCountryCodeWork(data.dialCode);
+                          if (field === "mobile_no") {
+                            if (data.dialCode) setPhoneCountryCodeMobile(data.dialCode);
+                            if (data.countryCode) setPhoneIsoMobile(data.countryCode);
                           }
 
-                          if ("countryCode" in data) {
-                            if (field === "mobile_no") setPhoneIsoMobile(data.countryCode);
-                            else setPhoneIsoWork(data.countryCode);
+                          if (field === "work_phone_no") {
+                            if (data.dialCode) setPhoneCountryCodeWork(data.dialCode);
+                            if (data.countryCode) setPhoneIsoWork(data.countryCode);
                           }
                         }
 
-                        // -----------------------------------
                         // 3️⃣ Only validate when phone number actually changes
-                        // -----------------------------------
                         if (!isCountryChanged) {
                           handleChange(field, phone); // Validate ONLY on typing
                         } else {

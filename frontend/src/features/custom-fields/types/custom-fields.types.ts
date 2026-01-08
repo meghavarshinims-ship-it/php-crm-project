@@ -66,6 +66,7 @@ export interface Folder {
     fields_count?: number; // We can add this on frontend if needed
     created_at: string;
     updated_at: string;
+    folder_name: string;
 }
 
 export interface CustomFieldsFilters {

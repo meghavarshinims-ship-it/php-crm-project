@@ -159,6 +159,9 @@ export function ProfileDropdown() {
 
 
   useEffect(() => {
+
+      if (company?.crm_type !== 'admin') {
+
   getCompanyName(i18n.language)
     .then((data) => {
       const name = data?.name || '';
@@ -167,6 +170,7 @@ export function ProfileDropdown() {
     .catch((err) => {
       console.error('Failed to fetch company name', err);
     });
+  }
 
 }, [i18n.language]);
 

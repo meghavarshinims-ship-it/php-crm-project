@@ -1,23 +1,24 @@
 import { Button } from "@/components/ui/button"
 import { CirclePlus, Search } from "lucide-react"
-import {
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
+// import {
+//     Select,
+//     SelectContent,
+//     SelectGroup,
+//     SelectItem,
+//     SelectTrigger,
+//     SelectValue,
+// } from "@/components/ui/select"
+import { SearchableSelect } from "@/components/ui/searchable-dropdown"
 // import { AddPipelineDialog } from "./AddPipelineDialog"
 // import { useFieldsConfiguration } from "./ManageFieldsPanel"
 // import { FiltersPanel } from "./FiltersPanel"
 // import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useCallback } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 // import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { getOpportunity } from "@/api/Opportunity"
+import { getPipelines } from "@/api/Opportunity"
 // import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
@@ -34,26 +35,24 @@ import { useTranslation } from "react-i18next"
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
     type: string
-    opportunitiesData?: any[]
+    opportunitiesData?: Record<string, unknown>[]
     pipelineData?: any[]
     hasData?: boolean
     setViewValue: (value: string) => void
 }
 
 
-const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: TableToolbarProps) => {
+const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
-    // const [openImportExport, setOpenImportExport] = useState(false)
-    // const [mode, setMode] = useState('add')
-    // const [searchOpportunities, setSearchOpportunities] = useState('')
-    const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
-    const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
-    console.log("filteredOpportunities==========>", filteredOpportunities);
+
+
+
+
     // const [searchPipelines, setSearchPipelines] = useState('')
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     // const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
-    const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
+    const pipelineData = useOpportunitiesStore((state: any) => state.pipelineData)
     // const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
@@ -69,58 +68,48 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     const permission = usePermissionStore((state) => state.permissions);
     const viewValue = useOpportunitiesStore((state) => state.viewValue);
     const {i18n} = useTranslation();
-    // if (isLoading) {
-    //     return (
-    //         <CommonLoader message="Loading.." />
-    //     )
-    // }
+    const [searchPipelines, setSearchPipelines] = useState(searchedValue.name || '');
+    const timeoutRefPipeline = useRef<NodeJS.Timeout | null>(null);
 
-    if (!hasData) {
-        return (
-            <div className='flex w-full justify-end p-3'>
-                <div className='flex items-center gap-2'>
-                    {/* Add the dialog component */}
-                    <AddOpportunityDialog
-                        type={type}
-                        open={isAddDialogOpen}
-                        onOpenChange={setIsAddDialogOpen}
-                        pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
-                    />
-                </div>
-            </div>
-        )
-    }
+    const truncate = (text: string, max = 30) =>
+        text.length > max ? text.slice(0, max) + "…" : text;
 
+    // Async pipeline search state
+    const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+    const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+
+    // Initialize search results with initial data
     useEffect(() => {
-        const fetchAllOpportunities = async () => {
-            const res = await getOpportunity({}, i18n.language);
-            setOpportunities(res);
-            setFilteredOpportunities(res);
-        };
-        fetchAllOpportunities();
+        if (pipelineData) {
+            setPipelineSearchResults(pipelineData.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+        }
+    }, [pipelineData]);
+
+    const handlePipelineSearch = useCallback(async (query: string) => {
+        setIsSearchingPipelines(true);
+        try {
+            // If query is empty, we might want to reset to initial pipelineData or fetch default 10
+            // But getPipelines with limit 10 handles specific search or default list.
+            const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+            setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+        } catch (error) {
+            console.error("Failed to search pipelines", error);
+        } finally {
+            setIsSearchingPipelines(false);
+        }
     }, [i18n.language]);
 
-    useEffect(() => {
-        if (searchOpportunities.trim() === '') {
-            setFilteredOpportunities(opportunities);
-        } else {
-            const filtered = opportunities.filter(opportunity =>
-                opportunity.opportunity_name.toLowerCase().includes(searchOpportunities.toLowerCase())
-            );
-            setFilteredOpportunities(filtered);
-        }
-    }, [searchOpportunities, opportunities, i18n.language]);
 
-    const handlePipelineChange = (value: any, setSelectedPipeline: any) => {
-        setSelectedPipeline(value)
+
+
+
+    const handlePipelineChange = (value: string, setSelectedPipeline: (value: number) => void) => {
+        setSelectedPipeline(Number(value));
+        setSearchOpportunities('');
+        setSearchedValue({ ...searchedValue, opportunity_name: '' });
     }
 
-    console.log(selectedRowsData)
-    // const handleImportExport = () => {
-    //     setOpenImportExport(!openImportExport)
-    // }
-    // const handleDirectExport = async () => {
-    //     try {
+
     //         const data = opportunitiesData // this has your filtered results
 
     //         if (!data || data.length === 0) {
@@ -178,10 +167,6 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         }, 1000); // only call store after user stops typing
     };
 
-    const [searchPipelines, setSearchPipelines] = useState(searchedValue.name || '');
-    const timeoutRefPipeline = useRef<NodeJS.Timeout | null>(null);
-
-
     const handlePipeline = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchPipelines(value);
@@ -193,9 +178,21 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     }, 1000); // 1 second debounce
     };
 
-    const truncate = (text: string, max = 50) =>
-        text.length > max ? text.slice(0, max) + "…" : text;
-
+    if (!hasData) {
+        return (
+            <div className='flex w-full justify-end p-3'>
+                <div className='flex items-center gap-2'>
+                    {/* Add the dialog component */}
+                    <AddOpportunityDialog
+                        type={type}
+                        open={isAddDialogOpen}
+                        onOpenChange={setIsAddDialogOpen}
+                        pipeline={pipelineData.find((pipeline: any) => pipeline.id == selectedPipeline)}
+                    />
+                </div>
+            </div>
+        )
+    }
 
     if (type === 'pipeline') {
         return (
@@ -246,8 +243,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
-                                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                                    >
+                                        onClick={() => {
+                                            setSearchedValue({ name: '' })
+                                            navigate({ to: `/${identifier}/opportunities/add/pipeline` })
+                                        }}                                    >
                                         <CirclePlus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -272,7 +271,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder={t('common.search_placeholder')}
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
@@ -354,7 +353,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                     strokeWidth="1.5"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
-                                />
+                                    />
                             </svg>
                         </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleDirectExport() }}>
@@ -375,58 +374,45 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         return (
             <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
                 <div className="flex items-center justify-between w-full gap-3">
-                    {viewValue === "grid" && (<Select
-                        value={selectedPipeline?.toString() || ""}
-                        onValueChange={(value) => {
-                            // setSelectedPipeline(value); // keep state in sync
-                            handlePipelineChange(value, setSelectedPipeline);
-                        }}
-                    >
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder={t("opportunity.switch_tab.select_a_pipeline")} />
-                        </SelectTrigger>
-                        <SelectContent className="w-full">
-                            <SelectGroup>
-                                {pipelineData && pipelineData.length > 0 ? (
-                                    pipelineData.map((pipeline) => (
-                                        <SelectItem title={pipeline.name} key={pipeline.id} value={pipeline.id.toString()} className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black">
-                                            {truncate(pipeline.name, 30)}
-                                        </SelectItem>
-                                    ))
-                                ) : (
-                                    <div className="text-muted-foreground text-sm px-4 py-2">
-                                        {t("opportunity.switch_tab.no_pipelines_found")}
-                                    </div>
-                                )}
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>)}
+                    <div className="flex items-center gap-2">
+                        <div className="relative">
+                            <Search
+                                className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
+                                ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
+                            />
+                            <Input
+                                type="text"
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
+                                value={searchOpportunities}
+                                onChange={handleChange}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
+                                    ${searchOpportunities
+                                        ? "border-blue-400 text-dark font-normal"
+                                        : "border-gray-300 text-gray-900 font-normal"}`}
+                            />
+                        </div>
+                    </div>
+                    
+                    {(viewValue === "grid" || viewValue === "list") && (
+                        <SearchableSelect
+                            value={selectedPipeline?.toString() || ""}
+                            onValueChange={(value) => {
+                                handlePipelineChange(value, setSelectedPipeline);
+                            }}
+                            onSearch={handlePipelineSearch}
+                            searchResults={pipelineSearchResults}
+                            isLoading={isSearchingPipelines}
+                            options={(pipelineData || []).map((p:any) => ({
+                                label: truncate(p.name),
+                                value: p.id.toString(),
+                            }))}
+                            placeholder={t("opportunity.switch_tab.select_a_pipeline")}
+                            searchPlaceholder={t("common.search_pipeline")}
+                            className="w-[180px]"
+                        />
+                    )}
 
                     <div className="flex gap-2 items-center">
-                        {/* <AddOpportunityDialog type={type} /> */}
-                        {/* <Button
-                            variant="default"
-                            size="icon"
-                            onClick={() => { navigate({ to: `/${identifier}/opportunities/add/opportunity` }) }}
-                            className={`hover:bg-[var(--crm-btnHover-color)] bg-[var(--crm-btn-color)] hover:shadow px-8 w-auto rounded-md`}
-                        >
-                            <CirclePlus className="h-4 w-4" />
-                            Add
-                        </Button> */}
-                        {/* <AddOpportunityDialog
-                            type={type}
-                            pipeline={pipelineData.find((pipeline) => pipeline.id === selectedPipeline)}
-                            open={isAddDialogOpen}
-                            onOpenChange={setIsAddDialogOpen}
-                        />
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border'
-                            onClick={handleDirectExport}
-                        >
-                            <Upload className="w-6 h-6 text-black" />
-                            <span>Export</span>
-                        </Button> */}
-                        {/* <ManageFieldsPanel type={type} /> */}
-                        {/* <FiltersPanel type={type} data={opportunitiesData} /> */}
                         <SwitchView setViewValue={setViewValue} />
                     </div>
                 </div>

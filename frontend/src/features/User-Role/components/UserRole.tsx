@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react'
 import {
   Search,
-  Plus,
   ChevronLeft,
   ChevronRight,
   MoreVertical,
   PencilLine,
   Trash2,
+  CirclePlus,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -566,7 +566,7 @@ function UserRoleTableContentSkeleton() {
                     }}
                     className="p-2 bg-[var(--crm-btn-color)] text-white hover:bg-blue-700 rounded-md shadow"
                 >
-                    <Plus className="w-5 h-5" />
+                    <CirclePlus className="w-5 h-5" />
                 </Button>
                 </TooltipTrigger>
                 <TooltipContent>

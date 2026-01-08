@@ -13,11 +13,11 @@ import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
 import { useTranslation } from "react-i18next"
-// import {
-//   Dialog,
-//   DialogContent,
-//   DialogFooter,
-// } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+} from "@/components/ui/dialog"
 
 export default function CreateTemplate(type: any) {
     const { t } = useTranslation();
@@ -44,7 +44,7 @@ export default function CreateTemplate(type: any) {
     const [imageUrl, setImageUrl] = useState("");
     const [videoUrl, setVideoUrl] = useState("");
     const [documentUrl, setDocumentUrl] = useState("");
-    // const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const extractApiErrorMessage = (resOrErr: any): string => {
         const data = resOrErr?.data ?? resOrErr?.response?.data ?? resOrErr;
@@ -263,13 +263,13 @@ export default function CreateTemplate(type: any) {
                 // ✅ Enhanced error handling
                 if (result && result.success !== false) {
                     toast.success(templateId ? t("whatsapp_business.template_updated_successfully") : t("whatsapp_business.template_created_successfully"), { duration: 3000 });
-                    window.history.back();
-                    setLoading(false);
-                    return;
-
+                    // window.history.back();
                     // setLoading(false);
-                    // setShowSuccessModal(true);
                     // return;
+
+                    setLoading(false);
+                    setShowSuccessModal(true);
+                    return;
                 } else {
                     // Always show error from data.error if present
                     let errorMessage = t("whatsapp_business.failed_to_save_template");
@@ -321,10 +321,16 @@ export default function CreateTemplate(type: any) {
                 
                 // ✅ Enhanced error handling for media templates
                 if (result && result.success !== false) {
-                toast.success(templateId ? t("whatsapp_business.template_updated_successfully") : t("whatsapp_business.template_created_successfully"), { duration: 3000 });
-                    window.history.back();
-                    setLoading(false);
-                    return;
+                    toast.success(templateId ? t("whatsapp_business.template_updated_successfully") : t("whatsapp_business.template_created_successfully"), { duration: 3000 });
+                    if (templateId) { 
+                        window.history.back();
+                        setLoading(false);
+                        return;
+                    } else {
+                        setLoading(false);
+                        setShowSuccessModal(true);
+                        return;
+                    }
                 } else {
                     const errorMessage = extractApiErrorMessage(result);
                     toast.error(errorMessage, { duration: 5000 });
@@ -404,17 +410,16 @@ export default function CreateTemplate(type: any) {
 
     return (
         <>
-        {/* <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
+        <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
             <DialogContent className="sm:max-w-md">
-                <p className="text-sm text-gray-600">
+                <p className="text-[15px] text-gray-600">
                     Your WhatsApp templates will be reflected after Meta review.
-                    Once Meta checks the template, it may take up to <b>24 hours</b>
-                    to become active.
+                    Once Meta checks the template, it may take up to <b>24 hours</b>&nbsp;to become active.
                 </p>
 
-                <DialogFooter className="mt-4 flex justify-end">
+                <DialogFooter className="flex justify-end">
                     <Button
-                        className="bg-green-600 text-white hover:bg-green-700"
+                        className="text-white"
                         onClick={() => {
                             setShowSuccessModal(false);
                             window.history.back();
@@ -424,9 +429,8 @@ export default function CreateTemplate(type: any) {
                     </Button>
                 </DialogFooter>
             </DialogContent>
-        </Dialog> */}
+        </Dialog>
 
-        
         <div className="flex flex-col  min-h-screen bg-gray-50">
             {/* Top Navigation */}
             <div className="flex flex-col p-4 border-b bg-white">

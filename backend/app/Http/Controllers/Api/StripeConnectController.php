@@ -53,7 +53,14 @@ class StripeConnectController extends Controller
 
             // Build Stripe OAuth URL
             $clientId = config('services.stripe.connect_client_id');
-            $redirectUri = config('app.url') . config('services.stripe.redirect_uri');
+            $redirectUriConfig = config('services.stripe.redirect_uri');
+            
+            // Check if configured URI is already absolute (starts with http)
+            if (str_starts_with($redirectUriConfig, 'http')) {
+                $redirectUri = $redirectUriConfig;
+            } else {
+                $redirectUri = config('app.url') . $redirectUriConfig;
+            }
             
             $params = [
                 'response_type' => 'code',

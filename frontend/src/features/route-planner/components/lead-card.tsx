@@ -177,7 +177,18 @@ export function LeadCard({
             <div className='flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400'>
               <Clock className='h-3.5 w-3.5 text-primary' />
               <span className='font-medium'>
-                {lead.timeAvailability.start} - {lead.timeAvailability.end}
+                {/* Helper to format time to 12h */}
+                {(() => {
+                  const formatTime12h = (time: string) => {
+                    if (!time) return ''
+                    const [hoursStr, minutes] = time.split(':')
+                    let hours = parseInt(hoursStr, 10)
+                    const suffix = hours >= 12 ? 'PM' : 'AM'
+                    hours = hours % 12 || 12
+                    return `${hours}:${minutes} ${suffix}`
+                  }
+                  return `${formatTime12h(lead.timeAvailability.start)} - ${formatTime12h(lead.timeAvailability.end)}`
+                })()}
               </span>
               {timeWindowInfo && (
                 <span
@@ -235,22 +246,24 @@ export function LeadCard({
                 </button>
               </ContactNotePopover>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onCalendarClick()
-                    }}
-                    className='flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-colors'
-                  >
-                    <Calendar className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>View Schedule</p>
-                </TooltipContent>
-              </Tooltip>
+              {lead.type === 'appointment' && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onCalendarClick()
+                      }}
+                      className='flex items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-colors'
+                    >
+                      <Calendar className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>View Schedule</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </TooltipProvider>
           </div>
         </div>

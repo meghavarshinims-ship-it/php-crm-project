@@ -302,7 +302,11 @@
     "failed_to_mark_as_star": "Failed to mark as favorite",
     "start_typing": "Start typing...",
     "attachments": "Attachments",
-    "primary_no": "Primary No"
+    "primary_no": "Primary No",
+    "list_view": "List View",
+    "grid_view": "Grid View",
+    "address": "Address",
+    "placeholder_address": "enter valid address"
   },
   "import_export": {
     "export": "Export",
@@ -466,9 +470,9 @@
   "menu": {
     "main_menu": "Main Menu",
     "dashboard": "Dashboard",
-    "contact": "Contact",
-    "buyer": "Buyer",
-    "opportunity": "Opportunity",
+    "contact": "Contacts",
+    "buyer": "Buyers",
+    "opportunity": "Opportunities",
     "calendar": "Calendar",
     "assets": "Assets",
     "employee": "Employee",
@@ -478,13 +482,13 @@
     "sites": "Sites",
     "marketing": "Marketing",
     "automation": "Automation",
-    "sequence": "Sequence",
+    "sequence": "Sequences",
     "emailtemplates": "Email templates",
     "reports": "Reports",
-    "leadconversion": "Lead Conversion",
-    "salesmonthreport": "Sales Month Report",
-    "lostdealsreport": "Lost Deals Report",
-    "convertionreport": "Contact to Opportunity Conversion Report",
+    "leadconversion": "Lead Conversion Reports",
+    "salesmonthreport": "Sales Month Reports",
+    "lostdealsreport": "Lost Deals Reports",
+    "convertionreport": "Contact to Opportunity Conversion Reports",
     "settings": "Settings",
     "company": "Company",
     "roles&permission": "Roles & Permission",
@@ -547,8 +551,8 @@
     "placeholder_realtor": "Enter Realtor",
     "reset": "Reset",
     "apply": "Apply",
-    "contacts_page_title": "Contact",
-    "buyer_page_title": "Buyer",
+    "contacts_page_title": "Contacts",
+    "buyer_page_title": "Buyers",
     "primary_contact": "Primary Contact",
     "profile_picture": "Profile Picture",
     "upload": "Upload",
@@ -603,6 +607,7 @@
     "placeholder_tag_name": "Enter tag name",
     "add_tag": "  Add",
     "tags_required": "Tag name is required",
+    "tags_max_length": "Maximum 25 characters allowed",
     "enter_tag_name": "Enter tag name",
     "add_new_source": "Add New Source",
     "create_new_source": " Create a new source",
@@ -1690,7 +1695,7 @@
   },
   "sequence": {
     "sequence_header": "Sequences",
-    "sequence_list": "Sequence List",
+    "sequence_list": "Sequences List",
     "sequence_create": "Create Sequence",
     "label_title": "Title",
     "label_total_enrolled": " Total Enrolled",
@@ -2820,7 +2825,7 @@
     "capital_folder_name": "Folder name can only contain letters, numbers, and spaces"
   },
   "opportunity": {
-    "header_opportunity": "Opportunity",
+    "header_opportunity": "Opportunities",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
     "sucess_pipeline": "Pipeline deleted successfully",
@@ -2828,8 +2833,8 @@
     "share_pipeline": "Share Pipeline",
     "pipeline_added_successfully": "Pipeline added successfully",
     "pipeline_updated_successfully": "Pipeline updated successfully",
-    "search_users": "select search users",
-    "save_changes": "save changes",
+    "search_users": "or search users",
+    "save_changes": "Save Changes",
     "header_add_opportunity": "Add Opportunity",
     "filter_apply_failed": "Failed to apply filter ({{error}})",
     "fields_configuration_updated_successfully": "Fields configuration updated successfully!",
@@ -2846,7 +2851,8 @@
       "load_more_opportunities_failed": "Failed to load more opportunities",
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
-      "opportunity_stage_update_failed": "Failed to update opportunity stage"
+      "opportunity_stage_update_failed": "Failed to update opportunity stage",
+      "search_opportunity":"Search by Opportunity"
     },
     "add_opportunity": {
       "header_contact_details": "Contact Details",
@@ -2915,7 +2921,8 @@
       "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
       "pipeline_load_failed": "Failed to load pipeline data",
-      "pipeline_updated_successfully": "Pipeline updated successfully"
+      "pipeline_updated_successfully": "Pipeline updated successfully",
+      "label_stages": "Number of Stages"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",

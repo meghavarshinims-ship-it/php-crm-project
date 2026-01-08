@@ -132,28 +132,28 @@ class OpportunityResource extends JsonResource
 
                 // Formatted Dates (use helper for timezone-safe display)
                 "last_status_changed_at_formatted_date" => $this->last_status_changed_at
-                    ? refactorDateTimezone($this->last_status_changed_at, "m/d/Y")
+                    ? refactorDateTimezone($this->last_status_changed_at, "M d, Y")
                     : null,
 
                 // Formatted Dates (use helper for timezone-safe display)
                 "lost_at_formatted_date" => $this->lost_at
-                    ? refactorDateTimezone($this->lost_at, "m/d/Y")
+                    ? refactorDateTimezone($this->lost_at, "M d, Y")
                     : null,
 
                 "won_at_formatted_date" => $this->won_at
-                    ? refactorDateTimezone($this->won_at, "m/d/Y")
+                    ? refactorDateTimezone($this->won_at, "M d, Y")
                     : null,
 
                 "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
-                    ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")
+                    ? refactorDateTimezone($this->last_stage_changed_at, "M d, Y")
                     : null,
 
                 "created_at_formatted_date" => $this->created_at
-                    ? refactorDateTimezone($this->created_at, "m/d/Y")
+                    ? refactorDateTimezone($this->created_at, "M d, Y h:i a")
                     : null,
 
                 "updated_at_formatted_date" => $this->updated_at
-                    ? refactorDateTimezone($this->updated_at, "m/d/Y")
+                    ? refactorDateTimezone($this->updated_at, "M d, Y h:i a")
                     : null,
 
                 "created_by" => $this->getCreatedBy($lang) // ✅ FIXED: Added $lang parameter
@@ -277,19 +277,19 @@ class OpportunityResource extends JsonResource
                     : null,
 
                 "won_at_formatted_date" => $this->won_at
-                    ? refactorDateTimezone($this->won_at, "m/d/Y")
+                    ? refactorDateTimezone($this->won_at, "M d, Y")
                     : null,
 
                 "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
-                    ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")
+                    ? refactorDateTimezone($this->last_stage_changed_at, "M d, Y")
                     : null,
 
                 "created_at_formatted_date" => $this->created_at
-                    ? refactorDateTimezone($this->created_at, "m/d/Y")
+                    ? refactorDateTimezone($this->created_at, "M d, Y h:i a")
                     : null,
 
                 "updated_at_formatted_date" => $this->updated_at
-                    ? refactorDateTimezone($this->updated_at, "m/d/Y")
+                    ? refactorDateTimezone($this->updated_at, "M d, Y h:i a")
                     : null,
 
                 "created_by" => $this->getCreatedBy($lang) // ✅ FIXED: Added $lang parameter

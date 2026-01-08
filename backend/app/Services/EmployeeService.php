@@ -113,13 +113,13 @@ class EmployeeService
             if (!is_null($request->get('is_active'))) {
                 $query->where('is_active', $request->get('is_active'));
             }
- 
+
             if($limit == 'all'){
                 $employees = $query->orderBy('id', 'desc')->get();
                 return EmployeeResource::collection($employees);
             }
            
-            $user_list = [$pipeline_user_id, $user->id];
+            $user_list = array_filter([$pipeline_user_id, $user->id]);
             $employees = $query->whereNotIn('id', $user_list)->orderBy('id', 'desc')->paginate($limit);
             return EmployeeResource::collection($employees);
            

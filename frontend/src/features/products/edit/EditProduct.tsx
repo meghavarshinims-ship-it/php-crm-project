@@ -17,7 +17,8 @@ import {
     Package,
     Calendar,
     Building2,
-    CalendarIcon
+    CalendarIcon,
+    AlertCircle
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -29,6 +30,7 @@ import { getProduct, updateProduct } from '@/api/product'
 import { getActiveEmployees } from '@/api/Employee'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
+import { SearchableSingleSelect } from '@/components/SearchableSingleSelect'
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -124,6 +126,7 @@ export default function EditProduct() {
         handler: '',
         product_owner: ''
     })
+    const [errors, setErrors] = useState<Record<string, string>>({})
 
     // Input default values state
     const [values, setValues] = useState({
@@ -144,6 +147,8 @@ export default function EditProduct() {
         // Convert id like 'product-code' to 'product_code' for the state key
         const stateKey = id.replace(/-/g, '_')
         setValues(prev => ({ ...prev, [stateKey]: value }))
+        setErrors(prev => ({ ...prev, product_code: "" }))
+        setErrors(prev => ({ ...prev, product_name: "" }))
     }
 
     const [employees, setEmployees] = useState<any[]>([])
@@ -243,44 +248,34 @@ export default function EditProduct() {
         setLoading(true)
         try {
             const formData = new FormData()
-
+            const newErrors: Record<string, string> = {}
             const getValue = (id: string) => (document.getElementById(id) as HTMLInputElement)?.value || ''
-
-            // Client-side validation
+            // Validation
             if (!selects.product_owner) {
-            toast.error(t("product_list.validation.product_owner_required"))
-            setLoading(false)
-            return
+                newErrors.product_owner = "product_list.validation.product_owner_required"
             }
 
             if (!values.product_code) {
-            toast.error(t("product_list.validation.product_code_required"))
-            setLoading(false)
-            return
+                newErrors.product_code = "product_list.validation.product_code_required"
             }
 
             if (!selects.product_active) {
-            toast.error(t("product_list.validation.product_active_required"))
-            setLoading(false)
-            return
+                newErrors.product_active = "product_list.validation.product_active_required"
             }
 
-            if (!values.product_name) {
-            toast.error(t("product_list.validation.product_name_required"))
-            setLoading(false)
-            return
+            const productName = values.product_name?.trim()
+            if (!productName) {
+                newErrors.product_name = "product_list.validation.product_name_required"
+            } else if (productName.length < 3) {
+                newErrors.product_name = "product_list.validation.product_name_min"
+            } else if (productName.length > 50) {
+                newErrors.product_name = "product_list.validation.product_name_max"
             }
 
-            if (values.product_name.trim().length < 3) {
-            toast.error(t("product_list.validation.product_name_min"))
-            setLoading(false)
-            return
-            }
-
-            if (values.product_name.trim().length > 50) {
-            toast.error(t("product_list.validation.product_name_max"))
-            setLoading(false)
-            return
+            if (Object.keys(newErrors).length > 0) {
+                setErrors(newErrors)
+                setLoading(false)
+                return
             }
 
             if (selects.product_owner) formData.append('owner_id', selects.product_owner)
@@ -315,7 +310,7 @@ export default function EditProduct() {
 
             await updateProduct(parseInt(id), formData)
 
-            toast.success(t("product_list.product_update_success") || "Product updated success")
+            toast.success(t("product_list.product_update_success") || "Product updated success", {duration: 3000})
 
             if (saveAndNew) {
                 // Logic for Save & New on edit? Maybe just redirect to Add?
@@ -347,7 +342,7 @@ export default function EditProduct() {
 
     return (
         <> 
-           <PageHeader>{t("product_list.product_header")}</PageHeader>
+           <PageHeader showBackButton backTo={`/${identifier}/products`}>{t("product_list.product_header")}</PageHeader>
            <Main className="pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white">
         <div className="space-y-6 py-4 w-full">
             {/* Enhanced Header */}
@@ -415,18 +410,27 @@ export default function EditProduct() {
                                 <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_owner")}<span className="text-destructive ml-1">*</span>
                                 </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_owner: val }))} value={selects.product_owner}>
-                                    <SelectTrigger id="product-owner" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                                        <SelectValue placeholder={t("contact.details.select_owner") || "Select Owner"} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {employees.map((emp) => (
-                                            <SelectItem key={emp.employee_id || emp.id} value={String(emp.id)}>
-                                                {emp.first_name} {emp.last_name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                               <SearchableSingleSelect
+                                    options={employees.map(emp => ({
+                                        value: String(emp.id),
+                                        label: `${emp.first_name} ${emp.last_name}`,
+                                    }))}
+                                    value={selects.product_owner}
+                                    onValueChange={(val) => {
+                                        setSelects(prev => ({ ...prev, product_owner: val }))
+                                        setErrors(prev => ({ ...prev, product_owner: "" }))
+                                    }}
+                                    placeholder={t("contact.details.select_owner") || "Select Owner"}
+                                    searchPlaceholder={t("common.search") || "Search"}
+                                    emptyMessage={t("contact.no_match_found") || "No employees found."}
+                                    className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)]"
+                                />
+                                 {errors.product_owner && (
+                                    <div className="flex items-center gap-1 text-red-500">
+                                        <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                        <span className="text-xs">{t(errors.product_owner)}</span>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="space-y-2">
@@ -445,13 +449,23 @@ export default function EditProduct() {
                                         if (!/[0-9]/.test(e.key) && !allowedKeys.includes(e.key)) {e.preventDefault();}}}
                                     onPaste={(e) => {const paste = e.clipboardData.getData("text"); if (!/^\d+$/.test(paste)) { e.preventDefault();}}}
                                 />
+                                {errors.product_code && (
+                                    <div className="flex items-center gap-1 text-red-500">
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                    <span className="text-xs">{t(errors.product_code)}</span>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700 gap-0">
                                     {t("product_list.label_product_active")}<span className="text-destructive ml-1">*</span>
                                 </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, product_active: val }))} value={selects.product_active}>
+                                <Select onValueChange={(val: string) => {
+                                        setSelects(prev => ({ ...prev, product_active: val }))
+                                        setErrors(prev => ({ ...prev, product_active: "" }))
+                                    }}
+                                    value={selects.product_active}>
                                     <SelectTrigger id="product-active" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
                                         <SelectValue placeholder={t("product_list.placeholder_product_active")} />
                                     </SelectTrigger>
@@ -468,6 +482,12 @@ export default function EditProduct() {
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
+                                {errors.product_active && (
+                                <div className="flex items-center gap-1 text-red-500">
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                    <span className="text-xs">{t(errors.product_active)}</span>
+                                </div>
+                                )}
                             </div>
 
                             <div className="space-y-2">
@@ -482,6 +502,12 @@ export default function EditProduct() {
                                     maxLength={50}
                                     className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                                 />
+                                {errors.product_name && (
+                                    <div className="flex items-center gap-1 text-red-500">
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                    <span className="text-xs">{t(errors.product_name)}</span>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="space-y-2">
@@ -697,18 +723,21 @@ export default function EditProduct() {
                                 <Label htmlFor="handler" className="text-sm font-semibold text-gray-700">
                                     {t("product_list.label_handler")}
                                 </Label>
-                                <Select onValueChange={(val: string) => setSelects(prev => ({ ...prev, handler: val }))} value={selects.handler}>
-                                    <SelectTrigger id="handler" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                                        <SelectValue placeholder={t("product_list.placeholder_handler")} />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {employees.map((emp) => (
-                                            <SelectItem key={emp.employee_id || emp.id} value={String(emp.id)}>
-                                                {emp.first_name} {emp.last_name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <SearchableSingleSelect
+                                    options={employees.map(emp => ({
+                                        value: String(emp.id),
+                                        label: `${emp.first_name} ${emp.last_name}`,
+                                    }))}
+                                    value={selects.handler}
+                                    onValueChange={(val) =>
+                                        setSelects(prev => ({ ...prev, handler: val }))
+                                    }
+                                    placeholder={t("product_list.placeholder_handler") || "Select Handler"}
+                                    searchPlaceholder={t("common.search") || "Search"}
+                                    emptyMessage={t("contact.no_employees_found") || "No employees found"}
+                                    className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)]"
+                                    />
+
                             </div>
 
                             <div className="space-y-2">

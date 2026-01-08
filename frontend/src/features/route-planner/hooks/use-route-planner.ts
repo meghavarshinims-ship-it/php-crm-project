@@ -41,33 +41,36 @@ export function useRoutePlanner() {
     // Check if rawAppointments is an array or object (sometimes listRawAppointments returns data.data)
     const appointmentsArray = Array.isArray(rawAppointments) ? rawAppointments : (rawAppointments as any).data || []
 
-    return appointmentsArray.map((app: any) => {
-      const meta = app.meta || app
-      const contact = meta.contact || {}
+    return appointmentsArray
+      .filter((app: any) => app && (app.id || app.meta?.id))
+      .map((app: any) => {
+        const meta = app.meta || app
+        const contact = meta.contact || {}
+        const appId = app.id || meta.id
       
-      return {
-        id: app.id.toString(),
-        name: contact.full_name || app.title || 'Unknown Contact',
-        company: contact.company_name || contact.company || 'N/A',
-        address: meta.person_address || contact.address || 'No location provided',
-        city: meta.city || (typeof contact.city === 'object' ? contact.city?.name : contact.city) || '',
-        state: meta.state || (typeof contact.state === 'object' ? contact.state?.name : contact.state) || '',
-        lat: parseFloat(contact.latitude || '0'),
-        lng: parseFloat(contact.longitude || '0'),
-        timeAvailability: {
-          start: app.start_time || '09:00',
-          end: app.end_time || '10:00',
-        },
-        status: meta.status || app.status || 'scheduled',
-        appointment_date: app.date ? format(new Date(app.date), 'yyyy-MM-dd') : format(targetDate, 'yyyy-MM-dd'),
-        phone: contact.primary_number || '',
-        email: contact.primary_email || '',
-        meeting_location: meta.meeting_location || 'Standard',
-        avatar: contact.profile_picture || contact.profile,
-        contactId: contact.id,
-        geoStatus: contact.geo_status,
-        type: 'appointment' as const,
-      } as Lead
+        return {
+          id: appId.toString(),
+          name: contact.full_name || app.title || 'Unknown Contact',
+          company: contact.company_name || contact.company || 'N/A',
+          address: meta.person_address || contact.address || 'No location provided',
+          city: meta.city || (typeof contact.city === 'object' ? contact.city?.name : contact.city) || '',
+          state: meta.state || (typeof contact.state === 'object' ? contact.state?.name : contact.state) || '',
+          lat: parseFloat(contact.latitude || '0'),
+          lng: parseFloat(contact.longitude || '0'),
+          timeAvailability: {
+            start: app.start_time || '09:00',
+            end: app.end_time || '10:00',
+          },
+          status: meta.status || app.status || 'scheduled',
+          appointment_date: app.date ? format(new Date(app.date), 'yyyy-MM-dd') : format(targetDate, 'yyyy-MM-dd'),
+          phone: contact.primary_number || '',
+          email: contact.primary_email || '',
+          meeting_location: meta.meeting_location || 'Standard',
+          avatar: contact.profile_picture || contact.profile,
+          contactId: contact.id,
+          geoStatus: contact.geo_status,
+          type: 'appointment' as const,
+        } as Lead
     })
   }, [rawAppointments, targetDate])
 

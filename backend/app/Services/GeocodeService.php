@@ -20,14 +20,22 @@ class GeocodeService
      * @param string $address
      * @return array|null ['lat' => float, 'lng' => float] or null on failure
      */
-    public function getLatLng(string $address): ?array
+    /**
+     * Get latitude and longitude for a given address using Google Maps API.
+     * Incorporates daily quota management and result validation.
+     * 
+     * @param string $address
+     * @param array $expectedContext ['country_code' => 'US', 'state' => 'CA', 'zip' => '90210']
+     * @return array|null ['lat' => float, 'lng' => float] or null on failure/mismatch
+     */
+    public function getLatLng(string $address, array $options = []): ?array
     {
         $apiKey = config('services.google_maps.api_key');
         $dailyLimit = (int) config('services.google_maps.daily_limit', 2500);
 
         if (!$apiKey) {
             Log::error("GeocodeService: Google Maps API key is missing.");
-            return null; // Or fallback to Nominatim if you want to keep it as backup
+            return null;
         }
 
         // Check Daily Quota
@@ -35,7 +43,7 @@ class GeocodeService
         $currentUsage = \Illuminate\Support\Facades\Cache::get($cacheKey, 0);
 
         if ($currentUsage >= $dailyLimit) {
-            Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping geocoding.");
+            Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping.");
             return null;
         }
 
@@ -53,31 +61,126 @@ class GeocodeService
                 $data = $response->json();
 
                 if (isset($data['status']) && $data['status'] === 'OK') {
-                    // Increment Usage Only on Success (or attempt, depending on policy. API charges per request)
-                    // Google charges per request, so we should increment regardless of status if the request verified. 
-                    // But usually, we track 'attempts' that hit the API.
                     \Illuminate\Support\Facades\Cache::increment($cacheKey);
+                    
+                    $result = $data['results'][0];
+                    
+                    // --- Validation Logic ---
 
-                    $geometry = $data['results'][0]['geometry']['location'];
+                    // 1. Check Location Type (Accuracy)
+                    $locationType = $result['geometry']['location_type'] ?? '';
+                    $allowedLocationTypes = $options['allowed_location_types'] ?? ['ROOFTOP', 'RANGE_INTERPOLATED', 'GEOMETRIC_CENTER', 'APPROXIMATE'];
+                    
+                    if (!in_array($locationType, $allowedLocationTypes)) {
+                        Log::info("GeocodeService: Rejected '{$locationType}' for address: {$address}. Allowed: " . implode(',', $allowedLocationTypes));
+                        return null;
+                    }
+
+                    // 2. Check Result Types (Usage e.g. 'locality' vs 'postal_code')
+                    if (!empty($options['required_result_type_any'])) {
+                        $hasRequiredType = !empty(array_intersect($result['types'], $options['required_result_type_any']));
+                        if (!$hasRequiredType) {
+                            Log::info("GeocodeService: Rejected. Missing required type (" . implode(',', $options['required_result_type_any']) . "). Found: " . implode(',', $result['types']));
+                            return null;
+                        }
+                    }
+
+                    if (!empty($options['excluded_result_types'])) {
+                        $hasExcludedType = !empty(array_intersect($result['types'], $options['excluded_result_types']));
+                        if ($hasExcludedType) {
+                            Log::info("GeocodeService: Rejected. Contains excluded type found (" . implode(',', $options['excluded_result_types']) . ").");
+                            return null;
+                        }
+                    }
+
+                    // 3. Validation: Check Context (Country, State, Zip)
+                    $expectedContext = $options['context'] ?? [];
+                    if (!empty($expectedContext)) {
+                        if (!$this->validateResultComponents($result['address_components'], $expectedContext)) {
+                            Log::warning("GeocodeService: Context mismatch for address: {$address}.");
+                            return null;
+                        }
+                    }
+
+                    $geometry = $result['geometry']['location'];
                     return [
                         'lat' => (float) $geometry['lat'],
                         'lng' => (float) $geometry['lng'],
                     ];
+
                 } elseif (isset($data['status']) && $data['status'] === 'ZERO_RESULTS') {
-                    // Valid request, just no data. Count it? Usually yes.
                     \Illuminate\Support\Facades\Cache::increment($cacheKey);
                     Log::warning("GeocodeService: No results found for address: {$address}");
                 } else {
-                    Log::error("GeocodeService: Google Maps error. Status: {$data['status']}. Message: " . ($data['error_message'] ?? ''));
+                    Log::error("GeocodeService: Google Maps error. Status: {$data['status']}.");
                 }
             } else {
                 Log::error("GeocodeService: HTTP Request failed. Status: {$response->status()}");
             }
 
         } catch (\Exception $e) {
-            Log::error("GeocodeService: Exception while geocoding address: {$address}. Error: " . $e->getMessage());
+            Log::error("GeocodeService: Exception: " . $e->getMessage());
         }
 
         return null;
+    }
+
+    /**
+     * Validate the address components against expected values.
+     */
+    protected function validateResultComponents(array $components, array $context): bool
+    {
+        // Flatten components for easier searching
+        $componentMap = [];
+        foreach ($components as $comp) {
+            foreach ($comp['types'] as $type) {
+                $componentMap[$type] = $comp;
+            }
+        }
+
+        // Check Country (ISO Code)
+        if (!empty($context['country_code'])) {
+            $countryComp = $componentMap['country'] ?? null;
+            if (!$countryComp || strtoupper($countryComp['short_name']) !== strtoupper($context['country_code'])) {
+                Log::info("GeocodeService: Country mismatch. Expected {$context['country_code']}, found " . ($countryComp['short_name'] ?? 'null'));
+                return false;
+            }
+        }
+
+        // Check State (Administrative Area Level 1)
+        if (!empty($context['state_name'])) {
+            $stateComp = $componentMap['administrative_area_level_1'] ?? null;
+            if (!$stateComp) {
+                 Log::info("GeocodeService: State component missing in result.");
+                 return false;
+            }
+            
+            // Loose matching for State
+            $match = (strcasecmp($stateComp['long_name'], $context['state_name']) === 0) || 
+                     (strcasecmp($stateComp['short_name'], $context['state_name']) === 0) ||
+                     (str_contains(strtolower($stateComp['long_name']), strtolower($context['state_name']))); // Relaxed check
+            
+            if (!$match) {
+                Log::info("GeocodeService: State mismatch. Expected '{$context['state_name']}', found '{$stateComp['long_name']}' / '{$stateComp['short_name']}'");
+                return false;
+            }
+        }
+
+        // Check Zip Code
+        if (!empty($context['zip'])) {
+            $zipComp = $componentMap['postal_code'] ?? null;
+            // Strict-ish checking
+            if (!$zipComp) {
+                 Log::info("GeocodeService: ZIP component missing in result.");
+                 return false;
+            }
+            // Check if matches start
+            if (!str_starts_with($zipComp['short_name'], $context['zip']) && !str_starts_with($context['zip'], $zipComp['short_name'])) {
+                 Log::info("GeocodeService: ZIP mismatch. Expected '{$context['zip']}', found '{$zipComp['short_name']}'");
+                 return false; 
+            }
+        }
+
+        return true;
     }
 }

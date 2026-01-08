@@ -37,15 +37,15 @@ class OpportunityController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $roleSlug = $user?->role?->slug;
         $stage_id = $request->stage_id;
-        $owner_id = $request->owner_id;
-        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $owner_id = (array) $request->owner_id;
+        $opportunity_source = $request->has('opportunity_source') ? (array) $request->opportunity_source : [];
         $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
-        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
+        $opportunity_status_id = $request->has('opportunity_status_id') ? (array) $request->opportunity_status_id : [];
         if (in_array(1, $opportunity_status_id)) {
             $opportunity_status_id[] = null;
         }
-        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
-        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
+        $followers_id = $request->has('followers_id') ? (array) $request->followers_id : [];
         $opportunity_list = [];
         if (!empty($followers_id)) {
             $followers_list = OpportunityFollowers::whereIn('follower_id', $followers_id)->select('opportunity_id')->get();
@@ -83,6 +83,9 @@ class OpportunityController extends Controller
             ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
                 $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
             })
+            ->when($request->has('pipline_id'), function ($q) use ($request) {
+                $q->where('pipline_id', $request->pipline_id);
+            })
             ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                 $q->whereIn('opportunity_value', $opportunity_value);
             })
@@ -99,7 +102,7 @@ class OpportunityController extends Controller
     public function opportunity_data(Request $request)
     {
         $user = $request->user();
-        $owner_id = $request->owner_id;
+        $owner_id = (array) $request->owner_id;
 
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
@@ -111,12 +114,12 @@ class OpportunityController extends Controller
         $roleSlug = $user?->role?->slug;
         $pipeline_id =  $request->has('pipeline_id') ? $request->pipeline_id : 4;
         $stage_id = $request->has('stage_id') ? $request->stage_id : 0;
-        $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
-        $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $opportunity_status_id = $request->has('opportunity_status_id') ? (array) $request->opportunity_status_id : [];
+        $opportunity_source = $request->has('opportunity_source') ? (array) $request->opportunity_source : [];
         if (in_array(1, $opportunity_status_id)) {
             $opportunity_status_id[] = null;
         }
-        $opportunity_value = $request->has('opportunity_value') ? $request->opportunity_value : [];
+        $opportunity_value = $request->has('opportunity_value') ? (array) $request->opportunity_value : [];
         //dd($opportunity_status_id);
         $total = [];
         $count = [];
@@ -124,7 +127,7 @@ class OpportunityController extends Controller
         $opportunity_stage_name = [];
         $view = $request->view;
         $stage_ids = [];
-        $followers_id = $request->has('followers_id') ? $request->followers_id : [];
+        $followers_id = $request->has('followers_id') ? (array) $request->followers_id : [];
         $opportunity_list = [];
         if (!empty($followers_id)) {
             $followers_list = OpportunityFollowers::whereIn('follower_id', $followers_id)->select('opportunity_id')->get();
@@ -132,6 +135,7 @@ class OpportunityController extends Controller
                 $opportunity_list[] = $v->opportunity_id;
             }
         }
+        $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : ($request->has('name') ? $request->name : '');
         if ($view == 'grid') {
             if ($stage_id == 0) {
                 $opportunityStages = OpportunityStage::where('pipline_id', $pipeline_id)
@@ -149,12 +153,37 @@ class OpportunityController extends Controller
                         });
                     })
                         ->where('opportunity_stage_id', $v->id)
+                        ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
+                            return $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
+                        })
+                        ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
+                            return $q->whereIn('opportunity_value', $opportunity_value);
+                        })
+                        ->when(!empty($owner_id), function ($q) use ($owner_id) {
+                            return $q->whereIn('owner_id', $owner_id);
+                        })
+                        ->when(!empty($opportunity_status_id), function ($q) use ($opportunity_status_id) {
+                            $includeNull = in_array(null, $opportunity_status_id) || in_array(1, $opportunity_status_id);
+                            $statusList = array_filter($opportunity_status_id, fn($v) => !is_null($v));
+
+                            return $q->where(function ($subQ) use ($statusList, $includeNull) {
+                                if (!empty($statusList)) {
+                                    $subQ->whereIn('opportunity_status_id', $statusList);
+                                }
+                                if ($includeNull) {
+                                    $subQ->orWhereNull('opportunity_status_id');
+                                }
+                            });
+                        })
+                        ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
+                            return $q->whereIn('id', $opportunity_list);
+                        })
                         ->selectRaw("COUNT(*) as total_count, SUM(opportunity_value) as total_amount")->first();
                     $total[$v->id] = $totalAmount->total_amount;
                     $count[$v->id] = $totalAmount->total_count;
                 }
 
-                $opportunities = Opportunity::with('source_details', 'owner', 'single_contact', 'selected_opportunityStatus')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids, $owner_id, $opportunity_status_id, $opportunity_source, $opportunity_value, $opportunity_list, $followers_id) {
+                $opportunities = Opportunity::with('source_details', 'owner', 'single_contact', 'selected_opportunityStatus')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids, $owner_id, $opportunity_status_id, $opportunity_source, $opportunity_value, $opportunity_list, $followers_id, $opportunity_name) {
                     $filterQuery = Opportunity::query()
                         //->applyFilters($request->all())
                         ->select(
@@ -162,7 +191,7 @@ class OpportunityController extends Controller
                             DB::raw("
                                 ROW_NUMBER() OVER (
                                     PARTITION BY opportunity_stage_id
-                                    ORDER BY updated_at DESC
+                                    ORDER BY updated_at DESC, id DESC
                                 ) AS row_num
                             ")
                         );
@@ -205,6 +234,9 @@ class OpportunityController extends Controller
                     if (!empty($opportunity_value)) {
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
                     }
+                    if (!empty($opportunity_name)) {
+                        $filterQuery->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
+                    }
                     if (!empty($followers_id)) {
                         $filterQuery->whereIn('id', $opportunity_list);
                     }
@@ -238,6 +270,31 @@ class OpportunityController extends Controller
                         });
                     })
                         ->where('opportunity_stage_id', $v->id)
+                        ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
+                            return $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
+                        })
+                        ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
+                            return $q->whereIn('opportunity_value', $opportunity_value);
+                        })
+                        ->when(!empty($owner_id), function ($q) use ($owner_id) {
+                            return $q->whereIn('owner_id', $owner_id);
+                        })
+                        ->when(!empty($opportunity_status_id), function ($q) use ($opportunity_status_id) {
+                            $includeNull = in_array(null, $opportunity_status_id) || in_array(1, $opportunity_status_id);
+                            $statusList = array_filter($opportunity_status_id, fn($v) => !is_null($v));
+
+                            return $q->where(function ($subQ) use ($statusList, $includeNull) {
+                                if (!empty($statusList)) {
+                                    $subQ->whereIn('opportunity_status_id', $statusList);
+                                }
+                                if ($includeNull) {
+                                    $subQ->orWhereNull('opportunity_status_id');
+                                }
+                            });
+                        })
+                        ->when(!empty($followers_id), function ($q) use ($opportunity_list) {
+                            return $q->whereIn('id', $opportunity_list);
+                        })
                         ->selectRaw("COUNT(*) as total_count, SUM(opportunity_value) as total_amount")->first();
                     $total[$v->id] = $totalAmount->total_amount;
                     $count[$v->id] = $totalAmount->total_count;

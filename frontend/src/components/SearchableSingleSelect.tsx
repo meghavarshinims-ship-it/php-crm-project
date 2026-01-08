@@ -60,7 +60,7 @@ export const SearchableSingleSelect: React.FC<SearchableSingleSelectProps> = ({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent  className="p-0 min-w-[var(--radix-popover-trigger-width)] w-[var(--radix-popover-trigger-width)]" align="start">
+      <PopoverContent  className="p-0 min-w-[var(--radix-popover-trigger-width)] w-[var(--radix-popover-trigger-width)] z-9" align="start">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
