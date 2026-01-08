@@ -150,6 +150,7 @@ export function LeadListPanel({
 }: LeadListPanelProps) {
   const referenceLead = referenceLeadId ? leads.find(l => l.id === referenceLeadId) || null : null
   const [viewAppointmentId, setViewAppointmentId] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -163,7 +164,9 @@ export function LeadListPanel({
   // Apply time filter
   if (timeFilter !== 'all') {
     filteredLeads = filteredLeads.filter((lead) => {
-      const [hours] = lead.timeAvailability.start.split(':').map(Number)
+      const timeStart = lead.timeAvailability?.start
+      if (!timeStart) return true // Keep if data missing
+      const [hours] = timeStart.split(':').map(Number)
       if (timeFilter === 'morning') return hours < 12
       if (timeFilter === 'afternoon') return hours >= 12
       return true
@@ -316,50 +319,22 @@ export function LeadListPanel({
               <div className="relative group w-full">
                 <Button
                   onClick={async () => {
-                    // Trigger optimization first
-                    onPlanRoute()
-
-                    // Auto-save logic
-                    // We need to wait for the route to be calculated, but onPlanRoute is likely void and triggers a state update.
-                    // Ideally, we should receive the optimized route here, but standard pattern suggests we might need a useEffect or a callback.
-                    // However, to keep it simple and given the constraints, let's assume onPlanRoute updates 'currentRoute' state.
-                    // IMPORTANT: Getting the *newly* calculated route instantly here is tricky if onPlanRoute is async/state-based.
-                    // A better approach is to assume the hook or parent handles the "plan and save" or we use a useEffect that watches 'currentRoute'.
-                    // BUT, given the "Auto-Save" request, the clean way is to make the "Plan Route" button do both.
-
-                    // Since onPlanRoute comes from useRoutePlanner hook usually, we should probably move this logic THERE
-                    // or implement a layout effect.
-                    // Attempting to implement "Fire and Forget" style auto-save here might be race-condition prone.
-                    // Use a separate helper function if possible or just trigger it.
-
-                    // Let's rely on the fact that if a route is created, we want to save it. 
-                    // Actually, modifying `lead-list-panel` to do logic is less ideal than `use-route-planner`.
-                    // Let's try to update this component to just call a passed `onPlanAndSave` or similar, 
-                    // OR, implement the save call inside the `onPlanRoute` implementation which resides in... `RoutePlannerPage` or `use-route-planner`.
-
-                    // Re-reading implementation plan: 
-                    // "Modify onPlanRoute handler (passed from parent or hook) to trigger save logic..."
-                    // "Remove separate Save Route UI"
-
-                    // So simply Calling onPlanRoute() is what we do. The logic should be IN onPlanRoute implementation.
-                    // But here I'm only modifying the UI component. I need to make sure the prop `onPlanRoute` DOES the saving.
-                    // I will trust the plan and assume `onPlanRoute` will be updated in the parent/hook to handle saving.
-
-                    // Wait, I updated `use-route-planner.ts` to EXPOSE `createSavedRoute`, but I didn't change `planRoute` inside it?
-                    // Ah, I missed updating the `planRoute` FUNCTION in `use-route-planner.ts`. I only added the import. 
-                    // I need to go back and update `use-route-planner.ts` to actually DO the saving.
-
-                    // For now, in THIS component, I just remove the manual save button and dialog.
-                    // The button click just calls `onPlanRoute`.
+                    setIsSubmitting(true)
+                    try {
+                      // Wrapper to handle void return type or promise
+                      await Promise.resolve(onPlanRoute())
+                    } finally {
+                      setIsSubmitting(false)
+                    }
                   }}
                   disabled={selectedLeads.length === 0 || isCalculating || !!locationError || !userLocation}
                   className='w-full h-[38px] py-2 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/90 hover:via-primary hover:to-primary shadow-md hover:shadow-lg transition-all duration-300 text-sm sm:text-base font-semibold rounded-[6px] border-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none'
                   size='lg'
                 >
-                  {isCalculating ? (
+                  {isCalculating || isSubmitting ? (
                     <span className='flex items-center gap-2.5'>
                       <span className='h-5 w-5 border-2.5 border-white border-t-transparent rounded-full animate-spin'></span>
-                      <span>Calculating route...</span>
+                      <span>{isSubmitting ? 'Starting...' : 'Calculating route...'}</span>
                     </span>
                   ) : (
                     <span className='flex items-center justify-center gap-2.5'>

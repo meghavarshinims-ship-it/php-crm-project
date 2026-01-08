@@ -94,8 +94,16 @@ export default function RoutePlanner() {
             stop_order: index + 1,
             latitude: lead.lat,
             longitude: lead.lng,
-            appointment_id: lead.type === 'appointment' ? parseInt(lead.id) : undefined,
-            contact_id: lead.contactId ? parseInt(lead.contactId.toString()) : undefined,
+            appointment_id: lead.type === 'appointment'
+              ? (typeof lead.id === 'string' && lead.id.startsWith('appointment-')
+                ? parseInt(lead.id.replace('appointment-', ''))
+                : parseInt(lead.id))
+              : undefined,
+            contact_id: lead.contactId
+              ? (typeof lead.contactId === 'string' && lead.contactId.startsWith('contact-')
+                ? parseInt(lead.contactId.replace('contact-', ''))
+                : parseInt(lead.contactId.toString()))
+              : undefined,
             meta: {
               name: lead.name,
               address: lead.address,
@@ -281,58 +289,58 @@ export default function RoutePlanner() {
   }
 
   return (
-    <>      
-    <PageHeader>{t("menu.route_planner")}</PageHeader>
-    <Main className='h-full overflow-hidden p-0'>
-      <div className='flex flex-col lg:flex-row h-[calc(100vh-70px)] w-full overflow-y-auto'>
-        <LeadListPanel
-          leads={filteredLeads}
-          selectedLeads={selectedLeads}
-          currentRoute={currentRoute}
-          aiInsight={aiInsight}
-          onLeadSelect={toggleLeadSelection}
-          onFindNearby={handleFindNearby}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onPlanRoute={handlePlanRoute}
-          onReOptimize={handleReOptimize}
-          onReset={handleReset}
-          onRouteReorder={handleRouteReorder}
-          isCalculating={isCalculating}
-          hoveredLeadId={hoveredLeadId}
-          setHoveredLeadId={setHoveredLeadId}
-          userLocation={userLocation} // Pass dynamic location
-          locationError={locationError} // Pass location error
-          timeFilter={timeFilter}
-          sortBy={sortBy}
-          onTimeFilterChange={setTimeFilter}
-          onSortChange={setSortBy}
-          targetDate={targetDate}
-          onDateChange={setTargetDate}
-          isLoading={isLoading}
-          onLoadRoute={loadSavedRoute}
-          // Nearby props
-          referenceLeadId={referenceLeadId}
-          nearbyLeads={nearbyLeads}
-          showNearbyPanel={showNearbyPanel}
-          isSearchingNearby={isSearchingNearby}
-          onCloseNearbyPanel={handleCloseNearbyPanel}
-          onAddNearbyToRoute={handleAddNearbyToRoute}
-        />
-        <div className='flex-1 min-h-[400px] lg:min-h-0'>
-          <MapView
-            leads={showNearbyPanel ? nearbyLeads : filteredLeads}
+    <>
+      <PageHeader>{t("menu.route_planner")}</PageHeader>
+      <Main className='h-[calc(100vh-4rem)] overflow-hidden p-0'>
+        <div className='flex flex-col lg:flex-row h-full w-full'>
+          <LeadListPanel
+            leads={filteredLeads}
             selectedLeads={selectedLeads}
             currentRoute={currentRoute}
-            userLocation={userLocation} // Pass dynamic location
-            onMarkerClick={handleMarkerClick}
+            aiInsight={aiInsight}
+            onLeadSelect={toggleLeadSelection}
+            onFindNearby={handleFindNearby}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onPlanRoute={handlePlanRoute}
+            onReOptimize={handleReOptimize}
+            onReset={handleReset}
+            onRouteReorder={handleRouteReorder}
+            isCalculating={isCalculating}
             hoveredLeadId={hoveredLeadId}
-            mapType={mapType}
-            onMapTypeChange={setMapType}
+            setHoveredLeadId={setHoveredLeadId}
+            userLocation={userLocation} // Pass dynamic location
+            locationError={locationError} // Pass location error
+            timeFilter={timeFilter}
+            sortBy={sortBy}
+            onTimeFilterChange={setTimeFilter}
+            onSortChange={setSortBy}
+            targetDate={targetDate}
+            onDateChange={setTargetDate}
+            isLoading={isLoading}
+            onLoadRoute={loadSavedRoute}
+            // Nearby props
+            referenceLeadId={referenceLeadId}
+            nearbyLeads={nearbyLeads}
+            showNearbyPanel={showNearbyPanel}
+            isSearchingNearby={isSearchingNearby}
+            onCloseNearbyPanel={handleCloseNearbyPanel}
+            onAddNearbyToRoute={handleAddNearbyToRoute}
           />
+          <div className='flex-1 min-h-[400px] lg:min-h-0'>
+            <MapView
+              leads={showNearbyPanel ? nearbyLeads : filteredLeads}
+              selectedLeads={selectedLeads}
+              currentRoute={currentRoute}
+              userLocation={userLocation} // Pass dynamic location
+              onMarkerClick={handleMarkerClick}
+              hoveredLeadId={hoveredLeadId}
+              mapType={mapType}
+              onMapTypeChange={setMapType}
+            />
+          </div>
         </div>
-      </div>
-    </Main>
+      </Main>
     </>
   )
 }
