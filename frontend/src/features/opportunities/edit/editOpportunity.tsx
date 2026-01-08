@@ -56,13 +56,15 @@ import {
   getCallLogs,
   getContactById,
   getMailLogs,
-  getMessagesLogs,
-  getNoteLogs,
-  getTags,
-  getTasksLogs,
-  /*makeCall ,*/ sendMessage,
+  sendMessage,
   updateEmailLog,
 } from '@/api/contact'
+import {
+  contactKeys,
+  useInfiniteNotes,
+  useInfiniteTasks,
+  useInvalidateContactQueries,
+} from '@/hooks/queries/useContactQueries'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -3389,9 +3391,6 @@ const EditOpportunities = ({ }) => {
   )
   const [loading, setLoading] = useState(false)
   const [showCreationModel, setShowCreationModel] = useState(false)
-  const [notesData, setNotesData] = useState<any[]>([])
-  // const [taskData, setTaskData] = useState<any[]>([])
-  const [taskData, setTaskData] = useState<{ [monthYear: string]: any[] }>({})
   const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false)
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
@@ -3431,29 +3430,81 @@ const EditOpportunities = ({ }) => {
     (state) => state.twilioConnectionStatus
   )
   const { i18n, t } = useTranslation();
+  const queryClient = useQueryClient()
+  const invalidateContactQueries = useInvalidateContactQueries()
 
-  const refreshData = () => setReloadFlag((prev) => prev + 1)
-
-
-  const fetchAllNotes = async () => {
-    try {
-      // if (contact_id === undefined) return
-      const response = await getNoteLogs(contact_id, i18n.language)
-      const formattedData = transformNotes(response, t)
-      setNotesData(formattedData)
-    } catch (error) { }
-  }
-
-  const fetchAllTasks = async () => {
-    try {
-      if (!contact_id) return
-      const res = await getTasksLogs(contact_id, i18n.language)
-      const formattedData = transformTasks(res, t)
-      setTaskData(formattedData)
-    } catch (error) {
-      console.error(error)
+  const refreshData = () => {
+    setReloadFlag((prev) => prev + 1)
+    if (contact_id) {
+      invalidateContactQueries(Number(contact_id))
     }
   }
+
+  // --- Infinite Scroll for Notes ---
+  const {
+    data: notesPages,
+    fetchNextPage: fetchNextNotes,
+    hasNextPage: hasNextNotes,
+    isFetchingNextPage: isFetchingNextNotes,
+  } = useInfiniteNotes(Number(contact_id), i18n.language, editOpportunityActiveTab === 'notes')
+
+  const notesData = useMemo(() => {
+    const allNotes = notesPages?.pages.flatMap((page) => page.data) || []
+    return transformNotes(allNotes, t)
+  }, [notesPages, t])
+
+  const loadMoreNotesRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextNotes && !isFetchingNextNotes) {
+          fetchNextNotes()
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    if (loadMoreNotesRef.current) {
+      observer.observe(loadMoreNotesRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [hasNextNotes, isFetchingNextNotes, fetchNextNotes])
+
+  // --- Infinite Scroll for Tasks ---
+  const {
+    data: tasksPages,
+    fetchNextPage: fetchNextTasks,
+    hasNextPage: hasNextTasks,
+    isFetchingNextPage: isFetchingNextTasks,
+  } = useInfiniteTasks(Number(contact_id), i18n.language, editOpportunityActiveTab === 'tasks')
+
+  const taskData = useMemo(() => {
+    const allTasks = tasksPages?.pages.flatMap((page) => page.data) || []
+    return transformTasks(allTasks, t)
+  }, [tasksPages, t])
+
+  const loadMoreTasksRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextTasks && !isFetchingNextTasks) {
+          fetchNextTasks()
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    if (loadMoreTasksRef.current) {
+      observer.observe(loadMoreTasksRef.current)
+    }
+
+    return () => observer.disconnect()
+  }, [hasNextTasks, isFetchingNextTasks, fetchNextTasks])
+
+
   const fetchContactById = async () => {
     try {
       const response = await getContactById(contact_id, i18n.language)
@@ -3558,9 +3609,9 @@ const EditOpportunities = ({ }) => {
           })
         fetchContactById()
       } else if (editOpportunityActiveTab === 'notes') {
-        fetchAllNotes()
+        // fetchAllNotes()
       } else if (editOpportunityActiveTab === 'tasks') {
-        fetchAllTasks()
+        // fetchAllTasks()
       } else if (editOpportunityActiveTab === 'calls') {
         fetchCallLogs()
       } else if (editOpportunityActiveTab === 'email') {
@@ -3687,7 +3738,7 @@ const EditOpportunities = ({ }) => {
               )}
 
               <GroupedListRenderer
-                data={taskData}
+                data={taskData as any}
                 search={searchTasks}
                 searchFields={["title"]}
                 emptyAllMessage={
@@ -3721,6 +3772,11 @@ const EditOpportunities = ({ }) => {
                   />
                 )}
               />
+              <div ref={loadMoreTasksRef} className="h-10 w-full flex items-center justify-center">
+                {isFetchingNextTasks && (
+                  <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                )}
+              </div>
             </div>
             <ConfirmDeleteTask
               open={openConfirmDeleteTask}
@@ -3815,6 +3871,11 @@ const EditOpportunities = ({ }) => {
                     />
                   )}
                 />
+                <div ref={loadMoreNotesRef} className="h-10 w-full flex items-center justify-center">
+                  {isFetchingNextNotes && (
+                    <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                  )}
+                </div>
               </div>
             </div>
             <ConfirmDeleteNotes
