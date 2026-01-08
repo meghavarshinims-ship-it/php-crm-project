@@ -610,7 +610,7 @@ class OpportunityController extends Controller
                 ->paginateData($limit);
         }
         $this->lag_trans($request, $opportunity_list);
-        return apiResponse(200, "Opportunities1111 retrived successfully", $this->lag_trans($request, $opportunity_list));
+        return apiResponse(200, "Opportunities retrived successfully", $this->lag_trans($request, $opportunity_list));
     }
 
     /**

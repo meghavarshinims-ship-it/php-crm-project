@@ -11,7 +11,6 @@ use App\Models\Tenant\Notification;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
-use App\Http\Resources\TaskResource;
 use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
@@ -175,6 +174,9 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
+                    if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
+                        return "Contact ".$audit->event;
+                    }
                     return \Illuminate\Support\Str::of($field)
                         ->replace('_', ' ')
                         ->title() . ' updated';
@@ -625,7 +627,6 @@ function preloadAuditLookups()
         'employees' => \App\Models\Tenant\Employee::pluck(\DB::raw("CONCAT(first_name, ' ', last_name)"), 'id')->toArray(),
         'stages'    => \App\Models\Tenant\OpportunityStage::pluck('name', 'id')->toArray(),
         'statuses'  => \App\Models\Tenant\OpportunityStatus::pluck('status', 'id')->toArray(),
-        'sources'   => $sources,
         'homeRequirements'=> \App\Models\Tenant\HomeRequirement::pluck('name', 'id')->toArray(),
     ];
 }
@@ -653,17 +654,11 @@ function mapFieldValue($field, $value, $lookups)
     }, $value);  
     switch ($field) {
         case 'tags':
-            return collect($value)->map(function ($id) use ($lookups) {
-                return $lookups['tags'][$id] ?? $lookups['tags'][(int)$id] ?? $id;
-            })->implode(', ');
+            return collect($value)->map(fn($id) => $lookups['tags'][$id] ?? $id)->implode(', ');
         case 'cities':
-            return collect($value)->map(function ($id) use ($lookups) {
-                return $lookups['cities'][$id] ?? $lookups['cities'][(int)$id] ?? $id;
-            })->implode(', ');
+            return collect($value)->map(fn($id) => $lookups['cities'][$id] ?? $id)->implode(', ');
         case 'followers':
-            return collect($value)->map(function ($id) use ($lookups) {
-                return $lookups['employees'][$id] ?? $lookups['employees'][(int)$id] ?? $id;
-            })->implode(', ');
+            return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
         case 'opportunity_stage_id':
             return collect($value)->map(function ($id) use ($lookups) {
                 return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;
@@ -679,9 +674,7 @@ function mapFieldValue($field, $value, $lookups)
                 return $lookups['sources'][$id] ?? $lookups['sources'][(int)$id] ?? $id;
             })->implode(', ');
         case 'homeRequirements':
-            return collect($value)->map(function ($id) use ($lookups) {
-                return $lookups['homeRequirements'][$id] ?? $lookups['homeRequirements'][(int)$id] ?? $id;
-            })->implode(', ');
+            return collect($value)->map(fn($id) => $lookups['homeRequirements'][$id] ?? $id)->implode(', ');
         default:
             return implode(', ', $value);
     }
@@ -960,7 +953,6 @@ function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
     try {
         $employee = Employee::find($task->agent_id);
-        
         if (!$employee) {
             return [
                 'success' => false,
@@ -1140,7 +1132,7 @@ function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
     try {
 
         $appointment = CalendarAppointment::where('task_id', $task->id)->first();
-       
+
         if (!$appointment) {
             return [
                 'success' => false,

@@ -31,7 +31,7 @@ class TaskResource extends JsonResource
                     ? refactorDateTimezone($this->start_date, "d/m/Y")
                     : null,
                 "due_date" => $this->due_date,
-                'start_time' => $this->start_time, // HH:MM
+                'start_time' => $this->start_time, 
                 'end_time' => $this->end_time,     // HH:MM                
                 "formatted_start_datetime" => ($this->start_date && $this->start_time)
                     ? refactorDateTimezone($this->start_date->format('Y-m-d') . ' ' . $this->start_time, "Y-m-d h:i")
