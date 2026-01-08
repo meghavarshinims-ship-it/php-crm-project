@@ -187,11 +187,10 @@ public function createBilling(Request $request)
                 Log::info("Company selected, using company ID: {$actualCompanyId} for invoice");
             }
 
-           // If frequency is monthly, billing_month should be null.
-// If billing_month is explicitly provided use it, otherwise keep NULL (no default to 1).
-$billingMonth = ($data['billing_frequency'] ?? '') === 'monthly'
-    ? null
-    : ($data['billing_month'] ?? null);
+            // If billing_month is explicitly provided use it, otherwise keep NULL (no default to 1).
+            $billingMonth = ($data['billing_frequency'] ?? '') === 'monthly'
+                ? null
+                : ($data['billing_month'] ?? null);
 
 
             // ✅ Simple billing users calculation
@@ -296,6 +295,9 @@ public function updateBilling(Request $request, $id)
         $originalTax = $billing->tax_percentage;
         $originalBillingType = $billing->billing_type;
         $originalBillingFrequency = $billing->billing_frequency;
+        $originalBillingMonth = $billing->billing_month;
+        $originalBillingDate = $billing->billing_date;
+        $originalBillingDueDays = $billing->billing_due_days;
 
         $data = $request->validated();
 
@@ -312,25 +314,73 @@ public function updateBilling(Request $request, $id)
             'billing_type' => $data['billing_type'] ?? null,
             'cost' => $cost,
             'billing_month' => $data['billing_month'] ?? null,
-            'billing_date' => $data['billing_date'] ?? 1, // keep default day 1 only if you want
-
+            'billing_date' => $data['billing_date'] ?? 1,
             'billing_due_days' => $data['billing_due_days'] ?? 1,
             'tax_percentage' => $taxPercentage,
             'invoice_notes' => $data['invoice_notes'] ?? null,
-            'total' => $total, // ✅ Add the recalculated total
+            'total' => $total,
         ];
 
         $billing->update($updateData);
 
         $invoice = null;
+        $invoiceUpdated = false;
 
-        // Create new invoice only if critical fields changed
-        if (
+        // Check if we need to update existing invoice or create new one
+        $needsNewInvoice = (
             $originalCost != $data['cost'] ||
             $originalTax != ($data['tax_percentage'] ?? 0) ||
             $originalBillingType !== $data['billing_type'] ||
             $originalBillingFrequency !== $data['billing_frequency']
-        ) {
+        );
+
+        // Check if we just need to update dates on existing invoice
+        $needsDateUpdate = (
+            $originalBillingMonth != ($data['billing_month'] ?? null) ||
+            $originalBillingDate != ($data['billing_date'] ?? 1) ||
+            $originalBillingDueDays != ($data['billing_due_days'] ?? 1)
+        );
+
+        // Find the latest invoice for this billing record
+        $latestInvoice = Invoice::where('billing_id', $billing->id)
+            ->orderBy('id', 'desc')
+            ->first();
+
+        // If dates changed and invoice exists, update the invoice dates
+        if ($needsDateUpdate && $latestInvoice) {
+            // Calculate new dates based on updated billing information
+            $currentYear = date('Y');
+            $billingMonth = $data['billing_month'] ?? date('m');
+            $billingDate = $data['billing_date'] ?? 1;
+            
+            // Create new created_date (invoice date)
+            $createdDate = date('Y-m-d', strtotime("{$currentYear}-{$billingMonth}-{$billingDate}"));
+            
+            // Calculate due date based on billing_due_days
+            $billingDueDays = $data['billing_due_days'] ?? 1;
+            $dueDate = date('Y-m-d', strtotime("{$createdDate} +{$billingDueDays} days"));
+            
+            // Update the invoice dates
+            $latestInvoice->update([
+                'created_date' => $createdDate,
+                'due_date' => $dueDate,
+                // Also update other fields that might have changed
+                'invoice_notes' => $data['invoice_notes'] ?? $latestInvoice->invoice_notes,
+            ]);
+            
+            $invoiceUpdated = true;
+            Log::info("Invoice dates updated for billing ID {$billing->id}", [
+                'invoice_id' => $latestInvoice->id,
+                'created_date' => $createdDate,
+                'due_date' => $dueDate,
+                'billing_month' => $billingMonth,
+                'billing_date' => $billingDate,
+                'billing_due_days' => $billingDueDays
+            ]);
+        }
+
+        // If critical fields changed, create a new invoice
+        if ($needsNewInvoice) {
             $company = Company::find($data['company_id']);
             if ($company) {
                 $invoice = $this->createInvoice($data, $company, $billing->id);
@@ -362,7 +412,9 @@ public function updateBilling(Request $request, $id)
 
         return [
             'billing' => $billing,
-            'invoice_updated' => !is_null($invoice)
+            'invoice_updated' => $invoiceUpdated || !is_null($invoice),
+            'new_invoice_created' => !is_null($invoice),
+            'existing_invoice_updated' => $invoiceUpdated,
         ];
     });
 }
@@ -1401,7 +1453,6 @@ public function fetchInvoiceDetails(Request $request)
                 )
             ];
         }
- 
         // Get the latest invoice for THIS COMPANY only
         $invoice = Invoice::with(['company', 'stripePayments' => function($query) {
             $query->orderBy('payment_date', 'desc');
@@ -1409,7 +1460,6 @@ public function fetchInvoiceDetails(Request $request)
         ->where('company_id', $companyId)
         ->orderBy('id', 'desc')
         ->first(); // Use first() instead of firstOrFail()
- 
         // Find the latest payment across ALL invoices for this company
         $latestCompanyPayment = \App\Models\StripePayment::whereHas('invoice', function($query) use ($companyId) {
             $query->where('company_id', $companyId);
@@ -1417,22 +1467,18 @@ public function fetchInvoiceDetails(Request $request)
         ->whereIn('status', ['succeeded', 'paid', 'completed', 'success'])
         ->orderBy('payment_date', 'desc')
         ->first();
- 
         // Calculate TOTAL PAID across ALL invoices for this company
         $totalPaidAllInvoices = \App\Models\StripePayment::whereHas('invoice', function($query) use ($companyId) {
             $query->where('company_id', $companyId);
         })
         ->whereIn('status', ['succeeded', 'paid', 'completed', 'success'])
         ->sum('amount');
- 
         // Get total count of invoices for this company
         $totalInvoicesCount = Invoice::where('company_id', $companyId)->count();
- 
         // Get count of paid invoices
         $paidInvoicesCount = Invoice::where('company_id', $companyId)
             ->where('status', 'paid')
             ->count();
- 
         // If no invoice found, return empty/default data
         if (!$invoice) {
             $responseData = [
@@ -1474,7 +1520,6 @@ public function fetchInvoiceDetails(Request $request)
                     ]
                 ]
             ];
- 
             // Add last payment from any invoice if found
             if ($latestCompanyPayment) {
                 $responseData['data']['last_payment'] = [
@@ -1483,34 +1528,13 @@ public function fetchInvoiceDetails(Request $request)
                     'invoice_number' => $latestCompanyPayment->invoice->invoice_number ?? 'N/A'
                 ];
             }
- 
             return $responseData;
         }
- 
         // Calculate amounts for current invoice
         $taxAmount = $invoice->total_amount * ($invoice->tax_percentage / 100);
         $grandTotal = $invoice->total_amount + $taxAmount;
         $totalPaid = $invoice->calculateTotalPaid();
         $amountDue = max(0, $grandTotal - $totalPaid);
- 
-        // DEBUG: Check what payments actually exist
-        Log::info("Company Invoice Details Debug:", [
-            'company_id' => $companyId,
-            'invoice_id' => $invoice->id,
-            'company_name' => $invoice->company->name ?? 'N/A',
-            'total_payments_count' => $invoice->stripePayments->count(),
-            'invoice_status' => $invoice->status,
-            'amount_due' => $amountDue,
-            'latest_company_payment' => $latestCompanyPayment ? [
-                'id' => $latestCompanyPayment->id,
-                'amount' => $latestCompanyPayment->amount,
-                'date' => $latestCompanyPayment->payment_date,
-                'invoice_id' => $latestCompanyPayment->invoice_id
-            ] : null,
-            'total_paid_all_invoices' => $totalPaidAllInvoices,
-            'total_invoices_count' => $totalInvoicesCount
-        ]);
- 
         // Get last payment - use the latest payment from ANY invoice for this company
         $lastPayment = null;
        
@@ -1542,15 +1566,12 @@ public function fetchInvoiceDetails(Request $request)
                 Log::info("No payments found for company {$companyId}");
             }
         }
- 
         $successfulPayments = $invoice->stripePayments->whereIn('status', ['succeeded', 'paid', 'completed', 'success']);
- 
         // Determine payment status
         $paymentStatus = DynamicTranslator::auto_translate(
             $this->determinePaymentStatus($amountDue, $grandTotal, $totalPaid),
             $lang
         );
- 
         // Generate Stripe link based on status and amount due
         $stripeLink = null;
         if ($amountDue > 0 && in_array($invoice->status, ['unpaid', 'partially_paid', 'pending'])) {
@@ -1575,7 +1596,9 @@ public function fetchInvoiceDetails(Request $request)
                 'stripe_link_generated' => false
             ]);
         }
- 
+        // Check if invoice is paid - based on status or amount due
+        $isInvoicePaid = ($invoice->status === 'paid') || ($amountDue === 0 && $totalPaid > 0);
+
         // Build response data with company information
         $responseData = [
             'success' => true,
@@ -1588,7 +1611,10 @@ public function fetchInvoiceDetails(Request $request)
                 'company_phone' => $invoice->company->phone ?? null,
                 'company_address' => DynamicTranslator::auto_translate($invoice->company->address ?? '', $lang),
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
-                'due_date' => Carbon::parse($invoice->due_date)->format('m/d/Y'),
+                // Conditionally set due_date: if paid, show 'N/A', otherwise show actual due date
+                'due_date' => $isInvoicePaid ? 
+                    DynamicTranslator::auto_translate('N/A', $lang) : 
+                    Carbon::parse($invoice->due_date)->format('m/d/Y'),
                 'billing_type' => DynamicTranslator::auto_translate($invoice->billing_type, $lang),
                 'billing_frequency' => DynamicTranslator::auto_translate($invoice->billing_frequency, $lang),
                 'subtotal' => floatval($invoice->total_amount),
@@ -1603,11 +1629,16 @@ public function fetchInvoiceDetails(Request $request)
                 'payment_status' => $paymentStatus,
                 // New fields for company-wide totals
                 'total_paid_all_invoices' => floatval($totalPaidAllInvoices),
- 
-             
+                'total_invoices_count' => $totalInvoicesCount,
+                'paid_invoices_count' => $paidInvoicesCount,
+                'payment_history_summary' => [
+                    'total_amount_paid' => floatval($totalPaidAllInvoices),
+                    'total_invoices' => $totalInvoicesCount,
+                    'paid_invoices' => $paidInvoicesCount,
+                    'pending_invoices' => $totalInvoicesCount - $paidInvoicesCount
+                ]
             ]
         ];
- 
         // Include Stripe checkout link
         if ($stripeLink) {
             $responseData['data']['stripe_checkout_link'] = $stripeLink;
@@ -1616,9 +1647,7 @@ public function fetchInvoiceDetails(Request $request)
             $responseData['data']['can_make_payment'] = false;
             $responseData['data']['stripe_checkout_link'] = null;
         }
- 
         return $responseData;
- 
     } catch (\Exception $e) {
         Log::error("fetchInvoiceDetails Error: " . $e->getMessage());
         return [

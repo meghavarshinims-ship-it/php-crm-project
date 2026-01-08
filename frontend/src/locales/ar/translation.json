@@ -1931,7 +1931,7 @@
     "select_a_template": "اختر قالبًا"
   },
   "software_integration": {
-    "title": "تكامل البرمجيات",
+    "title": "التكامل",
     "connect": "اتصال",
     "disconnect": "قطع الاتصال",
     "connecting": "جارٍ الاتصال...",
