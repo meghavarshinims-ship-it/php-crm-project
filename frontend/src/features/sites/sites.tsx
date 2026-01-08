@@ -36,15 +36,15 @@ const EdificeCard = () => {
         try {
             if (!status?.exists || status?.status === "disconnected") {
                 await createEdificeAccount();
-                toast.success(t("sites.edifice_success_message"), { duration: 3000 });
+                toast.success(t("sites.edifice_success_message"), { duration: 3000});
                 const newStatus = await getEdificeStatus();
                 setStatus(newStatus);
             } else if (status?.exists && status?.status !== "disconnected") {
                 if (status?.sso_url) window.open(status.sso_url, "_blank", "noopener,noreferrer");
-                else toast.error(t("sites.sso_error_message"), { duration: 3000 });
+                else toast.error(t("sites.sso_error_message"), { duration: 3000});
             }
         } catch (error) {
-            toast.error(t("sites.failed_process_request"), { duration: 3000 });
+            toast.error(t("sites.failed_process_request"), { duration: 3000});
             console.error(error);
         } finally {
             setLoading(false);
@@ -55,11 +55,11 @@ const EdificeCard = () => {
         setDisconnectLoading(true);
         try {
             await disconnectEdificeAccount();
-            toast.success(t("sites.disconnect_success"), { duration: 3000 });
+            toast.success(t("sites.disconnect_success"), { duration: 3000});
             setStatus({ exists: false });
             setDisconnectModalOpen(false);
         } catch (error) {
-            toast.error(t("sites.disconect_failure"), { duration: 3000 });
+            toast.error(t("sites.disconect_failure"), { duration: 3000});
             console.error(error);
         } finally {
             setDisconnectLoading(false);

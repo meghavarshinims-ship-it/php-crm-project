@@ -409,13 +409,13 @@ export function SearchableMultiSelect({
                           )}
                         /> */}
                         <div
-                            className={cn(
-                                "mr-2 flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
-                            )}
+                          className={cn(
+                            "mr-2 flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
+                          )}
                         >
-                            {isSelected && (
-                                <Check className="scale-125 bg-white rounded border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]" />
-                            )}
+                          {isSelected && (
+                            <Check className="scale-125 bg-white rounded border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]" />
+                          )}
                         </div>
                         {option.label}
                       </CommandItem>
