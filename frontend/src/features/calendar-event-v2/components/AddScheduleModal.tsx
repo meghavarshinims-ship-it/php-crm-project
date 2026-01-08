@@ -118,8 +118,8 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
-  onReset
-  // contactInvalidateQueries
+  onReset,
+  contactInvalidateQueries
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
@@ -173,7 +173,7 @@ export default function AddScheduleModal({
     person_address?: string
   }>({})
   const [isSaving, setIsSaving] = useState(false)
-  
+
   const textRef = useRef<HTMLDivElement | null>(null)
   const [teamMember, setTeamMember] = useState<string>('')
   const { user } = useAuth()
@@ -418,7 +418,11 @@ export default function AddScheduleModal({
     if (!contactId) return;
     const normalizedContactId = Number(contactId);
     if (!Number.isFinite(normalizedContactId)) return;
+
+    // Invalidate specific contact queries to refresh UI and Activity
     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
+    queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
+    queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
   };
 
   const handleSave = async () => {
@@ -490,9 +494,9 @@ export default function AddScheduleModal({
           navigate({ to: `/${identifier}/opportunities/` })
         }
       }
-      // if (contactInvalidateQueries) {
-      //   contactInvalidateQueries()
-      // }
+      if (contactInvalidateQueries) {
+        contactInvalidateQueries()
+      }
       invalidateContactAppointments();
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
@@ -795,7 +799,7 @@ export default function AddScheduleModal({
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="top" align="center">
-                        { t("calendar.add_participants") }
+                        {t("calendar.add_participants")}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -1194,7 +1198,7 @@ export default function AddScheduleModal({
               onClose()
             }}
           >
-        {t('common.cancel')}
+            {t('common.cancel')}
           </Button>
           <Button onClick={handleSave} disabled={isSaving}>
             {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
@@ -1670,7 +1674,7 @@ export default function AddScheduleModal({
                     <SelectItem className="cursor-pointer" value="0">{t('calendar.at_time_of_event')}</SelectItem>
                     <SelectItem className="cursor-pointer" value="5">{t('calendar.five_minutes_before')}</SelectItem>
                     <SelectItem className="cursor-pointer" value="10">{t('calendar.ten_minutes_before')}</SelectItem>
-                <SelectItem className="cursor-pointer" value="15">{t('calendar.fifteen_minutes_before')}</SelectItem>
+                    <SelectItem className="cursor-pointer" value="15">{t('calendar.fifteen_minutes_before')}</SelectItem>
                     <SelectItem className="cursor-pointer" value="30">{t('calendar.thirty_minutes_before')}</SelectItem>
                     <SelectItem className="cursor-pointer" value="60">{t('calendar.one_hour_before')}</SelectItem>
                     <SelectItem className="cursor-pointer" value="120">{t('calendar.two_hours_before')}</SelectItem>
