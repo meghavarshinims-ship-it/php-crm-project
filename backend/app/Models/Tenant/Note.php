@@ -70,7 +70,7 @@ class Note extends Model implements AuditableContract, HasMedia
 
     public function resolveRouteBinding($value, $field = null)
     {
-        // Switch connection dynamically if not already switched
+        // Switch connection dynamically if not
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
