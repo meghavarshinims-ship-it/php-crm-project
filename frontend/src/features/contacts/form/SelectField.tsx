@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select"
 import { CustomFormMessage } from "./FormMessage"
 import type { Contact } from "@/types/contact"
-import type { UseFormReturn, FieldError } from "react-hook-form"
+import type { UseFormReturn, FieldError, Path } from "react-hook-form"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -24,7 +24,7 @@ interface Option {
 }
 
 interface Props {
-  name: keyof Contact
+  name: Path<Contact>
   label: string
   placeholder: any
   options: Option[]

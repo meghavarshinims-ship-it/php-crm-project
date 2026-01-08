@@ -1,6 +1,8 @@
 <?php
 namespace App\Constants;
 
+
+
 class ContactMapping
 {
     public const STATIC_FIELDS = [
@@ -38,30 +40,37 @@ class ContactMapping
 
     ];
 
-  public static function getDynamicFields()
-{
+    public static function getDynamicFields()
+    {
+        $parentCompanyDetails = getUserParentCompanyDetails();
 
+        $fields = self::STATIC_FIELDS;
 
-    $parentCompanyDetails = getUserParentCompanyDetails();
- 
+        if (!empty($parentCompanyDetails) && $parentCompanyDetails->crm_type === 'homeBuilder') {
+            $fields = array_merge($fields, [
+                'home_phone_no' => 'Secondary Phone Number',
+                'secondary_email' => 'Secondary Contact Email',
+                'secondary_first_name' => 'Secondary Contact First Name',
+                'secondary_last_name' => 'Secondary Contact Last Name',
+                'secondary_relationship' => 'Secondary Contact Relationship',
+                'secondary_mobile_no' => 'Secondary Contact Mobile No',
+            ]);
+        }
 
-    if (empty($parentCompanyDetails) || empty($parentCompanyDetails->crm_type)) {
-        return self::STATIC_FIELDS;
+        // Fetch custom folder fields from database
+        try {
+            $customFields = \App\Models\Tenant\Customfields\CustomFolderField::whereHas('customFolder', function ($q) {
+                $q->where('type', \App\Enums\CustomFolderType::CONTACT);
+            })->get();
+
+            foreach ($customFields as $field) {
+                $fields[$field->key] = $field->label;
+            }
+        } catch (\Exception $e) {
+            // Log or ignore if table/tenant not loaded
+        }
+
+        return $fields;
     }
-
-    if ($parentCompanyDetails->crm_type === 'homeBuilder') {
-        return array_merge(self::STATIC_FIELDS, [
-            'home_phone_no' => 'Secondary Phone Number',
-             'secondary_email' => 'Secondary Contact Email',
-            'secondary_first_name' => 'Secondary Contact First Name',
-            'secondary_last_name' => 'Secondary Contact Last Name',
-            'secondary_relationship' => 'Secondary Contact Relationship',
-            'secondary_mobile_no' => 'Secondary Contact Mobile No',
-           
-        ]);
-    }
-
-    return self::STATIC_FIELDS;
-}
 
 }

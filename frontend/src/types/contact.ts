@@ -49,6 +49,7 @@ export interface Contact {
   dob: string | null
   source: string
   source_url: string
+  custom_fields?: Record<string, any>
 }
 export interface FormattedContact {
   id: number
@@ -117,7 +118,7 @@ export interface RawContact {
   formatted_agent_assign_date: string | null
   agent: any
   pipline: any
-  dob:string | null
+  dob: string | null
 
   socialReference: {
     id: number
