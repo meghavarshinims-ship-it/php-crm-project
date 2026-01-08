@@ -9,7 +9,7 @@ interface Props {
     cursor: string | null;
     setCursor: (v: string | null) => void;
     offset: number;
-    setOffset: (v: number) => void;
+    setOffset: React.Dispatch<React.SetStateAction<number>>;
     meta?: {
         per_page: number;
         next_cursor: string | null;

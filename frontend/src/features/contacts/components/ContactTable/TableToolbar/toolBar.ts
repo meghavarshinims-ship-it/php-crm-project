@@ -1,5 +1,5 @@
 import { getContacts } from "@/api/contact"
-import { Contact } from "@/types/contact";
+import { ContactList } from "@/types/contact";
 
 interface Option {
     label: string
@@ -33,7 +33,7 @@ export const getParams = (label: string, value: string) => {
     }
     return paramsName
 }
-export const getRecords = async (label: string, selected: Option | string, setContacts: (contacts: Contact[]) => void) => {
+export const getRecords = async (label: string, selected: Option | string, setContacts: (contacts: ContactList[]) => void) => {
     const paramsName = getParams(label || '', '')
     let selectedValue = '';
     if (typeof selected === 'string') {
@@ -42,5 +42,5 @@ export const getRecords = async (label: string, selected: Option | string, setCo
         selectedValue = selected?.value
     }
     const data = await getContacts({ [paramsName]: selectedValue });
-    setContacts(data)
+    setContacts(data.data)
 }
