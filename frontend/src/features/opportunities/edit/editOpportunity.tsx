@@ -408,7 +408,7 @@ function TaskCard({
           </p>
           {!expanded && (description.length > 280 || attachments.length > 0) && (
             <span className='ml-1 text-xs text-blue-600 underline'>Read more</span>
-          )} 
+          )}
           {expanded && (
             <span className='ml-1 text-xs text-blue-600 underline'>Read less</span>
           )}
@@ -2352,7 +2352,7 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
   }
 
   useEffect(() => {
-    if (attachments.length > 0) {
+    if (attachments && attachments.length > 0) {
       setFiles(attachments)
     }
   }, [attachments])
