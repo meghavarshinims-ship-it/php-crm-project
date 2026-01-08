@@ -18,7 +18,6 @@ class TagsController extends Controller
      */
     public function index(Request $request)
     {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
 
         $request->merge([
@@ -27,7 +26,7 @@ class TagsController extends Controller
             ]);
             
         $tags = Tag::applyFilters($request->all())
-            ->paginateData($limit);
+            ->get();
 
         $tags = TagResource::collection($tags);
 

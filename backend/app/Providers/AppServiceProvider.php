@@ -34,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         MigrationMacros::register();
         Lot::observe(LotObserver::class);
+        \App\Models\Tenant\Contact::observe(\App\Observers\ContactObserver::class);
+        \App\Models\Tenant\Employee::observe(\App\Observers\EmployeeObserver::class);
+        \App\Models\Tenant\Opportunity::observe(\App\Observers\OpportunityObserver::class);
 
         $this->app->bind(PathGenerator::class, function () {
             return new TenantPathGenerator();

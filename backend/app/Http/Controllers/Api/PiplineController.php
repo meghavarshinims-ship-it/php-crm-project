@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Pipeline;
 use App\Models\Tenant\PipelineShare;
 use App\Models\Tenant\OpportunityFollowers;
+use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
 class PiplineController extends Controller
 {
@@ -54,6 +55,141 @@ class PiplineController extends Controller
         //$piplines = Pipline::with(['shares'])->get();
         $piplines = PiplineResource::collection($piplines);
         return apiResponse(200, "Piplines retrived successfully", $piplines);
+    }
+
+    public function getEditOpportunity(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        //\Log::info('Invalid credentials',[auth()->user()->role->slug]);
+        $role = auth()->user()->role->slug;
+        $loggedin_id = Auth::id();
+       
+        $piplines = Pipline::with(['shares' => function ($q) use ($loggedin_id) {
+            $q->where('user_id', $loggedin_id)
+            ->where('record_status', 1)
+            ->select('id', 'pipeline_id', 'user_id', 'permission', 'added_by');
+        }])->applyFilters($request->all())
+            ->when($role, function ($q) use($role, $loggedin_id) {
+                if($role=='super_admin' || $role=='administrator'){
+                }
+                else{
+                    return $q->where('piplines.created_by',$loggedin_id)
+                    ->orWhereHas('shares', function ($shareQuery) use ($loggedin_id) {
+                      $shareQuery->where('user_id', $loggedin_id);
+                    });
+                }
+            })
+            ->paginateData($limit);
+        //$piplines = Pipline::with(['shares'])->get();
+        $piplines = PiplineResource::collection($piplines);
+        return apiResponse(200, "Piplines retrived successfully", $piplines);
+    }
+
+
+    public function pipelinesList(Request $request)
+    {
+        try {
+            $limit   = $request->get('limit', config('crm.limit'));
+            $user    = auth()->user();
+            $role    = $user->role->slug;
+            $userId  = $user->id;
+
+            $lang = $request->get('lang', 'en');
+            $translate = $lang !== 'en';
+            $searchName = $request->get('name');
+            /**
+             * Base query (ONLY required columns)
+             */
+            $query = Pipline::query()
+                ->select([
+                    'piplines.id',
+                    'piplines.name',
+                ]);
+            /**
+             * 🔍 Name filter (DIRECT & FAST)
+             */
+            if (!empty($searchName)) {
+                $query->where('piplines.name', 'LIKE', "%{$searchName}%");
+            }
+
+            /**
+             * Role-based access control (same logic, optimized)
+             */
+            if (!in_array($role, ['super_admin', 'administrator'])) {
+                $query->where(function ($q) use ($userId) {
+                    $q->where('piplines.created_by', $userId)
+                    ->orWhereExists(function ($sub) use ($userId) {
+                        $sub->selectRaw(1)
+                            ->from('pipeline_shares')
+                            ->whereColumn('pipeline_shares.pipeline_id', 'piplines.id')
+                            ->where('pipeline_shares.user_id', $userId)
+                            ->where('pipeline_shares.record_status', 1);
+                    });
+                });
+            }
+
+            /**
+             * Attach shares ONLY for logged-in user
+             */
+            $query->with([
+                'shares' => function ($q) use ($userId) {
+                    $q->select('id', 'pipeline_id', 'user_id', 'permission', 'record_status')
+                    ->where('user_id', $userId)
+                    ->where('record_status', 1);
+                }
+            ]);
+
+            /**
+             * Fetch data
+             */
+            $pipelines = $limit === 'all'
+                ? $query->orderByDesc('piplines.id')->get()
+                : $query->orderByDesc('piplines.id')->paginate($limit);
+
+            /**
+             * Lightweight transform
+             */
+            $transform = function ($item) use ($translate, $lang) {
+                return [
+                    'id'   => $item->id,
+                    'name' => $translate
+                        ? DynamicTranslator::auto_translate($item->name, $lang)
+                        : $item->name,
+
+                    'shares' => $item->shares->map(function ($share) {
+                        return [
+                            'id'           => $share->id,
+                            'user_id'      => $share->user_id,
+                            'permission'   => $share->permission,
+                            'record_status'=> $share->record_status,
+                        ];
+                    })->values(),
+                ];
+            };
+
+            if ($pipelines instanceof \Illuminate\Pagination\AbstractPaginator) {
+                $pipelines->setCollection(
+                    $pipelines->getCollection()->map($transform)
+                );
+            } else {
+                $pipelines = $pipelines->map($transform);
+            }
+
+            return apiResponse(
+                200,
+                'Pipelines retrieved successfully',
+                $pipelines
+            );
+
+        } catch (\Throwable $e) {
+            
+            \Log::error('Failed fetching pipeline list', [
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+            ]);
+
+            return apiResponse(500, 'Failed to fetch pipelines');
+        }
     }
 
     /**

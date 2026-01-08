@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
 
 // Import TanStack Query hooks
-import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
+import { useContactAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
 // ============================================
 // UTILITY FUNCTIONS
@@ -230,8 +230,8 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useAppointments(contactId, i18n.language);
-  
+  const { data: appointmentData = [], isLoading } = useContactAppointments(contactId, i18n.language);
+
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
