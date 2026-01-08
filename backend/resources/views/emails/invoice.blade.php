@@ -37,34 +37,33 @@
 
                             <p style="margin:10px 0; text-align:center;">Please find your invoice details below. Thank you for your business!</p>
 
-                            <!-- Invoice Details Box -->
-             <!-- Amount Due Section -->
-<table width="100%" cellpadding="15" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:6px; margin:15px 0; border:1px solid #e5e7eb;">
-    <tr>
-        <td width="60%" style="vertical-align:middle;">
-            <p style="margin:0 0 5px 0; color:#666; font-size:14px;">Amount Due</p>
-            <p style="margin:0; font-size:28px; font-weight:700; color:#1e66e9;">${{ number_format($amountDue ?? 0, 2) }}</p>
-            <p style="margin:5px 0 0 0; color:#666; font-size:12px;">Due Date: {{ isset($invoice['due_date']) ? date('M d, Y', strtotime($invoice['due_date'])) : '--/--/----' }}</p>
-        </td>
-        <td width="40%" style="vertical-align:middle; text-align:center;">
-            @if(!empty($stripePaymentLink))
-                <a href="{{ $stripePaymentLink }}" 
-                   style="background-color: #007bff; color: white; padding: 12px 24px; 
-                          text-decoration: none; border-radius: 4px; font-size: 16px;
-                          display: inline-block;">
-                    Pay Now
-                </a>
-                <p style="margin:10px 0 0 0; color:#666; font-size:12px;">
-                    Secure payment via Stripe
-                </p>
-            @else
-                <p style="margin:0; color:#666; font-size:14px;">
-                    Please contact us for payment instructions.
-                </p>
-            @endif
-        </td>
-    </tr>
-</table>
+                                                    <!-- Amount Due Section -->
+                                        <table width="100%" cellpadding="15" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:6px; margin:15px 0; border:1px solid #e5e7eb;">
+                                            <tr>
+                                                <td width="60%" style="vertical-align:middle;">
+                                                    <p style="margin:0 0 5px 0; color:#666; font-size:14px;">Amount Due</p>
+                                                    <p style="margin:0; font-size:28px; font-weight:700; color:#1e66e9;">${{ number_format($amountDue ?? 0, 2) }}</p>
+                                                    <p style="margin:5px 0 0 0; color:#666; font-size:12px;">Due Date: {{ isset($invoice['due_date']) ? date('M d, Y', strtotime($invoice['due_date'])) : '--/--/----' }}</p>
+                                                </td>
+                                                <td width="40%" style="vertical-align:middle; text-align:center;">
+                                                    @if(!empty($stripePaymentLink))
+                                                        <a href="{{ $stripePaymentLink }}" 
+                                                        style="background-color: #007bff; color: white; padding: 12px 24px; 
+                                                                text-decoration: none; border-radius: 4px; font-size: 16px;
+                                                                display: inline-block;">
+                                                            Pay Now
+                                                        </a>
+                                                        <p style="margin:10px 0 0 0; color:#666; font-size:12px;">
+                                                            Secure payment via Stripe
+                                                        </p>
+                                                    @else
+                                                        <p style="margin:0; color:#666; font-size:14px;">
+                                                            Please contact us for payment instructions.
+                                                        </p>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        </table>
 
                                         <!-- Billing Details Table -->
                                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0;">

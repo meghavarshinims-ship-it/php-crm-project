@@ -1955,7 +1955,7 @@
     "select_a_template": "Select a template"
   },
   "software_integration": {
-    "title": "Software Integration",
+    "title": "Integration",
     "connect": "Connect",
     "disconnect": "Disconnect",
     "connecting": "Connecting...",
