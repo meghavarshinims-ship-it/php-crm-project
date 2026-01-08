@@ -28,6 +28,8 @@ export interface Company {
   crm_type: string
   reseller_id: number
   is_reseller?: boolean
+  survey_url?: string | null
+  tickets_url?: string | null
 }
 
 export interface LoginResponse {

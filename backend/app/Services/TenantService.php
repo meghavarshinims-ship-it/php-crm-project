@@ -1460,5 +1460,37 @@ public function updateCompany(Company $company, array $companyData): array
     }
     // Master Employees Methods end
 
+    public function getSurveyUrl($company,$employee){
+      
+        if (!$company || !$employee) {
+           return "";
+        }
+
+        $email = $company->gotincite_email ?? $employee->work_email;
+        $username = $company->gotincite_username ?? $employee->username;
+
+        // Build dynamic URL
+        $url = "https://gotincite.com/demo_survey/admin/index.php?method=single_signin"
+             . "&access_key={$company->gotincite_apikey}"
+             . "&email={$email}"
+             . "&user_name={$username}";
+
+        return $url;
+    
+    }
+    public function getTicketsUrl($company){
+        if (!$company) {
+            return "";
+        }
+
+        // Build dynamic URL
+        $url = "https://ninjasupport.net/login/single_signin?"
+             . "&access_key={$company->ninja_support_apikey}"
+             . "&email={$company->ninja_support_email}"
+             . "&user_name={$company->ninja_support_name}";
+
+        return $url;
+    }
+    
 
 }

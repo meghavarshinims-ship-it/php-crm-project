@@ -14,6 +14,8 @@ use App\Constants\ApiResponseMessage;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 use App\Models\Tenant\Filesentry;
+use App\Helpers\DynamicTranslator;
+use DB;
 
 class EmployeeController extends Controller
 {
@@ -34,6 +36,198 @@ class EmployeeController extends Controller
         return ApiResponse::send(function () use ($request) {
             return $this->employeeService->listEmployees($request);
         });
+    }
+
+    public function employeeList(Request $request)
+    {
+        try {
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $lang  = $request->get('lang', 'en');
+            $translate = true;
+            if($lang == 'en'){
+                $translate = false;
+            }
+
+            $user = auth()->user();
+
+            // Base query (ONLY required columns)
+            $query = Employee::query()
+                ->select([
+                    'id',
+                    'first_name',
+                    'last_name',
+                    'work_email',
+                    'job_title',
+                    'city_id',
+                    'is_active',
+                ])
+                ->with([
+                    'city:id,name',
+                ]);
+
+            /**
+             * Role-based access (same behavior)
+             */
+            if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+                $query->where('id', $user->id);
+            }
+
+            /**
+             * Search filter
+             */
+            if ($search = $request->get('q')) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhere('work_email', 'LIKE', "%{$search}%")
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+                });
+            }
+
+            /**
+             * Filter by role name
+             */
+            if ($roleName = $request->get('role_name')) {
+                $query->whereHas('role', function ($q) use ($roleName) {
+                    $q->where('name', 'LIKE', "%{$roleName}%");
+                });
+            }
+
+            /**
+             * Filter by active status
+             */
+            if (!is_null($request->get('is_active'))) {
+                $query->where('is_active', $request->get('is_active'));
+            }
+
+            /**
+             * Fetch data
+             */
+            $employees = $limit === 'all'
+                ? $query->orderByDesc('id')->get()
+                : $query->orderByDesc('id')->paginate($limit);
+
+            /**
+             * Transform response (INLINE, FAST)
+             */
+            $transform = function ($item) use ($translate, $lang) {
+                return [
+                    'id' => $item->id,
+                    'first_name' => $translate
+                        ? DynamicTranslator::auto_translate($item->first_name, $lang)
+                        : $item->first_name,
+                    'last_name' => $translate
+                        ? DynamicTranslator::auto_translate($item->last_name, $lang)
+                        : $item->last_name,
+                    'job_title' => $item->job_title
+                        ? ($translate
+                            ? DynamicTranslator::auto_translate($item->job_title, $lang)
+                            : $item->job_title)
+                        : null,
+                    'city' => $item->city ? [
+                        'name' => $translate
+                            ? DynamicTranslator::auto_translate($item->city->name, $lang)
+                            : $item->city->name,
+                    ] : null,
+                    'is_active' => (bool) $item->is_active,
+                ];
+            };
+
+            if ($employees instanceof \Illuminate\Pagination\AbstractPaginator) {
+                $employees->setCollection(
+                    $employees->getCollection()->map($transform)
+                );
+            } else {
+                $employees = $employees->map($transform);
+            }
+
+            return apiResponse(
+                200,
+                'Employees retrieved successfully',
+                $employees
+            );
+
+        } catch (\Throwable $e) {
+            \Log::error('Failed fetching employee lite list', [
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+            ]);
+
+            return apiResponse(500, 'Failed to fetch employees');
+        }
+    }
+
+    public function employeeDropdown(Request $request)
+    {
+        try {
+            $lang = $request->get('lang', 'en');
+            $translate = $lang !== 'en';
+
+            $user = auth()->user();
+
+            $query = Employee::query()
+                ->select([
+                    'id',
+                    'first_name',
+                    'last_name',
+                ]);
+
+            /**
+             * Role-based access (same logic)
+             */
+            if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+                $query->where('id', $user->id);
+            }
+
+            /**
+             * Search filter
+             */
+            if ($search = $request->get('q')) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhereRaw(
+                        "CONCAT(first_name, ' ', last_name) LIKE ?",
+                        ["%{$search}%"]
+                    );
+                });
+            }
+
+            /**
+             * Fetch (NO pagination → dropdown)
+             */
+            $employees = $query
+                ->orderBy('first_name')
+                ->get();
+
+            /**
+             * Transform (FAST)
+             */
+            $data = $employees->map(function ($e) use ($translate, $lang) {
+                $fullName = trim($e->first_name . ' ' . $e->last_name);
+
+                return [
+                    'id' => $e->id,
+                    'name' => $translate
+                        ? DynamicTranslator::auto_translate($fullName, $lang)
+                        : $fullName,
+                ];
+            });
+
+            return apiResponse(
+                200,
+                'Employees retrieved successfully',
+                $data
+            );
+
+        } catch (\Throwable $e) {
+            \Log::error('Employee dropdown failed', [
+                'error' => $e->getMessage(),
+                'user_id' => auth()->id(),
+            ]);
+
+            return apiResponse(500, 'Failed to fetch employees');
+        }
     }
 
     public function listSalesAgents(Request $request)
