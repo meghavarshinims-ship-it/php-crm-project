@@ -27,10 +27,10 @@ type Props = {
 }
 
 // Deprecated standalone export handler (kept for backward compatibility, without i18n)
-export const handleExport = async (format: 'csv' | 'pdf', t: any) => {
+export const handleExport = async (format: 'csv' | 'pdf', t: any, search?: string) => {
   try {
     const blob = await downloadContacts(
-      { type: format.toUpperCase() },
+      { type: format.toUpperCase(), search },
       { responseType: "blob" }
     );
     const mimeType =

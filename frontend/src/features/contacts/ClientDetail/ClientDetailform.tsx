@@ -38,7 +38,7 @@ import {
     FormMultiSelect,
     FormTextarea,
 } from './form-fields/ContactFormFields';
-import { SelectField } from '../form/SelectField';
+import { SearchableSelectField } from '../form/SearchableSelectField';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 
 // Import types
@@ -932,7 +932,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             />
 
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='country'
                                 label={t("contact.details.country")}
                                 placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
@@ -946,7 +946,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 }}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='state'
                                 label={t("contact.details.state")}
                                 placeholder={t("contact.details.state_title")}
@@ -960,7 +960,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 loading={isStateLoading}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='city'
                                 label={t("contact.details.city")}
                                 placeholder={t("contact.details.city_title")}
