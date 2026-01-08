@@ -56,6 +56,7 @@ class SavedRouteController extends Controller
             'stops.*.stop_order' => 'required|integer',
             'stops.*.latitude' => 'required|numeric',
             'stops.*.longitude' => 'required|numeric',
+            'stops.*.meta' => 'nullable',
         ]);
 
         try {

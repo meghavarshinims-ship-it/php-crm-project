@@ -163,7 +163,9 @@ export function LeadListPanel({
   // Apply time filter
   if (timeFilter !== 'all') {
     filteredLeads = filteredLeads.filter((lead) => {
-      const [hours] = lead.timeAvailability.start.split(':').map(Number)
+      const timeStart = lead.timeAvailability?.start
+      if (!timeStart) return true // Keep if data missing
+      const [hours] = timeStart.split(':').map(Number)
       if (timeFilter === 'morning') return hours < 12
       if (timeFilter === 'afternoon') return hours >= 12
       return true
