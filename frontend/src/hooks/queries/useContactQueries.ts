@@ -115,6 +115,21 @@ export const useEmailLogs = (contactId: number, lang?: string, enabled = true) =
     });
 };
 
+export const useMessageLogs = (
+    contactId: number,
+    type: 'SMS' | 'WHATSAPP',
+    enabled = true,
+    lang?: string
+) => {
+    return useQuery({
+        queryKey: contactKeys.messageLogs(contactId, type, lang),
+        queryFn: () => getMessagesLogs(contactId, type, lang),
+        staleTime: 30 * 1000, // 30 seconds (for real-time messaging)
+        refetchInterval: 30 * 1000, // Poll every 30 seconds
+        enabled: !!contactId && enabled,
+    });
+};
+
 export const useInfiniteMessageLogs = (
     contactId: number,
     type: 'SMS' | 'WHATSAPP',

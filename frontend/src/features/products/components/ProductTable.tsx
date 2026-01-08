@@ -38,7 +38,7 @@ export default function ProductTable() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteProduct(id),
     onSuccess: () => {
-      queryClient.invalidateQueries(['products'])
+      queryClient.invalidateQueries({ queryKey: ['products'] })
     },
     onError: (error: any) => {
       console.error(error)
@@ -50,7 +50,7 @@ export default function ProductTable() {
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: number[]) => deleteProducts(ids),
     onSuccess: () => {
-      queryClient.invalidateQueries(['products'])
+      queryClient.invalidateQueries({ queryKey: ['products'] })
     },
     onError: (error: any) => {
       console.error(error)

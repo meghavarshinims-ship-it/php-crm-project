@@ -27,8 +27,31 @@ export interface FieldOption {
 
 export interface CustomField {
     id: string;
-    field_name: string;
-    object: string;
+    fields: {
+        label?: string,
+        input_type?: string,
+        industry_type?: string[],
+        placeholder?: string,
+        required?: boolean,
+        values?: string,
+        api_url?: string,
+        validation?: string
+        selection_type?: 'single' | 'multiple',
+        options?: FieldOption[]
+    };
+    custom_folder: {
+        id: number;
+        key: string;
+        deletable: boolean;
+        type: string;
+        fields: {
+            labels?: {
+                homeBuilder?: string;
+                default?: string;
+            },
+            label?: string;
+        }
+    };
     folder_id?: string;
     folder?: Folder;
     unique_key: string;
@@ -41,6 +64,12 @@ export interface CustomField {
     is_deleted?: boolean;
     created_at: string;
     updated_at?: string;
+    key: string;
+    sort_order?: number;
+    deletable?: boolean;
+    custom_folder_id?: number;
+    object: string;
+    field_name: string;
 }
 
 // ✅ Updated Folder interface to match your API
@@ -63,18 +92,21 @@ export interface Folder {
             [key: string]: any;
         };
     };
-    fields_count?: number; // We can add this on frontend if needed
+    custom_folder_fields_count?: number; // We can add this on frontend if needed
     created_at: string;
     updated_at: string;
     folder_name: string;
 }
 
 export interface CustomFieldsFilters {
-    search?: string;
+    label?: string;
     object?: string;
-    folder_id?: string;
+    custom_folder_id?: string;
     is_deleted?: boolean;
     tab?: 'all' | 'folders' | 'deleted';
+    type?: string;
+    limit?: string;
+    lang?: string;
 }
 
 export interface CreateFieldDto {
@@ -86,6 +118,7 @@ export interface CreateFieldDto {
     options?: FieldOption[];
     allow_custom_values?: boolean;
     is_required?: boolean;
+    folder_id?: string;
 }
 
 export interface UpdateFieldDto extends Partial<CreateFieldDto> {
@@ -136,4 +169,52 @@ export interface ApiResponse<T> {
         last_page: number;
         has_more: boolean;
     };
+}
+
+// New Types for Folder Fields
+export interface CustomFolderField {
+    id: number;
+    key: string;
+    label: string;
+    fields: {
+        label: string;
+        input_type: string;
+        placeholder?: string;
+        required?: boolean;
+        value?: string | string[];
+        industry_type?: string[];
+        selection_type?: 'single' | 'multiple';
+        options?: string[];
+        api_url?: string;
+        validation?: string;
+    };
+    sort_order: number;
+    deletable: boolean;
+    custom_folder_id: number;
+    custom_folder?: Folder;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface CreateFolderFieldDto {
+    custom_folder_id: number;
+    key: string;
+    label: string;
+    fields: {
+        label: string;
+        input_type: string;
+        placeholder?: string;
+        required?: boolean;
+        value?: string;
+        industry_type?: string[];
+        selection_type?: 'single' | 'multiple';
+        options?: string[];
+        api_url?: string;
+    };
+    sort_order?: number;
+    deletable?: boolean;
+}
+
+export interface UpdateFolderFieldDto extends Partial<CreateFolderFieldDto> {
+    id: number;
 }

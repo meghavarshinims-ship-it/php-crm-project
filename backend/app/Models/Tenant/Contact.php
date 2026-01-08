@@ -44,6 +44,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         "last_contacted_at" => "datetime",
+        'custom_fields' => 'json',
     ];
 
     public const GENDER_MALE = 'MALE';
@@ -377,10 +378,10 @@ class Contact extends Model implements HasMedia, AuditableContract
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
 
-        $allOld = [];
+        $allOld = []; 
         $allNew = [];
 
-        // 1. Disable auditing to collect everything for a single entry
+        
         self::disableAuditing();
         SecondaryContact::disableAuditing();
         RealtorInfo::disableAuditing();

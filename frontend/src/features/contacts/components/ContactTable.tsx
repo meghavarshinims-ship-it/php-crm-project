@@ -238,7 +238,6 @@ export default function ContactTable() {
         setSorting({ sortBy: field, sortOrder: newOrder });
         setCursor(null);
         setOffset(0);
-        setSearchInput('')
         queryClient.invalidateQueries({ queryKey: ["contacts"] });
     };
 

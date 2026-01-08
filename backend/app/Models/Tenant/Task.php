@@ -25,6 +25,22 @@ class Task extends Model implements AuditableContract, HasMedia
         'id'
     ];
 
+    protected $auditExclude = [
+        'appointment_id',
+        'appointment_start_time',
+        'appointment_end_time',
+        'record_status',
+        'deleted_at',
+        'updated_by',
+        'updated_at',
+        'deleted_by',
+        'updated_ip',
+        'deleted_ip',
+        'created_ip',
+        'created_by',
+        'created_at'
+    ];
+
     protected $casts = [
         'start_date' => 'date',
         'due_date' => 'date',
@@ -108,12 +124,12 @@ class Task extends Model implements AuditableContract, HasMedia
 
         if ($request->contact_id) {
             $contact = Contact::find($request->contact_id);
-            auditRelationChange($contact, 'updated', 'tasks', null, 'Task Added', false);
+            // auditRelationChange($contact, 'updated', 'tasks', null, 'Task Added', false);
         }
         
         if ($request->opportunity_id) {
             $opportunity = Opportunity::find($request->opportunity_id);
-            auditRelationChange($opportunity, 'updated', 'tasks', null, 'Task Added', false);
+            // auditRelationChange($opportunity, 'updated', 'tasks', null, 'Task Added', false);
         }
 
         

@@ -1,4 +1,4 @@
-import { FormattedContact, RawContact } from "@/types/contact";
+import { ContactList, FormattedContact } from "@/types/contact";
 
 function capitalize(str: string): string {
     return str ? str.charAt(0).toUpperCase() + str.slice(1).toLowerCase() : "";
@@ -19,7 +19,7 @@ function formatPhoneNumber(phone: string | undefined): string {
 // }
 
 
-export function transformContactData(rawData: RawContact[]): FormattedContact[] {
+export function transformContactData(rawData: ContactList[]): FormattedContact[] {
     return rawData.map((raw, index) => ({
         id: raw.id ?? index + 1,
         name: `${capitalize(raw.first_name || "Unknown")} ${capitalize(raw.last_name || "")}`,
