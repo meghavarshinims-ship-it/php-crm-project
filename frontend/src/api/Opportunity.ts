@@ -223,8 +223,8 @@ export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", },
 };
 
 
-export const getSourcesById = async (id: number) => {
-  const { data } = await axios.get(`/lead-sources/${id}`);
+export const getSourcesById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/lead-sources/${id}`, { params: { lang } });
   return data.data;
 }
 

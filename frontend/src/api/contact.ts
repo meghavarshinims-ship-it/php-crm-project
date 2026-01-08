@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Contact, RawContact } from '@/types/contact'
+import { Contact, ContactList } from '@/types/contact'
 
 // const API_URL = 'http://localhost/crm/backend/public/api/v1' //For development
 // const API_URL = 'https://api.archesconstructioncrm.com/api/v1' //For production
@@ -8,7 +8,7 @@ import { Contact, RawContact } from '@/types/contact'
 // Add Contact page
 
 export interface ContactsApiResponse {
-  data: RawContact[];
+  data: ContactList[];
   meta: {
     per_page: number;
     next_cursor: string | null;

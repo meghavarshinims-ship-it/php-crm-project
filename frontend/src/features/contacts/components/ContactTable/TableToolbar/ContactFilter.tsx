@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from '@/stores/contactStore'
 import { getContacts } from '@/api/contact'
-import { FormattedContact, RawContact } from '@/types/contact'
+import { FormattedContact } from '@/types/contact'
 import { transformContactData } from '../table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -34,9 +34,9 @@ const handleApplyFilter = async (advancedFilter: any, lang: string) => {
   params.append("lang", lang);
   try {
     const response = await getContacts(params)
-    const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+    const data: FormattedContact[] = transformContactData(response.data);
     useContactStore.setState({ contacts: data })
-  } catch (error) {
+  } catch (_) {
 
   }
 

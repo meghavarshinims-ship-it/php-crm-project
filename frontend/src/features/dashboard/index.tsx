@@ -817,7 +817,7 @@ export default function Dashboard() {
                       <TooltipProvider>
                         <ShadTooltip>
                           <TooltipTrigger asChild>
-                            <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
+                            <CardDescription className="text-[18px] truncate text-gray-800 w-fit xl:w-[140px] 2xl:w-fit">
                               ${revenueChart.total_revenue}
                             </CardDescription>
                           </TooltipTrigger>
@@ -964,7 +964,7 @@ export default function Dashboard() {
                     <TooltipProvider>
                       <ShadTooltip>
                         <TooltipTrigger asChild>
-                          <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
+                          <CardDescription className="text-[18px] truncate text-gray-800 w-fit xl:w-[140px] 2xl:w-fit">
                             ${salesPipeline.total.total_revenue}
                           </CardDescription>
                         </TooltipTrigger>

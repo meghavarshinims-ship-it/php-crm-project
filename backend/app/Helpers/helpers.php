@@ -310,10 +310,10 @@ function getDashboardAuditTitle($audit, $isContact=false)
     // 👇 Add Task-specific fields to ignore
     if ($classBaseName === 'Task') {
         $ignoreAuditFields = array_merge($ignoreAuditFields, [
-            'appointment_id', // Ignore appointment ID changes
-            'appointment_start_time', // Ignore appointment time changes
-            'appointment_end_time', // Ignore appointment time changes
-            'task_id', // Ignore task_id field if it exists
+            'appointment_id',
+            'appointment_start_time', 
+            'appointment_end_time', 
+            'task_id', 
         ]);
     }
 
@@ -323,12 +323,6 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
     // Debug for Opportunity audits
     if ($classBaseName === 'Opportunity' && isset($oldValues['source_id']) || isset($newValues['source_id'])) {
-        \Log::info('Opportunity source_id audit data:', [
-            'old_source_id' => $oldValues['source_id'] ?? null,
-            'new_source_id' => $newValues['source_id'] ?? null,
-            'old_values' => $oldValues,
-            'new_values' => $newValues
-        ]);
     }
 
     // Format field changes
@@ -345,14 +339,6 @@ function getDashboardAuditTitle($audit, $isContact=false)
 
             $oldFormatted = mapFieldValue($field, $old, $lookups);
             $newFormatted = mapFieldValue($field, $new, $lookups);
-
-            \Log::info("Field change processing:", [
-                'field' => $field,
-                'old' => $old,
-                'new' => $new,
-                'oldFormatted' => $oldFormatted,
-                'newFormatted' => $newFormatted
-            ]);
 
             if ((is_array($old) || is_array($new)) && !in_array($field, ['tags', 'cities', 'followers', 'homeRequirements'])) {
                 $changes[] = Str::of($field)->snake()->replace('_', ' ')->title() . " was updated";
@@ -482,7 +468,6 @@ function getDashboardAuditTitle($audit, $isContact=false)
             
             if ($audit->event === "updated") {
                 $changes = $formatChanges($oldValues, $newValues);
-                \Log::info('Opportunity changes:', ['changes' => $changes, 'oppName' => $oppName]);
                 return !empty($changes)
                     ? "Opportunity {$oppName} was updated: " . implode(', ', $changes)
                     : "Opportunity {$oppName} was updated";
@@ -624,6 +609,18 @@ function getDashboardAuditTitle($audit, $isContact=false)
 }
 function preloadAuditLookups()
 {
+
+    $leadSources = \App\Models\Tenant\LeadSource::all();
+
+    $sourcesArray = [];
+    foreach ($leadSources as $source) {
+        $sourcesArray[$source->id] = $source->name;
+    }
+    
+    // Also try pluck method
+    $pluckedSources = \App\Models\Tenant\LeadSource::pluck('name', 'id')->toArray();
+    $sources = $sourcesArray;
+    
     return [
         'tags'      => Tag::pluck('name', 'id')->toArray(),
         'cities'    => City::pluck('name', 'id')->toArray(),
@@ -646,10 +643,15 @@ function mapFieldValue($field, $value, $lookups)
         $value = [$value];
     }
 
-    $value = array_map(function ($v) {
+    $value = array_map(function ($v) use ($field) {  
+        // Handle currency fields - add $ before the number
+        if (in_array($field, ['opportunity_value', 'value', 'amount', 'price'])) {
+            if (is_numeric($v)) {
+                return '$' . number_format((float)$v, 2);
+            }
+        }
         return is_scalar($v) ? $v : json_encode($v);
-    }, $value);
-
+    }, $value);  
     switch ($field) {
         case 'tags':
             return collect($value)->map(fn($id) => $lookups['tags'][$id] ?? $id)->implode(', ');
@@ -658,9 +660,19 @@ function mapFieldValue($field, $value, $lookups)
         case 'followers':
             return collect($value)->map(fn($id) => $lookups['employees'][$id] ?? $id)->implode(', ');
         case 'opportunity_stage_id':
-            return collect($value)->map(fn($id) => $lookups['stages'][$id] ?? $id)->implode(', ');
-        case 'opportunity_status_id': // ✅ added
-            return collect($value)->map(fn($id) => $lookups['statuses'][$id] ?? $id)->implode(', ');
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['stages'][$id] ?? $lookups['stages'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'opportunity_status_id':
+            return collect($value)->map(function ($id) use ($lookups) {
+                return $lookups['statuses'][$id] ?? $lookups['statuses'][(int)$id] ?? $id;
+            })->implode(', ');
+        case 'source_id':
+        case 'opportunity_source': 
+            return collect($value)->map(function ($id) use ($lookups) {
+                // Try string key first, then integer key
+                return $lookups['sources'][$id] ?? $lookups['sources'][(int)$id] ?? $id;
+            })->implode(', ');
         case 'homeRequirements':
             return collect($value)->map(fn($id) => $lookups['homeRequirements'][$id] ?? $id)->implode(', ');
         default:
@@ -669,7 +681,6 @@ function mapFieldValue($field, $value, $lookups)
 }
 function isMediaMessage($message, $audit)
 {
-    // Check common media message indicators
     $mediaIndicators = [
         '[Media message]',
         '[Image]',
@@ -679,7 +690,6 @@ function isMediaMessage($message, $audit)
         '[Voice message]'
     ];
     
-    // Check if message contains media indicators
     if (!empty($message)) {
         foreach ($mediaIndicators as $indicator) {
             if (stripos($message, $indicator) !== false) {
@@ -744,7 +754,6 @@ function refactorDateTimezone($date, $format)
     // Get the formatted date
     $formatted = $carbon->format($format);
     
-    // Translate month abbreviations (Jan, Feb, etc.)
     $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     foreach ($months as $month) {
         if (strpos($formatted, $month) !== false) {

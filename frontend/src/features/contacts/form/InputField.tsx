@@ -4,12 +4,12 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
-import type { ControllerRenderProps, FieldError, UseFormReturn } from "react-hook-form"
+import type { ControllerRenderProps, FieldError, UseFormReturn, Path } from "react-hook-form"
 import { Contact } from "@/types/contact"
 import { useTranslation } from "react-i18next"
 
 interface Props {
-  name: keyof Contact
+  name: Path<Contact>
   label: string
   placeholder: string
   type?: string
@@ -66,7 +66,7 @@ export const InputField = ({
   const isPassword = name === "password"
 
   const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name)
-    const { t } = useTranslation()
+  const { t } = useTranslation()
 
   return (
     <FormField
@@ -95,7 +95,7 @@ export const InputField = ({
           },
         },
       }}
-        
+
 
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>

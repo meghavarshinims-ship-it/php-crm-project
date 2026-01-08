@@ -16,7 +16,7 @@ import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { transformContactData } from './table'
-import { FormattedContact, RawContact } from '@/types/contact'
+import { FormattedContact } from '@/types/contact'
 import { useTranslation } from "react-i18next";
 import {
     Tooltip,
@@ -35,7 +35,7 @@ export const handleSearchContact = async (value: any) => {
 
     try {
         const response = await getContacts(params)
-        const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+        const data: FormattedContact[] = transformContactData(response.data);
         useContactStore.setState({ contacts: data })
     } catch (error) {
 
