@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import CompanyList from '@/features/company'
-
+import { useAuth } from '@/context/AuthContext';
 import { withAuth } from '@/components/withAuthAccess'
 import NotFoundError from '@/features/errors/not-found-error'
 
@@ -11,7 +11,9 @@ export const Route = createFileRoute(
 )({
   component: () => {
     const { identifier } = Route.useParams()
-    if (identifier !== 'admin') {
+        const { company } = useAuth() // Get company here
+        
+if (identifier !== 'admin' && !company?.reseller_id) {
       return <NotFoundError />
     }
     return <ProtectedCompany />
