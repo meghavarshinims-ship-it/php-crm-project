@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import {
   APIProvider,
   Map,
@@ -38,79 +38,82 @@ const mapTypeToGoogleMapTypeId = (mapType: MapType): string => {
   }
 }
 
-function DirectionsRenderer({ route, userLocation }: { route: RoutePlan | null, userLocation: UserLocation | null }) {
+// function DirectionsRenderer({ route, userLocation }: { route: RoutePlan | null, userLocation: UserLocation | null }) {
+//   const map = useMap();
+//   const maps = useMapsLibrary('maps');
+//   const [directionsRenderer, setDirectionsRenderer] = useState<google.maps.DirectionsRenderer | null>(null);
+//   const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService | null>(null);
+
+//   // Initialize services
+//   useEffect(() => {
+//     if (!maps || !map) return;
+//     setDirectionsRenderer(new maps.DirectionsRenderer({
+//       map,
+//       suppressMarkers: true, // We draw our own markers
+//       preserveViewport: true, // Let BoundsUpdater handle viewport
+//       polylineOptions: {
+//         strokeColor: '#3b82f6',
+//         strokeWeight: 4,
+//         strokeOpacity: 0.8
+//       }
+//     }));
+//     setDirectionsService(new maps.DirectionsService());
+//   }, [maps, map]);
+
+//   // Calculate and display route
+//   useEffect(() => {
+//     if (!directionsService || !directionsRenderer || !route || !route.order.length || !userLocation) {
+//       if (directionsRenderer) directionsRenderer.setDirections({ routes: [] });
+//       return;
+//     }
+
+//     // Just drawing a polyline connecting points is faster and free-er than Directions API for rendering known paths if we just have points.
+//     // However, the previous implementation drew straight lines? 
+//     // "calculateEuclideanDistance" suggests straight lines were used in logic.
+//     // Leaflet implementation used "getRoutePolyline" which just connected dots.
+//     // Google Maps Directions Service costs money per request.
+//     // If the backend already provided an optimized order, we might just want to draw a Polyline connecting them.
+//     // Let's stick to a simple Polyline for now to avoid Directions API costs unless requested.
+
+//   }, [directionsService, directionsRenderer, route, userLocation]);
+
+//   return null;
+// }
+
+type LatLngLiteral = { lat: number; lng: number };
+
+function SimplePolyline({ points }: { points: LatLngLiteral[] }) {
   const map = useMap();
   const maps = useMapsLibrary('maps');
-  const [directionsRenderer, setDirectionsRenderer] = useState<google.maps.DirectionsRenderer | null>(null);
-  const [directionsService, setDirectionsService] = useState<google.maps.DirectionsService | null>(null);
 
-  // Initialize services
-  useEffect(() => {
-    if (!maps || !map) return;
-    setDirectionsRenderer(new maps.DirectionsRenderer({
-      map,
-      suppressMarkers: true, // We draw our own markers
-      preserveViewport: true, // Let BoundsUpdater handle viewport
-      polylineOptions: {
-        strokeColor: '#3b82f6',
-        strokeWeight: 4,
-        strokeOpacity: 0.8
-      }
-    }));
-    setDirectionsService(new maps.DirectionsService());
-  }, [maps, map]);
+  const [polyline, setPolyline] =
+    useState<InstanceType<NonNullable<typeof maps>['Polyline']> | null>(null);
 
-  // Calculate and display route
-  useEffect(() => {
-    if (!directionsService || !directionsRenderer || !route || !route.order.length || !userLocation) {
-      if (directionsRenderer) directionsRenderer.setDirections({ routes: [] });
-      return;
-    }
-
-    // Just drawing a polyline connecting points is faster and free-er than Directions API for rendering known paths if we just have points.
-    // However, the previous implementation drew straight lines? 
-    // "calculateEuclideanDistance" suggests straight lines were used in logic.
-    // Leaflet implementation used "getRoutePolyline" which just connected dots.
-    // Google Maps Directions Service costs money per request.
-    // If the backend already provided an optimized order, we might just want to draw a Polyline connecting them.
-    // Let's stick to a simple Polyline for now to avoid Directions API costs unless requested.
-
-  }, [directionsService, directionsRenderer, route, userLocation]);
-
-  return null;
-}
-
-
-function SimplePolyline({ points }: { points: google.maps.LatLngLiteral[] }) {
-  const map = useMap();
-  const maps = useMapsLibrary('maps');
-  const [polyline, setPolyline] = useState<google.maps.Polyline | null>(null);
-
+  // Create once
   useEffect(() => {
     if (!map || !maps) return;
 
-    // Create polyline instance once and keep it ready
-    const newPolyline = new maps.Polyline({
-      path: [], // Start empty
+    const line = new maps.Polyline({
+      path: [],
       geodesic: false,
-      strokeColor: '#2563eb', // Strong Blue
+      strokeColor: '#2563eb',
       strokeOpacity: 1.0,
       strokeWeight: 6,
-      map: null, // Start hidden
-      zIndex: 9999
+      map: null,
+      zIndex: 9999,
     });
 
-    setPolyline(newPolyline);
+    setPolyline(line);
 
     return () => {
-      newPolyline.setMap(null);
+      line.setMap(null);
     };
   }, [map, maps]);
 
+  // Update path only
   useEffect(() => {
     if (!polyline) return;
 
-    // Immediate update without recreation
     if (points.length > 1) {
       polyline.setPath(points);
       polyline.setMap(map);
@@ -146,7 +149,7 @@ export function MapView({
   }
 
   const defaultCenter = { lat: 0, lng: 0 };
-  const center = userLocation && !isNaN(userLocation.lat) ? { lat: userLocation.lat, lng: userLocation.lng } : defaultCenter;
+  // const center = userLocation && !isNaN(userLocation.lat) ? { lat: userLocation.lat, lng: userLocation.lng } : defaultCenter;
 
   const validLeads = useMemo(() => {
     const sourceList = (selectedLeads.length > 0)
@@ -161,23 +164,28 @@ export function MapView({
 
   }, [leads, selectedLeads]);
 
-  const routePoints = useMemo(() => {
-    if (!currentRoute || !currentRoute.order.length || !userLocation) return [];
+const routePoints = useMemo<LatLngLiteral[]>(() => {
+  if (!currentRoute || !currentRoute.order.length || !userLocation) return [];
 
-    const points: google.maps.LatLngLiteral[] = [{ lat: userLocation.lat, lng: userLocation.lng }];
+  const points: LatLngLiteral[] = [
+    { lat: userLocation.lat, lng: userLocation.lng }
+  ];
 
-    currentRoute.order.forEach(id => {
-      const lead = currentRoute.leads.find(l => l.id === id);
-      if (lead && lead.lat !== undefined && lead.lng !== undefined) {
-        const lat = Number(lead.lat);
-        const lng = Number(lead.lng);
-        if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-          points.push({ lat, lng });
-        }
+  currentRoute.order.forEach(id => {
+    const lead = currentRoute.leads.find(l => l.id === id);
+    if (lead?.lat != null && lead?.lng != null) {
+      const lat = Number(lead.lat);
+      const lng = Number(lead.lng);
+
+      if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+        points.push({ lat, lng });
       }
-    });
-    return points;
-  }, [currentRoute, userLocation]);
+    }
+  });
+
+  return points;
+}, [currentRoute, userLocation]);
+
 
   return (
     <div className='relative h-full w-full'>

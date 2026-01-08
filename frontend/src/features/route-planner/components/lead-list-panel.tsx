@@ -73,7 +73,6 @@ function SortableLeadCard({
   routePosition,
   onSelect,
   onFindNearby,
-  onCalendarClick,
   isHovered,
   route,
   userLocation,
@@ -83,7 +82,6 @@ function SortableLeadCard({
   routePosition?: number
   onSelect: () => void
   onFindNearby: () => void
-  onCalendarClick: () => void
   isHovered: boolean
   route: RoutePlan | null
   userLocation: UserLocation | null
@@ -105,7 +103,6 @@ function SortableLeadCard({
         routePosition={routePosition}
         onSelect={onSelect}
         onFindNearby={onFindNearby}
-        onCalendarClick={onCalendarClick}
         isHovered={isHovered}
         route={route}
         userLocation={userLocation}
@@ -365,27 +362,27 @@ export function LeadListPanel({
                   <div className='h-1 w-1 rounded-full bg-slate-400'></div>
                 </div>
               )}
-            <div className='flex justify-between'>
-              {selectedLeads.length > 0 && !isCalculating && (
-                <div className='flex items-center justify-center gap-1.5 pt-1'>
-                  <div className='h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse'></div>
-                  <p className='text-xs text-emerald-600 dark:text-emerald-400 font-medium'>
-                    {selectedLeads.length} {selectedLeads.length === 1 ? 'lead' : 'leads'} selected
-                  </p>
-                </div>
-              )}
+              <div className='flex justify-between'>
+                {selectedLeads.length > 0 && !isCalculating && (
+                  <div className='flex items-center justify-center gap-1.5 pt-1'>
+                    <div className='h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse'></div>
+                    <p className='text-xs text-emerald-600 dark:text-emerald-400 font-medium'>
+                      {selectedLeads.length} {selectedLeads.length === 1 ? 'lead' : 'leads'} selected
+                    </p>
+                  </div>
+                )}
 
-              {selectedLeads.length > 0 && (
-                <Button
-                  onClick={onReset}
-                  variant='ghost'
-                  size='sm'
-                  className='w-fit text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-                >
-                  <RotateCcw className='h-4 w-4 mr-1' />
-                  Reset
-                </Button>
-              )}
+                {selectedLeads.length > 0 && (
+                  <Button
+                    onClick={onReset}
+                    variant='ghost'
+                    size='sm'
+                    className='w-fit text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  >
+                    <RotateCcw className='h-4 w-4 mr-1' />
+                    Reset
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -491,7 +488,6 @@ export function LeadListPanel({
                           routePosition={getRoutePosition(lead.id)}
                           onSelect={() => onLeadSelect(lead.id)}
                           onFindNearby={() => onFindNearby(lead.id)}
-                          onCalendarClick={() => setViewAppointmentId(lead.id)}
                           isHovered={hoveredLeadId === lead.id}
                           route={currentRoute}
                           userLocation={userLocation}
@@ -548,7 +544,6 @@ export function LeadListPanel({
                           routePosition={getRoutePosition(lead.id)}
                           onSelect={() => onLeadSelect(lead.id)}
                           onFindNearby={() => onFindNearby(lead.id)}
-                          onCalendarClick={() => setViewAppointmentId(lead.id)}
                           isHovered={hoveredLeadId === lead.id}
                           route={currentRoute}
                           userLocation={userLocation}
