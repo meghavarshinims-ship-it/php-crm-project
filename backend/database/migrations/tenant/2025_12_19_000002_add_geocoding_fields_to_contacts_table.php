@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('contacts', function (Blueprint $table) {
+       Schema::table('contacts', function (Blueprint $table) {
 
             if (!Schema::hasColumn('contacts', 'latitude')) {
                 $table->decimal('latitude', 10, 7)->nullable()->after('zip_code');
@@ -25,23 +25,11 @@ return new class extends Migration
                 $table->enum('geo_status', ['pending', 'success', 'failed'])
                     ->default('pending')
                     ->after('longitude');
+
+                // ✅ Index added only when column is created
+                $table->index('geo_status');
             }
         });
-
-        // Index must be checked separately
-        Schema::table('contacts', function (Blueprint $table) {
-            if (!Schema::hasColumn('contacts', 'geo_status')) {
-                // index already handled above
-            } else {
-                $sm = Schema::getConnection()->getDoctrineSchemaManager();
-                $indexes = $sm->listTableIndexes('contacts');
-
-                if (!array_key_exists('contacts_geo_status_index', $indexes)) {
-                    $table->index('geo_status');
-                }
-            }
-        });
-
     }
 
     /**
