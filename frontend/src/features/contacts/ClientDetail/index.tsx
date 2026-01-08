@@ -7,13 +7,12 @@ import { useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
 import { Header } from '@/components/layout/header';
 import { ProfileDropdown } from '@/components/profile-dropdown';
-import { checkCanSendCustomMessage, getContactEditById } from '@/api/contact';
+import { getContactEditById } from '@/api/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
-import { useConnectionStatusStore } from '@/stores/connectionStatus';
 import { useTranslation } from "react-i18next";
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
@@ -46,8 +45,6 @@ function ClientDetail() {
       const response = await getContactEditById(contactId, i18n.language);
       const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
       setSelectedRowsState(data)
-      const whatsConfig = await checkCanSendCustomMessage(contactId)
-      useConnectionStatusStore.getState().setWhatsAppConfig(whatsConfig)
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState, i18n.language]);

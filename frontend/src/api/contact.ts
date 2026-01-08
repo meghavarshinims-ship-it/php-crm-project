@@ -13,6 +13,7 @@ export interface ContactsApiResponse {
     per_page: number;
     next_cursor: string | null;
     prev_cursor: string | null;
+    total_contacts?: number;
   };
 }
 
@@ -269,9 +270,9 @@ export const verifyEmail = async (body: any) => {
 }
 
 // -- Message
-export const getMessagesLogs = async (id: number, type: string, lang?: string) => {
-  const { data } = await axios.get(`/message-logs/${id}?type=${type}`, { params: { lang } })
-  return data.data
+export const getMessagesLogs = async (id: number, type: string, params?: any) => {
+  const { data } = await axios.get(`/message-logs/${id}?type=${type}`, { params })
+  return data
 }
 
 export const getNoteLogs = async (id: number, lang?: string) => {
@@ -306,9 +307,9 @@ export const addNotes = async (body: any) => {
   return data.data
 }
 
-export const getNotes = async (id: number, id_type: string, lang?: string) => {
-  const { data } = await axios.get(`/notes?${id_type}=${id}`, { params: { lang } })
-  return data.data
+export const getNotes = async (id: number, id_type: string, params?: any) => {
+  const { data } = await axios.get(`/notes?${id_type}=${id}`, { params })
+  return data
 }
 
 export const deleteNote = async (id: number) => {
@@ -322,9 +323,9 @@ export const addTask = async (body: any) => {
   return data.data
 }
 
-export const getTasks = async (id: number, id_type: string, lang?: string) => {
-  const { data } = await axios.get(`/tasks?${id_type}=${id}`, { params: { lang } })
-  return data.data
+export const getTasks = async (id: number, id_type: string, params?: any) => {
+  const { data } = await axios.get(`/tasks?${id_type}=${id}`, { params })
+  return data
 }
 
 export const deleteTask = async (id: number) => {
@@ -346,9 +347,9 @@ export const deleteDocument = async (id: number, body: any) => {
 }
 
 // -- Calls
-export const getCallLogs = async (id: number, lang?: string) => {
-  const { data } = await axios.get(`/calls?contact_id=${id}`, { params: { lang } })
-  return data.data
+export const getCallLogs = async (id: number, params?: any) => {
+  const { data } = await axios.get(`/calls?contact_id=${id}`, { params })
+  return data
 }
 
 export const makeCall = async (body: any) => {

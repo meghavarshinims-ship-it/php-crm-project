@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
@@ -14,6 +14,7 @@ interface Props {
         per_page: number;
         next_cursor: string | null;
         prev_cursor: string | null;
+        total_contacts?: number;
     };
     isLoading: boolean;
 }
@@ -32,6 +33,7 @@ export function DataTableNewPagination({
     const perPage = meta?.per_page ?? 10;
     const nextCursor = meta?.next_cursor ?? null;
     const prevCursor = meta?.prev_cursor ?? null;
+    const totalContacts = meta?.total_contacts;
 
     // ✅ DERIVED page number (fix)
     const currentPage = Math.floor(offset / perPage) + 1;
@@ -40,6 +42,9 @@ export function DataTableNewPagination({
     useEffect(() => {
         table.setPageIndex(0);
     }, [cursor, table]);
+
+    const showingFrom = offset + 1;
+    const showingTo = offset + table.getRowModel().rows.length;
 
     return (
         <div className="flex items-center justify-between pr-4 py-3 text-sm">
@@ -97,8 +102,11 @@ export function DataTableNewPagination({
                         {t("common.loading")}
                     </div>
                 ) : (
-                    `${t("common.showing")} ${offset + 1}–${offset + table.getRowModel().rows.length
-                    } ${t("common.result")}`
+                    <>
+                        {t("common.showing")} {showingFrom} - {showingTo}
+                        {totalContacts !== undefined && ` ${t("common.of")} ${totalContacts}`}
+                        {` ${t("common.results")}`}
+                    </>
                 )}
             </div>
         </div>
