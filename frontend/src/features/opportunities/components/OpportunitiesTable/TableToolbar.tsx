@@ -18,7 +18,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 // import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { getOpportunity, getPipelines } from "@/api/Opportunity"
+import { getPipelines } from "@/api/Opportunity"
 // import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
@@ -42,14 +42,12 @@ type TableToolbarProps = {
 }
 
 
-const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: TableToolbarProps) => {
+const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps) => {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
-    // const [openImportExport, setOpenImportExport] = useState(false)
-    // const [mode, setMode] = useState('add')
-    // const [searchOpportunities, setSearchOpportunities] = useState('')
-    const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
-    const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
+
+
+
 
     // const [searchPipelines, setSearchPipelines] = useState('')
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
@@ -101,25 +99,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         }
     }, [i18n.language]);
 
-    useEffect(() => {
-        const fetchAllOpportunities = async () => {
-            const res = await getOpportunity({}, i18n.language);
-            setOpportunities(res);
-            setFilteredOpportunities(res);
-        };
-        fetchAllOpportunities();
-    }, [i18n.language]);
 
-    useEffect(() => {
-        if (searchOpportunities.trim() === '') {
-            setFilteredOpportunities(opportunities);
-        } else {
-            const filtered = opportunities.filter(opportunity =>
-                opportunity.opportunity_name.toLowerCase().includes(searchOpportunities.toLowerCase())
-            );
-            setFilteredOpportunities(filtered);
-        }
-    }, [searchOpportunities, opportunities, i18n.language]);
+
+
 
     const handlePipelineChange = (value: string, setSelectedPipeline: (value: number) => void) => {
         setSelectedPipeline(Number(value));
@@ -261,8 +243,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
-                                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                                    >
+                                        onClick={() => {
+                                            setSearchedValue({ name: '' })
+                                            navigate({ to: `/${identifier}/opportunities/add/pipeline` })
+                                        }}                                    >
                                         <CirclePlus className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
@@ -287,7 +271,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder="Search by Opportunity"
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
@@ -398,7 +382,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             />
                             <Input
                                 type="text"
-                                placeholder="Search by Opportunity"
+                                placeholder={t("opportunity.kanban_view.search_opportunity")}
                                 value={searchOpportunities}
                                 onChange={handleChange}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-full sm:w-[200px] lg:w-[280px] outline-none transition-all
@@ -418,12 +402,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             onSearch={handlePipelineSearch}
                             searchResults={pipelineSearchResults}
                             isLoading={isSearchingPipelines}
-                            options={(pipelineData || []).map((p) => ({
+                            options={(pipelineData || []).map((p:any) => ({
                                 label: truncate(p.name),
                                 value: p.id.toString(),
                             }))}
                             placeholder={t("opportunity.switch_tab.select_a_pipeline")}
-                            searchPlaceholder={t("opportunity.switch_tab.search_pipeline")}
+                            searchPlaceholder={t("common.search_pipeline")}
                             className="w-[180px]"
                         />
                     )}
