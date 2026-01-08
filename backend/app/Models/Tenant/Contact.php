@@ -377,10 +377,10 @@ class Contact extends Model implements HasMedia, AuditableContract
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
 
-        $allOld = [];
+        $allOld = []; 
         $allNew = [];
 
-        // 1. Disable auditing to collect everything for a single entry
+        
         self::disableAuditing();
         SecondaryContact::disableAuditing();
         RealtorInfo::disableAuditing();
