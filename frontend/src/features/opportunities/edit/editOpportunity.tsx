@@ -3536,50 +3536,49 @@ const EditOpportunities = ({ }) => {
   }
 
   useEffect(() => {
-    if (showTextChat) {
+    if (showTextChat && editOpportunityActiveTab === 'text') {
       fetchMessagesLogs('SMS')
-    } else {
+    } else if (!showTextChat && editOpportunityActiveTab === 'text') {
       fetchMessagesLogs('WHATSAPP')
     }
   }, [showTextChat])
 
-  // useEffect(() => {
-  //     getOpportunityById(id).then((response) => setOpportunityData(response)).catch(console.error);
-  //     fetchAllNotes()
-  //     fetchAllTasks()
-  //     fetchCallLogs()
-  //     fetchEmailLogs()
-  //     if (showTextChat) {
-  //         fetchMessagesLogs("SMS")
-  //     } else {
-  //         fetchMessagesLogs("WHATSAPP")
-  //     }
-  // }, [])
   useEffect(() => {
     if (id) {
-      setLoading(true)
-      getOpportunityById(id)
-        .then((response) => setOpportunityData(response))
-        .catch(console.error)
-
-      fetchAllNotes()
-      fetchAllTasks()
-      fetchContactById()
-      fetchCallLogs()
-      fetchEmailLogs()
-      // fetchTwilioDetails();
-      if (showTextChat) {
-        fetchMessagesLogs('SMS')
-      } else {
-        fetchMessagesLogs('WHATSAPP')
-        verifyCanSendCustomMessage(id)
+      if (editOpportunityActiveTab === 'opportunity details') {
+        setLoading(true)
+        getOpportunityById(id)
+          .then((response) => {
+            setOpportunityData(response)
+            setLoading(false)
+          })
+          .catch((error) => {
+            console.error(error)
+            setLoading(false)
+          })
+        fetchContactById()
+      } else if (editOpportunityActiveTab === 'notes') {
+        fetchAllNotes()
+      } else if (editOpportunityActiveTab === 'tasks') {
+        fetchAllTasks()
+      } else if (editOpportunityActiveTab === 'calls') {
+        fetchCallLogs()
+      } else if (editOpportunityActiveTab === 'email') {
+        fetchEmailLogs()
+      } else if (editOpportunityActiveTab === 'text') {
+        if (showTextChat) {
+          fetchMessagesLogs('SMS')
+        } else {
+          fetchMessagesLogs('WHATSAPP')
+          verifyCanSendCustomMessage(id)
+        }
       }
 
       return () => {
         setShowCreationModel(false)
       }
     }
-  }, [id, reloadFlag, i18n.language])
+  }, [id, reloadFlag, i18n.language, editOpportunityActiveTab])
 
   useEffect(() => {
     setEditOpportunityActiveTab('opportunity details'); // default first tab
