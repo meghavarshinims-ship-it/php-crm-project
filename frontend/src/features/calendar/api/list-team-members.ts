@@ -8,12 +8,14 @@ type Params = {
   q?: string
   name?: string
   lang?: string
+  appointment_count?: boolean | number
 }
 
-export const listTeamMembers = async (params: Params) => {
+export const listTeamMembers = async (params: Params,sort_by = "asc",) => {
   const { data } = await axios.get<TeamMemberResponse>(`/employees`, {
     params: {
       ...params,
+      sort_by,
     },
   })
   return data

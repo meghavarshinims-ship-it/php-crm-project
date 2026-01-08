@@ -6,7 +6,7 @@ import zoomIcon from "@/assets/zoomIcon.svg";
 import teamsIcon from "@/assets/teamsIcon.svg";
 import addIcon from '@/assets/addAppointmentIcon.svg';
 import calendar from '@/assets/appointmentCalendar.svg';
-import locationIcon from '@/assets/appointmentLocation.svg';
+// import locationIcon from '@/assets/appointmentLocation.svg';
 import selectCalendar from '@/assets/appointmentSelectCalendar.svg';
 import timerIcon from '@/assets/timer.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
 
 // Import TanStack Query hooks
-import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
+import { useContactAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
 // ============================================
 // UTILITY FUNCTIONS
@@ -230,8 +230,8 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useAppointments(contactId, i18n.language);
-  
+  const { data: appointmentData = [], isLoading } = useContactAppointments(contactId, i18n.language);
+
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
@@ -315,19 +315,19 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                         </div>
                       )}
 
-                      {item.start_time && (
+                      {item.formatted_start_datetime && (
                         <div className='flex items-center gap-1'>
                           <img src={timerIcon} alt='' className='h-4 w-4' />
                           <p className='whitespace-nowrap text-xs'>
-                            {item.start_time} - {item.end_time}
+                            {item.formatted_start_datetime} - {item.formatted_end_datetime}
                           </p>
                         </div>
                       )}
 
-                      <div className='flex items-center gap-1'>
+                      {/* <div className='flex items-center gap-1'>
                         <img src={locationIcon} alt='' className='h-4 w-4' />
                         <p>{item.meeting_location}</p>
-                      </div>
+                      </div> */}
                     </div>
                   </div>
                 </div>

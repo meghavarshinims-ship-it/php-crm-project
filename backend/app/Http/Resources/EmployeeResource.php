@@ -27,7 +27,10 @@ class EmployeeResource extends JsonResource
         $lang = $request->get('lang', 'en');
         $appointmentCount = $request->get('appointment_count', false);
         $translate = $request->get('translation', false);
-       
+        $view = $request->get('view', 'detail');
+        if ($view === 'dropdown') {
+            return $this->transformDropdown($lang, $translate);
+        }
         if ($this->view == 'list') {
             // List view with translation
             return [
@@ -106,6 +109,7 @@ class EmployeeResource extends JsonResource
                 "country_id" => $this->country_id,
                 "state_id" => $this->state_id,
                 "city_id" => $this->city_id,
+                "calendar_appointments_count" => $appointmentCount ? $this->appointments->count() : 0,
                 "address" => $this->address != null ? DynamicTranslator::auto_translate($this->address, $lang) : '',
                 "employee_id" => $this->employee_id,
                 "profile_picture" => $this->profile_picture,
@@ -185,5 +189,24 @@ class EmployeeResource extends JsonResource
                 }),
             ];
         }
+    }
+
+    private function transformDropdown(string $lang, bool $translate): array
+    {
+        $firstName = $this->first_name ?? '';
+        $lastName = $this->last_name ?? '';
+
+        // Build full name
+        $fullName = trim("{$firstName} {$lastName}");
+
+        // Translate if needed
+        if ($translate && $fullName && $lang !== 'en') {
+            $fullName = DynamicTranslator::auto_translate($fullName, $lang);
+        }
+
+        return [
+            'id' => $this->id,
+            'name' => $fullName,
+        ];
     }
 }

@@ -35,7 +35,7 @@ function CalendarHome() {
     <>
       <PageHeader>{t('calendar.title')}</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
-        <div className='flex w-full flex-1 flex-col z-[99] relative'>
+        <div className='flex w-full flex-1 flex-col relative'>
           <Header
             view={calendarType}
             setView={setCalendarType}
@@ -68,7 +68,7 @@ function CalendarHome() {
             {calendarType === 'week' && <WeekView date={currentDate} />}
             {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} />
+          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => {}} />
         </div>
       </Main>
     </>

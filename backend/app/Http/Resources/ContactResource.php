@@ -24,9 +24,49 @@ class ContactResource extends JsonResource
     public function toArray(Request $request): array
     {
         
-        $lang = $request->get('lang', 'ar');
+        $lang = $request->get('lang', 'en');
         $translate = $request->get('translation', false);
-       
+        $view = $request->get('view', 'detail');
+        if($view == 'contact_list'){
+            return [
+                "id" => $this->id,
+                "first_name" => $translate
+                    ? DynamicTranslator::auto_translate($this->first_name, $lang)
+                    : $this->first_name,
+                "last_name" => $translate && $this->last_name
+                    ? DynamicTranslator::auto_translate($this->last_name, $lang) 
+                    : ($this->last_name ?? ''),
+                "phone_no" => $this->phone_no,
+                "profile" => $this->profile, // This uses the getProfileAttribute() accessor
+                "created_at" => $this->created_at,
+                "updated_at" => $this->updated_at,
+                "last_contacted_at" => $this->last_contacted_at,
+                "agent" => $this->agent ? [
+                    "id" => $this->agent->id,
+                    "first_name" => $translate 
+                        ? DynamicTranslator::auto_translate($this->agent->first_name, $lang)
+                        : $this->agent->first_name,
+                    "profile_picture" => $this->agent->profile_picture 
+                        ? url($this->agent->profile_picture)
+                        : null,
+                ] : null,
+                "owner" => $this->owner ? [
+                    "id" => $this->owner->id,
+                    "first_name" => $translate 
+                        ? DynamicTranslator::auto_translate($this->owner->first_name, $lang)
+                        : $this->owner->first_name,
+                    "profile_picture" => $this->owner->profile_picture 
+                        ? url($this->owner->profile_picture)
+                        : null,
+                ] : null,
+                "tags" => $this->whenLoaded('tags', function() {
+                    return $this->tags->map(fn($tag) => [
+                        'id' => $tag->id,
+                        'name' => $tag->name
+                    ]);
+                }),
+            ];
+        }
          if($this->view =='list'){
             $agent =new EmployeeResource($this->agent);
             $agent = !empty($agent->first_name)?$agent->first_name:'';
@@ -73,6 +113,7 @@ class ContactResource extends JsonResource
                   "latitude" => $this->latitude,
                   "longitude" => $this->longitude,
                   "geo_status" => $this->geo_status,
+                  "custom_fields" => $this->custom_fields,
             ];
             
         } else {
@@ -230,6 +271,7 @@ class ContactResource extends JsonResource
             "latitude" => $this->latitude,
             "longitude" => $this->longitude,
             "geo_status" => $this->geo_status,
+            "custom_fields" => $this->custom_fields,
         ];
         
         }

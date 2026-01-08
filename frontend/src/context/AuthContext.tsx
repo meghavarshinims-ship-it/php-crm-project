@@ -151,7 +151,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (user) {
         await api.auth.logout()
       }
-    } catch (error) {
+    } catch (_) {
       // Ignore logout API errors
     } finally {
       clearAuthData()

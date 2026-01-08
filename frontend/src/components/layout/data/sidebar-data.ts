@@ -1,7 +1,7 @@
 import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { useSurveyURL } from '@/hooks/useSurveyURL'
-import { useTicketsURL } from '@/hooks/useTicketsURL'
+//import { useSurveyURL } from '@/hooks/useSurveyURL'
+//import { useTicketsURL } from '@/hooks/useTicketsURL'
 import {
   CalendarIcon,
   DashboardIcon,
@@ -39,8 +39,8 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
+  CustomFieldsIcon,
 } from '@/components/icons/custom-icons'
-import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
 import { useTranslation } from "react-i18next"
 //import { permission } from 'process'
@@ -49,22 +49,13 @@ export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const { t } = useTranslation();
   
-  const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
-  const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
+  const surveyURL = company?.crm_type ==='admin' ? "" : company?.survey_url || ""
+  const ticketsURL =  company?.crm_type ==='admin' ? "" : company?.tickets_url || ""
 
-    let provider: any = '';
-  if (company?.crm_type !== 'admin') {
-    const { data } = useDriveStatus();
-    const normalized = data?.provider
-      ?.toLowerCase()
-      .replace(/_/g, '-');
+  // Get cached provider from localStorage (set when user visits media storage)
+  // This prevents API calls on every sidebar render
+  const provider = localStorage.getItem('media_storage_provider') || 'none';
 
-    provider = data?.connected && normalized !== 'none'
-      ? normalized           
-      : 'none';             
-  } else {
-    provider = 'none';
-  }
 
 
 
@@ -351,11 +342,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: DollorIcon,
                 permission: 'settings.calendar_master.view',
               },
-              // {
-              //   title: t("menu.customFields"),
-              //   url: `/${identifier}/custom-fields`,
-              //   icon: CustomFieldsIcon,
-              // }
+              {
+                title: t("menu.customFields"),
+                url: `/${identifier}/custom-fields`,
+                icon: CustomFieldsIcon,
+              }
             ],
           },
           {

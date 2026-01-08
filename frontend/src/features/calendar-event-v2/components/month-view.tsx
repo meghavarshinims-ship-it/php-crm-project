@@ -261,12 +261,14 @@ export default function MonthView({ date }: MonthViewProps) {
         open={openViewDialog}
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
+        onReset={() => {}}
       />
 
       <AddScheduleModal
         open={openAddDialog}
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
+        onReset={() => {}}
       />
 
     </div>

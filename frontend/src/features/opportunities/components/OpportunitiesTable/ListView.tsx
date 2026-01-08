@@ -90,7 +90,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
-    
+
     console.log("ListView: Rendered. activeFilters:", activeFilters);
 
     const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
@@ -139,11 +139,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
 
         // Handle active filters (using apiKeyMap)
         Object.keys(apiKeyMap).forEach((label) => {
-             // currentFilters might contain keys like "Owner", "Status" directly because we spread them in oppFilters
-             if (currentFilters[label] && currentFilters[label].length > 0) {
-                 const apiKey = apiKeyMap[label];
-                 params[apiKey] = currentFilters[label];
-             }
+            // currentFilters might contain keys like "Owner", "Status" directly because we spread them in oppFilters
+            if (currentFilters[label] && currentFilters[label].length > 0) {
+                const apiKey = apiKeyMap[label];
+                params[apiKey] = currentFilters[label];
+            }
         });
 
         // Handle search - check if search is an object with properties
@@ -254,7 +254,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         // Check if filters actually changed (stringify for deep comparison)
         const currentSearchString = JSON.stringify(searchedValue);
         const currentActiveFilters = JSON.stringify(activeFilters);
-        
+
         console.log("ListView: useEffect checking filters.", {
             prevSearch: previousFilters.current.searchedValue,
             currSearch: currentSearchString,
@@ -287,6 +287,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
             queryClient.invalidateQueries({
                 queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]
             });
+            // Also invalidate the 'pipelines' query used by the parent OpportunitiesTable
+            queryClient.invalidateQueries({ queryKey: ["pipelines"] });
         }
     }, [reloadFlag, queryClient, tabsValue]);
 
@@ -387,17 +389,17 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                                 </div>
                             ) : (
                                 <>
-                                <div className="common-table-row-cursor-removed">
-                                    <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
-                                </div>
-                                
-                                <style>
-                                {`
+                                    <div className="common-table-row-cursor-removed">
+                                        <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
+                                    </div>
+
+                                    <style>
+                                        {`
                                     .common-table-row-cursor-removed tr {
                                         cursor: default !important;
                                     }
                                 `}
-                                </style>
+                                    </style>
                                 </>
                             )}
                         </CardContent>

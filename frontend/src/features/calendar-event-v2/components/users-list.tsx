@@ -11,6 +11,7 @@ interface User {
   id: string | number
   first_name: string
   last_name: string
+  calendar_appointments_count?: number
 }
 
 interface UserListProps {
@@ -45,6 +46,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
         is_active: 1,
         name: debouncedSearchQuery,
         lang: i18n.language,
+        appointment_count: true,
       }),
     getNextPageParam: (lastPage) => {
       const { current_page, last_page } = lastPage.meta
@@ -131,6 +133,10 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
               >
                 {user.first_name} {user.last_name}
               </label>
+
+              <div className='text-xs text-[#111322] bg-[#F5F5F5] px-2 py-1 rounded-sm'>
+                {user.calendar_appointments_count}
+              </div>
             </div>
           )
         })}

@@ -81,7 +81,7 @@ export const getOpportunityStages = async (pipelineId: number, limit: number | "
   return data.data;
 };
 
-export const getPipelines = async (params?: any, lang?: string) => {
+export const getPipelines = async (params?: any, lang?: string,sort_by = "asc",) => {
   const { data } = await axios.get(`/piplines`, {
     headers: {
       'Content-Type': 'application/json',
@@ -89,6 +89,7 @@ export const getPipelines = async (params?: any, lang?: string) => {
      params: {
       ...params,
       lang, 
+      sort_by,
     },
   })
   return data.data
@@ -208,21 +209,22 @@ export const getSources = async (lang?: string) => {
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", }, lang?: string, sort_by = "asc",) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
-      lang
+      lang,
+      sort_by, 
     },
   });
   return data.data;
 };
 
 
-export const getSourcesById = async (id: number) => {
-  const { data } = await axios.get(`/lead-sources/${id}`);
+export const getSourcesById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/lead-sources/${id}`, { params: { lang } });
   return data.data;
 }
 

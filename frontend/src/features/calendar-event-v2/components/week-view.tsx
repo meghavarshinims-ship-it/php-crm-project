@@ -233,12 +233,14 @@ export default function WeekView({ date }: WeekViewProps) {
                 open={openViewDialog}
                 onClose={() => setOpenViewDialog(false)}
                 appointmentId={selectedEventId}
+                onReset={() => {}}
               />
 
               <AddScheduleModal
                 open={openAddDialog}
                 onClose={() => setOpenAddDialog(false)}
                 selectedDate={selectedDateForAdd}
+                onReset={() => {}}
               />
             </div>
           </div>

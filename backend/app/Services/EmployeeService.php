@@ -34,16 +34,16 @@ class EmployeeService
                 'lang' => $lang,
             ]);
         $user = auth()->user();
- 
+
         $query = Employee::with(["calendar","language",'role','country','city','state','appointments']);
- 
+
         /*if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
             $employee = Employee::find($user->id);
             if($employee){
                 $query->where('id', $employee->id);
             }
         }*/
-       
+    
         // Search by name or email
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -54,26 +54,104 @@ class EmployeeService
                 ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             });
         }
- 
+
         // ✅ Filter by role_name
         if ($roleName = $request->get('role_name')) {
             $query->whereHas('role', function ($roleQuery) use ($roleName) {
                 $roleQuery->where('name', 'LIKE', "%{$roleName}%");
             });
         }
- 
+
         // Filter by is_active
         if (!is_null($request->get('is_active'))) {
             $query->where('is_active', $request->get('is_active'));
         }
 
+        // ✅ Add sort_by parameter for first_name
+        if ($sortBy = $request->get('sort_by')) {
+            if ($sortBy === 'asc' || $sortBy === 'desc') {
+                $query->orderBy('first_name', $sortBy);
+            }
+        } else {
+            // Default sorting if no sort_by parameter
+            $query->orderBy('id', 'desc');
+        }
+
         if($limit == 'all'){
-            $employees = $query->orderBy('id', 'desc')->get();
+            $employees = $query->get();
             return EmployeeResource::collection($employees);
         }
         
-        $employees = $query->orderBy('id', 'desc')->paginate($limit);
+        $employees = $query->paginate($limit);
         return EmployeeResource::collection($employees);
+    }
+
+
+    public function listDropDownData(Request $request)
+    {
+        $user = auth()->user();
+
+        $limit     = min((int) $request->input('limit', 20), 100);
+        $search    = $request->get('q');
+        $roleName  = $request->get('role_name');
+        $isActive  = $request->get('is_active');
+        $lang      = $request->get('lang', 'en');
+        $translate = (bool) $request->get('translation', false);
+
+        $query = \DB::table('employees')
+            ->selectRaw("
+                employees.id,
+                TRIM(CONCAT(employees.first_name,' ',employees.last_name)) AS name
+            ");
+
+        // 🔐 Role-based access
+        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            $query->where('employees.id', $user->id);
+        }
+
+        // 🔍 Search (prefix search = index friendly)
+        if ($search) {
+            $query->whereRaw(
+                "CONCAT(employees.first_name,' ',employees.last_name) LIKE ?",
+                ["{$search}%"]
+            );
+        }
+
+        // 👤 Role filter (ONLY when provided)
+        if ($roleName) {
+            $query->whereExists(function ($q) use ($roleName) {
+                $q->select(\DB::raw(1))
+                ->from('roles')
+                ->whereColumn('roles.id', 'employees.role_id')
+                ->where('roles.name', 'LIKE', "{$roleName}%");
+            });
+        }
+
+        // ✅ Active filter
+        if (!is_null($isActive)) {
+            $query->where('employees.is_active', (bool) $isActive);
+        }
+
+        // 🔤 Order + Limit
+        $employees = $query
+            ->orderBy('employees.first_name')
+            ->orderBy('employees.last_name')
+            ->limit($limit)
+            ->get();
+
+        // 🌍 Translate ONLY if required
+        if ($translate && $lang !== 'en') {
+            foreach ($employees as $emp) {
+                $emp->name = \App\Helpers\DynamicTranslator::auto_translate(
+                    $emp->name,
+                    $lang
+                );
+            }
+        }
+
+        return apiResponse(200, "Employees retrived successfully", $employees);
+
+        
     }
  
     public function listEmployeesWithPipeline(Request $request)

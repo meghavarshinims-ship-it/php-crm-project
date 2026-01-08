@@ -74,11 +74,11 @@ import axios from "axios"
 // Import TanStack Query hooks
 import {
     useContactDetail,
-    useCallLogs,
+    useInfiniteCallLogs,
     useEmailLogs,
-    useMessageLogs,
-    useNotes,
-    useTasks,
+    useInfiniteMessageLogs,
+    useInfiniteNotes,
+    useInfiniteTasks,
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
@@ -559,11 +559,23 @@ interface ChatSectionProps {
     isWhatsApp: boolean;
     initialMessages: any[];
     contactId: number;
-    canSendCustomMessage: { can_send_custom: boolean, whatsapp_from_number: string };
-    contactData: any
+    canSendCustomMessage: { can_send_custom: boolean; whatsapp_from_number: string };
+    contactData: any;
+    onFetchMore: () => void;
+    hasNextPage: boolean;
+    isFetchingNextPage: boolean;
 }
 
-export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMessage, contactData }: ChatSectionProps) {
+export function ChatSection({
+    isWhatsApp,
+    initialMessages,
+    contactId,
+    canSendCustomMessage,
+    contactData,
+    onFetchMore,
+    hasNextPage,
+    isFetchingNextPage
+}: ChatSectionProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [messages, setMessages] = useState<any[]>([]);
@@ -697,6 +709,12 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
         const templatePayload = prepareTemplatePayload(selectedWhatsAppTemplate);
 
         addMessageToChat(templateMessage);
+
+        // Force scroll to bottom for new message
+        setTimeout(() => {
+            if (containerRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;
+        }, 0);
+
         setIsLoading(true);
 
         try {
@@ -765,6 +783,12 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             };
 
             addMessageToChat(newMessage);
+
+            // Force scroll to bottom for new message
+            setTimeout(() => {
+                if (containerRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;
+            }, 0);
+
             setIsLoading(true);
 
             try {
@@ -831,13 +855,49 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
     }
 
     const containerRef = useRef<HTMLDivElement>(null);
+    const scrollTriggerRef = useRef<HTMLDivElement>(null);
+    const isInitialLoad = useRef(true);
+    const prevScrollHeight = useRef(0);
 
-    // Scroll to bottom whenever items change
+    // Maintain scroll position when loading older messages
+    React.useLayoutEffect(() => {
+        if (isFetchingNextPage) {
+            prevScrollHeight.current = containerRef.current?.scrollHeight || 0;
+        } else if (prevScrollHeight.current > 0 && containerRef.current) {
+            const newHeight = containerRef.current.scrollHeight;
+            const diff = newHeight - prevScrollHeight.current;
+            if (diff > 0) {
+                containerRef.current.scrollTop = containerRef.current.scrollTop + diff;
+            }
+            prevScrollHeight.current = 0;
+        }
+    }, [messages, isFetchingNextPage]);
+
+    // Initial scroll to bottom
     React.useEffect(() => {
-        if (containerRef.current) {
+        if (messages.length > 0 && isInitialLoad.current && containerRef.current) {
             containerRef.current.scrollTop = containerRef.current.scrollHeight;
+            isInitialLoad.current = false;
         }
     }, [messages]);
+
+    // Intersection Observer for older messages
+    React.useEffect(() => {
+        const trigger = scrollTriggerRef.current;
+        if (!trigger || !hasNextPage || isFetchingNextPage) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    onFetchMore();
+                }
+            },
+            { threshold: 0 }
+        );
+
+        observer.observe(trigger);
+        return () => observer.disconnect();
+    }, [hasNextPage, isFetchingNextPage, onFetchMore]);
 
     // Set initial messages
     React.useEffect(() => {
@@ -918,7 +978,14 @@ export function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCus
             </div>
 
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 h-full bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
-                {messages.length === 0 ?
+                {/* Infinite scroll trigger at the top */}
+                <div ref={scrollTriggerRef} className="h-10 w-full flex items-center justify-center">
+                    {isFetchingNextPage && (
+                        <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                    )}
+                </div>
+
+                {messages.length === 0 && !isFetchingNextPage ?
                     (
                         <EmptyCardState
                             imageSrc={EmptyNoText}
@@ -1803,16 +1870,63 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const queryClient = useQueryClient();
     const normalizedContactId = Number(contactId);
     const { i18n } = useTranslation();
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const loadMoreRef = useRef<HTMLDivElement>(null);
+    const loadMoreNotesRef = useRef<HTMLDivElement>(null);
+    const loadMoreTasksRef = useRef<HTMLDivElement>(null);
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
-    const { data: callLogs, isLoading: callLogsLoading } = useCallLogs(contactId, i18n.language);
-    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language);
-    const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !showWhatsAppChat);
-    const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', showWhatsAppChat);
-    const { data: notes, isLoading: notesLoading } = useNotes(contactId, i18n.language);
-    const { data: tasks, isLoading: tasksLoading } = useTasks(contactId, i18n.language);
-    const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
+    const {
+        data: callLogsPages,
+        isLoading: callLogsLoading,
+        fetchNextPage: fetchNextCallLogs,
+        hasNextPage: hasNextCallLogs,
+        isFetchingNextPage: isFetchingNextCallLogs
+    } = useInfiniteCallLogs(contactId, i18n.language, activeTab === 'call');
+
+    // Flatten pages
+    const callLogs = useMemo(() => {
+        return callLogsPages?.pages.flatMap(page => page.data) ?? [];
+    }, [callLogsPages]);
+    const { data: emailLogs, isLoading: emailLogsLoading } = useEmailLogs(contactId, i18n.language, activeTab === 'email');
+    const {
+        data: smsPages,
+        isLoading: smsLoading,
+        fetchNextPage: fetchNextSms,
+        hasNextPage: hasNextSms,
+        isFetchingNextPage: isFetchingNextSms
+    } = useInfiniteMessageLogs(contactId, 'SMS', activeTab === 'chat' && !showWhatsAppChat, i18n.language);
+
+    const {
+        data: whatsappPages,
+        isLoading: whatsappLoading,
+        fetchNextPage: fetchNextWhatsapp,
+        hasNextPage: hasNextWhatsapp,
+        isFetchingNextPage: isFetchingNextWhatsapp
+    } = useInfiniteMessageLogs(contactId, 'WHATSAPP', activeTab === 'chat' && showWhatsAppChat, i18n.language);
+
+    const smsMessages = useMemo(() => smsPages?.pages.flatMap(page => page.data) ?? [], [smsPages]);
+    const whatsappMessages = useMemo(() => whatsappPages?.pages.flatMap(page => page.data) ?? [], [whatsappPages]);
+    const {
+        data: notesPages,
+        isLoading: notesLoading,
+        fetchNextPage: fetchNextNotes,
+        hasNextPage: hasNextNotes,
+        isFetchingNextPage: isFetchingNextNotes
+    } = useInfiniteNotes(contactId, i18n.language, activeTab === 'notes');
+
+    const notes = useMemo(() => notesPages?.pages.flatMap(page => page.data) ?? [], [notesPages]);
+    const {
+        data: tasksPages,
+        isLoading: tasksLoading,
+        fetchNextPage: fetchNextTasks,
+        hasNextPage: hasNextTasks,
+        isFetchingNextPage: isFetchingNextTasks
+    } = useInfiniteTasks(contactId, i18n.language, activeTab === 'task');
+
+    const tasks = useMemo(() => tasksPages?.pages.flatMap(page => page.data) ?? [], [tasksPages]);
+    const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId, activeTab === 'chat');
     const invalidateContactQueries = useInvalidateContactQueries();
 
     // Transform data
@@ -1846,6 +1960,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         if (!contactData?.documents) return {};
         return transformFiles(contactData.documents);
     }, [contactData?.documents]);
+
+    // Update WhatsApp config when data is fetched
+    React.useEffect(() => {
+        if (canSendCustomMessage) {
+            useConnectionStatusStore.getState().setWhatsAppConfig(canSendCustomMessage);
+        }
+    }, [canSendCustomMessage]);
 
     // Set emails from contact data
     React.useEffect(() => {
@@ -1888,6 +2009,81 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const handleSelectWhatsApp = () => {
         setShowWhatsAppChat(true);
     };
+    React.useEffect(() => {
+        const currentRef = loadMoreRef.current;
+        const rootRef = scrollContainerRef.current;
+        if (!currentRef || !hasNextCallLogs || activeTab !== 'call') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && !isFetchingNextCallLogs) {
+                    fetchNextCallLogs();
+                }
+            },
+            {
+                root: rootRef,
+                threshold: 0,
+                rootMargin: '100px'
+            }
+        );
+
+        observer.observe(currentRef);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [hasNextCallLogs, isFetchingNextCallLogs, fetchNextCallLogs, activeTab]);
+
+    React.useEffect(() => {
+        const currentRef = loadMoreNotesRef.current;
+        const rootRef = scrollContainerRef.current;
+        if (!currentRef || !hasNextNotes || activeTab !== 'notes') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && !isFetchingNextNotes) {
+                    fetchNextNotes();
+                }
+            },
+            {
+                root: rootRef,
+                threshold: 0,
+                rootMargin: '100px'
+            }
+        );
+
+        observer.observe(currentRef);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [hasNextNotes, isFetchingNextNotes, fetchNextNotes, activeTab]);
+
+    React.useEffect(() => {
+        const currentRef = loadMoreTasksRef.current;
+        const rootRef = scrollContainerRef.current;
+        if (!currentRef || !hasNextTasks || activeTab !== 'task') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && !isFetchingNextTasks) {
+                    fetchNextTasks();
+                }
+            },
+            {
+                root: rootRef,
+                threshold: 0,
+                rootMargin: '100px'
+            }
+        );
+
+        observer.observe(currentRef);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [hasNextTasks, isFetchingNextTasks, fetchNextTasks, activeTab]);
+
     const { t } = useTranslation();
     const rightButtonConfig: Record<any, IconConfig> = {
         call: {
@@ -2226,11 +2422,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     )}
                 </div>
 
-                <div className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{
+                <div ref={scrollContainerRef} className="overflow-y-auto pr-1 space-y-4" style={{
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
                 }}>
-                    <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
+                    <TabsContent value="call" className="flex flex-col gap-4 w-full h-auto">
                         <GroupedListRenderer
                             data={callLogsData}
                             search={searchValues.call}
@@ -2267,6 +2463,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             )}
                         />
+                        {/* Trigger for infinite scroll */}
+                        <div ref={loadMoreRef} className="h-10 w-full flex items-center justify-center">
+                            {isFetchingNextCallLogs && (
+                                <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                            )}
+                        </div>
                         <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId}
                             refreshData={() => {
                                 queryClient.invalidateQueries({
@@ -2286,6 +2488,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             contactId={contactId}
                             canSendCustomMessage={canSendCustomMessage}
                             contactData={contactData}
+                            onFetchMore={() => showWhatsAppChat ? fetchNextWhatsapp() : fetchNextSms()}
+                            hasNextPage={showWhatsAppChat ? (hasNextWhatsapp ?? false) : (hasNextSms ?? false)}
+                            isFetchingNextPage={showWhatsAppChat ? isFetchingNextWhatsapp : isFetchingNextSms}
                         />
                     </div>
                 </TabsContent>
@@ -2312,7 +2517,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     }} />
                 </TabsContent>
 
-                <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="notes" className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1" ref={activeTab === 'notes' ? scrollContainerRef : null} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && (
                         <CreationModel
                             mode={activeTab}
@@ -2358,6 +2563,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 />
                             )}
                         />
+                        {/* Trigger for infinite scroll */}
+                        <div ref={loadMoreNotesRef} className="h-10 w-full flex items-center justify-center">
+                            {isFetchingNextNotes && (
+                                <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                            )}
+                        </div>
                     </div>
                     <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
                         queryClient.invalidateQueries({
@@ -2375,7 +2586,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     }} />
                 </TabsContent>
 
-                <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="task" className="flex flex-col flex-1 min-h-0 overflow-y-auto pr-1" ref={activeTab === 'task' ? scrollContainerRef : null} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1">
                         {showCreationModel ? (
                             <CreationModel
@@ -2422,6 +2633,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 )}
                             />
                         )}
+                        {/* Trigger for infinite scroll */}
+                        <div ref={loadMoreTasksRef} className="h-10 w-full flex items-center justify-center">
+                            {isFetchingNextTasks && (
+                                <Loader2 className="w-6 h-6 animate-spin text-[var(--crm-btn-color)]" />
+                            )}
+                        </div>
                     </div>
                     <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
                         queryClient.invalidateQueries({

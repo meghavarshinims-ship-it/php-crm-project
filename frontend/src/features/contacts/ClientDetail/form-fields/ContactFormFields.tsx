@@ -15,7 +15,6 @@ import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
 import { Label } from '@radix-ui/react-label';
-import { getUserLocation } from '@/api/Employee';
 
 export const FormInput: React.FC<FormInputProps> = ({
     control,
@@ -27,7 +26,7 @@ export const FormInput: React.FC<FormInputProps> = ({
     externalError,
 }) => {
     const { t } = useTranslation();
-    
+
     return (
         <FormField
             control={control}
@@ -38,12 +37,12 @@ export const FormInput: React.FC<FormInputProps> = ({
                         ? t('form.validation.required', { field: label || t('form.validation.thisField') })
                         : false,
                 pattern:
-                    (name === "home_budget")
+                    (name === "custom_fields.home_budget")
                         ? {
                             value: /^\d+(\.\d+)?$/,
                             message: t('form.validation.numbersOnly'),
                         }
-                        : (name === "email" || name === "business_email")
+                        : (name === "custom_fields.email" || name === "custom_fields.business_email")
                             ? {
                                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                                 message: t('form.validation.invalidEmail'),
@@ -77,7 +76,7 @@ export const FormInput: React.FC<FormInputProps> = ({
                                 let value = e.target.value;
 
                                 // ✅ Allow only numbers (and optional decimal) for home_budget
-                                if (name === "home_budget") {
+                                if (name === "custom_fields.home_budget") {
                                     value = value.replace(/[^0-9.]/g, "");
 
                                     if ((value.match(/\./g) || []).length > 1) {
@@ -108,14 +107,16 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     placeholder,
     onCountryCodeChange,
 }) => {
-    const { t } = useTranslation();
-    const [defaultCountry, setDefaultCountry] = useState<string>('in');
+    const defaultCountry = 'in'
 
-    // Detect user's country from IP first
+    // Default country is set to 'in' by default
     useEffect(() => {
+<<<<<<< HEAD
+        // onCountryCodeChange can still be used if needed, but we remove the automatic detection
+=======
         const detectUserCountry = async () => {
             try {
-                const resp = await fetch('https://ipinfo.io/json');
+                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56');
                 const data = await resp.json();
                 if (data?.country) {
                     const detected = String(data.country).toLowerCase();
@@ -142,6 +143,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                 setDefaultCountry(res.country.iso2.toLowerCase());
             }
         });
+>>>>>>> fd8660e4ac172e1e978e7eaf3f349b3fdae94fb5
     }, [onCountryCodeChange]);
 
     return (
@@ -242,12 +244,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     );
 };
 
-export const FormSelect: React.FC<FormSelectProps> = ({ 
-    control, 
-    name, 
-    label, 
-    placeholder, 
-    options 
+export const FormSelect: React.FC<FormSelectProps> = ({
+    control,
+    name,
+    label,
+    placeholder,
+    options
 }) => {
     const { t } = useTranslation();
 
@@ -369,11 +371,11 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
     );
 };
 
-export const FormTextarea: React.FC<FormTextareaProps> = ({ 
-    control, 
-    name, 
-    label, 
-    placeholder 
+export const FormTextarea: React.FC<FormTextareaProps> = ({
+    control,
+    name,
+    label,
+    placeholder
 }) => (
     <FormField
         control={control}

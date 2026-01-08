@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -41,20 +41,12 @@ import { TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent
 
 import {
   // Form,
-  FormControl,
   FormField,
   FormItem,
   // FormLabel,
   FormMessage,
 } from '@/components/ui/form'
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 import { getPipelines } from "@/api/Opportunity";
 import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline } from '@/api/Dashboard'
@@ -67,6 +59,7 @@ import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
 import { NotificationPopup } from "@/components/notifications/notification-popup"
 import { CustomCalendar } from "./components/DashboardCalendar";
+import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 
 interface CalendarFormValues {
   type: string;
@@ -284,7 +277,39 @@ export default function Dashboard() {
   const [leadChart, setLeadChart] = useState<LeadChartItem[]>([]);
 
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
-  const [selectedPipeline, setSelectedPipeline] = useState<string>("");
+  const [selectedPipeline, setSelectedPipeline] = useState<string>("all");
+
+    // Async pipeline search state
+    const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+    const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+
+    // Initialize search results
+    useEffect(() => {
+      if (pipelineData) {
+        const options = pipelineData.map((p) => ({ label: truncate(p.name), value: p.id.toString() }));
+        // Add "All" option if getting data from this source, but specific options are handled in render
+         setPipelineSearchResults([
+           { label: t('common.all'), value: "all" },
+           ...options
+         ]);
+      }
+    }, [pipelineData, t]);
+
+    const handlePipelineSearch = useCallback(async (query: string) => {
+      setIsSearchingPipelines(true);
+      try {
+        const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+        const options = res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
+        setPipelineSearchResults([
+           { label: t('common.all'), value: "all" },
+           ...options
+        ]);
+      } catch (error) {
+        console.error("Failed to search pipelines", error);
+      } finally {
+        setIsSearchingPipelines(false);
+      }
+    }, [i18n.language, t]);
 
   const [salesPipeline, setSalesPipeline] = useState<SalesPipelineData>({
     data: [],
@@ -325,7 +350,7 @@ export default function Dashboard() {
 
   const form = useForm<CalendarFormValues>({
     defaultValues: {
-      type: '',
+      type: 'all',
     },
   });
 
@@ -497,7 +522,6 @@ export default function Dashboard() {
   // Fetch on mount
   useEffect(() => {
     fetchMatrix();
-    fetchRevenueTask(fromDateSales, toDateSales);
   }, [i18n.language]);
 
 
@@ -1036,30 +1060,29 @@ export default function Dashboard() {
                             name="type"
                             render={({ field }) => (
                               <FormItem>
+                                
+                                 <SearchableSelect
+                                    value={field.value}
+                                    onValueChange={(val) => {
+                                      const newValue = val === '' ? 'all' : val;
+                                      field.onChange(newValue);
+                                      setSelectedPipeline(newValue);
+                                    }}
+                                    onSearch={handlePipelineSearch}
+                                    searchResults={pipelineSearchResults}
+                                    isLoading={isSearchingPipelines}
+                                    options={[
+                                        { label: t('common.all'), value: "all" },
+                                        ...pipelineData.map((p:any) => ({
+                                            label: truncate(p.name),
+                                            value: p.id.toString(),
+                                        }))
+                                    ]}
+                                    placeholder={t("common.all")}
+                                    searchPlaceholder={t("common.search_pipeline")}
+                                    className="w-[150px] lg:w-[130px] bg-white"
+                                />
 
-                                <Select
-                                  onValueChange={(val) => {
-                                    field.onChange(val);
-                                    setSelectedPipeline(val)
-                                  }}
-                                  value={field.value}
-                                >
-                                  <FormControl>
-                                    <SelectTrigger className="w-[150px] lg:w-[130px]">
-                                      <SelectValue placeholder={t('common.all')} />
-                                    </SelectTrigger>
-                                  </FormControl>
-                                  <SelectContent className="w-full">
-                                    <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t('common.all')}</SelectItem>
-
-                                    {pipelineData.length > 0 && pipelineData.map((pipeline) => (
-                                      <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" title={pipeline.name} key={pipeline.id} value={String(pipeline.id)}>
-                                        {truncate(pipeline.name, 35)}
-                                      </SelectItem>
-                                    ))}
-
-                                  </SelectContent>
-                                </Select>
                                 <FormMessage />
                               </FormItem>
 

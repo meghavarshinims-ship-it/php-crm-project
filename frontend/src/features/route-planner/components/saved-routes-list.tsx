@@ -100,9 +100,9 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
                     <p className="text-sm">{t('route_planner.save_route_hint', 'Try clearing filters or plan a new route')}</p>
                 </div>
             )}
-            <div className='max-h-[calc(100vh-280px)] overflow-y-auto flex flex-col gap-[15px]'>
+            <div className='max-h-[calc(100vh-335px)] overflow-y-auto flex flex-col'>
             {!isLoading && routes && routes.length > 0 && routes.map((route: any) => (
-                <Card key={route.id} className="cursor-pointer hover:shadow-md transition-shadow group py-3">
+                <Card key={route.id} className="cursor-pointer hover:shadow-md transition-shadow group py-3 mb-4">
                     <CardHeader className="p-4 pb-2">
                         <div className="flex items-start justify-between">
                             <div className="flex-1" onClick={() => onLoadRoute(route.id)}>

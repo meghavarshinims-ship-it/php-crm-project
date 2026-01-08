@@ -24,7 +24,7 @@ export async function exportRouteToPDF(
   value: string | number | undefined,
   x: number,
   y: number,
-  labelWidth: number = LABEL_WIDTH
+  labelWidth: number = LABEL_WIDTH,
 ) => {
   doc.setFont('helvetica', 'normal')
 
@@ -38,7 +38,30 @@ export async function exportRouteToPDF(
   // Draw value
   doc.text(value ? String(value) : '-', x + labelWidth, y)
 }
+const drawLabelValueWrapped = (
+  label: string,
+  value: string | number | undefined,
+  x: number,
+  y: number,
+  labelWidth: number = LABEL_WIDTH,
+  maxValueWidth: number = 140,
+  lineHeight: number = 6
+) => {
+  doc.setFont('helvetica', 'normal')
 
+  // Draw label
+  const cleanLabel = label.replace(':', '')
+  doc.text(cleanLabel, x, y)
+
+  // Draw colon
+  doc.text(':', x + labelWidth - 4, y)
+
+  // Prepare value text
+  const wrappedText = doc.splitTextToSize(value ? String(value) : '-', maxValueWidth)
+  doc.text(wrappedText, x + labelWidth, y)
+
+  return y + wrappedText.length * lineHeight
+}
 
   // ===== TITLE =====
   doc.setFontSize(18)
@@ -122,9 +145,6 @@ export async function exportRouteToPDF(
     drawLabelValue('Company :', lead.company, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
     yPosition += 6
 
-    drawLabelValue('Address :', lead.address, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
-    yPosition += 6
-
     drawLabelValue(
       'Time :',
       lead.timeAvailability
@@ -137,7 +157,11 @@ export async function exportRouteToPDF(
     yPosition += 6
 
     drawLabelValue('Status :', lead.status, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
-    yPosition += 10
+    yPosition += 6
+
+    drawLabelValueWrapped('Address :', lead.address, margin + 10, yPosition, LABEL_WIDTH_DETAILS )
+    yPosition += 6
+
   })
 
   // Save PDF

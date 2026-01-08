@@ -41,8 +41,10 @@ class GhlImportCommand extends Command
 
         $this->info("✅ Connected to tenant DB: {$tenantDb}");
 
+        $this->importStages();
+
         $files = [
-           '3D MODELING.csv',
+            '3D MODELING.csv',
             'Arches CRM.csv',
             'Arches ERP.csv',
             'Arches Property Management.csv',
@@ -54,11 +56,11 @@ class GhlImportCommand extends Command
             'Hexagon_Export_Contacts_All_Jan_2026_9_29_AM.csv',
             'Instantly BIM and Revit campaigns.csv',
             'Leads from Pipedrive.csv',
-              'Leads.csv',
+            'Leads.csv',
             'Opportunity Athletics.csv',
             'Sales Pipeline.csv',
             'Snitcher.csv',
-          'Tyfoom.csv',
+            'Tyfoom.csv',
              'UK Leads.csv',
            'Vinit.csv',
             'Website Lead.csv'
@@ -345,5 +347,50 @@ class GhlImportCommand extends Command
         }
 
         $this->info('GHL Import completed.');
+    }
+
+    private function importStages()
+    {
+        $this->info('Starting Stage Import...');
+        $stagePath = public_path('ghl_stages');
+        
+        if (!is_dir($stagePath)) {
+            $this->warn("Stage directory not found: {$stagePath}");
+            return;
+        }
+
+        $files = glob($stagePath . '/*.csv');
+
+        foreach ($files as $filePath) {
+            $filename = basename($filePath, '.csv');
+            // Decode filename in case of URL encoding (though basename usually handles it, good to be safe if manual naming involved)
+            // But usually just using the name as is. 
+            // The file "Arches CRM.csv" -> Pipeline Name: "Arches CRM"
+            
+            $pipelineName = $filename;
+            $this->info("Processing Pipeline: {$pipelineName}");
+
+            // Create/Find Pipeline
+            $pipeline = \App\Models\Tenant\Pipline::firstOrCreate(['name' => $pipelineName]);
+
+            if (($handle = fopen($filePath, 'r')) !== false) {
+                $header = fgetcsv($handle); // Skip Header (Stage)
+                
+                while (($row = fgetcsv($handle)) !== false) {
+                    $stageName = trim($row[0] ?? '');
+                    if (empty($stageName)) continue;
+
+                    // Create Stage
+                    \App\Models\Tenant\OpportunityStage::firstOrCreate([
+                        'name' => $stageName,
+                        'pipline_id' => $pipeline->id
+                    ], [
+                        'pipline_id' => $pipeline->id
+                    ]);
+                }
+                fclose($handle);
+            }
+        }
+        $this->info('Stage Import Completed.');
     }
 }
