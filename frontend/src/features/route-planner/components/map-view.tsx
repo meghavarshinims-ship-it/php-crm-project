@@ -89,49 +89,35 @@ function SimplePolyline({ points }: { points: google.maps.LatLngLiteral[] }) {
   useEffect(() => {
     if (!map || !maps) return;
 
-    // Check availability of SymbolPath, but don't block rendering if missing
-    // Cast to any to access SymbolPath if typescript definition is missing it on the library object
-    const symbolPath = (maps as any).SymbolPath || (google.maps as any).SymbolPath;
+    // Create polyline instance once and keep it ready
+    const newPolyline = new maps.Polyline({
+      path: [], // Start empty
+      geodesic: false,
+      strokeColor: '#2563eb', // Strong Blue
+      strokeOpacity: 1.0,
+      strokeWeight: 6,
+      map: null, // Start hidden
+      zIndex: 9999
+    });
 
-    const icons = symbolPath ? [{
-      icon: {
-        path: symbolPath.FORWARD_CLOSED_ARROW,
-        scale: 3,
-        strokeColor: '#2563eb'
-      },
-      offset: '100%',
-      repeat: '100px'
-    }] : undefined;
+    setPolyline(newPolyline);
 
-    try {
-      const newPolyline = new maps.Polyline({
-        path: points,
-        geodesic: true,
-        strokeColor: '#3b82f6',
-        strokeOpacity: 0.8,
-        strokeWeight: 4,
-        icons: icons,
-        map: map
-      });
-
-      setPolyline(newPolyline);
-
-      return () => {
-        newPolyline.setMap(null);
-      };
-    } catch (e) {
-      console.error('Error creating polyline:', e);
-    }
-  }, [map, maps, points]); // Added points to dependency to recreate if start changes (though setPath handles updates)
+    return () => {
+      newPolyline.setMap(null);
+    };
+  }, [map, maps]);
 
   useEffect(() => {
     if (!polyline) return;
-    try {
+
+    // Immediate update without recreation
+    if (points.length > 1) {
       polyline.setPath(points);
-    } catch (e) {
-      console.error('Error updating polyline:', e);
+      polyline.setMap(map);
+    } else {
+      polyline.setMap(null);
     }
-  }, [polyline, points]);
+  }, [polyline, points, map]);
 
   return null;
 }
@@ -163,7 +149,6 @@ export function MapView({
   const center = userLocation && !isNaN(userLocation.lat) ? { lat: userLocation.lat, lng: userLocation.lng } : defaultCenter;
 
   const validLeads = useMemo(() => {
-    // Logic from original: Filter selected if any, else all. Then filter valid coords.
     const sourceList = (selectedLeads.length > 0)
       ? leads.filter(l => selectedLeads.includes(l.id))
       : leads;
@@ -191,7 +176,6 @@ export function MapView({
         }
       }
     });
-
     return points;
   }, [currentRoute, userLocation]);
 
@@ -201,12 +185,12 @@ export function MapView({
         <Map
           defaultCenter={defaultCenter}
           defaultZoom={11}
-          mapId="DEMO_MAP_ID" // Required for AdvancedMarker
+          mapId="DEMO_MAP_ID"
           style={{ width: '100%', height: '100%' }}
           mapTypeId={mapTypeToGoogleMapTypeId(mapType)}
           options={{
             streetViewControl: false,
-            mapTypeControl: false, // We use our own selector
+            mapTypeControl: false,
             fullscreenControl: false,
           }}
         >
@@ -217,8 +201,8 @@ export function MapView({
             selectedLeads={selectedLeads}
           />
 
-          {/* Directions / Polyline */}
-          {routePoints.length > 1 && <SimplePolyline points={routePoints} />}
+          {/* Render unconditionally so it initializes early */}
+          <SimplePolyline points={routePoints} />
 
           {/* Current Location Marker - Reverted to Standard Pin */}
           {userLocation && !isNaN(userLocation.lat) && (
