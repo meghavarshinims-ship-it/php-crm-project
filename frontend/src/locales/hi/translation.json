@@ -2818,14 +2818,9 @@
       "load_more_opportunities_failed": "अधिक अवसर लोड करने में विफल",
       "reorder_deals_failed": "डील्स को पुनः क्रमबद्ध करने में विफल",
       "deal_moved_successfully": "{{stage}} में सफलतापूर्वक स्थानांतरित किया गया",
-<<<<<<< HEAD
       "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल",
        "search_opportunity": "अवसर से खोजें"
     },    
-=======
-      "opportunity_stage_update_failed": "अवसर चरण अपडेट करने में विफल"
-    },
->>>>>>> f8ab2cde4397230b8335ad7924d13a5f11390821
     "add_opportunity": {
       "header_contact_details": "संपर्क विवरण",
       "label_primary": "प्राथमिक",
@@ -2891,14 +2886,8 @@
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
       "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
-<<<<<<< HEAD
       "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया",
       "label_stages": "चरणों की संख्या"
-
-
-=======
-      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया"
->>>>>>> f8ab2cde4397230b8335ad7924d13a5f11390821
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",
