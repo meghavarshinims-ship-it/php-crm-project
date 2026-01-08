@@ -9,18 +9,20 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/lib/toast-utils';
 import { usePermissionStore } from '@/stores/permissionStore';
+import { getUserLocation } from '@/api/Employee';
 import { getSourcesById } from '@/api/Opportunity';
 import { useTranslation } from "react-i18next";
-import axios from 'axios';
-
 // Import TanStack Query Hooks
 import {
     useContactDetail,
+    useHomeRequirements,
     useCountries,
     useStates,
     useCities,
+    // useTags,
     useRelationships,
     useUpdateContact,
+    // useVerifyEmail,
     useUpdateProfilePicture,
     contactKeys,
 } from '@/hooks/queries/useContactQueries';
@@ -37,7 +39,6 @@ import {
     FormTextarea,
 } from './form-fields/ContactFormFields';
 import { SelectField } from '../form/SelectField';
-import { CheckboxField } from '../form/CheckboxField';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 
 // Import types
@@ -48,9 +49,9 @@ import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
+// import { TagMultiSelectField } from '@/components/TagMultiSelect';
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
-import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api';
-import { CustomField } from '@/features/custom-fields/types/custom-fields.types';
+// import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -101,7 +102,7 @@ function ClientDetailSkeleton() {
 }
 
 // Checkbox Row Component
-const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate = false }: any) => {
+const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
     if (isHeader) {
         return (
             <div className="py-2">
@@ -114,8 +115,8 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate
         <div className="flex items-center justify-between py-3">
             <label className="text-md text-gray-900 font-semibold">{label}</label>
             <Checkbox
-                checked={indeterminate ? "indeterminate" : checked}
-                onCheckedChange={() => onChange()}
+                checked={checked}
+                onCheckedChange={(e) => onChange(e)}
                 className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
             />
         </div>
@@ -142,14 +143,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
-    const country = null;
-
-    // Dynamic fields state
-    const [customFields, setCustomFields] = useState<CustomField[]>([]);
-    const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({});
-    const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({});
-
+    const [country, setCountry] = useState<string | null>(null);
+    // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
     const { t, i18n } = useTranslation();
+    // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
     // ==================== STORES ====================
@@ -157,67 +154,52 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
     // ==================== TANSTACK QUERIES ====================
     const { data: contact, isLoading: isLoadingContact } = useContactDetail(contactId, i18n.language);
+    const { data: homeRequirements = [] } = useHomeRequirements(i18n.language);
     const { data: countries = [] } = useCountries(i18n.language);
     const { data: states = [], isLoading: isStateLoading } = useStates(selectedCountryId);
     const { data: cities = [], isLoading: isCitiesLoading } = useCities(selectedStateId);
+    // const { data: tags = [] } = useTags(i18n.language);
     const { data: relationships = [] } = useRelationships(i18n.language);
 
     // ==================== MUTATIONS ====================
     const updateContactMutation = useUpdateContact();
+    // const verifyEmailMutation = useVerifyEmail();
     const updateProfilePictureMutation = useUpdateProfilePicture();
 
-    // ==================== FETCH CUSTOM FIELDS ====================
-    useEffect(() => {
-        const fetchCustomFields = async () => {
-            try {
-                const response: any = await getCustomFieldsMeta({
-                    type: 'contact',
-                    limit: 'all',
-                    lang: i18n.language
-                });
-                if (response?.data) {
-                    setCustomFields(response.data);
-                }
-            } catch (err) {
-                console.error('Failed to load custom fields:', err);
-            }
-        };
-        fetchCustomFields();
-    }, [i18n.language]);
-
-    // ==================== FETCH DYNAMIC OPTIONS ====================
-    const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
-        if (dynamicOptions[fieldKey]) return;
-
-        setLoadingOptions(prev => ({ ...prev, [fieldKey]: true }));
-        try {
-            const response = await axios.get(`${apiUrl}?lang=${i18n.language}`);
-
-            let options = [];
-            if (response.data?.data) {
-                options = response.data.data;
-            } else if (Array.isArray(response.data)) {
-                options = response.data;
-            } else {
-                options = [];
-            }
-
-            setDynamicOptions(prev => ({ ...prev, [fieldKey]: options }));
-        } catch (error) {
-            console.error(`Failed to load options from ${apiUrl}:`, error);
-            setDynamicOptions(prev => ({ ...prev, [fieldKey]: [] }));
-        } finally {
-            setLoadingOptions(prev => ({ ...prev, [fieldKey]: false }));
-        }
-    };
-
     // Continue in Part 2...
+
+    // src/components/contact/ClientDetailForm.tsx (PART 2 - Form Setup & Effects)
+
     // ==================== FORM ====================
     const form = useForm<ContactFormValues>({
         defaultValues: {
-            custom_fields: {} as Record<string, any>,
+            username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
+            home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
+            employerName: '', job_title: '', gender: '', business_name: '', industry: '',
+            linkedin_url: '', facebook_url: '', instagram_url: '', secondaryName: '',
+            secondaryContactNo: '', secondaryEmail: '', relationship: '', estimated_move_in: null,
+            aboutClient: '', specialInstruction: '', totalFamilyMembers: '', knowAboutUs: '',
+            businessName: '', first_contact_date: null, second_contact_date: null, country: '',
+            state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
+            realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '',
+            documentUpload: null, first_name: '', last_name: '', phone_no: '', office_no: '',
+            home_phone_no: '', status: '', dnd_call: 0, dnd_mail: 0, dnd_sms: 0, dnd_whatsapp: 0,
+            dnd_all: 0, phone_number_country_code: '', home_phone_number_country_code: '',
+            is_business_email_verified: 0, is_email_verified: 0,
+            secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
+            social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
+            owner_id: 0, followers: [], dob: null, source_url: '', address: ''
+
+
+
         }
     });
+
+    // ==================== DERIVED OPTIONS ====================
+    const homeRequirementOptions: SelectOption[] = homeRequirements.map((req: any) => ({
+        value: String(req.id),
+        label: req.name
+    }));
 
     const countryOptions: SelectOption[] = countries.map((c: any) => ({
         label: c.name,
@@ -233,6 +215,18 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         label: c.name,
         value: String(c.id)
     }));
+
+
+
+    // const fetchTags = async () => {
+    //     await queryClient.invalidateQueries({ queryKey: ['tags'] });
+    // };
+
+    // const tagOptions: SelectOption[] = tags.map((t: any) => ({
+    //     label: t.name,
+    //     value: String(t.id)
+    // }));
+
 
     const relationshipOptions: any = Object.entries(relationships).map(
         ([key, value]) => ({
@@ -259,11 +253,31 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         { value: 'other', label: t('common.other') },
     ];
 
+    const areaOptions: SelectOption[] = [
+        { value: "downtown", label: t('common.downtown') },
+        { value: "suburbs", label: t('common.suburbs') },
+        { value: "countryside", label: t('common.countryside') }
+    ];
+
+    const homeTypeOptions: SelectOption[] = contact?.homeType
+        ? [{ value: String(contact.homeType.id), label: contact.homeType.name }]
+        : [];
+
     // ==================== EFFECTS ====================
 
-    // Removed unnecessary location call
+    // Load sources on mount
+    // useEffect(() => {
+    //     getSources().then((res) => {
+    //         setSourceOptions(res);
+    //     });
+    // }, []);
+
+    // Load user location on mount
     useEffect(() => {
-        // Default country/location handling if any
+        getUserLocation().then((res) => {
+            setCountry(res.country.name);
+            setSelectedCountryId(res?.country?.id);
+        });
     }, []);
 
     // Populate form when contact data loads
@@ -276,105 +290,89 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             const profileUrl = contact?.profile || "";
             setProfileData({ name: fullName, profileUrl });
         }
-
-        // Populate custom_fields from contact data
-        const customFieldsData: Record<string, any> = {};
-
-        // Initialize customFieldsData with contact data
-        customFieldsData.first_name = contact.first_name || '';
-        customFieldsData.last_name = contact.last_name || '';
-        customFieldsData.email = contact.email || '';
-        customFieldsData.phone_no = contact.phone_no || '';
-        customFieldsData.phone_number_country_code = contact.phone_number_country_code || '91';
-        customFieldsData.home_phone_no = contact.home_phone_no || '';
-        customFieldsData.home_phone_number_country_code = contact.home_phone_number_country_code || '91';
-        customFieldsData.gender = contact.gender?.toUpperCase() || '';
-        customFieldsData.home_type = contact.home_type?.toUpperCase() || '';
-        customFieldsData.intend_to_buy = contact.intend_to_buy || '';
-        customFieldsData.employer_name = contact.employer_name || '';
-        customFieldsData.social_reference = contact?.social_reference || '';
-        customFieldsData.dnd_all = contact.dnd_all || 0;
-        customFieldsData.dnd_call = contact.dnd_call || 0;
-        customFieldsData.dnd_mail = contact.dnd_mail || 0;
-        customFieldsData.dnd_sms = contact.dnd_sms || 0;
-        customFieldsData.dnd_whatsapp = contact.dnd_whatsapp || 0;
-        customFieldsData.currently_renting = contact.currently_renting === 1 ? 'Yes' : 'No';
-        customFieldsData.no_of_children = contact.no_of_children ? String(contact.no_of_children) : '';
-        customFieldsData.comment = contact.additional_information || '';
-        customFieldsData.description = contact.description || '';
-        customFieldsData.special_instruction = contact.special_instruction || '';
-        customFieldsData.no_of_people = contact.no_of_people ? String(contact.no_of_people) : '';
-        customFieldsData.source_url = contact.source_url || '';
-
-        // Populate both normalized and original keys for location
-        customFieldsData.country = contact.country_id ? String(contact.country_id) : '';
-        customFieldsData.country_id = contact.country_id ? String(contact.country_id) : '';
-        customFieldsData.state = contact.state_id ? String(contact.state_id) : '';
-        customFieldsData.state_id = contact.state_id ? String(contact.state_id) : '';
-        customFieldsData.city = contact.city_id ? String(contact.city_id) : '';
-        customFieldsData.city_id = contact.city_id ? String(contact.city_id) : '';
-
-        customFieldsData.address = contact.address || '';
-        customFieldsData.zip_code = contact.zip_code || '';
-        customFieldsData.dob = contact.dob || null;
-        customFieldsData.owner_id = contact.owner_id ? Number(contact.owner_id) : null;
-        customFieldsData.followers = contact.followers ? contact.followers.map((f: any) => typeof f === 'object' ? f.id : f) : [];
-        customFieldsData.tags = contact.tags ? contact.tags.map((t: any) => typeof t === 'object' ? t.name : t) : [];
-        customFieldsData.source_id = contact.source_id ? String(contact.source_id) : '';
-        customFieldsData.business_email = contact.business_email || '';
-        customFieldsData.home_budget = contact.home_budget ? String(contact.home_budget) : '';
-        customFieldsData.job_title = contact.job_title || '';
-        customFieldsData.industry = contact.industry || '';
-        customFieldsData.business_name = contact.business_name || '';
-        customFieldsData.linkedin_url = contact.linkedin_url || '';
-        customFieldsData.facebook_url = contact.facebook_url || '';
-        customFieldsData.instagram_url = contact.instagram_url || '';
-        customFieldsData.estimated_move_in = contact.estimated_move_in ? contact.estimated_move_in.split("T")[0] : null;
-        customFieldsData.first_contact_date = contact.first_contact_date ? contact.first_contact_date.split('T')[0] : '';
-        customFieldsData.second_contact_date = contact.second_contact_date ? contact.second_contact_date.split('T')[0] : '';
+        // Populate all form fields
+        form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
+        form.setValue('first_name', contact.first_name || '');
+        form.setValue('last_name', contact.last_name || '');
+        form.setValue('phone_no', contact.phone_no || '');
+        form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
+        form.setValue('home_phone_no', contact.home_phone_no || '');
+        form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
+        form.setValue('email', contact.email || '');
+        form.setValue('business_email', contact.business_email || '');
+        form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
+        form.setValue('homeType', contact.home_type || '');
+        form.setValue('intendToBuy', contact.intend_to_buy || '');
+        form.setValue('employerName', contact.employer_name || '');
+        form.setValue('social_reference', contact?.social_reference || '');
+        form.setValue('job_title', contact.job_title || '');
+        form.setValue('gender', contact.gender || '');
+        form.setValue('industry', contact.industry || '');
+        form.setValue('business_name', contact.business_name || '');
+        form.setValue('linkedin_url', contact.linkedin_url || '');
+        form.setValue('facebook_url', contact.facebook_url || '');
+        form.setValue('instagram_url', contact.instagram_url || '');
+        form.setValue(
+            "estimated_move_in",
+            contact.estimated_move_in ? contact.estimated_move_in.split("T")[0] : null
+        );
+        form.setValue('aboutClient', contact.description || '');
+        form.setValue('specialInstruction', contact.special_instruction || '');
+        form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
+        form.setValue('first_contact_date', contact.first_contact_date && contact.first_contact_date.split('T')[0] || '');
+        form.setValue('second_contact_date', contact.second_contact_date && contact.second_contact_date.split('T')[0] || '');
+        form.setValue('country', contact.country_id ? String(contact.country_id) : '');
+        form.setValue('state', contact.state_id ? String(contact.state_id) : '');
+        form.setValue('city', contact.city_id ? String(contact.city_id) : '');
+        form.setValue('zip_code', contact.zip_code || '');
+        form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
+        form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
+        form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
+        form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
+        form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
+        form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
+        form.setValue('comment', contact.additional_information || '');
+        form.setValue('followers', contact.followers?.map((f: any) => f.id) ?? []);
+        form.setValue('owner_id', contact.owner_id || '');
+        form.setValue('source_url', contact.source_url || '');
         // Home requirements
         if (contact.homeRequirements?.length) {
-            customFieldsData.homeRequirement = contact.homeRequirements.map((r: any) => String(r.id));
-        }
-
-        // Tags
-        if (contact.tags?.length) {
-            customFieldsData.tags = contact.tags.map((t: any) => String(t.id));
+            const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
+            form.setValue('homeRequirement', selectedHomeReqs);
         }
 
         // Source
         if (contact?.source_detail) {
-            customFieldsData.source = contact.source_detail.name || "";
-            customFieldsData.source_id = String(contact.source_detail.id || "");
+            form.setValue("source", contact.source_detail.name || "");
+            form.setValue("source_id", String(contact.source_detail.id || ""));
         }
 
         // Secondary contact
         if (contact.secondaryContact) {
             const sc = contact.secondaryContact;
-            customFieldsData.secondaryName = `${sc.first_name || ''} ${sc.last_name || ''}`.trim();
-            customFieldsData.secondaryContactNo = sc.mobile_no || '';
-            customFieldsData.secondaryEmail = sc.email || '';
-            customFieldsData.relationship = sc.relationship || '';
+            form.setValue('secondaryName', `${sc.first_name || ''} ${sc.last_name || ''}`.trim());
+            form.setValue('secondaryContactNo', sc.mobile_no || '');
+            form.setValue('secondaryEmail', sc.email || '');
+            form.setValue('relationship', sc.relationship || '');
         }
 
         // Realtor info
         if (contact.realtorInfo) {
             const r = contact.realtorInfo;
-            customFieldsData.realtorName = `${r.first_name || ''} ${r.last_name || ''}`.trim();
-            customFieldsData.realtorEmail = r.email || '';
-            customFieldsData.realtorPhoneNo = r.phone_no || '';
-            customFieldsData.brokerage = r.brokerage || '';
-            customFieldsData.realtorComment = r.comment || '';
+            form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
+            form.setValue('realtorEmail', r.email || '');
+            form.setValue('realtorPhoneNo', r.phone_no || '');
+            form.setValue('brokerage', r.brokerage || '');
+            form.setValue('comment', r.comment || '');
         }
 
         // Email verification status
-        customFieldsData.is_email_verified = contact.is_email_verified || 0;
-        customFieldsData.is_business_email_verified = contact.is_business_email_verified || 0;
-
         if (contact.is_email_verified === 1) {
+            form.setValue('is_email_verified', 1);
             setVerifiedPersonalEmail(true);
         }
         if (contact.is_business_email_verified === 1) {
+            form.setValue('is_business_email_verified', 1);
             setVerifiedWorkEmail(true);
         }
 
@@ -385,17 +383,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
-        // const obj = contact.custom_fields;
-        // for (const key in obj) {
-        //     form.setValue(`${key}`, obj[key]);
-        // }
-
-        // Set all custom fields at once
-        form.setValue('custom_fields', customFieldsData as any);
+        form.setValue('address', contact.address || '')
 
     }, [contact]);
 
     // Separate effect to ensure tags update when contact.tags changes
+    // Use useMemo to create a stable dependency that detects tag changes
     const tagsKey = useMemo(() => {
         if (!contact) return '';
         return JSON.stringify(contact.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
@@ -407,76 +400,59 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             return;
         }
 
+        // Always sync tags with contact data
         const tags = contact.tags || [];
         setContactTags(tags);
 
+        // Also update form value
         if (tags.length > 0) {
-            form.setValue('custom_fields.tags', tags.map((t: any) => String(t.id)));
+            form.setValue('tags', tags.map((t: any) => String(t.id)));
         } else {
-            form.setValue('custom_fields.tags', []);
+            form.setValue('tags', []);
         }
-    }, [tagsKey, contact?.id]);
+    }, [tagsKey, contact?.id]); // Watch tags key (stringified) and contact id
 
     // Continue in Part 3...
+    // src/components/contact/ClientDetailForm.tsx (PART 3 - Handlers & DND Logic)
+
     // ==================== DND LOGIC ====================
     const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
-        "custom_fields.dnd_call",
-        "custom_fields.dnd_mail",
-        "custom_fields.dnd_sms",
-        "custom_fields.dnd_whatsapp",
-        "custom_fields.dnd_all",
+        "dnd_call",
+        "dnd_mail",
+        "dnd_sms",
+        "dnd_whatsapp",
+        "dnd_all",
     ]) as number[];
 
     const values = [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp];
     const allSelected = values.every((v) => v === 1);
     const someSelected = values.some((v) => v === 1) && !allSelected;
 
+    // Keep "select all" synced with individuals
     useEffect(() => {
         if (allSelected && dndAllChannels === 0) {
-            form.setValue("custom_fields.dnd_all", 1);
+            form.setValue("dnd_all", 1);
         }
         if (!allSelected && dndAllChannels === 1) {
-            form.setValue("custom_fields.dnd_all", 0);
+            form.setValue("dnd_all", 0);
         }
-    }, [allSelected, dndAllChannels]);
+    }, [allSelected, dndAllChannels, form.setValue]);
 
     const toggleAll = () => {
         const next = allSelected ? 0 : 1;
-        form.setValue("custom_fields.dnd_call", next);
-        form.setValue("custom_fields.dnd_mail", next);
-        form.setValue("custom_fields.dnd_sms", next);
-        form.setValue("custom_fields.dnd_whatsapp", next);
-        form.setValue("custom_fields.dnd_all", next);
+        form.setValue("dnd_call", next);
+        form.setValue("dnd_mail", next);
+        form.setValue("dnd_sms", next);
+        form.setValue("dnd_whatsapp", next);
+        form.setValue("dnd_all", next);
     };
-
-    // ==================== HELPER FUNCTIONS ====================
-
-    const getFieldOptions = (field: CustomField) => {
-        const apiUrl = field.fields?.api_url;
-        const staticOptions = field.fields?.options || [];
-
-        if (apiUrl) {
-            if (!dynamicOptions[field.key] && !loadingOptions[field.key]) {
-                fetchOptionsFromAPI(field.key, apiUrl);
-            }
-
-            const options = dynamicOptions[field.key] || [];
-            return options.map((opt: any) => ({
-                label: opt.name || opt.label || opt.title || opt.value || opt,
-                value: opt.id?.toString() || opt.value || opt.name || opt
-            }));
-        }
-
-        return staticOptions.map((opt: any) => ({
-            label: typeof opt === 'string' ? opt : (opt.name || opt.label || opt.value),
-            value: typeof opt === 'string' ? opt : (opt.id?.toString() || opt.value || opt.name)
-        }));
-    };
-
-
 
     // ==================== HANDLERS ====================
 
+    /**
+     * Handle profile picture upload
+     * Uses TanStack Query mutation with optimistic update
+     */
     const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -503,6 +479,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
                     queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
+
                 },
                 onError: (error: any) => {
                     toast.error('Failed to upload profile picture', { duration: 3000 });
@@ -512,87 +489,58 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         );
     };
 
+    /**
+     * Handle form submission
+     * Uses TanStack Query mutation
+     */
     const onSubmit = async (data: ContactFormValues) => {
-        const customFieldsData = data.custom_fields || {};
-
-        // Construct payload from custom_fields
+        // Construct payload
         const payload: any = {
-            first_name: customFieldsData.first_name,
-            last_name: customFieldsData.last_name,
-            phone_no: customFieldsData.phone_no,
-            phone_number_country_code: customFieldsData.phone_number_country_code,
-            home_phone_no: customFieldsData.home_phone_no,
-            home_phone_number_country_code: customFieldsData.home_phone_number_country_code,
-            email: customFieldsData.email,
-            business_email: customFieldsData.business_email,
+            ...data,
+            first_name: data.first_name,
+            last_name: data.last_name,
+            phone_no: data.phone_no,
+            phone_number_country_code: data.phone_number_country_code,
+            home_phone_no: data.home_phone_no,
+            home_phone_number_country_code: data.home_phone_number_country_code,
             is_email_verified: verifiedPersonalEmail ? 1 : 0,
             is_business_email_verified: verifiedWorkEmail ? 1 : 0,
-            second_contact_date: customFieldsData.second_contact_date
-                ? new Date(customFieldsData.second_contact_date).toISOString().split('T')[0]
+            second_contact_date: data.second_contact_date
+                ? new Date(data.second_contact_date).toISOString().split('T')[0]
                 : null,
-            first_contact_date: customFieldsData.first_contact_date
-                ? new Date(customFieldsData.first_contact_date).toISOString().split('T')[0]
+            first_contact_date: data.first_contact_date
+                ? new Date(data.first_contact_date).toISOString().split('T')[0]
                 : null,
-            intend_to_buy: customFieldsData.intend_to_buy || '',
-            employer_name: customFieldsData.employer_name || '',
-            description: customFieldsData.description || '',
-            special_instruction: customFieldsData.special_instruction || '',
-            no_of_people: customFieldsData.no_of_people || '',
-            no_of_children: customFieldsData.no_of_children || '',
-            currently_renting: customFieldsData.currently_renting === 'Yes' ? 1 : 0,
-            tags: customFieldsData.tags || [],
-            owner_id: customFieldsData.owner_id,
-            followers: customFieldsData.followers || [],
-            source_url: customFieldsData.source_url || '',
-            address: customFieldsData.address || '',
-            dob: customFieldsData.dob || null,
-            home_type: customFieldsData.home_type?.toUpperCase() || '',
-            dnd_all: customFieldsData.dnd_all ?? 0,
-            dnd_call: customFieldsData.dnd_call ?? 0,
-            dnd_mail: customFieldsData.dnd_mail ?? 0,
-            dnd_sms: customFieldsData.dnd_sms ?? 0,
-            dnd_whatsapp: customFieldsData.dnd_whatsapp ?? 0,
+            employer_name: data.employerName || '',
+            description: data.aboutClient || '',
+            special_instruction: data.specialInstruction || '',
+            no_of_people: data.totalFamilyMembers || '',
+            intend_to_buy: data.intendToBuy || '',
+            no_of_children: data.howManyChildren || '',
+
+
         };
 
-        const customFieldsPayload: Record<string, any> = {};
-
-        // Add all other custom fields
-        Object.entries(customFieldsData).forEach(([key, value]) => {
-            if (value !== undefined && value !== null && value !== '') {
-                const fieldMeta = customFields.find((f) => f.key === key);
-                if (fieldMeta?.deletable) {
-                    customFieldsPayload[key] = value;
-                } else if (!payload.hasOwnProperty(key)) {
-                    payload[key] = value;
-                }
-            }
-        });
-
-        if (Object.keys(customFieldsPayload).length > 0) {
-            payload.custom_fields = customFieldsPayload;
-        }
-
         // Add source if exists
-        if (customFieldsData.source_id) {
-            payload.source_id = customFieldsData.source_id;
+        if (data.source_id) {
+            payload.source_id = data.source_id;
         }
 
         // Add secondary contacts if any field is filled
-        if (customFieldsData.secondaryContactNo || customFieldsData.secondaryEmail ||
-            customFieldsData.secondaryName || customFieldsData.relationship) {
+        if (data.secondaryContactNo || data.secondaryEmail || data.secondaryName || data.relationship) {
             payload.secondary_contacts = {
-                first_name: customFieldsData.secondaryName || null,
-                email: customFieldsData.secondaryEmail || null,
-                mobile_no: customFieldsData.secondaryContactNo || null,
-                relationship: customFieldsData.relationship || null
+                first_name: data.secondaryName || null,
+                email: data.secondaryEmail || null,
+                mobile_no: data.secondaryContactNo || null,
+                relationship: data.relationship || null
             };
         }
 
         // Add location data if country is selected
-        if (customFieldsData.country) {
-            payload.country_id = customFieldsData.country;
-            payload.state_id = customFieldsData.state;
-            payload.city_id = customFieldsData.city;
+        if (data.country) {
+            payload.country_id = data.country;
+            payload.state_id = data.state;
+            payload.city_id = data.city;
         }
 
         // Replace empty strings with null
@@ -607,6 +555,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             cleanedPayload.followers = [];
         }
 
+        // Use TanStack Query mutation
         updateContactMutation.mutate(
             { data: cleanedPayload, contactId },
             {
@@ -627,387 +576,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         );
     };
 
-    // Continue in Part 4 for renderDynamicField...
-    // ==================== DYNAMIC FIELD RENDERING ====================
-
-    const renderDynamicField = (field: CustomField) => {
-        const fieldName = `custom_fields.${field.key}`;
-        const fieldLabel = field.fields?.label || field.key;
-        const fieldPlaceholder = field.fields?.placeholder || "";
-        const isRequired = field.fields?.required || false;
-        const inputType = field.fields?.input_type;
-        const selectionType = field.fields?.selection_type;
-        const isLoading = loadingOptions[field.key];
-
-        // ========== SPECIAL FIELD HANDLING ==========
-
-        // Owner field
-        if (field.key === 'owner_id') {
-            return (
-                <TeamMemberSearch
-                    key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any)}
-                    onValueChange={(val) => form.setValue(fieldName as any, val)}
-                    placeholder={fieldPlaceholder}
-                />
-            );
-        }
-
-        // Followers field
-        if (field.key === 'followers') {
-            return (
-                <TeamMemberMultiSelect
-                    key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any) ?? []}
-                    onValueChange={(newValue) => {
-                        const ownerId = form.getValues("custom_fields.owner_id");
-                        const valueArray = Array.isArray(newValue) ? newValue : [];
-                        const filtered = valueArray
-                            .map((v: any) => {
-                                const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
-                                return Number.isNaN(num) ? null : num;
-                            })
-                            .filter((v): v is number => v !== null && v !== Number(ownerId));
-                        const uniqueValues = Array.from(new Set(filtered));
-                        const finalValues = uniqueValues.map(v => Number(v));
-                        form.setValue(fieldName as any, finalValues);
-                    }}
-                    placeholder={fieldPlaceholder}
-                    className="bg-white"
-                />
-            );
-        }
-
-        // Tags field
-        if (field.key === 'tags' || field.key === 'tag') {
-            return (
-                <TagMultiSelect
-                    key={field.id}
-                    label={<Label>{fieldLabel}</Label>}
-                    value={form.watch(fieldName as any) ?? []}
-                    onValueChange={(val) => {
-                        const uniqueValues = Array.from(new Set(val));
-                        form.setValue(fieldName as any, uniqueValues as string[]);
-                    }}
-                    className="bg-white"
-                    placeholder={fieldPlaceholder}
-                />
-            );
-        }
-
-        // Source field
-        if (field.key === 'source_id' || field.key === 'contactSource') {
-            return (
-                <SourceSearch
-                    key={field.id}
-                    value={form.watch(fieldName as any) || ''}
-                    label={<Label className='font-semibold'>{fieldLabel}</Label>}
-                    onValueChange={async (value) => {
-                        form.setValue(fieldName as any, value);
-                        try {
-                            const source = await getSourcesById(Number(value));
-                            form.setValue("custom_fields.source" as any, source.name || '');
-                        } catch (error) {
-                            console.error('Failed to fetch source:', error);
-                        }
-                    }}
-                />
-            );
-        }
-
-        // Country field with cascade
-        if (field.key === 'country' || field.key === 'country_id') {
-            return (
-                <SelectField
-                    key={field.id}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={country ? <span className="text-black">{country}</span> : fieldPlaceholder}
-                    options={countryOptions}
-                    form={form as any}
-                    onValueChange={(val) => {
-                        setSelectedCountryId(Number(val));
-                        form.setValue(fieldName as any, val);
-                        form.setValue('custom_fields.state' as any, '');
-                        form.setValue('custom_fields.city' as any, '');
-                    }}
-                />
-            );
-        }
-
-        // State field with cascade
-        if (field.key === 'state' || field.key === 'state_id') {
-            return (
-                <SelectField
-                    key={field.id}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={stateOptions}
-                    form={form as any}
-                    onValueChange={(val) => {
-                        setSelectedStateId(Number(val));
-                        form.setValue(fieldName as any, val);
-                        form.setValue('custom_fields.city' as any, '');
-                    }}
-                    loading={isStateLoading}
-                />
-            );
-        }
-
-        // City field
-        if (field.key === 'city' || field.key === 'city_id') {
-            return (
-                <SelectField
-                    key={field.id}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={cityOptions}
-                    form={form as any}
-                    loading={isCitiesLoading}
-                />
-            );
-        }
-
-        // Relationship field
-        if (field.key === 'relationship' || field.key === 'secondaryRelationship') {
-            return (
-                <FormSelect
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={relationshipOptions}
-                />
-            );
-        }
-
-        // Gender field
-        if (field.key === 'gender') {
-            return (
-                <FormSelect
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={genderOptions}
-                />
-            );
-        }
-
-        // Social reference (how did you hear)
-        if (field.key === 'social_reference' || field.key === 'knowAboutUs') {
-            return (
-                <FormSelect
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={hearAboutOptions}
-                />
-            );
-        }
-
-        // Home type
-        if (field.key === 'home_type') {
-            if (permission !== 'homeBuilder') return null;
-            const options = getFieldOptions(field)
-            return (
-                <FormSelect
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    options={options}
-                />
-            );
-        }
-
-        // Email verification fields
-        if (field.key === 'email') {
-            return (
-                <div key={field.id} className='relative'>
-                    <FormInput
-                        control={form.control}
-                        name={fieldName as any}
-                        label={fieldLabel}
-                        placeholder={fieldPlaceholder}
-                        onChangeFn={() => setVerifiedPersonalEmail(false)}
-                        externalError={verifyingPersonalEmailError}
-                    />
-                    {verifiedPersonalEmail || form.getValues("custom_fields.is_email_verified") ? (
-                        <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
-                    ) : verifyingPersonalEmail ? (
-                        <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
-                    ) : (
-                        form.getValues(fieldName as any) && (
-                            <span
-                                className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
-                                onClick={async () => {
-                                    setVerifyingPersonalEmail(true);
-                                    try {
-                                        await handleVerifyEmail(
-                                            form.getValues(fieldName as any),
-                                            setVerifiedPersonalEmail,
-                                            setVerifyingPersonalEmailError
-                                        );
-                                    } finally {
-                                        setVerifyingPersonalEmail(false);
-                                    }
-                                }}
-                            >
-                                {t("contact.details.verify")}
-                            </span>
-                        )
-                    )}
-                </div>
-            );
-        }
-
-        if (field.key === 'business_email') {
-            return (
-                <div key={field.id} className='relative'>
-                    <FormInput
-                        control={form.control}
-                        name={fieldName as any}
-                        label={fieldLabel}
-                        placeholder={fieldPlaceholder}
-                        onChangeFn={() => setVerifiedWorkEmail(false)}
-                        externalError={verifyingWorkEmailError}
-                    />
-                    {verifiedWorkEmail || form.getValues("custom_fields.is_business_email_verified") ? (
-                        <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
-                    ) : verifyingEmail ? (
-                        <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
-                    ) : (
-                        form.getValues(fieldName as any) && (
-                            <span
-                                className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
-                                onClick={async () => {
-                                    setVerifyingEmail(true);
-                                    await handleVerifyEmail(
-                                        form.getValues(fieldName as any),
-                                        setVerifiedWorkEmail,
-                                        setVerifyingWorkEmailError
-                                    );
-                                    setVerifyingEmail(false);
-                                }}
-                            >
-                                {t("contact.details.verify")}
-                            </span>
-                        )
-                    )}
-                </div>
-            );
-        }
-
-        // ========== STANDARD FIELD TYPES ==========
-
-        // Phone inputs
-        if (inputType === 'phone') {
-            return (
-                <PhoneInputField
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                    onCountryCodeChange={(code) =>
-                        form.setValue(`${fieldName}_country_code` as any, code)
-                    }
-                />
-            );
-        }
-
-        // Date inputs
-        if (inputType === 'date') {
-            return (
-                <DatePickerDOBForm
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                />
-            );
-        }
-
-        // Textarea
-        if (inputType === 'textarea') {
-            return (
-                <FormTextarea
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={fieldPlaceholder}
-                />
-            );
-        }
-
-        // Select (single/multiple)
-        if (inputType === 'select') {
-            const options = getFieldOptions(field);
-
-            if (selectionType === 'multiple') {
-                return (
-                    <FormMultiSelect
-                        key={field.id}
-                        control={form.control}
-                        name={fieldName as any}
-                        label={fieldLabel}
-                        placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
-                        options={options}
-                    />
-                );
-            }
-
-            return (
-                <FormSelect
-                    key={field.id}
-                    control={form.control}
-                    name={fieldName as any}
-                    label={fieldLabel}
-                    placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
-                    options={options}
-                />
-            );
-        }
-
-        // Checkbox
-        if (inputType === 'checkbox') {
-            return (
-                <div key={field.id} className="flex items-center pt-2">
-                    <CheckboxField
-                        name={fieldName as any}
-                        label={fieldLabel}
-                        form={form as any}
-                        required={isRequired}
-                    />
-                </div>
-            );
-        }
-
-        // Text, number, email inputs (default)
-        return (
-            <FormInput
-                key={field.id}
-                control={form.control}
-                name={fieldName as any}
-                label={fieldLabel}
-                placeholder={fieldPlaceholder}
-            />
-        );
-    };
-
-    // Continue in Part 5 for the main render...
     // ==================== RENDER ====================
 
     if (isLoadingContact) {
@@ -1025,6 +593,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     return (
         <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+            {/* <div className='flex items-center justify-between w-full'>
+                <AddOpportunityDialog
+                    open={addOpportunityOpen}
+                    onOpenChange={setAddOpportunityOpen}
+                />
+            </div> */}
 
             {/* Contact Header */}
             <ContactHeader
@@ -1047,131 +621,445 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 tagsData={contactTags as any}
             />
 
-            {/* Form Content */}
+            {/* Form Content - Continue in Part 4 */}
             <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                 <Form {...form}>
                     <div className="space-y-4">
-                        {/* Render Dynamic Fields Grouped by Folders */}
-                        {Object.entries(
-                            customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
-                                const folderId = field.custom_folder_id || 'no-folder';
-                                if (!acc[folderId]) acc[folderId] = {
-                                    folder: field.custom_folder || field.folder,
-                                    fields: []
-                                };
-                                acc[folderId].fields.push(field);
-                                return acc;
-                            }, {} as Record<string, { folder: any, fields: CustomField[] }>)
-                        ).map(([folderId, { folder, fields }]) => {
-                            const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default';
-                            const folderIndustryTypes = folder?.fields?.industry_type || [];
+                        {/* Contact Overview Section */}
+                        <CollapsibleSection
+                            title={permission === "homeBuilder" ? t("contact.details.buyer_overview") : t("contact.details.contact_overview")}
+                            sectionId="contactOverview"
+                            activeSection={activeSection}
+                            isCollapsed={true}
+                            onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
+                        >
+                            <FormInput control={form.control} name="first_name" label={t("contact.details.first_name")} placeholder={t("contact.details.placeholder_first_name")} />
+                            <FormInput control={form.control} name="last_name" label={t("contact.details.last_name")} placeholder={t("contact.details.placeholder_last_name")} />
 
-                            // Filter folder based on industry type
-                            if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
-                                return null;
-                            }
+                            <TagMultiSelect
+                                label={
+                                    <Label>
+                                        {t("opportunity.add_opportunity.tags")}
+                                    </Label>}
+                                value={form.watch("tags") ?? []}
+                                onValueChange={(val) => {
+                                    const uniqueValues = Array.from(new Set(val));
+                                    form.setValue("tags", uniqueValues as string[]);
+                                }}
+                                className="bg-white"
+                                placeholder={t("opportunity.add_opportunity.select_tags")}
+                            />
 
-                            // Filter fields based on industry type
-                            const filteredFields = fields.filter(field => {
-                                const fieldIndustryTypes = field.fields?.industry_type || [];
-                                if (fieldIndustryTypes.length === 0) return true;
-                                return fieldIndustryTypes.includes(permission);
-                            });
+                            <PhoneInputField
+                                control={form.control}
+                                name="phone_no"
+                                label={t("contact.details.primary_no")}
+                                placeholder={t("contact.details.placeholder_primary_no")}
+                                onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                            />
 
-                            if (filteredFields.length === 0) return null;
+                            {permission && permission === "homeBuilder" && (
+                                <PhoneInputField
+                                    control={form.control}
+                                    name="home_phone_no"
+                                    label={t("contact.details.secondary_no")}
+                                    placeholder={t("contact.details.placeholder_secondary_no")}
+                                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                                />
+                            )}
 
-                            // Get folder label
-                            const folderLabel = folder?.fields?.labels?.[industryType] ||
-                                folder?.fields?.label ||
-                                folder?.key ||
-                                t("custom_fields.title");
+                            <div className='relative'>
+                                <FormInput
+                                    control={form.control}
+                                    name="email"
+                                    label={t("contact.details.primary_email")}
+                                    placeholder={t("contact.details.placeholder_primary_email")}
+                                    onChangeFn={() => setVerifiedPersonalEmail(false)}
+                                    externalError={verifyingPersonalEmailError}
+                                />
+                                {verifiedPersonalEmail || form.getValues("is_email_verified") ? (
+                                    <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                ) : verifyingPersonalEmail ? (
+                                    <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                ) : (
+                                    form.getValues('email') && (
+                                        <span
+                                            className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            onClick={async () => {
+                                                setVerifyingPersonalEmail(true);
+                                                try {
+                                                    await handleVerifyEmail(
+                                                        form.getValues("email"),
+                                                        setVerifiedPersonalEmail,
+                                                        setVerifyingPersonalEmailError
+                                                    );
+                                                } finally {
+                                                    setVerifyingPersonalEmail(false);
+                                                }
+                                            }}
+                                        >
+                                            {t("contact.details.verify")}
+                                        </span>
+                                    )
+                                )}
+                            </div>
+                            <SourceSearch
+                                value={form.watch("source_id") || ''}
+                                onValueChange={async (value) => {
+                                    form.setValue("source_id", value)
 
-                            // Determine if this is a collapsible section or regular card
-                            const isDNDSection = folderId.includes('dnd') || folderLabel.toLowerCase().includes('dnd');
+                                    // Fetch source details to get the name
+                                    try {
+                                        const source = await getSourcesById(Number(value))
+                                        form.setValue("source", source.name || '')
+                                    } catch (error) {
+                                        console.error('Failed to fetch source:', error)
+                                    }
+                                }}
+                            />
+                            <FormInput
+                                control={form.control}
+                                name="source_url"
+                                label={t("common.source_url")}
+                                placeholder={t("common.source_url")}
+                                onChangeFn={() => setVerifiedPersonalEmail(false)}
+                                externalError={verifyingPersonalEmailError}
+                            />
 
-                            return (
-                                <CollapsibleSection
-                                    key={folderId}
-                                    title={folderLabel}
-                                    sectionId={folderId}
-                                    activeSection={activeSection}
-                                    isCollapsed={true}
-                                    onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
-                                >
-                                    {/* Special handling for DND section */}
-                                    {isDNDSection ? (
-                                        <div className="space-y-2">
-                                            {/* DND All Checkbox */}
-                                            <CheckboxRow
-                                                label={t("contact.details.dnd_all")}
-                                                checked={allSelected}
-                                                indeterminate={someSelected}
-                                                onChange={toggleAll}
+                            <FormInput
+                                control={form.control}
+                                name="address"
+                                label={t("common.address")} 
+                                placeholder={t("common.placeholder_address")} 
+                            />
+                            <TeamMemberSearch
+                                label={
+                                    <Label>
+                                        {t("contact.details.owner")}
+                                    </Label>
+                                }
+                                value={form.watch("owner_id")}
+                                onValueChange={(val) => form.setValue('owner_id', val)}
+                                placeholder={t("contact.details.select_owner")}
+                            />
+                            <TeamMemberMultiSelect
+                                label={
+                                    <Label>
+                                        {t("contact.details.follower")}
+                                    </Label>
+                                }
+                                value={form.watch("followers") ?? []}
+                                onValueChange={(newValue) => {
+                                    // Get the current owner ID
+                                    const ownerId = form.getValues("owner_id");
+
+                                    // Ensure newValue is an array and convert to numbers
+                                    const valueArray = Array.isArray(newValue) ? newValue : [];
+
+                                    // Filter out the owner and any non-numeric values
+                                    const filtered = valueArray
+                                        .map((v: any) => {
+                                            const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
+                                            return Number.isNaN(num) ? null : num;
+                                        })
+                                        .filter((v): v is number => v !== null && v !== Number(ownerId));
+
+                                    // Remove duplicates using Set
+                                    const uniqueValues = Array.from(new Set(filtered));
+
+                                    // Convert back to strings for consistency with the component
+                                    const finalValues = uniqueValues.map(v => Number(v));
+
+                                    // Update the form value
+                                    form.setValue('followers', finalValues, {
+                                        shouldValidate: false,
+                                        shouldDirty: true,
+                                        shouldTouch: false
+                                    });
+                                }}
+                                placeholder={t("contact.details.followers")}
+                                className="bg-white"
+                            />
+
+                            {/* Continue with rest of fields in Part 4... */}
+
+                            {/* Secondary Email */}
+                            <div className='relative'>
+                                <FormInput
+                                    control={form.control}
+                                    name="business_email"
+                                    label={t("contact.details.secondary_email")}
+                                    placeholder={t("contact.details.placeholder_sec_email")}
+                                    onChangeFn={() => setVerifiedWorkEmail(false)}
+                                    externalError={verifyingWorkEmailError}
+                                />
+                                {verifiedWorkEmail || form.getValues("is_business_email_verified") ? (
+                                    <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
+                                ) : verifyingEmail ? (
+                                    <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
+                                ) : (
+                                    form.getValues('business_email') && (
+                                        <span
+                                            className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
+                                            onClick={async () => {
+                                                setVerifyingEmail(true);
+                                                await handleVerifyEmail(
+                                                    form.getValues("business_email"),
+                                                    setVerifiedWorkEmail,
+                                                    setVerifyingWorkEmailError
+                                                );
+                                                setVerifyingEmail(false);
+                                            }}
+                                        >
+                                            {t("contact.details.verify")}
+                                        </span>
+                                    )
+                                )}
+                            </div>
+
+                            <FormInput control={form.control} name="home_budget" label={t("contact.details.project_budget")} placeholder={t("contact.details.placeholder_project_budget")} />
+
+                            {permission === "homeBuilder" && (
+                                <FormSelect
+                                    control={form.control}
+                                    name="preferredArea"
+                                    label={t("contact.details.preferred_area")}
+                                    placeholder={t("contact.details.select_preferred_area")}
+                                    options={areaOptions}
+                                />
+                            )}
+
+                            {permission === "homeBuilder" && (
+                                <FormSelect
+                                    control={form.control}
+                                    name="homeType"
+                                    label={t("contact.details.home_type")}
+                                    placeholder={t("contact.details.select_home_type")}
+                                    options={homeTypeOptions}
+                                />
+                            )}
+                            <FormSelect
+                                control={form.control}
+                                name="social_reference"
+                                label={t("contact.details.how_did_you_hear")}
+                                placeholder={t("contact.details.place_holder_how_did_you_hear")}
+                                options={hearAboutOptions}
+                            />
+
+                            {permission === "homeBuilder" && (
+                                <FormInput control={form.control} name="intendToBuy" label={t("common.intend_buy")} placeholder={t("common.placeholder_intend_to_buy")} />
+                            )}
+
+                            {permission === "homeBuilder" && (
+                                <FormMultiSelect
+                                    control={form.control}
+                                    name="homeRequirement"
+                                    label={t("contact.details.home_requirement")}
+                                    placeholder={t("contact.details.placeholder_home_requirement")}
+                                    options={homeRequirementOptions}
+                                />
+                            )}
+
+                            {permission && permission === "homeBuilder" && (
+                                <FormInput control={form.control} name="employerName" label={t("contact.details.company_name")} placeholder={t("contact.details.placeholder_company_name")} />
+                            )}
+
+                            <FormInput control={form.control} name="job_title" label={t("contact.details.job_title")} placeholder={t("contact.details.placeholder_job_title")} />
+                            <FormSelect control={form.control} name="gender" label={t("contact.details.gender")} placeholder={t("contact.details.placeholder_gender")} options={genderOptions} />
+                            <FormInput control={form.control} name="business_name" label={t("contact.details.business_name")} placeholder={t("contact.details.placeholder_business_name")} />
+                            <FormInput control={form.control} name="industry" label={t("contact.details.industry")} placeholder={t("contact.details.placeholder_industry")} />
+                            <FormInput control={form.control} name="linkedin_url" label={t("contact.details.linkedin_url")} placeholder={t("contact.details.placeholder_linkedin_url")} />
+                            <FormInput control={form.control} name="facebook_url" label={t("contact.details.facebook_url")} placeholder={t("contact.details.placeholder_facebook_url")} />
+                            <FormInput control={form.control} name="instagram_url" label={t("contact.details.instagram_url")} placeholder={t("contact.details.placeholder_instagram_url")} />
+
+                            {permission === "homeBuilder" && (
+                                <>
+                                    <FormInput control={form.control} name="secondaryName" label={t('common.secondary_name')} placeholder={t('common.placeholder_secondary_name')} />
+                                    <FormInput control={form.control} name="secondaryContactNo" label={t('common.secondary_contact_no')} placeholder={t('common.placeholder_secondary_contact_no')} />
+                                    <FormInput control={form.control} name="secondaryEmail" label={t('common.secondary_email')} placeholder={t('common.placeholder_secondary_email')} />
+                                    <FormSelect control={form.control} name="relationship" label={t('common.relationship')} placeholder={t('common.placeholder_relationship')} options={relationshipOptions} />
+                                    {/* <Controller
+                                        control={form.control}
+                                        name="estimatedMoveInDate"
+                                        render={({ field, fieldState }) => (
+                                            <DatePickerDOB
+                                                label="Estimated Move in Date"
+                                                placeholder="Select Estimated Move in Date"
+                                                value={field.value}
+                                                onChange={(val) => field.onChange(val)}   // val is string 'yyyy-mm-dd'
+                                                error={fieldState.error?.message}
                                             />
+                                        )}
+                                    /> */}
+                                    <DatePickerDOBForm
+                                        control={form.control}
+                                        name="estimated_move_in"
+                                        label={t('common.estimated_move_in')}
+                                        placeholder={t('common.placeholder_estimated_move_in')}
+                                    />
 
-                                            <hr className="my-4" />
 
-                                            {/* Individual DND Checkboxes */}
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_call"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.call_voice")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
 
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_mail"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.email")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
+                                    <FormTextarea control={form.control} name="aboutClient" label={t('common.about_client')} placeholder={t('common.placeholder_about_client')} />
+                                    <FormTextarea control={form.control} name="specialInstruction" label={t('common.special_instruction')} placeholder={t('common.placeholder_special_instruction')} />
+                                    <FormInput control={form.control} name="totalFamilyMembers" label={t('common.total_family_members')} placeholder={t('common.placeholder_total_family_members')} />
+                                </>
+                            )}
+                        </CollapsibleSection>
 
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_sms"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.text_msg")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
+                        {/* General Information Section */}
+                        <CollapsibleSection
+                            title={t("contact.details.general_infor")}
+                            isCollapsed={true}
+                            sectionId="generalInfo"
+                            activeSection={activeSection}
+                            onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
+                        >
+                            {/* <DatePickerInput control={form.control} name="first_contact_date" label={t("contact.details.first_contact_date")} placeholder={t("contact.details.placeholder_first_contact_date")} />
+                            <DatePickerInput control={form.control} name="second_contact_date" label={t("contact.details.second_contact_date")} placeholder={t("contact.details.placeholder_second_contact_date")} /> */}
+                            <DatePickerDOBForm
+                                control={form.control}
+                                name="first_contact_date"
+                                label={t("contact.details.first_contact_date")}
+                                placeholder={t("contact.details.placeholder_first_contact_date")}
+                            />
 
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_whatsapp"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.whatsapp")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
-                                        </div>
-                                    ) : (
-                                        // Regular fields rendering
-                                        <div className="space-y-4">
-                                            {filteredFields
-                                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                                .map((field) => renderDynamicField(field))
-                                            }
-                                        </div>
-                                    )}
-                                </CollapsibleSection>
-                            );
-                        })}
+                            <DatePickerDOBForm
+                                control={form.control}
+                                name="second_contact_date"
+                                label={t("contact.details.second_contact_date")}
+                                placeholder={t("contact.details.placeholder_second_contact_date")}
+                            />
+
+
+                            <SelectField
+                                name='country'
+                                label={t("contact.details.country")}
+                                placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
+                                options={countryOptions}
+                                form={form as any}
+                                onValueChange={(val) => {
+                                    setSelectedCountryId(Number(val));
+                                    form.setValue('country', val);
+                                    form.setValue('state', '');
+                                    form.setValue('city', '');
+                                }}
+                            />
+
+                            <SelectField
+                                name='state'
+                                label={t("contact.details.state")}
+                                placeholder={t("contact.details.state_title")}
+                                options={stateOptions}
+                                form={form as any}
+                                onValueChange={(val) => {
+                                    setSelectedStateId(Number(val));
+                                    form.setValue('state', val);
+                                    form.setValue('city', '');
+                                }}
+                                loading={isStateLoading}
+                            />
+
+                            <SelectField
+                                name='city'
+                                label={t("contact.details.city")}
+                                placeholder={t("contact.details.city_title")}
+                                options={cityOptions}
+                                form={form as any}
+                                loading={isCitiesLoading}
+                            />
+
+                            <FormInput control={form.control} name="zip_code" label={t("contact.details.zip")} placeholder={t("contact.details.zip_title")} />
+
+                            {/* DND Checkboxes */}
+                            <CheckboxRow
+                                label={t("contact.details.dnd_all")}
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onChange={toggleAll}
+                            />
+
+                            <hr className="my-4" />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_call"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label={t("contact.details.call_voice")}
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_mail"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label={t("contact.details.email")}
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_sms"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label={t("contact.details.text_msg")}
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+
+                            <Controller
+                                control={form.control}
+                                name="dnd_whatsapp"
+                                render={({ field }) => (
+                                    <CheckboxRow
+                                        label={t("contact.details.whatsapp")}
+                                        checked={field.value === 1}
+                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
+                                    />
+                                )}
+                            />
+                        </CollapsibleSection>
+
+                        {/* Additional Information Section */}
+                        {permission === "homeBuilder" && (
+                            <CollapsibleSection
+                                title={t("contact.details.additional_info")}
+                                isCollapsed={true}
+                                sectionId="additionalInfo"
+                                activeSection={activeSection}
+                                onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
+                            >
+                                <FormInput control={form.control} name="currentlyRenting" label={t("contact.details.are_you_renting")} placeholder={t("contact.details.yes_no")} />
+                                <FormInput control={form.control} name="howManyChildren" label={t("contact.details.how_many_child")} placeholder={t("contact.details.enter_no_children")} />
+                            </CollapsibleSection>
+                        )}
+
+                        {/* Realtor Details Section */}
+                        {permission === "homeBuilder" && (
+                            <CollapsibleSection
+                                title={t("contact.details.realtor_detail")}
+                                isCollapsed={true}
+                                sectionId="realtorDetails"
+                                activeSection={activeSection}
+                                onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
+                            >
+                                <FormInput control={form.control} name="realtorName" label={t("contact.details.realtor_name")} placeholder={t("contact.details.enter_realtor_name")} />
+                                <FormInput control={form.control} name="realtorEmail" label={t("contact.details.realtor_email")} placeholder={t("contact.details.realtor_email_placeholder")} />
+                                <PhoneInputField control={form.control} name="realtorPhoneNo" label={t("contact.details.r_primary_no")} placeholder={t("contact.details.r_primary_no_placeholder")} />
+                                <FormInput control={form.control} name="brokerage" label={t("contact.details.realtor_brockerage")} placeholder={t("contact.details.realtor_brockerage_placeholder")} />
+                                <FormTextarea control={form.control} name="comment" label={t("contact.details.realtor_comment")} placeholder={t("contact.details.realtor_comment_placeholder")} />
+                            </CollapsibleSection>
+                        )}
                     </div>
 
                     {/* Submit Button */}
