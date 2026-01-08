@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Mic, MicOff, PhoneOff, PhoneCall, Radio } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslation } from "react-i18next"
+import { formatPhoneNumber } from "@/utils/numberFormat"
 
 export function PhoneCallPopup({
     open,
@@ -14,7 +15,7 @@ export function PhoneCallPopup({
     toggleMute,
 }: {
     open: boolean
-    setOpen: (v: boolean) => void
+    setOpen: (v: boolean) => void   
     number: string
     refreshData?: () => void,
     hangUp?: () => void
@@ -102,7 +103,7 @@ export function PhoneCallPopup({
 
                     {/* Call Number */}
                     <div className="flex justify-center">
-                        <p className="text-sm text-gray-600">{number}</p>
+                        <p className="text-sm text-gray-600">{formatPhoneNumber(number)}</p>
                     </div>
 
                     {/* Action Buttons */}

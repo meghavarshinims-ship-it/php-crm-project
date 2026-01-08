@@ -88,6 +88,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { DocumentViewer } from "@/components/DocumentViewer"
 import { t } from "i18next"
+import { formatPhoneNumber } from "@/utils/numberFormat"
 
 type CallRecord = {
     id: number;
@@ -958,18 +959,18 @@ export function ChatSection({
                             <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>{t("contact.details.sms.to")}: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? sanitizedPhone : (plusPhone || contactData?.phone_no || "")}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? formatPhoneNumber(sanitizedPhone) : formatPhoneNumber(plusPhone || contactData?.phone_no || "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-40 flex flex-col gap-1">
+                        <PopoverContent className="w-auto flex flex-col gap-1">
                             {([sanitizedPhone]).map((num) => (
                                 <span
                                     key={num || "no-number"}
                                     onClick={() => { setToPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
-                                    {num}
+                                    {formatPhoneNumber(num)}
                                 </span>
                             ))}
                         </PopoverContent>
@@ -2381,7 +2382,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     }}
                                                 >
                                                     <span className="text-xs text-muted-foreground font-semibold">Primary No:</span>
-                                                    <span className="text-xs font-semibold">{contactData?.phone_no}</span>
+                                                    <span className="text-xs font-semibold">{formatPhoneNumber(contactData?.phone_no)}</span>
                                                 </div>
                                                 {contactData?.office_no && <hr className="mx-4 my-0" />}
                                                 {contactData?.office_no && (
@@ -2395,7 +2396,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                         }}
                                                     >
                                                         <span className="text-xs text-muted-foreground font-semibold">Secondary No:</span>
-                                                        <span className="text-xs font-semibold">{contactData?.office_no}</span>
+                                                        <span className="text-xs font-semibold">{formatPhoneNumber(contactData?.office_no)}</span>
                                                     </div>
                                                 )}
                                             </div>

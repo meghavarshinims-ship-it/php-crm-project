@@ -41,7 +41,7 @@ import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
-import { SelectField } from '../form/SelectField'
+import { SearchableSelectField } from '../form/SearchableSelectField'
 // import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
@@ -89,7 +89,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
       }
     }
     detectUserCountry()
-  }, [onCountryCodeChange])
+  }, [])
 
   // Fallback: getUserLocation from backend if available
   useEffect(() => {
@@ -101,7 +101,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         setDefaultCountry(res.country.iso2.toLowerCase())
       }
     })
-  }, [onCountryCodeChange])
+  }, [])
 
   return (
     <div className='relative w-full gap-2'>
@@ -116,7 +116,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
-            const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
+            const phoneRegex = /^[0-9]{9,15}$/ // allows 9 to 15 digits
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
@@ -882,7 +882,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='gender'
                   label={t("contact.add_contact_form.gender")}
                   placeholder={t("contact.add_contact_form.placeholder_gender")}
@@ -1157,7 +1157,7 @@ function AddContact(): React.ReactElement {
 
 
 
-                <SelectField
+                <SearchableSelectField
                   name='country'
                   label={t("contact.add_contact_form.country")}
                   // placeholder={country ? country : 'Select Country'}
@@ -1178,7 +1178,7 @@ function AddContact(): React.ReactElement {
                   }}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='state'
                   label={t("contact.add_contact_form.state")}
                   // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
@@ -1194,7 +1194,7 @@ function AddContact(): React.ReactElement {
                 // disabled={!selectedCountryId || states.length === 0}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='city'
                   label={t("contact.add_contact_form.city")}
                   // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
@@ -1259,7 +1259,7 @@ function AddContact(): React.ReactElement {
 
 
                 {permission === "homeBuilder" && (
-                  <SelectField
+                  <SearchableSelectField
                     name="priceRange"
                     label={t("contact.add_contact_form.price_range")}
                     placeholder={t("contact.add_contact_form.placeholder_price_range")}
@@ -1446,7 +1446,7 @@ function AddContact(): React.ReactElement {
                     handleInputTrim={handleInputTrim}
                   />
 
-                  <SelectField
+                  <SearchableSelectField
                     name='secondaryRelationship'
                     label={t("contact.add_contact_form.relationship")}
                     placeholder={t("contact.add_contact_form.placeholder_relationship")}
