@@ -587,7 +587,7 @@ export function LeadListPanel({
           </div>
         </TabsContent>
 
-        <TabsContent value="saved" className="flex-1 overflow-y-auto m-0 data-[state=inactive]:hidden">
+        <TabsContent value="saved" className="flex-1 m-0 data-[state=inactive]:hidden">
           <SavedRoutesList onLoadRoute={onLoadRoute || (() => { })} />
         </TabsContent>
       </Tabs>

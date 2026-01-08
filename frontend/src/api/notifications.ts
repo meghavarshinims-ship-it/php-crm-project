@@ -30,12 +30,12 @@ export interface NotificationsResponse {
     total: number;
     total_unread: number;
   };
-  links: Array<{
-    url: string | null;
-    label: string;
-    page: number | null;
-    active: boolean;
-  }>;
+  links: {
+    first: string | null;
+    last: string | null;
+    prev: string | null;
+    next: string | null;
+  };
 }
 
 export const getNotifications = async (params?: {
@@ -57,4 +57,9 @@ export const markNotificationAsRead = async (id: number): Promise<any> => {
 export const markAllNotificationsAsRead = async (): Promise<any> => {
   const { data } = await axios.post('/notifications/mark-all-as-read');
   return data;
+};
+
+export const getNotificationCount = async (): Promise<{ count: number }> => {
+  const { data } = await axios.get<{ data: { count: number } }>('/notification-count');
+  return data.data;
 };

@@ -11,6 +11,7 @@ use App\Models\Tenant\Notification;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
+use App\Http\Resources\TaskResource;
 use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
@@ -125,7 +126,7 @@ function getAuditTitle($audit)
             return json_encode($msg);
         }
 
-        foreach ($modified as $field => $change) {            
+        foreach ($modified as $field => $change) {
             $old = $change['old'] ?? [];
             $new = $change['new'] ?? [];
 
@@ -174,9 +175,6 @@ function getAuditTitle($audit)
                 case 'documents':
                     return 'Documents updated';
                 default:
-                    if($classBaseName === class_basename(Contact::class) && $field === 'first_contact_date') {
-                        return "Contact ".$audit->event;
-                    }
                     return \Illuminate\Support\Str::of($field)
                         ->replace('_', ' ')
                         ->title() . ' updated';
@@ -958,10 +956,11 @@ function generateICS(array $data)
     return $ics;
 }
 
-function createCalendarAppointmentFromTask(Task $task)
+function createCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
     try {
         $employee = Employee::find($task->agent_id);
+        
         if (!$employee) {
             return [
                 'success' => false,
@@ -987,23 +986,28 @@ function createCalendarAppointmentFromTask(Task $task)
             }
         }
 
-        $timezone = $employee->timezone->name ?? Company::first()->timezone->name ?? 'Asia/Kolkata';
+        $startDateTimeLocal = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            $task->start_date->format('Y-m-d') . ' ' . $task->start_time,
+            $timezone
+        );
 
-        // Start and End times in user's timezone
-        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+        // 3️⃣ Build end datetime in USER timezone
+        $endDateTimeLocal = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            $task->due_date->format('Y-m-d') . ' ' . $task->end_time,
+            $timezone
+        );
 
-            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
-            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+        // 4️⃣ Convert ONCE to UTC (this is what DB must store)
+        $startTimeUTC = $startDateTimeLocal->copy()->setTimezone('UTC');
+        $endTimeUTC   = $endDateTimeLocal->copy()->setTimezone('UTC');
 
-        } else {
-
-            $startTimeUser = Carbon::parse($task->due_date, $timezone);
-            $endTimeUser   = $startTimeUser->copy()->addHour(); // Default 1 hour meeting
-        }
+       
 
         // Convert to UTC for storing in DB
-        $startTimeUTC = $startTimeUser->clone()->setTimezone('UTC');
-        $endTimeUTC   = $endTimeUser->clone()->setTimezone('UTC');
+        // $startTimeUTC = $startTimeUser->clone()->setTimezone('UTC');
+        // $endTimeUTC   = $endTimeUser->clone()->setTimezone('UTC');
         // Contact handling
         $contactId = $task->contact_id ?? null;
         $contactEmail = $task->contact->email ?? null;
@@ -1131,12 +1135,12 @@ function createCalendarAppointmentFromTask(Task $task)
     }
 }
 
-function updateCalendarAppointmentFromTask(Task $task)
+function updateCalendarAppointmentFromTask(Task $task, $timezone = null)
 {
     try {
 
         $appointment = CalendarAppointment::where('task_id', $task->id)->first();
-
+       
         if (!$appointment) {
             return [
                 'success' => false,
@@ -1148,24 +1152,22 @@ function updateCalendarAppointmentFromTask(Task $task)
         $employee = Employee::find($task->assigned_to);
         $company  = getUserCompanyDetails();
 
-        // Get timezone - employee -> company -> fallback
-        $timezone = $employee->timezone->name 
-                    ?? $company->timezone->name 
-                    ?? 'Asia/Kolkata';
+        $startDateTimeLocal = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            $task->start_date->format('Y-m-d') . ' ' . $task->start_time,
+            $timezone
+        );
 
-        // Convert start/end time
-        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+        // 3️⃣ Build end datetime in USER timezone
+        $endDateTimeLocal = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            $task->due_date->format('Y-m-d') . ' ' . $task->end_time,
+            $timezone
+        );
 
-            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
-            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
-
-        } else {
-            $startTimeUser = Carbon::parse($task->due_date, $timezone);
-            $endTimeUser   = $startTimeUser->copy()->addHour();
-        }
-
-        $startTimeUTC = $startTimeUser->clone()->setTimezone('UTC');
-        $endTimeUTC   = $endTimeUser->clone()->setTimezone('UTC');
+        // 4️⃣ Convert ONCE to UTC (this is what DB must store)
+        $startTimeUTC = $startDateTimeLocal->copy()->setTimezone('UTC');
+        $endTimeUTC   = $endDateTimeLocal->copy()->setTimezone('UTC');
 
         /**
          * Contact logic

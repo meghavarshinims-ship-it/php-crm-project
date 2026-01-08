@@ -64,6 +64,58 @@ class RolePermissionController extends Controller
         }
     }
 
+    public function rolesList(Request $request)
+    {
+        try {
+            $search = $request->get('q');
+            $lang = $request->get('lang', 'en');
+            $translate = $lang !== 'en';
+
+            $roles = Role::on('tenant')
+                ->select([
+                    'id',
+                    'name',
+                    'is_protected',
+                ])
+                ->where('slug', '!=', 'super_admin')
+                ->when($search, function ($q) use ($search) {
+                    $q->where(function ($query) use ($search) {
+                        $query->where('name', 'LIKE', "%{$search}%")
+                            ->orWhere('slug', 'LIKE', "%{$search}%");
+                    });
+                })
+                ->orderBy('name')
+                ->get();
+
+            /**
+             * FAST transform
+             */
+            $data = $roles->map(function ($role) use ($translate, $lang) {
+                return [
+                    'id' => $role->id,
+                    'name' => $translate
+                        ? DynamicTranslator::auto_translate($role->name, $lang)
+                        : $role->name,
+                    'is_protected' => (bool) $role->is_protected,
+                ];
+            });
+
+            return apiResponse(
+                200,
+                'Roles retrieved successfully',
+                $data
+            );
+
+        } catch (\Throwable $e) {
+            \Log::error('Roles list failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return apiResponse(500, 'Failed to retrieve roles');
+        }
+    }
+
+
     public function getAuthUserRolesAndPermissions(Request $request)
     {
         try {
