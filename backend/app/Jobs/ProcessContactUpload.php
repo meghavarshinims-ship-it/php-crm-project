@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\ContactUpload;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\ContactUploadLog;
-use App\Models\Tenant\Customfields\CustomFolderField;
-use App\Enums\CustomFolderType;
 
 class ProcessContactUpload implements ShouldQueue
 {
@@ -731,24 +729,6 @@ class ProcessContactUpload implements ShouldQueue
 
             $mapped[$field] = $value;
         }
-
-        // --- Custom Fields Logic ---
-        $definedCustomKeys = CustomFolderField::whereHas('customFolder', function ($q) {
-            $q->where('type', CustomFolderType::CONTACT);
-        })->where('deletable', true)->pluck('key')->toArray();
-
-        $customPayload = [];
-        foreach ($mapped as $key => $val) {
-            if (in_array($key, $definedCustomKeys)) {
-                $customPayload[$key] = $val;
-                unset($mapped[$key]);
-            }
-        }
-
-        if (!empty($customPayload)) {
-            $mapped['custom_fields'] = $customPayload;
-        }
-        // ---------------------------
 
         if ($rel) $mapped['_relations'] = $rel;
 

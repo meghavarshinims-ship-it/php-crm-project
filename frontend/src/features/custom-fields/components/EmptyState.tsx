@@ -1,7 +1,6 @@
 // src/features/custom-fields/components/EmptyState.tsx
 import { Button } from '@/components/ui/button';
 import { FileQuestion, FolderPlus, Plus } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 interface EmptyStateProps {
     type: 'fields' | 'folders' | 'deleted';
@@ -10,8 +9,6 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
-    const { t } = useTranslation();
-
     if (type === 'fields') {
         return (
             <div className="flex flex-col items-center justify-center py-16">
@@ -19,15 +16,16 @@ export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
                     <FileQuestion className="h-12 w-12 text-gray-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    {t('custom_fields.empty_state.no_fields')}
+                    No Custom Fields Found
                 </h3>
                 <p className="text-sm text-gray-500 mb-6 text-center sm:max-w-lg max-w-md text-wrap">
-                    {t('custom_fields.empty_state.no_fields_description')}
+                    Create your first custom field to start collecting additional information
+                    from your contacts, opportunities, and more.
                 </p>
                 {onAddField && (
                     <Button onClick={onAddField}>
                         <Plus className="h-4 w-4 mr-2" />
-                        {t('custom_fields.empty_state.create_field')}
+                        Create Custom Field
                     </Button>
                 )}
             </div>
@@ -41,15 +39,15 @@ export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
                     <FolderPlus className="h-12 w-12 text-gray-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    {t('custom_fields.empty_state.no_folders')}
+                    No Folders Found
                 </h3>
                 <p className="text-sm text-gray-500 mb-6 text-center sm:max-w-lg max-w-md text-wrap">
-                    {t('custom_fields.empty_state.no_folders_description')}
+                    Create folders to organize your custom fields into logical groups.
                 </p>
                 {onAddFolder && (
                     <Button onClick={onAddFolder} variant="outline">
                         <FolderPlus className="h-4 w-4 mr-2" />
-                        {t('custom_fields.empty_state.create_folder')}
+                        Create Folder
                     </Button>
                 )}
             </div>
@@ -63,10 +61,10 @@ export function EmptyState({ type, onAddField, onAddFolder }: EmptyStateProps) {
                 <FileQuestion className="h-12 w-12 text-gray-400" />
             </div>
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {t('custom_fields.empty_state.no_deleted')}
+                No Deleted Fields
             </h3>
             <p className="text-sm text-gray-500 text-center sm:max-w-lg max-w-md text-wrap">
-                {t('custom_fields.empty_state.no_deleted_description')}
+                When you delete custom fields, they will appear here and can be restored.
             </p>
         </div>
     );
