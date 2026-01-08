@@ -185,16 +185,11 @@ class CalendarAppointmentController extends Controller
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
             // Parse incoming user timezone times
-            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
-            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
+           $startTimeUTC = Carbon::parse($validated['start_time'], $userTimezone)
+                ->setTimezone('UTC');
 
-            // Convert to calendar timezone
-            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
-            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
-
-            // Store in UTC
-            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
-            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = Carbon::parse($validated['end_time'], $userTimezone)
+                ->setTimezone('UTC');
 
             // --- Handle Contact ---
             $contactId = $validated['contact_id'] ?? null;
@@ -202,7 +197,6 @@ class CalendarAppointmentController extends Controller
             $company = getUserCompanyDetails();
 
             $contactEmail = $validated['email'] ?? null;
-
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
 
@@ -210,6 +204,7 @@ class CalendarAppointmentController extends Controller
                     $contact = Contact::create([
                         'first_name'    => $validated['first_name'] ?? null,
                         'last_name'     => $validated['last_name'] ?? null,
+                        'full_name'    => trim($request->first_name . ' ' . $request->last_name),
                         'email'         => $validated['email'],
                         'phone'         => $validated['phone'] ?? null,
                         'status'        => null,
@@ -328,17 +323,11 @@ class CalendarAppointmentController extends Controller
             // Calendar timezone from DB or config
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
-            // Parse incoming user timezone times
-            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
-            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
+            $startTimeUTC = Carbon::parse($validated['start_time'], $userTimezone)
+                ->setTimezone('UTC');
 
-            // Convert to calendar timezone
-            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
-            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
-
-            // Store in UTC
-            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
-            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = Carbon::parse($validated['end_time'], $userTimezone)
+                ->setTimezone('UTC');
 
             $company = getUserCompanyDetails();
 

@@ -181,7 +181,7 @@ export function MultiSelect({
                                         >
                                             <div
                                                 className={cn(
-                                                    "mr-2 flex h-4 w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
+                                                    "mr-2 flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
                                                 )}
                                             >
                                                 {selected.includes(value) && (
