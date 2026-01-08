@@ -65,6 +65,7 @@ class TasksController extends Controller
     {
         try {
             $task = Task::createFromRequest($request);
+            $timezone = $request->timezone ?? config('app.timezone');
             $taskResource = new TaskResource($task);
             try {
                 $this->emailSequenceService->triggerWelcomeEmails('Task Created', 'Task', $taskResource->id);
@@ -73,7 +74,7 @@ class TasksController extends Controller
 
             }
             if ($request->assigned_to) {
-                $appointmentResult = createCalendarAppointmentFromTask($task);
+                $appointmentResult = createCalendarAppointmentFromTask($task,$timezone);
                 if (!$appointmentResult['success']) {
                     return apiResponse(
                         409,
@@ -125,8 +126,9 @@ class TasksController extends Controller
     {
 
         $task->updateFromRequest($request);
-
-        $appointmentResult = updateCalendarAppointmentFromTask($task);
+        $timezone = $request->timezone ?? config('app.timezone');
+        
+        $appointmentResult = updateCalendarAppointmentFromTask($task,$timezone);
 
         // Prepare resource only for response
         $taskResource = new TaskResource($task);

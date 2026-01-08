@@ -288,7 +288,7 @@ Route::prefix('v1')->group(function () {
 
     //add appointment to google/outlook/other calendar
     Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
-
+    Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);
 
 
     // Routes with ID parameters - use constraints
@@ -877,7 +877,7 @@ Route::prefix('v1')->group(function () {
 
         //Calendar Appointment
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
-        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+              // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
