@@ -209,6 +209,18 @@ export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<H
     e.preventDefault();
   }
 };
+export const preventInvalidZipInput =(value?: string) =>(e: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedKeys = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"];
+    if (allowedKeys.includes(e.key)) return;
+    if ((value?.length ?? 0) === 0 && e.key === " ") {
+      e.preventDefault();
+      return;
+    }
+    if (!/^\d$/.test(e.key)) {
+      e.preventDefault();
+    }
+  };
+
 // ==========================
 // Add/Edit Reseller Form
 // ==========================
@@ -1231,7 +1243,7 @@ const AddResellerForm: React.FC = () => {
                           <Input
                             placeholder={t("reseller.form.fields.zip.placeholder", { defaultValue: "Enter Zip Code" })}
                             {...field}
-                            onKeyDown={preventLeadingSpace(field.value)}
+                            onKeyDown={preventInvalidZipInput(field.value)}
                           />
                         </FormControl>
                       {fieldError && (

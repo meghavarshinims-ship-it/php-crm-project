@@ -14,7 +14,9 @@ import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
+import { 
+  // getEmployees, 
+  getSources, getSourcesById } from '@/api/Opportunity'
 import { useTranslation } from "react-i18next"
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -32,7 +34,7 @@ import {
 } from '@/api/contact'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
-import { useAuth } from '@/context/AuthContext'
+// import { useAuth } from '@/context/AuthContext'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
@@ -159,11 +161,11 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     </div>
   )
 }
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-}
+// type Employee = {
+//   id: number
+//   username: string
+//   employee_id: string
+// }
 
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
@@ -208,7 +210,7 @@ function AddContact(): React.ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isStateLoading, setIsStateLoading] = useState(false)
-  const [employees, setEmployees] = useState<Employee[]>([])
+  // const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
   // const { t } = useTranslation()
@@ -309,7 +311,7 @@ function AddContact(): React.ReactElement {
     mode: 'onChange',
     reValidateMode: 'onChange',
   })
-  const { user } = useAuth()
+  // const { user } = useAuth()
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -407,27 +409,27 @@ function AddContact(): React.ReactElement {
   }, [form])
 
   useEffect(() => {
-    async function fetchEmployees() {
-      try {
-        const data = await getEmployees(i18n.language)
-        setEmployees(data)
+    // async function fetchEmployees() {
+    //   try {
+    //     const data = await getEmployees(i18n.language)
+    //     setEmployees(data)
 
-        if (data && data.length > 0 && !form.getValues('owner_id')) {
-          form.setValue(
-            'owner_id',
-            permission !== 'homeBuilder'
-              ? String(user?.id)
-              : data[0].id.toString(),
-            {
-              shouldValidate: true,
-              shouldDirty: true,
-            }
-          )
-        }
-      } catch (error) {
-        console.error('Failed to fetch employees', error)
-      }
-    }
+    //     if (data && data.length > 0 && !form.getValues('owner_id')) {
+    //       form.setValue(
+    //         'owner_id',
+    //         permission !== 'homeBuilder'
+    //           ? String(user?.id)
+    //           : data[0].id.toString(),
+    //         {
+    //           shouldValidate: true,
+    //           shouldDirty: true,
+    //         }
+    //       )
+    //     }
+    //   } catch (error) {
+    //     console.error('Failed to fetch employees', error)
+    //   }
+    // }
     const fetchStaticOptions = async () => {
       try {
         const [
@@ -489,23 +491,23 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchStaticOptions()
-    fetchEmployees()
+    // fetchEmployees()
   }, [i18n.language])
 
-  useEffect(() => {
-    if (employees.length > 0 && !form.getValues('owner_id')) {
-      form.setValue(
-        'owner_id',
-        permission !== 'homeBuilder'
-          ? String(user?.id)
-          : employees[0].id.toString(),
-        {
-          shouldValidate: true,
-          shouldDirty: true,
-        }
-      )
-    }
-  }, [employees, form])
+  // useEffect(() => {
+  //   if (employees.length > 0 && !form.getValues('owner_id')) {
+  //     form.setValue(
+  //       'owner_id',
+  //       permission !== 'homeBuilder'
+  //         ? String(user?.id)
+  //         : employees[0].id.toString(),
+  //       {
+  //         shouldValidate: true,
+  //         shouldDirty: true,
+  //       }
+  //     )
+  //   }
+  // }, [employees, form])
 
   // const formatPhone = (phone: string): string => {
   //   return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
@@ -1052,7 +1054,7 @@ function AddContact(): React.ReactElement {
                       <TeamMemberSearch
                         label={
                           <Label className='font-semibold'>
-                            {t("contact.add_contact_form.owner")}
+                            {t("contact.add_contact_form.owner")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                           </Label>
                         }
 

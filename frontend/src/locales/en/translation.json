@@ -3051,7 +3051,7 @@
     },
     "email": {
       "clear_inbox": "Inbox is clear",
-      "no_email_message": "No new mail right nowâ€ check back later",
+      "no_email_message": "No new mail right now. Check back later",
       "compose": "Compose",
       "new_message": "New Message",
       "cc": "Cc",
