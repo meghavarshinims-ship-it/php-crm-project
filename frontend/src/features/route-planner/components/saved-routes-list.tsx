@@ -34,7 +34,7 @@ interface SavedRoutesListProps {
 }
 
 export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const [dateFilter, setDateFilter] = useState<Date | undefined>(undefined)
     const [editingRoute, setEditingRoute] = useState<{ id: string | number, name: string } | null>(null)
     const [newName, setNewName] = useState('')
@@ -42,7 +42,7 @@ export function SavedRoutesList({ onLoadRoute }: SavedRoutesListProps) {
     // Format params for hook
     const params = dateFilter ? { route_date: format(dateFilter, 'yyyy-MM-dd') } : undefined
 
-    const { data: routes, isLoading, error } = useSavedRoutes(params)
+const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i18n.language)
     const deleteMutation = useDeleteSavedRoute()
     const updateMutation = useUpdateSavedRoute()
 

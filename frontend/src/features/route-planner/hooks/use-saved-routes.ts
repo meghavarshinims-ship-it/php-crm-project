@@ -8,10 +8,10 @@ import {
 } from '../api/saved-routes'
 import { toast } from '@/lib/toast-utils'
 
-export const useSavedRoutes = (params?: { route_date?: string }) => {
+export const useSavedRoutes = (route_date?: string, lang?: string) => {
   return useQuery({
-    queryKey: ['saved-routes', params],
-    queryFn: () => listSavedRoutes(params),
+    queryKey: ['saved-routes', route_date, lang],
+    queryFn: () => listSavedRoutes({ route_date, lang }),
   })
 }
 
