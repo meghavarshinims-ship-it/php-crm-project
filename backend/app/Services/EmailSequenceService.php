@@ -16,24 +16,15 @@ use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\CalendarAppointment;
 use App\Helpers\DynamicTranslator;
-use App\Services\MessageService;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
 
 use Exception;
-
-
-
 class EmailSequenceService
 {
-    protected MessageService $messageService;
-    protected $employeeId;
 
-    public function __construct(MessageService $messageService)
-    {
-        $this->messageService = $messageService;
-    }
+    protected $employeeId;
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
         try {
@@ -1026,7 +1017,7 @@ class EmailSequenceService
         if (!$contactno) {
             return;
         }
-        return $this->messageService->sendWhatsAppTemplate(
+        return app(\App\Services\MessageService::class)->sendWhatsAppTemplate(
             $contact,
             $contactno,
             $templateId,
