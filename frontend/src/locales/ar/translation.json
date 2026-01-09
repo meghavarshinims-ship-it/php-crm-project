@@ -3111,7 +3111,8 @@
       "submitting_data": "جارٍ إرسال بيانات الفرصة...",
       "no_opportunities_found": "لم يتم العثور على فرص.",
       "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
-       "label_stages": "عدد المراحل"
+       "label_stages": "عدد المراحل",
+      "no_contact_found": "لم يتم العثور على جهات الاتصال"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
