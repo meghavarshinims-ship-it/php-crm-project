@@ -120,7 +120,7 @@ class GeocodeTenantContactJob implements ShouldQueue
                     // Reject 'postal_code' type results (important rejection rule)
                     'excluded_result_types' => ['postal_code'],
                     // Must be a locality or admin area
-                    'required_result_type_any' => ['locality', 'administrative_area_level_1', 'administrative_area_level_2', 'administrative_area_level_3', 'sublocality'],
+                    'required_result_type_any' => ['locality', 'administrative_area_level_1', 'administrative_area_level_2', 'administrative_area_level_3', 'administrative_area_level_4', 'administrative_area_level_5', 'sublocality'],
                    
                     'context' => $context // Check Country and State only (No ZIP check for fallback)
                 ]);
@@ -129,10 +129,8 @@ class GeocodeTenantContactJob implements ShouldQueue
                     $contact->update([
                         'latitude' => $coords['lat'],
                         'longitude' => $coords['lng'],
-                        'geo_status' => 'success_city_fallback' // Indicate fallback used (optional, keeping status string simple usually better)
+                        'geo_status' => 'success'
                     ]);
-                     // Using standard 'success' status or maybe keeping 'success' is better for compatibility
-                    $contact->update(['geo_status' => 'success']);
                     
                     Log::info("GeocodeTenantContactJob: Step 2 (City Fallback) Success for ID: {$contact->id}");
                     return;

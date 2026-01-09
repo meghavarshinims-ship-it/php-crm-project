@@ -4,7 +4,7 @@ import { MessageSquare, Loader2, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { addNotes, getNotes } from '@/api/contact'
+import { addNotes, getNotesList } from '@/api/contact'
 import { toast } from '@/lib/toast-utils'
 import { format } from 'date-fns'
 
@@ -43,7 +43,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
 
         setFetchingNotes(true)
         try {
-            const response = await getNotes(Number(contactId), 'contact_id')
+            const response = await getNotesList(Number(contactId), 'contact_id')
             setExistingNotes(response || [])
         } catch (error) {
             console.error('Failed to fetch notes:', error)
@@ -141,7 +141,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                                             {stripHtml(noteItem.note)}
                                         </p>
                                         <p className="text-gray-800 mt-2">
-                                          {noteItem.agent?.first_name} {noteItem.agent?.last_name} 
+                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name}
                                             {noteItem.created_at && format(new Date(noteItem.created_at), 'MMM dd, yyyy h:mm a')}
                                         </p>
                                     </div>

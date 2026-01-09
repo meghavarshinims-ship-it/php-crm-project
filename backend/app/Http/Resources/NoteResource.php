@@ -45,6 +45,12 @@ class NoteResource extends JsonResource
                     ? url($this->contact->profile_picture)
                     : null,
             ] : null,
+
+            'agent' => $this->agent ? [
+                'id' => $this->agent->id,
+                'first_name' => $this->agent->first_name,
+                'last_name' => $this->agent->last_name,
+            ] : null,
         ];
         
     }
