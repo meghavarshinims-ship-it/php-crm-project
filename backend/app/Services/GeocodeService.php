@@ -40,7 +40,7 @@ class GeocodeService
 
         // Check Daily Quota
         $cacheKey = 'google_maps_daily_usage:' . now()->format('Y-m-d');
-        $currentUsage = \Illuminate\Support\Facades\Cache::get($cacheKey, 0);
+        $currentUsage = \Illuminate\Support\Facades\Cache::store('central')->get($cacheKey, 0);
 
         if ($currentUsage >= $dailyLimit) {
             Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping.");
@@ -61,7 +61,7 @@ class GeocodeService
                 $data = $response->json();
 
                 if (isset($data['status']) && $data['status'] === 'OK') {
-                    \Illuminate\Support\Facades\Cache::increment($cacheKey);
+                    \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
                     
                     $result = $data['results'][0];
                     
@@ -109,7 +109,7 @@ class GeocodeService
                     ];
 
                 } elseif (isset($data['status']) && $data['status'] === 'ZERO_RESULTS') {
-                    \Illuminate\Support\Facades\Cache::increment($cacheKey);
+                    \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
                     Log::warning("GeocodeService: No results found for address: {$address}");
                 } else {
                     Log::error("GeocodeService: Google Maps error. Status: {$data['status']}.");
