@@ -174,19 +174,25 @@ export const PhoneNumberListView = () => {
             status: item.is_active ? "Active" : "Inactive",
         }));
 
-    const fetchData = async () => {
-        setLoading(true);
-        try {
-            const apiData = await getWhatsappPhoneNumbers(i18n.language);
-            setData(mapApiToRows(apiData));
-        } catch (error) {
-            toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
-                duration: 3000,
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
+const fetchData = async () => {
+    setLoading(true);
+    try {
+        const apiData = await getWhatsappPhoneNumbers(i18n.language);
+        setData(mapApiToRows(apiData));
+    } catch (error: any) {
+        console.error('API Error details:', {
+            message: error?.message || 'Unknown error',
+            response: error?.response?.data,
+            status: error?.response?.status,
+        });
+        
+        // toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
+        //     duration: 3000,
+        // });
+    } finally {
+        setLoading(false);
+    }
+};
 
     useEffect(() => {
         fetchData();
@@ -408,9 +414,9 @@ export const WhatsAppBusiness = () => {
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
-                toast.error(t('whatsapp.failed_to_load_templates'), {
-                    duration: 3000, // duration in ms (4 seconds)
-                });
+                // toast.error(t('whatsapp.failed_to_load_templates'), {
+                //     duration: 3000, // duration in ms (4 seconds)
+                // });
                 setTemplates([]);
             } finally {
                 setTemplatesLoading(false);

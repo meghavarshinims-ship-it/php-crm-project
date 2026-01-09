@@ -132,7 +132,7 @@ const TagsDialog = ({ open, mode, setOpen, tagsData }: Props) => {
 
       const refreshed = await getContacts({ lang: i18n.language })
       const data: FormattedContact[] = transformContactData(
-        refreshed as unknown as RawContact[]
+        refreshed.data as unknown as RawContact[]
       )
       useContactStore.getState().setContacts(data)
 

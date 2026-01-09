@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RotateCcw, Sparkles } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 interface RouteInsightCardProps {
   insight: string | null
@@ -7,6 +8,7 @@ interface RouteInsightCardProps {
 }
 
 export function RouteInsightCard({ insight, onReOptimize }: RouteInsightCardProps) {
+  const { t } = useTranslation()
   if (!insight) return null
 
   return (
@@ -19,7 +21,7 @@ export function RouteInsightCard({ insight, onReOptimize }: RouteInsightCardProp
           <div className='h-6 w-6 rounded-lg bg-primary/10 flex items-center justify-center'>
             <Sparkles className='h-3.5 w-3.5 text-primary' />
           </div>
-          <span>Smart Schedule</span>
+          <span>{t("route_planner.smart_schedule")}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className='space-y-4 relative z-10'>
@@ -34,7 +36,7 @@ export function RouteInsightCard({ insight, onReOptimize }: RouteInsightCardProp
           <div className='h-6 w-6 rounded-lg bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center transition-colors'>
             <RotateCcw className='h-3.5 w-3.5 group-hover:rotate-180 transition-transform duration-500' />
           </div>
-          <span>Re-optimize</span>
+          <span>{t("route_planner.re_optimize")}</span>
         </button>
       </CardContent>
     </Card>

@@ -56,17 +56,6 @@ class CustomFieldsService
                 'has_more'     => $data->hasMorePages(),
             ];
         }
-        elseif ($data instanceof \Illuminate\Http\Resources\Json\AnonymousResourceCollection && $data->resource instanceof AbstractPaginator) {
-             $records = $data;
-             $paginator = $data->resource;
-             $pagination = [
-                'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
-                'has_more'     => $paginator->hasMorePages(),
-            ];
-        }
         elseif ($data instanceof Collection) {
             $records = $data;
         }
