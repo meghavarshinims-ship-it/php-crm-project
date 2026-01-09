@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { FieldType, FieldOption } from '../../types/custom-fields.types';
-import { useTranslation } from 'react-i18next';
 
 interface FieldPreviewProps {
     fieldType: FieldType;
@@ -24,21 +23,17 @@ interface FieldPreviewProps {
 
 export function FieldPreview({
     fieldType,
-    placeholder,
+    placeholder = 'Placeholder',
     options = [],
-    label
+    label = 'Preview'
 }: FieldPreviewProps) {
-    const { t } = useTranslation();
-
-    const displayPlaceholder = placeholder || t('custom_fields.form.placeholder');
-    const displayLabel = label || t('custom_fields.preview.label');
 
     const renderPreview = () => {
         switch (fieldType) {
             case 'single_line':
                 return (
                     <Input
-                        placeholder={displayPlaceholder}
+                        placeholder={placeholder}
                         disabled
                         className="bg-gray-50"
                     />
@@ -47,7 +42,7 @@ export function FieldPreview({
             case 'multi_line':
                 return (
                     <Textarea
-                        placeholder={displayPlaceholder}
+                        placeholder={placeholder}
                         disabled
                         className="bg-gray-50"
                         rows={3}
@@ -57,8 +52,8 @@ export function FieldPreview({
             case 'text_box_list':
                 return (
                     <div className="space-y-2">
-                        <Input placeholder={t('custom_fields.preview.item', { count: 1, defaultValue: 'Item 1' })} disabled className="bg-gray-50" />
-                        <Input placeholder={t('custom_fields.preview.item', { count: 2, defaultValue: 'Item 2' })} disabled className="bg-gray-50" />
+                        <Input placeholder="Item 1" disabled className="bg-gray-50" />
+                        <Input placeholder="Item 2" disabled className="bg-gray-50" />
                     </div>
                 );
 
@@ -66,7 +61,7 @@ export function FieldPreview({
                 return (
                     <Input
                         type="number"
-                        placeholder={displayPlaceholder || "0"}
+                        placeholder={placeholder || "0"}
                         disabled
                         className="bg-gray-50"
                     />
@@ -76,7 +71,7 @@ export function FieldPreview({
                 return (
                     <Input
                         type="tel"
-                        placeholder={displayPlaceholder || "+1 (555) 000-0000"}
+                        placeholder={placeholder || "+1 (555) 000-0000"}
                         disabled
                         className="bg-gray-50"
                     />
@@ -90,7 +85,7 @@ export function FieldPreview({
                         </span>
                         <Input
                             type="number"
-                            placeholder={displayPlaceholder || "0.00"}
+                            placeholder={placeholder || "0.00"}
                             disabled
                             className="rounded-l-none bg-gray-50"
                         />
@@ -101,7 +96,7 @@ export function FieldPreview({
                 return (
                     <Select disabled>
                         <SelectTrigger className="bg-gray-50">
-                            <SelectValue placeholder={displayPlaceholder || t('custom_fields.preview.select_option')} />
+                            <SelectValue placeholder={placeholder || "Select an option"} />
                         </SelectTrigger>
                         <SelectContent>
                             {options.length > 0 ? (
@@ -111,7 +106,7 @@ export function FieldPreview({
                                     </SelectItem>
                                 ))
                             ) : (
-                                <SelectItem value="option1">{t('custom_fields.preview.option', { count: 1, defaultValue: 'Option 1' })}</SelectItem>
+                                <SelectItem value="option1">Option 1</SelectItem>
                             )}
                         </SelectContent>
                     </Select>
@@ -134,13 +129,13 @@ export function FieldPreview({
                                 <div className="flex items-center space-x-2">
                                     <Checkbox id="preview-1" disabled />
                                     <Label htmlFor="preview-1" className="text-sm font-normal">
-                                        {t('custom_fields.preview.option', { count: 1, defaultValue: 'Option 1' })}
+                                        Option 1
                                     </Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <Checkbox id="preview-2" disabled />
                                     <Label htmlFor="preview-2" className="text-sm font-normal">
-                                        {t('custom_fields.preview.option', { count: 2, defaultValue: 'Option 2' })}
+                                        Option 2
                                     </Label>
                                 </div>
                             </>
@@ -165,13 +160,13 @@ export function FieldPreview({
                                 <div className="flex items-center space-x-2">
                                     <RadioGroupItem value="option1" id="radio-1" disabled />
                                     <Label htmlFor="radio-1" className="text-sm font-normal">
-                                        {t('custom_fields.preview.option', { count: 1, defaultValue: 'Option 1' })}
+                                        Option 1
                                     </Label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <RadioGroupItem value="option2" id="radio-2" disabled />
                                     <Label htmlFor="radio-2" className="text-sm font-normal">
-                                        {t('custom_fields.preview.option', { count: 2, defaultValue: 'Option 2' })}
+                                        Option 2
                                     </Label>
                                 </div>
                             </>
@@ -184,7 +179,7 @@ export function FieldPreview({
                     <div className="flex items-center space-x-2">
                         <Checkbox id="checkbox-preview" disabled />
                         <Label htmlFor="checkbox-preview" className="text-sm font-normal">
-                            {displayPlaceholder || t('custom_fields.preview.checkbox_label')}
+                            {placeholder || "Check this box"}
                         </Label>
                     </div>
                 );
@@ -217,7 +212,7 @@ export function FieldPreview({
                                     strokeLinejoin="round"
                                 />
                             </svg>
-                            <p className="text-sm">{t('custom_fields.preview.file_upload_help')}</p>
+                            <p className="text-sm">Click to upload or drag and drop</p>
                         </div>
                     </div>
                 );
@@ -239,7 +234,7 @@ export function FieldPreview({
                                     d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
                                 />
                             </svg>
-                            <p className="text-sm">{t('custom_fields.preview.signature_help')}</p>
+                            <p className="text-sm">Sign here</p>
                         </div>
                     </div>
                 );
@@ -247,7 +242,7 @@ export function FieldPreview({
             default:
                 return (
                     <div className="text-gray-400 text-sm">
-                        {t('custom_fields.preview.no_preview')}
+                        No preview available
                     </div>
                 );
         }
@@ -255,7 +250,7 @@ export function FieldPreview({
 
     return (
         <div className="space-y-2">
-            <Label className="text-sm font-medium">{displayLabel}</Label>
+            <Label className="text-sm font-medium">{label}</Label>
             {renderPreview()}
         </div>
     );

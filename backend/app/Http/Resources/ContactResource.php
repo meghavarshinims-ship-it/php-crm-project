@@ -113,7 +113,6 @@ class ContactResource extends JsonResource
                   "latitude" => $this->latitude,
                   "longitude" => $this->longitude,
                   "geo_status" => $this->geo_status,
-                  "custom_fields" => $this->custom_fields,
             ];
             
         } else {
@@ -271,7 +270,6 @@ class ContactResource extends JsonResource
             "latitude" => $this->latitude,
             "longitude" => $this->longitude,
             "geo_status" => $this->geo_status,
-            "custom_fields" => $this->custom_fields,
         ];
         
         }
