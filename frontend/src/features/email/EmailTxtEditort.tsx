@@ -36,6 +36,7 @@ interface EmailViewerProps {
   onDelete?: (id: string | number) => void
   onStar?: (id: string | number, isStarred: boolean) => Promise<void> | void
   onCompose?: () => void
+  hasConnectedAccount?: boolean // 👈 New prop
 }
 
 const EmailViewer: React.FC<EmailViewerProps> = ({
@@ -43,7 +44,8 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   onRefresh,
   onDelete,
   onStar,
-  onCompose
+  onCompose,
+  hasConnectedAccount = true // Default to true
 }) => {
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
   const { t } = useTranslation();
@@ -189,6 +191,13 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
 
   return (
     <div className="bg-white h-full flex flex-col">
+       {/* ⚠️ Warning Banner if Disconnected */}
+       {!hasConnectedAccount && (
+        <div className="bg-red-50 border-b border-red-200 px-4 py-2 flex items-center justify-center text-sm text-red-700">
+           {t("inbox.account_disconnected_warning") || "This account is disconnected. You can view messages, but cannot reply."}
+        </div>
+      )}
+
       {/* Header Section with AI Toggle */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between">
@@ -197,6 +206,8 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
           </h1>
 
           <div className="flex items-center gap-3">
+             {/* Disable/Hide Compose if Disconnected */}
+             {hasConnectedAccount && (
             <button
               type="button"
               onClick={onCompose}
@@ -211,6 +222,8 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
               </div>
               <span>{t("inbox.compose")}</span>
             </button>
+             )}
+
             {/* AI Assistant Toggle */}
             <Button
               onClick={() => setShowSummary(!showSummary)}
@@ -380,30 +393,32 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
             onStar={onStar as any}
             onRefresh={onRefresh}
             downloadFile={downloadFile}
-            ReplyComponent={({ open, setOpen }: any) => (
+            ReplyComponent={hasConnectedAccount ? (({ open, setOpen }: any) => (
               <ReplyEmail
                 open={open}
                 setOpen={setOpen}
                 originalEmail={selectedEmail}
               />
-            )}
+            )) : undefined} // Disable Reply Component if Disconnected
             fallBackColorClasses={fallBackColorClasses}
             showPrintButton={true}
             showDeleteButton={true}
             showStarButton={true}
-            showReplyButton={true}
+            showReplyButton={hasConnectedAccount} // Hide Reply Button
             autoExpandFirst={true}
             level={0}
           />
         )}
       </div>
 
-      {/* Reply Modal */}
+      {/* Reply Modal - Unmounted if disconnected, but just in case */}
+      {hasConnectedAccount && (
       <ReplyEmail
         open={showReply}
         setOpen={setShowReply}
         originalEmail={selectedEmail}
       />
+      )}
     </div>
   )
 }

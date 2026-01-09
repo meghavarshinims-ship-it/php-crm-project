@@ -59,11 +59,9 @@ class EmailLogController extends Controller
               ->groupBy('thread_id');
         })
         ->orderByDesc('id')
-        ->paginateData($limit);
+        ->cursorPaginate($limit);
 
-        $emailLogs = EmailLogResource::collection($emailLogs);
-
-        return apiResponse(200, ucfirst($provider) . " inbox emails retrieved successfully", $emailLogs);
+        return EmailLogResource::collection($emailLogs);
     }
 
     /**

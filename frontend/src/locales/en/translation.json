@@ -551,6 +551,7 @@
     "realtor": "Realtor",
     "placeholder_realtor": "Enter Realtor",
     "reset": "Reset",
+    "refresh": "Refresh",
     "apply": "Apply",
     "contacts_page_title": "Contacts",
     "buyer_page_title": "Buyers",
@@ -778,6 +779,7 @@
       },
       "email_tab": {
         "no_inbox": "Inbox is clear",
+        "no_unread": "No unread message now",
         "no_inbox_description": "No new mail right now check back later.",
         "compose_button": "Compose"
       },
@@ -2718,6 +2720,12 @@
     "yes_delete": "Yes, Delete"
   },
   "inbox": {
+    "emails_not_configured": "Mail Account not Configured",
+    "connect_account_desc": "Please connect your email account to view and send emails.",
+    "chat_not_configured": "Chat Account not Configured",
+    "connect_chat_desc": "Please connect your WhatsApp or Twilio account to view and send messages.",
+    "go_to_integration": "Go to Integration",
+    "account_disconnected_warning": "This account is disconnected. You can view messages, but cannot reply.",
     "label_inbox": "Inbox",
     "label_chat_text_box": " Chat Text Box",
     "button_send": "Send",
@@ -2899,7 +2907,7 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunities",
-    "loading_users" : "Loading users...",
+    "loading_users": "Loading users...",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
     "sucess_pipeline": "Pipeline deleted successfully",
@@ -2926,7 +2934,7 @@
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
       "opportunity_stage_update_failed": "Failed to update opportunity stage",
-      "search_opportunity":"Search by Opportunity"
+      "search_opportunity": "Search by Opportunity"
     },
     "add_opportunity": {
       "header_contact_details": "Contact details",
