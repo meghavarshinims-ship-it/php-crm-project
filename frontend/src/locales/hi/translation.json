@@ -1887,7 +1887,20 @@
     "delete_route": "मार्ग को हटाएं",
     "delete_route_confirm": "आपको इस मार्ग को हटाने की आपकी योग्यता है?",
     "save_route_dialog_desc": "इस मार्ग को भविष्य में इस्तेमाल करने के लिए सेविका करें",
-    "save_route_dialog_title": "मार्ग सेविका करें"
+    "save_route_dialog_title": "मार्ग सेविका करें",
+    "filter_date": "फिल्टर द्वारा दिनांक",
+    "route_loaded_successfully": "मार्ग लोड किया गया",
+    "failed_to_load_saved_route": "मार्ग लोड करने में त्रुटि",
+    "route_saved_successfully": "मार्ग सेविका किया गया",
+    "failed_to_save_route": "मार्ग सेविका करने में त्रुटि",
+    "route_renamed_successfully": "मार्ग बदलने में त्रुटि",
+    "failed_to_rename_route": "मार्ग बदलने में त्रुटि",
+    "route_deleted_successfully": "मार्ग हटाने में त्रुटि",
+    "failed_to_delete_route": "मार्ग हटाने में त्रुटि",
+    "optimization_service_unavailable": "ऑप्टिमाइज़ेशन सेवा अनुपलब्ध है। मानक ऑर्डर का उपयोग किया जा रहा है।",
+    "location_permission_denied": "स्थान की अनुमति नहीं दी गई। डिफ़ॉल्ट स्थान का उपयोग किया जा रहा है।",
+    "location_information_is_unavailable": "स्थान की जानकारी उपलब्ध नहीं है।",
+    "location_request_timed_out": "स्थान के लिए अनुरोध समाप्त हो गया।"
   },
   "whatsapp": {
     "business": "वाट्सऐप बिज़नेस",

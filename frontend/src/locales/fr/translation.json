@@ -1857,7 +1857,20 @@
     "delete_route": "Supprimer la route",
     "delete_route_confirm": "Êtes-vous sûr de vouloir supprimer cette route ? Cette action ne peut pas être annulée.",
     "save_route_dialog_desc": "Sauvegarder cette route pour une utilisation future",
-    "save_route_dialog_title": "Sauvegarder la route"
+    "save_route_dialog_title": "Sauvegarder la route",
+    "filter_date": "Filtrer par date",
+    "route_loaded_successfully": "Route chargée avec succès",
+    "failed_to_load_saved_route": "Échec du chargement de la route sauvegardée",
+    "route_saved_successfully": "Route sauvegardée avec succès",
+    "failed_to_save_route": "Échec de la sauvegarde de la route",
+    "route_renamed_successfully": "Route renommée avec succès",
+    "failed_to_rename_route": "Échec du renommage de la route",
+    "route_deleted_successfully": "Route supprimée avec succès",
+    "failed_to_delete_route": "Échec de la suppression de la route",
+    "optimization_service_unavailable": "Service d'optimisation indisponible. Utilisation de l'ordre standard.",
+    "location_permission_denied": "Permission de localisation refusée. Utilisation de la localisation par défaut.",
+    "location_information_is_unavailable": "Informations de localisation indisponibles.",
+    "location_request_timed_out": "La requête pour obtenir la localisation de l'utilisateur a expiré."
   },
   "whatsapp": {
     "business": "WhatsApp Business",
