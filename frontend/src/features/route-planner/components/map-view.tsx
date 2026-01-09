@@ -13,6 +13,7 @@ import { MapType } from '../hooks/use-route-planner'
 import { MapTypeSelector } from './map-type-selector'
 import { MapLegend } from './map-legend'
 import { MapBoundsUpdater } from './map-bounds-updater'
+import { useTranslation } from 'react-i18next'
 
 interface MapViewProps {
   leads: Lead[]
@@ -135,7 +136,7 @@ export function MapView({
   mapType,
   onMapTypeChange,
 }: MapViewProps) {
-
+  const { t } = useTranslation();
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
 
   const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -143,7 +144,7 @@ export function MapView({
   if (!API_KEY) {
     return (
       <div className="flex items-center justify-center h-full bg-slate-50 text-red-500">
-        Missing Google Maps API Key
+           {t("route_planner.missing_google_maps_api_key")}
       </div>
     )
   }
