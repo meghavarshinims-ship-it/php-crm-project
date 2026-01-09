@@ -1913,7 +1913,20 @@
     "delete_route": "Delete Route",
     "delete_route_confirm": "Are you sure you want to delete this route? This action cannot be undone.",
     "save_route_dialog_desc": "Save this route for future use",
-    "save_route_dialog_title": "Save Route"
+    "save_route_dialog_title": "Save Route",
+    "filter_date": "Filter by date",
+    "route_loaded_successfully": "Route loaded successfully",
+    "failed_to_load_saved_route": "Failed to load saved route",
+    "route_saved_successfully": "Route saved successfully",
+    "failed_to_save_route": "Failed to save route",
+    "route_renamed_successfully": "Route renamed successfully",
+    "failed_to_rename_route": "Failed to rename route",
+    "route_deleted_successfully": "Route deleted successfully",
+    "failed_to_delete_route": "Failed to delete route",
+    "optimization_service_unavailable": "Optimization service unavailable. Using standard order.",
+    "location_permission_denied": "Location permission denied. Using default location.",
+    "location_information_is_unavailable": "Location information is unavailable.",
+    "location_request_timed_out": "The request to get user location timed out."
   },
   "whatsapp": {
     "business": "WhatsApp Business",

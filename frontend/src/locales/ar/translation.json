@@ -1886,7 +1886,20 @@
     "delete_route": "حذف المسار",
     "delete_route_confirm": "هل أنت متأكد من حذف هذا المسار؟ هذه الخطوة لا يمكن التراجع عنها.",
     "save_route_dialog_desc": " Сохранة هذا المسار للإستخدام في المستقبل",
-    "save_route_dialog_title": "حفظ المسار"
+    "save_route_dialog_title": "حفظ المسار",
+    "filter_date": "تصفية حسب التاريخ",
+    "route_loaded_successfully": "تم تحميل المسار بنجاح",
+    "failed_to_load_saved_route": "فشل في تحميل المسار المحفوظ",
+    "route_saved_successfully": "تم حفظ المسار بنجاح",
+    "failed_to_save_route": "فشل في حفظ المسار",
+    "route_renamed_successfully": "تم تغيير اسم المسار بنجاح",
+    "failed_to_rename_route": "فشل في تغيير اسم المسار",
+    "route_deleted_successfully": "تم حذف المسار بنجاح",
+    "failed_to_delete_route": "فشل في حذف المسار",
+    "optimization_service_unavailable": "خدمة تحسين المسار غير متاحة. استخدام الترتيب الافتراضي.",
+    "location_permission_denied": "تم رفض إذن الموقع. استخدام الموقع الافتراضي.",
+    "location_information_is_unavailable": "معلومات الموقع غير متاحة.",
+    "location_request_timed_out": "الطلب للاستعلام عن موقع المستخدم انتهت بالفترة الزمنية."
   },
   "whatsapp": {
     "business": "واتساب للأعمال",
