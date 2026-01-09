@@ -1930,7 +1930,7 @@
     "select_a_template": "एक टेम्पलेट चुनें"
   },
   "software_integration": {
-    "title": "सॉफ़्टवेयर इंटीग्रेशन",
+    "title": "इंटीग्रेशन",
     "connect": "कनेक्ट करें",
     "disconnect": "डिसकनेक्ट करें",
     "connecting": "कनेक्ट किया जा रहा है...",

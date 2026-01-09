@@ -736,7 +736,7 @@
       "doc_uploaded": "100% uploaded",
       "doc_error": "Error",
       "tabs": {
-        "call": "Call",
+        "call": "Calls",
         "text": "Text",
         "email": "Email",
         "notes": "Notes",
@@ -1955,7 +1955,7 @@
     "select_a_template": "Select a template"
   },
   "software_integration": {
-    "title": "Software Integration",
+    "title": "Integration",
     "connect": "Connect",
     "disconnect": "Disconnect",
     "connecting": "Connecting...",
@@ -3050,7 +3050,7 @@
     },
     "email": {
       "clear_inbox": "Inbox is clear",
-      "no_email_message": "No new mail right nowâ€ check back later",
+      "no_email_message": "No new mail right now. Check back later",
       "compose": "Compose",
       "new_message": "New Message",
       "cc": "Cc",

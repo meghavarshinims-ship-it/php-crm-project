@@ -101,9 +101,14 @@ export function canReachOnTime(
   estimatedArrival: string,
   timeWindow: { start: string; end: string }
 ): boolean {
+  if (!estimatedArrival || estimatedArrival === 'N/A') return false
+
   const [arrivalHour, arrivalMinute, period] = estimatedArrival
     .replace(/:/g, ' ')
     .split(' ')
+  
+  if (!arrivalHour || !arrivalMinute) return false
+
   let arrival24 = parseInt(arrivalHour)
   if (period === 'PM' && arrival24 !== 12) arrival24 += 12
   if (period === 'AM' && arrival24 === 12) arrival24 = 0
