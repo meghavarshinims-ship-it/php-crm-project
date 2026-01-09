@@ -8,7 +8,7 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { getCurrentEmployee, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData } from '@/api/Opportunity'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
-import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 import { useQueryClient } from '@tanstack/react-query';
@@ -99,10 +99,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const { i18n, t } = useTranslation();
     // Page and metadata state
     const [page, setPage] = useState(1);
-    const [metaData, setMetaData] = useState<{
-        meta: any;
-        links: any;
-    } | null>(null);
+
     const [isPaginationLoading, setIsPaginationLoading] = useState(false);
 
     const queryClient = useQueryClient();
@@ -162,6 +159,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
             }
         }
 
+        // Handle limit
+        if (currentFilters?.limit) {
+            params.limit = currentFilters.limit;
+        }
+
         return params;
     }, []);
 
@@ -215,6 +217,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 // If it's a string, use it as name for pipeline
                 params.name = currentFilters.search;
             }
+        }
+
+        // Handle limit
+        if (currentFilters?.limit) {
+            params.limit = currentFilters.limit;
         }
 
         return params;
@@ -301,7 +308,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         columns: opportunitiesColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+        manualPagination: true,
     })
 
     const pipTable = useReactTable({
@@ -309,7 +316,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         columns: pipelineColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+        manualPagination: true,
     })
 
     if (loading) {
@@ -341,9 +348,6 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchMeta={async (currentFilters) => {
                             const params = buildOpportunityParams(currentFilters);
                             const res = await getOpportunityMetaData(params, i18n.language);
-                            if (res?.meta) {
-                                setMetaData({ meta: res.meta, links: res.links });
-                            }
                             return res as MetaShape;
                         }}
                         fetchPage={async (p: number, currentFilters) => {
@@ -400,9 +404,6 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchMeta={async (currentFilters) => {
                             const params = buildPipelineParams(currentFilters);
                             const res = await getPipelineMetaData(params, i18n.language);
-                            if (res?.meta) {
-                                setMetaData({ meta: res.meta, links: res.links });
-                            }
                             return res as MetaShape;
                         }}
                         fetchPage={async (p: number, currentFilters) => {

@@ -1,10 +1,17 @@
 // components/common/DataTablePagination.tsx
-import React, { useEffect } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 
 export interface MetaShape {
@@ -52,6 +59,9 @@ export function DataTableNewPagination<TRow = any>({
     children,
     filters,
 }: Props<TRow>) {
+    const { t } = useTranslation();
+    const [pageSize, setPageSize] = useState<number | null>(null);
+
     // ✅ Reset page to 1 when filters change
     useEffect(() => {
         if (filters !== undefined && page !== 1) {
@@ -59,18 +69,26 @@ export function DataTableNewPagination<TRow = any>({
         }
     }, [filters]); // Only depend on filters, not page or setPage
 
-    // fetch meta - ✅ Add filters to query key
+    // Combine filters with pageSize
+    const combinedFilters = useMemo(() => {
+        if (pageSize) {
+            return { ...filters, limit: pageSize };
+        }
+        return filters;
+    }, [filters, pageSize]);
+
+    // fetch meta - ✅ Add filters and pageSize to query key
     const metaQuery = useQuery({
-        queryKey: [moduleKey, "meta", filters],
-        queryFn: () => fetchMeta(filters), // ✅ Pass filters
+        queryKey: [moduleKey, "meta", filters, pageSize],
+        queryFn: () => fetchMeta(combinedFilters), // ✅ Pass combinedFilters
         staleTime: 1000 * 60 * 2,
         refetchOnWindowFocus: false,
     });
 
-    // fetch current page rows - ✅ Add filters to query key
+    // fetch current page rows - ✅ Add filters and pageSize to query key
     const pageQuery = useQuery({
-        queryKey: [moduleKey, "page", page, filters],
-        queryFn: () => fetchPage(page, filters), // ✅ Pass filters
+        queryKey: [moduleKey, "page", page, filters, pageSize],
+        queryFn: () => fetchPage(page, combinedFilters), // ✅ Pass combinedFilters
         staleTime: 0, // Always fetch fresh data on page change
         refetchOnWindowFocus: false,
         enabled: true, // Always enabled
@@ -96,15 +114,29 @@ export function DataTableNewPagination<TRow = any>({
     const meta: MetaShape | null = metaQuery.data ?? null;
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
-    const perPage = meta?.meta?.per_page ?? 10;
-    const { t } = useTranslation();
+    const currentPerPage = meta?.meta?.per_page ?? 10;
+
+    // Track initial per page from API to include in dropdown options
+    const initialPerPage = useRef<number | null>(null);
+    if (initialPerPage.current === null && meta?.meta?.per_page) {
+        initialPerPage.current = meta.meta.per_page;
+    }
+
+    const availablePageSizes = useMemo(() => {
+        const defaults = [25, 50, 100];
+        const initial = initialPerPage.current;
+        if (initial && !defaults.includes(initial)) {
+            return [initial, ...defaults].sort((a, b) => a - b);
+        }
+        return defaults;
+    }, [initialPerPage.current]);
 
     // helpers for next / prev disabled states
     const canPrev = page > 1;
     const canNext = page < lastPage;
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between px-2 md:px-4 py-3 text-sm gap-2">
+        <div className="flex flex-col md:flex-row items-center justify-between py-3 text-sm gap-2">
             <div className="flex items-center space-x-2">
                 {/* Previous */}
                 <Button
@@ -143,18 +175,41 @@ export function DataTableNewPagination<TRow = any>({
                 {children}
             </div>
 
-            {/* Right: showing count or loading */}
-            <div className="text-[#64748B] font-semibold">
-                {metaQuery.isLoading ? (
-                    "Loading..."
-                ) : totalResults > 0 ? (
-                    <>
-                        {t("pagination.showing")} {(page - 1) * perPage + 1} -{" "}
-                        {Math.min(page * perPage, totalResults)} of {totalResults}  {t("pagination.results")}
-                    </>
-                ) : (
-                    t("pagination.no_results")
-                )}
+            <div className="flex items-center gap-3">
+                {/* Page Size Selector */}
+                <div className="flex items-center gap-2 mr-2">
+                    <span className="text-gray-500 whitespace-nowrap text-xs hidden sm:inline-block">{t("pagination.rows_per_page") ?? "Rows per page"}</span>
+                    <Select
+                        value={String(pageSize ?? currentPerPage)}
+                        onValueChange={(val) => {
+                            const newSize = Number(val);
+                            setPageSize(newSize);
+                            setPage(1);
+                        }}
+                    >
+                        <SelectTrigger className="h-[32px] w-[80px]">
+                            <SelectValue placeholder={String(currentPerPage)} />
+                        </SelectTrigger>
+                        <SelectContent side="top">
+                            {availablePageSizes.map(size => (
+                                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                {/* Right: showing count or loading */}
+                <div className="text-[#64748B] font-semibold">
+                    {metaQuery.isLoading ? (
+                        "Loading..."
+                    ) : totalResults > 0 ? (
+                        <>
+                            {t("pagination.showing")} {(page - 1) * currentPerPage + 1} -{" "}
+                            {Math.min(page * currentPerPage, totalResults)} of {totalResults}  {t("pagination.results")}
+                        </>
+                    ) : (
+                        t("pagination.no_results")
+                    )}
+                </div>
             </div>
         </div>
     );

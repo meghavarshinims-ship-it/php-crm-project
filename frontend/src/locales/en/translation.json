@@ -2864,7 +2864,7 @@
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
       "opportunity_stage_update_failed": "Failed to update opportunity stage",
-      "search_opportunity":"Search by Opportunity"
+      "search_opportunity": "Search by Opportunity"
     },
     "add_opportunity": {
       "header_contact_details": "Contact details",
@@ -3623,7 +3623,8 @@
     "next": "Next",
     "showing": "Showing",
     "results": "results",
-    "no_results": "No results"
+    "no_results": "No results",
+    "rows_per_page": "Rows per page"
   },
   "filter": {
     "owner": "Owner",
