@@ -24,7 +24,7 @@ interface NoteItem {
 }
 
 export function ContactNotePopover({ contactId, children }: ContactNotePopoverProps) {
-    const { t } = useTranslation()
+    const { t,i18n } = useTranslation()
     const [open, setOpen] = useState(false)
     const [note, setNote] = useState('')
     const [loading, setLoading] = useState(false)
@@ -43,7 +43,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
 
         setFetchingNotes(true)
         try {
-            const response = await getNotesList(Number(contactId), 'contact_id')
+            const response = await getNotesList(Number(contactId), 'contact_id', i18n.language)
             setExistingNotes(response || [])
         } catch (error) {
             console.error('Failed to fetch notes:', error)

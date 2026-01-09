@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { getTimeWindowInfo, getUrgencyColorClasses } from '../utils/time-window-calculator'
 import { RoutePlan, UserLocation } from '../types'
+import { useTranslation } from "react-i18next"
 
 interface LeadCardProps {
   lead: Lead
@@ -67,6 +68,7 @@ export function LeadCard({
       .toUpperCase()
       .slice(0, 2)
   }
+    const { t } = useTranslation()
 
   return (
     <div
@@ -178,37 +180,38 @@ export function LeadCard({
               <Clock className='h-3.5 w-3.5 text-primary' />
               <span className='font-medium'>
                 {/* Helper to format time to 12h */}
-                {(() => {
-                  const formatTime12h = (time: string) => {
-                    if (!time) return ''
-                    const [hoursStr, minutes] = time.split(':')
-                    let hours = parseInt(hoursStr, 10)
-                    const suffix = hours >= 12 ? 'PM' : 'AM'
-                    hours = hours % 12 || 12
-                    return `${hours}:${minutes} ${suffix}`
-                  }
+              {(() => {
+  const formatTime12h = (time: string) => {
+    if (!time) return ''
+    const [hoursStr, minutes] = time.split(':')
+    let hours = parseInt(hoursStr, 10)
+    const suffix = hours >= 12 ? 'PM' : 'AM'
+    hours = hours % 12 || 12
+    return `${hours}:${minutes} ${t(suffix.toLowerCase())}`
+  }
 
-                  // Format Date if available
-                  let dateStr = ''
-                  if (lead.appointment_date) {
-                    try {
-                      // Handle "YYYY-MM-DD" string manually to avoid timezone issues or use format if parsed correctly
-                      // Simple approach: parse date string
-                      const dateObj = new Date(lead.appointment_date)
-                      if (!isNaN(dateObj.getTime())) {
-                        // Use Intl for simple "Jan 08" format to avoid adding date-fns import just for this if not already there
-                        // But we should usually stick to project patterns. 
-                        // Check imports first? I'll assume standard date handling or import format/parseISO if strictly needed.
-                        // Let's use Intl.DateTimeFormat for "Jan 08" which is short 'MMM DD'
-                        dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: '2-digit' }) + ' '
-                      }
-                    } catch (e) {
-                      // ignore error
-                    }
-                  }
+  // Format Date if available
+  let dateStr = ''
+  if (lead.appointment_date) {
+    try {
+      const dateObj = new Date(lead.appointment_date)
+      if (!isNaN(dateObj.getTime())) {
+        // Get the month abbreviation (e.g., "Jan", "Feb")
+        const monthAbbr = dateObj.toLocaleDateString('en-US', { month: 'short' })
+        const day = dateObj.getDate()
+        
+        // Translate but preserve the original capitalization
+        const translatedMonth = t(`months.${monthAbbr.toLowerCase()}`)
+        // Use the translated value, fallback to original
+        dateStr = (translatedMonth || monthAbbr) + ' ' + day + ' '
+      }
+    } catch (e) {
+      // ignore error
+    }
+  }
 
-                  return `${dateStr}${formatTime12h(lead.timeAvailability.start)} - ${formatTime12h(lead.timeAvailability.end)}`
-                })()}
+  return `${dateStr}${formatTime12h(lead.timeAvailability.start)} - ${formatTime12h(lead.timeAvailability.end)}`
+})()}
               </span>
               {timeWindowInfo && (
                 <span

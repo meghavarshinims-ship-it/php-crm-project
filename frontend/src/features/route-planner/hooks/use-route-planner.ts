@@ -7,6 +7,7 @@ import { getSavedRoute, createSavedRoute } from '../api/saved-routes'
 import { toast } from '@/lib/toast-utils'
 import { useGeocodedContacts, GeocodedContact } from '../api/geocoded-contacts'
 import { useGeolocation } from './use-geolocation'
+import { useTranslation } from 'react-i18next'
 
 export type MapType = 'standard' | 'satellite' | 'street'
 
@@ -21,18 +22,18 @@ export function useRoutePlanner() {
   const [timeFilter, setTimeFilter] = useState<'all' | 'morning' | 'afternoon'>('all')
   const [sortBy, setSortBy] = useState<'default' | 'time' | 'name'>('default')
   const [targetDate, setTargetDate] = useState<Date>(new Date())
-
   // Nearby search state
   const [referenceLeadId, setReferenceLeadId] = useState<string | null>(null)
   const [nearbyLeads, setNearbyLeads] = useState<NearbyLead[]>([])
   const [showNearbyPanel, setShowNearbyPanel] = useState(false)
   const [isSearchingNearby, setIsSearchingNearby] = useState(false)
+  const {i18n} = useTranslation();
 
   // Fetch appointments with +/- 1 day buffer to handle timezone shifts
   const { data: rawAppointments, isLoading } = useListAppointments({
     start_date: format(subDays(targetDate, 1), 'MM-dd-yyyy'),
     end_date: format(addDays(targetDate, 1), 'MM-dd-yyyy'),
-  })
+  },i18n.language)
 
   // Normalize appointments to Lead format and strict filter by date
   const leads: Lead[] = useMemo(() => {
@@ -76,7 +77,7 @@ export function useRoutePlanner() {
     // Strictly filter to match the selected local date
     .filter((lead: Lead) => lead.appointment_date === targetDateStr)
 
-  }, [rawAppointments, targetDate])
+  }, [rawAppointments, targetDate, i18n.languages])
 
   // Get user location
   const { location: userLocation, error: locationError, isLoading: isLocationLoading, isWatchActive } = useGeolocation()
