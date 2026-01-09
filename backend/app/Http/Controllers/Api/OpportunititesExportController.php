@@ -35,7 +35,10 @@ class OpportunititesExportController extends Controller
             ->latest()
             ->get();
         if($opportunities->isEmpty()) {
-            return $this->jsonResponse([], 'No opportunities found', 'No opportunities found');
+            return response()->json([
+                'message' => 'No opportunities found',
+                'data' => []
+            ], 200);
         }    
 
         if ($request->type == "CSV") {
