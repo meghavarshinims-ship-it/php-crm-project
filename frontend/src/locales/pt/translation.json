@@ -2925,7 +2925,8 @@
       "opportunity_added_successfully": "Oportunidade adicionada com sucesso",
       "pipeline_load_failed": "Falha ao carregar dados do gasoduto",
       "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
-      "label_stages": "Número de Estágios"
+      "label_stages": "Número de Estágios",
+      "no_contact_found": "Nenhum contacto encontrado"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por ficheiro",
