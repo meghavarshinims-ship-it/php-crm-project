@@ -470,7 +470,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   <Label>{t("opportunity.add_opportunity.label_primary_phone_no")}</Label>
                   <PhoneInput
                     country={defaultCountry}
-                    placeholder={t("opportunity.add_opportunity. placeholder_primary_phone_no")}
+                    placeholder={t("opportunity.add_opportunity.placeholder_primary_phone_no")}
                     enableSearch
                     value={formData.phone_no}
                     onChange={(val) => handlePhoneChange(val)}

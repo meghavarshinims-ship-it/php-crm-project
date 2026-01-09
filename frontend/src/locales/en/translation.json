@@ -2838,6 +2838,7 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunities",
+    "loading_users" : "Loading users...",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
     "sucess_pipeline": "Pipeline deleted successfully",
@@ -2845,7 +2846,7 @@
     "share_pipeline": "Share Pipeline",
     "pipeline_added_successfully": "Pipeline added successfully",
     "pipeline_updated_successfully": "Pipeline updated successfully",
-    "search_users": "or search users",
+    "search_users": "or Search Users",
     "save_changes": "Save Changes",
     "header_add_opportunity": "Add Opportunity",
     "filter_apply_failed": "Failed to apply filter ({{error}})",

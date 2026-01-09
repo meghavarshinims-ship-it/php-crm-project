@@ -2828,6 +2828,7 @@
   },
   "opportunity": {
     "header_opportunity": "Oportunidade",
+    "loading_users": "A carregar utilizadores...",
     "delete_pipeline": "Eliminar Gasoduto",
     "alert_pipeline": "Tem a certeza de que pretende eliminar o gasoduto",
     "sucess_pipeline": "Gasoduto eliminado com sucesso",

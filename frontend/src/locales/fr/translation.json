@@ -2760,6 +2760,7 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunité",
+    "loading_users": "Chargement des utilisateurs...",
     "delete_pipeline": "Supprimer le pipeline",
     "alert_pipeline": "Êtes-vous sûr de vouloir supprimer le pipeline ?",
     "sucess_pipeline": "Pipeline supprimé avec succès",
