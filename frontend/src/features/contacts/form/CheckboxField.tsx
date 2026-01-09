@@ -2,14 +2,14 @@ import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/for
 import { Checkbox } from "@/components/ui/checkbox"
 import { CustomFormMessage } from "./FormMessage"
 import type { Contact } from "@/types/contact"
-import type { UseFormReturn, FieldError, Path } from "react-hook-form"
+import type { UseFormReturn, FieldError } from "react-hook-form"
 
 interface Props {
-  name: Path<Contact>
+  name: keyof Contact
   label: string
   form: UseFormReturn<Contact>
   required?: boolean
-  triggerFields?: Path<Contact>[]
+  triggerFields?: (keyof Contact)[]
   onChangeExtra?: (val: boolean) => void
 }
 
@@ -28,9 +28,9 @@ export const CheckboxField = ({
       rules={
         required
           ? {
-            validate: (val: unknown) =>
-              !!val || "This checkbox is required",
-          }
+              validate: (val: unknown) =>
+                !!val || "This checkbox is required",
+            }
           : undefined
       }
       render={({ field, fieldState: { error } }) => (
@@ -46,16 +46,16 @@ export const CheckboxField = ({
                 if (onChangeExtra) {
                   onChangeExtra(!!val)
                 }
-                //     if (name === 'isPreferredRealtor') {
-                //      // setShowPreferredFields(val as boolean)
-                //      form.setValue('isPreferredRealtor', val as boolean)
-                //      if (!val) {
-                //        form.resetField('realtorFirstName')
-                //        form.resetField('realtorLastName')
-                //        form.resetField('realtorEmail')
-                //        form.resetField('realtorPhone')
-                //      }
-                //    }
+            //     if (name === 'isPreferredRealtor') {
+            //      // setShowPreferredFields(val as boolean)
+            //      form.setValue('isPreferredRealtor', val as boolean)
+            //      if (!val) {
+            //        form.resetField('realtorFirstName')
+            //        form.resetField('realtorLastName')
+            //        form.resetField('realtorEmail')
+            //        form.resetField('realtorPhone')
+            //      }
+            //    }
               }}
               className="data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
             />

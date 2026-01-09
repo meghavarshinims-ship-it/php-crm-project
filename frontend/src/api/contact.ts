@@ -312,6 +312,11 @@ export const getNotes = async (id: number, id_type: string, params?: any) => {
   return data
 }
 
+export const getNotesList = async (id: number, id_type: string, params?: any) => {
+  const { data } = await axios.get(`/notes?${id_type}=${id}`, { params })
+  return data.data
+}
+
 export const deleteNote = async (id: number) => {
   const { data } = await axios.delete(`/notes/${id}`)
   return data.data
