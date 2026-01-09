@@ -34,6 +34,9 @@ class OpportunititesExportController extends Controller
             })
             ->latest()
             ->get();
+        if($opportunities->isEmpty()) {
+            return $this->jsonResponse([], 'No opportunities found', 'No opportunities found');
+        }    
 
         if ($request->type == "CSV") {
             return Excel::download(new OpportunityExport(
