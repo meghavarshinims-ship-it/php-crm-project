@@ -125,7 +125,7 @@ export default function RoutePlanner() {
 
     } catch (error) {
       console.error('Error creating route:', error)
-      setAiInsight('Error creating route. Please try again.')
+      setAiInsight(t('route_planner.error_creating_route_message'))
     } finally {
       setIsCalculating(false)
     }
@@ -145,7 +145,7 @@ export default function RoutePlanner() {
       setAiInsight(insight)
     } catch (error) {
       console.error('Error re-optimizing route:', error)
-      setAiInsight('Error re-optimizing route. Please try again.')
+      setAiInsight(t('route_planner.error_re_optimizing_route_message'))
     } finally {
       setIsCalculating(false)
     }
@@ -164,7 +164,7 @@ export default function RoutePlanner() {
     if (!refLead.lat || !refLead.lng || refLead.lat === 0 || refLead.lng === 0) {
       console.log('Lead has no valid coordinates:', refLead.lat, refLead.lng)
       // Import toast at top of file if not already
-      toast.error('This appointment has no location coordinates. Please ensure the contact has a valid address.')
+      toast.error(t('route_planner.appointment_no_location_coordinates'))
       return
     }
 
@@ -221,7 +221,7 @@ export default function RoutePlanner() {
 
     } catch (error) {
       console.error('Error finding nearby:', error)
-      toast.error('Failed to load nearby contacts')
+      toast.error(t('route_planner.error_loading_nearby_contacts'))
       // Fallback to just appointments if API fails
       const nearby = findNearbyLeads(leadId, filteredLeads, 10)
       setNearbyLeads(nearby)

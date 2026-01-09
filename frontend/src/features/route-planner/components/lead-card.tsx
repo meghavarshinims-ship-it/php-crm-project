@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { getTimeWindowInfo, getUrgencyColorClasses } from '../utils/time-window-calculator'
 import { RoutePlan, UserLocation } from '../types'
+import { useTranslation } from 'react-i18next'
 
 interface LeadCardProps {
   lead: Lead
@@ -36,6 +37,7 @@ export function LeadCard({
   dragHandleProps,
 }: LeadCardProps) {
   // Calculate time window info if route exists
+  const { t } = useTranslation()
   const timeWindowInfo =
     route && userLocation
       ? getTimeWindowInfo(lead, route, userLocation)
@@ -128,7 +130,7 @@ export function LeadCard({
                 return (
                   <div className='flex items-center gap-1.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border border-amber-200 dark:border-amber-900/50 shadow-sm shrink-0'>
                     <MapPin className='h-3 w-3' />
-                    <span>Unlocatable</span>
+                    <span>{t('route_planner.unlocatable')}</span>
                   </div>
                 )
               }
@@ -136,7 +138,7 @@ export function LeadCard({
               if (lead.type === 'appointment') {
                 return (
                   <div className='flex items-center gap-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border border-emerald-200 dark:border-emerald-900/50 shadow-sm shrink-0'>
-                    <span>Scheduled</span>
+                    <span>{t('route_planner.scheduled')}</span>
                   </div>
                 )
               }
@@ -152,14 +154,14 @@ export function LeadCard({
                 return (
                   <div className='flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border border-blue-200 dark:border-blue-900/50 shadow-sm shrink-0'>
                     <Navigation className="h-3 w-3" />
-                    <span>{dist < 1 ? '< 1 km' : `${dist.toFixed(1)} km`} from you</span>
+                    <span>{dist < 1 ? '< 1 km' : `${dist.toFixed(1)} km`} {t('route_planner.from_you')}</span>
                   </div>
                 )
               }
 
               return (
                 <div className='flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider border border-blue-200 dark:border-blue-900/50 shadow-sm shrink-0'>
-                  <span>Locatable</span>
+                  <span>{t('route_planner.locatable')}</span>
                 </div>
               )
             })()}
@@ -231,7 +233,7 @@ export function LeadCard({
 
           {timeWindowInfo && route && (
             <div className='text-xs text-slate-500 dark:text-slate-400'>
-              Est. arrival: {timeWindowInfo.estimatedArrival}
+              {t('route_planner.estimated_arrival')}: {timeWindowInfo.estimatedArrival}
             </div>
           )}
 
@@ -248,11 +250,11 @@ export function LeadCard({
                     className='flex items-center gap-1 sm:gap-1.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-colors'
                   >
                     <MapPin className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
-                    <span className='hidden sm:inline'>Find Nearby</span>
+                    <span className='hidden sm:inline'>{t('route_planner.find_nearby')}</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Find nearby leads</p>
+                  <p>{t('route_planner.find_nearby_description')}</p>
                 </TooltipContent>
               </Tooltip>
 
@@ -260,7 +262,7 @@ export function LeadCard({
                 <button
                   onClick={(e) => e.stopPropagation()}
                   className='flex items-center gap-1 sm:gap-1.5 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-400 px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-medium transition-colors'
-                  title="View/Add Notes"
+                  title={t('route_planner.view_add_notes')}
                 >
                   <MessageSquare className='h-3 w-3 sm:h-3.5 sm:w-3.5' />
                 </button>
