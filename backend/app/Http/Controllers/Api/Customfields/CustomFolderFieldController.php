@@ -8,9 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Services\Customfields\CustomFieldsService;
 use Illuminate\Validation\Rule;
 use App\Models\Tenant\Customfields\CustomFolder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class CustomFolderFieldController extends Controller
 {
@@ -35,22 +32,23 @@ class CustomFolderFieldController extends Controller
             'updated_at'
         )->with('customFolder');
 
-        $query->applyFilters($request->all());
+        // if ($request->filled('custom_folder_id')) {
+        //     $query->where('custom_folder_id', $request->custom_folder_id);
+        // }
+
+        // if ($request->filled('key')) {
+        //     $query->where('key', $request->key);
+        // }
 
         $perPage = min((int) $request->get('per_page', 10), 100);
-
-        $data = $query
-            // ->orderBy('sort_order')
-            ->orderBy('id')
-            ->paginate($perPage);
+        $data = $query->orderBy('sort_order')->orderBy('id')->paginate($perPage);
 
         return $this->customFieldsService->jsonResponse(
             \App\Http\Resources\CustomFolderFieldResource::collection($data),
-            'Custom folder fields fetched successfully.',
-            'No custom folder fields found.'
+            "Custom folder fields fetched successfully.",
+            "No custom folder fields found."
         );
     }
-
 
     public function store(Request $request)
     {
@@ -69,10 +67,9 @@ class CustomFolderFieldController extends Controller
             ],
             'label'     => 'required|string|max:191',
             'fields'    => 'required|array',
-            'sort_order' => 'integer'
+            'sort_order'=> 'integer',
+            'deletable' => 'boolean'
         ]);
-        
-        $validated['deletable'] = true;
 
         $field = CustomFolderField::create($validated);
 
@@ -111,7 +108,7 @@ class CustomFolderFieldController extends Controller
             ],
             'label'     => 'sometimes|string|max:191',
             'fields'    => 'sometimes|array',
-            'sort_order' => 'sometimes|integer',
+            'sort_order'=> 'sometimes|integer',
             'deletable' => 'sometimes|boolean'
         ]);
 
@@ -155,191 +152,19 @@ class CustomFolderFieldController extends Controller
 
     public function onlyDeleted(Request $request)
     {
-        $query = CustomFolderField::with('customFolder')->onlyTrashed();
+        $query = CustomFolderField::onlyTrashed();
 
-        $query->applyFilters($request->all());
+        if ($request->filled('custom_folder_id')) {
+            $query->where('custom_folder_id', $request->custom_folder_id);
+        }
 
         $perPage = min((int) $request->get('per_page', 10), 100);
         $data = $query->orderBy('id')->paginate($perPage);
 
         return $this->customFieldsService->jsonResponse(
-            \App\Http\Resources\CustomFolderFieldResource::collection($data),
+            $data,
             'Deleted custom folder fields fetched successfully.',
             'No deleted custom folder fields found.'
         );
-    }
-
-
-    public function bulkUpdate(Request $request)
-    {
-        $fields = $request->all();
-
-        if (!is_array($fields) || empty($fields)) {
-            return $this->customFieldsService->jsonError([], 'Invalid or empty fields data.', 400);
-        }
-
-        $allErrors = [];
-        $updatedFields = [];
-
-        \Illuminate\Support\Facades\DB::beginTransaction();
-
-        try {
-            foreach ($fields as $index => $fieldData) {
-                // Validate existence
-                if (!isset($fieldData['id'])) {
-                    $allErrors[] = [
-                        'index' => $index,
-                        'errors' => ['id' => ['Field ID is required.']]
-                    ];
-                    continue;
-                }
-
-                $field = CustomFolderField::find($fieldData['id']);
-                if (!$field) {
-                    $allErrors[] = [
-                        'index' => $index,
-                        'errors' => ['id' => ['Field not found.']]
-                    ];
-                    continue;
-                }
-
-                // Manual Validation for update
-                $validator = \Illuminate\Support\Facades\Validator::make($fieldData, [
-                    'custom_folder_id' => 'sometimes|exists:tenant.custom_folders,id',
-                    'key' => [
-                        'sometimes',
-                        'string',
-                        'max:191',
-                        Rule::unique(CustomFolderField::class, 'key')
-                            ->ignore($field->id)
-                            ->where(function ($query) use ($fieldData, $field) {
-                                return $query->where('custom_folder_id', $fieldData['custom_folder_id'] ?? $field->custom_folder_id);
-                            })
-                    ],
-                    'label'      => 'sometimes|string|max:191',
-                    'fields'     => 'sometimes|array',
-                    'sort_order' => 'sometimes|integer',
-                    'deletable'  => 'sometimes|boolean'
-                ]);
-
-                if ($validator->fails()) {
-                    $allErrors[] = [
-                        'index' => $index,
-                        'errors' => $validator->errors()
-                    ];
-                    continue;
-                }
-
-                $field->update($validator->validated());
-                $updatedFields[] = $field;
-            }
-
-            if (!empty($allErrors)) {
-                \Illuminate\Support\Facades\DB::rollBack();
-                return $this->customFieldsService->jsonError($allErrors, 'Validation failed for one or more fields.');
-            }
-
-            \Illuminate\Support\Facades\DB::commit();
-
-            return $this->customFieldsService->jsonResponse(
-                $updatedFields,
-                count($updatedFields) . ' custom folder fields updated successfully.',
-                'No custom folder fields updated.'
-            );
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\DB::rollBack();
-            return $this->customFieldsService->jsonError([], 'Bulk update failed: ' . $e->getMessage(), 500);
-        }
-    }
-
-    public function bulkDelete(Request $request)
-    {
-        $validated = $request->validate([
-            'ids' => 'required|array|min:1',
-            'ids.*' => 'integer|exists:tenant.custom_folder_fields,id'
-        ]);
-
-        try {
-            // Check deletable flag
-            $nonDeletableCount = CustomFolderField::whereIn('id', $validated['ids'])
-                ->where('deletable', false)
-                ->count();
-
-            if ($nonDeletableCount > 0) {
-                return $this->customFieldsService->jsonError([], 'Some fields cannot be deleted.', 403);
-            }
-
-            $deletedCount = CustomFolderField::whereIn('id', $validated['ids'])->delete();
-
-            return $this->customFieldsService->jsonResponse(
-                ['deleted_ids' => $validated['ids']],
-                $deletedCount . ' custom folder fields deleted successfully.',
-                'No custom folder fields deleted.'
-            );
-        } catch (\Throwable $e) {
-            return $this->customFieldsService->jsonError([], 'Bulk delete failed: ' . $e->getMessage(), 500);
-        }
-    }
-
-    public function bulkRestore(Request $request)
-    {
-        $validated = $request->validate([
-            'ids' => 'required|array|min:1',
-            'ids.*' => 'integer|exists:tenant.custom_folder_fields,id'
-        ]);
-
-        try {
-            $restoredCount = CustomFolderField::onlyTrashed()
-                ->whereIn('id', $validated['ids'])
-                ->restore();
-
-            return $this->customFieldsService->jsonResponse(
-                ['restored_ids' => $validated['ids']],
-                $restoredCount . ' custom folder fields restored successfully.',
-                'No custom folder fields restored.'
-            );
-        } catch (\Throwable $e) {
-            return $this->customFieldsService->jsonError([], 'Bulk restore failed: ' . $e->getMessage(), 500);
-        }
-    }
-    public function bulkUpdateCustomFolder(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'custom_folder_id' => 'required|exists:tenant.custom_folders,id',
-            'ids'              => 'required|array|min:1',
-            'ids.*'            => 'exists:tenant.custom_folder_fields,id',
-        ]);
-
-        if ($validator->fails()) {
-            return $this->customFieldsService->jsonError(
-                $validator->errors(),
-                'Validation failed.',
-                422
-            );
-        }
-
-        DB::beginTransaction();
-
-        try {
-            $updatedCount = CustomFolderField::whereIn('id', $request->ids)
-                ->update([
-                    'custom_folder_id' => $request->custom_folder_id
-                ]);
-
-            DB::commit();
-
-            return $this->customFieldsService->jsonResponse(
-                ['updated' => $updatedCount],
-                $updatedCount . ' custom folder fields updated successfully.',
-                'No custom folder fields updated.'
-            );
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            return $this->customFieldsService->jsonError(
-                [],
-                'Bulk update failed: ' . $e->getMessage(),
-                500
-            );
-        }
     }
 }
