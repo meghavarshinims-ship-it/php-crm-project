@@ -148,11 +148,11 @@ export default function OpportunitiesTable() {
       try {
         const blob = await downloadOpportunity(
           {
-            type: format.toUpperCase(),
-            pipeline_id: selectedPipeline,
-            search: searchedValue
+            type: format.toUpperCase()
           },
-          { responseType: "blob" }
+          { responseType: "blob" },
+          selectedPipeline,
+          searchedValue.opportunity_name
         );
         const mimeType =
           format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
