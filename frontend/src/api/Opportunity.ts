@@ -163,7 +163,7 @@ export const CreatePiplines = async (payload: any) => {
 };
 
 export const downloadOpportunity = async (body: any, config?: any) => {
-  const { data } = await axios.post(`/export-opportunities`, body, config)
+  const { data } = await axios.post(`/export-opportunities?pipeline_id=${body.pipeline_id}`, body, config)
   return data
 }
 
