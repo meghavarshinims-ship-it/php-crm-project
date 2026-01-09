@@ -1939,7 +1939,8 @@
       "no_opportunities_found": "No se encontraron oportunidades",
       "filter": "Oportunidades filtradas exportadas como archivo CSV",
       "opportunity_added_successfully": "Oportunidad agregada con éxito",
-      "label_stages": "Número de Etapas"
+      "label_stages": "Número de Etapas",
+      "no_contact_found": "No se encontraron contactos"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",

@@ -2934,7 +2934,8 @@
       "opportunity_added_successfully": "Opportunity added successfully",
       "pipeline_load_failed": "Failed to load pipeline data",
       "pipeline_updated_successfully": "Pipeline updated successfully",
-      "label_stages": "Number of Stages"
+      "label_stages": "Number of Stages",
+      "no_contact_found": "No contact found"
     },
     "edit_opportunity": {
       "mb_per_file": " MB per file",

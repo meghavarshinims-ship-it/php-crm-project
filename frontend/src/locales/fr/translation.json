@@ -2854,7 +2854,8 @@
       "no_opportunities_found": "Aucune opportunité trouvée",
       "filter": "Opportunités filtrées exportées en fichier CSV",
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
-      "label_stages": "Nombre d'Étapes"
+      "label_stages": "Nombre d'Étapes",
+      "no_contact_found": "Aucun contact trouvé"
 
     },
     "edit_opportunity": {
