@@ -105,7 +105,6 @@
     "draft": "Rascunho",
     "my_profile": "O Meu Perfil",
     "logout": "Terminar sessão",
-    "at": "às",
     "previous": "Anterior",
     "page": "Página",
     "next": "Seguinte",
@@ -1841,7 +1840,7 @@
       "sunday": "Domingo"
     },
     "email": "email",
-    "send_whatsapp": "Enviar WhatsApp"
+    "send_whatsapp":"Enviar WhatsApp"
   },
   "route_planner": {
     "search_placeholder": "Pesquisar contacto, empresa...",
@@ -2572,6 +2571,7 @@
       "confirmDeleteLot": "Pretende eliminar este lote. Esta ação não pode ser anulada."
     }
   },
+
   "validation": {
     "titleRequired": "Título é obrigatório",
     "titleMinLength": "Título deve ter pelo menos 2 caracteres",
@@ -2646,6 +2646,7 @@
     "desc_template": "Tem certeza que deseja excluir",
     "yes_delete": "Sim, Excluir"
   },
+
   "inbox": {
     "label_inbox": "Caixa de Entrada",
     "label_chat_text_box": "Caixa de Texto do Chat",
@@ -3950,176 +3951,5 @@
     "displayAs": "Exibir como",
     "textToDisplay": "Texto a exibir",
     "webAddress": "Endereço da web (URL)"
-  },
-  "custom_fields": {
-    "title": "Campos Personalizados",
-    "description": "Gerencie campos personalizados e pastas para seus objetos",
-    "add_field": "Adicionar Campo",
-    "add_folder": "Adicionar Pasta",
-    "edit_field": "Editar Campo",
-    "edit_folder": "Editar Pasta",
-    "delete_field": "Excluir Campo",
-    "restore_field": "Restaurar Campo",
-    "export": "Exportar",
-    "search_placeholder": "Pesquisar campos...",
-    "back_to_folders": "Voltar para Pastas",
-    "tabs": {
-      "all_fields": "Todos os Campos",
-      "folders": "Pastas",
-      "deleted_fields": "Campos Excluídos"
-    },
-    "table": {
-      "field_name": "Nome do Campo",
-      "object": "Objeto",
-      "folder": "Pasta",
-      "unique_key": "Chave Única",
-      "created_on": "Criado em",
-      "fields_count": "Campos",
-      "select_all": "Selecionar tudo",
-      "select_row": "Selecionar linha"
-    },
-    "dialog": {
-      "new_field": "Novo Campo Personalizado",
-      "field_configuration": "Configuração do Campo",
-      "new_folder": "Nova Pasta de Campos Personalizados",
-      "field_name_required": "Nome do campo é obrigatório",
-      "label_required": "Rótulo é obrigatório",
-      "object_required": "Objeto é obrigatório",
-      "folder_name_required": "Nome da pasta é obrigatório",
-      "unique_key_required": "A chave única é obrigatória",
-      "unique_key_pattern_error": "Apenas letras minúsculas, números e sublinhados são permitidos",
-      "save": "Salvar",
-      "save_changes": "Salvar Alterações",
-      "cancel": "Cancelar",
-      "back": "Voltar",
-      "next": "Próximo",
-      "saving": "Salvando...",
-      "moving": "Movendo...",
-      "restoring": "Restaurando...",
-      "deleting": "Excluindo...",
-      "move_fields": "Mover Campos",
-      "restore": "Restaurar",
-      "delete": "Excluir"
-    },
-    "field_types": {
-      "text_input": "Entrada de Texto",
-      "single_line": "Linha Única",
-      "multi_line": "Múltiplas Linhas",
-      "text_box_list": "Lista de Caixas de Texto",
-      "values": "Valores",
-      "number": "Número",
-      "phone": "Telefone",
-      "monetary": "Monetário",
-      "choosing_options": "Escolhendo Opções",
-      "dropdown_single": "Suspenso (Único)",
-      "dropdown_multiple": "Suspenso (Múltiplo)",
-      "radio_select": "Seleção por Rádio",
-      "checkbox": "Caixa de Seleção",
-      "date_picker": "Seletor de Data",
-      "others": "Outros",
-      "file_upload": "Upload de Arquivo",
-      "signature": "Assinatura"
-    },
-    "form": {
-      "field_name": "Nome do Campo",
-      "field_name_placeholder": "Digite o nome do campo",
-      "field_label": "Rótulo do Campo",
-      "field_key_readonly": "Chave do Campo (Somente leitura)",
-      "object": "Objeto",
-      "object_placeholder": "Selecione o objeto",
-      "placeholder": "Espaço reservado",
-      "placeholder_placeholder": "Digite o texto do espaço reservado",
-      "group": "Grupo",
-      "group_placeholder": "Digite o nome do grupo",
-      "folder_name": "Nome da Pasta",
-      "folder_name_placeholder": "Digite o nome da pasta",
-      "options": "Opções",
-      "add_option": "Adicionar Opção",
-      "option_name": "Nome da opção",
-      "allow_custom_values": "Permitir valores personalizados",
-      "target_folder": "Pasta de Destino",
-      "target_folder_placeholder": "Selecione uma pasta",
-      "required_field": "Campo Obrigatório",
-      "protected": "Protegido",
-      "allow_deletion": "Permitir exclusão (pasta personalizada)"
-    },
-    "empty_state": {
-      "no_fields": "Nenhum Campo Personalizado Encontrado",
-      "no_fields_description": "Crie seu primeiro campo personalizado para começar a coletar informações adicionais de seus contatos, oportunidades e muito mais.",
-      "no_folders": "Nenhuma Pasta Encontrada",
-      "no_folders_description": "Crie pastas para organizar seus campos personalizados em grupos lógicos.",
-      "no_deleted": "Nenhum Campo Excluído",
-      "no_deleted_description": "Quando você excluir campos personalizados, eles aparecerão aqui e poderão ser restaurados.",
-      "create_field": "Criar Campo Personalizado",
-      "create_folder": "Criar Pasta"
-    },
-    "bulk_actions": {
-      "selected": "{{count}} campo selecionado",
-      "selected_plural": "{{count}} campos selecionados",
-      "bulk_actions": "Ações em Massa",
-      "move_to_folder": "Mover para Pasta",
-      "move_to_folder_title": "Mover {{count}} campo(s) para pasta",
-      "move_to_folder_description": "Selecione uma pasta para mover os campos selecionados.",
-      "export_selected": "Exportar Selecionados",
-      "delete_selected": "Excluir Selecionados",
-      "clear_selection": "Limpar Seleção",
-      "delete_confirm_title": "Excluir {{count}} campo(s)?",
-      "delete_confirm_description": "Tem certeza de que deseja excluir os {{count}} campo(s) selecionado(s)? Esta ação os moverá para a guia Campos Excluídos, onde poderão ser restaurados mais tarde.",
-      "restore_confirm_title": "Restaurar {{count}} campo(s)?",
-      "restore_confirm_description": "Tem certeza de que deseja restaurar os {{count}} campo(s) selecionado(s)? Isso os moverá de volta para a guia Todos os Campos."
-    },
-    "messages": {
-      "field_created": "Campo criado com sucesso",
-      "field_updated": "Campo atualizado com sucesso",
-      "field_deleted": "Campo excluído com sucesso",
-      "field_restored": "Campo restaurado com sucesso",
-      "folder_created": "Pasta criada com sucesso",
-      "folder_updated": "Pasta atualizada com sucesso",
-      "folder_deleted": "Pasta excluída com sucesso",
-      "unique_key_copied": "Chave única copiada para a área de transferência",
-      "create_failed": "Falha ao criar campo",
-      "update_failed": "Falha ao atualizar campo",
-      "delete_failed": "Falha ao excluir campo",
-      "restore_failed": "Falha ao restaurar campo",
-      "bulk_delete_success": "{{count}} campo(s) movidos para a lixeira com sucesso",
-      "bulk_restore_success": "{{count}} campo(s) restaurados com sucesso",
-      "bulk_move_success": "{{count}} campo(s) movidos com sucesso",
-      "bulk_delete_failed": "Falha ao excluir campos",
-      "bulk_restore_failed": "Falha ao restaurar campos",
-      "bulk_move_failed": "Falha ao mover campos",
-      "folder_created_failed": "Falha ao criar pasta",
-      "folder_updated_failed": "Falha ao atualizar pasta",
-      "folder_deleted_failed": "Falha ao excluir pasta",
-      "folder_restored": "Pasta restaurada com sucesso",
-      "folder_restored_failed": "Falha ao restaurar pasta",
-      "load_folders_failed": "Falha ao carregar pastas",
-      "protected_fields_error": "Não é possível excluir {{count}} campo(s) protegidos. Desmarque-os primeiro."
-    },
-    "delete_confirm": {
-      "title": "Tem certeza?",
-      "description": "Isso excluirá o campo personalizado \"{{fieldName}}\". Você pode restaurá-lo na guia Campos Excluídos.",
-      "folder_title": "Tem certeza absoluta?",
-      "folder_description": "Esta ação não pode ser desfeita. Isso excluirá permanentemente a pasta \"{{name}}\" e removerá seus dados de nossos servidores.",
-      "cancel": "Cancelar",
-      "delete": "Excluir",
-      "restore": "Restaurar"
-    },
-    "preview": {
-      "title": "Visualização",
-      "description": "É assim que o campo aparecerá nos formulários",
-      "label": "Rótulo do Campo",
-      "select_option": "Selecione uma opção",
-      "option": "Opção {{count}}",
-      "item": "Item {{count}}",
-      "checkbox_label": "Marque esta caixa",
-      "file_upload_help": "Clique para carregar ou arraste e solte",
-      "signature_help": "Assine aqui",
-      "no_preview": "Nenhuma pré-visualização disponível"
-    },
-    "objects": {
-      "contact": "Contato",
-      "opportunity": "Oportunidade",
-      "account": "Conta"
-    }
   }
 }

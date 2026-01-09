@@ -24,11 +24,6 @@ class CustomFolder extends Model
         'deletable' => 'boolean',
         'type' => CustomFolderType::class
     ];
-    public function newEloquentBuilder($builder)
-    {
-        return new \App\Builders\CustomFolderBuilder($builder);
-    }
-
     public function customFolderFields()
     {
         return $this->hasMany(CustomFolderField::class, 'custom_folder_id', 'id');

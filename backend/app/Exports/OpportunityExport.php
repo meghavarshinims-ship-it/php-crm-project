@@ -22,10 +22,11 @@ class OpportunityExport implements FromCollection, WithHeadings
         $data = [];
 
         foreach ($this->opportunities as $opportunity) {
+            // dd($opportunity);
             $tags = $opportunity->tags->pluck('name')->implode(', ');
 
             $data[] = [
-                "contact_name" => $opportunity->contact_name,
+                "contact_name" => $opportunity->contact->first_name,
                 "email" => $opportunity->email ?? '-',
                 "phone_no" => $opportunity->phone_no ?? '-',
                 "opportunity_name" => $opportunity->opportunity_name,
