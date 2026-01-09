@@ -5,9 +5,9 @@ import TableToolbar from './TableToolbar'
 import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
-import { getCurrentEmployee, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData } from '@/api/Opportunity'
+import { getCurrentEmployee, getOpportunityByPage, getPipelineByPage } from '@/api/Opportunity'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
-import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
@@ -241,6 +241,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
 
     // ✅ Only fetch on initial load
     useEffect(() => {
+        // ✅ Only fetch on initial load
         const initializeData = async () => {
             setLoading(true);
             try {
@@ -345,11 +346,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         page={page}
                         setPage={setPage}
                         onLoadingChange={setIsPaginationLoading}
-                        fetchMeta={async (currentFilters) => {
-                            const params = buildOpportunityParams(currentFilters);
-                            const res = await getOpportunityMetaData(params, i18n.language);
-                            return res as MetaShape;
-                        }}
+                        usePageMeta={true}
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
@@ -401,11 +398,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         page={page}
                         setPage={setPage}
                         onLoadingChange={setIsPaginationLoading}
-                        fetchMeta={async (currentFilters) => {
-                            const params = buildPipelineParams(currentFilters);
-                            const res = await getPipelineMetaData(params, i18n.language);
-                            return res as MetaShape;
-                        }}
+                        usePageMeta={true}
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);

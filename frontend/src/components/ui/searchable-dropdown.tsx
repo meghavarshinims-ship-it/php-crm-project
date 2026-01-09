@@ -37,6 +37,9 @@ export interface SearchableSelectProps {
   allowAdd?: boolean
   addNewLabel?: string
   onAddNew?: (searchQuery: string) => void
+  // Extended props
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export function SearchableSelect({
@@ -54,8 +57,14 @@ export function SearchableSelect({
   allowAdd = false,
   addNewLabel = 'Add new',
   onAddNew,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
 }: SearchableSelectProps) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
   const [isCreating, setIsCreating] = React.useState(false)
@@ -248,11 +257,19 @@ export function SearchableMultiSelect({
   searchResults = [],
   isLoading = false,
   debounceMs = 300,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
 }: Omit<SearchableSelectProps, 'value' | 'onValueChange'> & {
   value?: string[]
   onValueChange?: (value: string[]) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
 
@@ -409,13 +426,13 @@ export function SearchableMultiSelect({
                           )}
                         /> */}
                         <div
-                            className={cn(
-                                "mr-2 flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
-                            )}
+                          className={cn(
+                            "mr-2 flex h-4 w-4 min-w-4 items-center justify-center rounded border border-[var(--crm-btn-color)] text-[var(--crm-btn-color)] bg-white",
+                          )}
                         >
-                            {isSelected && (
-                                <Check className="scale-125 bg-white rounded border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]" />
-                            )}
+                          {isSelected && (
+                            <Check className="scale-125 bg-white rounded border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]" />
+                          )}
                         </div>
                         {option.label}
                       </CommandItem>

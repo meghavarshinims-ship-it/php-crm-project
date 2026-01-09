@@ -208,9 +208,9 @@ export function AddOpportunityDialog({
   // )
   const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
- /* const selectedPipeline = useOpportunitiesStore(
-    (state) => state.selectedPipeline
-  )*/
+  /* const selectedPipeline = useOpportunitiesStore(
+     (state) => state.selectedPipeline
+   )*/
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
@@ -434,30 +434,39 @@ export function AddOpportunityDialog({
   }
 
   useEffect(() => {
-    const loadData = async () => {
-      await Promise.allSettled([
-        safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
-        safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
-        safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
-        // safeFetch(getEmployees, setEmployees),
-        // safeFetch(getSources, setSources),
-      ])
-    }
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+    if (open) {
+      const loadData = async () => {
+        await Promise.allSettled([
+          safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
+          safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
+          safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
+          // safeFetch(getEmployees, setEmployees),
+          // safeFetch(getSources, setSources),
+        ])
       }
+      loadData()
     }
-    detectUserCountry()
-    loadData()
-  }, [i18n.language])
+  }, [open, i18n.language]) // Added open to dependency array
+
+  useEffect(() => {
+    // Only detect country if open to save resources? Or maybe fine to do once. 
+    // User didn't specify country API. Keeping it separate or inside open check is safer.
+    if (open) {
+      const detectUserCountry = async () => {
+        try {
+          const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
+          const data = await resp.json()
+          if (data?.country) {
+            const detected = String(data.country).toLowerCase()
+            setDefaultCountry(detected || 'in')
+          }
+        } catch {
+          console.warn('IP-based detection failed, falling back to server location')
+        }
+      }
+      detectUserCountry()
+    }
+  }, [open])
 
   useEffect(() => {
     if (statuses.length > 0) {
@@ -964,22 +973,30 @@ export function AddOpportunityDialog({
               </section>
             </div>
 
-            <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
-              <DialogClose asChild>
+            <div className='bg-background sticky bottom-0 z-10 w-full border-t border-gray-200 px-6 py-4'>
+              <div className='flex items-center justify-end gap-2'>
+                <DialogClose asChild>
+                  <Button
+                    variant='outline'
+                    className='border-gray-300 text-gray-700'
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </DialogClose>
                 <Button
-                  variant='outline'
-                  className=''
-                  onClick={resetForm}
+                  onClick={handleSubmit}
+                  className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white'
                 >
-                  {t("common.cancel")}
+                  {loading ? (
+                    <div className='flex items-center gap-2'>
+                      <div className='h-4 w-4 animate-spin rounded-full border-b-2 border-white'></div>
+                      {t("common.saving")}
+                    </div>
+                  ) : (
+                    t("common.save")
+                  )}
                 </Button>
-              </DialogClose>
-              <Button
-                className=' bg-[var(--crm-btn-color)]'
-                onClick={handleSubmit}
-              >
-                {t("common.submit")}
-              </Button>
+              </div>
             </div>
           </div>
         </FormProvider>

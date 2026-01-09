@@ -29,7 +29,7 @@ interface Props<TRow = any> {
     setPage: (p: number) => void;
 
     // functions to fetch meta & page data
-    fetchMeta: (filters?: any) => Promise<MetaShape | null>;
+    fetchMeta?: (filters?: any) => Promise<MetaShape | null>;
     fetchPage: (page: number, filters?: any) => Promise<{ data: any[]; meta: any; links: any }>;
 
     // optional callback to receive transformed page data
@@ -45,6 +45,9 @@ interface Props<TRow = any> {
 
     // ✅ NEW: Add filters prop to track when filters change
     filters?: any;
+
+    // ✅ NEW: Option to use meta from page response instead of separate query
+    usePageMeta?: boolean;
 }
 
 export function DataTableNewPagination<TRow = any>({
@@ -58,6 +61,7 @@ export function DataTableNewPagination<TRow = any>({
     moduleKey = "datatable",
     children,
     filters,
+    usePageMeta = false,
 }: Props<TRow>) {
     const { t } = useTranslation();
     const [pageSize, setPageSize] = useState<number | null>(null);
@@ -80,9 +84,10 @@ export function DataTableNewPagination<TRow = any>({
     // fetch meta - ✅ Add filters and pageSize to query key
     const metaQuery = useQuery({
         queryKey: [moduleKey, "meta", filters, pageSize],
-        queryFn: () => fetchMeta(combinedFilters), // ✅ Pass combinedFilters
+        queryFn: () => fetchMeta ? fetchMeta(combinedFilters) : Promise.resolve(null), // ✅ Pass combinedFilters
         staleTime: 1000 * 60 * 2,
         refetchOnWindowFocus: false,
+        enabled: !!fetchMeta && !usePageMeta, // ✅ Disable if using page meta
     });
 
     // fetch current page rows - ✅ Add filters and pageSize to query key
@@ -111,7 +116,7 @@ export function DataTableNewPagination<TRow = any>({
         }
     }, [pageQuery.isLoading, pageQuery.isFetching, onLoadingChange]);
 
-    const meta: MetaShape | null = metaQuery.data ?? null;
+    const meta: MetaShape | null = usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null);
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
     const currentPerPage = meta?.meta?.per_page ?? 10;

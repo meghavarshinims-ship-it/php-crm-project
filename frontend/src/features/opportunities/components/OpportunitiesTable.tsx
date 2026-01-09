@@ -23,7 +23,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
@@ -84,7 +84,7 @@ export default function OpportunitiesTable() {
     const setTabsValue = useOpportunitiesStore((state) => state.setTabsValue)
     const viewValue = useOpportunitiesStore((state) => state.viewValue)
     const setViewValue = useOpportunitiesStore((state) => state.setViewValue)
-    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const navigate = useNavigate()
@@ -95,29 +95,17 @@ export default function OpportunitiesTable() {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const { i18n } = useTranslation();
-      const { t } = useTranslation();
+    const { t } = useTranslation();
 
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
 
-    // Fetch opportunities using TanStack Query
-    const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
-        queryKey: ['opportunities',  i18n.language, searchedValue],
-        queryFn: async () => {
-            const opps = await getOpportunity(searchedValue, i18n.language);
-            return opps;
-        },
-        staleTime: 1000 * 60 * 5, // 5 minutes
-        refetchOnWindowFocus: false,
-        placeholderData: keepPreviousData,
-    })
-
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines',  i18n.language],
+        queryKey: ['pipelines', i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines ({}, i18n.language);
+            const pipes = await getPipelines({}, i18n.language);
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -125,13 +113,7 @@ export default function OpportunitiesTable() {
     })
 
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
-
-    // Update store when data changes
-    useEffect(() => {
-        if (opportunitiesData) {
-            setOpportunitiesData(opportunitiesData);
-        }
-    }, [opportunitiesData, setOpportunitiesData]);
+    const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
         if (pipelineData && pipelineData.length > 0) {
@@ -142,11 +124,11 @@ export default function OpportunitiesTable() {
         }
     }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
-    const loading = isLoadingOpportunities || isLoadingPipelines;
+    const loading = isLoadingPipelines;
 
     const handleDirectExport = async () => {
         try {
-            const data = opportunitiesData
+            const data = await getOpportunity(searchedValue, i18n.language);
 
             if (!data || data.length === 0) {
                 toast.error(t("opportunity.no_opportunities_to_export"), { duration: 3000 })
@@ -171,7 +153,7 @@ export default function OpportunitiesTable() {
 
             // Add data rows with only selected columns
             for (const row of data) {
-                const values = columnsToExport.map((header) => {
+                const values = columnsToExport.map((header: string) => {
                     const val = row[header]
                     // escape quotes and commas safely 
                     if (typeof val === 'string') {
@@ -341,8 +323,6 @@ export default function OpportunitiesTable() {
             ) : viewValue === "list" ? (
                 <ListView
                     tabsValue={tabsValue}
-                    opportunitiesData={opportunitiesData}
-                    pipelineData={pipelineData}
                     setViewValue={setViewValue}
                 />
             ) : (
