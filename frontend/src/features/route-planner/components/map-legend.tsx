@@ -1,4 +1,7 @@
+import { useTranslation } from "react-i18next"
+
 export function MapLegend() {
+  const { t } = useTranslation()
   return (
     <div className='absolute bottom-2 right-2 sm:bottom-4 sm:right-4 z-[1000] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg rounded-lg p-3 sm:p-4 min-w-[140px] sm:min-w-[180px]'>
       <div className='space-y-3'>
@@ -11,7 +14,7 @@ export function MapLegend() {
             </svg>
           </div>
           <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>
-            Current Location
+            {t('route_planner.current_location')}
           </span>
         </div>
 
@@ -30,7 +33,7 @@ export function MapLegend() {
             </svg>
           </div>
           <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>
-            Scheduled Appointments
+            {t('route_planner.scheduled_appointments')}
           </span>
         </div>
       </div>
