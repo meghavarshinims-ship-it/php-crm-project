@@ -7,6 +7,7 @@ import { getSavedRoute, createSavedRoute } from '../api/saved-routes'
 import { toast } from '@/lib/toast-utils'
 import { useGeocodedContacts, GeocodedContact } from '../api/geocoded-contacts'
 import { useGeolocation } from './use-geolocation'
+import { useTranslation } from 'react-i18next'
 
 export type MapType = 'standard' | 'satellite' | 'street'
 
@@ -27,7 +28,7 @@ export function useRoutePlanner() {
   const [nearbyLeads, setNearbyLeads] = useState<NearbyLead[]>([])
   const [showNearbyPanel, setShowNearbyPanel] = useState(false)
   const [isSearchingNearby, setIsSearchingNearby] = useState(false)
-
+  const { t } = useTranslation()
   // Fetch appointments with +/- 1 day buffer to handle timezone shifts
   const { data: rawAppointments, isLoading } = useListAppointments({
     start_date: format(subDays(targetDate, 1), 'MM-dd-yyyy'),
@@ -228,10 +229,10 @@ export function useRoutePlanner() {
         order: orderedIds,
       })
       setAiInsight('Loaded saved route.')
-      toast.success('Route loaded successfully')
+      toast.success(t('route_planner.route_loaded_successfully'), {duration: 3000})
     } catch (error) {
       console.error('Failed to load route:', error)
-      toast.error('Failed to load saved route')
+      toast.error(t('route_planner.failed_to_load_saved_route'), {duration: 3000})
     } finally {
       setIsCalculating(false)
     }

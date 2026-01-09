@@ -1903,7 +1903,20 @@
     "delete_route": "Eliminar rota",
     "delete_route_confirm": "Tem a certeza de que deseja eliminar esta rota? Esta ação não pode ser desfeita.",
     "save_route_dialog_desc": "Salvar esta rota para uso futuro",
-    "save_route_dialog_title": "Salvar rota"
+    "save_route_dialog_title": "Salvar rota",
+    "filter_date": "Filtrar por data",
+    "route_loaded_successfully": "Rota carregada com sucesso",
+    "failed_to_load_saved_route": "Falha ao carregar rota salva",
+    "route_saved_successfully": "Rota salva com sucesso",
+    "failed_to_save_route": "Falha ao salvar rota",
+    "route_renamed_successfully": "Rota renomeada com sucesso",
+    "failed_to_rename_route": "Falha ao renomear rota",
+    "route_deleted_successfully": "Rota eliminada com sucesso",
+    "failed_to_delete_route": "Falha ao eliminar rota",
+    "optimization_service_unavailable": "Serviço de otimização indisponível. Usando pedido padrão.",
+    "location_permission_denied": "Permissão de localização negada. Usando localização padrão.",
+    "location_information_is_unavailable": "Informações de localização indisponíveis.",
+    "location_request_timed_out": "A requisição para obter a localização do usuário expirou."
   },
   "whatsapp": {
     "business": "WhatsApp Business",
