@@ -112,7 +112,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                     <div className="flex items-center justify-between">
                         <h4 className="font-medium text-sm flex items-center gap-2">
                             <MessageSquare className="h-4 w-4 text-primary" />
-                            {t('route_planner.add_note', 'Add Note')}
+                            {t('common.add_note', 'Add Note')}
                         </h4>
                         <Button
                             variant="ghost"
@@ -150,12 +150,12 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                         </div>
                     ) : (
                         <p className="text-xs text-muted-foreground italic py-2">
-                            {t('route_planner.no_notes', 'No notes yet')}
+                            {t('opportunity.notes.no_notes', 'No notes yet')}
                         </p>
                     )}
 
                     <Textarea
-                        placeholder={t('route_planner.note_placeholder', 'Enter your note here...')}
+                        placeholder={t('contact.details.client_notes_tab.enter_notes_placeholder', 'Enter your note here...')}
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         className="min-h-[80px] resize-none"
