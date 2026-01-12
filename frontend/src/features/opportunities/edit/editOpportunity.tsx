@@ -3219,7 +3219,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   onValueChange={field.onChange}
                   label={
                     <Label className='mb-0'>
-                      {t("opportunity.edit_opportunity.opportunity_source")}
+                      {t("opportunity.add_opportunity.label_source")}
                     </Label>
                   }
                 />

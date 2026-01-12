@@ -45,8 +45,7 @@ export interface CustomField {
     sort_order?: number;
     deletable?: boolean;
     custom_folder_id?: number;
-    object: string;
-    field_name: string;
+
 }
 
 // ✅ Updated Folder interface to match your API

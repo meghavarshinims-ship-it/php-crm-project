@@ -1,6 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
 import { Mail, MailOpen } from "lucide-react";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import { useTranslation } from "react-i18next"
 import { useRef } from "react";
@@ -34,6 +35,10 @@ interface Props {
   onToggleRead: (emailId: number, isRead: boolean) => void;
   onToggleFavorite: (emailId: number) => void;
   readUpdatingIds: Set<number>;
+  hasConnectedAccounts?: boolean;
+  hasNextPage?: boolean;
+  activeTab?: string;
+  onTabChange?: (val: string) => void;
 }
 export default function EmailStatustab({
   emails,
@@ -43,11 +48,17 @@ export default function EmailStatustab({
   isFetchingMore,
   onToggleRead,
   readUpdatingIds,
-  onToggleFavorite
-  // setShowCompose, // 👈 add this
+  onToggleFavorite,
+  hasConnectedAccounts = true,
+  hasNextPage,
+  activeTab = 'all',
+  onTabChange,
 }: Props) {
-  const unreadEmails = emails.filter((email) => !email.is_read);
+  // const unreadEmails = emails.filter((email) => !email.is_read); // Removed client-side filter
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { identifier } = useParams({ strict: false }) as { identifier: string };
+
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -67,10 +78,14 @@ export default function EmailStatustab({
     <div className="relative w-full">
       {/* 📌 Tabs Layout */}
       <Tabs
-        defaultValue="all"
+        value={activeTab} // Controlled
         className="w-full"
-        onValueChange={() => setSelectedEmail(null)} // clear selected email when switching tabs
+        onValueChange={(val) => {
+            onTabChange?.(val);
+            // setSelectedEmail(null); // Handled in parent
+        }} 
       >
+        {hasConnectedAccounts && (
         <TabsList className="border-b rounded-none border-[#E2E2E2] py-0 px-3 bg-white grid grid-cols-2 w-full">
           <TabsTrigger
             value="all"
@@ -110,6 +125,7 @@ export default function EmailStatustab({
             <span>{t("inbox.compose")}</span>
           </button> */}
         </TabsList>
+        )}
 
         {/* All Emails */}
         <TabsContent value="all">
@@ -135,13 +151,37 @@ export default function EmailStatustab({
               Array.from({ length: 1 }).map((_, idx) => (
                 <EmailRowSkeleton key={`skeleton-${idx}`} />
               ))}
+            
+            {/* Fallback Load More Button */}
+            {!isFetchingMore && hasNextPage && (
+             <div className="w-full text-center py-4">
+               <button 
+                 onClick={() => onLoadMore?.()}
+                 className="text-sm text-blue-600 hover:underline cursor-pointer"
+               >
+                 {t("common.load_more") || "Load More"}
+               </button>
+             </div>
+            )}
+
             {emails.length === 0 && (
               <div className="mt-40">   {/* 20px = 1.25rem (approx) */}
-                <EmptyCardState
-                  // imageSrc={EmptyNoEmail}
-                  title={t("inbox.inbox_title")}
-                  description={t("inbox.inbox_desc")}
-                />
+                {!hasConnectedAccounts ? (
+                   <EmptyCardState
+                    title={t("inbox.emails_not_configured") || "Mail Account not Configured"}
+                    description={t("inbox.connect_account_desc") || "Please connect your email account to view and send emails."}
+                    primaryButton={{ 
+                        label: t('inbox.go_to_integration') || "Go to Integration", 
+                        onClick: () => navigate({ to: '/$identifier/integrations', params: { identifier } }) 
+                    }}
+                  />
+                ) : (
+                  <EmptyCardState
+                    // imageSrc={EmptyNoEmail}
+                    title={t("inbox.inbox_title")}
+                    description={t("inbox.inbox_desc")}
+                  />
+                )}
               </div>
             )}
           </div>
@@ -152,10 +192,12 @@ export default function EmailStatustab({
         <TabsContent value="unread">
           <div
             className="overflow-y-auto"
+            ref={listRef}
+            onScroll={handleScroll}
             style={{ maxHeight: "calc(100vh - 281px)" }}
           >
-            {unreadEmails.length > 0 ? (
-              unreadEmails.map((email) => (
+            {/* Render 'emails' because it IS the unread list when this tab is active */}
+            {emails.length > 0 && emails.map((email) => (
                 <EmailCard
                   className="fade-in"
                   key={email.id}
@@ -166,23 +208,44 @@ export default function EmailStatustab({
                   onToggleFavorite={onToggleFavorite}
                   isUpdating={readUpdatingIds.has(email.id)}
                 />
-              ))
-            ) : (
-              !isFetchingMore && (
-                <div className="mt-40">
-                  <EmptyCardState
-                    title={t("inbox.inbox_title")}
-                    description={t("inbox.inbox_desc")}
-                  />
-                </div>
-              )
-            )}
-
-            {/* 🔄 Skeletons while fetching more inbox emails */}
+              ))}
+            
             {isFetchingMore &&
               Array.from({ length: 1 }).map((_, idx) => (
                 <EmailRowSkeleton key={`unread-skeleton-${idx}`} />
               ))}
+             
+             {/* Fallback Load More Button */}
+            {!isFetchingMore && hasNextPage && (
+             <div className="w-full text-center py-4">
+               <button 
+                 onClick={() => onLoadMore?.()}
+                 className="text-sm text-blue-600 hover:underline cursor-pointer"
+               >
+                 {t("common.load_more") || "Load More"}
+               </button>
+             </div>
+            )}
+
+             {emails.length === 0 && !isFetchingMore && (
+                <div className="mt-40">
+                  {!hasConnectedAccounts ? (
+                     <EmptyCardState
+                        title={t("inbox.emails_not_configured") || "Mail Account not Configured"}
+                        description={t("inbox.connect_account_desc") || "Please connect your email account to view and send emails."}
+                        primaryButton={{ 
+                            label: t('inbox.go_to_integration') || "Go to Integration", 
+                            onClick: () => navigate({ to: '/$identifier/integrations', params: { identifier } }) 
+                        }}
+                      />
+                  ) : (
+                    <EmptyCardState
+                      title={t("contact.details.email_tab.no_unread")}
+                      description={t("contact.details.email_tab.no_inbox_description")}
+                    />
+                  )}
+                </div>
+            )}
           </div>
         </TabsContent>
 

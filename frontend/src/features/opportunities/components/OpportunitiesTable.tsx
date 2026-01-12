@@ -21,6 +21,7 @@ import TableToolbar from './OpportunitiesTable/TableToolbar'
 import {
     Tooltip,
     TooltipContent,
+    TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
@@ -300,14 +301,24 @@ export default function OpportunitiesTable() {
                                     currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                                     onFieldsUpdate={updateFieldsConfiguration}
                                 />
-                                <Button
-                                    variant="default"
-                                    size="icon"
-                                    onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
-                                    className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
-                                >
-                                    <CirclePlus className="h-4 w-4" />
-                                </Button>
+                                
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                variant="default"
+                                                size="icon"
+                                                onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                                                className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
+                                            >
+                                                <CirclePlus className="h-4 w-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.header_add_opportunity")}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
                             </div>
                         )
                     )

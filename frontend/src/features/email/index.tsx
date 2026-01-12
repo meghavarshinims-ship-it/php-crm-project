@@ -1,15 +1,16 @@
 import { FC, useState, useEffect, useMemo } from 'react'
-import { Mail, MessageCircle, Search } from 'lucide-react'
+import { Mail, MessageCircle, Search, RotateCw } from 'lucide-react'
+import { useInfiniteEmails, emailKeys } from '@/hooks/queries/useEmailQueries'
+import { useQueryClient, InfiniteData } from "@tanstack/react-query"
 import {
-  getInboxEmail,
+  // getInboxEmail, // Removed
   // sentEmail,
   markAsReadEmail,
   ThreadEmail,
-  // getSmsType,
   getListMessage,
   fetchContactEmails,
+  getConnectedAccounts,
 } from '@/api/emailApi'
-import { usePermissionStore } from '@/stores/permissionStore'
 import { PageHeader } from '@/components/ui/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Main } from '@/components/layout/main'
@@ -18,21 +19,24 @@ import EmailSearch from './EmailSearch'
 import EmailStatustab from './EmailStatustab'
 import EmailViewer from './EmailTxtEditort'
 import SentEmailViewer from './sentemailcard'
-import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
+import { useNavigate, useParams } from '@tanstack/react-router' // 👈 Add this
 import { fallBackColorClasses } from '@/components/common-table/columns/opportunitiesColumns'
 import WhatsAppIcon from '@/assets/WhatsAppIcon.png'
 import MessageIcon from '@/assets/messageicon.png'
 import { updateEmailLog } from '@/api/contact'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import EmptyNoEmail from "@/assets/Contact/1email.png"
+import EmptyNoText from "@/assets/Contact/6notext.svg" // 👈 Add this import
 import { useNotifications } from '@/hooks/use-notifications'
 import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
 import { useTranslation } from "react-i18next"
-
+import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
 import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useContactQueries'
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
+
+import { useConnectionStatusStore } from '@/stores/connectionStatus'
 
 type Email = {
   id: number
@@ -52,8 +56,9 @@ type Email = {
 
 const Email: FC = () => {
   const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
 
-  const [inboxEmails, setInboxEmails] = useState<Email[]>([])
+  // const [inboxEmails, setInboxEmails] = useState<Email[]>([]) // Replaced by hook
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState<'email' | 'chat'>('email')
@@ -63,25 +68,34 @@ const Email: FC = () => {
   const [activeChat, setActiveChat] = useState<Chat | null>(null)
   const { chatUnreadCount, emailUnreadCount }: any = useNotifications()
   // const [imgError, setImgError] = useState(false)
-  const [isLoadingEmails, setIsLoadingEmails] = useState(false)
+
   const [isLoadingChats, setIsLoadingChats] = useState(false)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
   const [deleteEmailId, setDeleteEmailId] = useState<number | null>(null);
+
   const [isLoadingEmailDetails, setIsLoadingEmailDetails] = useState(false);
+  const [emailFilter, setEmailFilter] = useState<'all' | 'unread'>('all');
   const [activeEmailFromSwitcher, setActiveEmailFromSwitcher] = useState<string | null>(null);
   const [contactId, setContactId] = useState<number>(1);
   const [contactData, setContactData] = useState<any>(null);
   const setChatsLoading = useContactStore((state) => state.setChatsLoading)
-  const [inboxPage, setInboxPage] = useState(1);
-  const [hasMoreInbox, setHasMoreInbox] = useState(true);
-  const [isFetchingMore, setIsFetchingMore] = useState(false);
+  // const [inboxPage, setInboxPage] = useState(1);
+  // const [hasMoreInbox, setHasMoreInbox] = useState(true);
+  // const [isFetchingMore, setIsFetchingMore] = useState(false);
+  // const [hasConnectedAccounts, setHasConnectedAccounts] = useState(true); // Replaced by derived state 
   const [readUpdatingIds, setReadUpdatingIds] = useState<Set<number>>(new Set());
+
+  const navigate = useNavigate() // 👈 Add hooks
+  const { identifier } = useParams({ strict: false }) as { identifier: string }
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
   const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp,i18n.language);
   const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp,i18n.language);
 
+
+  const { twilioConnectionStatus, whatsAppConnectionStatus } = useConnectionStatusStore()
+  const hasChatConnections = twilioConnectionStatus || whatsAppConnectionStatus
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -95,7 +109,33 @@ const Email: FC = () => {
     loggable: any
     type: string
     loggable_id: number
+ 
   }
+
+  const [connectedAccounts, setConnectedAccounts] = useState<any[]>([]);
+  const [isLoadingConnections, setIsLoadingConnections] = useState(true); // 👈 New loading state
+  const [isManualRefetching, setIsManualRefetching] = useState(false); // 👈 Manual refresh state
+  const hasConnectedAccounts = connectedAccounts.length > 0;
+
+  // 👇 Add this useEffect to fetch accounts
+  useEffect(() => {
+    const checkConnections = async () => {
+      try {
+        const accounts = await getConnectedAccounts();
+        if (Array.isArray(accounts)) {
+          setConnectedAccounts(accounts);
+        } else {
+            setConnectedAccounts([]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch connected accounts", error);
+        setConnectedAccounts([]);
+      } finally {
+        setIsLoadingConnections(false); // 👈 Stop loading
+      }
+    };
+    checkConnections();
+  }, [i18n.language]); // Added language dependency if needed, or keep empty if global
 
   useEffect(() => {
     if (activeChat?.id != null) {
@@ -111,6 +151,43 @@ const Email: FC = () => {
     setActiveEmailFromSwitcher(null)
   }, [activeChat])
 
+    // Fetch Emails using Infinite Query
+  const {
+    data: emailData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: isInboxLoading,
+    // isRefetching: isRefetchingEmails, // Removed unused variable
+    refetch: refetchEmails
+  } = useInfiniteEmails(
+    activeEmailFromSwitcher ?? undefined,
+    i18n.language,
+    activeTab === 'email',
+    emailFilter === 'unread' ? 0 : undefined, // Pass unread filter
+    searchTerm // 👈 Pass search term
+  );
+
+  const inboxEmails = useMemo(() => {
+    return emailData?.pages.flatMap((page) => page.data) || [];
+  }, [emailData]);
+
+  // If we have emails, we effectively have an account (or history), so show the UI
+  // useEffect(() => {
+  //   if (inboxEmails.length > 0 && !hasConnectedAccounts) {
+  //     setHasConnectedAccounts(true);
+  //   }
+  // }, [inboxEmails.length, hasConnectedAccounts]);
+
+  // No derived state for showing UI anymore; we rely strictly on hasConnectedAccounts
+  
+  // ...
+  
+  // ...
+
+  // Scroll down to render logic
+
+
   useEffect(() => {
     if (activeTab === 'chat') {
       setIsLoadingChats(true)
@@ -121,67 +198,12 @@ const Email: FC = () => {
         .finally(() => {
           setIsLoadingChats(false)
         })
-    } else if (activeTab === 'email') {
-      const fetchEmails = async () => {
-        setIsLoadingEmails(true)
-        try {
-          await refreshEmails()
-        } catch (err) {
-          console.error('Error fetching emails:', err)
-        } finally {
-          setIsLoadingEmails(false)
-        }
-      }
-
-      fetchEmails()
     }
   }, [activeTab])
 
 
-  const refreshEmails = async () => {
-    setIsLoadingEmails(true);
-    try {
-      const res = await getInboxEmail(
-        activeEmailFromSwitcher ?? undefined,
-        i18n.language,
-        1
-      );
-
-      setInboxEmails(res.data);
-      setInboxPage(1);
-      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
-    } catch (err) {
-      console.error("Inbox load failed:", err);
-    } finally {
-      setIsLoadingEmails(false);
-    }
-  };
-
-  const loadMoreInboxEmails = async () => {
-    if (!hasMoreInbox || isFetchingMore) return;
-
-    setIsFetchingMore(true);
-
-    try {
-      const nextPage = inboxPage + 1;
-
-      console.log("📥 Loading inbox page:", nextPage);
-
-      const res = await getInboxEmail(
-        activeEmailFromSwitcher ?? undefined,
-        i18n.language,
-        nextPage
-      );
-
-      setInboxEmails((prev) => [...prev, ...res.data]);
-      setInboxPage(nextPage);
-      setHasMoreInbox(res.meta.current_page < res.meta.last_page);
-    } catch (err) {
-      console.error("Load more inbox failed:", err);
-    } finally {
-      setIsFetchingMore(false);
-    }
-  };
+  // Removed manual refreshEmails and loadMoreInboxEmails functions
+  // They are replaced by refetchEmails and fetchNextPage
 
   useEffect(() => {
     if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
@@ -195,22 +217,18 @@ const Email: FC = () => {
     return formateMessageLog(messages);
   }, [isWhatsApp, smsMessages, whatsappMessages]);
 
-  useEffect(() => {
-    refreshEmails()
-  }, [i18n.language])
+  // Removed explicit language refresh effect as hook handles it
+  // useEffect(() => {
+  //   refreshEmails()
+  // }, [i18n.language])
 
   // Email type stage
-  const permission = usePermissionStore((state) => state.permissions)
+  // const permission = usePermissionStore((state) => state.permissions)
 
 
-  const filterEmails = (emails: Email[]) =>
-    emails.filter(
-      (e) =>
-        e.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        e.body.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-
-  const filteredInbox = filterEmails(inboxEmails)
+  // Removed client-side filtering as it's handled by the server now
+  // const filterEmails = ...
+  // const filteredInbox = filterEmails(inboxEmails)
 
   const handleSelectEmail = async (email: Email | null) => {
     setShowCompose(false);
@@ -237,11 +255,35 @@ const Email: FC = () => {
 
         await markAsReadEmail(email.id, email.connected_email);
 
-        setInboxEmails((prev) =>
-          prev.map((e) =>
-            e.id === email.id ? { ...e, is_read: true } : e
-          )
-        );
+        await markAsReadEmail(email.id, email.connected_email);
+        
+        // Update Query Cache
+        // Update BOTH 'All' (undefined) and 'Unread' (0) caches optimistically
+        const filtersToUpdate = [undefined, 0];
+        
+        filtersToUpdate.forEach((filterIsRead) => {
+          queryClient.setQueryData<InfiniteData<any>>(
+            emailKeys.inbox(activeEmailFromSwitcher ?? undefined, i18n.language, filterIsRead, searchTerm),
+            (oldData) => {
+              if (!oldData) return oldData;
+              return {
+                ...oldData,
+                pages: oldData.pages.map((page) => ({
+                  ...page,
+                  data: page.data.map((e: Email) =>
+                    e.id === email.id ? { ...e, is_read: true } : e
+                  ),
+                })),
+              };
+            }
+          );
+        });
+        
+        // Still invalidate to ensure eventual consistency
+        queryClient.invalidateQueries({ queryKey: emailKeys.all });
+        
+        // Invalidate other views (e.g. if we are on Unread, invalidate All, and vice versa)
+        queryClient.invalidateQueries({ queryKey: emailKeys.all });
       }
     } catch (err) {
       console.error("Failed to open email:", err);
@@ -259,11 +301,32 @@ const Email: FC = () => {
     setReadUpdatingIds((prev) => new Set(prev).add(emailId));
 
     try {
-      setInboxEmails((prev) =>
-        prev.map((e) =>
-          e.id === emailId ? { ...e, is_read: isRead } : e
-        )
-      );
+      // Update BOTH 'All' (undefined) and 'Unread' (0) caches optimistically
+      const filtersToUpdate = [undefined, 0];
+
+      filtersToUpdate.forEach((filterIsRead) => {
+        queryClient.setQueryData<InfiniteData<any>>(
+          emailKeys.inbox(activeEmailFromSwitcher ?? undefined, i18n.language, filterIsRead, searchTerm),
+          (oldData) => {
+            if (!oldData) return oldData;
+            return {
+              ...oldData,
+              pages: oldData.pages.map((page) => ({
+                ...page,
+                data: page.data.map((e: Email) =>
+                  e.id === emailId ? { ...e, is_read: isRead } : e
+                ),
+              })),
+            };
+          }
+        );
+      });
+      
+      // Invalidate everything to ensure consistency across tabs
+      queryClient.invalidateQueries({ queryKey: emailKeys.all });
+      
+      // Invalidate everything to ensure consistency across tabs
+      queryClient.invalidateQueries({ queryKey: emailKeys.all });
 
       setSelectedEmail((prev) =>
         prev?.id === emailId ? { ...prev, is_read: isRead } : prev
@@ -279,13 +342,27 @@ const Email: FC = () => {
   };
 
   const onToggleFavorite = (emailId: number) => {
-    setInboxEmails((prev) =>
-      prev.map((email) =>
-        email.id === emailId
-          ? { ...email, is_favorite: !email.is_favorite }
-          : email
-      )
-    );
+    // Update Query Cache for favorite
+    // Update BOTH 'All' (undefined) and 'Unread' (0) caches optimistically
+    const filtersToUpdate = [undefined, 0];
+
+    filtersToUpdate.forEach((filterIsRead) => {
+      queryClient.setQueryData<InfiniteData<any>>(
+        emailKeys.inbox(activeEmailFromSwitcher ?? undefined, i18n.language, filterIsRead, searchTerm),
+        (oldData) => {
+          if (!oldData) return oldData;
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page) => ({
+              ...page,
+              data: page.data.map((e: Email) =>
+                e.id === emailId ? { ...e, is_favorite: !e.is_favorite } : e
+              ),
+            })),
+          };
+        }
+      );
+    });
 
     // also update selected email if open
     setSelectedEmail((prev) =>
@@ -294,6 +371,17 @@ const Email: FC = () => {
         : prev
     );
   };
+
+  // Auto-refresh every 30 seconds
+  useEffect(() => {
+    if (activeTab !== 'email') return;
+
+    const interval = setInterval(() => {
+      refetchEmails();
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [activeTab, activeEmailFromSwitcher, i18n.language]);
 
   return (
     <>
@@ -355,71 +443,86 @@ const Email: FC = () => {
                   </TabsList>
 
                   <div className='flex w-[428px] flex-col bg-white'>
-                    <Tabs
-                      defaultValue='inbox'
-                      value={emailSubTab}
-                      onValueChange={(val) => {
-                        setEmailSubTab(val as 'inbox' | 'sent')
-                        setSelectedEmail(null)
-                      }}
-                      className='flex h-full flex-col gap-0'
-                    >
-                      {/* Email Sub Tabs Header */}
-                      {/* <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 pt-4 pb-2">
-                        <TabsList className="w-full flex justify-between bg-gray-100 rounded-lg p-1">
-                          <TabsTrigger
-                            value="inbox"
-                            className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
-                          >
-                            Inbox
-                          </TabsTrigger>
-                          <TabsTrigger
-                            value="sent"
-                            className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
-                          >
-                            Sent
-                          </TabsTrigger>
-                        </TabsList>
-                      </div> */}
-
-                      {/* Search + Compose */}
-                      {permission.includes('email.add') && (
-                        <div className='pt-3'>
-                          <EmailSearch
-                            searchTerm={searchTerm}
-                            setSearchTerm={setSearchTerm}
-                          />
-                        </div>
-                      )}
-
-                      {/* Email List */}
-                      {/* Email List */}
-                      <div className='flex-1 overflow-auto'>
-                        {isLoadingEmails ? (
-                          <EmailListSkeleton />
-                        ) : emailSubTab === 'inbox' ? (
-                          <EmailStatustab
-                            emails={filteredInbox}
-                            selectedEmail={selectedEmail}
-                            setSelectedEmail={handleSelectEmail}
-                            isFetchingMore={isFetchingMore}
-                            onLoadMore={loadMoreInboxEmails}
-                            setShowCompose={setShowCompose}
-                            onToggleRead={handleToggleRead}
-                            onToggleFavorite={onToggleFavorite}
-                            readUpdatingIds={readUpdatingIds}
-                          />
-                        ) : (
-                          <SentEmailViewer
-                            sentEmails={[]}
-                            setSelectedEmail={(email: Email) =>
-                              setSelectedEmail(email)
-                            }
-                            searchTerm={searchTerm}
-                          />
-                        )}
+                    {/* Sidebar Content */}
+                    {isLoadingConnections ? (
+                       <EmailListSkeleton />
+                    ) : !hasConnectedAccounts ? (
+                      <div className="mt-40">
+                        <EmptyCardState
+                          title={t("inbox.emails_not_configured") || "Mail Account not Configured"}
+                          description={t("inbox.connect_account_desc") || "Please connect your email account to view and send emails."}
+                          
+                        />
                       </div>
-                    </Tabs>
+                    ) : (
+                      <Tabs
+                        defaultValue='inbox'
+                        value={emailSubTab}
+                        onValueChange={(val) => {
+                          setEmailSubTab(val as 'inbox' | 'sent')
+                          setSelectedEmail(null)
+                        }}
+                        className='flex h-full flex-col gap-0'
+                      >
+                        {/* Search + Compose */}
+                        <div className='pt-3 flex gap-2'>
+                          <div className='flex-1'>
+                            <EmailSearch
+                              searchTerm={searchTerm}
+                              setSearchTerm={setSearchTerm}
+                            />
+                          </div>
+                          <button
+                            onClick={async () => {
+                              setIsManualRefetching(true);
+                              await refetchEmails();
+                              setIsManualRefetching(false);
+                            }}
+                            className='p-2 rounded-md border border-gray-300 hover:bg-gray-100 text-gray-600'
+                            title={t("common.refresh") || "Refresh"}
+                          >
+                            <RotateCw className={`h-5 w-5 ${isManualRefetching ? 'animate-spin' : ''}`} />
+                          </button>
+                        </div>
+
+                        {/* Email List */}
+                        <div className='flex-1 overflow-auto'>
+                          {isInboxLoading && !isFetchingNextPage && inboxEmails.length === 0 ? (
+                            <EmailListSkeleton />
+                          ) : emailSubTab === 'inbox' ? (
+                            <EmailStatustab
+                              emails={inboxEmails} // 👈 Use server items directly
+                              selectedEmail={selectedEmail}
+                              setSelectedEmail={handleSelectEmail}
+                              isFetchingMore={isFetchingNextPage}
+                              hasNextPage={hasNextPage}
+                              onLoadMore={() => {
+                                if (hasNextPage) fetchNextPage();
+                              }}
+                              setShowCompose={setShowCompose}
+                              onToggleRead={handleToggleRead}
+                              onToggleFavorite={onToggleFavorite}
+                              
+                              readUpdatingIds={readUpdatingIds}
+                              hasConnectedAccounts={hasConnectedAccounts}
+                              activeTab={emailFilter}
+                              onTabChange={(val) => {
+                                  setEmailFilter(val as 'all' | 'unread');
+                                  setSelectedEmail(null);
+                              }}
+                            />
+                          ) : (
+                            <SentEmailViewer
+                              sentEmails={[]}
+                              setSelectedEmail={(email: Email) =>
+                                setSelectedEmail(email)
+                              }
+                              searchTerm={searchTerm}
+                            />
+                          )}
+                        </div>
+                      </Tabs>
+                    )}
                   </div>
                 </div>
                 <div className='flex flex-1 overflow-hidden'>
@@ -427,7 +530,7 @@ const Email: FC = () => {
 
                   {/* Right Section - Email Content */}
                   <div className='relative flex-1 overflow-y-auto bg-gray-50'>
-                    {isLoadingEmails ? (
+                    {isInboxLoading && !isFetchingNextPage || isLoadingConnections ? ( // 👈 Check connection loading
                       <EmailViewerSkeleton />
                     ) : showCompose ? (
                       <div className='w-full h-full'>
@@ -437,44 +540,67 @@ const Email: FC = () => {
                     ) : isLoadingEmailDetails ? (
                       <EmailViewerSkeleton />
                     ) : selectedEmail ? (
-                      <div className='w-full h-full'>
-                        <EmailViewer
-                          selectedEmail={selectedEmail}
-                          onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
-                          onCompose={() => setShowCompose(true)}
-                          onDelete={(id) => {
-                            setDeleteEmailId(Number(id));
-                            setOpenConfirmDelete(true);
-                          }}
 
-                          onStar={async (id: any, isStarred) => {
-                            setIsLoadingEmails(true)
-                            await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0 })
-                            await fetchContactEmails({ limit: 50, search: "", page: 1 })
-                            setIsLoadingEmails(false)
-                          }}
-                        />
-                        {deleteEmailId !== null && (
-                          <ConfirmDeleteMailLog
-                            open={openConfirmDelete}
-                            setOpen={setOpenConfirmDelete}
-                            deleteMailId={deleteEmailId}
-                            refreshData={async () => {
-                              await refreshEmails();
-                              setSelectedEmail(null);
-                              setDeleteEmailId(null);
-                            }}
-                          />
-                        )}
-                      </div>
+                      (() => {
+                        const isConnected = connectedAccounts.some(
+                          (acc) => acc.connected_account === selectedEmail.connected_email
+                        );
+
+                        return (
+                          <div className='w-full h-full'>
+                            <EmailViewer
+                              selectedEmail={selectedEmail}
+                              hasConnectedAccount={isConnected} // 👈 Pass connection status
+                              onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
+                              onCompose={() => setShowCompose(true)}
+                              onDelete={(id) => {
+                                setDeleteEmailId(Number(id));
+                                setOpenConfirmDelete(true);
+                              }}
+    
+                              onStar={async (id: any, isStarred) => {
+                                 // setIsLoadingEmails(true)
+                                await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0 })
+                                await fetchContactEmails({ limit: 50, search: "", page: 1 })
+                                 // setIsLoadingEmails(false)
+                                 refetchEmails()
+                              }}
+                            />
+                            {deleteEmailId !== null && (
+                              <ConfirmDeleteMailLog
+                                open={openConfirmDelete}
+                                setOpen={setOpenConfirmDelete}
+                                deleteMailId={deleteEmailId}
+                                refreshData={async () => {
+                                  await refetchEmails();
+                                  setSelectedEmail(null);
+                                  setDeleteEmailId(null);
+                                }}
+                              />
+                            )}
+                          </div>
+                        );
+                      })()
                     ) : (
                       <div className='h-full text-base text-gray-400'>
-                        <EmptyCardState
-                          imageSrc={EmptyNoEmail}
-                          title={t("inbox.empty_card_title")}
-                          description={t("inbox.empty_card_desc")}
-                          primaryButton={{ label: t('common.compose'), onClick: () => setShowCompose(true) }}
-                        />
+                        {!hasConnectedAccounts ? (
+                           <EmptyCardState
+                            imageSrc={EmptyNoEmail}
+                            title={t("inbox.emails_not_configured") || "Mail Account not Configured"}
+                            description={t("inbox.connect_account_desc") || "Please connect your email account to view and send emails."}
+                            primaryButton={{ 
+                                label: t('inbox.go_to_integration') || "Go to Integration", 
+                                onClick: () => navigate({ to: '/$identifier/integrations', params: { identifier } }) 
+                            }}
+                          />
+                        ) : (
+                          <EmptyCardState
+                            imageSrc={EmptyNoEmail}
+                            title={t("inbox.empty_card_title")}
+                            description={t("inbox.empty_card_desc")}
+                            primaryButton={{ label: t('common.compose'), onClick: () => setShowCompose(true) }}
+                          />
+                        )}
                       </div>
                     )}
                   </div>
@@ -519,6 +645,7 @@ const Email: FC = () => {
                       </TabsList>
                     </div>
                     {/* Header - Fixed */}
+                    {hasChatConnections && (
                     <div className="shrink-0 border-b border-gray-200 px-3 pb-4">
                       <div className="relative"> {/* <-- make parent relative */}
                         <input
@@ -529,12 +656,24 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
+                    )}
                     <div className='max-h-[calc(100vh-230px)] w-[452px] flex-1 overflow-y-auto'>
+                      {hasChatConnections && (
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
+                      )}
                       {isLoadingChats ? (
                         <ChatListSkeleton />
+                      ) : !hasChatConnections ? (
+                        <div className="mt-40">
+                             <EmptyCardState
+                                
+                              title={t("inbox.chat_not_configured") || "Chat Account not Configured"}
+                              description={t("inbox.connect_chat_desc") || "Please connect your chat account to view and send messages."}
+                              
+                            />
+                        </div>
                       ) : (chatDetails.map((chat: any) => (
                         <div
                           key={chat.id}
@@ -597,6 +736,19 @@ const Email: FC = () => {
                     </div>
                   </div>
                   <div className='flex-col w-full max-h-[calc(100vh-210px)]'>
+                    {!hasChatConnections ? (
+                      <div className='h-full flex items-center justify-center'>
+                         <EmptyCardState
+                            imageSrc={EmptyNoText}
+                            title={t("inbox.chat_not_configured") || "Chat Account not Configured"}
+                            description={t("inbox.connect_chat_desc") || "Please connect your chat account to view and send messages."}
+                            primaryButton={{
+                              label: t('inbox.go_to_integration') || "Go to Integration",
+                              onClick: () => navigate({ to: '/$identifier/integrations', params: { identifier } })
+                            }}
+                          />
+                      </div>
+                    ) : (
                     <ChatSection
                       isWhatsApp={isWhatsApp}
                       initialMessages={messageLogsData || []}
@@ -607,6 +759,7 @@ const Email: FC = () => {
                       hasNextPage={false}
                       isFetchingNextPage={false}
                     />
+                    )}
                   </div>
                 </div>
               </TabsContent>

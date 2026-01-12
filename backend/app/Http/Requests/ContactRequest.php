@@ -46,13 +46,15 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "required",
+                    "nullable",
+                    "required_without:phone_no",
                     "email:rfc,dns",
                     Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
                 ],
                 "phone_no" => [
+                    "nullable",
+                    "required_without:email",
                     "min:5",
-                    // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                     Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
                 ],
                 "phone_number_country_code" => [
@@ -216,9 +218,16 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "nullable"],
+                    "nullable",
+                    "required_without:phone_no",
+                    "email:rfc,dns",
+                    Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
+                ],
                 "phone_no" => [
-                    "nullable"
+                    "nullable",
+                    "required_without:email",
+                    "min:5",
+                    Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
                 ],
                 "phone_number_country_code" => [
                     "nullable"
@@ -408,6 +417,19 @@ class ContactRequest extends FormRequest
             $rules["is_business_email_verified"] = ["nullable", "boolean"];
         }
          return $rules;
+    }
+
+    /**
+     * Get the error messages for the defined validation rules.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'email.required_without' => 'Either Email Address or Primary Number is required.',
+            'phone_no.required_without' => 'Either Email Address or Primary Number is required.',
+        ];
     }
 
     public function getContactPayload()
