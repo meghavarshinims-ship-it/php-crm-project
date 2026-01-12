@@ -141,7 +141,7 @@ export default function CalendarManagement() {
   // const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className='min-h-screen bg-gray-50 p-2'>
+    <div className='min-h-screen  p-2'>
       <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
@@ -230,7 +230,7 @@ export default function CalendarManagement() {
         <div className='rounded-lg bg-white shadow'>
           <div className='overflow-x-auto'>
             <table className='w-full'>
-              <thead className='border-b bg-gray-50'>
+              <thead className='border-b hover:bg-[#E7EBF5] bg-[#F3F4F8]'>
                 <tr>
                   <th className='w-12 px-4 py-3'>
                     <Checkbox
@@ -453,7 +453,7 @@ const TableRow = ({
   return (
     <tr
       key={calendar.id}
-      className='cursor-pointer hover:bg-gray-50'
+      className='cursor-pointer hover:bg-[#E7EBF5]'
       onClick={() =>
         router.navigate({
           to: '/$identifier/calendar/$id',
