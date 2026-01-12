@@ -86,8 +86,7 @@ export interface ContactFormValues {
         owner_id: number | null,
         dob: string | null,
         source_url: string | null,
-    }
-
+    } | any
 }
 
 export interface SelectOption {

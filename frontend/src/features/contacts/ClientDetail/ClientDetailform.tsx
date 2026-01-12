@@ -391,7 +391,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // }
 
         // Set all custom fields at once
-        form.setValue('custom_fields', customFieldsData as any);
+        const obj = contact?.custom_fields;
+        form.setValue(`custom_fields`, customFieldsData);
+        for (const key in obj) {
+            form.setValue(`custom_fields.${key}`, obj[key] as any);
+        }
 
     }, [contact]);
 
