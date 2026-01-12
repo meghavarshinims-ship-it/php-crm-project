@@ -230,6 +230,20 @@ class EmailIntegrationController extends Controller
                 ->where('account_identifier', 'email')
                 ->distinct()
                 ->count('connected_account');
+
+            // Check if the same email is already connected
+            $alreadyConnected = Integration::where('master_id', $employeeId)
+                ->where('connected_account', $gmailEmail)
+                ->exists();
+
+            if ($alreadyConnected) {
+                Log::warning('Gmail email already connected for this employee', [
+                    'employee_id' => $employeeId,
+                    'email' => $gmailEmail,
+                    'tenant' => $tenantIdentifier
+                ]);
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('This email is already connected. Multiple account connection is not allowed for the same email.'));
+            }
             
             // Set provider name
             $providerName = $existingCount === 0 

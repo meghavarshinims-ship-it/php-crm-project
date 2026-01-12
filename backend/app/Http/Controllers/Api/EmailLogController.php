@@ -258,40 +258,31 @@ class EmailLogController extends Controller
 
     public function thread(Request $request, EmailLog $emailLog)
     {
-        $provider = EmailLog::getProvider($request);
+       // $provider = EmailLog::getProvider($request);
         
-        //  Log::error('Email Log Provider', [
-        //         $provider,$emailLog->provider
-        //     ]);
-
-        // if ($emailLog->provider !== $provider) {
-        //     return apiResponse(404, "Email not found for provider {$provider}");
-        // }
- $lang = $request->input('lang', 'en');
-    
-    // Force translation if not English, or use request parameter
-    if ($lang !== 'en' && !$request->has('translation')) {
-        $request->merge(['translation' => true]);
-    }
+         $lang = $request->input('lang', 'en');
+            
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $request->merge(['translation' => true]);
+        }
 
         $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-        $thread = EmailLog::where('provider', $provider)
-            ->where(function ($q) use ($parentEmail) {
+        $thread = EmailLog::where(function ($q) use ($parentEmail) {
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
             ->first();
 
-        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+       /* $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
         if (!$thread) {
             return apiResponse(
                 404,
                 'Email thread not found',
                 null
             );
-        }
+        }*/
             
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
+        return apiResponse(200, "Email thread retrieved successfully", new EmailLogResource($thread));
     }
 
     /**
