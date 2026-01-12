@@ -30,12 +30,13 @@ class OpportunityRequest extends FormRequest
                 Rule::exists("tenant.contacts", "id")->whereNull("deleted_at"),
             ],
             "email" => [
-                "required",
+                "nullable",
+                "required_without:phone_no",
                 "email:rfc,dns",
             ],
             "phone_no" => [
                 "nullable",
-                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
+                "required_without:email",
             ],
             "country_code" => [
                 "nullable",
@@ -165,5 +166,11 @@ class OpportunityRequest extends FormRequest
         }
 
         return Opportunity::where("opportunity_stage_id", $this->opportunity_stage_id)->latest('id')->value('order') + 1;
+    public function messages(): array
+    {
+        return [
+            'email.required_without' => 'Either Email Address or Primary Number is required.',
+            'phone_no.required_without' => 'Either Email Address or Primary Number is required.',
+        ];
     }
 }
