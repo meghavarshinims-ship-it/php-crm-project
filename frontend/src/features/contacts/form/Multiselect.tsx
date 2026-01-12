@@ -8,7 +8,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronDown, PlusCircle } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
-import type { FieldError, UseFormReturn } from "react-hook-form"
+import type { FieldError, UseFormReturn, Path } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
 import { Label } from "@radix-ui/react-label"
@@ -26,8 +26,8 @@ interface MultiSelectFieldProps {
   placeholder: string
   options: SelectOption[]
   form: UseFormReturn<Contact>
-  openDropdown: keyof Contact | null
-  setOpenDropdown: (name: keyof Contact | null) => void
+  openDropdown: string | null
+  setOpenDropdown: (name: string | Path<Contact> | null) => void
   addNewTag?: boolean
   setOpenDialog?: any
 }
