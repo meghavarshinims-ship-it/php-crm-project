@@ -99,16 +99,8 @@ class OpportunityRequest extends FormRequest
         ];
 
         if ($this->isMethod('PUT')) {
-            $rules['email'] = [
-                'nullable',
-                'email:rfc,dns',
-            ];
 
-            $rules['phone_no'] = [
-                "nullable",
-                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-            ];
-
+            
             $rules["attachments.*"] = [
                 "nullable",
                 'file',
