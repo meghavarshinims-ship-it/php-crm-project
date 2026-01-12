@@ -52,6 +52,7 @@ class EmailLogController extends Controller
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
         ->where('status', EmailLog::STATUS_RECEIVED)
+ 
         ->whereIn('id', function ($q) {
             $q->selectRaw('MAX(id)')
               ->from('email_logs')
@@ -608,8 +609,11 @@ class EmailLogController extends Controller
             $provider = isset($request->provider)? $request->provider:'';
            
             $integration = Integration::on('tenant')
-            ->where('account_identifier','email')
-            ->where('master_id',$master_id)
+            ->whereIn('account_identifier', ['email', 'imap_smtp'])
+            ->where(function($q) use ($master_id) {
+                $q->where('master_id', $master_id)
+                  ->orWhere('master_id', 0);
+            })
             ->when($provider, function ($query) use ($provider) {
                 $query->where("provider", "like",$provider."%");
             })
@@ -622,8 +626,11 @@ class EmailLogController extends Controller
                 $active_email = '';
                 if(empty($employee->active_gmail)){
                     $connected_integration = Integration::on('tenant')
-                    ->where('account_identifier','email')
-                    ->where('master_id',$master_id)
+                      ->whereIn('account_identifier', ['email', 'imap_smtp'])
+                    ->where(function($q) use ($master_id) {
+                        $q->where('master_id', $master_id)
+                          ->orWhere('master_id', 0);
+                    })
                     ->whereNotNull('connected_account')
                     ->orderBy('id', 'asc')
                     ->first();
@@ -631,9 +638,18 @@ class EmailLogController extends Controller
                 }else{
                     $active_email = $employee->active_gmail;
                 }
+
+                $config = json_decode($value->value, true);
+                $displayName = $employee->full_name;
+                if (!empty($value->email_name)) {
+                    $displayName = $value->email_name;
+                } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
+                    $displayName = $config['mail_from_name'];
+                }
+
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => !empty($value->email_name)?DynamicTranslator::auto_translate($value->email_name,$lang):DynamicTranslator::auto_translate($employee->full_name,$lang),
+                    'name' => DynamicTranslator::auto_translate($displayName, $lang),
                     "image"=> '',
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
