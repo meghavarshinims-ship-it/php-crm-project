@@ -49,8 +49,8 @@ class CalendarAppointmentResource extends JsonResource
                 'status'            => $this->status,
 
                 // Use refactorDateTimezone function
-                'start_time'        => $startFormatted,
-                'end_time'          => $endFormatted,
+                'start_time'        => $this->start_time,
+                'end_time'          =>  $this->end_time,
 
                 'additional_info'   => !empty($this->additional_info) ? DynamicTranslator::auto_translate($this->additional_info, $lang) : $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
@@ -62,7 +62,7 @@ class CalendarAppointmentResource extends JsonResource
                 'reminder_before_minutes' => $this->reminder_before_minutes,
                 'user_timezone'     => $this->user_timezone,
                 'reminder_type'     => $this->reminder_type,
-                'person_address'     => $this->person_address ?? null,
+                'person_address'     =>  !empty($this->person_address) ? DynamicTranslator::auto_translate($this->person_address,$lang) : $this->person_address,
                 'calendar'          => new CalendarResource($this->whenLoaded('calendar')),
                 'team_member'       => new EmployeeResource($this->whenLoaded('teamMember')),
                 'contact'           => new ContactResource($this->whenLoaded('contact')),
@@ -83,8 +83,8 @@ class CalendarAppointmentResource extends JsonResource
                 'status'            => $this->status,
 
                 // Use refactorDateTimezone function
-                'start_time'        => $startFormatted,
-                'end_time'          => $endFormatted,
+                'start_time'        => $this->start_time,
+                'end_time'          => $this->end_time,
 
                 'additional_info'   => $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',

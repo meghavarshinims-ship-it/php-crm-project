@@ -41,6 +41,7 @@ class NotesController extends Controller
                 'note',
                 'created_at',
                 'updated_at',
+                'agent_id'
             ])
             ->when($request->contact_id, fn ($q) =>
                 $q->where('contact_id', $request->contact_id)
@@ -51,6 +52,7 @@ class NotesController extends Controller
             // Only eager load REAL relationships
             ->with([
                 'contact:id,first_name,last_name',
+                'agent:id,first_name,last_name',
             ])
             ->latest('updated_at')
             ->paginate($limit);

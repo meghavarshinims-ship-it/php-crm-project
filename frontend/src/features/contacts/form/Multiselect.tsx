@@ -8,7 +8,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronDown, PlusCircle } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
-import type { FieldError, UseFormReturn, Path } from "react-hook-form"
+import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
 import { Label } from "@radix-ui/react-label"
@@ -21,13 +21,13 @@ interface SelectOption {
 }
 
 interface MultiSelectFieldProps {
-  name: Path<Contact>
+  name: keyof Contact
   label: string
   placeholder: string
   options: SelectOption[]
   form: UseFormReturn<Contact>
-  openDropdown: Path<Contact> | null
-  setOpenDropdown: (name: Path<Contact> | null) => void
+  openDropdown: keyof Contact | null
+  setOpenDropdown: (name: keyof Contact | null) => void
   addNewTag?: boolean
   setOpenDialog?: any
 }
@@ -101,7 +101,7 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
+          <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
               {["tag", "tags"].includes(name) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}

@@ -156,8 +156,7 @@ class OpportunityResource extends JsonResource
                     ? refactorDateTimezone($this->updated_at, "M d, Y h:i a")
                     : null,
 
-                "created_by" => $this->getCreatedBy($lang),
-                "custom_fields" => $this->custom_fields ?? [],
+                "created_by" => $this->getCreatedBy($lang) // ✅ FIXED: Added $lang parameter
             ];
         } else {
             // Detailed view with translation
@@ -293,8 +292,7 @@ class OpportunityResource extends JsonResource
                     ? refactorDateTimezone($this->updated_at, "M d, Y h:i a")
                     : null,
 
-                "created_by" => $this->getCreatedBy($lang),
-                "custom_fields" => $this->custom_fields ?? [],
+                "created_by" => $this->getCreatedBy($lang) // ✅ FIXED: Added $lang parameter
             ];
         }
     }

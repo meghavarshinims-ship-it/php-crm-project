@@ -16,11 +16,10 @@ export interface SaveRoutePayload {
   }[]
 }
 
-export const listSavedRoutes = async (params?: { route_date?: string }) => {
+export const listSavedRoutes = async (params?: { route_date?: string, lang?: string }) => {
   const { data } = await axios.get('/saved-routes', { params })
   return data.data
 }
-
 export const getSavedRoute = async (id: string | number) => {
   const { data } = await axios.get(`/saved-routes/${id}`)
   return data.data

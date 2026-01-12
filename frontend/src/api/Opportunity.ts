@@ -162,8 +162,15 @@ export const CreatePiplines = async (payload: any) => {
   }
 };
 
-export const downloadOpportunity = async (body: any, config?: any) => {
-  const { data } = await axios.post(`/export-opportunities`, body, config)
+export const downloadOpportunity = async (body: any, config?: any, pipeline_id?: number, opportunity_name?: string) => {
+  const queryParams = new URLSearchParams();
+  if (pipeline_id) {
+    queryParams.append('pipeline_id', pipeline_id.toString());
+  }
+  if (opportunity_name) {
+    queryParams.append('search', opportunity_name);
+  }
+  const { data } = await axios.post(`/export-opportunities?${queryParams.toString()}`, body, config)
   return data
 }
 
@@ -223,8 +230,8 @@ export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", },
 };
 
 
-export const getSourcesById = async (id: number, lang?: string) => {
-  const { data } = await axios.get(`/lead-sources/${id}`, { params: { lang } });
+export const getSourcesById = async (id: number) => {
+  const { data } = await axios.get(`/lead-sources/${id}`);
   return data.data;
 }
 

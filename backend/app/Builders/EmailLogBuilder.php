@@ -14,22 +14,31 @@ class EmailLogBuilder extends Builder
             return $this->get();
         }
 
-        return $this->paginate($limit);
+        return $this->cursorPaginate($limit);
     }
 
-    public function whereSubject($subject)
+    public function whereSearch($search)
     {
-        return $this->where(function ($query) use ($subject) {
-            $query->where('subject', 'LIKE', '%' . $subject . '%');
-        });
+        return $this->whereRaw(
+            "MATCH(subject, body, to_email, connected_email) AGAINST(? IN BOOLEAN MODE)", 
+            [$search . '*']
+        );
     }
 
     public function applyFilters(array $filters)
     {
         $filters = collect($filters);
 
+        if ($filters->get('search')) {
+            $this->whereSearch($filters->get('search'));
+        }
+
         if ($filters->get('subject')) {
             $this->whereSubject($filters->get('subject'));
+        }
+
+        if ($filters->has('is_read') && !is_null($filters->get('is_read'))) {
+            $this->where('is_read', $filters->get('is_read'));
         }
 
         return $this;

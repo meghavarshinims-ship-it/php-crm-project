@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
 import { ListView } from './OpportunitiesTable/ListView'
-import { getOpportunity, getPipelines } from '@/api/Opportunity'
+import { getOpportunity, getPipelines, downloadOpportunity } from '@/api/Opportunity'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { CirclePlus, Download, EllipsisVertical, Upload } from 'lucide-react'
@@ -145,62 +145,40 @@ export default function OpportunitiesTable() {
 
     const loading = isLoadingOpportunities || isLoadingPipelines;
 
-    const handleDirectExport = async () => {
-        try {
-            const data = opportunitiesData
-
-            if (!data || data.length === 0) {
-                toast.error(t("opportunity.no_opportunities_to_export"), { duration: 3000 })
-                return
-            }
-
-            // Define only the columns you want to export
-            const columnsToExport = [
-                'Opportunity Name',
-                'Stage',
-                'Status',
-                'Opportunity Value',
-                'Opportunity Owner',
-                'Tags',
-                'Contact'
-            ]
-
-            const csvRows = []
-
-            // Add header row with only selected columns
-            csvRows.push(columnsToExport.join(','))
-
-            // Add data rows with only selected columns
-            for (const row of data) {
-                const values = columnsToExport.map((header) => {
-                    const val = row[header]
-                    // escape quotes and commas safely 
-                    if (typeof val === 'string') {
-                        return `"${val.replace(/"/g, '""')}"`
-                    }
-                    return val ?? '' // handle undefined/null values
-                })
-                csvRows.push(values.join(','))
-            }
-
-            const csvString = csvRows.join('\n')
-
-            // Create blob and trigger download 
-            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', 'opportunities.csv')
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-
-            toast.success(t("opportunity.add_opportunity.filter"), { duration: 3000 })
-        } catch (error) {
-            console.error(error)
-            toast.error(t("opportunity.export_filtered_opportunities_failed"), { duration: 3000 })
-        }
+    const handleDirectExport = async (format: 'csv' | 'pdf' = 'csv') => {
+      try {
+        const blob = await downloadOpportunity(
+          {
+            type: format.toUpperCase()
+          },
+          { responseType: "blob" },
+          selectedPipeline,
+          searchedValue.opportunity_name
+        );
+        const mimeType =
+          format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
+        const filename =
+          format === "csv" ? t("import_export.opportunities_csv") : t("import_export.opportunities_pdf");
+   
+        const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+   
+        toast.success(
+          t("import_export.export_success", { format: format.toUpperCase() }),
+          { duration: 3000 }
+        )
+      } catch (error) {
+        toast.error(
+          t("import_export.export_failed", { format: format.toUpperCase() }),
+          { duration: 3000 }
+        )
+      }
     }
 
     const handleImportExport = (mode: string) => {
@@ -226,7 +204,7 @@ export default function OpportunitiesTable() {
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
-                                                onClick={handleDirectExport}
+                                                onClick={() => handleDirectExport('csv')}
                                             >
                                                 <Upload className="w-6 h-6 text-black" />
                                             </Button>
@@ -265,7 +243,7 @@ export default function OpportunitiesTable() {
                                             <div className="flex flex-col gap-2">
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                                    onClick={() => { handleDirectExport() }}
+                                                    onClick={() => { handleDirectExport('csv') }}
                                                 >
                                                     <Upload className="w-5 h-5 text-muted-foreground" />
                                                     <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.export")}</span>
@@ -298,7 +276,7 @@ export default function OpportunitiesTable() {
                                 <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
+                                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport('csv') }}>
                                             <Upload className="w-6 h-6 text-black" />
                                         </Button>
                                     </TooltipTrigger>

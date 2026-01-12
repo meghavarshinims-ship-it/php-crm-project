@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { UserLocation } from '../types'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 // import { USER_LOCATION as DEFAULT_LOCATION } from '../constants'
 
 interface GeolocationState {
@@ -20,6 +21,7 @@ export function useGeolocation() {
 
   const watchIdRef = useRef<number | null>(null)
   const lastUpdateRef = useRef<number>(0)
+  const { t } = useTranslation()
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -53,13 +55,13 @@ export function useGeolocation() {
       let errorMessage = 'Unknown error'
       switch (error.code) {
         case error.PERMISSION_DENIED:
-          errorMessage = 'Location permission denied. Using default location.'
+          errorMessage = t('route_planner.location_permission_denied')
           break
         case error.POSITION_UNAVAILABLE:
-          errorMessage = 'Location information is unavailable.'
+          errorMessage = t('route_planner.location_information_is_unavailable')
           break
         case error.TIMEOUT:
-          errorMessage = 'The request to get user location timed out.'
+          errorMessage = t('route_planner.location_request_timed_out')
           break
       }
 

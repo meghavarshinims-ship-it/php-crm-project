@@ -34,6 +34,7 @@ class TenantCompanyResource extends JsonResource
             "phone" => $this->phone,
             "address" => $this->address ? DynamicTranslator::auto_translate($this->address, $lang) : '',
             "logo" => $this->logo,
+            "favicon" => $this->favicon,
             "friendly_business_name" => $this->friendly_business_name ? DynamicTranslator::auto_translate($this->friendly_business_name, $lang) : '',
             "business_website" => $this->business_website,
             "business_niche" => $this->business_niche ? DynamicTranslator::auto_translate($this->business_niche, $lang) : '',
