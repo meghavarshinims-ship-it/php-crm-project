@@ -99,16 +99,8 @@ class OpportunityRequest extends FormRequest
         ];
 
         if ($this->isMethod('PUT')) {
-            $rules['email'] = [
-                'nullable',
-                'email:rfc,dns',
-            ];
 
-            $rules['phone_no'] = [
-                "nullable",
-                // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-            ];
-
+            
             $rules["attachments.*"] = [
                 "nullable",
                 'file',
@@ -166,6 +158,8 @@ class OpportunityRequest extends FormRequest
         }
 
         return Opportunity::where("opportunity_stage_id", $this->opportunity_stage_id)->latest('id')->value('order') + 1;
+    }
+
     public function messages(): array
     {
         return [

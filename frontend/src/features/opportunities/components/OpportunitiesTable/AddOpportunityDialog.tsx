@@ -271,6 +271,7 @@ export function AddOpportunityDialog({
     setValue('phone_no', value)
     const digits = value.replace(/\D/g, '')
     validateField('phone_no', digits)
+    validateField('email', form.getValues('email'))
   }
 
   const validateField = (field: string, value: string) => {
@@ -281,10 +282,18 @@ export function AddOpportunityDialog({
     }
 
     if (field === 'email') {
-      if (!value.trim()) {
-        error = t("opportunity.add_opportunity.email_required")
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        error = 'Enter a valid email.'
+      const phone = form.getValues('phone_no');
+      if (!value.trim() && !phone) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
+      } else if (value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error = t("contact.add_contact_form.validation_email_pattern")
+      }
+    }
+
+    if (field === 'phone_no') {
+      const email = form.getValues('email');
+      if (!value && !email) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
       }
     }
 
@@ -329,6 +338,9 @@ export function AddOpportunityDialog({
       const cleanValue = handleInputTrim(value)
       setValue(field as any, value)
       validateField(field, cleanValue)
+      if (field === 'email') {
+        validateField('phone_no', form.getValues('phone_no'))
+      }
     }
   }
 
@@ -659,16 +671,16 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label> {t("opportunity.add_opportunity.label_primary_email")} <span className="text-red-500 ml-[-5px]">*</span></Label>
+                    <Label> {t("opportunity.add_opportunity.label_primary_email")} </Label>
                     {/* <Label>Primary Email</Label> */}
                     <Input
                       placeholder={t("opportunity.add_opportunity.placeholder_primary_email")}
                       value={formData.email}
                       // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
-                      className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
+                      className={`${errors.email ? 'border-destructive' : ''}`}
                     />
-                    {!formData.email && errors.email && (
+                    {errors.email && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.email}
