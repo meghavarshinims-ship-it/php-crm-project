@@ -1,6 +1,6 @@
 "use client"
 
-import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, Loader2, X, NotebookText, Map, PlusCircle, Timer } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer,Loader2 } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -16,7 +16,7 @@ import { createAppointment } from "../api/create-appointment"
 import MiniCalendar from "./mini-calendar"
 import { toast } from "sonner"
 import { useQueryClient } from "@tanstack/react-query"
-import { ContactSearch } from "@/components/searchable-dropdowns/contact-search"
+//import { ContactSearch } from "@/components/searchable-dropdowns/contact-search"
 import { TimezoneSearch } from "@/components/searchable-dropdowns/timezone-search"
 import { getUserLocation } from "@/api/Employee"
 import GuestIconsScheduleIcon from "@/assets/GuestIconsSchedule.svg";
@@ -25,15 +25,15 @@ import DateTimeIconScheduleIcon from "@/assets/clock.svg";
 import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
 import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
 import TeamsIcon from "@/assets/teamsIcon.svg"
-import defaultcontactIMGSchedule from "@/assets/defaultcontactIMGSchedule.svg"
+//import defaultcontactIMGSchedule from "@/assets/defaultcontactIMGSchedule.svg"
 import calendarSvg from '@/assets/Calendar.svg'
 import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
-import {
+/*import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   TooltipProvider,
-} from "@/components/ui/tooltip"
+} from "@/components/ui/tooltip"*/
 import { getContactById } from "@/api/contact";
 import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
@@ -380,8 +380,8 @@ export default function AddScheduleModal({
     if (!open || isEditMode || selectedDate) return; // ⬅️ added condition
 
     setExternalGuests([]);
-    setExternalInput("");
-    setExternalError("");
+   // setExternalInput("");
+  //  setExternalError("");
 
     const now = new Date();
     const minutes = now.getMinutes();
@@ -540,7 +540,7 @@ export default function AddScheduleModal({
     }
   }, [description])
 
-  const handleContactAdd = async (id: string) => {
+ /* const handleContactAdd = async (id: string) => {
     if (!id || contacts.some((c) => c.id === id)) return;
     try {
       const res = await getContactById(Number(id));
@@ -565,7 +565,7 @@ export default function AddScheduleModal({
 
   const handleContactRemove = (id: string) => {
     setContacts((prev) => prev.filter((c) => c.id !== id));
-  };
+  };*/
 
   // Format date to YYYY-MM-DD in local timezone
   const formatDateToYMD = (date: Date): string => {
@@ -593,10 +593,10 @@ export default function AddScheduleModal({
     setPlatformIcon(getPlatformIcon(value));
   };
 
-  const [openExternalDialog, setOpenExternalDialog] = useState(false);
-  const [externalInput, setExternalInput] = useState("");
+ // const [openExternalDialog, setOpenExternalDialog] = useState(false);
+ // const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
-  const [externalError, setExternalError] = useState("");
+//  const [externalError, setExternalError] = useState("");
   const [contacts, setContacts] = useState<{ id: string; email: string; profile?: string }[]>([])
   const [selectedColor, setSelectedColor] = useState<string>("#4DB251");
 
@@ -612,12 +612,12 @@ export default function AddScheduleModal({
     }
   }, [contacts]);
 
-  const isValidEmail = (email: string) => {
+ /* const isValidEmail = (email: string) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
-  };
+  };*/
 
-  const handleExternalSubmit = () => {
+ /* const handleExternalSubmit = () => {
     if (!externalInput.trim()) {
       setExternalError(t('calendar.errors.email_cannot_be_empty'));
       return;
@@ -648,7 +648,7 @@ export default function AddScheduleModal({
     setExternalInput("");
     setExternalError("");
     setOpenExternalDialog(false);
-  };
+  };*/
 
   useEffect(() => {
     if (!contactId) return;
@@ -727,7 +727,7 @@ export default function AddScheduleModal({
             </div>
           </div>
 
-          {/* Guests Section */}
+          {/* Guests Section 
           <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
             <div className="flex items-center gap-2 pt-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -739,7 +739,7 @@ export default function AddScheduleModal({
             </div>
 
             <div className="flex items-start gap-2 w-full">
-              {contactId ? (
+              {contactId && 2==1 ? (
                 <div className="w-full">
                   <Select value={contactId} disabled>
                     <SelectTrigger className="h-10 w-full bg-gray-100 cursor-not-allowed">
@@ -869,6 +869,25 @@ export default function AddScheduleModal({
               </Dialog>
             </div>
           </div>
+*/}
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2 pt-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">
+                  {t('calendar.guests')} <span className="text-red-600">*</span>
+                </label>
+              </div>
+
+              <div className="flex items-start gap-2 w-full">
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+              </div>
+            </div>
 
           {/* Location Type */}
           <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
