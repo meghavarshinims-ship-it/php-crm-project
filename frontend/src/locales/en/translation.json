@@ -4074,7 +4074,23 @@
     "add_new_account": "Add New Account",
     "no_accounts": "No accounts connected yet.",
     "enabled": "Enabled",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "validation": {
+      "imap_username_required": "IMAP Username is required",
+      "imap_password_required": "IMAP Password is required",
+      "first_name_required": "First Name is required",
+      "last_name_required": "Last Name is required",
+      "invalid_email": "Please enter a valid email address",
+      "imap_host_required": "IMAP Host is required",
+      "imap_port_required": "IMAP Port is required",
+      "smtp_host_required": "SMTP Host is required",
+      "smtp_port_required": "SMTP Port is required"
+    },
+    "toast_update_success": "Email account updated successfully",
+    "toast_connect_success": "Email account connected successfully",
+    "toast_save_failed": "Failed to save email settings",
+    "toast_delete_success": "Email account disconnected successfully",
+    "toast_delete_failed": "Failed to disconnect email account"
   },
   "custom_fields": {
     "title": "Custom Fields",
