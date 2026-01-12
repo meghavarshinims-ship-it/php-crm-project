@@ -149,6 +149,11 @@ public function updateBusinessProfile(BusinessProfileRequest $request)
             $data['logo'] = null;
         }
 
+        if ($request->remove_favicon && $tenantCompany->favicon) {
+            Storage::disk('public')->delete($tenantCompany->favicon);
+            $data['favicon'] = null;
+        }
+
         // Handle Logo upload
         if ($request->logo && $request->logo instanceof UploadedFile) {
             // Optionally delete old one before replacing
@@ -159,15 +164,31 @@ public function updateBusinessProfile(BusinessProfileRequest $request)
             $data['logo'] = $request->logo->store("{$tenantIdentifier}/company_logos", 'public');
         }
 
+        // Handle Favicon upload
+        if ($request->favicon && $request->favicon instanceof UploadedFile) {
+            // Optionally delete old one before replacing
+            if ($tenantCompany->favicon) {
+                Storage::disk('public')->delete($tenantCompany->favicon);
+            }
+
+          
+
+            $data['favicon'] = $request->favicon->store("{$tenantIdentifier}/company_favicons", 'public');
+
+          
+        }
+
         unset($data["remove_logo"]);
+        unset($data["remove_favicon"]);
 
         $tenantCompany->update($data);
 
         $masterCompany->update([
-            "logo" => $tenantCompany->logo
+            "logo" => $tenantCompany->logo,
+            "favicon" => $tenantCompany->favicon
         ]);
 
-        return apiResponse(200, "Logo updated successfully", new TenantCompanyResource($tenantCompany));
+        return apiResponse(200, "Settings updated successfully", new TenantCompanyResource($tenantCompany));
     }
 
     public function favicon(Request $request)

@@ -144,6 +144,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       const actualProvider = driveStatus.data.provider.toLowerCase().replace(/_/g, '-')
       const currentUrlProvider = storage?.toLowerCase()
 
+      // Cache the provider in localStorage for sidebar use
+      localStorage.setItem('media_storage_provider', actualProvider)
 
       // Always redirect to match actual provider (including 'none')
       if (actualProvider !== currentUrlProvider) {
@@ -177,11 +179,18 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     setViewMode(mode);
   };
 
+  const storage_provider_labels: Record<STORAGE_PROVIDERS, string> = {
+    GOOGLE_DRIVE: "Google Drive",
+    FILESENTRY: "Files Entry",
+    none: "None"
+  }
+
   async function handleChangeDrive(value: STORAGE_PROVIDERS) {
     try {
       if (!value.trim().length) return
       await setStorageProvider(value)
-      toast.success(`${t("assets.updated")} to ${value}`, {duration:3000})
+      const providerLabel = storage_provider_labels[value] ?? value
+      toast.success(`${t("assets.updated")} ${providerLabel}`, {duration:3000})
     } catch {
       toast.error(t('common.error_update_storge_provider'))
     }

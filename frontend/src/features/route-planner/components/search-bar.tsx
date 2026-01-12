@@ -22,7 +22,7 @@ export function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder || t('route_planner.search_placeholder')}
-        className='pl-10 sm:pl-11 pr-3 sm:pr-4 h-10 sm:h-11 border-2 border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium placeholder:text-slate-400 transition-all duration-200 shadow-sm hover:shadow-md'
+        className='pl-10 sm:pl-11 pr-3 sm:pr-4 h-[38px] border-2 border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-2 focus:ring-primary/20 bg-white dark:bg-slate-800 rounded-[6px] text-sm font-medium placeholder:text-slate-400 transition-all duration-200 shadow-sm hover:shadow-md'
       />
     </div>
   )

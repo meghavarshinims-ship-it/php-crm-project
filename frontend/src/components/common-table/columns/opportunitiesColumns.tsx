@@ -4,7 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { PencilLine, Share2, Trash2 } from 'lucide-react'
 import { Badge } from "@/components/ui/badge"
-import React, { useEffect,useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
 import {
     Tooltip,
@@ -20,23 +20,23 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 
 export const fallBackColorClasses = [
-  'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
-  'bg-[#FAFAFF] text-[#5925DC]',
-  'bg-[#FFFAF5] text-[#C4320A]',
-  'bg-[#F6FEF9] text-[#027A48]',
-  'bg-[#FFF6FB] text-[#C11574]',
-  'bg-[#FFF8E7] text-[#B54708]',
-  'bg-[#F4F8FF] text-[#1D4ED8]'
+    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+    'bg-[#FAFAFF] text-[#5925DC]',
+    'bg-[#FFFAF5] text-[#C4320A]',
+    'bg-[#F6FEF9] text-[#027A48]',
+    'bg-[#FFF6FB] text-[#C11574]',
+    'bg-[#FFF8E7] text-[#B54708]',
+    'bg-[#F4F8FF] text-[#1D4ED8]'
 ]
 
 import { Button } from "@/components/ui/button"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle
 } from "@/components/ui/dialog"
 
 import MultiSelect from '@/components/multi-select-db'
@@ -45,132 +45,133 @@ import { toast } from 'sonner'
 import { useTranslation } from "react-i18next"
 
 function DialogDemo({ open, setOpen, pipeline }: any) {
-  const [multipleMembers, setMultipleMembers] = useState<any[]>([])
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
-  const [search, setSearch] = useState('')
-  const [isInitialLoaded, setIsInitialLoaded] = useState(false)
-  const { t } = useTranslation(); 
+    const [multipleMembers, setMultipleMembers] = useState<any[]>([])
+    const [selectedUsers, setSelectedUsers] = useState<string[]>([])
+    const [search, setSearch] = useState('')
+    const [isInitialLoaded, setIsInitialLoaded] = useState(false)
+    const { t } = useTranslation();
 
-  // ✅ Fetch employees from your API (supports search)
-  const fetchUsers = async (query = '', shouldSetSelected = false) => {
-    try {
-      const response = await searchopportunityEmployees({ q: query, pipeline_id: pipeline.id })
-      setMultipleMembers(response || [])
-      if (shouldSetSelected && Array.isArray(response)) {
-        const sharedUsers = response
-          .filter((u: any) => Array.isArray(u.pipeline_share) && u.pipeline_share.length > 0)
-          .map((u: any) => String(u.id))
-        setSelectedUsers(sharedUsers)
-      }
-    } catch (error) {
-      console.error('Failed to fetch users:', error)
+    // ✅ Fetch employees from your API (supports search)
+    const fetchUsers = async (query = '', shouldSetSelected = false) => {
+        try {
+            const response = await searchopportunityEmployees({ q: query, pipeline_id: pipeline.id, is_active: 1 })
+            setMultipleMembers(response || [])
+            if (shouldSetSelected && Array.isArray(response)) {
+                const sharedUsers = response
+                    .filter((u: any) => Array.isArray(u.pipeline_share) && u.pipeline_share.length > 0)
+                    .map((u: any) => String(u.id))
+                setSelectedUsers(sharedUsers)
+            }
+        } catch (error) {
+            console.error('Failed to fetch users:', error)
+        }
     }
-  }
-  
-  useEffect(() => {
-    if (open) {
-      fetchUsers('', true).then(() => {
-        setIsInitialLoaded(true)
-        setOpen(true)
-      })
+
+    useEffect(() => {
+        if (open) {
+            fetchUsers('', true).then(() => {
+                setIsInitialLoaded(true)
+                setOpen(true)
+            })
+        }
+    }, [open])
+
+    useEffect(() => {
+        if (!open) return;
+        const delay = setTimeout(() => {
+            fetchUsers(search, false)
+        }, 400)
+        return () => clearTimeout(delay)
+    }, [search, open])
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        console.log('Selected Pipeline IDs:', pipeline.id)
+
+        try {
+            const payload = {
+                id: pipeline.id,
+                user_ids: selectedUsers.map(Number),
+            }
+
+            const response = await sharePipeline(JSON.stringify(payload));
+            toast.success(response.message, { duration: 3000 })
+            setOpen(false)
+        } catch (err) {
+            console.error('Error submitting share request:', err)
+        }
+        setOpen(false)
     }
-  }, [open])
-  
-  useEffect(() => {
-    const delay = setTimeout(() => {
-      fetchUsers(search, false)
-    }, 400)
-    return () => clearTimeout(delay)
-  }, [search])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log('Selected Pipeline IDs:', pipeline.id)
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>{t("opportunity.share_pipeline")}</DialogTitle>
+                </DialogHeader>
 
-    try {
-      const payload = {
-        id: pipeline.id,
-        user_ids: selectedUsers.map(Number),
-      }
-      
-      const response = await sharePipeline(JSON.stringify(payload));
-      toast.success(response.message, { duration: 3000 })
-      setOpen(false)
-    } catch (err) {
-      console.error('Error submitting share request:', err)
-    }
-    setOpen(false)
-  }
+                {!isInitialLoaded ? (
+                    <div className="py-10 text-center text-muted-foreground">
+                        Loading users...
+                    </div>
+                ) : (
+                    <form onSubmit={handleSubmit} className="grid gap-4">
+                        <div className="grid gap-3">
+                            <MultiSelect
+                                label=""
+                                options={multipleMembers.map((opt: any) => ({
+                                    id: String(opt.id),
+                                    name: `${opt.first_name ?? ''} ${opt.last_name ?? ''}`.trim(),
+                                }))}
+                                value={selectedUsers}
+                                onChange={(values: string[]) => setSelectedUsers(values)}
+                                searchValue={search}
+                                setSearch={setSearch}
+                                placeholder={t("opportunity.search_users")}
+                            />
+                        </div>
 
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{t("opportunity.share_pipeline")}</DialogTitle>
-        </DialogHeader>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" type="button">
+                                    {t("common.cancel")}
+                                </Button>
+                            </DialogClose>
 
-        {!isInitialLoaded ? (
-          <div className="py-10 text-center text-muted-foreground">
-            Loading users...
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="grid gap-4">
-            <div className="grid gap-3">
-              <MultiSelect
-                label=""
-                options={multipleMembers.map((opt: any) => ({
-                  id: String(opt.id),
-                  name: `${opt.first_name ?? ''} ${opt.last_name ?? ''}`.trim(),
-                }))}
-                value={selectedUsers}
-                onChange={(values: string[]) => setSelectedUsers(values)}
-                searchValue={search}
-                setSearch={setSearch}
-                placeholder={t("opportunity.search_users")}
-              />
-            </div>
-
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline" type="button">
-                  {t("common.cancel")} 
-                </Button>
-              </DialogClose>
-
-              <Button type="submit">{t("opportunity.save_changes")}</Button> 
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
+                            <Button type="submit">{t("opportunity.save_changes")}</Button>
+                        </DialogFooter>
+                    </form>
+                )}
+            </DialogContent>
+        </Dialog>
+    )
 }
 
 export const getOpportunitiesColumns = ({
-  selectedRows,
-  toggleRow,
-  allSelected,
-  toggleSelectAll,
-  setOpenShowAllTags,
-  setTagsData,
+    selectedRows,
+    toggleRow,
+    allSelected,
+    toggleSelectAll,
+    setOpenShowAllTags,
+    setTagsData,
 }: any): ColumnDef<Opportunity>[] => {
-  const { t } = useTranslation();
+    const { t } = useTranslation();
 
-  return [
-    {
-      accessorKey: 'Opportunity Name',
-      header: () => (
-        <div className="flex items-center mt-1 ml-2 w-[250px]">
-          <Checkbox
-            checked={allSelected}
-            onCheckedChange={toggleSelectAll}
-            className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
-          />
-          <div className="pl-4 text-black font-bold flex items-center gap-1 mb-1">
-            {t("opportunity.add_opportunity.opportunity_name")} 
-          </div>
-        </div>
-      ),
+    return [
+        {
+            accessorKey: 'Opportunity Name',
+            header: () => (
+                <div className="flex items-center mt-1 ml-2 w-[250px]">
+                    <Checkbox
+                        checked={allSelected}
+                        onCheckedChange={toggleSelectAll}
+                        className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
+                    />
+                    <div className="pl-4 text-black font-bold flex items-center gap-1 mb-1">
+                        {t("opportunity.add_opportunity.opportunity_name")}
+                    </div>
+                </div>
+            ),
             cell: ({ row }) => {
                 const opportunity = row.original
                 return (
@@ -205,7 +206,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                         {t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")} 
+                        {t("opportunity.add_opportunity.label_contact")} {t("opportunity.add_opportunity.label_name")}
                     </div>
                 </div>
             ),
@@ -235,7 +236,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        {t("opportunity.add_opportunity.label_stage")} 
+                        {t("opportunity.add_opportunity.label_stage")}
                     </div>
                 </div>
             ),
@@ -250,7 +251,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                          {t("opportunity.add_opportunity.label_industry_type")} 
+                        {t("opportunity.add_opportunity.label_industry_type")}
                     </div>
                 </div>
             ),
@@ -263,7 +264,7 @@ export const getOpportunitiesColumns = ({
             header: () => (
                 <div className="font-bold text-black min-w-[188px] w-auto">
                     <div className="flex items-center gap-1">
-                        {t("opportunity.add_opportunity.label_status")} 
+                        {t("opportunity.add_opportunity.label_status")}
                     </div>
                 </div>
             ),
@@ -273,11 +274,11 @@ export const getOpportunitiesColumns = ({
                 return (
                     <Badge
                         className={cn(
-                        "rounded-md text-[10px] px-2 py-1 min-w-fit",
-                        status === "Open" && "bg-blue-100 text-blue-700",
-                        status === "Lost" && "bg-red-100 text-red-700",
-                        status === "Abandon" && "bg-yellow-100 text-yellow-700",
-                        status === "Won" && "bg-green-100 text-green-700"
+                            "rounded-md text-[10px] px-2 py-1 min-w-fit",
+                            status === "Open" && "bg-blue-100 text-blue-700",
+                            status === "Lost" && "bg-red-100 text-red-700",
+                            status === "Abandon" && "bg-yellow-100 text-yellow-700",
+                            status === "Won" && "bg-green-100 text-green-700"
                         )}
                     >
                         {status}
@@ -292,7 +293,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
-                        {t("opportunity.add_opportunity.opportunity_value")} 
+                        {t("opportunity.add_opportunity.opportunity_value")}
                     </div>
                 </div>
             ),
@@ -307,7 +308,7 @@ export const getOpportunitiesColumns = ({
                     className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1 min-w-[188px] w-auto">
-                      {t("opportunity.add_opportunity.opportunity_owner")} 
+                        {t("opportunity.add_opportunity.opportunity_owner")}
                     </div>
                 </div>
             ),
@@ -345,33 +346,33 @@ export const getOpportunitiesColumns = ({
                 return (
                     <div className="space-x-1 flex items-center">
                         {tags && tags.length > 0 ? (
-                        <>
-                        {tags.slice(0, 3).map((tag, i) => (
-                            <span
-                                key={tag.id}
-                                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
-                            >
-                                <span className="pr-1 text-lg scale-[1.2]">•</span>
-                                <span className="font-semibold text-xs">{tag.name}</span>
-                            </span>
-                        )
+                            <>
+                                {tags.slice(0, 3).map((tag, i) => (
+                                    <span
+                                        key={tag.id}
+                                        className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+                                    >
+                                        <span className="pr-1 text-lg scale-[1.2]">•</span>
+                                        <span className="font-semibold text-xs">{tag.name}</span>
+                                    </span>
+                                )
+                                )}
+                                {tags.length > 3 && (
+                                    <span
+                                        className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
+                                        onClick={() => {
+                                            setOpenShowAllTags(true)
+                                            setTagsData(tags)
+                                        }}
+                                    >
+                                        +{tags.length - 3}
+                                    </span>
+                                )}
+                            </>
+                        ) : (
+                            // 👇 This shows only when tags are empty
+                            <span className="text-xs text-gray-500">--</span>
                         )}
-                        {tags.length > 3 && (
-                            <span
-                                className="font-semibold text-xs p-[4.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
-                                onClick={() => {
-                                    setOpenShowAllTags(true)
-                                    setTagsData(tags)
-                                }}
-                            >
-                                +{tags.length - 3}
-                            </span>
-                        )}
-                        </>
-                            ) : (
-                                // 👇 This shows only when tags are empty
-                                <span className="text-xs text-gray-500">--</span>
-                            )}
                     </div>
                 )
             },
@@ -401,13 +402,13 @@ export const getPipelineColumns = ({
     // toggleSelectAll,
     refreshData
 }: any): ColumnDef<Pipeline>[] => {
-    
+
     // You need to move the useTranslation hook inside a component or function
     // Since this is a function that returns columns, we can't use hooks here directly
     // You need to pass the translation function as a parameter
-    
+
     const { t } = useTranslation(); // This won't work here
-    
+
     return [
         {
             accessorKey: 'Name',
@@ -454,13 +455,34 @@ export const getPipelineColumns = ({
             }
         },
         {
+            accessorKey: 'Stages',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.label_stages")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E] pl-4">{row.original.stages_count || 0}</div>
+            ),
+        },
+        {
+            accessorKey: 'Created On',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.created_on")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.formatted_created_at || '-'}</div>
+            ),
+        },
+        {
+            accessorKey: 'Updated On',
+            header: () => (<div className="font-bold text-black"> {t("opportunity.add_opportunity.updated_on")}</div>),
+            cell: ({ row }) => (
+                <div className="font-semibold text-[#64676E]">{row.original.formatted_updated_at || '-'}</div>
+            ),
+        },
+        {
             accessorKey: 'Action',
             header: () => (
                 <div
                     className="font-bold text-black cursor-pointer"
                 >
                     <div className="flex items-center gap-1">
-                         {t("common.action")}
+                        {t("common.action")}
                     </div>
                 </div>
             ),
@@ -474,7 +496,7 @@ export const getPipelineColumns = ({
                     setIsDeleteDialogOpen(true);
                 };
                 const openShareDialog = (setOpen: any) => {
-                   // setSelectedPipelineToShare(pipeline);
+                    // setSelectedPipelineToShare(pipeline);
                     setOpen(true)
                 };
                 const navigate = useNavigate();
@@ -482,7 +504,7 @@ export const getPipelineColumns = ({
                 const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
                 const permission = usePermissionStore((state) => state.permissions);
                 const [open, setOpen] = useState(false)
-                
+
                 return (
                     <div className='flex items-center gap-4'>
                         {/* <AddPipelineDialog
@@ -494,57 +516,62 @@ export const getPipelineColumns = ({
                             refreshData={refreshData}
                         /> */}
 
-                        {permission.includes('opportunities.edit') &&(pipeline?.shares?.length==0) && 
-                        // <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
-                        //     setSelectedPipeline(pipeline.id)
-                        //     navigate({to: `/${identifier}/opportunities/edit/pipeline`});
-                        // }} />
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <PencilLine className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={() => { 
-                                    setSelectedPipeline(pipeline.id)
-                                    navigate({to: `/${identifier}/opportunities/edit/pipeline`});
-                                }}/>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{t("common.edit")}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    }    
-                        {permission.includes('opportunities.delete') &&(pipeline?.shares?.length==0) && 
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Trash2
-                                    className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
-                                    onClick={openDeleteDialog}
-                                />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{t("common.delete")}</p>
-                            </TooltipContent>
-                        </Tooltip>
+                        {permission.includes('opportunities.edit') && (pipeline?.shares?.length == 0) &&
+                            // <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
+                            //     setSelectedPipeline(pipeline.id)
+                            //     navigate({to: `/${identifier}/opportunities/edit/pipeline`});
+                            // }} />
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PencilLine className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={() => {
+                                        setSelectedPipeline(pipeline.id)
+                                        navigate({ to: `/${identifier}/opportunities/edit/pipeline` });
+                                    }} />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t("common.edit")}</p>
+                                </TooltipContent>
+                            </Tooltip>
                         }
-                        {permission.includes('opportunities.edit') && 
+                        {permission.includes('opportunities.delete') && (pipeline?.shares?.length == 0) &&
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Trash2
+                                        className='cursor-pointer w-5 h-5 text-muted-foreground hover:text-red-600 transition-colors'
+                                        onClick={openDeleteDialog}
+                                    />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{t("common.delete")}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        }
+                        {permission.includes('opportunities.edit') &&
                             // <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Share2 className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={()=>{openShareDialog(setOpen)}}/>
+                                    <Share2 className="w-5 h-5 text-muted-foreground cursor-pointer" onClick={() => { openShareDialog(setOpen) }} />
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>{t("calendar.share")}</p>
                                 </TooltipContent>
                             </Tooltip>
-                        } 
+                        }
                         <DeletePipline
                             isOpen={isDeleteDialogOpen}
                             onOpenChange={setIsDeleteDialogOpen}
                             pipeline={selectedPipelineToDelete}
                             onDeleteSuccess={() => {
                                 setIsDeleteDialogOpen(false);
+                                // If the deleted pipeline is the one currently selected, reset it
+                                const currentSelected = useOpportunitiesStore.getState().selectedPipeline;
+                                if (String(currentSelected) === String(pipeline.id)) {
+                                    useOpportunitiesStore.getState().setSelectedPipeline("");
+                                }
                                 refreshData();
                             }}
                         />
-                        <DialogDemo open={open} setOpen={setOpen} pipeline={pipeline}/>
+                        <DialogDemo open={open} setOpen={setOpen} pipeline={pipeline} />
                     </div>
                 )
             },

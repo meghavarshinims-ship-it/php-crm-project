@@ -203,6 +203,7 @@ export function BookAppointmentDialog({
           ? () => invalidateContactQueries(normalizedContactId)
           : undefined
       }
+      onReset={() => {}}
     />
   )
 }

@@ -3,14 +3,24 @@ export interface Lead {
   name: string
   company: string
   address: string
+  city?: string
+  state?: string
   lat: number
   lng: number
   timeAvailability: {
     start: string // HH:mm format
     end: string
   }
-  status: 'scheduled' | 'pending' | 'completed'
+  status: string
+  appointment_date?: string
+  phone?: string
+  email?: string
+  meeting_location?: string
   avatar?: string
+  contactId?: string | number
+  geoStatus?: string
+  type?: 'appointment' | 'contact' // Type of lead
+  distance?: number // Distance in km (for nearby/search results)
 }
 
 export interface UserLocation {

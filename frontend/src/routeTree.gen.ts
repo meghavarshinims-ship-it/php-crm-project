@@ -57,6 +57,7 @@ import { Route as IdentifierAuthenticatedOpportunityConversionReportIndexRouteIm
 import { Route as IdentifierAuthenticatedOpportunitiesIndexRouteImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexRouteImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/index'
+import { Route as IdentifierAuthenticatedMarketingIndexRouteImport } from './routes/$identifier/_authenticated/marketing/index'
 import { Route as IdentifierAuthenticatedLotIndexRouteImport } from './routes/$identifier/_authenticated/lot/index'
 import { Route as IdentifierAuthenticatedLostDealsReportIndexRouteImport } from './routes/$identifier/_authenticated/lostDealsReport/index'
 import { Route as IdentifierAuthenticatedLeadConversionReportIndexRouteImport } from './routes/$identifier/_authenticated/lead-conversion-report/index'
@@ -67,6 +68,7 @@ import { Route as IdentifierAuthenticatedHelpCenterIndexRouteImport } from './ro
 import { Route as IdentifierAuthenticatedEmployeesIndexRouteImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedEmailIndexRouteImport } from './routes/$identifier/_authenticated/email/index'
 import { Route as IdentifierAuthenticatedEmailMarketingIndexRouteImport } from './routes/$identifier/_authenticated/email-marketing/index'
+import { Route as IdentifierAuthenticatedCustomFieldsIndexRouteImport } from './routes/$identifier/_authenticated/custom-fields/index'
 import { Route as IdentifierAuthenticatedCreateTemplateIndexRouteImport } from './routes/$identifier/_authenticated/create-template/index'
 import { Route as IdentifierAuthenticatedContactsIndexRouteImport } from './routes/$identifier/_authenticated/contacts/index'
 import { Route as IdentifierAuthenticatedCompanyIndexRouteImport } from './routes/$identifier/_authenticated/company/index'
@@ -382,6 +384,12 @@ const IdentifierAuthenticatedMediaStorageIndexRoute =
     path: '/media-storage/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
+const IdentifierAuthenticatedMarketingIndexRoute =
+  IdentifierAuthenticatedMarketingIndexRouteImport.update({
+    id: '/marketing/',
+    path: '/marketing/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedLotIndexRoute =
   IdentifierAuthenticatedLotIndexRouteImport.update({
     id: '/lot/',
@@ -440,6 +448,12 @@ const IdentifierAuthenticatedEmailMarketingIndexRoute =
   IdentifierAuthenticatedEmailMarketingIndexRouteImport.update({
     id: '/email-marketing/',
     path: '/email-marketing/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+const IdentifierAuthenticatedCustomFieldsIndexRoute =
+  IdentifierAuthenticatedCustomFieldsIndexRouteImport.update({
+    id: '/custom-fields/',
+    path: '/custom-fields/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 const IdentifierAuthenticatedCreateTemplateIndexRoute =
@@ -814,6 +828,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/custom-fields': typeof IdentifierAuthenticatedCustomFieldsIndexRoute
   '/$identifier/email-marketing': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
@@ -824,6 +839,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/lead-conversion-report': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
   '/$identifier/lostDealsReport': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
+  '/$identifier/marketing': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
@@ -921,6 +937,7 @@ export interface FileRoutesByTo {
   '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/custom-fields': typeof IdentifierAuthenticatedCustomFieldsIndexRoute
   '/$identifier/email-marketing': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
@@ -931,6 +948,7 @@ export interface FileRoutesByTo {
   '/$identifier/lead-conversion-report': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
   '/$identifier/lostDealsReport': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
+  '/$identifier/marketing': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
@@ -1034,6 +1052,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/company/': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/_authenticated/custom-fields/': typeof IdentifierAuthenticatedCustomFieldsIndexRoute
   '/$identifier/_authenticated/email-marketing/': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/_authenticated/email/': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
@@ -1044,6 +1063,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/lead-conversion-report/': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
   '/$identifier/_authenticated/lostDealsReport/': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/_authenticated/lot/': typeof IdentifierAuthenticatedLotIndexRoute
+  '/$identifier/_authenticated/marketing/': typeof IdentifierAuthenticatedMarketingIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
@@ -1145,6 +1165,7 @@ export interface FileRouteTypes {
     | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
+    | '/$identifier/custom-fields'
     | '/$identifier/email-marketing'
     | '/$identifier/email'
     | '/$identifier/employees'
@@ -1155,6 +1176,7 @@ export interface FileRouteTypes {
     | '/$identifier/lead-conversion-report'
     | '/$identifier/lostDealsReport'
     | '/$identifier/lot'
+    | '/$identifier/marketing'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
@@ -1252,6 +1274,7 @@ export interface FileRouteTypes {
     | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
+    | '/$identifier/custom-fields'
     | '/$identifier/email-marketing'
     | '/$identifier/email'
     | '/$identifier/employees'
@@ -1262,6 +1285,7 @@ export interface FileRouteTypes {
     | '/$identifier/lead-conversion-report'
     | '/$identifier/lostDealsReport'
     | '/$identifier/lot'
+    | '/$identifier/marketing'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
@@ -1364,6 +1388,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/company/'
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/create-template/'
+    | '/$identifier/_authenticated/custom-fields/'
     | '/$identifier/_authenticated/email-marketing/'
     | '/$identifier/_authenticated/email/'
     | '/$identifier/_authenticated/employees/'
@@ -1374,6 +1399,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/lead-conversion-report/'
     | '/$identifier/_authenticated/lostDealsReport/'
     | '/$identifier/_authenticated/lot/'
+    | '/$identifier/_authenticated/marketing/'
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
@@ -1765,6 +1791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
+    '/$identifier/_authenticated/marketing/': {
+      id: '/$identifier/_authenticated/marketing/'
+      path: '/marketing'
+      fullPath: '/$identifier/marketing'
+      preLoaderRoute: typeof IdentifierAuthenticatedMarketingIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/lot/': {
       id: '/$identifier/_authenticated/lot/'
       path: '/lot'
@@ -1833,6 +1866,13 @@ declare module '@tanstack/react-router' {
       path: '/email-marketing'
       fullPath: '/$identifier/email-marketing'
       preLoaderRoute: typeof IdentifierAuthenticatedEmailMarketingIndexRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
+    '/$identifier/_authenticated/custom-fields/': {
+      id: '/$identifier/_authenticated/custom-fields/'
+      path: '/custom-fields'
+      fullPath: '/$identifier/custom-fields'
+      preLoaderRoute: typeof IdentifierAuthenticatedCustomFieldsIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
     '/$identifier/_authenticated/create-template/': {
@@ -2260,6 +2300,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCompanyIndexRoute: typeof IdentifierAuthenticatedCompanyIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  IdentifierAuthenticatedCustomFieldsIndexRoute: typeof IdentifierAuthenticatedCustomFieldsIndexRoute
   IdentifierAuthenticatedEmailMarketingIndexRoute: typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   IdentifierAuthenticatedEmailIndexRoute: typeof IdentifierAuthenticatedEmailIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
@@ -2270,6 +2311,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedLeadConversionReportIndexRoute: typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
   IdentifierAuthenticatedLostDealsReportIndexRoute: typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
+  IdentifierAuthenticatedMarketingIndexRoute: typeof IdentifierAuthenticatedMarketingIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
@@ -2361,6 +2403,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsIndexRoute,
     IdentifierAuthenticatedCreateTemplateIndexRoute:
       IdentifierAuthenticatedCreateTemplateIndexRoute,
+    IdentifierAuthenticatedCustomFieldsIndexRoute:
+      IdentifierAuthenticatedCustomFieldsIndexRoute,
     IdentifierAuthenticatedEmailMarketingIndexRoute:
       IdentifierAuthenticatedEmailMarketingIndexRoute,
     IdentifierAuthenticatedEmailIndexRoute:
@@ -2380,6 +2424,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
     IdentifierAuthenticatedLostDealsReportIndexRoute:
       IdentifierAuthenticatedLostDealsReportIndexRoute,
     IdentifierAuthenticatedLotIndexRoute: IdentifierAuthenticatedLotIndexRoute,
+    IdentifierAuthenticatedMarketingIndexRoute:
+      IdentifierAuthenticatedMarketingIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:

@@ -114,16 +114,15 @@ export const getEmployeeColumns = ({
             ),
             cell: ({ row }) => {
                 const isActive = row.original.status;
-
                 return (
                 <div
                     className={`inline-block px-2 py-1 rounded-sm text-xs font-semibold ${
-                    isActive
+                    (isActive === 'Active')
                         ? "bg-[#E3F8EA] text-[#2AAE6C]"
                         : "bg-[#FDE9EA] text-[#ED4C5C]"
                     }`}
                 >
-                    {isActive ? t("common.active") : t("common.inactive")}
+                    {(isActive === 'Active') ? t("common.active") : t("common.inactive")}
                 </div>
                 );
             },

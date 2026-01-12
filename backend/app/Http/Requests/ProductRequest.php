@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\Tenant\Product;
 
 class ProductRequest extends FormRequest
 {
@@ -21,16 +22,20 @@ class ProductRequest extends FormRequest
      */
     public function rules(): array
     {
-        // Get the product ID from the route parameter for update requests
         $productId = $this->route('product') ?? $this->route('id');
-        
-        $rules = [
-            'product_name' => 'required|string|max:255',
+
+        return [
+            'product_name' => [
+                'required',
+                'string',
+                'max:255',
+                \Illuminate\Validation\Rule::unique(Product::class, 'product_name')->ignore($productId),
+            ],
             'product_code' => [
                 'required',
                 'string',
                 'max:255',
-                'unique:tenant.products,product_code,' . $productId
+                \Illuminate\Validation\Rule::unique(Product::class, 'product_code')->ignore($productId),
             ],
             'is_active' => 'required|boolean',
             'owner_id' => 'required|exists:tenant.employees,id',
@@ -54,7 +59,14 @@ class ProductRequest extends FormRequest
             'description' => 'nullable|string',
             'image' => 'nullable|image|max:10240', // 10MB
         ];
-
-        return $rules;
+    }
+    public function messages(): array
+    {
+        return [
+            'sales_end_date.after_or_equal' => 'Sales end date cannot be earlier than the sales start date.',
+            'support_end_date.after_or_equal' => 'Support End Date cannot be earlier than Support Start Date.',
+            'product_name.unique' => 'Product Name already exists.',
+            'product_code.unique' => 'Product Code already exists.',
+        ];
     }
 }

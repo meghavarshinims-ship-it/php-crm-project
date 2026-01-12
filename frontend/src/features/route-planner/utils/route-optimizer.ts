@@ -20,11 +20,22 @@ export function optimizeRoute(
     }
   }
 
-  // If only one lead, return it
+  // If only one lead, calculate distance from user location
   if (selectedLeads.length === 1) {
+    const lead = selectedLeads[0]
+    const distance = calculateEuclideanDistance(
+      userLocation.lat,
+      userLocation.lng,
+      lead.lat,
+      lead.lng
+    )
+    const estimatedTime = distance / 50
+
     return {
       leads: selectedLeads,
-      order: [selectedLeads[0].id],
+      order: [lead.id],
+      totalDistance: Math.round(distance * 100) / 100,
+      estimatedTime: Math.round(estimatedTime * 100) / 100,
     }
   }
 

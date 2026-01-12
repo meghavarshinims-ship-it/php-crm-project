@@ -290,7 +290,7 @@ export const TeamMemberMultiSelect = ({
       />
 
       {errorMessage && (
-        <p className="text-destructive mt-1 text-sm">{errorMessage}</p>
+        <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
       )}
     </div>
   )

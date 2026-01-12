@@ -188,7 +188,7 @@ export function getSidebarData(identifier: any): SidebarData {
                   ]
                 : []),
               {
-                title: 'Software Integration',
+                title: 'Integration',
                 url: `/${identifier}/software-integration`,
                 icon: UserSettingIcon,
               },

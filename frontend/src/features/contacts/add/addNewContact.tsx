@@ -14,7 +14,9 @@ import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
+import { 
+  // getEmployees, 
+  getSources, getSourcesById } from '@/api/Opportunity'
 import { useTranslation } from "react-i18next"
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -32,14 +34,14 @@ import {
 } from '@/api/contact'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
-import { useAuth } from '@/context/AuthContext'
+// import { useAuth } from '@/context/AuthContext'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
-import { SelectField } from '../form/SelectField'
+import { SearchableSelectField } from '../form/SearchableSelectField'
 // import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
@@ -72,7 +74,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json')
+        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
         const data = await resp.json()
         if (data?.country) {
           const detected = String(data.country).toLowerCase()
@@ -87,7 +89,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
       }
     }
     detectUserCountry()
-  }, [onCountryCodeChange])
+  }, [])
 
   // Fallback: getUserLocation from backend if available
   useEffect(() => {
@@ -99,7 +101,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
         setDefaultCountry(res.country.iso2.toLowerCase())
       }
     })
-  }, [onCountryCodeChange])
+  }, [])
 
   return (
     <div className='relative w-full gap-2'>
@@ -114,7 +116,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
-            const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
+            const phoneRegex = /^[0-9]{9,15}$/ // allows 9 to 15 digits
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
@@ -148,7 +150,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
               />
             </div>
             {fieldState.error && (
-              <div className='text-destructive absolute bottom-[-35px] flex items-center gap-1 text-[12px]'>
+              <div className='text-destructive absolute bottom-[-20px] flex items-center gap-1 text-[12px]'>
                 <AlertCircle className='h-4 w-4' />
                 <span>{fieldState.error.message}</span>
               </div>
@@ -159,11 +161,11 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     </div>
   )
 }
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-}
+// type Employee = {
+//   id: number
+//   username: string
+//   employee_id: string
+// }
 
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
@@ -208,7 +210,7 @@ function AddContact(): React.ReactElement {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isStateLoading, setIsStateLoading] = useState(false)
-  const [employees, setEmployees] = useState<Employee[]>([])
+  // const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
   // const { t } = useTranslation()
@@ -309,7 +311,7 @@ function AddContact(): React.ReactElement {
     mode: 'onChange',
     reValidateMode: 'onChange',
   })
-  const { user } = useAuth()
+  // const { user } = useAuth()
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -407,27 +409,27 @@ function AddContact(): React.ReactElement {
   }, [form])
 
   useEffect(() => {
-    async function fetchEmployees() {
-      try {
-        const data = await getEmployees(i18n.language)
-        setEmployees(data)
+    // async function fetchEmployees() {
+    //   try {
+    //     const data = await getEmployees(i18n.language)
+    //     setEmployees(data)
 
-        if (data && data.length > 0 && !form.getValues('owner_id')) {
-          form.setValue(
-            'owner_id',
-            permission !== 'homeBuilder'
-              ? String(user?.id)
-              : data[0].id.toString(),
-            {
-              shouldValidate: true,
-              shouldDirty: true,
-            }
-          )
-        }
-      } catch (error) {
-        console.error('Failed to fetch employees', error)
-      }
-    }
+    //     if (data && data.length > 0 && !form.getValues('owner_id')) {
+    //       form.setValue(
+    //         'owner_id',
+    //         permission !== 'homeBuilder'
+    //           ? String(user?.id)
+    //           : data[0].id.toString(),
+    //         {
+    //           shouldValidate: true,
+    //           shouldDirty: true,
+    //         }
+    //       )
+    //     }
+    //   } catch (error) {
+    //     console.error('Failed to fetch employees', error)
+    //   }
+    // }
     const fetchStaticOptions = async () => {
       try {
         const [
@@ -489,23 +491,23 @@ function AddContact(): React.ReactElement {
       }
     }
     fetchStaticOptions()
-    fetchEmployees()
+    // fetchEmployees()
   }, [i18n.language])
 
-  useEffect(() => {
-    if (employees.length > 0 && !form.getValues('owner_id')) {
-      form.setValue(
-        'owner_id',
-        permission !== 'homeBuilder'
-          ? String(user?.id)
-          : employees[0].id.toString(),
-        {
-          shouldValidate: true,
-          shouldDirty: true,
-        }
-      )
-    }
-  }, [employees, form])
+  // useEffect(() => {
+  //   if (employees.length > 0 && !form.getValues('owner_id')) {
+  //     form.setValue(
+  //       'owner_id',
+  //       permission !== 'homeBuilder'
+  //         ? String(user?.id)
+  //         : employees[0].id.toString(),
+  //       {
+  //         shouldValidate: true,
+  //         shouldDirty: true,
+  //       }
+  //     )
+  //   }
+  // }, [employees, form])
 
   // const formatPhone = (phone: string): string => {
   //   return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
@@ -757,7 +759,7 @@ function AddContact(): React.ReactElement {
             <section>
               <h1 className='mb-2 text-lg font-semibold'>{t("contact.add_contact_form.primary_contact")}</h1>
               <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
+              <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
                 <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
                   <Avatar className='h-16 w-16'>
                     <AvatarImage src={profileImage} alt='Profile left' />
@@ -880,7 +882,7 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='gender'
                   label={t("contact.add_contact_form.gender")}
                   placeholder={t("contact.add_contact_form.placeholder_gender")}
@@ -1048,11 +1050,11 @@ function AddContact(): React.ReactElement {
                   name="owner_id"
                   rules={{ required: t("contact.add_contact_form.owner_required") }}
                   render={({ field, fieldState }) => (
-                    <div className="space-y-2 pt-2">
+                    <div className="space-y-2">
                       <TeamMemberSearch
                         label={
                           <Label className='font-semibold'>
-                            {t("contact.add_contact_form.owner")}
+                            {t("contact.add_contact_form.owner")}<span className='text-red-500 translate-x-[-6px]'>*</span>
                           </Label>
                         }
 
@@ -1076,7 +1078,7 @@ function AddContact(): React.ReactElement {
                   name="followers"
                   render={({ field }) => (
                     <TeamMemberMultiSelect
-                      label={t("contact.add_contact_form.followers")}
+                      label={<Label className='font-semibold'>{t("contact.add_contact_form.followers")}</Label>}
                       value={field.value ?? []}
                       onValueChange={(val) => {
                         const ownerId = form.getValues("owner_id");
@@ -1155,7 +1157,7 @@ function AddContact(): React.ReactElement {
 
 
 
-                <SelectField
+                <SearchableSelectField
                   name='country'
                   label={t("contact.add_contact_form.country")}
                   // placeholder={country ? country : 'Select Country'}
@@ -1176,7 +1178,7 @@ function AddContact(): React.ReactElement {
                   }}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='state'
                   label={t("contact.add_contact_form.state")}
                   // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
@@ -1192,7 +1194,7 @@ function AddContact(): React.ReactElement {
                 // disabled={!selectedCountryId || states.length === 0}
                 />
 
-                <SelectField
+                <SearchableSelectField
                   name='city'
                   label={t("contact.add_contact_form.city")}
                   // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
@@ -1207,7 +1209,7 @@ function AddContact(): React.ReactElement {
                   label={t("contact.add_contact_form.zip_code")}
                   placeholder={t("contact.add_contact_form.placeholder_zip_code")}
                   form={form}
-                  className="h-15"
+                  className=""
                   rules={{
                     // required: {
                     //   value: true,
@@ -1257,7 +1259,7 @@ function AddContact(): React.ReactElement {
 
 
                 {permission === "homeBuilder" && (
-                  <SelectField
+                  <SearchableSelectField
                     name="priceRange"
                     label={t("contact.add_contact_form.price_range")}
                     placeholder={t("contact.add_contact_form.placeholder_price_range")}
@@ -1444,7 +1446,7 @@ function AddContact(): React.ReactElement {
                     handleInputTrim={handleInputTrim}
                   />
 
-                  <SelectField
+                  <SearchableSelectField
                     name='secondaryRelationship'
                     label={t("contact.add_contact_form.relationship")}
                     placeholder={t("contact.add_contact_form.placeholder_relationship")}

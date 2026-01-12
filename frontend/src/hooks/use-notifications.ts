@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   getNotifications,
+  getNotificationCount,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   type Notification,
@@ -9,7 +10,7 @@ import {
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
-export function useNotifications() {
+export function useNotifications(fetchList: boolean = false) {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = React.useState<'all' | 'unread'>('all');
   const [page, setPage] = React.useState(1);
@@ -18,34 +19,47 @@ export function useNotifications() {
 
   const isReadFilter = activeTab === 'unread' ? 0 : undefined;
   
-const lang = i18n.language;
-  const { data, isLoading, refetch } = useQuery({
+  const lang = i18n.language;
+
+  // Poll for notification count
+  const { data: countData } = useQuery({
+    queryKey: ['notification-count'],
+    queryFn: getNotificationCount,
+    refetchInterval: 30000,
+  });
+
+  const { data, isLoading, isFetching, refetch } = useQuery({
     queryKey: ['notifications', page, isReadFilter, lang],
     queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined, lang }),
-    refetchInterval: 30000,
+    enabled: fetchList,
+    placeholderData: keepPreviousData,
   });
 
   // Whenever tab changes reset paging and ensure fresh fetch
   React.useEffect(() => {
+    if (!fetchList) return;
     setPage(1);
     setAllNotifications([]);
     // invalidate queries that start with 'notifications' so a fresh query runs immediately
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
     // also trigger refetch for the current key
     refetch();
-  }, [activeTab, queryClient, refetch, i18n.language]);
+  }, [activeTab, queryClient, refetch, i18n.language, fetchList]);
 
   React.useEffect(() => {
     if (data?.data) {
       if (page === 1) {
         setAllNotifications(data.data);
       } else {
-        setAllNotifications((prev) => {
-          // Append new page items while avoiding duplicates
-          const existingIds = new Set(prev.map((n) => n.id));
-          const itemsToAdd = data.data.filter((n) => !existingIds.has(n.id));
-          return [...prev, ...itemsToAdd];
-        });
+        // Only append if the data matches the requested page
+        if (data.meta.current_page === page) {
+          setAllNotifications((prev) => {
+            // Append new page items while avoiding duplicates
+            const existingIds = new Set(prev.map((n) => n.id));
+            const itemsToAdd = data.data.filter((n) => !existingIds.has(n.id));
+            return [...prev, ...itemsToAdd];
+          });
+        }
       }
     }
   }, [data, page]);
@@ -57,16 +71,17 @@ const lang = i18n.language;
     }
   }, [activeTab]); // keep this in case external calls change activeTab
 
-  const unreadCount = data?.meta?.total_unread ?? 0;
+  const unreadCount = countData?.count ?? data?.meta?.total_unread ?? 0;
   const hasMore = data ? data.meta.current_page < data.meta.last_page : false;
 
-  const chatUnreadCount = data?.data.filter((item: any) => item.related_model === 'MessageLog').length;
-  const emailUnreadCount = data?.data.filter((item: any) => item.related_model === 'EmailLog').length;
+  const chatUnreadCount = (data?.data || []).filter((item: any) => item.related_model === 'MessageLog').length;
+  const emailUnreadCount = (data?.data || []).filter((item: any) => item.related_model === 'EmailLog').length;
 
   const markAsReadMutation = useMutation({
     mutationFn: markNotificationAsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notification-count'] });
     },
   });
 
@@ -74,6 +89,7 @@ const lang = i18n.language;
     mutationFn: markAllNotificationsAsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notification-count'] });
       toast.success('All notifications marked as read', { duration: 1500 });
     },
     onError: () => {
@@ -82,10 +98,10 @@ const lang = i18n.language;
   });
 
   const loadMore = React.useCallback(() => {
-    if (hasMore && !isLoading) {
+    if (hasMore && !isLoading && !isFetching) {
       setPage((prev) => prev + 1);
     }
-  }, [hasMore, isLoading]);
+  }, [hasMore, isLoading, isFetching]);
 
   const markAsRead = React.useCallback(
     (id: number) => {
@@ -102,6 +118,7 @@ const lang = i18n.language;
     notifications: allNotifications,
     unreadCount,
     isLoading,
+    isFetching,
     hasMore,
     activeTab,
     setActiveTab,

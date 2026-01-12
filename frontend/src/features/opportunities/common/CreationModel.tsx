@@ -574,22 +574,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.start_time")}
                     value={taskReq.slot.start_time}
-                    onChange={(time) => {
+                         onChange={(time) => {
                         const [h, m] = time.split(":").map(Number);
                         const start = new Date();
                         start.setHours(h, m);
-
-                        // ⬅ auto add 30 minutes
-                        // const end = new Date(start.getTime() + 30 * 60000);
-                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
-                        const endTime = taskReq.slot.end_time;
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
                         setTaskReq(prev => ({
                             ...prev,
-                            slot: {
-                                start_time: time,
-                                end_time: endTime   // ⬅ autopatch 30 mins add
-                            }
-                        }))
+                            slot: { start_time: time, end_time: endTime }
+                        }));
                     }}
                 />
 
@@ -597,14 +591,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label={t("opportunity.tasks.end_time")}
                     value={taskReq.slot.end_time}                   // <─ ADD
-                    disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
+                    disabled={true}                      // 🔥 disable until start time is chosen
                     // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
-                            ...prev,
-                            slot: { ...prev.slot, end_time: e }
-                        }))
-                    }}
+                    // onChange={(e) => {
+                    //     setTaskReq((prev) => ({
+                    //         ...prev,
+                    //         slot: { ...prev.slot, end_time: e }
+                    //     }))
+                    // }}
                 />
             </div>
             {/* <div>
@@ -1018,22 +1012,28 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         </SelectTrigger>
 
                         <SelectContent>
-                            {fromEmailAccounts.map((acc: any) => (
-                                <SelectItem className="cursor-pointer"
-                                    key={acc.id}
-                                    value={acc.connected_account}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-[#62748e]">{acc.connected_account}</span>
-
-                                        {/* {acc.isActive === 1 && (
-                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
-                                                (Active)
-                                            </span>
-                                        )} */}
-                                    </div>
-                                </SelectItem>
-                            ))}
+                            {fromEmailAccounts && fromEmailAccounts.length > 0 ? (
+                                fromEmailAccounts.map((acc: any) => (
+                                    <SelectItem className="cursor-pointer"
+                                        key={acc.id}
+                                        value={acc.connected_account}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[#62748e]">{acc.connected_account}</span>
+            
+                                            {/* {acc.isActive === 1 && (
+                                                <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                    (Active)
+                                                </span>
+                                            )} */}
+                                        </div>
+                                    </SelectItem>
+                                )
+                            )) : (
+                                <div className="px-4 py-2 text-sm text-gray-500">
+                                    {t("contact.details.sms.emails_not_configured")}
+                                </div>
+                            )}
                         </SelectContent>
                     </Select>
                 )}
@@ -1117,7 +1117,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         loading ||
                         !requestEmailObj.to_email?.trim() ||
                         !requestEmailObj.subject?.trim() ||
-                        !bodyText?.trim()
+                        !bodyText?.trim() ||
+                        !fromEmailAccounts || fromEmailAccounts.length === 0
                     }
                 >
                     {loading ? (

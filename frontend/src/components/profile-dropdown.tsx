@@ -26,7 +26,7 @@ import { getCompanyName } from '@/api/profile'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
-  const { t,i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
 
 
 
@@ -67,10 +67,21 @@ export function ProfileDropdown() {
     return null
   }
 
-  const [profile, setProfile] = useState<any | null>(null);
+  const [profile, setProfile] = useState<any | null>(() => {
+    const stored = localStorage.getItem("profile_picture");
+    if (stored && stored !== 'undefined' && stored !== 'null') {
+      return stored;
+    }
+    return null;
+  });
   const ismobile = useIsMobile();
-  const [companyName, setCompanyName] = useState<string | null>(null);
-  
+  const [companyName, setCompanyName] = useState<string | null>(() => {
+    const stored = localStorage.getItem("company_name");
+    if (stored && stored !== 'undefined' && stored !== 'null') {
+      return stored;
+    }
+    return null;
+  });
 
   // const fetchFavicon = async () => {
   //   try {
@@ -131,60 +142,65 @@ export function ProfileDropdown() {
   // useEffect(() => {
   //   getEmployeeProfile().then((data) => {
   //     console.log("dataaaaa===========>",data);
-      
+
   //     setProfile(data.profile_picture)
   //   })  
   // })
 
   useEffect(() => {
-    // Load from API if not found
-    if (!profile && company?.crm_type !='admin') {
+    // Load from API if not found in state (which is init from localStorage)
+    if (!profile && company?.crm_type !== 'admin') {
       getEmployeeProfile().then((data) => {
-        setProfile(data.profile_picture);
-        localStorage.setItem("profile_picture", data.profile_picture);
-      });
+        // Handle cases where data might be the URL string or an object
+        const pic = data?.profile_picture || (typeof data === 'string' ? data : null);
+
+        if (pic) {
+          setProfile(pic);
+          localStorage.setItem("profile_picture", pic);
+        }
+      }).catch(console.error);
     }
+
     const handleProfileChange = () => {
       const updatedPic = localStorage.getItem("profile_picture");
       setProfile(updatedPic);
     };
 
-  
     window.addEventListener("profile-updated", handleProfileChange);
 
     return () => {
       window.removeEventListener("profile-updated", handleProfileChange);
     };
-  }, []);
+  }, [profile, company?.crm_type]);
 
 
   useEffect(() => {
-  getCompanyName(i18n.language)
-    .then((data) => {
-      const name = data?.name || '';
-      setCompanyName(name);
-    })
-    .catch((err) => {
-      console.error('Failed to fetch company name', err);
-    });
+    if (!companyName) {
+      getCompanyName(i18n.language)
+        .then((data) => {
+          const name = data?.name || '';
+          setCompanyName(name);
+          localStorage.setItem("company_name", name);
+        })
+        .catch((_) => {
 
-}, [i18n.language]);
+        });
+    }
+
+  }, [i18n.language, companyName]);
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' className='flex items-center gap-2 px-0 py-2 h-auto has-[>svg]:px-0 lg:has-[>svg]:px-3'>
           <Avatar className="h-8 w-8">
-            {profile ? (
-              <AvatarImage src={profile} alt={profile || 'User'} />
-            ) : (
-              <AvatarFallback>
-                {company?.name ? company?.name.charAt(0).toUpperCase() : 'U'}
-              </AvatarFallback>
-            )}
+            <AvatarImage src={profile} alt={companyName || 'User'} />
+            <AvatarFallback>
+              {company?.name ? company?.name.charAt(0).toUpperCase() : 'U'}
+            </AvatarFallback>
           </Avatar>
           {!ismobile && (
-          <span className="text-sm font-medium capitalize">{companyName}</span>
+            <span className="text-sm font-medium capitalize">{companyName}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>

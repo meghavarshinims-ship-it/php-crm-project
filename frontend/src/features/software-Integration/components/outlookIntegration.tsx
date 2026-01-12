@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import OutlookIcon from '@/assets/softwareIntegration/OutlookIcon.svg';
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
     getOutlookAuthUrl,
@@ -35,7 +35,7 @@ export default function OutlookIntegration() {
     const [switching, setSwitching] = useState(false);
     const hasAccounts = accounts.length > 0;
 
-    const loadOutlookAccounts = async () => {
+    const loadOutlookAccounts = useCallback(async () => {
         try {
             const list = await getConnectedAccountsByProvider("outlook", i18n.language);
 
@@ -61,11 +61,8 @@ export default function OutlookIntegration() {
         } catch (err) {
             console.error("Failed to load Outlook accounts", err);
         }
-    };
-
-    useEffect(() => {
-        loadOutlookAccounts();
     }, [i18n.language]);
+
 
     const confirmDisconnect = async () => {
         if (!selectedAccount) return;
@@ -111,20 +108,45 @@ export default function OutlookIntegration() {
         }
     };
 
-    // Check URL params for OAuth callback result
+    // Check Outlook integration status
+    const checkOutlookStatus = useCallback(async () => {
+        try {
+            const statusData = await getOutlookStatus();
+            setOutlookStatus({ id: statusData?.id ?? null });
+
+        } catch (error: any) {
+            console.error('Error checking Outlook status:', error);
+            setOutlookStatus({ id: null });
+        }
+    }, []);
+
+    const refreshOutlookData = useCallback(async (showLoading = true) => {
+        if (showLoading) setLoading(true);
+        try {
+            await Promise.all([
+                checkOutlookStatus(),
+                loadOutlookAccounts()
+            ]);
+        } finally {
+            if (showLoading) setLoading(false);
+        }
+    }, [checkOutlookStatus, loadOutlookAccounts]);
+
+    // Initialize and handle callback
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         const connected = urlParams.get('outlook');
         const email = urlParams.get('email');
         const error = urlParams.get('error');
+        const provider = urlParams.get('provider');
         const outlookEmail = urlParams.get('outlook_email');
         const workEmail = urlParams.get('work_email');
 
-        if (connected === 'connected' && email) {
+        if (connected === 'connected' && email && (!provider || provider === 'outlook')) {
             toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
             window.history.replaceState({}, document.title, window.location.pathname);
-            loadOutlookAccounts();
-        } else if (error) {
+            refreshOutlookData(true);
+        } else if (error && (!provider || provider === 'outlook')) {
             const errorMessages: Record<string, string> = {
                 'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
                 'profile_fetch_failed': t('software_integration.gmail_outlook.connection_failed'),
@@ -137,30 +159,13 @@ export default function OutlookIntegration() {
             setTimeout(() => {
                 toast.info(errorMessages[error] || `${t('software_integration.gmail_outlook.outlook_connection_failed')}: ${error}`, { duration: 6000 });
                 window.history.replaceState({}, document.title, window.location.pathname);
+                refreshOutlookData(true);
             }, 2000);
+        } else {
+            refreshOutlookData(true);
         }
-    }, []);
+    }, [i18n.language]);
 
-    // Initialize - check Outlook status on load
-    useEffect(() => {
-        checkOutlookStatus();
-        loadOutlookAccounts();
-    }, []);
-
-    // Check Outlook integration status
-    const checkOutlookStatus = async () => {
-        try {
-            setLoading(true);
-            const statusData = await getOutlookStatus();
-            setOutlookStatus({ id: statusData?.id ?? null });
-
-        } catch (error: any) {
-            console.error('Error checking Outlook status:', error);
-            setOutlookStatus({ id: null });
-        } finally {
-            setLoading(false);
-        }
-    };
 
     // Outlook login handler - get OAuth URL and redirect
     const handleOutlookLogin = async () => {
@@ -349,7 +354,7 @@ export default function OutlookIntegration() {
                                         >
                                             {switching
                                                 ? t("software_integration.gmail_outlook.switching")
-                                                : `${t("software_integration.gmail_outlook.manage_account")} (${accounts.length})`}
+                                                : `${t("software_integration.gmail_outlook.manage_account")}`}
                                             <ChevronDown className="w-4 h-4" />
                                         </Button>
                                     </PopoverTrigger>

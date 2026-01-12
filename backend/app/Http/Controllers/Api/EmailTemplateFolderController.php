@@ -45,13 +45,17 @@ class EmailTemplateFolderController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(EmailTemplateFolder $emailTemplateFolder)
-    {
-        $emailTemplateFolder = new EmailTemplateFolderResource($emailTemplateFolder);
-
-        return apiResponse(200, "Folder retrived successfully", $emailTemplateFolder);
+public function show(Request $request, EmailTemplateFolder $emailTemplateFolder)
+{
+    // Force translation if not English
+    $lang = $request->get('lang', 'en');
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
     }
-
+    
+    $emailTemplateFolderResource = new EmailTemplateFolderResource($emailTemplateFolder);
+    return apiResponse(200, "Folder retrieved successfully", $emailTemplateFolderResource->toArray($request));
+}
     /**
      * Update the specified resource in storage.
      */

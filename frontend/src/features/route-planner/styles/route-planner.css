@@ -9,7 +9,8 @@
 }
 
 /* Custom marker styles for Leaflet */
-.custom-user-marker {
+.custom-user-marker,
+.user-location-marker {
   background: transparent !important;
   border: none !important;
 }

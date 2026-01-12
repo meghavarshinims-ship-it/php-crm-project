@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams, } from '@tanstack/react-router';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { Check, MoreVertical, Search, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -38,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import plusIcon from "@/assets/whatsappNumber/PlusIcon.svg";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -173,19 +174,25 @@ export const PhoneNumberListView = () => {
             status: item.is_active ? "Active" : "Inactive",
         }));
 
-    const fetchData = async () => {
-        setLoading(true);
-        try {
-            const apiData = await getWhatsappPhoneNumbers(i18n.language);
-            setData(mapApiToRows(apiData));
-        } catch (error) {
-            toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
-                duration: 3000,
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
+const fetchData = async () => {
+    setLoading(true);
+    try {
+        const apiData = await getWhatsappPhoneNumbers(i18n.language);
+        setData(mapApiToRows(apiData));
+    } catch (error: any) {
+        console.error('API Error details:', {
+            message: error?.message || 'Unknown error',
+            response: error?.response?.data,
+            status: error?.response?.status,
+        });
+        
+        // toast.error(t('whatsapp.failed_to_load_phone_numbers'), {
+        //     duration: 3000,
+        // });
+    } finally {
+        setLoading(false);
+    }
+};
 
     useEffect(() => {
         fetchData();
@@ -407,9 +414,9 @@ export const WhatsAppBusiness = () => {
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
-                toast.error(t('whatsapp.failed_to_load_templates'), {
-                    duration: 3000, // duration in ms (4 seconds)
-                });
+                // toast.error(t('whatsapp.failed_to_load_templates'), {
+                //     duration: 3000, // duration in ms (4 seconds)
+                // });
                 setTemplates([]);
             } finally {
                 setTemplatesLoading(false);
@@ -596,7 +603,7 @@ export const WhatsAppBusiness = () => {
             {/* Tabs */}
             <div className="flex flex-col gap-4 mb-6">
                 <Tabs defaultValue="numbers" className="w-full">
-                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b">
+                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-b">
                         <TabsTrigger
                             value="numbers"
                             className="flex items-center p-2 relative px-4 py-3 text-gray-600
@@ -649,10 +656,10 @@ export const WhatsAppBusiness = () => {
                                     {templatesLoading ? t('whatsapp.syncing') : t('whatsapp.sync_templates_from_facebook')}
                                 </Button>
                                 <Button
-                                    className="bg-[#373DC0] hover:bg-blue-600 text-white "
+                                    className=" text-white "
                                     onClick={handleCreateTemplate}
                                 >
-                                    <span className="mr-1">＋</span> {t('whatsapp.create_template')}
+                                    <img src={plusIcon} alt="plusIcon" /> {t('whatsapp.create_template')}
                                 </Button>
                             </div>
                         </div>
@@ -702,7 +709,7 @@ export const WhatsAppBusiness = () => {
                                                 </div>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <button className="p-1 rounded-full hover:bg-gray-100">
+                                                        <button className="p-1 rounded-md hover:bg-gray-100">
                                                             <MoreVertical className="h-5 w-5 text-dark-500" />
                                                         </button>
                                                     </DropdownMenuTrigger>
@@ -742,7 +749,7 @@ export const WhatsAppBusiness = () => {
                                         <CardFooter className="">
                                             <Button
                                                 variant="secondary"
-                                                className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-lg px-4"
+                                                className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-md px-4"
                                                 onClick={() => handleView(tpl.id)}
                                             >
                                                 {t('whatsapp.view_report')} <TrendingUp className="ml-1 h-4 w-4" />

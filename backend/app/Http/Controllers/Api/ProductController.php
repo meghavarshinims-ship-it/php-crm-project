@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
+use App\Http\Resources\ProductResource;
 use App\Models\Tenant\Product;
 use Illuminate\Http\Request;
 
@@ -17,6 +18,12 @@ class ProductController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
 
         $query = Product::query()->with(['owner', 'handler', 'category']);
+
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -53,7 +60,7 @@ class ProductController extends Controller
             $product->load(['owner', 'handler', 'category']);
             $product->image_url = url($product->product_image);
 
-            return apiResponse(201, "Product created successfully", $product);
+            return apiResponse(201, "Product created successfully", new ProductResource($product));
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to create product: " . $e->getMessage());
         }
@@ -72,7 +79,7 @@ class ProductController extends Controller
 
         $product->image_url = url($product->product_image);
 
-        return apiResponse(200, "Product retrieved successfully", $product);
+        return apiResponse(200, "Product retrieved successfully", new ProductResource($product));
     }
 
     /**
@@ -91,7 +98,7 @@ class ProductController extends Controller
             $product->load(['owner', 'handler', 'category']);
             $product->image_url = url($product->product_image);
 
-            return apiResponse(200, "Product updated successfully", $product);
+            return apiResponse(200, "Product updated successfully", new ProductResource($product));
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to update product: " . $e->getMessage());
         }

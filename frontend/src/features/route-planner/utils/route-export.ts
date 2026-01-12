@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf'
 import { RoutePlan, UserLocation, Lead } from '../types'
+import { calculateEuclideanDistance } from './distance-calculator'
 
 /**
  * Export route to PDF
@@ -14,53 +15,145 @@ export async function exportRouteToPDF(
   const margin = 20
   let yPosition = margin
 
-  // Title
+  // ===== CONFIG =====
+  const LABEL_WIDTH = 38            // For Route Statistics
+  const LABEL_WIDTH_DETAILS = 34    // Smaller width for Route Details
+
+  // Helper: draw label + value with fixed alignment
+  const drawLabelValue = (
+  label: string,
+  value: string | number | undefined,
+  x: number,
+  y: number,
+  labelWidth: number = LABEL_WIDTH,
+) => {
+  doc.setFont('helvetica', 'normal')
+
+  // Draw label text (without colon at the end)
+  const cleanLabel = label.replace(':', '')
+  doc.text(cleanLabel, x, y)
+
+  // Draw colon centered between label and value
+  doc.text(':', x + labelWidth - 4, y)
+
+  // Draw value
+  doc.text(value ? String(value) : '-', x + labelWidth, y)
+}
+const drawLabelValueWrapped = (
+  label: string,
+  value: string | number | undefined,
+  x: number,
+  y: number,
+  labelWidth: number = LABEL_WIDTH,
+  maxValueWidth: number = 140,
+  lineHeight: number = 6
+) => {
+  doc.setFont('helvetica', 'normal')
+
+  // Draw label
+  const cleanLabel = label.replace(':', '')
+  doc.text(cleanLabel, x, y)
+
+  // Draw colon
+  doc.text(':', x + labelWidth - 4, y)
+
+  // Prepare value text
+  const wrappedText = doc.splitTextToSize(value ? String(value) : '-', maxValueWidth)
+  doc.text(wrappedText, x + labelWidth, y)
+
+  return y + wrappedText.length * lineHeight
+}
+
+  // ===== TITLE =====
   doc.setFontSize(18)
   doc.setFont('helvetica', 'bold')
   doc.text('Route Plan', margin, yPosition)
-  yPosition += 10
+  yPosition += 8
 
   // Date
   doc.setFontSize(10)
   doc.setFont('helvetica', 'normal')
-  doc.text(`Generated: ${new Date().toLocaleDateString()}`, margin, yPosition)
+  doc.text(`Generated On : ${new Date().toLocaleDateString()}`, margin, yPosition)
   yPosition += 15
 
-  // Route Statistics
+  // ===== ROUTE STATISTICS =====
   doc.setFontSize(14)
   doc.setFont('helvetica', 'bold')
   doc.text('Route Statistics', margin, yPosition)
-  yPosition += 8
+  yPosition += 9
 
   doc.setFontSize(10)
-  doc.setFont('helvetica', 'normal')
-  const totalDistance = route.totalDistance || 0
-  const estimatedTime = route.estimatedTime || 0
-  const hours = Math.floor(estimatedTime)
-  const minutes = Math.round((estimatedTime - hours) * 60)
 
-  doc.text(`Total Distance: ${totalDistance.toFixed(2)} km`, margin + 5, yPosition)
+  const totalDistance = route.totalDistance || 0
+  
+  // Heuristic: Normalize estimatedTime to minutes
+  // The backend likely returns decimal hours (e.g. 1.5 = 1h 30m) or minutes.
+  // We check the ratio of distance to time.
+  // If speed (dist/time) > 20, the time unit is likely HOURS (e.g. 100km / 2 = 50km/h).
+  // If speed is < 2 (e.g. 100km / 120 = 0.8km/min), the unit is likely MINUTES.
+  let rawTime = route.estimatedTime || 0
+  let totalDurationMins = rawTime
+
+  if (totalDistance > 0 && rawTime > 0) {
+      const ratio = totalDistance / rawTime
+      if (ratio > 20) {
+          // Assume Hours -> convert to minutes
+          totalDurationMins = rawTime * 60
+      }
+  }
+
+  const hours = Math.floor(totalDurationMins / 60)
+  const minutes = Math.round(totalDurationMins % 60)
+
+  drawLabelValue('Total Distance :',`${totalDistance.toFixed(2)} km`,margin + 5, yPosition)
   yPosition += 6
-  doc.text(`Travel Time: ${hours}h ${minutes}m`, margin + 5, yPosition)
+
+  drawLabelValue(
+    'Travel Time :',
+    `${hours}h ${minutes}m`,
+    margin + 5,
+    yPosition
+  )
   yPosition += 6
-  doc.text(`Number of Stops: ${route.order.length}`, margin + 5, yPosition)
+  drawLabelValue(
+    'Number of Stops :',
+    route.order.length,
+    margin + 5,
+    yPosition
+  )
   yPosition += 15
 
   // Route Details
   doc.setFontSize(14)
   doc.setFont('helvetica', 'bold')
   doc.text('Route Details', margin, yPosition)
-  yPosition += 8
+  yPosition += 9
 
   doc.setFontSize(10)
-  doc.setFont('helvetica', 'normal')
 
   // Starting point
   doc.setFont('helvetica', 'bold')
   doc.text(`Start: Your Location`, margin + 5, yPosition)
   yPosition += 6
-  doc.text(`Coordinates: ${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`, margin + 10, yPosition)
+  drawLabelValue(
+    'Coordinates :',
+    `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`,
+    margin + 10,
+    yPosition,
+    LABEL_WIDTH_DETAILS
+  )
   yPosition += 10
+
+  // Track previous location for distance calculation
+  let prevLat = userLocation.lat
+  let prevLng = userLocation.lng
+
+  // Calculate average speed (km/min)
+  // Default 40km/h (0.66 km/min) if validation fails
+  let avgSpeedKmPerMin = 0.66
+  if (route.totalDistance && totalDurationMins > 0) {
+      avgSpeedKmPerMin = route.totalDistance / totalDurationMins
+  }
 
   // Route stops
   route.order.forEach((leadId, index) => {
@@ -68,28 +161,59 @@ export async function exportRouteToPDF(
     if (!lead) return
 
     // Check if we need a new page
-    if (yPosition > pageHeight - 40) {
+    if (yPosition > pageHeight - 60) {
       doc.addPage()
       yPosition = margin
     }
 
+    // Calculate leg distance and time
+    const legDistance = calculateEuclideanDistance(prevLat, prevLng, lead.lat, lead.lng)
+    const legTimeMin = Math.round(legDistance / avgSpeedKmPerMin)
+    
+    // Update prev location
+    prevLat = lead.lat
+    prevLng = lead.lng
+
     doc.setFont('helvetica', 'bold')
-    doc.text(`Stop ${index + 1}: ${lead.name}`, margin + 5, yPosition)
+    doc.text(`Stop ${index + 1} : ${lead.name || '-'}`, margin + 5, yPosition)
     yPosition += 6
 
-    doc.setFont('helvetica', 'normal')
-    doc.text(`Company: ${lead.company}`, margin + 10, yPosition)
+    // Address
+    drawLabelValue('Address :', lead.address, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
     yPosition += 6
-    doc.text(`Address: ${lead.address}`, margin + 10, yPosition)
+
+    // Distance
+    drawLabelValue('Distance :', `${legDistance.toFixed(2)} km`, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
     yPosition += 6
-    doc.text(
-      `Time Window: ${lead.timeAvailability.start} - ${lead.timeAvailability.end}`,
-      margin + 10,
-      yPosition
-    )
+
+    // Travel Time
+    const legHrs = Math.floor(legTimeMin / 60)
+    const legMinsRes = legTimeMin % 60
+    const timeStr = legHrs > 0 ? `${legHrs} hrs ${legMinsRes} mins` : `${legMinsRes} mins`
+    
+    drawLabelValue('Travel Time :', timeStr, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
     yPosition += 6
-    doc.text(`Status: ${lead.status}`, margin + 10, yPosition)
-    yPosition += 10
+
+    // Appointment Time (Conditional)
+    if (lead.type === 'appointment') {
+        drawLabelValue(
+        'Time :',
+        lead.timeAvailability
+            ? `${lead.timeAvailability.start} - ${lead.timeAvailability.end}`
+            : '-',
+        margin + 10,
+        yPosition,
+        LABEL_WIDTH_DETAILS
+        )
+        yPosition += 6
+    }
+    
+    drawLabelValue('Status :', lead.status, margin + 10, yPosition, LABEL_WIDTH_DETAILS)
+    yPosition += 6
+
+    drawLabelValueWrapped('Address :', lead.address, margin + 10, yPosition, LABEL_WIDTH_DETAILS )
+    yPosition += 6
+
   })
 
   // Save PDF

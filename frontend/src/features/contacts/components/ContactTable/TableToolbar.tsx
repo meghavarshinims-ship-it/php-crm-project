@@ -16,7 +16,7 @@ import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { transformContactData } from './table'
-import { FormattedContact, RawContact } from '@/types/contact'
+import { FormattedContact } from '@/types/contact'
 import { useTranslation } from "react-i18next";
 import {
     Tooltip,
@@ -35,14 +35,14 @@ export const handleSearchContact = async (value: any) => {
 
     try {
         const response = await getContacts(params)
-        const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+        const data: FormattedContact[] = transformContactData(response.data);
         useContactStore.setState({ contacts: data })
     } catch (error) {
 
     }
 
 }
-export default function TableToolbar({ selectedRowsData, setSelectedRows }: TableToolbarProps) {
+export default function TableToolbar({ selectedRowsData, setSelectedRows , searchValue, setSearchValue }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
     const [openTags, setOpenTags] = useState(false)
@@ -58,7 +58,6 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     const { identifier } = useParams({ strict: false })
     const tag = useContactStore((state) => state.tag)
     const setSearchedValue = useContactStore((state) => state.setSearchedValue)
-    const [searchInput, setSearchInput] = useState('')
     const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
 
     const handleAddContact = () => {
@@ -98,7 +97,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     const handleImportExport = (mode: string) => {
         if (mode === 'export') {
-            handleExport('csv', t)
+            handleExport('csv', t, searchValue)
         } else {
             // setOpenImportExport(true)
             setMode(mode)
@@ -151,11 +150,11 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
-            setSearchedValue(searchInput);
+            setSearchedValue(searchValue);
         }, 500);
 
         return () => clearTimeout(delayDebounce);
-    }, [searchInput]);
+    }, [searchValue]);
 
     useEffect(() => {
         const fetchDropdownData = async () => {
@@ -197,7 +196,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
     }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
-        setSearchInput('')
+        setSearchValue('')
         handleSearchContact('')
     }, [clearAllFilters])
 
@@ -212,9 +211,9 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                         <Input
                             type="text"
                             placeholder={t("contact.search")}
-                            value={searchInput}
+                            value={searchValue}
                             // onChange={e => setSearchInput(e.target.value)}
-                            onChange={(e) => setSearchInput(e.target.value)}
+                            onChange={(e) => setSearchValue(e.target.value)}
                             // onKeyUp={() => handleSearchContact(searchInput)}
                             // onKeyDown={e => {
                             //     if (e.key === "Enter") handleSearchContact(searchInput)

@@ -25,7 +25,14 @@ class MigrateTenants extends Command
 
         foreach ($tenants as $company) {
             $this->info(($rollback ? "Rolling back" : "Migrating") . " for tenant: {$company->identifier}");
+            
+            if (!$company->database) {
+                $this->warn("Skipping tenant {$company->identifier}: No database configuration found.");
+                continue;
+            }
+
             try {
+
                 \DB::purge('tenant');
                 $tenantService->switchToTenantDatabase($company);
                 \DB::reconnect('tenant');

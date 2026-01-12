@@ -19,7 +19,16 @@ class LeadSourceBuilder extends Builder
 
         return $this->paginate($limit);
     }
-
+    public function orderByLatestWithName($sort_by)
+        {
+            return $this->orderBy('name', $sort_by);
+        } 
+    
+    
+    public function orderByLatestOnly()
+    {
+        return $this->latest();
+    }
     /**
      * Filter by name.
      */
@@ -65,7 +74,10 @@ class LeadSourceBuilder extends Builder
         if ($filters->has('q') && $filters->get('q')) {
             $this->search($filters->get('q'));
         }
-
+        if ($filters->has('sort_by') && $filters->get('sort_by')) {
+            
+            $this->orderByLatestWithName($filters->get('sort_by','asc'));
+        }
         return $this;
     }
 }

@@ -92,6 +92,22 @@ class Product extends Model implements HasMedia
     {
         $data = $request->except(['image']);
         
+        // Sanitize numeric fields
+        $numericFields = [
+            'unit_price', 
+            'commission_rate', 
+            'quantity_in_stock', 
+            'qty_ordered', 
+            'reorder_level', 
+            'quantity_in_demand'
+        ];
+
+        foreach ($numericFields as $field) {
+            if (isset($data[$field]) && $data[$field] === '') {
+                $data[$field] = 0;
+            }
+        }
+        
         $product = self::create($data);
 
         if ($request->hasFile('image')) {
@@ -104,6 +120,22 @@ class Product extends Model implements HasMedia
     public function updateFromRequest(Request $request)
     {
         $data = $request->except(['image']);
+        
+        // Sanitize numeric fields
+        $numericFields = [
+            'unit_price', 
+            'commission_rate', 
+            'quantity_in_stock', 
+            'qty_ordered', 
+            'reorder_level', 
+            'quantity_in_demand'
+        ];
+
+        foreach ($numericFields as $field) {
+            if (isset($data[$field]) && $data[$field] === '') {
+                $data[$field] = 0;
+            }
+        }
         
         $this->update($data);
 

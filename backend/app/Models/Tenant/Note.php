@@ -24,6 +24,20 @@ class Note extends Model implements AuditableContract, HasMedia
         'id',
     ];
 
+    protected $auditExclude = [
+        'record_status',
+        'deleted_at',
+        'updated_by',
+        'updated_at',
+        'deleted_by',
+        'updated_ip',
+        'deleted_ip',
+        'created_ip',
+        'created_by',
+        'created_at'
+    ];
+
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('attachments');
@@ -56,7 +70,7 @@ class Note extends Model implements AuditableContract, HasMedia
 
     public function resolveRouteBinding($value, $field = null)
     {
-        // Switch connection dynamically if not already switched
+        // Switch connection dynamically if not
         $this->setConnection('tenant');
 
         return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
@@ -95,9 +109,7 @@ class Note extends Model implements AuditableContract, HasMedia
             }
         }
 
-        if ($request->contact_id) {
-            auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
-        } 
+ 
 
         if ($request->opportunity_id) {
             $opportunity = Opportunity::find($request->opportunity_id);
@@ -118,22 +130,19 @@ class Note extends Model implements AuditableContract, HasMedia
             $contact->updateContactUpdatedAt();
             $contact->enableAuditing();
 
-            auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
+            // auditRelationChange($contact, 'updated', 'notes', null, 'Note Added', false);
         }
 
         // -----------------------------------------------------
         // AUDIT: Note text changed
         // -----------------------------------------------------
         if ($request->note !== $this->note) {
-            if ($request->contact_id) {
-                $contact = Contact::find($request->contact_id);
-                auditRelationChange($contact, 'updated', 'notes', null, 'Note Updated', false);
-            }
+
 
             if ($request->opportunity_id) {
                 $opportunity = Opportunity::find($request->opportunity_id);
 
-                auditRelationChange($opportunity, 'updated', 'notes', null, 'Note Updated', false);
+                // auditRelationChange($opportunity, 'updated', 'notes', null, 'Note Updated', false);
             }
         }
 

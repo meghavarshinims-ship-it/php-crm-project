@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Api\Customfields;
+
+use App\Models\Tenant\Customfields\CustomFolderField;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Services\Customfields\CustomFieldsService;
+use Illuminate\Validation\Rule;
+use App\Models\Tenant\Customfields\CustomFolder;
+
+class CustomFolderFieldController extends Controller
+{
+    protected CustomFieldsService $customFieldsService;
+
+    public function __construct(CustomFieldsService $customFieldsService)
+    {
+        $this->customFieldsService = $customFieldsService;
+    }
+
+    public function index(Request $request)
+    {
+        $query = CustomFolderField::select(
+            'id',
+            'custom_folder_id',
+            'key',
+            'label',
+            'fields',
+            'sort_order',
+            'deletable',
+            'created_at',
+            'updated_at'
+        )->with('customFolder');
+
+        // if ($request->filled('custom_folder_id')) {
+        //     $query->where('custom_folder_id', $request->custom_folder_id);
+        // }
+
+        // if ($request->filled('key')) {
+        //     $query->where('key', $request->key);
+        // }
+
+        $perPage = min((int) $request->get('per_page', 10), 100);
+        $data = $query->orderBy('sort_order')->orderBy('id')->paginate($perPage);
+
+        return $this->customFieldsService->jsonResponse(
+            \App\Http\Resources\CustomFolderFieldResource::collection($data),
+            "Custom folder fields fetched successfully.",
+            "No custom folder fields found."
+        );
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'custom_folder_id' => [
+                'required',
+                'exists:tenant.custom_folders,id'
+            ],
+            'key' => [
+                'required',
+                'string',
+                'max:191',
+                Rule::unique(CustomFolderField::class, 'key')->where(function ($query) use ($request) {
+                    return $query->where('custom_folder_id', $request->custom_folder_id);
+                })
+            ],
+            'label'     => 'required|string|max:191',
+            'fields'    => 'required|array',
+            'sort_order'=> 'integer',
+            'deletable' => 'boolean'
+        ]);
+
+        $field = CustomFolderField::create($validated);
+
+        return $this->customFieldsService->jsonResponse(
+            $field,
+            'Custom folder field created successfully.',
+            'No custom folder field found.'
+        );
+    }
+
+    public function show(CustomFolderField $customFolderField)
+    {
+        return $this->customFieldsService->jsonResponse(
+            $customFolderField,
+            'Custom folder field retrieved successfully.',
+            'No custom folder field found.'
+        );
+    }
+
+    public function update(Request $request, CustomFolderField $customFolderField)
+    {
+        $validated = $request->validate([
+            'custom_folder_id' => [
+                'sometimes',
+                'exists:tenant.custom_folders,id'
+            ],
+            'key' => [
+                'sometimes',
+                'string',
+                'max:191',
+                Rule::unique(CustomFolderField::class, 'key')
+                    ->ignore($customFolderField->id)
+                    ->where(function ($query) use ($request, $customFolderField) {
+                        return $query->where('custom_folder_id', $request->custom_folder_id ?? $customFolderField->custom_folder_id);
+                    })
+            ],
+            'label'     => 'sometimes|string|max:191',
+            'fields'    => 'sometimes|array',
+            'sort_order'=> 'sometimes|integer',
+            'deletable' => 'sometimes|boolean'
+        ]);
+
+        $customFolderField->update($validated);
+
+        return $this->customFieldsService->jsonResponse(
+            $customFolderField,
+            'Custom folder field updated successfully.',
+            'No custom folder field found.'
+        );
+    }
+
+    public function destroy(CustomFolderField $customFolderField)
+    {
+        if (!$customFolderField->deletable) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This field cannot be deleted'
+            ], 403);
+        }
+        $customFolderField->delete();
+
+        return $this->customFieldsService->jsonResponse(
+            $customFolderField,
+            'Custom folder field deleted successfully.',
+            'No custom folder field found.'
+        );
+    }
+
+    public function restore($id)
+    {
+        $field = CustomFolderField::withTrashed()->findOrFail($id);
+        $field->restore();
+
+        return $this->customFieldsService->jsonResponse(
+            $field,
+            'Custom folder field restored successfully.',
+            'No custom folder field found.'
+        );
+    }
+
+    public function onlyDeleted(Request $request)
+    {
+        $query = CustomFolderField::onlyTrashed();
+
+        if ($request->filled('custom_folder_id')) {
+            $query->where('custom_folder_id', $request->custom_folder_id);
+        }
+
+        $perPage = min((int) $request->get('per_page', 10), 100);
+        $data = $query->orderBy('id')->paginate($perPage);
+
+        return $this->customFieldsService->jsonResponse(
+            $data,
+            'Deleted custom folder fields fetched successfully.',
+            'No deleted custom folder fields found.'
+        );
+    }
+}

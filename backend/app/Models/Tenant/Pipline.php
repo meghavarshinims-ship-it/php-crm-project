@@ -34,6 +34,12 @@ class Pipline extends Model implements AuditableContract
     {
         return $this->hasMany(PipelineShare::class, 'pipeline_id');
     }
+
+    public function opportunities()
+    {
+        return $this->hasMany(Opportunity::class, 'pipline_id');
+    }
+
     public function resolveRouteBinding($value, $field = null)
     {
         // Switch connection dynamically if not already switched

@@ -11,6 +11,7 @@ import { getProducts, deleteProduct, deleteProducts } from '@/api/product'
 import { useParams, useNavigate } from '@tanstack/react-router'
 import DeleteConfirmDialog from './ProductTable/dialogs/DeleteConfirmDialog'
 import { toast } from '@/lib/toast-utils'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 export default function ProductTable() {
   const { t ,i18n} = useTranslation();
@@ -18,11 +19,10 @@ export default function ProductTable() {
   const identifier = (params as any)?.identifier
 
   const [products, setProducts] = useState<Product[]>([])
-
-  // State for query params
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  // const [sorting, setSorting] = useState({
+  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
+   // const [sorting, setSorting] = useState({
   //   sortBy: 'product_name',
   //   sortOrder: 'asc' as 'asc' | 'desc',
   // })
@@ -31,13 +31,32 @@ export default function ProductTable() {
   const [openDelete, setOpenDelete] = useState(false)
   const [productToDelete, setProductToDelete] = useState<number | null>(null)
 
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
-  // Combined filters for the pagination component
-  const filters = useMemo(() => ({
-    search,
-    // sort_by: sorting.sortBy,
-    // sort_order: sorting.sortOrder
-  }), [search])
+  const filters = useMemo(() => ({ search }), [search])
+  const queryClient = useQueryClient()
+
+  // Mutation for single delete
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => deleteProduct(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] })
+    },
+    onError: (error: any) => {
+      console.error(error)
+      toast.error("Failed to delete product", { duration: 3000 })
+    },
+  })
+
+  // Mutation for bulk delete
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: number[]) => deleteProducts(ids),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] })
+    },
+    onError: (error: any) => {
+      console.error(error)
+      toast.error("Failed to delete products", { duration: 3000 })
+    },
+  })
 
   const fetchMeta = async (currentFilters: any) => {
     try {
@@ -68,7 +87,7 @@ export default function ProductTable() {
   }
 
   const toggleRow = (row: Product) => {
-    setSelectedRows((prev) => {
+    setSelectedRows(prev => {
       const newRows = { ...prev }
       if (newRows[row.id]) delete newRows[row.id]
       else newRows[row.id] = true
@@ -87,27 +106,23 @@ export default function ProductTable() {
   // }
 
   const handleDeleteConfirm = async () => {
-    if (productToDelete) {
-      // Single delete
-      await deleteProduct(productToDelete)
-      setProducts(prev => prev.filter(p => p.id !== productToDelete))
-      // Also remove from selectedRows if present
-      if (selectedRows[productToDelete]) {
-        const newSelected = { ...selectedRows }
-        delete newSelected[productToDelete]
-        setSelectedRows(newSelected)
+    try {
+      if (productToDelete) {
+        await deleteMutation.mutateAsync(productToDelete)
+        setProducts(prev => prev.filter(p => p.id !== productToDelete))
+        toast.success(t("product_list.product_deleted_success") || "Product deleted successfully", { duration: 3000 })
+        setProductToDelete(null)
+      } else {
+        const ids = Object.keys(selectedRows).map(Number)
+        if (ids.length > 0) {
+          await bulkDeleteMutation.mutateAsync(ids)
+          setProducts(prev => prev.filter(p => !selectedRows[p.id]))
+          toast.success(t("product_list.products_deleted_success") || "Products deleted successfully", { duration: 3000 })
+        }
       }
-      setProductToDelete(null)
-      toast.success(t("product_list.product_deleted_success") || "Product deleted successfully")
-    } else {
-      // Bulk delete
-      const ids = Object.keys(selectedRows).map(Number)
-      if (ids.length > 0) {
-        await deleteProducts(ids)
-        setProducts(prev => prev.filter(p => !selectedRows[p.id]))
-        setSelectedRows({})
-        toast.success(t("product_list.products_deleted_success") || "Products deleted successfully")
-      }
+      setSelectedRows({})
+    } catch (error) {
+      console.error(error)
     }
     // Refresh logic or refetch could be here, but local update is faster
   }
@@ -153,7 +168,14 @@ export default function ProductTable() {
             setOpenDelete={setOpenDelete}
           />
           <div className='pr-3'>
-            <CommonTable<Product> columns={columns} data={products} toggleRow={toggleRow} />
+            {products.length > 0 ? (
+              <CommonTable<Product> columns={columns} data={products} toggleRow={toggleRow} />
+            ) : (
+              <Card className="text-center py-8 text-gray-500">
+                {search ? t("common.no_data_found") || "No data found" 
+                        : t("common.no_data_found") || "No data found"}
+              </Card>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -168,6 +190,7 @@ export default function ProductTable() {
         moduleKey="products"
         filters={filters}
       />
+
       <DeleteConfirmDialog
         open={openDelete}
         setOpen={(open) => {
@@ -178,5 +201,6 @@ export default function ProductTable() {
         count={productToDelete ? 1 : Object.keys(selectedRows).length}
       />
     </>
+
   )
 }

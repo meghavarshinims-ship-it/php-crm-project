@@ -38,7 +38,7 @@ import {
     FormMultiSelect,
     FormTextarea,
 } from './form-fields/ContactFormFields';
-import { SelectField } from '../form/SelectField';
+import { SearchableSelectField } from '../form/SearchableSelectField';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 
 // Import types
@@ -188,7 +188,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
             social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
-            owner_id: 0, followers: [], dob: null, source_url: ''
+            owner_id: 0, followers: [], dob: null, source_url: '', address: ''
 
 
 
@@ -383,6 +383,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (contact.state_id) {
             setSelectedStateId(contact.state_id);
         }
+        form.setValue('address', contact.address || '')
 
     }, [contact]);
 
@@ -725,6 +726,12 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 externalError={verifyingPersonalEmailError}
                             />
 
+                            <FormInput
+                                control={form.control}
+                                name="address"
+                                label={t("common.address")} 
+                                placeholder={t("common.placeholder_address")} 
+                            />
                             <TeamMemberSearch
                                 label={
                                     <Label>
@@ -925,7 +932,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             />
 
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='country'
                                 label={t("contact.details.country")}
                                 placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
@@ -939,7 +946,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 }}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='state'
                                 label={t("contact.details.state")}
                                 placeholder={t("contact.details.state_title")}
@@ -953,7 +960,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 loading={isStateLoading}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='city'
                                 label={t("contact.details.city")}
                                 placeholder={t("contact.details.city_title")}

@@ -1,9 +1,9 @@
-import { Lead, UserLocation } from './types'
+import { Lead } from './types'
 
-export const USER_LOCATION: UserLocation = {
-  lat: 40.7608, // Salt Lake City area
-  lng: -111.8910,
-}
+// export const USER_LOCATION: UserLocation = {
+//   lat: 40.7608, // Salt Lake City area
+//   lng: -111.8910,
+// }
 
 export const STATIC_LEADS: Lead[] = [
   {

@@ -56,7 +56,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
         error.message ||
         'Something went wrong. Please try again.'
 
-      toast.error('Request Failed', {
+      toast.error('Please enter a valid email address', {
         description: errorMessage,
         duration: 3000,
       })

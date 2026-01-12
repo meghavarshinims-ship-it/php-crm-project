@@ -109,14 +109,30 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const sidebarData = getSidebarData(identifier)
   const { state } = useSidebar()
   const subdomain = useSubdomain();
-  const [businessLogo, setBusinessLogo] = useState<any>('');
-  const [faviiconLogo, setfaviiconLogo] = useState<any>('');
+  const [businessLogo, setBusinessLogo] = useState<any>(() => {
+    const stored = localStorage.getItem('business_logo');
+    if (stored && stored !== 'undefined' && stored !== 'null') return stored;
+    return '';
+  });
+  const [faviiconLogo, setfaviiconLogo] = useState<any>(() => {
+    const stored = localStorage.getItem('business_favicon');
+    if (stored && stored !== 'undefined' && stored !== 'null') return stored;
+    return '';
+  });
 
   const { company } = useAuth()
 
   useEffect(() => {
 
     const fetchBusinessLogo = async () => {
+      // If we already have the logo from local storage, don't re-fetch
+      if (businessLogo && company?.crm_type !== 'admin') {
+        // If we have logo but missing favicon, we might want to fetch, 
+        // BUT if we previously saved fallback as favicon, we should respect that.
+        // For now, if we have businessLogo, we assume we are good to go to avoid flickering/refetching.
+        if (faviiconLogo) return;
+      }
+
       if (company?.crm_type == "admin") {
         setBusinessLogo(fallbackLogo);
         return;
@@ -127,17 +143,27 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
         if (res?.logo) {
           setBusinessLogo(res.logo);
           setfaviiconLogo(res.favicon);
+          localStorage.setItem('business_logo', res.logo);
+          if (res.favicon) localStorage.setItem('business_favicon', res.favicon);
         } else {
           try {
             const company = await getDomainLogoBySubdomain(subdomain || '');
-            setBusinessLogo(company?.logo || fallbackLogo);
-            setfaviiconLogo(company?.fav_icon ? company.fav_icon : fallbackLogo);
+            const logo = company?.logo || fallbackLogo;
+            const fav = company?.fav_icon || fallbackLogo;
+
+            setBusinessLogo(logo);
+            setfaviiconLogo(fav);
+
+            localStorage.setItem('business_logo', logo);
+            localStorage.setItem('business_favicon', fav);
           } catch (_) {
             setBusinessLogo(fallbackLogo);
+            localStorage.setItem('business_logo', fallbackLogo);
           }
         }
       } catch (_) {
         setBusinessLogo(fallbackLogo);
+        localStorage.setItem('business_logo', fallbackLogo);
       }
       if (fallbackLogo == '') {
         setBusinessLogo(fallbackLogo);
@@ -146,7 +172,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
     };
 
     fetchBusinessLogo();
-  }, []);
+  }, [company?.crm_type]);
 
 
   return (

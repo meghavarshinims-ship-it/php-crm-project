@@ -168,7 +168,7 @@ export default function ViewTemplate(type: any) {
   }
 
   return (
-    <div className=' space-y-4 p-2 sm:p-4 lg:p-1'>
+    <div className=' space-y-4 p-2 sm:p-4 lg:p-3 mb-3'>
       {/* Back Button */}
       <div className='mt-2'>
         <Button
@@ -231,7 +231,7 @@ export default function ViewTemplate(type: any) {
               <Button
                 id='date'
                 variant='outline'
-                className='h-auto w-full justify-start rounded-xl border bg-blue-50 py-2 text-left font-normal hover:bg-blue-50 sm:w-auto'
+                className='h-auto w-full justify-start rounded-md border bg-blue-50 py-2 text-left font-normal hover:bg-blue-50 sm:w-auto'
               >
                 <CalendarIcon className='mr-2 h-4 w-4' />
                 {date?.from ? (
@@ -267,7 +267,7 @@ export default function ViewTemplate(type: any) {
             className='flex w-full items-center gap-2 bg-blue-700 sm:w-auto'
             onClick={handleCreateTemplate}
           >
-            <span>+</span>{t('whatsapp_business.edit_heading')}
+            {t('whatsapp_business.edit_heading')}
           </Button>
         </div>
       </div>

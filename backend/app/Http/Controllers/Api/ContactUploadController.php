@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Storage;
 use App\Constants\ContactMapping;
 use App\Jobs\ProcessContactUpload;
 use App\Models\Tenant\Employee;
+use Illuminate\Support\Facades\Log;
+
 
 
 class ContactUploadController extends Controller
@@ -278,16 +280,28 @@ public function getUserUploads(Request $request)
         }
     }
 
-    if ($upload->employee) {
-        $upload->employee->setAttribute('name',
-            trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? ''))
-        );
+   if ($upload->status === 'completed' && $upload->file_path) {
+            $actualFileName = $upload->getRawOriginal('file_name');
+            $paths = ["contacts_uploads/{$actualFileName}", storage_path("app/contacts_uploads/{$actualFileName}"), $upload->file_path];
+            
+            foreach ($paths as $path) {
+                if (str_starts_with($path, 'contacts_uploads/') && Storage::exists($path)) {
+                    Storage::delete($path);
+                    break;
+                } elseif (file_exists($path)) {
+                    unlink($path);
+                    break;
+                }
+            }
+        }
 
-        $upload->employee->setAttribute('email', $upload->employee->work_email);
-    }
+        if ($upload->employee) {
+            $upload->employee->setAttribute('name', trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? '')));
+            $upload->employee->setAttribute('email', $upload->employee->work_email);
+        }
 
-    return $upload;
-});
+        return $upload;
+    });
 
     return apiResponse(200, "Uploads retrieved successfully", $uploads);
 }

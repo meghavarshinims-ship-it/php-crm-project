@@ -19,7 +19,7 @@ export default function WhatsAppBusinessPage() {
                 </div>
             </PageHeader>
 
-            <Main className="pt-5 bg-white">
+            <Main className="pt-5 bg-white min-h-screen">
                 <WhatsAppBusiness />
             </Main>
         </EmployeesProvider>

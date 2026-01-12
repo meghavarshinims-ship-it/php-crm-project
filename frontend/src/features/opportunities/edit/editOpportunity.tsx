@@ -3,6 +3,7 @@ import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   AlertCircle,
   Check,
@@ -183,6 +184,7 @@ type TabKey =
   | 'calls'
   | 'text'
   | 'email'
+
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
@@ -404,10 +406,11 @@ function TaskCard({
             <span className='font-semibold text-black'>Description: </span>
             {description}
           </p>
-          {!expanded && (description.length > 50 || attachments.length > 0) && (
-            <span className='ml-1 text-xs text-blue-600 underline'>
-              Read more
-            </span>
+          {!expanded && (description.length > 280 || attachments.length > 0) && (
+            <span className='ml-1 text-xs text-blue-600 underline'>Read more</span>
+          )} 
+          {expanded && (
+            <span className='ml-1 text-xs text-blue-600 underline'>Read less</span>
           )}
         </div>
       )}
@@ -1512,14 +1515,14 @@ function ChatSection({
             {/* To */}
             <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
               <PopoverTrigger asChild>
-                <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
+                <button className='flex w-auto flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? formatPhoneNumber(contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : formatPhoneNumber(contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
-              <PopoverContent className='flex w-40 flex-col gap-1'>
+              <PopoverContent className='flex w-auto flex-col gap-1'>
                 {[contactData?.phone_no?.replace(/\D/g, '')].map((num) => (
                   <span
                     key={num}
@@ -1528,7 +1531,7 @@ function ChatSection({
                     }}
                     className='hover:text-muted-foreground cursor-pointer border-b p-2 text-sm'
                   >
-                    {num}
+                    {formatPhoneNumber(num)}
                   </span>
                 ))}
               </PopoverContent>
@@ -1786,6 +1789,7 @@ import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { DocumentViewer } from '@/components/DocumentViewer'
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
+import { formatPhoneNumber } from '@/utils/numberFormat'
 
 type Email = {
   id: string
@@ -2154,7 +2158,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         : null),
     followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
-    opportunitySource: apiData?.opportunity_source ?? '',
+    opportunitySource: apiData?.contact?.source_detail?.id ?? '',
 
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
@@ -2172,7 +2176,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
     intendedClosingDay: apiData?.intended_closing_day ?? null,
     notesModifiedDate: apiData?.notes_modified_date ?? null,
     attachments: null,
-    source_id: apiData.source_id,
+    source_id: apiData?.contact?.source_detail?.id,
     phone_no: apiData?.contact?.phone_no ?? '',
   }
 }
@@ -2651,7 +2655,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch("https://ipinfo.io/json");
+        const resp = await fetch("https://ipinfo.io/json?token=168765ae763d56");
         const data = await resp.json();
         if (data?.country) {
           setDefaultCountry(String(data.country).toLowerCase() || "in");
@@ -2754,6 +2758,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   }
   // console.log(data.id, 'data.id');
 
+  const queryClient = useQueryClient()
   const onSubmit = async (values: FormValues) => {
     try {
       setLoading(true)
@@ -2779,6 +2784,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         });
       }
       await updateOpportunity(data.id, payload)
+      await queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
       //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
@@ -3213,7 +3219,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   onValueChange={field.onChange}
                   label={
                     <Label className='mb-0'>
-                      {t("opportunity.edit_opportunity.opportunity_source")}
+                      {t("opportunity.add_opportunity.label_source")}
                     </Label>
                   }
                 />
@@ -3886,7 +3892,7 @@ const EditOpportunities = ({ }) => {
                         {t("common.primary_no")}
                       </span>
                       <span className='text-xs font-semibold'>
-                        {opportunityData?.contact?.phone_no}
+                        {formatPhoneNumber(opportunityData?.contact?.phone_no)}
                       </span>
                     </div>
                     {/* {opportunityData?.contact?.office_no && (

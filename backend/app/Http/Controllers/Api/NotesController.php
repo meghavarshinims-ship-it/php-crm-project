@@ -19,29 +19,49 @@ class NotesController extends Controller
     }
     public function index(Request $request)
     {
-        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $limit = min((int) $request->get('limit', config('crm.limit')), 100);
         $lang = $request->get('lang', 'en');
-        $request->merge([
-                'translation' => true,
-                'lang' => $lang,
-            ]);
-        $query = Note::applyFilters($request->all())
-            ->when($request->contact_id, function ($q, $contactId) {
-                $q->where('contact_id', $contactId);
-            })
-            // $request->opportunity_id && !$request->contact_id
-            ->when($request->opportunity_id, function ($q, $opportunityId) {
-                $q->where('opportunity_id', $opportunityId);
-            });
+        $traslate = true;
+        if($lang == 'en'){
+            $traslate = false;
+        }
+        $request->merge([ 'translation' => $traslate, 'lang' => $lang ]);
 
-        // if neither contact_id nor opportunity_id is provided → return empty
+        // If neither contact nor opportunity is provided, return empty
         if (!$request->contact_id && !$request->opportunity_id) {
-            return apiResponse(200, "Notes retrieved successfully", NoteResource::collection(collect([])));
+            return apiResponse(200, 'Notes retrieved successfully', []);
         }
 
-        $notes = $query->paginateData($limit);
+        // Build query with explicit selects
+        $notes = Note::query()
+            ->select([
+                'id',
+                'contact_id',
+                'opportunity_id',
+                'note',
+                'created_at',
+                'updated_at',
+                'agent_id'
+            ])
+            ->when($request->contact_id, fn ($q) =>
+                $q->where('contact_id', $request->contact_id)
+            )
+            ->when($request->opportunity_id, fn ($q) =>
+                $q->where('opportunity_id', $request->opportunity_id)
+            )
+            // Only eager load REAL relationships
+            ->with([
+                'contact:id,first_name,last_name',
+                'agent:id,first_name,last_name',
+            ])
+            ->latest('updated_at')
+            ->paginate($limit);
 
-        return apiResponse(200, "Notes retrieved successfully", NoteResource::collection($notes));
+        return apiResponse(
+            200,
+            'Notes retrieved successfully',
+            NoteResource::collection($notes)
+        );
     }
 
     /**
