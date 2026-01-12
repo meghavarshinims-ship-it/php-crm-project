@@ -166,6 +166,7 @@ class OpportunityRequest extends FormRequest
         }
 
         return Opportunity::where("opportunity_stage_id", $this->opportunity_stage_id)->latest('id')->value('order') + 1;
+    }
     public function messages(): array
     {
         return [
