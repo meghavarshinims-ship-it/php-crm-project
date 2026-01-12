@@ -52,6 +52,7 @@ class EmailLogController extends Controller
         $user = $request->user();
         $emailLogs = EmailLog::applyFilters($request->all())
         ->where('status', EmailLog::STATUS_RECEIVED)
+ 
         ->whereIn('id', function ($q) {
             $q->selectRaw('MAX(id)')
               ->from('email_logs')
@@ -258,40 +259,31 @@ class EmailLogController extends Controller
 
     public function thread(Request $request, EmailLog $emailLog)
     {
-        $provider = EmailLog::getProvider($request);
+       // $provider = EmailLog::getProvider($request);
         
-        //  Log::error('Email Log Provider', [
-        //         $provider,$emailLog->provider
-        //     ]);
-
-        // if ($emailLog->provider !== $provider) {
-        //     return apiResponse(404, "Email not found for provider {$provider}");
-        // }
- $lang = $request->input('lang', 'en');
-    
-    // Force translation if not English, or use request parameter
-    if ($lang !== 'en' && !$request->has('translation')) {
-        $request->merge(['translation' => true]);
-    }
+         $lang = $request->input('lang', 'en');
+            
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $request->merge(['translation' => true]);
+        }
 
         $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-        $thread = EmailLog::where('provider', $provider)
-            ->where(function ($q) use ($parentEmail) {
+        $thread = EmailLog::where(function ($q) use ($parentEmail) {
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
             ->first();
 
-        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
+       /* $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
         if (!$thread) {
             return apiResponse(
                 404,
                 'Email thread not found',
                 null
             );
-        }
+        }*/
             
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
+        return apiResponse(200, "Email thread retrieved successfully", new EmailLogResource($thread));
     }
 
     /**
@@ -617,8 +609,11 @@ class EmailLogController extends Controller
             $provider = isset($request->provider)? $request->provider:'';
            
             $integration = Integration::on('tenant')
-            ->where('account_identifier','email')
-            ->where('master_id',$master_id)
+            ->whereIn('account_identifier', ['email', 'imap_smtp'])
+            ->where(function($q) use ($master_id) {
+                $q->where('master_id', $master_id)
+                  ->orWhere('master_id', 0);
+            })
             ->when($provider, function ($query) use ($provider) {
                 $query->where("provider", "like",$provider."%");
             })
@@ -631,8 +626,11 @@ class EmailLogController extends Controller
                 $active_email = '';
                 if(empty($employee->active_gmail)){
                     $connected_integration = Integration::on('tenant')
-                    ->where('account_identifier','email')
-                    ->where('master_id',$master_id)
+                      ->whereIn('account_identifier', ['email', 'imap_smtp'])
+                    ->where(function($q) use ($master_id) {
+                        $q->where('master_id', $master_id)
+                          ->orWhere('master_id', 0);
+                    })
                     ->whereNotNull('connected_account')
                     ->orderBy('id', 'asc')
                     ->first();
@@ -640,9 +638,18 @@ class EmailLogController extends Controller
                 }else{
                     $active_email = $employee->active_gmail;
                 }
+
+                $config = json_decode($value->value, true);
+                $displayName = $employee->full_name;
+                if (!empty($value->email_name)) {
+                    $displayName = $value->email_name;
+                } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
+                    $displayName = $config['mail_from_name'];
+                }
+
                 $email_account[] = [
                     'id' => $value->id,
-                    'name' => !empty($value->email_name)?DynamicTranslator::auto_translate($value->email_name,$lang):DynamicTranslator::auto_translate($employee->full_name,$lang),
+                    'name' => DynamicTranslator::auto_translate($displayName, $lang),
                     "image"=> '',
                     'provider' => $value->provider,
                     'connection_order' => $value->connection_order,
@@ -671,7 +678,7 @@ class EmailLogController extends Controller
             $master_id = auth()->user()->id;
             $connected_account = $request->connected_account;
             $integration = Integration::on('tenant')
-            ->where('account_identifier','email')
+         //   ->where('account_identifier','email')
             ->where('master_id',$master_id)
             ->where('connected_account',$connected_account)
             ->orderBy('connection_order', 'asc')
@@ -700,6 +707,10 @@ class EmailLogController extends Controller
             $integration = Integration::on('tenant')
             ->where('account_identifier','email')
             ->where('master_id',$master_id)
+           ->where(function ($q) {
+                $q->where('provider', 'gmail')
+                ->orWhere('provider', 'like', 'gmail-%');
+            })
             ->orderBy('connection_order', 'asc')
             ->get();
             foreach ($integration as $key => $value) {

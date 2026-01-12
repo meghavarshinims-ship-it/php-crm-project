@@ -9,12 +9,12 @@ import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
 import StripeConnect from './components/StripeConnect'
 import { useTranslation } from 'react-i18next'
+import { IMAPSMTPConnect } from './components/IMAPSMTPConnect'
 // import FacebookConnect from './components/Facebook'
 
-export default function softwareIntegrationPage() {
+export default function SoftwareIntegrationPage() {
     const { t } = useTranslation();
     const role = usePermissionStore((state) => state.role);
-   console.log(role.slug)
     return (
         <EmployeesProvider>
             <IntegrationProvider>
@@ -39,6 +39,7 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
+                    <IMAPSMTPConnect />
                     {/* <FacebookConnect /> */}
                     <SendGridConnect />
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}

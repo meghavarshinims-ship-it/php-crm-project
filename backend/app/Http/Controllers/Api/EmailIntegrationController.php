@@ -193,7 +193,7 @@ class EmailIntegrationController extends Controller
                 Log::error('Failed to exchange code for tokens in Gmail callback');
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('token_exchange_failed'));
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('token_exchange_failed') . '&provider=gmail');
             }
 
             $accessToken = $tokenData['access_token'];
@@ -218,7 +218,7 @@ class EmailIntegrationController extends Controller
                 Log::error('Failed to get Gmail user profile in callback');
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed'));
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed') . '&provider=gmail');
             }
 
             // Validate Gmail email matches employee work email
@@ -230,6 +230,20 @@ class EmailIntegrationController extends Controller
                 ->where('account_identifier', 'email')
                 ->distinct()
                 ->count('connected_account');
+
+            // Check if the same email is already connected
+            $alreadyConnected = Integration::where('master_id', $employeeId)
+                ->where('connected_account', $gmailEmail)
+                ->exists();
+
+            if ($alreadyConnected) {
+                Log::warning('Gmail email already connected for this employee', [
+                    'employee_id' => $employeeId,
+                    'email' => $gmailEmail,
+                    'tenant' => $tenantIdentifier
+                ]);
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('This email is already connected. Multiple account connection is not allowed for the same email.') . '&provider=gmail');
+            }
             
             // Set provider name
             $providerName = $existingCount === 0 
@@ -250,12 +264,7 @@ class EmailIntegrationController extends Controller
             //     return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($gmailEmail) . '&work_email=' . urlencode($workEmail));
             // }
 
-            Log::info('Gmail email validation passed', [
-                'employee_id' => $employeeId,
-                'email' => $gmailEmail,
-                'tenant' => $tenantIdentifier
-            ]);
-
+      
             // Setup Gmail webhook for this employee's account
             $webhookSetup = $this->setupGmailWebhookForEmployee($accessToken, $userProfile['email'], $tenantIdentifier, $employeeId, $providerName);
 
@@ -279,21 +288,18 @@ class EmailIntegrationController extends Controller
             // Store Gmail integration data for this employee
             $this->storeGmailIntegrationForEmployee($employeeId, $employeeData,$userProfile['email'],'email',$providerName,$fullName);
 
-           /* Integration::where('provider', Integration::PROVIDER_OUTLOOK)
-                ->where('master_id', $employeeId)
-                ->delete();*/
+       
 
-            Log::info('Gmail integration successful for employee', [
+           /* Log::info('Gmail integration successful for employee', [
                 'employee_id' => $employeeId,
                 'email' => $userProfile['email'],
                 'tenant' => $tenantIdentifier,
                 'has_refresh_token' => !empty($refreshToken),
                 'webhook_status' => $webhookSetup['success'] ? 'active' : 'failed'
-            ]);
+            ]);*/
 
             // Redirect to frontend with success
-            $frontendUrl = config('app.frontend_url');
-            return redirect($reseller_url . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']) . '&provider=gmail');
 
         } catch (\Exception $e) {
             

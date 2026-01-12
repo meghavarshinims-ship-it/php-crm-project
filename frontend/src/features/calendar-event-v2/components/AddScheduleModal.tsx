@@ -546,13 +546,18 @@ export default function AddScheduleModal({
       const res = await getContactById(Number(id));
       const c = res?.data?.data ?? res?.data ?? res;
 
-      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
-      const profile = c.profile;
+      // Strict check: Must have a valid email
+      if (c && c.email && c.email.trim() !== "") {
+          const email = c.email.trim();
+          const profile = c.profile;
 
-      setContacts((prev) => [
-        ...prev,
-        { id, email, profile }
-      ]);
+          setContacts((prev) => [
+            ...prev,
+            { id, email, profile }
+          ]);
+      } else {
+        toast.error(t('calendar.errors.contact_has_no_email'));
+      }
     } catch {
       toast.error(t('calendar.unable_to_fetch_contact'));
     }
@@ -594,6 +599,18 @@ export default function AddScheduleModal({
   const [externalError, setExternalError] = useState("");
   const [contacts, setContacts] = useState<{ id: string; email: string; profile?: string }[]>([])
   const [selectedColor, setSelectedColor] = useState<string>("#4DB251");
+
+  useEffect(() => {
+    if (contacts.length > 0) {
+      setErrors((prev) => {
+        if (prev.contact) {
+          const { contact, ...rest } = prev;
+          return rest;
+        }
+        return prev;
+      });
+    }
+  }, [contacts]);
 
   const isValidEmail = (email: string) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -638,11 +655,17 @@ export default function AddScheduleModal({
 
     getContactById(Number(contactId)).then((res) => {
       const c = res?.data?.data ?? res?.data ?? res;
-      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
-      const profile = c.profile;
-      setContacts([{ id: contactId, email, profile }]);
+      // Strict check: if no email, do NOT set as a contact
+      if (c && c.email && c.email.trim() !== "") {
+        const email = c.email.trim();
+        const profile = c.profile;
+        setContacts([{ id: contactId, email, profile }]);
+      } else {
+        // If the contact does not have a valid email, ensure we clear any pre-set contact
+        setContacts([]);
+      }
     });
-  }, [contactId, editData]);
+  }, [contactId, editData, open]);
 
   useEffect(() => {
     if (contactId) {

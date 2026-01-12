@@ -207,7 +207,24 @@ export function ManageFieldsPanel({
         }
     }, [currentFieldsConfig])
 
+    useEffect(() => {
+        const main = document.querySelector("main")
+        if (!main) return
 
+        const firstDiv = main.querySelector(":scope > div")
+        if (!firstDiv) return
+
+        if (isOpen) {
+            firstDiv.classList.remove("sticky")
+        } else {
+            firstDiv.classList.add("sticky")
+        }
+
+        // optional cleanup (in case component unmounts while open)
+        return () => {
+            firstDiv.classList.add("sticky")
+        }
+    }, [isOpen])
 
     const toggleField = (field: string) => {
         if (field === "Opportunity Name") return // Don't allow toggling required field
@@ -435,10 +452,10 @@ export function ManageFieldsPanel({
                                 "Updated On ",
                             ]
                         })
-                    }} className="w-[155px] h-12">
+                    }} className="">
                         {t("common.cancel")}
                     </Button>
-                    <Button className="w-[155px] h-12 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)" onClick={handleApply}>
+                    <Button className=" bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)" onClick={handleApply}>
                         {t("common.apply")}
                     </Button>
                 </div>
