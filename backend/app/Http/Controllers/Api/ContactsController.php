@@ -134,7 +134,9 @@ class ContactsController extends Controller
             ->when(
                 $roleSlug === 'general_user',
                 fn ($q) => $q->where('contacts.agent_id', $user->id)
-            );
+            )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
+                 $query->whereNotNull('email')->where('email', '!=', '');
+            });
          
         // Apply Filters to Base Query
         $baseQuery->applyFilters($data);

@@ -551,6 +551,7 @@
     "realtor": "Realtor",
     "placeholder_realtor": "Enter Realtor",
     "reset": "Reset",
+    "refresh": "Refresh",
     "apply": "Apply",
     "contacts_page_title": "Contacts",
     "buyer_page_title": "Buyers",
@@ -778,6 +779,7 @@
       },
       "email_tab": {
         "no_inbox": "Inbox is clear",
+        "no_unread": "No unread message now",
         "no_inbox_description": "No new mail right now check back later.",
         "compose_button": "Compose"
       },
@@ -870,6 +872,7 @@
       "placeholder_last_name": "Enter Last Name",
       "validation_last_name": "Last name is required",
       "validation_last_name_pattern": "Last name can only contain letters and spaces",
+      "validation_email_or_phone": "Either Email Address or Primary Number is required",
       "email": "Email Address",
       "validation_email": "Email is required",
       "validation_email_pattern": "Please enter a valid email address",
@@ -1318,6 +1321,22 @@
     "october": "October",
     "november": "November",
     "december": "December"
+  },
+  "month": {
+    "short": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    }
   },
   "sites": {
     "title": "Website",
@@ -2718,6 +2737,12 @@
     "yes_delete": "Yes, Delete"
   },
   "inbox": {
+    "emails_not_configured": "Mail Account not Configured",
+    "connect_account_desc": "Please connect your email account to view and send emails.",
+    "chat_not_configured": "Chat Account not Configured",
+    "connect_chat_desc": "Please connect your WhatsApp or Twilio account to view and send messages.",
+    "go_to_integration": "Go to Integration",
+    "account_disconnected_warning": "This account is disconnected. You can view messages, but cannot reply.",
     "label_inbox": "Inbox",
     "label_chat_text_box": " Chat Text Box",
     "button_send": "Send",
@@ -2899,7 +2924,7 @@
   },
   "opportunity": {
     "header_opportunity": "Opportunities",
-    "loading_users" : "Loading users...",
+    "loading_users": "Loading users...",
     "delete_pipeline": " Delete Pipeline",
     "alert_pipeline": " Are you sure you want to delete the pipeline",
     "sucess_pipeline": "Pipeline deleted successfully",
@@ -2926,7 +2951,7 @@
       "reorder_deals_failed": "Failed to reorder deals",
       "deal_moved_successfully": "Successfully moved to {{stage}}",
       "opportunity_stage_update_failed": "Failed to update opportunity stage",
-      "search_opportunity":"Search by Opportunity"
+      "search_opportunity": "Search by Opportunity"
     },
     "add_opportunity": {
       "header_contact_details": "Contact details",
@@ -4034,6 +4059,55 @@
     "displayAs": "Display as",
     "textToDisplay": "Text to display",
     "webAddress": "Web address (URL)"
+  },
+  "email_account": {
+    "edit_account": "Edit Account",
+    "connect_new_account": "Connect New Account",
+    "imap_login_details": "IMAP Login Details (Incoming Mail)",
+    "imap_username": "IMAP Username",
+    "imap_password": "IMAP Password",
+    "use_same_login": "Use same login for SMTP (Recommended)",
+    "use_same_login_help": "If checked, SMTP Username & Password will match IMAP.",
+    "smtp_login_details": "SMTP Login Details (Outgoing Mail)",
+    "smtp_username": "SMTP Username",
+    "smtp_password": "SMTP Password",
+    "connect_email": "Connect Your Email via IMAP & SMTP",
+    "sender_information": "Sender Information",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "sender_email": "Sender Email Address",
+    "incoming_server": "Incoming Server (IMAP Settings)",
+    "imap_host": "IMAP Host",
+    "imap_port": "IMAP Port",
+    "enable_tls": "Enable TLS/SSL",
+    "outgoing_server": "Outgoing Server (SMTP Settings)",
+    "smtp_host": "SMTP Host",
+    "smtp_port": "SMTP Port",
+    "enable_account": "Enable Account",
+    "enable_account_help": "If disabled, this account will not be used for sending or receiving emails.",
+    "update_account": "Update Account",
+    "connect_email_account": "Connect Email Account",
+    "connected_accounts": "Connected Email Accounts",
+    "add_new_account": "Add New Account",
+    "no_accounts": "No accounts connected yet.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "validation": {
+      "imap_username_required": "IMAP Username is required",
+      "imap_password_required": "IMAP Password is required",
+      "first_name_required": "First Name is required",
+      "last_name_required": "Last Name is required",
+      "invalid_email": "Please enter a valid email address",
+      "imap_host_required": "IMAP Host is required",
+      "imap_port_required": "IMAP Port is required",
+      "smtp_host_required": "SMTP Host is required",
+      "smtp_port_required": "SMTP Port is required"
+    },
+    "toast_update_success": "Email account updated successfully",
+    "toast_connect_success": "Email account connected successfully",
+    "toast_save_failed": "Failed to save email settings",
+    "toast_delete_success": "Email account disconnected successfully",
+    "toast_delete_failed": "Failed to disconnect email account"
   },
   "custom_fields": {
     "title": "Custom Fields",

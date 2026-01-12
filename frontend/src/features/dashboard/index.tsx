@@ -1080,7 +1080,7 @@ export default function Dashboard() {
                                     ]}
                                     placeholder={t("common.all")}
                                     searchPlaceholder={t("common.search_pipeline")}
-                                    className="w-[150px] lg:w-[130px] bg-white"
+                                    className="w-[150px] lg:w-[130px] 2xl:w-[240px] bg-white"
                                 />
 
                                 <FormMessage />

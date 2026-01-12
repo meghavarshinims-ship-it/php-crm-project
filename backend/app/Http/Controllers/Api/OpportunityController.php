@@ -626,7 +626,7 @@ class OpportunityController extends Controller
                 $contact_data['email'] = $request->email;
 
                 $rules['email'] = [
-                    'required',
+                    'nullable',
                     'email:rfc,dns',
                     Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")
                         ->ignore(id: $contact_id),

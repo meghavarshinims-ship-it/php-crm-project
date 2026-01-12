@@ -91,6 +91,7 @@ const SalesMonthTable: React.FC = () => {
                 />
 
                 <CardContent className="p-0">
+                    <div className="overflow-x-auto mt-3">
                     <table className="min-w-full border border-gray-200 text-sm">
                         <thead className="bg-gray-100">
                             {table.getHeaderGroups().map((headerGroup) => (
@@ -133,6 +134,7 @@ const SalesMonthTable: React.FC = () => {
                             )}
                         </tbody>
                     </table>
+                    </div>
                 </CardContent>
             </Card>
 
