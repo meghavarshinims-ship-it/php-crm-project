@@ -1319,6 +1319,22 @@
     "november": "November",
     "december": "December"
   },
+  "month":{
+    "short":{
+    "jan": "Jan",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Apr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Aug",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dec"
+    }
+  },
   "sites": {
     "title": "Website",
     "description": "Build Websites to showcase your products and build trusted brand",

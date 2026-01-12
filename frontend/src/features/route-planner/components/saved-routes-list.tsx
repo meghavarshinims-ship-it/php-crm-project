@@ -76,7 +76,18 @@ const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i1
     const handleClearDate = () => {
         setDateFilter(undefined)
     }
-
+const formatLocalizedDate = (dateString: string) => {
+  if (!dateString) return t('common.no_date')
+  
+  const date = new Date(dateString)
+  const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+  const monthKey = monthNames[date.getMonth()]
+  const month = t(`month.short.${monthKey}`)
+  const day = date.getDate().toString().padStart(2, '0')
+  const year = date.getFullYear()
+  
+  return `${month} ${day}, ${year}`
+}
     return (
         <div className="space-y-3 p-4">
             {/* Header with Date Filter */}
@@ -127,8 +138,8 @@ const { data: routes, isLoading, error } = useSavedRoutes(params?.route_date, i1
                                     <CardDescription className="flex items-center gap-4 mt-1 text-xs">
                                         <span className="flex items-center gap-1">
                                             <Calendar className="h-3 w-3" />
-                                            {route.route_date ? format(new Date(route.route_date), 'MMM dd, yyyy') : 'No date'}
-                                        </span>
+                                            {formatLocalizedDate(route.route_date)}                           
+                                                         </span>
                                         {route.stops?.length > 0 && (
                                             <span className="flex items-center gap-1">
                                                 <MapPin className="h-3 w-3" />

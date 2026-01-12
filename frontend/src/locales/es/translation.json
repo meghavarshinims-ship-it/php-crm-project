@@ -1212,6 +1212,22 @@
     "november": "Noviembre",
     "december": "Diciembre"
   },
+  "month": {
+  "short": {
+    "jan": "Ene",
+    "feb": "Feb",
+    "mar": "Mar",
+    "apr": "Abr",
+    "may": "May",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Ago",
+    "sep": "Sep",
+    "oct": "Oct",
+    "nov": "Nov",
+    "dec": "Dic"
+  }
+},
   "sites": {
     "title": "Sitio Web",
     "description": "Cree sitios web para mostrar sus productos y construir una marca confiable",

@@ -1302,6 +1302,22 @@
     "nov": "NOV",
     "dec": "DEZ"
   },
+  "month": {
+  "short": {
+    "jan": "Jan",
+    "feb": "Fev",
+    "mar": "Mar",
+    "apr": "Abr",
+    "may": "Mai",
+    "jun": "Jun",
+    "jul": "Jul",
+    "aug": "Ago",
+    "sep": "Set",
+    "oct": "Out",
+    "nov": "Nov",
+    "dec": "Dez"
+  }
+},
   "full_month": {
     "january": "Janeiro",
     "february": "Fevereiro",
