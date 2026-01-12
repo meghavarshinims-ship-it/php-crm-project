@@ -129,7 +129,15 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 }
 
 // Checkbox Row Component
-const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate = false }: any) => {
+interface CheckboxRowProps {
+  label: string
+  checked: boolean
+  onChange: () => void
+  isHeader?: boolean
+  indeterminate?: boolean
+}
+
+const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate = false }: CheckboxRowProps) => {
   if (isHeader) {
     return (
       <div className="py-2">
@@ -139,13 +147,13 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate
   }
 
   return (
-    <div className="flex items-center justify-between py-3">
-      <label className="text-md text-gray-900 font-semibold">{label}</label>
+    <div className="flex items-center justify-start py-3 gap-4">
       <Checkbox
         checked={indeterminate ? "indeterminate" : checked}
         onCheckedChange={() => onChange()}
         className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
       />
+      <label className="text-md text-gray-900 font-semibold">{label}</label>
     </div>
   );
 };
@@ -160,7 +168,7 @@ function AddContact(): React.ReactElement {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [customFields, setCustomFields] = useState<CustomField[]>([])
-  const [openDropdown, setOpenDropdown] = useState<any>(null)
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
@@ -243,7 +251,7 @@ function AddContact(): React.ReactElement {
   }, [allSelected, dndAllChannels]);
 
   const toggleAll = () => {
-    const next = allSelected ? 1 : 0;
+    const next = allSelected ? 0 : 1;
     form.setValue("custom_fields.dnd_call", next);
     form.setValue("custom_fields.dnd_mail", next);
     form.setValue("custom_fields.dnd_sms", next);
@@ -342,24 +350,42 @@ function AddContact(): React.ReactElement {
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
     const file = event.target.files?.[0]
     if (file) {
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      if (!validTypes.includes(file.type)) {
+        form.setError('profilePicture', {
+          type: 'manual',
+          message: t('common.invalid_image')
+        });
+        return;
+      }
+
+      // Validate file size (2MB)
       if (file.size > 2 * 1024 * 1024) {
-        toast.error(t("common.validation_logo_size"))
-        return
+        form.setError('profilePicture', {
+          type: 'manual',
+          message: t('common.invalid_image_size')
+        });
+        return;
       }
-      form.setValue('profilePicture', file)
-      const reader = new FileReader()
+
+      // If valid, clear errors and set value
+      form.clearErrors('profilePicture');
+      form.setValue('profilePicture', file);
+      const reader = new FileReader();
       reader.onloadend = () => {
-        setProfileImage(reader.result as string)
-        setHasCustomImage(true)
-      }
-      reader.readAsDataURL(file)
+        setProfileImage(reader.result as string);
+        setHasCustomImage(true);
+      };
+      reader.readAsDataURL(file);
     }
-  }
+  };
 
   const removeProfilePicture = (): void => {
     setProfileImage('/images/formAvatar.png')
     setHasCustomImage(false)
     form.setValue('profilePicture', null)
+    form.clearErrors('profilePicture')
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
@@ -795,6 +821,18 @@ function AddContact(): React.ReactElement {
 
   const ContactFormSkeleton = () => (
     <div className="space-y-8">
+      {/* Profile Picture Skeleton */}
+      <Card className="p-6">
+        <div className="space-y-4">
+          <Skeleton className="h-7 w-48 mb-2" />
+          <Separator className="mb-4" />
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+        </div>
+      </Card>
+
       {[1, 2, 3].map((i) => (
         <Card key={i} className="p-6">
           <div className="space-y-4">
@@ -828,12 +866,48 @@ function AddContact(): React.ReactElement {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
             <div className="space-y-8">
+              {/* Profile Picture Upload Section at the top */}
+              {!isLoadingFields && (
+                <Card className="p-6">
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-semibold mb-2">
+                      {t("contact.add_contact_form.profile_picture")}
+                    </h2>
+                    <Separator className="mb-4" />
+                    <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:flex-row md:text-left lg:h-16 lg:text-left'>
+                      <Avatar className='h-16 w-16'>
+                        <AvatarImage src={profileImage} alt='Profile' />
+                      </Avatar>
+                      <div className='relative'>
+                        <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
+                          {!hasCustomImage && (
+                            <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
+                              <Upload className='mr-1 h-4 w-4' />
+                              {t("contact.add_contact_form.upload")}
+                            </Button>
+                          )}
+                          {hasCustomImage && (
+                            <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
+                              {t("contact.add_contact_form.remove")}
+                            </Button>
+                          )}
+                        </div>
+                        <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
+                        {form.formState.errors.profilePicture && (
+                          <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              )}
+
               {isLoadingFields ? (
                 <ContactFormSkeleton />
               ) : (
                 Object.entries(
                   customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
-                    const folderId = field.custom_folder_id || 'no-folder'
+                    const folderId = (field.custom_folder_id || 'no-folder').toString()
                     if (!acc[folderId]) acc[folderId] = {
                       folder: field.custom_folder || field.folder,
                       fields: []
@@ -842,7 +916,7 @@ function AddContact(): React.ReactElement {
                     return acc
                   }, {} as Record<string, { folder: any, fields: CustomField[] }>)
                 ).map(([folderId, { folder, fields }]) => {
-                  const industryType = permission === 'homeBuilder' ? 'homeBuilder' : 'default'
+                  const industryTypeKey = (permission === 'homeBuilder' ? 'homeBuilder' : 'default') as 'homeBuilder' | 'default'
                   const folderIndustryTypes = folder?.fields?.industry_type || []
 
                   if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
@@ -857,8 +931,10 @@ function AddContact(): React.ReactElement {
 
                   if (filteredFields.length === 0) return null
 
-                  const folderLabel = folder?.fields?.labels?.[industryType] || folder?.fields?.label || folder?.key || t("custom_fields.title");
-                  const isDNDSection = folderId.includes('dnd') || folderLabel.toLowerCase().includes('dnd');
+                  const folderLabel = (folder?.fields?.labels as any)?.[industryTypeKey] || folder?.fields?.label || folder?.key || t("custom_fields.title");
+                  const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
+                  const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
+                  const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
                   return (
                     <Card key={folderId} className="p-6">
@@ -872,102 +948,54 @@ function AddContact(): React.ReactElement {
                           </div>
                         )}
 
-                        {isDNDSection ? (
-                          <div className="space-y-2">
-                            {/* DND All Checkbox */}
-                            <CheckboxRow
-                              label={t("contact.details.dnd_all")}
-                              checked={allSelected}
-                              indeterminate={someSelected}
-                              onChange={toggleAll}
-                            />
+                        <div className="space-y-6">
+                          {/* Regular fields rendering */}
+                          {nonDNDFieldsInFolder.length > 0 && (
+                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                              {nonDNDFieldsInFolder
+                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                .map((field) => renderDynamicField(field))}
+                            </div>
+                          )}
 
-                            <hr className="my-4" />
+                          {/* Special handling for DND fields within this folder */}
+                          {dndFieldsInFolder.length > 0 && (
+                            <div className="space-y-2 mt-4 pt-4 border-t">
+                              {/* DND All Checkbox */}
+                              <CheckboxRow
+                                label={t("contact.details.dnd_all")}
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onChange={toggleAll}
+                              />
 
-                            {/* Individual DND Checkboxes */}
-                            <Controller
-                              control={form.control}
-                              name="custom_fields.dnd_call"
-                              render={({ field }) => (
-                                <CheckboxRow
-                                  label={t("contact.details.call_voice")}
-                                  checked={field.value}
-                                  onChange={() => field.onChange(field.value ? 1 : 0)}
-                                />
-                              )}
-                            />
+                              <hr className="my-4" />
 
-                            <Controller
-                              control={form.control}
-                              name="custom_fields.dnd_mail"
-                              render={({ field }) => (
-                                <CheckboxRow
-                                  label={t("contact.details.email")}
-                                  checked={field.value}
-                                  onChange={() => field.onChange(field.value ? 1 : 0)}
-                                />
-                              )}
-                            />
-
-                            <Controller
-                              control={form.control}
-                              name="custom_fields.dnd_sms"
-                              render={({ field }) => (
-                                <CheckboxRow
-                                  label={t("contact.details.text_msg")}
-                                  checked={field.value}
-                                  onChange={() => field.onChange(field.value ? 1 : 0)}
-                                />
-                              )}
-                            />
-
-                            <Controller
-                              control={form.control}
-                              name="custom_fields.dnd_whatsapp"
-                              render={({ field }) => (
-                                <CheckboxRow
-                                  label={t("contact.details.whatsapp")}
-                                  checked={field.value}
-                                  onChange={() => field.onChange(field.value ? 1 : 0)}
-                                />
-                              )}
-                            />
-                          </div>
-                        ) : (
-                          <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
-                            {folderId === 'no-folder' && (
-                              <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
-                                <Avatar className='h-16 w-16'>
-                                  <AvatarImage src={profileImage} alt='Profile left' />
-                                </Avatar>
-                                <div className='relative'>
-                                  <p className='mb-2 text-xs font-semibold'>{t("contact.add_contact_form.profile_picture")}</p>
-                                  <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
-                                    {!hasCustomImage && (
-                                      <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
-                                        <Upload className='mr-1 h-4 w-4' />
-                                        {t("contact.add_contact_form.upload")}
-                                      </Button>
-                                    )}
-                                    {hasCustomImage && (
-                                      <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
-                                        {t("contact.add_contact_form.remove")}
-                                      </Button>
-                                    )}
-                                  </div>
-                                  <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
-                                  {form.formState.errors.profilePicture && (
-                                    <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
-                                  )}
-                                </div>
-                              </div>
-                            )}
-
-                            {filteredFields
-                              .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                              .map((field) => renderDynamicField(field))}
-                          </div>
-                        )}
+                              {/* Map only the DND fields that exist in this folder */}
+                              {dndFieldsInFolder
+                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                .map(field => {
+                                  const name = `custom_fields.${field.key}`;
+                                  const label = field.fields?.label || field.key;
+                                  return (
+                                    <Controller
+                                      key={field.id}
+                                      control={form.control}
+                                      name={name as any}
+                                      render={({ field: controllerField }) => (
+                                        <CheckboxRow
+                                          label={label}
+                                          checked={controllerField.value === 1}
+                                          onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
+                                        />
+                                      )}
+                                    />
+                                  );
+                                })
+                              }
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </Card>
                   )

@@ -26,7 +26,7 @@ interface MultiSelectFieldProps {
   placeholder: string
   options: SelectOption[]
   form: UseFormReturn<Contact>
-  openDropdown: Path<Contact> | null
+  openDropdown: string | null
   setOpenDropdown: (name: Path<Contact> | null) => void
   addNewTag?: boolean
   setOpenDialog?: any

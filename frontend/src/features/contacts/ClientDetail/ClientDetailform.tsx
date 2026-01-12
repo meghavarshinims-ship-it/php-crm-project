@@ -115,7 +115,7 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate
             <label className="text-md text-gray-900 font-semibold">{label}</label>
             <Checkbox
                 checked={indeterminate ? "indeterminate" : checked}
-                onCheckedChange={() => onChange()}
+                onCheckedChange={(e) => onChange(e)}
                 className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
             />
         </div>
@@ -1086,8 +1086,9 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 folder?.key ||
                                 t("custom_fields.title");
 
-                            // Determine if this is a collapsible section or regular card
-                            const isDNDSection = folderId.includes('dnd') || folderLabel.toLowerCase().includes('dnd');
+                            const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
+                            const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
+                            const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
                             return (
                                 <CollapsibleSection
@@ -1098,77 +1099,55 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     isCollapsed={true}
                                     onToggle={(id: any) => setActiveSection(prev => prev === id ? null : id)}
                                 >
-                                    {/* Special handling for DND section */}
-                                    {isDNDSection ? (
-                                        <div className="space-y-2">
-                                            {/* DND All Checkbox */}
-                                            <CheckboxRow
-                                                label={t("contact.details.dnd_all")}
-                                                checked={allSelected}
-                                                indeterminate={someSelected}
-                                                onChange={toggleAll}
-                                            />
+                                    <div className="space-y-4">
+                                        {/* Regular fields rendering */}
+                                        {nonDNDFieldsInFolder.length > 0 && (
+                                            <div className="space-y-4">
+                                                {nonDNDFieldsInFolder
+                                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                                    .map((field) => renderDynamicField(field))
+                                                }
+                                            </div>
+                                        )}
 
-                                            <hr className="my-4" />
+                                        {/* Special handling for DND fields within this folder */}
+                                        {dndFieldsInFolder.length > 0 && (
+                                            <div className="space-y-2 mt-4 pt-4 border-t">
+                                                {/* DND All Checkbox */}
+                                                <CheckboxRow
+                                                    label={t("contact.details.dnd_all")}
+                                                    checked={allSelected}
+                                                    indeterminate={someSelected}
+                                                    onChange={toggleAll}
+                                                />
 
-                                            {/* Individual DND Checkboxes */}
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_call"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.call_voice")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
+                                                <hr className="my-4" />
 
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_mail"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.email")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_sms"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.text_msg")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
-
-                                            <Controller
-                                                control={form.control}
-                                                name="custom_fields.dnd_whatsapp"
-                                                render={({ field }) => (
-                                                    <CheckboxRow
-                                                        label={t("contact.details.whatsapp")}
-                                                        checked={field.value === 1}
-                                                        onChange={() => field.onChange(field.value === 1 ? 0 : 1)}
-                                                    />
-                                                )}
-                                            />
-                                        </div>
-                                    ) : (
-                                        // Regular fields rendering
-                                        <div className="space-y-4">
-                                            {filteredFields
-                                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
-                                                .map((field) => renderDynamicField(field))
-                                            }
-                                        </div>
-                                    )}
+                                                {/* Map only the DND fields that exist in this folder */}
+                                                {dndFieldsInFolder
+                                                    .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                                    .map(field => {
+                                                        const name = `custom_fields.${field.key}`;
+                                                        const label = field.fields?.label || field.key;
+                                                        return (
+                                                            <Controller
+                                                                key={field.id}
+                                                                control={form.control}
+                                                                name={name as any}
+                                                                render={({ field: controllerField }) => (
+                                                                    <CheckboxRow
+                                                                        label={label}
+                                                                        checked={controllerField.value === 1}
+                                                                        onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
+                                                                    />
+                                                                )}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            </div>
+                                        )}
+                                    </div>
                                 </CollapsibleSection>
                             );
                         })}
