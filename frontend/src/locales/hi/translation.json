@@ -4017,7 +4017,23 @@
     "add_new_account": "नया खाता जोड़ें",
     "no_accounts": "अभी तक कोई खाता कनेक्ट नहीं है।",
     "enabled": "सक्रिय",
-    "disabled": "निष्क्रिय"
+    "disabled": "निष्क्रिय",
+    "toast_connect_success": "खाता सफलतापूर्वक कनेक्ट किया गया",
+    "toast_update_success": "खाता सफलतापूर्वक अपडेट किया गया",
+    "toast_save_failed": "कॉन्फ़िगरेशन सहेजने में विफल",
+    "toast_delete_success": "खाता सफलतापूर्वक हटाया गया",
+    "toast_delete_failed": "खाता हटाने में विफल",
+    "validation": {
+      "imap_username_required": "IMAP उपयोगकर्ता नाम आवश्यक है",
+      "imap_password_required": "IMAP पासवर्ड आवश्यक है",
+      "first_name_required": "पहला नाम आवश्यक है",
+      "last_name_required": "अंतिम नाम आवश्यक है",
+      "invalid_email": "अमान्य ईमेल पता",
+      "imap_host_required": "IMAP होस्ट आवश्यक है",
+      "imap_port_required": "IMAP पोर्ट आवश्यक है",
+      "smtp_host_required": "SMTP होस्ट आवश्यक है",
+      "smtp_port_required": "SMTP पोर्ट आवश्यक है"
+    }
   }
 
 }

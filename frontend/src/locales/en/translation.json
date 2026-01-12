@@ -4043,6 +4043,7 @@
     "textToDisplay": "Text to display",
     "webAddress": "Web address (URL)"
   },
+<<<<<<< HEAD
   "email_account": {
     "edit_account": "Edit Account",
     "connect_new_account": "Connect New Account",
@@ -4075,119 +4076,120 @@
     "no_accounts": "No accounts connected yet.",
     "enabled": "Enabled",
     "disabled": "Disabled"
-  },
+=======
   "custom_fields": {
-    "title": "Custom Fields",
-    "description": "Manage custom fields and folders for your objects",
-    "add_field": "Add Field",
-    "add_folder": "Add Folder",
-    "edit_field": "Edit Field",
-    "edit_folder": "Edit Folder",
-    "delete_field": "Delete Field",
-    "restore_field": "Restore Field",
-    "export": "Export",
-    "search_placeholder": "Search fields...",
-    "tabs": {
-      "all_fields": "All Fields",
-      "folders": "Folders",
-      "deleted_fields": "Deleted Fields"
-    },
-    "table": {
-      "field_name": "Field Name",
-      "object": "Object",
-      "folder": "Folder",
-      "unique_key": "Unique Key",
-      "created_on": "Created On",
-      "fields_count": "Fields"
-    },
-    "dialog": {
-      "new_field": "New Custom Field",
-      "field_configuration": "Field Configuration",
-      "new_folder": "New Custom Field Folder",
-      "field_name_required": "Field name is required",
-      "object_required": "Object is required",
-      "folder_name_required": "Folder name is required",
-      "save": "Save",
-      "cancel": "Cancel",
-      "back": "Back",
-      "next": "Next",
-      "saving": "Saving..."
-    },
-    "field_types": {
-      "text_input": "Text Input",
-      "single_line": "Single Line",
-      "multi_line": "Multi Line",
-      "text_box_list": "Text Box List",
-      "values": "Values",
-      "number": "Number",
-      "phone": "Phone",
-      "monetary": "Monetary",
-      "choosing_options": "Choosing Options",
-      "dropdown_single": "Dropdown (Single)",
-      "dropdown_multiple": "Dropdown (Multiple)",
-      "radio_select": "Radio Select",
-      "checkbox": "Checkbox",
-      "date_picker": "Date Picker",
-      "others": "Others",
-      "file_upload": "File Upload",
-      "signature": "Signature"
-    },
-    "form": {
-      "field_name": "Field Name",
-      "field_name_placeholder": "Enter field name",
-      "object": "Object",
-      "object_placeholder": "Select object",
-      "placeholder": "Placeholder",
-      "placeholder_placeholder": "Enter placeholder text",
-      "group": "Group",
-      "group_placeholder": "Enter group name",
-      "folder_name": "Folder Name",
-      "folder_name_placeholder": "Enter folder name",
-      "options": "Options",
-      "add_option": "Add Option",
-      "option_name": "Option name",
-      "allow_custom_values": "Allow custom values"
-    },
-    "empty_state": {
-      "no_fields": "No Custom Fields Found",
-      "no_fields_description": "Create your first custom field to start collecting additional information from your contacts, opportunities, and more.",
-      "no_folders": "No Folders Found",
-      "no_folders_description": "Create folders to organize your custom fields into logical groups.",
-      "no_deleted": "No Deleted Fields",
-      "no_deleted_description": "When you delete custom fields, they will appear here and can be restored.",
-      "create_field": "Create Custom Field",
-      "create_folder": "Create Folder"
-    },
-    "bulk_actions": {
-      "selected": "{{count}} field selected",
-      "selected_plural": "{{count}} fields selected",
-      "bulk_actions": "Bulk Actions",
-      "move_to_folder": "Move to Folder",
-      "export_selected": "Export Selected",
-      "delete_selected": "Delete Selected",
-      "clear_selection": "Clear Selection",
-      "delete_confirm_title": "Delete {{count}} field(s)?",
-      "delete_confirm_description": "These fields will be moved to the Deleted Fields tab and can be restored later."
-    },
-    "messages": {
-      "field_created": "Field created successfully",
-      "field_updated": "Field updated successfully",
-      "field_deleted": "Field deleted successfully",
-      "field_restored": "Field restored successfully",
-      "folder_created": "Folder created successfully",
-      "folder_updated": "Folder updated successfully",
-      "folder_deleted": "Folder deleted successfully",
-      "unique_key_copied": "Unique key copied to clipboard",
-      "create_failed": "Failed to create field",
-      "update_failed": "Failed to update field",
-      "delete_failed": "Failed to delete field",
-      "restore_failed": "Failed to restore field"
-    },
-    "delete_confirm": {
-      "title": "Are you sure?",
-      "description": "This will delete the custom field \"{{fieldName}}\". You can restore it from the Deleted Fields tab.",
-      "cancel": "Cancel",
-      "delete": "Delete"
+      "title": "Custom Fields",
+      "description": "Manage custom fields and folders for your objects",
+      "add_field": "Add Field",
+      "add_folder": "Add Folder",
+      "edit_field": "Edit Field",
+      "edit_folder": "Edit Folder",
+      "delete_field": "Delete Field",
+      "restore_field": "Restore Field",
+      "export": "Export",
+      "search_placeholder": "Search fields...",
+      "tabs": {
+        "all_fields": "All Fields",
+        "folders": "Folders",
+        "deleted_fields": "Deleted Fields"
+      },
+      "table": {
+        "field_name": "Field Name",
+        "object": "Object",
+        "folder": "Folder",
+        "unique_key": "Unique Key",
+        "created_on": "Created On",
+        "fields_count": "Fields"
+      },
+      "dialog": {
+        "new_field": "New Custom Field",
+        "field_configuration": "Field Configuration",
+        "new_folder": "New Custom Field Folder",
+        "field_name_required": "Field name is required",
+        "object_required": "Object is required",
+        "folder_name_required": "Folder name is required",
+        "save": "Save",
+        "cancel": "Cancel",
+        "back": "Back",
+        "next": "Next",
+        "saving": "Saving..."
+      },
+      "field_types": {
+        "text_input": "Text Input",
+        "single_line": "Single Line",
+        "multi_line": "Multi Line",
+        "text_box_list": "Text Box List",
+        "values": "Values",
+        "number": "Number",
+        "phone": "Phone",
+        "monetary": "Monetary",
+        "choosing_options": "Choosing Options",
+        "dropdown_single": "Dropdown (Single)",
+        "dropdown_multiple": "Dropdown (Multiple)",
+        "radio_select": "Radio Select",
+        "checkbox": "Checkbox",
+        "date_picker": "Date Picker",
+        "others": "Others",
+        "file_upload": "File Upload",
+        "signature": "Signature"
+      },
+      "form": {
+        "field_name": "Field Name",
+        "field_name_placeholder": "Enter field name",
+        "object": "Object",
+        "object_placeholder": "Select object",
+        "placeholder": "Placeholder",
+        "placeholder_placeholder": "Enter placeholder text",
+        "group": "Group",
+        "group_placeholder": "Enter group name",
+        "folder_name": "Folder Name",
+        "folder_name_placeholder": "Enter folder name",
+        "options": "Options",
+        "add_option": "Add Option",
+        "option_name": "Option name",
+        "allow_custom_values": "Allow custom values"
+      },
+      "empty_state": {
+        "no_fields": "No Custom Fields Found",
+        "no_fields_description": "Create your first custom field to start collecting additional information from your contacts, opportunities, and more.",
+        "no_folders": "No Folders Found",
+        "no_folders_description": "Create folders to organize your custom fields into logical groups.",
+        "no_deleted": "No Deleted Fields",
+        "no_deleted_description": "When you delete custom fields, they will appear here and can be restored.",
+        "create_field": "Create Custom Field",
+        "create_folder": "Create Folder"
+      },
+      "bulk_actions": {
+        "selected": "{{count}} field selected",
+        "selected_plural": "{{count}} fields selected",
+        "bulk_actions": "Bulk Actions",
+        "move_to_folder": "Move to Folder",
+        "export_selected": "Export Selected",
+        "delete_selected": "Delete Selected",
+        "clear_selection": "Clear Selection",
+        "delete_confirm_title": "Delete {{count}} field(s)?",
+        "delete_confirm_description": "These fields will be moved to the Deleted Fields tab and can be restored later."
+      },
+      "messages": {
+        "field_created": "Field created successfully",
+        "field_updated": "Field updated successfully",
+        "field_deleted": "Field deleted successfully",
+        "field_restored": "Field restored successfully",
+        "folder_created": "Folder created successfully",
+        "folder_updated": "Folder updated successfully",
+        "folder_deleted": "Folder deleted successfully",
+        "unique_key_copied": "Unique key copied to clipboard",
+        "create_failed": "Failed to create field",
+        "update_failed": "Failed to update field",
+        "delete_failed": "Failed to delete field",
+        "restore_failed": "Failed to restore field"
+      },
+      "delete_confirm": {
+        "title": "Are you sure?",
+        "description": "This will delete the custom field \"{{fieldName}}\". You can restore it from the Deleted Fields tab.",
+        "cancel": "Cancel",
+        "delete": "Delete"
+      }
+>>>>>>> 819699544f2b18c88d210fa780b6cc2d755cb2df
     }
   }
-}

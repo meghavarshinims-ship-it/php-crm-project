@@ -4001,6 +4001,22 @@
     "add_new_account": "Agregar nueva cuenta",
     "no_accounts": "Aún no hay cuentas conectadas.",
     "enabled": "Habilitado",
-    "disabled": "Deshabilitado"
+    "disabled": "Deshabilitado",
+    "toast_connect_success": "Cuenta conectada correctamente",
+    "toast_update_success": "Cuenta actualizada correctamente",
+    "toast_save_failed": "Error al guardar la configuración",
+    "toast_delete_success": "Cuenta eliminada correctamente",
+    "toast_delete_failed": "Error al eliminar la cuenta",
+    "validation": {
+      "imap_username_required": "El usuario IMAP es obligatorio",
+      "imap_password_required": "La contraseña IMAP es obligatoria",
+      "first_name_required": "El nombre es obligatorio",
+      "last_name_required": "El apellido es obligatorio",
+      "invalid_email": "Dirección de correo inválida",
+      "imap_host_required": "El host IMAP es obligatorio",
+      "imap_port_required": "El puerto IMAP es obligatorio",
+      "smtp_host_required": "El host SMTP es obligatorio",
+      "smtp_port_required": "El puerto SMTP es obligatorio"
+    }
   }
 }
