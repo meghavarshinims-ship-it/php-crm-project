@@ -662,7 +662,7 @@ class EmailLogController extends Controller
             $master_id = auth()->user()->id;
             $connected_account = $request->connected_account;
             $integration = Integration::on('tenant')
-            ->where('account_identifier','email')
+         //   ->where('account_identifier','email')
             ->where('master_id',$master_id)
             ->where('connected_account',$connected_account)
             ->orderBy('connection_order', 'asc')
@@ -691,6 +691,10 @@ class EmailLogController extends Controller
             $integration = Integration::on('tenant')
             ->where('account_identifier','email')
             ->where('master_id',$master_id)
+           ->where(function ($q) {
+                $q->where('provider', 'gmail')
+                ->orWhere('provider', 'like', 'gmail-%');
+            })
             ->orderBy('connection_order', 'asc')
             ->get();
             foreach ($integration as $key => $value) {
