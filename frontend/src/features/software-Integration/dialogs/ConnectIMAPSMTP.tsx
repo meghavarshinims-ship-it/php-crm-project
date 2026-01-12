@@ -11,7 +11,7 @@ import {
     FormField,
     FormItem,
     FormLabel,
-    FormMessage,
+
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -84,7 +84,7 @@ export const ConnectIMAPSMTP = ({
     const [isDeleting, setIsDeleting] = useState(false)
 
     const form = useForm<FormValues>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(formSchema) as any,
         defaultValues: {
             imap_username: "",
             imap_password: "",
@@ -267,7 +267,6 @@ export const ConnectIMAPSMTP = ({
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <FormField
-                                        control={form.control}
                                         name="imap_username"
                                         render={({ field }) => (
                                             <FormItem>
@@ -283,7 +282,6 @@ export const ConnectIMAPSMTP = ({
                                     />
 
                                     <FormField
-                                        control={form.control}
                                         name="imap_password"
                                         render={({ field }) => (
                                             <FormItem>
@@ -300,7 +298,6 @@ export const ConnectIMAPSMTP = ({
                                 </div>
 
                                 <FormField
-                                    control={form.control}
                                     name="use_same_login"
                                     render={({ field }) => (
                                         <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border rounded-md">
@@ -327,7 +324,6 @@ export const ConnectIMAPSMTP = ({
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <FormField
-                                            control={form.control}
                                             name="mail_username"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -343,7 +339,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="mail_password"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -374,7 +369,6 @@ export const ConnectIMAPSMTP = ({
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <FormField
-                                            control={form.control}
                                             name="mail_from_name_first"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -390,7 +384,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="mail_from_name_last"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -406,7 +399,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="email"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -431,7 +423,6 @@ export const ConnectIMAPSMTP = ({
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <FormField
-                                            control={form.control}
                                             name="imap_host"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -447,7 +438,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="imap_port"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -463,7 +453,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="imap_encryption"
                                             render={({ field }) => (
                                                 <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
@@ -485,7 +474,6 @@ export const ConnectIMAPSMTP = ({
 
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                         <FormField
-                                            control={form.control}
                                             name="mail_host"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -501,7 +489,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="mail_port"
                                             render={({ field }) => (
                                                 <FormItem>
@@ -517,7 +504,6 @@ export const ConnectIMAPSMTP = ({
                                         />
 
                                         <FormField
-                                            control={form.control}
                                             name="smtp_encryption"
                                             render={({ field }) => (
                                                 <FormItem className="flex flex-row items-center space-x-2 space-y-0 pt-8">
@@ -533,7 +519,6 @@ export const ConnectIMAPSMTP = ({
                             </div>
 
                             <FormField
-                                control={form.control}
                                 name="status"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-4 border rounded-md bg-muted/20">
