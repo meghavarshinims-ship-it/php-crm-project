@@ -562,6 +562,7 @@ export function AddOpportunityDialog({
                           setValue('phone_no', contact.phone_no || '')
                           setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
                           setValue('source_id', contact.source_detail?.id || '')
+                          setValue('opportunity_source', contact.source_detail?.id || '')
                         } catch (error) {
                           setValue('email', '')
                           setValue('phone_no', '')
@@ -911,6 +912,7 @@ export function AddOpportunityDialog({
                       value={formData.source_id}
                       onValueChange={(value) => {
                         setValue('source_id', value)
+                        setValue('opportunity_source', value || '')
                       }}
                       errorMessage={!formData.source_id ? errors?.source_id : ''}
                     />

@@ -2158,7 +2158,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         : null),
     followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
-    opportunitySource: apiData?.contact?.source_detail?.id ?? '',
+    opportunitySource:  apiData?.opportunity_source ?? apiData?.contact?.source_detail?.id ??'',
 
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
