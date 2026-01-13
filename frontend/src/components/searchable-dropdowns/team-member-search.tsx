@@ -22,6 +22,7 @@ type Props = {
   hideLabel?: boolean // 👈 NEW prop
   placeholder?: string // 👈 NEW prop
   className?: string
+  disabled?: boolean
 }
 
 const useListTeamMembers = (params: any, lang: string) => {
@@ -39,6 +40,7 @@ export const TeamMemberSearch = ({
   required,
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
+  disabled = false,
 }: Props) => {
   const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -48,7 +50,7 @@ export const TeamMemberSearch = ({
   } | null>(null)
 
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
-  const {i18n} = useTranslation();
+  const { i18n } = useTranslation();
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
     useListTeamMembers({
@@ -123,6 +125,7 @@ export const TeamMemberSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         placeholder={placeholder}
         searchPlaceholder={t('common.search')}
         emptyMessage={t('common.no_team_member_found')}
@@ -154,13 +157,14 @@ export const TeamMemberMultiSelect = ({
   required,
   hideLabel = false,
   className,
+  disabled = false,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [cachedMembers, setCachedMembers] = useState<
     Map<string, { label: string; value: string }>
   >(new Map())
   const fetchingRef = useRef<Set<string>>(new Set())
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -276,6 +280,7 @@ export const TeamMemberMultiSelect = ({
       <SearchableMultiSelect
         value={normalizedValue}
         onValueChange={onValueChange}
+        disabled={disabled}
         placeholder={t('common.search')}
         searchPlaceholder={t('common.search')}
         emptyMessage="No team members found."

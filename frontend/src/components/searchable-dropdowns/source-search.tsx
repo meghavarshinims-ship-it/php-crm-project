@@ -62,7 +62,7 @@ export const SourceSearch = ({
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-    const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -74,8 +74,15 @@ export const SourceSearch = ({
     })
 
   const handleAddSource = async () => {
+    const trimmedSource = newSource.trim()
+
     if (!newSource.trim()) {
       setError(t('common.source_required'))
+      return
+    }
+
+    if (trimmedSource.length > 25) {
+      setError(t("contact.tags_max_length"))
       return
     }
 
@@ -83,11 +90,11 @@ export const SourceSearch = ({
       setLoading(true)
       setError('')
       const response = await createSource({ name: newSource, status: 'active' })
-      
+
       // Update selected source with newly created source
       const newSourceId = response.id || response.name || newSource
       onValueChange(newSourceId.toString())
-      
+
       setNewSource('')
       resetDialog()
       setOpen(false)
@@ -96,7 +103,7 @@ export const SourceSearch = ({
       toast.success('Source created successfully', { duration: 3000 })
     } catch (error) {
       console.error('Failed to create source:', error)
-      toast.error('Failed to create source')
+      toast.error('Failed to create source', { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -182,7 +189,7 @@ export const SourceSearch = ({
           onClick={() => setOpen(true)}
         />
       </div>
-      
+
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
@@ -198,7 +205,7 @@ export const SourceSearch = ({
         isLoading={sourcesLoading}
         debounceMs={300}
       />
-      
+
       {errorMessage && (
         <div className='flex items-center gap-1 mt-1'>
           <AlertCircle className='h-4 w-4 text-destructive' />
@@ -224,7 +231,7 @@ export const SourceSearch = ({
 
           <div className='grid gap-4'>
             <Label htmlFor='newSource' className='translate-y-2'>
-              {t("contact.new_source")}<span className='text-red-500'>*</span>
+              {t("contact.new_source")}<span className='text-red-500 -ml-1.5'>*</span>
             </Label>
             <Input
               id='newSource'
@@ -240,11 +247,10 @@ export const SourceSearch = ({
                   handleAddSource()
                 }
               }}
-              className={`${
-                error
+              className={`${error
                   ? 'border-red-500 focus-visible:ring-red-500'
                   : 'focus-within:ring-2 focus-within:ring-ring/90'
-              }`}
+                }`}
             />
 
             {error && <p className='text-red-500 text-xs -mt-2'>{error}</p>}
@@ -267,7 +273,7 @@ export const SourceSearch = ({
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
               disabled={loading}
             >
-              { loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
+              {loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
             </Button>
           </DialogFooter>
         </DialogContent>

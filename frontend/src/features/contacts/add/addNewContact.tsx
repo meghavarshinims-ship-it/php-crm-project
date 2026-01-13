@@ -33,7 +33,6 @@ import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { InputField } from '../form/InputField'
-import { SelectField } from '../form/SelectField'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
@@ -44,6 +43,7 @@ import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { CheckboxField } from '../form/CheckboxField'
 import { MultiSelectField } from '../form/Multiselect'
 import { Checkbox } from '@/components/ui/checkbox'
+import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 interface PhoneInputFieldProps {
   name: string
@@ -489,7 +489,7 @@ function AddContact(): React.ReactElement {
     const selectionType = field.fields?.selection_type
     const isLoading = loadingOptions[field.key]
     if (isRequired) {
-      fieldLabel = `${fieldLabel} *`
+      // fieldLabel = `${fieldLabel} *`
     }
 
     // Special handling for specific field keys to use legacy components
@@ -595,7 +595,7 @@ function AddContact(): React.ReactElement {
     // Handle country with special state management
     if (field.key === 'country' || field.key === 'country_id') {
       return (
-        <SelectField
+        <SearchableSelectField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
@@ -616,7 +616,7 @@ function AddContact(): React.ReactElement {
     // Handle state with dependency on country
     if (field.key === 'state' || field.key === 'state_id') {
       return (
-        <SelectField
+        <SearchableSelectField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
@@ -637,7 +637,7 @@ function AddContact(): React.ReactElement {
     // Handle city with dependency on state
     if (field.key === 'city' || field.key === 'city_id') {
       return (
-        <SelectField
+        <SearchableSelectField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
@@ -654,7 +654,7 @@ function AddContact(): React.ReactElement {
     if (field.key === 'price_range' || field.key === 'price_range_id') {
       if (permission !== 'homeBuilder') return null
       return (
-        <SelectField
+        <SearchableSelectField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
@@ -670,7 +670,7 @@ function AddContact(): React.ReactElement {
     // Handle relationship with static options
     if (field.key === 'secondaryRelationship' || field.key === 'relationship') {
       return (
-        <SelectField
+        <SearchableSelectField
           key={field.id}
           name={fieldName as any}
           label={fieldLabel}
@@ -688,7 +688,7 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel}
+          label={isRequired ? fieldLabel +' *' : fieldLabel}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}
@@ -718,7 +718,7 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel}
+          label={isRequired ? fieldLabel +' *' : fieldLabel}
           placeholder={fieldPlaceholder}
           type="email"
           form={form}
@@ -737,7 +737,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          // required={isRequired}
+          required={true}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
         />
       )
@@ -775,7 +775,7 @@ function AddContact(): React.ReactElement {
 
       if (selectionType === 'single') {
         return (
-          <SelectField
+          <SearchableSelectField
             key={field.id}
             name={fieldName as any}
             label={fieldLabel}

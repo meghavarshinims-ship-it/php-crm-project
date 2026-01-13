@@ -20,6 +20,9 @@
     "search": "Search",
     "confirm": "Confirm",
     "loading": "Loading...",
+    "loading_fields": "Loading fields...",
+    "create": "Create",
+    "creating": "Creating...",
     "name": "Name",
     "city": "City",
     "state": "State",
@@ -305,10 +308,9 @@
     "attachments": "Attachments",
     "primary_no": "Primary No",
     "list_view": "List View",
-    "grid_view" :"Grid View",
+    "grid_view": "Grid View",
     "address": "Address",
-    "placeholder_address":"enter valid address"
-  
+    "placeholder_address": "enter valid address"
   },
   "import_export": {
     "export": "Export",
@@ -2855,6 +2857,8 @@
       "opportunity_stage_update_failed": "Failed to update opportunity stage"
     },
     "add_opportunity": {
+      "opportunity_buyer_details": "Buyer Details",
+      "add_new_opportunity": "Add New Opportunity",
       "header_contact_details": "Contact Details",
       "label_primary": "Primary",
       "label_homeBuilder": "homeBuilder",

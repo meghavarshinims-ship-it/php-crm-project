@@ -18,6 +18,7 @@ type Props = {
   label?: string | ReactNode
   required?: boolean
   allowAdd?: boolean
+  disabled?: boolean
 }
 
 const useListContacts = (params: any, lang?: string) => {
@@ -39,6 +40,7 @@ export const ContactSearch = ({
   label,
   required,
   allowAdd = false,
+  disabled = false,
 }: Props) => {
   const [contactSearch, setContactSearch] = useState('')
   const [selectedContact, setSelectedContact] = useState<{
@@ -146,7 +148,7 @@ export const ContactSearch = ({
       throw error
     }
   }
-    const { t } = useTranslation();
+  const { t } = useTranslation();
 
   return (
     <div>
@@ -160,6 +162,7 @@ export const ContactSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         placeholder={t("opportunity.add_opportunity.contact_select")}
         searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
         emptyMessage={t("opportunity.add_opportunity.no_contact_found")}

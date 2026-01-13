@@ -4,12 +4,11 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertCircle, Eye, EyeOff } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
-import type { ControllerRenderProps, FieldError, UseFormReturn, Path } from "react-hook-form"
-import { Contact } from "@/types/contact"
+import type { ControllerRenderProps, FieldError, UseFormReturn, Path, FieldValues } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
-interface Props {
-  name: Path<Contact>
+interface Props<T extends FieldValues> {
+  name: Path<T>
   label: string
   placeholder: string
   type?: string
@@ -19,17 +18,18 @@ interface Props {
     maxLength?: { value: number; message: string }
     validate?: Record<string, (value: unknown) => boolean | string>
   }
-  form: UseFormReturn<Contact>
+  form: UseFormReturn<T>
   passwordError?: string | null
   onPasswordChange?: (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: ControllerRenderProps<Contact, "password">
+    field: ControllerRenderProps<T, any>
   ) => void
   onTogglePassword?: () => void
   isPasswordVisible?: boolean
   handleInputTrim?: (val: string) => string
   as?: 'input' | 'textarea'
   className?: string;
+  disabled?: boolean;
 }
 
 const formatPhoneNumber = (value: string): string => {
@@ -48,7 +48,7 @@ const formatPhoneNumber = (value: string): string => {
   return formatted
 }
 
-export const InputField = ({
+export const InputField = <T extends FieldValues>({
   name,
   label,
   placeholder,
@@ -62,10 +62,11 @@ export const InputField = ({
   handleInputTrim,
   as = "input",
   className = "",
-}: Props) => {
-  const isPassword = name === "password"
+  disabled = false,
+}: Props<T>) => {
+  const isPassword = (name as string) === "password"
 
-  const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name)
+  const isPhoneField = ["cellPhone", "homePhone", "realtorPhone", "secondaryPhone"].includes(name as string)
   const { t } = useTranslation()
 
   return (
@@ -111,6 +112,7 @@ export const InputField = ({
                   {...field}
                   rows={1}
                   maxLength={300}
+                  disabled={disabled}
                   onChange={(e) => {
                     const value = handleInputTrim ? handleInputTrim(e.target.value) : e.target.value
                     field.onChange(value)
@@ -138,6 +140,7 @@ export const InputField = ({
                       e.preventDefault()
                     }
                   }}
+                  disabled={disabled}
                   onChange={(e) => {
                     let value = e.target.value;
 
@@ -157,7 +160,7 @@ export const InputField = ({
                       value = value.replace(/\s/g, "");
                       onPasswordChange(
                         { ...e, target: { ...e.target, value } },
-                        field as ControllerRenderProps<Contact, "password">
+                        field as ControllerRenderProps<T, any>
                       );
                       return;
                     }
@@ -167,7 +170,7 @@ export const InputField = ({
                     if (isPhoneField) {
                       const digitsOnly = value.replace(/\D/g, "");
                       if (digitsOnly.length > 10) return;
-                      form.setValue(name, digitsOnly, { shouldValidate: true });
+                      form.setValue(name, digitsOnly as any, { shouldValidate: true });
                       return;
                     }
 

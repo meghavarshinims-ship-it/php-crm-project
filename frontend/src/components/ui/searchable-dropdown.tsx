@@ -33,10 +33,10 @@ export interface SearchableSelectProps {
   searchResults?: Array<{ label: string; value: string }>
   isLoading?: boolean
   debounceMs?: number
-  // New props for add functionality
   allowAdd?: boolean
   addNewLabel?: string
   onAddNew?: (searchQuery: string) => void
+  disabled?: boolean
 }
 
 export function SearchableSelect({
@@ -54,6 +54,7 @@ export function SearchableSelect({
   allowAdd = false,
   addNewLabel = 'Add new',
   onAddNew,
+  disabled = false,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
@@ -135,6 +136,7 @@ export function SearchableSelect({
             className,
             !selectedOption && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           {selectedOption ? selectedOption.label : placeholder}
           <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
@@ -246,6 +248,7 @@ export function SearchableMultiSelect({
   searchResults = [],
   isLoading = false,
   debounceMs = 300,
+  disabled = false,
 }: Omit<SearchableSelectProps, 'value' | 'onValueChange'> & {
   value?: string[]
   onValueChange?: (value: string[]) => void
@@ -360,6 +363,7 @@ export function SearchableMultiSelect({
             className,
             (value?.length || 0) === 0 && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           {selectedOptions.length > 0
             ? `${selectedOptions.length} ${t("common.selected")}`

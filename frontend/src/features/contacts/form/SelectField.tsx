@@ -12,8 +12,7 @@ import {
   SelectItem,
 } from "@/components/ui/select"
 import { CustomFormMessage } from "./FormMessage"
-import type { Contact } from "@/types/contact"
-import type { UseFormReturn, FieldError, Path } from "react-hook-form"
+import type { UseFormReturn, FieldError, Path, FieldValues } from "react-hook-form"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -23,20 +22,20 @@ interface Option {
   value: string
 }
 
-interface Props {
-  name: Path<Contact>
+interface Props<T extends FieldValues> {
+  name: Path<T>
   label: string
   placeholder: any
   options: Option[]
-  form: UseFormReturn<Contact>
+  form: UseFormReturn<T>
   className?: string
   onValueChange?: (val: string) => void
-  //   disabled?: boolean;
+  disabled?: boolean;
   rules?: any
   loading?: boolean
 }
 
-export const SelectField = ({
+export const SelectField = <T extends FieldValues>({
   name,
   label,
   placeholder,
@@ -45,7 +44,8 @@ export const SelectField = ({
   rules,
   loading,
   onValueChange,
-}: Props) => {
+  disabled = false,
+}: Props<T>) => {
 
   const { t } = useTranslation()
   const [searchTerm, setSearchTerm] = useState('');
@@ -68,6 +68,7 @@ export const SelectField = ({
           <FormControl>
             <div className="relative">
               <Select
+                disabled={disabled}
                 onValueChange={(val) => {
                   field.onChange(val)
                   onValueChange?.(val)
