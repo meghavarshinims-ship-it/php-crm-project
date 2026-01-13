@@ -208,9 +208,9 @@ export function AddOpportunityDialog({
   // )
   const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
- /* const selectedPipeline = useOpportunitiesStore(
-    (state) => state.selectedPipeline
-  )*/
+  /* const selectedPipeline = useOpportunitiesStore(
+     (state) => state.selectedPipeline
+   )*/
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
@@ -271,6 +271,7 @@ export function AddOpportunityDialog({
     setValue('phone_no', value)
     const digits = value.replace(/\D/g, '')
     validateField('phone_no', digits)
+    validateField('email', form.getValues('email'))
   }
 
   const validateField = (field: string, value: string) => {
@@ -281,10 +282,18 @@ export function AddOpportunityDialog({
     }
 
     if (field === 'email') {
-      if (!value.trim()) {
-        error = t("opportunity.add_opportunity.email_required")
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        error = 'Enter a valid email.'
+      const phone = form.getValues('phone_no');
+      if (!value.trim() && !phone) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
+      } else if (value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error = t("contact.add_contact_form.validation_email_pattern")
+      }
+    }
+
+    if (field === 'phone_no') {
+      const email = form.getValues('email');
+      if (!value && !email) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
       }
     }
 
@@ -329,6 +338,9 @@ export function AddOpportunityDialog({
       const cleanValue = handleInputTrim(value)
       setValue(field as any, value)
       validateField(field, cleanValue)
+      if (field === 'email') {
+        validateField('phone_no', form.getValues('phone_no'))
+      }
     }
   }
 
@@ -434,30 +446,39 @@ export function AddOpportunityDialog({
   }
 
   useEffect(() => {
-    const loadData = async () => {
-      await Promise.allSettled([
-        safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
-        safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
-        safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
-        // safeFetch(getEmployees, setEmployees),
-        // safeFetch(getSources, setSources),
-      ])
-    }
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+    if (open) {
+      const loadData = async () => {
+        await Promise.allSettled([
+          safeFetch(getPipelines.bind(null, i18n.language), setPipelines, i18n.language),
+          safeFetch(getStatuses.bind(null, i18n.language), setStatuses, i18n.language),
+          safeFetch(getIndustryTypes, setIndustryTypes, i18n.language),
+          // safeFetch(getEmployees, setEmployees),
+          // safeFetch(getSources, setSources),
+        ])
       }
+      loadData()
     }
-    detectUserCountry()
-    loadData()
-  }, [i18n.language])
+  }, [open, i18n.language]) // Added open to dependency array
+
+  useEffect(() => {
+    // Only detect country if open to save resources? Or maybe fine to do once. 
+    // User didn't specify country API. Keeping it separate or inside open check is safer.
+    if (open) {
+      const detectUserCountry = async () => {
+        try {
+          const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
+          const data = await resp.json()
+          if (data?.country) {
+            const detected = String(data.country).toLowerCase()
+            setDefaultCountry(detected || 'in')
+          }
+        } catch {
+          console.warn('IP-based detection failed, falling back to server location')
+        }
+      }
+      detectUserCountry()
+    }
+  }, [open])
 
   useEffect(() => {
     if (statuses.length > 0) {
@@ -562,6 +583,7 @@ export function AddOpportunityDialog({
                           setValue('phone_no', contact.phone_no || '')
                           setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
                           setValue('source_id', contact.source_detail?.id || '')
+                          setValue('opportunity_source', contact.source_detail?.id || '')
                         } catch (error) {
                           setValue('email', '')
                           setValue('phone_no', '')
@@ -659,16 +681,16 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label> {t("opportunity.add_opportunity.label_primary_email")} <span className="text-red-500 ml-[-5px]">*</span></Label>
+                    <Label> {t("opportunity.add_opportunity.label_primary_email")} </Label>
                     {/* <Label>Primary Email</Label> */}
                     <Input
                       placeholder={t("opportunity.add_opportunity.placeholder_primary_email")}
                       value={formData.email}
                       // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
-                      className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
+                      className={`${errors.email ? 'border-destructive' : ''}`}
                     />
-                    {!formData.email && errors.email && (
+                    {errors.email && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.email}
@@ -911,6 +933,7 @@ export function AddOpportunityDialog({
                       value={formData.source_id}
                       onValueChange={(value) => {
                         setValue('source_id', value)
+                        setValue('opportunity_source', value || '')
                       }}
                       errorMessage={!formData.source_id ? errors?.source_id : ''}
                     />
@@ -964,22 +987,30 @@ export function AddOpportunityDialog({
               </section>
             </div>
 
-            <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
-              <DialogClose asChild>
+            <div className='bg-background sticky bottom-0 z-10 w-full border-t border-gray-200 px-6 py-4'>
+              <div className='flex items-center justify-end gap-2'>
+                <DialogClose asChild>
+                  <Button
+                    variant='outline'
+                    className='border-gray-300 text-gray-700'
+                  >
+                    {t("common.cancel")}
+                  </Button>
+                </DialogClose>
                 <Button
-                  variant='outline'
-                  className=''
-                  onClick={resetForm}
+                  onClick={handleSubmit}
+                  className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white'
                 >
-                  {t("common.cancel")}
+                  {loading ? (
+                    <div className='flex items-center gap-2'>
+                      <div className='h-4 w-4 animate-spin rounded-full border-b-2 border-white'></div>
+                      {t("common.saving")}
+                    </div>
+                  ) : (
+                    t("common.save")
+                  )}
                 </Button>
-              </DialogClose>
-              <Button
-                className=' bg-[var(--crm-btn-color)]'
-                onClick={handleSubmit}
-              >
-                {t("common.submit")}
-              </Button>
+              </div>
             </div>
           </div>
         </FormProvider>

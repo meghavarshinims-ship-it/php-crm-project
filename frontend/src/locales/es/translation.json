@@ -677,6 +677,7 @@
       },
       "email_box": {
         "heading": "Correos Disponibles",
+        "no_email": "No hay correo electrónico disponible",
         "new_message": "Nuevo Mensaje",
         "subject": "Asunto",
         "body_text": "Cuerpo del Mensaje",
@@ -1213,6 +1214,22 @@
     "october": "Octubre",
     "november": "Noviembre",
     "december": "Diciembre"
+  },
+  "month": {
+    "short": {
+      "jan": "Ene",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dic"
+    }
   },
   "sites": {
     "title": "Sitio Web",
@@ -3633,7 +3650,8 @@
     "next": "Siguiente",
     "showing": "Mostrando",
     "results": "resultados",
-    "no_results": "Sin resultados"
+    "no_results": "Sin resultados",
+    "rows_per_page": "Filas por página"
   },
   "whatsapp_business": {
     "title": "negocios por WhatsApp",
@@ -3969,5 +3987,54 @@
     "displayAs": "Mostrar como",
     "textToDisplay": "Texto a mostrar",
     "webAddress": "Dirección web (URL)"
+  },
+  "email_account": {
+    "edit_account": "Editar cuenta",
+    "connect_new_account": "Conectar nueva cuenta",
+    "imap_login_details": "Detalles de inicio de sesión IMAP (Correo entrante)",
+    "imap_username": "Usuario IMAP",
+    "imap_password": "Contraseña IMAP",
+    "use_same_login": "Usar el mismo inicio de sesión para SMTP (Recomendado)",
+    "use_same_login_help": "Si está marcado, el usuario y la contraseña SMTP serán los mismos que IMAP.",
+    "smtp_login_details": "Detalles de inicio de sesión SMTP (Correo saliente)",
+    "smtp_username": "Usuario SMTP",
+    "smtp_password": "Contraseña SMTP",
+    "connect_email": "Conecte su correo electrónico mediante IMAP y SMTP",
+    "sender_information": "Información del remitente",
+    "first_name": "Nombre",
+    "last_name": "Apellido",
+    "sender_email": "Correo electrónico del remitente",
+    "incoming_server": "Servidor entrante (Configuración IMAP)",
+    "imap_host": "Host IMAP",
+    "imap_port": "Puerto IMAP",
+    "enable_tls": "Habilitar TLS/SSL",
+    "outgoing_server": "Servidor saliente (Configuración SMTP)",
+    "smtp_host": "Host SMTP",
+    "smtp_port": "Puerto SMTP",
+    "enable_account": "Habilitar cuenta",
+    "enable_account_help": "Si está deshabilitada, esta cuenta no se usará para enviar ni recibir correos.",
+    "update_account": "Actualizar cuenta",
+    "connect_email_account": "Conectar cuenta de correo",
+    "connected_accounts": "Cuentas de correo conectadas",
+    "add_new_account": "Agregar nueva cuenta",
+    "no_accounts": "Aún no hay cuentas conectadas.",
+    "enabled": "Habilitado",
+    "disabled": "Deshabilitado",
+    "toast_connect_success": "Cuenta conectada correctamente",
+    "toast_update_success": "Cuenta actualizada correctamente",
+    "toast_save_failed": "Error al guardar la configuración",
+    "toast_delete_success": "Cuenta eliminada correctamente",
+    "toast_delete_failed": "Error al eliminar la cuenta",
+    "validation": {
+      "imap_username_required": "El usuario IMAP es obligatorio",
+      "imap_password_required": "La contraseña IMAP es obligatoria",
+      "first_name_required": "El nombre es obligatorio",
+      "last_name_required": "El apellido es obligatorio",
+      "invalid_email": "Dirección de correo inválida",
+      "imap_host_required": "El host IMAP es obligatorio",
+      "imap_port_required": "El puerto IMAP es obligatorio",
+      "smtp_host_required": "El host SMTP es obligatorio",
+      "smtp_port_required": "El puerto SMTP es obligatorio"
+    }
   }
 }

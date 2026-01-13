@@ -93,6 +93,7 @@ export interface FormInputProps {
     label: string;
     placeholder: string;
     type?: string;
+    rules?: any;
     onChangeFn?: () => void;
     externalError?: string;
 }
@@ -102,6 +103,7 @@ export interface PhoneInputProps {
     name: FieldPath<ContactFormValues>;
     label: string;
     placeholder: string;
+    rules?: any;
     handleInputTrim?: (value: string) => string;
     onCountryCodeChange?: (code: string) => void;
 }

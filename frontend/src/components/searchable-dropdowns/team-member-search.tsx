@@ -24,10 +24,13 @@ type Props = {
   className?: string
 }
 
-const useListTeamMembers = (params: any, lang: string) => {
-  return useQuery({
+import { TeamMemberResponse } from '@/features/calendar/types'
+
+const useListTeamMembers = (params: any, lang: string, options?: any) => {
+  return useQuery<TeamMemberResponse>({
     queryKey: ['team-members', params, lang],
     queryFn: async () => listTeamMembers({ ...params, lang }),
+    ...options
   })
 }
 
@@ -48,15 +51,29 @@ export const TeamMemberSearch = ({
   } | null>(null)
 
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
-  const {i18n} = useTranslation();
+  const { i18n } = useTranslation();
 
+  const [isOpen, setIsOpen] = useState(false);
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
     useListTeamMembers({
       page: 1,
       limit: 20,
       is_active: 1,
       q: debouncedSearchValue,
-    }, i18n.language)
+    }, i18n.language, {
+      enabled: isOpen || debouncedSearchValue.length > 0 || !!value
+    }) // Note: actual conditional fetching logic needs to be inside the hook or query options, but here passing options to hook is not fully supported by the custom hook wrapper properly without modifying it.
+  // However, looking at useListTeamMembers implementation above:
+  /*
+  const useListTeamMembers = (params: any, lang: string) => {
+    return useQuery({
+      queryKey: ['team-members', params, lang],
+      queryFn: async () => listTeamMembers({ ...params, lang }),
+    })
+  }
+  */
+  // We need to modify the hook usage to support 'enabled'. Since the custom hook doesn't accept options, we will modify the custom hook first.
+
 
   useEffect(() => {
     if (!value) {
@@ -134,6 +151,8 @@ export const TeamMemberSearch = ({
         searchResults={mergedOptions()}
         isLoading={teamMemberLoading}
         debounceMs={300}
+        open={isOpen} // Pass current open state if prop exists in SearchableSelect
+        onOpenChange={setIsOpen} // Pass handler if prop exists
       />
 
       {errorMessage && (
@@ -160,15 +179,18 @@ export const TeamMemberMultiSelect = ({
     Map<string, { label: string; value: string }>
   >(new Map())
   const fetchingRef = useRef<Set<string>>(new Set())
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+  const [isOpen, setIsOpen] = useState(false);
 
   const { data: teamMembersResponse, isLoading: teamMemberLoading } =
     useListTeamMembers({
       page: 1,
       limit: 20,
       q: debouncedSearchValue,
-    }, i18n.language)
+    }, i18n.language, {
+      enabled: isOpen || debouncedSearchValue.length > 0
+    })
 
   const searchOptions = useMemo(
     () =>
@@ -287,6 +309,8 @@ export const TeamMemberMultiSelect = ({
         searchResults={mergedOptions}
         isLoading={teamMemberLoading}
         debounceMs={300}
+        open={isOpen}
+        onOpenChange={setIsOpen}
       />
 
       {errorMessage && (

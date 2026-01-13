@@ -61,7 +61,7 @@ class TasksController extends Controller
             $query->where('created_by', $user->id);
         }
 
-        // 🎯 Scope filtering
+       
         if ($request->filled('contact_id')) {
             $query->where('contact_id', $request->contact_id);
         } elseif ($request->filled('opportunity_id')) {
@@ -75,15 +75,38 @@ class TasksController extends Controller
         $tasks = $query
             ->with([
                 'contact:id,first_name,last_name',
-                'agent:id,username,first_name,last_name',
+                // 'agent:id,username,first_name,last_name',
             ])
             ->latest('created_at')
             ->paginate($limit);
 
+        $tasks->getCollection()->transform(function ($task) {
+            return [
+                'status'      => $task->status,
+                'id'          => $task->id,
+                'title'       => $task->title,
+                'description' => $task->description,
+                'start_date'  => $task->start_date,
+                'contact'     => $task->contact ? [
+                    'id'         => $task->contact->id,
+                    'first_name' => $task->contact->first_name,
+                    'profile'    => $task->contact->profile ?? null,
+                ] : null,
+                "created_at" => $task->created_at,
+                // 'agent'       => $task->agent ? [
+                //     'id'         => $task->agent->id,
+                //     'first_name' => $task->agent->first_name,
+                //     'profile'    => $task->agent->profile ?? null,
+                // ] : null,
+
+                'attachments' => $task->attachments ?? [],
+            ];
+        });
+
         return apiResponse(
             200,
             'Tasks retrieved successfully',
-            TaskResource::collection($tasks)
+            $tasks
         );
     }
 
@@ -94,6 +117,7 @@ class TasksController extends Controller
     {
         try {
             $task = Task::createFromRequest($request);
+           
             $timezone = $request->timezone ?? config('app.timezone');
             $taskResource = new TaskResource($task);
             try {

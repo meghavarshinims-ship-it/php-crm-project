@@ -292,51 +292,56 @@ export default function RoutePlanner() {
     <>
       <PageHeader>{t("menu.route_planner")}</PageHeader>
       <Main className='h-[calc(100vh-4rem)] overflow-hidden p-0'>
-        <div className='flex flex-col lg:flex-row h-full w-full'>
-          <LeadListPanel
-            leads={filteredLeads}
-            selectedLeads={selectedLeads}
-            currentRoute={currentRoute}
-            aiInsight={aiInsight}
-            onLeadSelect={toggleLeadSelection}
-            onFindNearby={handleFindNearby}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onPlanRoute={handlePlanRoute}
-            onReOptimize={handleReOptimize}
-            onReset={handleReset}
-            onRouteReorder={handleRouteReorder}
-            isCalculating={isCalculating}
-            hoveredLeadId={hoveredLeadId}
-            setHoveredLeadId={setHoveredLeadId}
-            userLocation={userLocation} // Pass dynamic location
-            locationError={locationError} // Pass location error
-            timeFilter={timeFilter}
-            sortBy={sortBy}
-            onTimeFilterChange={setTimeFilter}
-            onSortChange={setSortBy}
-            targetDate={targetDate}
-            onDateChange={setTargetDate}
-            isLoading={isLoading}
-            onLoadRoute={loadSavedRoute}
-            // Nearby props
-            referenceLeadId={referenceLeadId}
-            nearbyLeads={nearbyLeads}
-            showNearbyPanel={showNearbyPanel}
-            isSearchingNearby={isSearchingNearby}
-            onCloseNearbyPanel={handleCloseNearbyPanel}
-            onAddNearbyToRoute={handleAddNearbyToRoute}
-          />
-          <div className='flex-1 min-h-[400px] lg:min-h-0'>
+        <div className="flex flex-col lg:flex-row h-full w-full">
+          {/* Map – TOP on sm, RIGHT on lg */}
+          <div className="order-1 lg:order-2 flex-1 min-h-[400px] lg:min-h-0">
             <MapView
               leads={showNearbyPanel ? nearbyLeads : filteredLeads}
               selectedLeads={selectedLeads}
               currentRoute={currentRoute}
-              userLocation={userLocation} // Pass dynamic location
+              userLocation={userLocation}
               onMarkerClick={handleMarkerClick}
               hoveredLeadId={hoveredLeadId}
               mapType={mapType}
               onMapTypeChange={setMapType}
+            />
+          </div>
+
+          {/* List – BOTTOM on sm, LEFT on lg */}
+          <div className="order-2 lg:order-1">
+            <LeadListPanel
+              leads={filteredLeads}
+              selectedLeads={selectedLeads}
+              currentRoute={currentRoute}
+              aiInsight={aiInsight}
+              onLeadSelect={toggleLeadSelection}
+              onFindNearby={handleFindNearby}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onPlanRoute={handlePlanRoute}
+              onReOptimize={handleReOptimize}
+              onReset={handleReset}
+              onRouteReorder={handleRouteReorder}
+              isCalculating={isCalculating}
+              hoveredLeadId={hoveredLeadId}
+              setHoveredLeadId={setHoveredLeadId}
+            userLocation={userLocation} // Pass dynamic location
+            locationError={locationError} // Pass location error
+              timeFilter={timeFilter}
+              sortBy={sortBy}
+              onTimeFilterChange={setTimeFilter}
+              onSortChange={setSortBy}
+              targetDate={targetDate}
+              onDateChange={setTargetDate}
+              isLoading={isLoading}
+              onLoadRoute={loadSavedRoute}
+            // Nearby props
+              referenceLeadId={referenceLeadId}
+              nearbyLeads={nearbyLeads}
+              showNearbyPanel={showNearbyPanel}
+              isSearchingNearby={isSearchingNearby}
+              onCloseNearbyPanel={handleCloseNearbyPanel}
+              onAddNearbyToRoute={handleAddNearbyToRoute}
             />
           </div>
         </div>
