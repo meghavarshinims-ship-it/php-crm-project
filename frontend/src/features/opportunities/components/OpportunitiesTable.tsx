@@ -67,7 +67,7 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
 
                     {/* Cards */}
                     <div className="flex flex-col gap-3 mt-3 justify-center items-center">
-                        {Array.from({ length: 1 }).map((_, i) => (
+                        {Array.from({ length: 7 }).map((_, i) => (
                             <div
                                 key={i}
                                 className="shadow-none border-[1.5px] border-[#F4F3FF] w-[308px] bg-white py-3 rounded-md h-[191px]"

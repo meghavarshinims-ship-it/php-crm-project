@@ -56,11 +56,11 @@ import {
   getCallLogs,
   getContactById,
   getMailLogs,
+  getMessagesLogs,
   sendMessage,
   updateEmailLog,
 } from '@/api/contact'
 import {
-  contactKeys,
   useInfiniteNotes,
   useInfiniteTasks,
   useInvalidateContactQueries,
@@ -2160,7 +2160,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
         : null),
     followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
-    opportunitySource:  apiData?.opportunity_source ?? apiData?.contact?.source_detail?.id ??'',
+    opportunitySource: apiData?.opportunity_source ?? apiData?.contact?.source_detail?.id ?? '',
 
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
@@ -2582,7 +2582,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         getStatuses(i18n.language),
         // getEmployees(),
         getContact(i18n.language),
-        getTags({}, i18n.language),
+        // getTags({}, i18n.language),
         // getIndustryTypes(),
         getFollowUps(i18n.language),
         getIndustries(i18n.language),
@@ -3431,7 +3431,7 @@ const EditOpportunities = ({ }) => {
     (state) => state.twilioConnectionStatus
   )
   const { i18n, t } = useTranslation();
-  const queryClient = useQueryClient()
+
   const invalidateContactQueries = useInvalidateContactQueries()
 
   const refreshData = () => {
