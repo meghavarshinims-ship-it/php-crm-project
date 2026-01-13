@@ -318,7 +318,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       <FormControl>
                         <Input placeholder={t('calendar.enter_calendar_name')} {...field} />
                       </FormControl>
-                      <FormMessage className='mt-1 text-sm text-red-500' />
+                      <FormMessage className='mt-1 text-sm text-destructive' />
                     </FormItem>
                   )}
                 />
@@ -355,7 +355,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           debounceMs={300}
                         />
                       </FormControl>
-                      <FormMessage className='mt-1 text-sm text-red-500' />
+                      <FormMessage className='mt-1 text-sm text-destructive' />
                     </FormItem>
                   )}
                 />
@@ -380,7 +380,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           <SelectItem value='Event'>{t('calendar.event')}</SelectItem>
                         </SelectContent>
                       </Select>
-                      <FormMessage className='mt-1 text-sm text-red-500' />
+                      <FormMessage className='mt-1 text-sm text-destructive' />
                     </FormItem>
                   )}
                 />

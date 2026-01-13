@@ -97,6 +97,7 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\ResellerController;
+use App\Http\Controllers\Api\StripeConnectController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
 
@@ -111,6 +112,7 @@ use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
+use App\Http\Controllers\Api\ImapSmtpIntegrationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SavedRouteController;
 use App\Http\Controllers\Api\Customfields\CustomFolderController;
@@ -288,7 +290,7 @@ Route::prefix('v1')->group(function () {
 
     //add appointment to google/outlook/other calendar
     Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
-
+    Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);
 
 
     // Routes with ID parameters - use constraints
@@ -403,6 +405,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/{id}', [EmailCampaignSettingController::class, 'getEmailSettings']);
         });
 
+        Route::prefix('imap-smtp')->group(function () {
+            Route::get('/all', [ImapSmtpIntegrationController::class, 'index']);
+            Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
+            Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
+            Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
+        });
+
         Route::post("share-pipeline", [PiplineController::class, "share"]);
 
         Route::get('inbox', [EmailLogController::class, 'inbox']);
@@ -446,6 +455,8 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('roles-permissions')->group(function () {
             Route::get('roles', [RolePermissionController::class, 'listRoles']);
+            Route::get('roles_list', [RolePermissionController::class, 'rolesList']);
+
             Route::post('roles', [RolePermissionController::class, 'createRole']);
             Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
@@ -456,6 +467,10 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
+        Route::get('/employee_list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
+        
+        Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
+        
         Route::get('/employees/sales_agents', [\App\Http\Controllers\Api\EmployeeController::class, 'listSalesAgents']);
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
@@ -541,6 +556,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/get-communities', 'getCommunity');
         });
 
+        Route::get("notification-count", [NotificationController::class, "notificationCount"]);
+        
         //Notifications Routes
         Route::prefix('notifications')->group(function () {
             // List all notifications with filters + pagination
@@ -736,6 +753,8 @@ Route::prefix('v1')->group(function () {
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
+        Route::get('pipelines_list', [PiplineController::class, 'pipelinesList']);
+
 
         // Appointments
         //----------------------------------
@@ -771,6 +790,10 @@ Route::prefix('v1')->group(function () {
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
+        Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
+        Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
+        Route::get('/contacts_dropdown', [ContactsController::class, 'contactsDropdown']);
+        Route::get('/appointment_list', [CalendarAppointmentController::class, 'appointment_list']);
 
          Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
         Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
@@ -841,6 +864,9 @@ Route::prefix('v1')->group(function () {
         // Opportunities
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
+        Route::get('/opportunities_list', [OpportunityController::class, 'opportunitiesList']);
+        Route::get('/edit-opportunity/{opportunity}', [OpportunityController::class, 'editOpportunity']);
+
 
 
         // Update Opportunity
@@ -877,7 +903,7 @@ Route::prefix('v1')->group(function () {
 
         //Calendar Appointment
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
-        Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
+              // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);

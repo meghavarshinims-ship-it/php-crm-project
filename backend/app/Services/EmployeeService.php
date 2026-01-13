@@ -85,6 +85,74 @@ class EmployeeService
         $employees = $query->paginate($limit);
         return EmployeeResource::collection($employees);
     }
+
+
+    public function listDropDownData(Request $request)
+    {
+        $user = auth()->user();
+
+        $limit     = min((int) $request->input('limit', 20), 100);
+        $search    = $request->get('q');
+        $roleName  = $request->get('role_name');
+        $isActive  = $request->get('is_active');
+        $lang      = $request->get('lang', 'en');
+        $translate = (bool) $request->get('translation', false);
+
+        $query = \DB::table('employees')
+            ->selectRaw("
+                employees.id,
+                TRIM(CONCAT(employees.first_name,' ',employees.last_name)) AS name
+            ");
+
+        // 🔐 Role-based access
+        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            $query->where('employees.id', $user->id);
+        }
+
+        // 🔍 Search (prefix search = index friendly)
+        if ($search) {
+            $query->whereRaw(
+                "CONCAT(employees.first_name,' ',employees.last_name) LIKE ?",
+                ["{$search}%"]
+            );
+        }
+
+        // 👤 Role filter (ONLY when provided)
+        if ($roleName) {
+            $query->whereExists(function ($q) use ($roleName) {
+                $q->select(\DB::raw(1))
+                ->from('roles')
+                ->whereColumn('roles.id', 'employees.role_id')
+                ->where('roles.name', 'LIKE', "{$roleName}%");
+            });
+        }
+
+        // ✅ Active filter
+        if (!is_null($isActive)) {
+            $query->where('employees.is_active', (bool) $isActive);
+        }
+
+        // 🔤 Order + Limit
+        $employees = $query
+            ->orderBy('employees.first_name')
+            ->orderBy('employees.last_name')
+            ->limit($limit)
+            ->get();
+
+        // 🌍 Translate ONLY if required
+        if ($translate && $lang !== 'en') {
+            foreach ($employees as $emp) {
+                $emp->name = \App\Helpers\DynamicTranslator::auto_translate(
+                    $emp->name,
+                    $lang
+                );
+            }
+        }
+
+        return apiResponse(200, "Employees retrived successfully", $employees);
+
+        
+    }
  
     public function listEmployeesWithPipeline(Request $request)
     {

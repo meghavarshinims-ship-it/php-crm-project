@@ -10,43 +10,58 @@ use App\Http\Resources\SavedRouteResource;
 
 class SavedRouteController extends Controller
 {
-    public function index(Request $request)
-    {
-        try {
-            $user = auth()->user();
-            $query = SavedRoute::with(['stops.contact', 'stops.appointment', 'creator']);
+   public function index(Request $request)
+{
+    try {
+        $lang = $request->get('lang', 'en');
+        $request->merge([
+            'translation' => true,
+            'lang' => $lang,
+        ]);
 
-            if ($request->has('route_date')) {
-                $query->where('route_date', $request->route_date);
-            }
+        $user = auth()->user();
+        $query = SavedRoute::with(['stops.contact', 'stops.appointment', 'creator']);
 
-            // Restrict non-admins to their own routes
-            // Handle both User (has isAdmin) and Employee (has isSuperAdmin) models
-            $isAdmin = false;
-            if (method_exists($user, 'isAdmin')) {
-                $isAdmin = $user->isAdmin();
-            } elseif (method_exists($user, 'isSuperAdmin')) {
-                $isAdmin = $user->isSuperAdmin();
-            }
-
-            if (!$isAdmin) {
-                $query->where('created_by', $user->id);
-            } elseif ($request->has('created_by')) {
-                $query->where('created_by', $request->created_by);
-            }
-
-            $routes = $query->latest()->paginate($request->get('limit', 15));
-
-            return apiResponse(200, "Saved routes retrieved successfully", $routes);
-        } catch (\Exception $e) {
-            return apiResponse(500, "Failed to retrieve saved routes: " . $e->getMessage());
+        if ($request->has('route_date')) {
+            $query->where('route_date', $request->route_date);
         }
+
+        // Restrict non-admins to their own routes
+        // Handle both User (has isAdmin) and Employee (has isSuperAdmin) models
+        $isAdmin = false;
+        if (method_exists($user, 'isAdmin')) {
+            $isAdmin = $user->isAdmin();
+        } elseif (method_exists($user, 'isSuperAdmin')) {
+            $isAdmin = $user->isSuperAdmin();
+        }
+
+        if (!$isAdmin) {
+            $query->where('created_by', $user->id);
+        } elseif ($request->has('created_by')) {
+            $query->where('created_by', $request->created_by);
+        }
+
+        $routes = $query->latest()->paginate($request->get('limit', 15));
+
+        return apiResponse(200, "Saved routes retrieved successfully", $routes);
+    } catch (\Exception $e) {
+        return apiResponse(500, "Failed to retrieve saved routes: " . $e->getMessage());
     }
+}
 
     public function store(Request $request)
     {
+        $user = auth()->user();
         $validated = $request->validate([
-            'name' => 'nullable|string|max:255', // Made optional
+            'name' => [
+                'nullable',
+                'string',
+                'max:255',
+                \Illuminate\Validation\Rule::unique('saved_routes')->where(function ($query) use ($request, $user) {
+                    return $query->where('created_by', $user->id)
+                                 ->where('route_date', $request->route_date);
+                }),
+            ],
             'route_date' => 'required|date',
             'total_distance' => 'nullable|numeric',
             'estimated_time' => 'nullable|numeric',
@@ -56,11 +71,11 @@ class SavedRouteController extends Controller
             'stops.*.stop_order' => 'required|integer',
             'stops.*.latitude' => 'required|numeric',
             'stops.*.longitude' => 'required|numeric',
+            'stops.*.meta' => 'nullable',
         ]);
 
         try {
-            return DB::connection('tenant')->transaction(function () use ($validated) {
-                $user = auth()->user();
+            return DB::connection('tenant')->transaction(function () use ($validated, $user) {
                 
                 // Auto-generate name if missing
                 if (empty($validated['name'])) {

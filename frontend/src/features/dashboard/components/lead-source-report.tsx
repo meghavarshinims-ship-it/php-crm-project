@@ -1,18 +1,12 @@
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { useForm, FormProvider } from 'react-hook-form';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 import { useTranslation } from "react-i18next";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import {
   //Form,
-  FormControl,
+  //FormControl,
   FormField,
   FormItem,
   FormLabel,
@@ -46,6 +40,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
   const { t, i18n } = useTranslation();
   const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
+  const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+  const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
 
   const form = useForm<CalendarFormValues>({
     defaultValues: {
@@ -82,9 +78,34 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
     }
 
     fetchPipelines()
-
-
   }, [i18n.language]);
+
+  // Initialize search results
+  useEffect(() => {
+    if (pipelineData) {
+       const options = pipelineData.map((p) => ({ label: truncate(p.name), value: p.id.toString() }));
+       setPipelineSearchResults([
+         { label: t('common.all'), value: "all" },
+         ...options
+       ]);
+    }
+  }, [pipelineData, t]);
+
+  const handlePipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingPipelines(true);
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+      const options = res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
+      setPipelineSearchResults([
+         { label: t('common.all'), value: "all" },
+         ...options
+      ]);
+    } catch (error) {
+      console.error("Failed to search pipelines", error);
+    } finally {
+      setIsSearchingPipelines(false);
+    }
+  }, [i18n.language, t]);
  const permission = usePermissionStore((state) => state.permissions);
 
  const truncate = (text: string, max = 50) =>
@@ -110,31 +131,31 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("dashboard.allPipelines")}</FormLabel>
-                    <Select
-                        onValueChange={async (val) => {
-                          setLeadSourceLoading(true);     // 🔹 Start loader
-                          field.onChange(val);
-                          await onFilterChange?.(val);    // 🔹 Wait for API filter result
-                          setLeadSourceLoading(false);    // 🔹 Stop loader
-                        }}
+                    
+                    <SearchableSelect
                         value={field.value}
-                      >
+                        onValueChange={async (val) => {
+                             const newValue = val === '' ? 'all' : val;
+                             setLeadSourceLoading(true);
+                             field.onChange(newValue);
+                             await onFilterChange?.(newValue);
+                             setLeadSourceLoading(false);
+                        }}
+                        onSearch={handlePipelineSearch}
+                        searchResults={pipelineSearchResults}
+                        isLoading={isSearchingPipelines}
+                        options={[
+                            { label: t('common.all'), value: "all" },
+                            ...pipelineData.map((p) => ({
+                                label: truncate(p.name),
+                                value: p.id.toString(),
+                            }))
+                        ]}
+                        placeholder={t("common.all")}
+                        searchPlaceholder={t("common.search_pipeline")}
+                        className="w-[150px] lg:w-[200px] 2xl:w-[240px] bg-white"
+                    />
 
-                      <FormControl>
-                        <SelectTrigger className="w-[150px] lg:w-[200px]">
-                          <SelectValue placeholder={t("common.all")} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="w-[150px] lg:w-[200px]">
-                        <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" value="all">{t("common.all")}</SelectItem>
-                        {pipelineData.length > 0 && pipelineData.map((pipeline) => (
-                          <SelectItem className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black" key={pipeline.id} title={pipeline.name} value={String(pipeline.id)}>
-                            {truncate(pipeline.name, 35)}
-                          </SelectItem>
-                        ))}
-
-                      </SelectContent>
-                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

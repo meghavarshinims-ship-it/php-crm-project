@@ -150,7 +150,7 @@ const MyProfile = () => {
     useEffect(() => {
         const detectUserCountry = async () => {
             try {
-                const resp = await fetch('https://ipinfo.io/json')
+                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
                 const data = await resp.json()
                 if (data?.country) {
                     const detected = String(data.country).toLowerCase()
@@ -1486,8 +1486,7 @@ const MyProfile = () => {
                     </div>
                     <div
                         className="border border-gray-300
-                            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
-                            focus-within:bg-blue-50 rounded-md p-2"
+                            focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] rounded-md p-2 "
                     >
                         {/* <textarea
                             value={signature}
@@ -1503,6 +1502,28 @@ const MyProfile = () => {
                         {/* Attachments Preview */}
                         <div
                             ref={textRef}
+                            contentEditable={toggleSignatureEnabled}
+                            onInput={(e: React.FormEvent<HTMLDivElement>) => {
+                                if (!toggleSignatureEnabled) return
+                                setSignature(e.currentTarget.innerHTML)
+                            }}
+                            className={`
+                                empty:before:content-[attr(data-placeholder)]
+                                empty:before:text-muted-foreground
+                                empty:before:pointer-events-none
+                                min-h-[300px] max-h-[400px]
+                                overflow-y-auto overflow-x-auto
+                                whitespace-pre-wrap break-words
+                                border rounded-md p-2
+                                ${!toggleSignatureEnabled 
+                                ? "bg-gray-100 cursor-not-allowed opacity-60" 
+                                : "bg-white"}
+                            `}
+                            suppressContentEditableWarning
+                            data-placeholder={t("user_profile.body_text")}
+                        />
+                        {/* <div
+                            ref={textRef}
                             contentEditable
                             onInput={(e: React.FormEvent<HTMLDivElement>) =>
                                 setSignature(e.currentTarget.innerHTML) // :white_check_mark: use innerHTML instead of textContent
@@ -1516,9 +1537,10 @@ const MyProfile = () => {
                         //     const text = e.clipboardData.getData("text/plain"); // get only plain text
                         //     document.execCommand("insertText", false, text);
                         // }}
-                        ></div>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                            {attachedFileData.map((file, index) => (
+                        ></div> */}
+                        {toggleSignatureEnabled && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {attachedFileData.map((file, index) => (
                                 <div
                                     key={index}
                                     className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
@@ -1530,20 +1552,25 @@ const MyProfile = () => {
                                     <button
                                         onClick={() =>
                                             setAttachedFileData((prev) =>
-                                                prev.filter((_, i) => i !== index)
+                                            prev.filter((_, i) => i !== index)
                                             )
                                         }
                                         className="ml-1 text-gray-500 hover:text-red-500"
                                     >
-                                        ✕
+                                    ✕
                                     </button>
                                 </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                        )}
                         {/* <TextEditorToolbar targetRef={textRef} /> */}
-                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+                        {toggleSignatureEnabled && (
+                            <TextEditorToolbar
+                                targetRef={textRef}
+                                setFile={setAttachedFileData}
+                            />
+                        )}
                     </div>
-
 
                     <div className="flex items-center space-x-3">
                         <button

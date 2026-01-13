@@ -92,7 +92,7 @@ export function CustomPhoneInput({
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json')
+        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
         const data = await resp.json()
         if (data?.country) {
           const detected = String(data.country).toLowerCase()
@@ -215,31 +215,31 @@ export function AddOpportunityDialog({
   const industryType = usePermissionStore((state) => state.industryType)
   const permission = usePermissionStore((state) => state.permissions)
 
-   // Async pipeline search state
-   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
-   const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+  // Async pipeline search state
+  const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+  const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
 
-    const truncate = (text: string, max = 30) =>
-        text.length > max ? text.slice(0, max) + "…" : text;
+  const truncate = (text: string, max = 30) =>
+    text.length > max ? text.slice(0, max) + "…" : text;
 
-   // Initialize search results with initial data
-   useEffect(() => {
-       if (pipelines) {
-           setPipelineSearchResults(pipelines.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
-       }
-   }, [pipelines]);
+  // Initialize search results with initial data
+  useEffect(() => {
+    if (pipelines) {
+      setPipelineSearchResults(pipelines.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+    }
+  }, [pipelines]);
 
-   const handlePipelineSearch = useCallback(async (query: string) => {
-       setIsSearchingPipelines(true);
-       try {
-           const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
-           setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
-       } catch (error) {
-           console.error("Failed to search pipelines", error);
-       } finally {
-           setIsSearchingPipelines(false);
-       }
-   }, [i18n.language]);
+  const handlePipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingPipelines(true);
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+      setPipelineSearchResults(res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() })));
+    } catch (error) {
+      console.error("Failed to search pipelines", error);
+    } finally {
+      setIsSearchingPipelines(false);
+    }
+  }, [i18n.language]);
 
 
   const formatPhoneNumber = (value: string): string => {
@@ -271,6 +271,7 @@ export function AddOpportunityDialog({
     setValue('phone_no', value)
     const digits = value.replace(/\D/g, '')
     validateField('phone_no', digits)
+    validateField('email', form.getValues('email'))
   }
 
   const validateField = (field: string, value: string) => {
@@ -281,10 +282,18 @@ export function AddOpportunityDialog({
     }
 
     if (field === 'email') {
-      if (!value.trim()) {
-        error = t("opportunity.add_opportunity.email_required")
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        error = 'Enter a valid email.'
+      const phone = form.getValues('phone_no');
+      if (!value.trim() && !phone) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
+      } else if (value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error = t("contact.add_contact_form.validation_email_pattern")
+      }
+    }
+
+    if (field === 'phone_no') {
+      const email = form.getValues('email');
+      if (!value && !email) {
+        error = t("contact.add_contact_form.validation_email_or_phone")
       }
     }
 
@@ -329,6 +338,9 @@ export function AddOpportunityDialog({
       const cleanValue = handleInputTrim(value)
       setValue(field as any, value)
       validateField(field, cleanValue)
+      if (field === 'email') {
+        validateField('phone_no', form.getValues('phone_no'))
+      }
     }
   }
 
@@ -445,7 +457,7 @@ export function AddOpportunityDialog({
     }
     const detectUserCountry = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json')
+        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
         const data = await resp.json()
         if (data?.country) {
           const detected = String(data.country).toLowerCase()
@@ -476,7 +488,7 @@ export function AddOpportunityDialog({
       if (type === 'column' && pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setValue('pipline_id', pipeline.id)
-      } 
+      }
       setValue('opportunity_status_id', "1")
     })()
   }, [stageId, pipeline, open])
@@ -560,6 +572,9 @@ export function AddOpportunityDialog({
                           const contact = await getContactById(parseInt(value, 10))
                           setValue('email', contact.email || '')
                           setValue('phone_no', contact.phone_no || '')
+                          setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
+                          setValue('source_id', contact.source_detail?.id || '')
+                          setValue('opportunity_source', contact.source_detail?.id || '')
                         } catch (error) {
                           setValue('email', '')
                           setValue('phone_no', '')
@@ -657,16 +672,16 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label> {t("opportunity.add_opportunity.label_primary_email")} <span className="text-red-500 ml-[-5px]">*</span></Label>
+                    <Label> {t("opportunity.add_opportunity.label_primary_email")} </Label>
                     {/* <Label>Primary Email</Label> */}
                     <Input
                       placeholder={t("opportunity.add_opportunity.placeholder_primary_email")}
                       value={formData.email}
                       // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
-                      className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
+                      className={`${errors.email ? 'border-destructive' : ''}`}
                     />
-                    {!formData.email && errors.email && (
+                    {errors.email && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.email}
@@ -677,7 +692,7 @@ export function AddOpportunityDialog({
                     <Label>{t("opportunity.add_opportunity.label_primary_phone_no")}</Label>
                     <PhoneInput
                       country={defaultCountry}
-                      placeholder={t("opportunity.add_opportunity. placeholder_primary_phone_no")}
+                      placeholder={t("opportunity.add_opportunity.placeholder_primary_phone_no")}
                       enableSearch
                       value={formData.phone_no}
                       onChange={(val) => handlePhoneChange(val)}
@@ -729,7 +744,7 @@ export function AddOpportunityDialog({
                     </Label>
                     <SearchableSelect
                       value={formData?.pipline_id?.toString() || ''}
-                       onValueChange={(val) => {
+                      onValueChange={(val) => {
                         handleChange('pipline_id', val)
                         if (val) {
                           fetchStagesForPipeline(Number(val))
@@ -739,8 +754,8 @@ export function AddOpportunityDialog({
                       searchResults={pipelineSearchResults}
                       isLoading={isSearchingPipelines}
                       options={(pipelines || []).map((p) => ({
-                          label: truncate(p.name),
-                          value: p.id.toString(),
+                        label: truncate(p.name),
+                        value: p.id.toString(),
                       }))}
                       placeholder={t("opportunity.add_opportunity.placeholder_pipeline")}
                       searchPlaceholder={t("common.search_pipeline")}
@@ -909,6 +924,7 @@ export function AddOpportunityDialog({
                       value={formData.source_id}
                       onValueChange={(value) => {
                         setValue('source_id', value)
+                        setValue('opportunity_source', value || '')
                       }}
                       errorMessage={!formData.source_id ? errors?.source_id : ''}
                     />

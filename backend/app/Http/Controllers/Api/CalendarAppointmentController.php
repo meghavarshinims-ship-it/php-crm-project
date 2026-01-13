@@ -16,6 +16,7 @@ use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use App\Models\Company;
 use App\Models\Tenant\Employee;
+use App\Helpers\DynamicTranslator;
 use App\Models\Tenant\Role;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -33,49 +34,141 @@ class CalendarAppointmentController extends Controller
     /**
      * Display a listing of the resource.
      */
- public function index(Request $request)
-{
-    try {
+    public function index(Request $request)
+    {
+        try {
 
-        $lang = $request->get('lang', 'en');
-        $request->merge([
-                'translation' => true,
-                'lang' => $lang,
-        ]);
+            $lang = $request->get('lang', 'en');
+            $request->merge([
+                    'translation' => true,
+                    'lang' => $lang,
+            ]);
 
-        $role = null;
-        if (!is_null(auth()->user()->role_id)) {
-            $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
-        }
+            $role = null;
+            if (!is_null(auth()->user()->role_id)) {
+                $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
+            }
 
-        $limit = $request->has('limit') ? $request->limit : 1000000;
-        $view = $request->get('view', ''); // Get view parameter
+            $limit = $request->has('limit') ? $request->limit : 1000000;
+            $view = $request->get('view', ''); // Get view parameter
 
         // Fetch appointments based on role
         $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact.city', 'contact.state', 'contacts', 'opportunity'])
             ->applyFilters($request->all())
             ->latest();
 
-        if (!in_array($role->slug, ['administrator', 'super_admin'])) {
-            $query->where('team_member', auth()->user()->id);
+            if (!in_array($role->slug, ['administrator', 'super_admin'])) {
+                $query->where('team_member', auth()->user()->id);
+            }
+
+            $appointments = $query->paginate($limit);
+
+            // Apply view parameter correctly
+            $appointments->getCollection()->transform(function ($item) use ($view) {
+                return new CalendarAppointmentResource($item, $view);
+            });
+
+            return apiResponse(200, "Calendar appointments retrieved successfully", $appointments);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to retrieve appointments: " . $e->getMessage());
         }
-
-        $appointments = $query->paginate($limit);
-
-        // Apply view parameter correctly
-        $appointments->getCollection()->transform(function ($item) use ($view) {
-            return new CalendarAppointmentResource($item, $view);
-        });
-
-        return apiResponse(200, "Calendar appointments retrieved successfully", $appointments);
-    } catch (\Exception $e) {
-        return apiResponse(500, "Failed to retrieve appointments: " . $e->getMessage());
     }
-}
 
     /**
      * Book an appointment.
      */
+
+    public function appointment_list(Request $request)
+    {
+        try {
+            $user = auth()->user();
+            $roleSlug = $user?->role?->slug;
+            $lang = $request->get('lang', 'en');
+            $translate = true;
+
+            if($lang == 'en') {
+                $translate = false;
+            }
+            $query = CalendarAppointment::query()
+                ->select([
+                    'id',
+                    'calendar_id',
+                    'appointment_title',
+                    'start_time',
+                    'end_time',
+                    'additional_info',
+                    'meeting_location',
+                    'contact_id',
+                    'team_member',
+                    'user_timezone',
+                ])
+                ->with([
+                    'contact:id,first_name,last_name',
+                ]);
+
+            if ($request->filled('contact')) {
+                $query->where('contact_id', $request->contact);
+            }
+
+            if (!in_array($roleSlug, ['administrator', 'super_admin'])) {
+                $query->where('team_member', $user->id);
+            }
+
+            $appointments = $query
+                ->orderByDesc('start_time')
+                ->get();
+
+            $data = $appointments->map(function ($item) use ($translate, $lang) {
+
+                $start = \Carbon\Carbon::parse($item->start_time, 'UTC')
+                    ->setTimezone($item->user_timezone);
+
+                $end = \Carbon\Carbon::parse($item->end_time, 'UTC')
+                    ->setTimezone($item->user_timezone);
+
+                return [
+                    'id' => $item->id,
+                    'calendar_id' => $item->calendar_id,
+                    $translate && $item->appointment_title
+                        ? DynamicTranslator::auto_translate($item->appointment_title, $lang)
+                        : $item->appointment_title,
+                    'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
+                    'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),
+                    'additional_info' => $translate && $item->additional_info
+                        ? DynamicTranslator::auto_translate($item->additional_info, $lang)
+                        : $item->additional_info,
+                    'meeting_location' => $translate && $item->meeting_location
+                        ? DynamicTranslator::auto_translate($item->meeting_location, $lang)
+                        : $item->meeting_location,
+                    'contact' => $item->contact ? [
+                        'first_name' => $translate && $item->contact->first_name
+                            ? DynamicTranslator::auto_translate($item->contact->first_name, $lang)
+                            : $item->contact->first_name,
+                        'last_name' => $translate && $item->contact->last_name
+                            ? DynamicTranslator::auto_translate($item->contact->last_name, $lang)
+                            : $item->contact->last_name,
+                        'profile'    => $item->contact->profile
+                            ? url($item->contact->profile)
+                            : null,
+                    ] : null,
+                ];
+            });
+
+            return apiResponse(
+                200,
+                'Calendar appointments retrieved successfully',
+                $data
+            );
+
+        } catch (\Throwable $e) {
+            return apiResponse(
+                500,
+                'Failed to retrieve appointments',
+                ['error' => $e->getMessage()]
+            );
+        }
+    }
+
     public function store(CalendarAppointmentRequest $request)
     {
         try {
@@ -92,16 +185,11 @@ class CalendarAppointmentController extends Controller
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
             // Parse incoming user timezone times
-            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
-            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
+           $startTimeUTC = Carbon::parse($validated['start_time'], $userTimezone)
+                ->setTimezone('UTC');
 
-            // Convert to calendar timezone
-            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
-            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
-
-            // Store in UTC
-            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
-            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = Carbon::parse($validated['end_time'], $userTimezone)
+                ->setTimezone('UTC');
 
             // --- Handle Contact ---
             $contactId = $validated['contact_id'] ?? null;
@@ -109,7 +197,6 @@ class CalendarAppointmentController extends Controller
             $company = getUserCompanyDetails();
 
             $contactEmail = $validated['email'] ?? null;
-
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
 
@@ -117,6 +204,7 @@ class CalendarAppointmentController extends Controller
                     $contact = Contact::create([
                         'first_name'    => $validated['first_name'] ?? null,
                         'last_name'     => $validated['last_name'] ?? null,
+                        'full_name'    => trim($request->first_name . ' ' . $request->last_name),
                         'email'         => $validated['email'],
                         'phone'         => $validated['phone'] ?? null,
                         'status'        => null,
@@ -235,17 +323,11 @@ class CalendarAppointmentController extends Controller
             // Calendar timezone from DB or config
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
-            // Parse incoming user timezone times
-            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
-            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
+            $startTimeUTC = Carbon::parse($validated['start_time'], $userTimezone)
+                ->setTimezone('UTC');
 
-            // Convert to calendar timezone
-            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
-            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
-
-            // Store in UTC
-            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
-            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = Carbon::parse($validated['end_time'], $userTimezone)
+                ->setTimezone('UTC');
 
             $company = getUserCompanyDetails();
 

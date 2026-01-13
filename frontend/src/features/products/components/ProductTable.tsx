@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { Product } from '../types/product'
 import { getProductColumns } from '@/components/common-table/columns/productColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -38,7 +38,7 @@ export default function ProductTable() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteProduct(id),
     onSuccess: () => {
-      queryClient.invalidateQueries(['products'])
+      queryClient.invalidateQueries({ queryKey: ['products'] })
     },
     onError: (error: any) => {
       console.error(error)
@@ -50,7 +50,7 @@ export default function ProductTable() {
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: number[]) => deleteProducts(ids),
     onSuccess: () => {
-      queryClient.invalidateQueries(['products'])
+      queryClient.invalidateQueries({ queryKey: ['products'] })
     },
     onError: (error: any) => {
       console.error(error)
@@ -104,6 +104,9 @@ export default function ProductTable() {
   //   setSortingState({ sortBy: field, sortOrder: newOrder })
   //   // Page reset handled by filters change in DataTableNewPagination
   // }
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ['products'] })
+  }, [i18n.language, queryClient])
 
   const handleDeleteConfirm = async () => {
     try {

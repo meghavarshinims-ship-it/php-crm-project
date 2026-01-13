@@ -38,7 +38,7 @@ import {
     FormMultiSelect,
     FormTextarea,
 } from './form-fields/ContactFormFields';
-import { SelectField } from '../form/SelectField';
+import { SearchableSelectField } from '../form/SearchableSelectField';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 
 // Import types
@@ -195,23 +195,33 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         }
     });
 
+    const emailValue = form.watch('email');
+    const phoneValue = form.watch('phone_no');
+
+    useEffect(() => {
+        if (emailValue || phoneValue) {
+            form.trigger(['email', 'phone_no']);
+        }
+    }, [emailValue, phoneValue, form]);
+
+
     // ==================== DERIVED OPTIONS ====================
-    const homeRequirementOptions: SelectOption[] = homeRequirements.map((req: any) => ({
+    const homeRequirementOptions: SelectOption[] = homeRequirements.map((req: { id: number | string; name: string }) => ({
         value: String(req.id),
         label: req.name
     }));
 
-    const countryOptions: SelectOption[] = countries.map((c: any) => ({
+    const countryOptions: SelectOption[] = countries.map((c: { id: number | string; name: string }) => ({
         label: c.name,
         value: String(c.id),
     }));
 
-    const stateOptions: SelectOption[] = states.map((s: any) => ({
+    const stateOptions: SelectOption[] = states.map((s: { id: number | string; name: string }) => ({
         label: s.name,
         value: String(s.id)
     }));
 
-    const cityOptions: SelectOption[] = cities.map((c: any) => ({
+    const cityOptions: SelectOption[] = cities.map((c: { id: number | string; name: string }) => ({
         label: c.name,
         value: String(c.id)
     }));
@@ -650,11 +660,20 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 placeholder={t("opportunity.add_opportunity.select_tags")}
                             />
 
-                            <PhoneInputField
+                             <PhoneInputField
                                 control={form.control}
                                 name="phone_no"
                                 label={t("contact.details.primary_no")}
                                 placeholder={t("contact.details.placeholder_primary_no")}
+                                rules={{
+                                    validate: (value: any) => {
+                                        const email = form.getValues('email');
+                                        if (!value && !email) {
+                                            return t("contact.add_contact_form.validation_email_or_phone");
+                                        }
+                                        return true;
+                                    }
+                                }}
                                 onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
                             />
 
@@ -668,12 +687,21 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 />
                             )}
 
-                            <div className='relative'>
+                             <div className='relative'>
                                 <FormInput
                                     control={form.control}
                                     name="email"
                                     label={t("contact.details.primary_email")}
                                     placeholder={t("contact.details.placeholder_primary_email")}
+                                    rules={{
+                                        validate: (value: any) => {
+                                            const phone = form.getValues('phone_no');
+                                            if (!value && !phone) {
+                                                return t("contact.add_contact_form.validation_email_or_phone");
+                                            }
+                                            return true;
+                                        }
+                                    }}
                                     onChangeFn={() => setVerifiedPersonalEmail(false)}
                                     externalError={verifyingPersonalEmailError}
                                 />
@@ -932,7 +960,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             />
 
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='country'
                                 label={t("contact.details.country")}
                                 placeholder={country ? <span className="text-black">{country}</span> : t("contact.details.country_title")}
@@ -946,7 +974,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 }}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='state'
                                 label={t("contact.details.state")}
                                 placeholder={t("contact.details.state_title")}
@@ -960,7 +988,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 loading={isStateLoading}
                             />
 
-                            <SelectField
+                            <SearchableSelectField
                                 name='city'
                                 label={t("contact.details.city")}
                                 placeholder={t("contact.details.city_title")}

@@ -1012,22 +1012,28 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         </SelectTrigger>
 
                         <SelectContent>
-                            {fromEmailAccounts.map((acc: any) => (
-                                <SelectItem className="cursor-pointer"
-                                    key={acc.id}
-                                    value={acc.connected_account}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-[#62748e]">{acc.connected_account}</span>
-
-                                        {/* {acc.isActive === 1 && (
-                                            <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
-                                                (Active)
-                                            </span>
-                                        )} */}
-                                    </div>
-                                </SelectItem>
-                            ))}
+                            {fromEmailAccounts && fromEmailAccounts.length > 0 ? (
+                                fromEmailAccounts.map((acc: any) => (
+                                    <SelectItem className="cursor-pointer"
+                                        key={acc.id}
+                                        value={acc.connected_account}
+                                    >
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-[#62748e]">{acc.connected_account}</span>
+            
+                                            {/* {acc.isActive === 1 && (
+                                                <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
+                                                    (Active)
+                                                </span>
+                                            )} */}
+                                        </div>
+                                    </SelectItem>
+                                )
+                            )) : (
+                                <div className="px-4 py-2 text-sm text-gray-500">
+                                    {t("contact.details.sms.emails_not_configured")}
+                                </div>
+                            )}
                         </SelectContent>
                     </Select>
                 )}
@@ -1111,7 +1117,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                         loading ||
                         !requestEmailObj.to_email?.trim() ||
                         !requestEmailObj.subject?.trim() ||
-                        !bodyText?.trim()
+                        !bodyText?.trim() ||
+                        !fromEmailAccounts || fromEmailAccounts.length === 0
                     }
                 >
                     {loading ? (

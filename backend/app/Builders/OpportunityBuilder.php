@@ -19,9 +19,10 @@ class OpportunityBuilder extends Builder
 
     public function whereOpportunityName($opportunityName)
     {
-        return $this->where(function ($query) use ($opportunityName) {
-            $query->where('opportunity_name', 'LIKE', '%' . $opportunityName . '%');
-        });
+        return $this->whereRaw(
+            "MATCH(opportunity_name) AGAINST (? IN BOOLEAN MODE)",
+            [$opportunityName . '*']
+        );
     }
 
     public function wherePipline($piplineId)

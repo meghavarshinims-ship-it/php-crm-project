@@ -37,7 +37,7 @@ const createChangeStatus = async (
     if (res.length === 0) {
       const response = await getContacts({ lang: i18n.language });
 
-      const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+      const data: FormattedContact[] = transformContactData(response.data as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
       setSelected([])
       onSuccess();
@@ -67,7 +67,12 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
   }, [selectedStatus])
 
   return (
-    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+    <Dialog open={openDialog} onOpenChange={() => {
+      setSelected([])
+      setOpenDialog(!openDialog)
+      setSelectedStatus(null)
+
+    }}>
       <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
         <DialogClose asChild>
           <Button

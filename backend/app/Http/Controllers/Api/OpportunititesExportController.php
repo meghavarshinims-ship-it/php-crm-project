@@ -21,7 +21,7 @@ class OpportunititesExportController extends Controller
         $roleSlug = $user?->role?->slug;
 
         $fileName = 'opportunity-' . now()->format('d-m-y-h_i_s');
-        $opportunities = Opportunity::applyFilters($request->all())
+        $opportunities = Opportunity::with('contact')->applyFilters($request->all())
             ->when($roleSlug == "general_user", function ($query) use ($user) {
                 $query->where(function ($q) use ($user) {
                     // 1️⃣ Check if user is the owner
@@ -34,6 +34,12 @@ class OpportunititesExportController extends Controller
             })
             ->latest()
             ->get();
+        if($opportunities->isEmpty()) {
+            return response()->json([
+                'message' => 'No opportunities found',
+                'data' => []
+            ], 200);
+        }    
 
         if ($request->type == "CSV") {
             return Excel::download(new OpportunityExport(
@@ -43,7 +49,7 @@ class OpportunititesExportController extends Controller
 
         $formattedOpportunities = $opportunities->map(function ($opportunity) {
             return [
-                "contact_name" => $opportunity->contact_name,
+                "contact_name" => $opportunity->contact->first_name,
                 "email" => $opportunity->email ?? '-',
                 "phone_no" => $opportunity->phone_no ?? '-',
                 "opportunity_name" => $opportunity->opportunity_name,

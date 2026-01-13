@@ -144,6 +144,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       const actualProvider = driveStatus.data.provider.toLowerCase().replace(/_/g, '-')
       const currentUrlProvider = storage?.toLowerCase()
 
+      // Cache the provider in localStorage for sidebar use
+      localStorage.setItem('media_storage_provider', actualProvider)
 
       // Always redirect to match actual provider (including 'none')
       if (actualProvider !== currentUrlProvider) {

@@ -49,7 +49,7 @@ export function RecentActivity() {
   
 
   return (
-    <div className='space-y-8'>
+    <div className='space-y-4'>
 
  {activities?.length === 0 ? (
         // <p>No activities found.</p>
@@ -105,23 +105,32 @@ export function RecentActivity() {
 
 
   return (
-<div className='flex items-start gap-4 mb-4'>
-
- <div className="col-span-2 pt-1">
-  {getIcon(activity?.model)}
-  </div>
- <div className="col-span-10">
-        <div className='flex flex-1 flex-wrap items-start justify-between'>
-          <div className="space-y-1">
-            <p className='text-[15px] font-medium'>{activity.title}</p>
-          
+    
+    
+        <div>
+          {activity.title != '' ? (
+            <>
+            <div className='flex items-start gap-4 mb-4'>
+        <div className="col-span-2 pt-1">
+          {getIcon(activity?.model)}
           </div>
-          
+        <div className="col-span-10">
+                <div className='flex flex-1 flex-wrap items-start justify-between'>
+                  <div className="space-y-1">
+                    <p className='text-[15px] font-medium'>{activity.title}</p>
+                  
+                  </div>
+                  
+                </div>
+              </div>
+              </div>
+              </>
+          ) : (
+            <div></div>
+          )}
         </div>
-      </div>
-</div>
-
-
+    
+    
        ) }   
        
        )}

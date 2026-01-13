@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createTag } from "@/api/contact"
 import { MultiSelectField } from "@/features/contacts/form/Multiselect"
-import { Contact } from "@/types/contact"
 import { useTranslation } from "react-i18next";
 
 
@@ -29,7 +28,7 @@ export function TagMultiSelectField({
     fetchTags: () => Promise<void>
     mode: "contact" | "opportunity"
 }) {
-    const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+    const [openDropdown, setOpenDropdown] = useState<any>(null)
     const [openDialog, setOpenDialog] = useState(false)
     const [newTag, setNewTag] = useState("")
     const [error, setError] = useState("")

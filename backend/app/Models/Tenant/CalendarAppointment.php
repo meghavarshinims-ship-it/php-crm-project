@@ -5,6 +5,7 @@ namespace App\Models\Tenant;
 use App\Builders\CalendarAppointmentBuilder;
 use App\Http\Requests\CalendarRequest;
 use App\Traits\AuditableFieldsTrait;
+use App\Traits\AuditableTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
@@ -18,7 +19,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class CalendarAppointment extends Model implements AuditableContract
 {
-    use SoftDeletes, AuditableFieldsTrait, Auditable;
+    use SoftDeletes, AuditableFieldsTrait, AuditableTrait;
 
     protected $connection = 'tenant';
 
@@ -55,9 +56,25 @@ class CalendarAppointment extends Model implements AuditableContract
         'appointment_color',
         'task_id',
     ];
+    
 
     protected $casts = [
         'guest_list' => 'array'
+    ];
+
+    protected $auditExclude = [
+        'id',
+        'task_id',
+        'record_status',
+        'deleted_at',
+        'updated_by',
+        'updated_at',
+        'deleted_by',
+        'updated_ip',
+        'deleted_ip',
+        'created_ip',
+        'created_by',
+        'created_at'
     ];
     public function contacts()
     {

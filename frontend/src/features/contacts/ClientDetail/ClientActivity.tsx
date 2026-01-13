@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog';
 
 // Import TanStack Query hooks
-import { useAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
+import { useContactAppointments, useRecentActivities } from '@/hooks/queries/useContactQueries';
 import { useTranslation } from "react-i18next"
 // ============================================
 // UTILITY FUNCTIONS
@@ -230,8 +230,8 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
   const [openAddAppointment, setOpenAddAppointment] = useState(false);
   const { t, i18n } = useTranslation();
   // ✅ Use TanStack Query hook - no useEffect needed!
-  const { data: appointmentData = [], isLoading } = useAppointments(contactId, i18n.language);
-  
+  const { data: appointmentData = [], isLoading } = useContactAppointments(contactId, i18n.language);
+
   if (isLoading) {
     return <AppointmentsSkeleton />;
   }
@@ -276,10 +276,10 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                 <div key={item.id} className='border-b-[1px] border-[#E2E4E9] py-3'>
                   <div className='mb-3'>
                     <p className='font-semibold'>{item.appointment_title}</p>
-                    <p className='text-xs'>
+                    {item.additional_info && <p className='text-xs'>
                       <span className='text-[#8E8E8E]'>{t("common.description")}: </span>
                       <span dangerouslySetInnerHTML={{ __html: item.additional_info || '' }} />
-                    </p>
+                    </p>}
                   </div>
 
                   <div className='mb-3 flex flex-col gap-2'>
@@ -318,16 +318,16 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                       {item.start_time && (
                         <div className='flex items-center gap-1'>
                           <img src={timerIcon} alt='' className='h-4 w-4' />
-                          <p className='whitespace-nowrap text-xs'>
+                          <p className='whitespace-nowrap text-[10px]'>
                             {item.start_time} - {item.end_time}
                           </p>
                         </div>
                       )}
 
-                      <div className='flex items-center gap-1'>
+                      {item.meeting_location === 'Online' && <div className='flex items-center gap-1'>
                         <img src={locationIcon} alt='' className='h-4 w-4' />
                         <p>{item.meeting_location}</p>
-                      </div>
+                      </div>}
                     </div>
                   </div>
                 </div>
