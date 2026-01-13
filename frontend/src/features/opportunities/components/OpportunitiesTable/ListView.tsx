@@ -283,7 +283,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
+                            <TableToolbar type="opportunity" setViewValue={setViewValue} />
                             {opportunitiesData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                     <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
@@ -341,7 +341,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
+                            <TableToolbar type="pipeline" setViewValue={setViewValue} />
                             {pipelineData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     <EmptyCardState

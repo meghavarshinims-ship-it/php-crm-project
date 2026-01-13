@@ -33,7 +33,7 @@ import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { InputField } from '../form/InputField'
-import { DatePickerDOB } from '../components/datePickerContact'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
@@ -688,7 +688,7 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel +' *' : fieldLabel}
+          label={isRequired ? fieldLabel + ' *' : fieldLabel}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}
@@ -718,7 +718,7 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel +' *' : fieldLabel}
+          label={isRequired ? fieldLabel + ' *' : fieldLabel}
           placeholder={fieldPlaceholder}
           type="email"
           form={form}
@@ -760,12 +760,12 @@ function AddContact(): React.ReactElement {
 
     if (inputType === 'date') {
       return (
-        <DatePickerDOB
+        <DatePickerDOBForm
           key={field.id}
+          control={form.control}
+          name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          value={form.watch(fieldName as any) || ''}
-          onChange={(val) => form.setValue(fieldName as any, val)}
         />
       )
     }

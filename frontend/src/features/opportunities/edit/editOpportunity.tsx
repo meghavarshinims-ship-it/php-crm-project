@@ -55,7 +55,8 @@ import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
-import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
+import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
@@ -1727,7 +1728,6 @@ import {
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { DocumentViewer } from '@/components/DocumentViewer'
-import { DatePickerDOB } from '@/features/contacts/components/datePickerContact'
 import { useTranslation } from 'react-i18next'
 import AddAppointment from '@/features/contacts/ClientDetail/dialogs/AddAppointment'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
@@ -1949,6 +1949,9 @@ type FormValues = {
   phone_country_code: string
   custom_fields: Record<string, any>
   attachments?: File[] | null
+  additional_contact_ids: any,
+  expected_closing_date: any,
+  estimated_move_in: any
 }
 
 type OpportunityDetailProps = {
@@ -1974,6 +1977,9 @@ function normalizeOpportunityData(apiData: any): FormValues {
       industry_type_id: '',
       phone_country_code: '',
       custom_fields: {},
+      additional_contact_ids: [],
+      expected_closing_date: null,
+      estimated_move_in: null
     }
   }
 
@@ -1983,9 +1989,9 @@ function normalizeOpportunityData(apiData: any): FormValues {
   // Map core fields into custom_fields for unified handling
   const coreFieldsMapping: Record<string, any> = {
     'primaryContactName': apiData?.contact ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim() : '',
-    'primaryEmail': apiData?.contact?.email ?? '',
+    'email': apiData?.contact?.email ?? '',
     'phone_no': apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
-    'opportunityName': apiData?.opportunity_name ?? '',
+    'opportunity_name': apiData?.opportunity_name ?? '',
     'pipline_id': apiData?.pipeline?.id ?? apiData?.pipline_id ?? null,
     'stage_id': apiData?.stage?.id ?? apiData?.opportunity_stage_id ?? apiData?.opportunityStage?.id ?? null,
     'status_id': apiData?.status?.id ?? apiData?.opportunity_status_id ?? apiData?.opportunityStatus?.id ?? null,
@@ -2000,7 +2006,8 @@ function normalizeOpportunityData(apiData: any): FormValues {
     'estimated_move_in': apiData?.estimated_move_in ?? null,
     'business_name': apiData?.business_name ?? '',
     'priority': apiData?.priority ?? null,
-    'contact_id': apiData?.contact?.id ?? null
+    'contact_id': apiData?.contact?.id ?? null,
+    "additional_contact_ids": apiData?.additional_contacts?.map((t: any) => t.id) ?? []
   }
 
   Object.entries(coreFieldsMapping).forEach(([key, value]) => {
@@ -2028,6 +2035,9 @@ function normalizeOpportunityData(apiData: any): FormValues {
     phone_country_code: '', // Assuming not directly available or handled by PhoneInput
     custom_fields: initialCustomFields,
     attachments: null,
+    additional_contact_ids: apiData?.additional_contacts?.map((t: any) => t.id) ?? [],
+    expected_closing_date: apiData?.expected_closing_date ?? null,
+    estimated_move_in: apiData?.estimated_move_in ?? null
   }
 }
 
@@ -2487,7 +2497,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
   })
-  const { control, watch, setValue, reset, handleSubmit } = form
+  const { control, watch, reset, handleSubmit } = form
 
   const pipelineId = watch('pipline_id')
 
@@ -2702,6 +2712,28 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       )
     }
 
+    if (field.key === 'additional_contact_ids') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <ContactMultiSearch
+                label={<Label className='font-semibold mb-2'>{fieldLabel}</Label>}
+                value={form.watch("additional_contact_ids") as string[]}
+                onValueChange={(value) => {
+                  form.setValue('additional_contact_ids', value)
+                  controllerField.onChange(value)
+                }}
+              />
+            </div>
+          )}
+        />
+      )
+    }
+
     if (field.key === 'owner_id' || field.key === 'owner') {
       return (
         <Controller
@@ -2754,7 +2786,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <SearchableSelectField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel + " *"}
+          label={fieldLabel + "*"}
           placeholder={fieldPlaceholder}
           options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
           form={form}
@@ -2773,7 +2805,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <SearchableSelectField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel + " *"}
+          label={fieldLabel + "*"}
           placeholder={fieldPlaceholder}
           options={stages.map(s => ({ label: s.name, value: s.id.toString() }))}
           form={form}
@@ -2843,7 +2875,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={field.key === 'opportunity_name' ? fieldLabel + " *" : fieldLabel}
+          label={field.key === 'opportunity_name' ? fieldLabel + "*" : fieldLabel}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}
@@ -2952,11 +2984,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
     if (inputType === 'date') {
       return (
-        <DatePickerDOB
+        <DatePickerDOBForm
+          control={form.control}
+          name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          value={watch(fieldName as any) || ''}
-          onChange={(val) => setValue(fieldName as any, val)}
         />
       )
     }
@@ -2992,7 +3024,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     </h3>
                     <Separator className="flex-1" />
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
                     {filteredFields
                       .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
                       .map((field) => renderDynamicField(field))}

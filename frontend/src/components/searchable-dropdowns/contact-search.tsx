@@ -1,11 +1,11 @@
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import axios from 'axios'
 import { useQuery } from '@tanstack/react-query'
 import { createContact, getContactsForAppointment } from '@/api/contact'
 import { cn } from '@/lib/utils'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
-import { SearchableSelect } from '../ui/searchable-dropdown'
+import { SearchableSelect, SearchableMultiSelect } from '../ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslation } from "react-i18next"
@@ -21,6 +21,12 @@ type Props = {
   disabled?: boolean
 }
 
+type ContactResponse = {
+  id: number
+  first_name: string
+  last_name: string
+}
+
 const useListContacts = (params: any, lang?: string) => {
   return useQuery({
     queryKey: ['contacts', params, lang],
@@ -28,7 +34,7 @@ const useListContacts = (params: any, lang?: string) => {
   })
 }
 
-const getContactById = async (id: string) => {
+const getContactById = async (id: string | number) => {
   const { data } = await axios.get(`/contacts/${id}`)
   return data
 }
@@ -65,7 +71,7 @@ export const ContactSearch = ({
 
     // Check if the selected value exists in current results
     const existsInList = contactsResponse?.find(
-      (el) => el.id?.toString() == value
+      (el: ContactResponse) => el.id?.toString() == value
     )
 
     if (existsInList) {
@@ -86,7 +92,7 @@ export const ContactSearch = ({
           })
         })
         .catch((error) => {
-          console.error('Failed to fetch contact:', error)
+          console.error('Error fetching contact:', error)
         })
     }
   }, [value, contactsResponse])
@@ -101,7 +107,7 @@ export const ContactSearch = ({
     }
 
     // Add search results, using id as the unique key
-    contactsResponse?.forEach((el: any) => {
+    contactsResponse?.forEach((el: ContactResponse) => {
       const id = el?.id?.toString()
       if (!id) return
       if (!optionsMap.has(id)) {
@@ -177,6 +183,168 @@ export const ContactSearch = ({
         allowAdd={allowAdd}
         addNewLabel='Create New Contact'
         onAddNew={handleAddNewContact}
+      />
+      {errorMessage && (
+        <div className='flex items-center gap-1 mt-1'>
+          <AlertCircle className='h-4 w-4 text-destructive' />
+          <p className='text-destructive mt-1 text-xs'>{errorMessage}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+type MultiProps = {
+  value: (string | number)[]
+  onValueChange: (value: string[]) => void
+  errorMessage?: string
+  label?: string | ReactNode
+  required?: boolean
+  disabled?: boolean
+}
+
+export const ContactMultiSearch = ({
+  value,
+  onValueChange,
+  errorMessage,
+  label,
+  required,
+  disabled = false,
+}: MultiProps) => {
+  const [contactSearch, setContactSearch] = useState('')
+  const [cachedContacts, setCachedContacts] = useState<
+    Map<string, { label: string; value: string }>
+  >(new Map())
+
+  // Track IDs that are currently being fetched to prevent duplicate requests
+  const fetchingRef = useRef<Set<string>>(new Set())
+
+  const debouncedSearchValue = useDebounce(contactSearch, 500)
+  const { i18n, t } = useTranslation();
+  const { data: contactsResponse, isLoading: contactsLoading } =
+    useListContacts({
+      name: debouncedSearchValue,
+      limit: 20,
+    }, i18n.language)
+
+  const searchOptions = useMemo(
+    () =>
+      contactsResponse?.map((el: ContactResponse) => ({
+        label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
+        value: el.id?.toString(),
+      })) ?? [],
+    [contactsResponse]
+  )
+
+  // Effect to fetch missing contacts if they are in 'value' but not in cache
+  useEffect(() => {
+    // Ensure value is an array
+    const valueArray = Array.isArray(value) ? value : []
+
+    if (valueArray.length === 0) {
+      return
+    }
+
+    // Convert values to strings for consistent comparison
+    const stringValues = valueArray.map(v => String(v))
+
+    // Find which selected values need to be fetched
+    const missingValues = stringValues.filter(
+      (val) =>
+        !searchOptions.some((opt) => opt.value === val) &&
+        !cachedContacts.has(val) &&
+        !fetchingRef.current.has(val)
+    )
+
+    if (missingValues.length === 0) {
+      return
+    }
+
+    // Mark as fetching
+    missingValues.forEach((val) => fetchingRef.current.add(val))
+
+    Promise.all(
+      missingValues.map((val) =>
+        getContactById(val)
+          .then((response: any) => ({
+            label: `${response?.data?.first_name ?? 'Unknown'} ${response?.data?.last_name ?? ''}`,
+            value: val
+          }))
+          .catch((err: any) => {
+            console.error("Failed to fetch contact details", err)
+            return null
+          })
+      )
+    ).then((fetchedContacts) => {
+      setCachedContacts((prev) => {
+        const newCache = new Map(prev)
+        fetchedContacts.forEach((contact) => {
+          if (contact) {
+            newCache.set(contact.value, contact)
+          }
+        })
+        return newCache
+      })
+
+      // Remove from fetching set
+      missingValues.forEach((val) => fetchingRef.current.delete(val))
+    })
+
+  }, [value, searchOptions, cachedContacts, i18n.language])
+
+
+  // Merge search results with cached selected contacts
+  const mergedOptions = useMemo(() => {
+    // Ensure value is an array
+    const valueArray = Array.isArray(value) ? value : []
+    const stringValues = valueArray.map(v => String(v))
+
+    // Get cached contacts that are currently selected but not in search results
+    const missingSelected: { label: string; value: string }[] = []
+
+    stringValues.forEach((val) => {
+      if (!searchOptions.some((opt) => opt.value === val)) {
+        const cached = cachedContacts.get(val)
+        if (cached) {
+          missingSelected.push(cached)
+        }
+      }
+    })
+
+    return [...missingSelected, ...searchOptions]
+  }, [value, cachedContacts, searchOptions])
+
+  // Normalize the value before passing to SearchableMultiSelect
+  const normalizedValue = useMemo(() => {
+    const valueArray = Array.isArray(value) ? value : []
+    return valueArray.map(v => String(v))
+  }, [value])
+
+
+  return (
+    <div>
+      {label ? (
+        label
+      ) : (
+        <Label className='mb-1'>
+          Contact {required && <span className='text-destructive'>*</span>}
+        </Label>
+      )}
+      <SearchableMultiSelect
+        value={normalizedValue}
+        onValueChange={onValueChange}
+        disabled={disabled}
+        placeholder={t("opportunity.add_opportunity.contact_select")}
+        searchPlaceholder={t("opportunity.add_opportunity.search_placeholder")}
+        emptyMessage={t("opportunity.add_opportunity.no_contact_found")}
+        className={cn('w-full', errorMessage && 'border-destructive')}
+        onSearch={async (searchValue) => {
+          setContactSearch(searchValue)
+          return []
+        }}
+        searchResults={mergedOptions}
+        isLoading={contactsLoading}
+        debounceMs={300}
       />
       {errorMessage && (
         <div className='flex items-center gap-1 mt-1'>

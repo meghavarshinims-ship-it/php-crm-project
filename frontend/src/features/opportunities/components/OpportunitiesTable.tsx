@@ -217,7 +217,7 @@ export default function OpportunitiesTable() {
                         viewValue === "grid" ? (
                             <>
                                 <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
-                                    <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                    <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
@@ -245,7 +245,6 @@ export default function OpportunitiesTable() {
 
                                     <FiltersPanel type={viewValue} data={opportunitiesData} />
                                     <AddOpportunityDialog
-                                        type={viewValue}
                                         pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
                                         open={isAddDialogOpen}
                                         onOpenChange={setIsAddDialogOpen}
@@ -290,7 +289,7 @@ export default function OpportunitiesTable() {
                             </>
                         ) : (
                             <div className="flex items-center gap-1.5 sm:gap-3 h-[-webkit-fill-available]">
-                                <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>

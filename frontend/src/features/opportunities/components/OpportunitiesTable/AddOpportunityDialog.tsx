@@ -33,7 +33,7 @@ import {
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { Pipeline } from '@/types/opportunities'
-import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
@@ -42,7 +42,7 @@ import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
 import { InputField } from '@/features/contacts/form/InputField'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
-import { DatePickerDOB } from '@/features/contacts/components/datePickerContact'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 export function AddOpportunityDialog({
@@ -93,6 +93,7 @@ export function AddOpportunityDialog({
       industry_type_id: '',
       phone_country_code: '',
       custom_fields: {} as Record<string, any>,
+      additional_contact_ids: [] as string[],
     }
   })
 
@@ -231,6 +232,7 @@ export function AddOpportunityDialog({
         opportunity_source: data.opportunity_source,
         tags: data.tags,
         industry_type_id: data.industry_type_id,
+        additional_contact_ids: data.additional_contact_ids
       }
 
       const customFieldsPayload: Record<string, any> = {}
@@ -273,7 +275,7 @@ export function AddOpportunityDialog({
           rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.contact_required") } } : {}}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <ContactSearch
-              label={<Label className='font-semibold mb-2 text-black'>{label} <span className='text-destructive'>*</span></Label>}
+              label={<Label className='font-semibold mb-2 text-black'>{label}<span className='text-destructive'>*</span></Label>}
               value={value}
               onValueChange={async (val) => {
                 onChange(val)
@@ -289,6 +291,28 @@ export function AddOpportunityDialog({
               allowAdd={true}
               required={isRequired}
             />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'additional_contact_ids') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={"additional_contact_ids"}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <ContactMultiSearch
+                label={<Label className='font-semibold mb-2'>{label}</Label>}
+                value={form.watch("additional_contact_ids") as string[]}
+                onValueChange={(value) => {
+                  form.setValue('additional_contact_ids', value)
+                  controllerField.onChange(value)
+                }}
+              />
+            </div>
           )}
         />
       )
@@ -332,7 +356,7 @@ export function AddOpportunityDialog({
       return (
         <SearchableSelectField
           name="pipline_id"
-          label={label + " *"}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
           options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
           form={form}
@@ -345,7 +369,7 @@ export function AddOpportunityDialog({
       return (
         <SearchableSelectField
           name="opportunity_stage_id"
-          label={label + " *"}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_stage")}
           options={stages.map(s => ({ label: s.name, value: s.id.toString() }))}
           form={form}
@@ -495,7 +519,7 @@ export function AddOpportunityDialog({
         return (
           <InputField
             name={name as any}
-            label={field.key === 'opportunity_name' ? label + " *": label}
+            label={field.key === 'opportunity_name' ? label + "*" : label}
             placeholder={placeholder}
             type={inputType === 'number' || inputType === 'monetary' ? 'number' : 'text'}
             form={form}
@@ -517,11 +541,11 @@ export function AddOpportunityDialog({
         )
       case 'date':
         return (
-          <DatePickerDOB
+          <DatePickerDOBForm
+            control={form.control}
+            name={name as any}
             label={label}
             placeholder={placeholder}
-            value={watch(name as any) || ''}
-            onChange={(val) => setValue(name as any, val)}
           />
         )
       case 'select':

@@ -13,7 +13,7 @@ import { getContactById } from '@/api/contact'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm, Controller, FieldError, useFormContext } from 'react-hook-form'
@@ -31,7 +31,7 @@ import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import axios from 'axios'
-import { DatePickerDOB } from '@/features/contacts/components/datePickerContact'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 
@@ -86,7 +86,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     <div className='relative w-full gap-2'>
       <div className='flex items-center'>
         <label className='mb-0.7 text-sm font-semibold text-black'>{label}</label>
-        {required && <span className='text-destructive'> *</span>}
+        {required && <span className='text-destructive'>*</span>}
       </div>
       <Controller
         control={control}
@@ -179,10 +179,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       industry_type_id: '',
       phone_country_code: '',
       custom_fields: {} as Record<string, any>,
+      additional_contact_ids: [] as string[],
     }
   })
 
-  const { watch, setValue, reset, handleSubmit } = form
+  const { setValue, reset, handleSubmit } = form
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<Stage[]>([])
@@ -297,6 +298,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         opportunity_source: data.opportunity_source,
         tags: data.tags,
         industry_type_id: data.industry_type_id,
+        additional_contact_ids: data.additional_contact_ids
       }
 
       const customFieldsPayload: Record<string, any> = {}
@@ -310,7 +312,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             // Mapping for core fields if they are in custom_fields
             const mapping: Record<string, string> = {
               'primaryContactName': 'contact_id',
-              'primaryEmail': 'email',
+              'email': 'email',
               'phone_no': 'phone_no',
               'opportunityName': 'opportunity_name',
               'pipline_id': 'pipline_id',
@@ -391,7 +393,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-4">
               <ContactSearch
-                label={<Label className='font-semibold mb-2'>{fieldLabel} <span className='text-destructive'>*</span></Label>}
+                label={<Label className='font-semibold mb-2'>{fieldLabel}<span className='text-destructive'>*</span></Label>}
                 value={form.watch("contact_id")}
                 onValueChange={async (value) => {
                   form.setValue('contact_id', value)
@@ -409,6 +411,28 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 }}
                 errorMessage={fieldState.error?.message}
                 allowAdd={true}
+              />
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'additional_contact_ids') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={"additional_contact_ids"}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <ContactMultiSearch
+                label={<Label className='font-semibold mb-2'>{fieldLabel}</Label>}
+                value={form.watch("additional_contact_ids") as string[]}
+                onValueChange={(value) => {
+                  form.setValue('additional_contact_ids', value)
+                  controllerField.onChange(value)
+                }}
               />
             </div>
           )}
@@ -468,7 +492,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         <SearchableSelectField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel+ " *"}
+          label={fieldLabel + "*"}
           placeholder={fieldPlaceholder}
           options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
           form={form}
@@ -487,7 +511,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         <SearchableSelectField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel + " *"}
+          label={fieldLabel + "*"}
           placeholder={fieldPlaceholder}
           options={stages.map(s => ({ label: s.name, value: s.id.toString() }))}
           form={form}
@@ -649,11 +673,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
     if (inputType === 'date') {
       return (
-        <DatePickerDOB
+        <DatePickerDOBForm
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          value={watch(fieldName as any) || ''}
-          onChange={(val) => setValue(fieldName as any, val)}
         />
       )
     }
@@ -693,7 +718,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       </h3>
                       <Separator className="flex-1" />
                     </div>
-                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-3 lg:grid-cols-2 items-start'>
                       {folder.fields.map((field) => renderDynamicField(field))}
                     </div>
                   </div>

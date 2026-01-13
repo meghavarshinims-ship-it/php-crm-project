@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
+// import { Checkbox } from '@/components/ui/checkbox';
 import { OBJECTS } from '../../constants/field-types.constants';
 import { Folder, UpdateFolderDto } from '../../types/custom-fields.types';
 import { useFolderMutations } from '../../hooks/useFolders';
@@ -161,7 +161,7 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                     </div>
 
                     {/* Deletable */}
-                    <div className="flex items-center space-x-2">
+                    {/* <div className="flex items-center space-x-2">
                         <Checkbox
                             id="deletable"
                             checked={watch('deletable')}
@@ -170,7 +170,7 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                         <Label htmlFor="deletable" className="text-sm font-normal">
                             {t('custom_fields.form.allow_deletion')}
                         </Label>
-                    </div>
+                    </div> */}
 
                     {/* Action Buttons */}
                     <div className="flex justify-end gap-2 pt-4 border-t">
