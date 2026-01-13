@@ -1,4 +1,4 @@
-import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { CirclePlus, MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -141,7 +141,7 @@ export function NumbersTable() {
         {Number(data[0]?.code) !== 400 ? (
         <BuyNumberDialog onSuccess={handleReload}>
           <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
-            <span className="text-xl"><Plus /></span> {t('phone.buy_phone_number')}
+            <span className="text-xl"><CirclePlus /></span> {t('phone.buy_phone_number')}
           </Button>
         </BuyNumberDialog>
         ) : ''
