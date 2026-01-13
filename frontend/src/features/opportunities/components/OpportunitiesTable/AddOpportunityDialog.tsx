@@ -639,23 +639,23 @@ export function AddOpportunityDialog({
       {permission.includes('opportunities.add') && (
         <DialogTrigger asChild>
           <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant='default'
-                  size='icon'
-                  onClick={() => onOpenChange(true)}
-                  className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
-                >
-                  <CirclePlus className='h-4 w-4' />
-                  {t("opportunity.add_opportunity.add")}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{t("opportunity.header_add_opportunity")}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='default'
+                    size='icon'
+                    onClick={() => onOpenChange(true)}
+                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
+                  >
+                    <CirclePlus className='h-4 w-4' />
+                    {t("opportunity.add_opportunity.add")}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
         </DialogTrigger>
       )}
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
