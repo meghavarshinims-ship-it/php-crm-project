@@ -571,7 +571,7 @@ export const getPipelineColumns = ({
                                 refreshData();
                             }}
                         />
-                        <DialogDemo open={open} setOpen={setOpen} pipeline={pipeline} />
+                        {open && <DialogDemo open={open} setOpen={setOpen} pipeline={pipeline} />}
                     </div>
                 )
             },

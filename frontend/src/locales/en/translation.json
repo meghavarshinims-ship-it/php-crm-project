@@ -3711,7 +3711,8 @@
     "next": "Next",
     "showing": "Showing",
     "results": "results",
-    "no_results": "No results"
+    "no_results": "No results",
+    "rows_per_page": "Rows per page"
   },
   "filter": {
     "owner": "Owner",

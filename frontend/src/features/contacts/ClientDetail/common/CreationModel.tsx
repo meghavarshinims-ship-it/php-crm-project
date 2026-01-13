@@ -318,7 +318,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                                     >
                                         <div className="flex items-center gap-2">
                                             <span className="text-[#62748e]">{acc.connected_account}</span>
-            
+
                                             {/* {acc.isActive === 1 && (
                                                 <span className="text-xs text-[#444CE7] font-medium leading-[normal] mt-[2px]">
                                                     (Active)
@@ -327,7 +327,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                                         </div>
                                     </SelectItem>
                                 )
-                            )) : (
+                                )) : (
                                 <div className="px-4 py-2 text-sm text-gray-500">
                                     {t("contact.details.sms.emails_not_configured")}
                                 </div>
@@ -1507,10 +1507,10 @@ const TaskModel = ({
 
                             // Normalize invisible content produced by contentEditable
                             const cleaned = html
-                            .replace(/<br>/g, "")
-                            .replace(/&nbsp;/g, "")
-                            .replace(/<div><\/div>/g, "")
-                            .trim();
+                                .replace(/<br>/g, "")
+                                .replace(/&nbsp;/g, "")
+                                .replace(/<div><\/div>/g, "")
+                                .trim();
 
                             if (!cleaned) {
                                 el.innerHTML = "";
