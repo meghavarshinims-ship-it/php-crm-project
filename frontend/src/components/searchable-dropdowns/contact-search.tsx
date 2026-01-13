@@ -71,8 +71,8 @@ export const ContactSearch = ({
     }
 
     // Check if the selected value exists in current results
-    const existsInList = contactsResponse?.find(
-      (el) => el.id?.toString() == value
+    const existsInList = (contactsResponse as any[])?.find(
+      (el: any) => el.id?.toString() == value
     )
 
     if (existsInList) {
@@ -108,7 +108,7 @@ export const ContactSearch = ({
     }
 
     // Add search results, using id as the unique key
-    contactsResponse?.forEach((el: any) => {
+    (contactsResponse as any[])?.forEach((el: any) => {
       const id = el?.id?.toString()
       if (!id) return
       if (!optionsMap.has(id)) {
