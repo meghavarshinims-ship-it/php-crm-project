@@ -207,7 +207,7 @@ export default function BuyNumberDialog({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
  
-      <DialogContent className="max-w-4xl sm:max-w-4xl rounded-lg p-0 overflow-hidden">
+      <DialogContent className="rounded-lg p-0 overflow-hidden w-[95vw] md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px]">
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
           <div className="flex items-start justify-between">
@@ -230,9 +230,9 @@ export default function BuyNumberDialog({
         </div>
  
         {/* Scrollable Body */}
-        <div className="px-6 py-0 bg-muted/30">
-          <div className="flex gap-2 items-center">
-            <div className="mb-5">
+        <div className="px-4 lg:px-6 py-0 bg-muted/30">
+          <div className="flex flex-col md:flex-row gap-2 items-center">
+            <div className="mb-2 md:mb-5 w-full">
               <Label className="block font-medium text-sm mb-1">
                {t("phone.select_country")}
               </Label>
@@ -244,7 +244,7 @@ export default function BuyNumberDialog({
                     <Button
                       variant="outline"
                       role="combobox"
-                      className="w-64 justify-between bg-white"
+                      className="w-full sm:w-64 justify-between bg-white"
                     >
                       {selectedCountry
                         ? countryOptions.find((c) => c.value === selectedCountry)?.label
@@ -253,7 +253,7 @@ export default function BuyNumberDialog({
                     </Button>
                   </PopoverTrigger>
   
-                  <PopoverContent className="p-0 w-64">
+                  <PopoverContent className="p-0 w-full sm:w-64">
                   <Command>
                     <CommandInput
                       placeholder= {t("phone.placeholder_country")}
@@ -334,7 +334,7 @@ export default function BuyNumberDialog({
 
             {/* STATE SELECT */}
             {showStateUI && (
-              <div className="mb-5">
+              <div className="mb-3 md:mb-5 w-full">
                 <Label className="block font-medium text-sm mb-1">{t("phone.select_state")}</Label>
                 
                 <div className="flex gap-3 flex-wrap">
@@ -343,7 +343,7 @@ export default function BuyNumberDialog({
                       <Button
                         variant="outline"
                         role="combobox"
-                        className="w-64 justify-between bg-white"
+                        className="w-full sm:w-64 justify-between bg-white"
                       >
                         {selectedState
                           ? stateOptions.find((s) => s.value === selectedState)?.label
@@ -352,7 +352,7 @@ export default function BuyNumberDialog({
                       </Button>
                     </PopoverTrigger>
 
-                    <PopoverContent className="p-0 w-64">
+                    <PopoverContent className="p-0 w-full sm:w-64">
                       <Command>
                         <CommandInput placeholder="Search state..." className="h-9" value={stateSearchTerm} onValueChange={(value) => setStateSearchTerm(value)}/>
 
@@ -523,7 +523,7 @@ export default function BuyNumberDialog({
         </div>
  
         {/* Footer */}
-        <DialogFooter className="px-6 py-4 border-t sticky bottom-0 bg-white flex items-center justify-between sm:justify-between">
+        <DialogFooter className="px-4 lg:px-6 py-4 border-t sticky bottom-0 bg-white flex items-center justify-between sm:justify-between">
           <div className="text-sm text-muted-foreground"></div>
           <Button
             disabled={!selected} onClick={() => handleProceedToBuy()}

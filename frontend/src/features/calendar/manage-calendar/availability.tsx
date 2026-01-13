@@ -249,14 +249,14 @@ export default function AvailabilityScheduler({
       {t('calendar.my_availability')}
       <p className='text-muted-foreground text-sm'>{timezone}</p>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
+        <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4 pr-2'>
           {fields.map((fieldArrayItem, dayIndex) => {
             const dayData = form.watch(`weeklyAvailability.${dayIndex}`)
 
             return (
               <div
                 key={fieldArrayItem.id}
-                className='flex items-start gap-4 py-1 last:border-b-0'
+                className='flex flex-col sm:flex-row items-start gap-2 sm:gap-4 py-1 last:border-b-0'
               >
                 {/* Day checkbox */}
                 <div className='flex min-w-[120px] items-center space-x-3'>
@@ -296,7 +296,7 @@ export default function AvailabilityScheduler({
                       {dayData.timeSlots.map((_, slotIndex) => (
                         <div
                           key={slotIndex}
-                          className='flex items-center gap-3'
+                          className='flex items-center gap-2 sm:gap-3'
                         >
                           {/* Start time */}
                           <FormField
@@ -307,7 +307,7 @@ export default function AvailabilityScheduler({
                                 <FormControl>
                                   <Input
                                     type='time'
-                                    className='w-32 border-blue-200 focus:border-blue-400'
+                                    className='w-28 sm:w-32 border-blue-200 focus:border-blue-400'
                                     {...field}
                                   />
                                 </FormControl>
@@ -329,7 +329,7 @@ export default function AvailabilityScheduler({
                                 <FormControl>
                                   <Input
                                     type='time'
-                                    className='w-32 border-blue-200 focus:border-blue-400'
+                                    className='w-28 sm:w-32 border-blue-200 focus:border-blue-400'
                                     {...field}
                                   />
                                 </FormControl>
@@ -401,9 +401,9 @@ export default function AvailabilityScheduler({
             </p>
           )}
 
-          <hr className='my-12 border-gray-300' />
+          <hr className='my-6 border-gray-300' />
 
-          <div className='grid grid-cols-2 gap-4'>
+          <div className='grid grid-cols-2 gap-2 sm:gap-4'>
             {/* Slot Interval */}
             <div>
               <FormField
@@ -419,7 +419,7 @@ export default function AvailabilityScheduler({
                           type='number'
                           placeholder={t('calendar.enter_duration')}
                           {...field}
-                          className='rounded-r-none border-r-0'
+                          className='rounded-r-none border-r-0 px-1.5 sm:px-2'
                         />
                       </FormControl>
 
@@ -432,7 +432,7 @@ export default function AvailabilityScheduler({
                               value={field.value}
                               onValueChange={field.onChange}
                             >
-                              <SelectTrigger className='w-32 rounded-l-none border-l-0'>
+                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0'>
                                 <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>
@@ -467,7 +467,7 @@ export default function AvailabilityScheduler({
                           type='number'
                           placeholder={t('calendar.enter_duration')}
                           {...field}
-                          className='rounded-r-none border-r-0'
+                          className='rounded-r-none border-r-0 px-1.5 sm:px-2'
                         />
                       </FormControl>
 
@@ -480,7 +480,7 @@ export default function AvailabilityScheduler({
                               value={field.value}
                               onValueChange={field.onChange}
                             >
-                              <SelectTrigger className='w-32 rounded-l-none border-l-0'>
+                              <SelectTrigger className='w-28 sm:w-32 rounded-l-none border-l-0'>
                                 <SelectValue placeholder={t('calendar.select_unit')} />
                               </SelectTrigger>
                               <SelectContent>
@@ -500,7 +500,7 @@ export default function AvailabilityScheduler({
           </div>
 
           {/* Save */}
-          <div className='mb-10 flex justify-end pt-6'>
+          <div className='mb-6 flex justify-end pt-3'>
             <Button type='submit' className='px-8' disabled={isUpdating}>
               {isUpdating ? (
                 <Loader2 className='mr-2 h-4 w-4 animate-spin' />
