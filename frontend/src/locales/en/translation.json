@@ -785,6 +785,7 @@
       },
       "email_box": {
         "heading": "Available Emails",
+        "no_email": "No email available",
         "new_message": "New Message",
         "subject": "Subject",
         "body_text": "Body Text",
