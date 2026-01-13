@@ -1264,7 +1264,7 @@ export default function AddScheduleModal({
       }}
     >
       <DialogContent
-        className="p-0 rounded-2xl bg-white w-[95vw] max-w-[500px] max-h-[95vh] min-w-[540px]"
+        className="w-[95vw] bg-white rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px]"
       >
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">

@@ -419,7 +419,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
 function ClientActivity({ contactId }: { contactId: number }) {
   return (
     <div
-      className='flex h-[calc(100vh-100px)] flex-col gap-4'
+      className='flex h-[calc(100vh-95px)] flex-col gap-4'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',

@@ -302,7 +302,7 @@ export default function ContactTable() {
                         </div>
                     ) : (
                         !isLoading && (
-                            <div className="pr-3">
+                            <div className="pr-2 md:pr-3">
                                 <CommonTable<Contact>
                                     columns={columns}
                                     data={contactData}
