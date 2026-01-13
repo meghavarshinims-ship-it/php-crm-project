@@ -2924,6 +2924,7 @@
       "no_opportunities_found": "No opportunities found",
       "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
+      "opportunity_add_error": "Failed to add opportunity",
       "pipeline_load_failed": "Failed to load pipeline data",
       "pipeline_updated_successfully": "Pipeline updated successfully"
     },

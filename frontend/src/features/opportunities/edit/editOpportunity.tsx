@@ -1729,8 +1729,8 @@ import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
 import { DocumentViewer } from '@/components/DocumentViewer'
 import { useTranslation } from 'react-i18next'
-import AddAppointment from '@/features/contacts/ClientDetail/dialogs/AddAppointment'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import AddAppointment from './addAppointment'
 
 type Email = {
   id: string
@@ -2657,7 +2657,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
-      toast.error(err.response?.data?.message || 'Failed to update opportunity')
+      toast.error(err.response?.data?.message || 'Failed to update opportunity', { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -3349,7 +3349,7 @@ const EditOpportunities = ({ }) => {
             value='manage appointment'
             className='flex w-full flex-col gap-4'
           >
-            <AddAppointment contactId={contact_id} setOpen={() => { }} open={true} />
+            <AddAppointment contactId={contact_id} onOpenChange={() => { }} open={true} opportunityId={id} />
           </TabsContent>
           <TabsContent
             value='tasks'

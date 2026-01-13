@@ -1934,7 +1934,8 @@
       "submitting_data": "Enviando datos de oportunidad...",
       "no_opportunities_found": "No se encontraron oportunidades",
       "filter": "Oportunidades filtradas exportadas como archivo CSV",
-      "opportunity_added_successfully": "Oportunidad agregada con éxito"
+      "opportunity_added_successfully": "Oportunidad agregada con éxito",
+      "opportunity_add_error": "Error al agregar oportunidad"
     },
     "edit_opportunity": {
       "mb_per_file": " MB por archivo",

@@ -1,6 +1,7 @@
 // Refactored AddOpportunityDialog
 import { useNavigate, useParams } from '@tanstack/react-router'
 import {
+  CirclePlus,
   Loader2,
 } from 'lucide-react'
 import { useEffect, useState, useMemo } from 'react'
@@ -18,6 +19,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Card } from '@/components/ui/card'
@@ -44,6 +46,8 @@ import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import { CheckboxField } from '@/features/contacts/form/CheckboxField'
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { usePermissionStore } from '@/stores/permissionStore'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 export function AddOpportunityDialog({
   pipeline,
@@ -74,6 +78,7 @@ export function AddOpportunityDialog({
 
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
+  const permission = usePermissionStore((state) => state.permissions)
 
   const form = useForm({
     defaultValues: {
@@ -247,14 +252,14 @@ export function AddOpportunityDialog({
       }
 
       await createOpportunity(payload)
-      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"))
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
       onOpenChange(false)
       reset()
       navigate({ to: `/${identifier}/opportunities` })
     } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to create opportunity')
+      toast.error(error.response?.data?.message || t("opportunity.add_opportunity.opportunity_add_error"), { duration: 3000 })
     } finally {
       setLoading(false)
     }
@@ -344,10 +349,10 @@ export function AddOpportunityDialog({
       return (
         <InputField
           name="opportunity_name"
-          label={label}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_opportunity_name")}
           form={form}
-          rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.opportunity_required") } } : {}}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.opportunity_required") } }}
         />
       )
     }
@@ -382,12 +387,12 @@ export function AddOpportunityDialog({
       return (
         <SearchableSelectField
           name="opportunity_status_id"
-          label={label}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_status")}
           options={statuses.map(s => ({ label: s.status, value: s.id.toString() }))}
           form={form}
           onValueChange={(val) => form.setValue('opportunity_status_id', val)}
-          rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.status_required") } } : {}}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.status_required") } }}
         />
       )
     }
@@ -435,7 +440,7 @@ export function AddOpportunityDialog({
           rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.owner_required") } } : {}}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <TeamMemberSearch
-              label={<Label className='font-semibold mb-1 text-black'>{label}</Label>}
+              label={<Label className='font-semibold mb-1 text-black gap-0'>{label}<span className='text-destructive'>*</span></Label>}
               value={value}
               onValueChange={onChange}
               errorMessage={error?.message}
@@ -601,6 +606,28 @@ export function AddOpportunityDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {permission.includes('opportunities.add') && (
+        <DialogTrigger asChild>
+          <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='default'
+                    size='icon'
+                    onClick={() => onOpenChange(true)}
+                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
+                  >
+                    <CirclePlus className='h-4 w-4' />
+                    {t("opportunity.add_opportunity.add")}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t("opportunity.header_add_opportunity")}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+        </DialogTrigger>
+      )}
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>
         <FormProvider {...form}>
           <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col h-full max-h-[85vh]'>

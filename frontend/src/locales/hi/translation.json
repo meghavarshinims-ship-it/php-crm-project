@@ -2882,7 +2882,8 @@
       "submitting_data": "डेटा सबमिट किया जा रहा है...",
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
       "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
-      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया"
+      "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया",
+      "opportunity_add_error": "अवसर जोड़ने में त्रुटि"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

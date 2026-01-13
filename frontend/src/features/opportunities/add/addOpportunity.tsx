@@ -332,13 +332,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
 
       await createOpportunity(payload)
-      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"))
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"),  { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
       navigate({ to: `/${identifier}/opportunities` })
     } catch (error) {
       const axiosError = error as AxiosError<any>
-      toast.error(axiosError.response?.data?.message || 'Failed to create opportunity')
+      toast.error(axiosError.response?.data?.message || t("opportunity.add_opportunity.opportunity_add_error"), { duration: 3000 })
     } finally {
       setIsSubmitting(false)
     }
@@ -393,7 +393,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           render={({ field: controllerField, fieldState }) => (
             <div className="space-y-4">
               <ContactSearch
-                label={<Label className='font-semibold mb-2'>{fieldLabel}<span className='text-destructive'>*</span></Label>}
+                label={<Label className='font-semibold mb-2 gap-0'>{fieldLabel}<span className='text-destructive'>*</span></Label>}
                 value={form.watch("contact_id")}
                 onValueChange={async (value) => {
                   form.setValue('contact_id', value)
@@ -579,7 +579,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={fieldLabel}
+          label={field.key === 'opportunity_name' ? fieldLabel + "*" : fieldLabel}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}

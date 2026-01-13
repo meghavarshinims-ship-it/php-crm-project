@@ -3107,7 +3107,8 @@
       "filters": "مرشحات",
       "submitting_data": "جارٍ إرسال بيانات الفرصة...",
       "no_opportunities_found": "لم يتم العثور على فرص.",
-      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح"
+      "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
+      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
