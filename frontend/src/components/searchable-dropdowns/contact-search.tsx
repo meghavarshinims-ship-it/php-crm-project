@@ -22,7 +22,6 @@ type Props = {
   open?: boolean
 }
 
-// Rewritten hook to accept options
 const useListContacts = (params: any, lang?: string, options?: any) => {
   return useQuery({
     queryKey: ['contacts', params, lang],
@@ -31,7 +30,7 @@ const useListContacts = (params: any, lang?: string, options?: any) => {
   })
 }
 
-const getContactById = async (id: string) => {
+const getContactById = async (id: string | number) => {
   const { data } = await axios.get(`/contacts/${id}`)
   return data
 }
@@ -57,7 +56,7 @@ export const ContactSearch = ({
 
   const debouncedSearchValue = useDebounce(contactSearch, 500)
   const { i18n } = useTranslation();
-  const { data: contactsResponse, isLoading: contactsLoading, refetch } =
+  const { data: contactsResponse, isLoading: contactsLoading, refetch }: any =
     useListContacts({
       name: debouncedSearchValue,
       limit: 20,
@@ -95,7 +94,7 @@ export const ContactSearch = ({
           })
         })
         .catch((error) => {
-          console.error('Failed to fetch contact:', error)
+          console.error('Error fetching contact:', error)
         })
     }
   }, [value, contactsResponse])
@@ -199,6 +198,13 @@ export const ContactSearch = ({
   )
 }
 
+
+type ContactResponse = {
+  id: number
+  first_name: string
+  last_name: string
+}
+
 type MultiProps = {
   value: (string | number)[]
   onValueChange: (value: string[]) => void
@@ -206,12 +212,6 @@ type MultiProps = {
   label?: string | ReactNode
   required?: boolean
   disabled?: boolean
-}
-
-type ContactResponse = {
-  id: number
-  first_name: string
-  last_name: string
 }
 
 export const ContactMultiSearch = ({
