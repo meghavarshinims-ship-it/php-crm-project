@@ -23,19 +23,19 @@ class CalendarAppointmentResource extends JsonResource
         $calendarTimezone = optional($this->calendar->timezone)->name ?? config('app.timezone');
         
         // Parse times from UTC
-        $startUTC = Carbon::parse($this->start_time, 'UTC');
-        $endUTC   = Carbon::parse($this->end_time, 'UTC');
-
+        $start = \Carbon\Carbon::parse($this->start_time, 'UTC')
+                    ->setTimezone($this->user_timezone);
+        $end = \Carbon\Carbon::parse($this->end_time, 'UTC')
+                    ->setTimezone($this->user_timezone);
+        
         // Convert to calendar timezone
-        $startCal = $startUTC->copy()->setTimezone($this->user_timezone);
-        $endCal   = $endUTC->copy()->setTimezone($this->user_timezone);
+        
 
         $guestList = $this->guest_list ?? [];
         $guestList = isset($guestList['email']) ? [$guestList] : array_values($guestList);
         
         // Use refactorDateTimezone function for both dates
-        $startFormatted = refactorDateTimezone($startCal, 'M d, Y h:i A');
-        $endFormatted = refactorDateTimezone($endCal, 'M d, Y h:i A');
+        
         
         if (!empty($request->all())) {
             return [
@@ -49,8 +49,8 @@ class CalendarAppointmentResource extends JsonResource
                 'status'            => $this->status,
 
                 // Use refactorDateTimezone function
-                'start_time'        => $this->start_time,
-                'end_time'          =>  $this->end_time,
+                'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
+                'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),
 
                 'additional_info'   => !empty($this->additional_info) ? DynamicTranslator::auto_translate($this->additional_info, $lang) : $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
@@ -83,8 +83,8 @@ class CalendarAppointmentResource extends JsonResource
                 'status'            => $this->status,
 
                 // Use refactorDateTimezone function
-                'start_time'        => $this->start_time,
-                'end_time'          => $this->end_time,
+                'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
+                'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),
 
                 'additional_info'   => $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
