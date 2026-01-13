@@ -18,12 +18,15 @@ type Props = {
   label?: string | ReactNode
   required?: boolean
   allowAdd?: boolean
+  open?: boolean
 }
 
-const useListContacts = (params: any, lang?: string) => {
+// Rewritten hook to accept options
+const useListContacts = (params: any, lang?: string, options?: any) => {
   return useQuery({
     queryKey: ['contacts', params, lang],
     queryFn: async () => getContactsForAppointment(params, lang),
+    ...options
   })
 }
 
@@ -39,7 +42,11 @@ export const ContactSearch = ({
   label,
   required,
   allowAdd = false,
+  open: controlledOpen,
 }: Props) => {
+  const [open, setOpen] = useState(false)
+  const isDropdownOpen = controlledOpen !== undefined ? controlledOpen : open
+
   const [contactSearch, setContactSearch] = useState('')
   const [selectedContact, setSelectedContact] = useState<{
     label: string
@@ -52,7 +59,9 @@ export const ContactSearch = ({
     useListContacts({
       name: debouncedSearchValue,
       limit: 20,
-    }, i18n.language)
+    }, i18n.language, {
+      enabled: isDropdownOpen || debouncedSearchValue.length > 0 || !!value
+    })
 
   // Fetch the selected contact if it's not in the current list
   useEffect(() => {
@@ -146,7 +155,7 @@ export const ContactSearch = ({
       throw error
     }
   }
-    const { t } = useTranslation();
+  const { t } = useTranslation();
 
   return (
     <div>
@@ -174,6 +183,8 @@ export const ContactSearch = ({
         allowAdd={allowAdd}
         addNewLabel='Create New Contact'
         onAddNew={handleAddNewContact}
+        open={isDropdownOpen}
+        onOpenChange={setOpen}
       />
       {errorMessage && (
         <div className='flex items-center gap-1 mt-1'>

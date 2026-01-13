@@ -3700,7 +3700,8 @@
     "next": "Seguinte",
     "showing": "A mostrar",
     "results": "resultados",
-    "no_results": "Sem resultados"
+    "no_results": "Sem resultados",
+    "rows_per_page": "Linhas por página"
   },
   "filter": {
     "owner": "Responsável",

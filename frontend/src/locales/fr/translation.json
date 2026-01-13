@@ -1284,21 +1284,21 @@
     "sunday": "Dimanche"
   },
   "month": {
-  "short": {
-    "jan": "Jan",
-    "feb": "Fév",
-    "mar": "Mar",
-    "apr": "Avr",
-    "may": "Mai",
-    "jun": "Juin",
-    "jul": "Juil",
-    "aug": "Aoû",
-    "sep": "Sep",
-    "oct": "Oct",
-    "nov": "Nov",
-    "dec": "Déc"
-  }
-},
+    "short": {
+      "jan": "Jan",
+      "feb": "Fév",
+      "mar": "Mar",
+      "apr": "Avr",
+      "may": "Mai",
+      "jun": "Juin",
+      "jul": "Juil",
+      "aug": "Aoû",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Déc"
+    }
+  },
   "months": {
     "jan": "JAN",
     "feb": "FÉV",
@@ -1344,42 +1344,42 @@
     "disconnect_success": "Déconnecté avec succès !",
     "disconect_failure": "Échec de la déconnexion"
   },
-"invoice": {
-  "title": "Facture",
-  "no_invoice_found": "Aucune facture trouvée",
-  "invoice_id": "Numéro de facture",
-  "company_name": "Société",
-  "billing_frequency": "Fréquence de facturation",
-  "total_cost": "Coût total",
-  "paid": "Payé",
-  "due": "Dû",
-  "status": "Statut",
-  "pending": "En attente",
-  "partially_paid": "Partiellement payé",
-  "over_due": "En retard",
-  "payment_date": "Date de paiement",
-  "due_date": "Date d'échéance",
-  "invoice_exported": "Facture exportée en PDF avec succès",
-  "invoice_export_failed": "Échec de l'exportation PDF. Veuillez réessayer.",
-  "remainder_to_invoice": "Rappel envoyé pour la facture",
-  "remainder_to_invoice_failed": "Échec de l'envoi du rappel. Veuillez réessayer.",
-  "send_reminder": "Envoyer un rappel",
-  "send_reminder1": "Envoyer un rappel ?",
-  "add_payment": "Ajouter un paiement",
-  "export_as_pdf": "Exporter en PDF ?",
-  "about_export_invoice": "Vous êtes sur le point d'exporter la facture pour",
-  "as_a_pdf": "au format PDF.",
-  "send_payment_reminder": "Vous êtes sur le point d'envoyer un rappel de paiement à",
-  "payment_created": "Paiement créé avec succès !",
-  "payment_failed": "Échec de la création de la facture",
-  "invoice_filter": {
-    "all": "Tous",
-    "paid": "Payée",
-    "unpaid": "Impayée",
-    "overdue": "En retard",
-    "search_placeholder": "Rechercher..."
-  }
-},
+  "invoice": {
+    "title": "Facture",
+    "no_invoice_found": "Aucune facture trouvée",
+    "invoice_id": "Numéro de facture",
+    "company_name": "Société",
+    "billing_frequency": "Fréquence de facturation",
+    "total_cost": "Coût total",
+    "paid": "Payé",
+    "due": "Dû",
+    "status": "Statut",
+    "pending": "En attente",
+    "partially_paid": "Partiellement payé",
+    "over_due": "En retard",
+    "payment_date": "Date de paiement",
+    "due_date": "Date d'échéance",
+    "invoice_exported": "Facture exportée en PDF avec succès",
+    "invoice_export_failed": "Échec de l'exportation PDF. Veuillez réessayer.",
+    "remainder_to_invoice": "Rappel envoyé pour la facture",
+    "remainder_to_invoice_failed": "Échec de l'envoi du rappel. Veuillez réessayer.",
+    "send_reminder": "Envoyer un rappel",
+    "send_reminder1": "Envoyer un rappel ?",
+    "add_payment": "Ajouter un paiement",
+    "export_as_pdf": "Exporter en PDF ?",
+    "about_export_invoice": "Vous êtes sur le point d'exporter la facture pour",
+    "as_a_pdf": "au format PDF.",
+    "send_payment_reminder": "Vous êtes sur le point d'envoyer un rappel de paiement à",
+    "payment_created": "Paiement créé avec succès !",
+    "payment_failed": "Échec de la création de la facture",
+    "invoice_filter": {
+      "all": "Tous",
+      "paid": "Payée",
+      "unpaid": "Impayée",
+      "overdue": "En retard",
+      "search_placeholder": "Rechercher..."
+    }
+  },
   "bussiness_profile": {
     "placeholder_company_name": "Nom légal de l'entreprise",
     "placeholder_country": "Rechercher ou sélectionner un pays",
@@ -3726,7 +3726,8 @@
     "next": "Suivant",
     "showing": "Affichage",
     "results": "résultats",
-    "no_results": "Aucun résultat"
+    "no_results": "Aucun résultat",
+    "rows_per_page": "Lignes par page"
   },
   "whatsapp_business": {
     "title": "Affaires WhatsApp",
