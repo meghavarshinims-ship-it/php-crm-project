@@ -40,7 +40,7 @@ const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
   };
 
   return (
-    <div className="flex items-center mt-6">
+    <div className="flex items-center mt-6 flex-wrap gap-2">
       {steps.map((step, index) => {
         const status = getStepStatus(index);
         const isCompleted = status === 'completed';
