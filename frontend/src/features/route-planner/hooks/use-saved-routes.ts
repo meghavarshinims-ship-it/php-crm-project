@@ -7,11 +7,13 @@ import {
   deleteSavedRoute,
 } from '../api/saved-routes'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from 'react-i18next'
 
-export const useSavedRoutes = (params?: { route_date?: string }) => {
+
+export const useSavedRoutes = (route_date?: string, lang?: string) => {
   return useQuery({
-    queryKey: ['saved-routes', params],
-    queryFn: () => listSavedRoutes(params),
+    queryKey: ['saved-routes', route_date, lang],
+    queryFn: () => listSavedRoutes({ route_date, lang }),
   })
 }
 
@@ -25,48 +27,51 @@ export const useSavedRoute = (id: string | number | null) => {
 
 export const useCreateSavedRoute = () => {
   const queryClient = useQueryClient()
-  
+  const { t } = useTranslation()
+
   return useMutation({
     mutationFn: createSavedRoute,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success('Route saved successfully')
+      toast.success(t('route_planner.route_saved_successfully'))
     },
     onError: (error: any) => {
       console.error('Failed to save route:', error)
-      toast.error('Failed to save route')
+      toast.error(t('route_planner.failed_to_save_route'))
     }
   })
 }
 
 export const useUpdateSavedRoute = () => {
   const queryClient = useQueryClient()
-  
+  const { t } = useTranslation()
+
   return useMutation({
     mutationFn: ({ id, name }: { id: string | number, name: string }) => updateSavedRoute(id, { name }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success('Route renamed successfully')
+      toast.success(t('route_planner.route_renamed_successfully'))
     },
     onError: (error: any) => {
       console.error('Failed to update route:', error)
-      toast.error('Failed to update route')
+      toast.error(t('route_planner.failed_to_rename_route'))
     }
   })
 }
 
 export const useDeleteSavedRoute = () => {
   const queryClient = useQueryClient()
-  
+  const { t } = useTranslation()
+
   return useMutation({
     mutationFn: deleteSavedRoute,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-routes'] })
-      toast.success('Route deleted successfully')
+      toast.success(t('route_planner.route_deleted_successfully'))
     },
     onError: (error: any) => {
       console.error('Failed to delete route:', error)
-      toast.error('Failed to delete route')
+      toast.error(t('route_planner.failed_to_delete_route'))
     }
   })
 }

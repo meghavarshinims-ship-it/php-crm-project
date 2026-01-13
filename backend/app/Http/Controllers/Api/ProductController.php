@@ -19,11 +19,16 @@ class ProductController extends Controller
 
         $query = Product::query()->with(['owner', 'handler', 'category']);
 
-        $lang = $request->get('lang', 'en');
+         $lang = $request->get('lang', 'en');
+            $translate = $request->get('translation', false);
+    
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $translate = true;
+        }
         $request->merge([
-            'translation' => true,
-            'lang' => $lang,
-        ]);
+                'translation_lang' => $lang,
+                'translation_enabled' => $translate
+            ]);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -47,7 +52,8 @@ class ProductController extends Controller
             return $product;
         });
 
-        return apiResponse(200, "Products retrieved successfully", $products);
+            return apiResponse(200, "Products retrieved successfully", ProductResource::collection($products));
+
     }
 
     /**

@@ -11,8 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('opportunities', function (Blueprint $table) {
-            $table->json('custom_fields')->nullable()->after('opportunity_source');
+        Schema::table('email_logs', function (Blueprint $table) {
+            // Add Full Text Index
+            $table->fullText(['subject', 'body', 'to_email', 'connected_email'], 'email_logs_search_index');
         });
     }
 
@@ -21,8 +22,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('opportunities', function (Blueprint $table) {
-            $table->dropColumn('custom_fields');
+        Schema::table('email_logs', function (Blueprint $table) {
+             $table->dropIndex('email_logs_search_index');
         });
     }
 };

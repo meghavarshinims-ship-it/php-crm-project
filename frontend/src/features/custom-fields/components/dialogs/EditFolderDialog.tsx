@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import {
     Dialog,
     DialogContent,
@@ -36,7 +35,6 @@ interface FormValues {
 }
 
 export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialogProps) {
-    const { t } = useTranslation();
     const { update } = useFolderMutations();
 
     const {
@@ -80,7 +78,7 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
         // Transform form data to match API structure
         const payload: UpdateFolderDto = {
             id: folder.id,
-            key: folder.key,
+            key: folder.key, // Key usually doesn't change, but required by DTO? Or just ID. Check API.
             type: data.type,
             deletable: data.deletable,
             fields: {
@@ -100,16 +98,16 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-w-md bg-white">
+            <DialogContent className="max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{t('custom_fields.edit_folder')}</DialogTitle>
+                    <DialogTitle>Edit Custom Folder</DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
 
                     {/* Folder Key (Read Only) */}
                     <div className="space-y-2">
-                        <Label htmlFor="key" className="text-gray-500">{t('custom_fields.table.unique_key')}</Label>
+                        <Label htmlFor="key" className="text-gray-500">Folder Key</Label>
                         <Input
                             id="key"
                             value={folder.key}
@@ -121,15 +119,15 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                     {/* Folder Label */}
                     <div className="space-y-2">
                         <Label htmlFor="label">
-                            {t('custom_fields.form.folder_name')} *
+                            Folder Label *
                             <span className="text-xs text-gray-500 ml-2">
-                                ({t('custom_fields.form.placeholder')})
+                                (Display name)
                             </span>
                         </Label>
                         <Input
                             id="label"
-                            placeholder={t('custom_fields.form.folder_name_placeholder')}
-                            {...register('label', { required: t('custom_fields.dialog.folder_name_required') })}
+                            placeholder="General Information"
+                            {...register('label', { required: 'Folder label is required' })}
                         />
                         {errors.label && (
                             <p className="text-sm text-red-500">{errors.label.message}</p>
@@ -138,26 +136,38 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
 
                     {/* Object Type Selection */}
                     <div className="space-y-2">
-                        <Label htmlFor="type">{t('custom_fields.form.object')} *</Label>
+                        <Label htmlFor="type">Object Type *</Label>
                         <Select
                             onValueChange={(v) => setValue('type', v, { shouldDirty: true })}
                             defaultValue={folder.type}
                             value={watch('type')}
                         >
                             <SelectTrigger className='w-full'>
-                                <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
+                                <SelectValue placeholder="Select object type" />
                             </SelectTrigger>
                             <SelectContent>
                                 {OBJECTS.map((obj) => (
                                     <SelectItem key={obj.value} value={obj.value}>
-                                        {t(`custom_fields.objects.${obj.value}`, { defaultValue: obj.label })}
+                                        {obj.label}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
                         {errors.type && (
-                            <p className="text-sm text-red-500">{t('custom_fields.dialog.object_required')}</p>
+                            <p className="text-sm text-red-500">{errors.type.message}</p>
                         )}
+                    </div>
+
+                    {/* Collapsed */}
+                    <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="collapsed"
+                            checked={watch('collapsed')}
+                            onCheckedChange={(checked) => setValue('collapsed', checked as boolean, { shouldDirty: true })}
+                        />
+                        <Label htmlFor="collapsed" className="text-sm font-normal">
+                            Start collapsed by default
+                        </Label>
                     </div>
 
                     {/* Deletable */}
@@ -168,17 +178,17 @@ export function EditFolderDialog({ folder, open, onOpenChange }: EditFolderDialo
                             onCheckedChange={(checked) => setValue('deletable', checked as boolean, { shouldDirty: true })}
                         />
                         <Label htmlFor="deletable" className="text-sm font-normal">
-                            {t('custom_fields.form.allow_deletion')}
+                            Allow deletion (custom folder)
                         </Label>
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex justify-end gap-2 pt-4 border-t">
+                    <div className="flex justify-end gap-2 pt-4">
                         <Button type="button" variant="outline" onClick={handleClose}>
-                            {t('custom_fields.dialog.cancel')}
+                            Cancel
                         </Button>
                         <Button type="submit" disabled={update.isPending}>
-                            {update.isPending ? t('custom_fields.dialog.saving') : t('custom_fields.dialog.save_changes')}
+                            {update.isPending ? 'Updating...' : 'Update Folder'}
                         </Button>
                     </div>
                 </form>

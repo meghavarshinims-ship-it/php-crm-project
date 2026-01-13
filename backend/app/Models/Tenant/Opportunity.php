@@ -34,7 +34,6 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         'updated_at' => 'datetime',
         'expected_closing_date' => 'date',
         'estimated_move_in'     => 'date',
-        'custom_fields'         => 'array',
     ];
 
     public static function booted()
@@ -283,6 +282,10 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     public function source_details()
     {
         return $this->belongsTo(LeadSource::class, 'source_id');
+    }
+    public function opportunity_source_details()
+    {
+        return $this->belongsTo(LeadSource::class, 'opportunity_source');
     }
 
     public function opportunity_stage()

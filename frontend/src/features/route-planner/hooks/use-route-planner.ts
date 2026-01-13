@@ -2,11 +2,12 @@ import { useState, useMemo } from 'react'
 import { RoutePlan, Lead } from '../types'
 import { NearbyLead } from './use-find-nearby'
 import { useListAppointments } from '@/features/calendar-event-v2/hooks/useListAppointments'
-import { format } from 'date-fns'
+import { format, subDays, addDays } from 'date-fns'
 import { getSavedRoute, createSavedRoute } from '../api/saved-routes'
 import { toast } from '@/lib/toast-utils'
 import { useGeocodedContacts, GeocodedContact } from '../api/geocoded-contacts'
 import { useGeolocation } from './use-geolocation'
+import { useTranslation } from 'react-i18next'
 
 export type MapType = 'standard' | 'satellite' | 'street'
 
@@ -21,55 +22,62 @@ export function useRoutePlanner() {
   const [timeFilter, setTimeFilter] = useState<'all' | 'morning' | 'afternoon'>('all')
   const [sortBy, setSortBy] = useState<'default' | 'time' | 'name'>('default')
   const [targetDate, setTargetDate] = useState<Date>(new Date())
-
   // Nearby search state
   const [referenceLeadId, setReferenceLeadId] = useState<string | null>(null)
   const [nearbyLeads, setNearbyLeads] = useState<NearbyLead[]>([])
   const [showNearbyPanel, setShowNearbyPanel] = useState(false)
   const [isSearchingNearby, setIsSearchingNearby] = useState(false)
+  const {i18n,t} = useTranslation();
 
-  // Fetch appointments using the existing hook
+  // Fetch appointments with +/- 1 day buffer to handle timezone shifts
   const { data: rawAppointments, isLoading } = useListAppointments({
-    start_date: format(targetDate, 'MM-dd-yyyy'),
-    end_date: format(targetDate, 'MM-dd-yyyy'),
-  })
+    start_date: format(subDays(targetDate, 1), 'MM-dd-yyyy'),
+    end_date: format(addDays(targetDate, 1), 'MM-dd-yyyy'),
+  },i18n.language)
 
-  // Normalize appointments to Lead format
+  // Normalize appointments to Lead format and strict filter by date
   const leads: Lead[] = useMemo(() => {
     if (!rawAppointments) return []
     
     // Check if rawAppointments is an array or object (sometimes listRawAppointments returns data.data)
     const appointmentsArray = Array.isArray(rawAppointments) ? rawAppointments : (rawAppointments as any).data || []
+    const targetDateStr = format(targetDate, 'yyyy-MM-dd')
 
-    return appointmentsArray.map((app: any) => {
-      const meta = app.meta || app
-      const contact = meta.contact || {}
+    return appointmentsArray
+      .filter((app: any) => app && (app.id || app.meta?.id))
+      .map((app: any) => {
+        const meta = app.meta || app
+        const contact = meta.contact || {}
+        const appId = app.id || meta.id
       
-      return {
-        id: app.id.toString(),
-        name: contact.full_name || app.title || 'Unknown Contact',
-        company: contact.company_name || contact.company || 'N/A',
-        address: meta.person_address || contact.address || 'No location provided',
-        city: meta.city || (typeof contact.city === 'object' ? contact.city?.name : contact.city) || '',
-        state: meta.state || (typeof contact.state === 'object' ? contact.state?.name : contact.state) || '',
-        lat: parseFloat(contact.latitude || '0'),
-        lng: parseFloat(contact.longitude || '0'),
-        timeAvailability: {
-          start: app.start_time || '09:00',
-          end: app.end_time || '10:00',
-        },
-        status: meta.status || app.status || 'scheduled',
-        appointment_date: app.date ? format(new Date(app.date), 'yyyy-MM-dd') : format(targetDate, 'yyyy-MM-dd'),
-        phone: contact.primary_number || '',
-        email: contact.primary_email || '',
-        meeting_location: meta.meeting_location || 'Standard',
-        avatar: contact.profile_picture || contact.profile,
-        contactId: contact.id,
-        geoStatus: contact.geo_status,
-        type: 'appointment' as const,
-      } as Lead
+        return {
+          id: appId.toString(),
+          name: contact.full_name || app.title || 'Unknown Contact',
+          company: contact.company_name || contact.company || 'N/A',
+          address: meta.person_address || contact.address || 'No location provided',
+          city: meta.city || (typeof contact.city === 'object' ? contact.city?.name : contact.city) || '',
+          state: meta.state || (typeof contact.state === 'object' ? contact.state?.name : contact.state) || '',
+          lat: parseFloat(contact.latitude || '0'),
+          lng: parseFloat(contact.longitude || '0'),
+          timeAvailability: {
+            start: app.start_time || '09:00',
+            end: app.end_time || '10:00',
+          },
+          status: meta.status || app.status || 'scheduled',
+          appointment_date: app.date ? format(new Date(app.date), 'yyyy-MM-dd') : format(targetDate, 'yyyy-MM-dd'),
+          phone: contact.primary_number || '',
+          email: contact.primary_email || '',
+          meeting_location: meta.meeting_location || 'Standard',
+          avatar: contact.profile_picture || contact.profile,
+          contactId: contact.id,
+          geoStatus: contact.geo_status,
+          type: 'appointment' as const,
+        } as Lead
     })
-  }, [rawAppointments, targetDate])
+    // Strictly filter to match the selected local date
+    .filter((lead: Lead) => lead.appointment_date === targetDateStr)
+
+  }, [rawAppointments, targetDate, i18n.languages])
 
   // Get user location
   const { location: userLocation, error: locationError, isLoading: isLocationLoading, isWatchActive } = useGeolocation()
@@ -221,10 +229,10 @@ export function useRoutePlanner() {
         order: orderedIds,
       })
       setAiInsight('Loaded saved route.')
-      toast.success('Route loaded successfully')
+      toast.success(t('route_planner.route_loaded_successfully'), {duration: 3000})
     } catch (error) {
       console.error('Failed to load route:', error)
-      toast.error('Failed to load saved route')
+      toast.error(t('route_planner.failed_to_load_saved_route'), {duration: 3000})
     } finally {
       setIsCalculating(false)
     }

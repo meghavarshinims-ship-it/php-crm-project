@@ -14,7 +14,6 @@ import { ChevronDown } from 'lucide-react';
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { DatePickerInputProps, FormInputProps, FormMultiSelectProps, FormSelectProps, FormTextareaProps, PhoneInputProps } from '../types/ContactFormTypes';
-import { Label } from '@radix-ui/react-label';
 import { getUserLocation } from '@/api/Employee';
 
 export const FormInput: React.FC<FormInputProps> = ({
@@ -23,6 +22,7 @@ export const FormInput: React.FC<FormInputProps> = ({
     label,
     placeholder,
     type = "text",
+    rules = {},
     onChangeFn,
     externalError,
 }) => {
@@ -34,7 +34,7 @@ export const FormInput: React.FC<FormInputProps> = ({
             name={name}
             rules={{
                 required:
-                    ["first_name", "phone_no", "email"].includes(name)
+                    ["first_name", "last_name"].includes(name)
                         ? t('form.validation.required', { field: label || t('form.validation.thisField') })
                         : false,
                 pattern:
@@ -48,19 +48,16 @@ export const FormInput: React.FC<FormInputProps> = ({
                                 value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
                                 message: t('form.validation.invalidEmail'),
                             }
-                            : undefined
+                            : undefined,
+                ...rules
             }}
             render={({ field, fieldState: { error } }) => (
-                <FormItem className="relative">
-                    <Label className="text-sm font-medium mb-1 block">
-                        <span className="inline-flex items-center gap-[2px]">
-                            {label}
-                            {label === "First Name" && (
-                                <span className="text-red-500">*</span>
-                            )}
-                        </span>
-                    </Label>
-
+                <FormItem className="space-y-1 mb-4">
+                    {label && (
+                        <FormLabel className="text-sm font-medium text-gray-700">
+                            {label} {rules?.required && <span className="text-red-500">*</span>}
+                        </FormLabel>
+                    )}
                     <FormControl>
                         <Input
                             type={type}
@@ -106,6 +103,7 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
     name,
     label,
     placeholder,
+    rules = {},
     onCountryCodeChange,
 }) => {
     const { t } = useTranslation();
@@ -148,19 +146,22 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
         <FormField
             control={control}
             name={name}
-            render={({ field }) => {
+            rules={rules}
+            render={({ field, fieldState: { error } }) => {
                 const { value, onChange } = field;
 
                 return (
                     <FormItem>
-                        <FormLabel>{label}</FormLabel>
+                        <FormLabel>
+                            {label} {rules?.required && <span className="text-red-500">*</span>}
+                        </FormLabel>
                         <FormControl>
                             <PhoneInput
                                 country={defaultCountry}
                                 enableSearch
                                 inputProps={{
                                     name,
-                                    required: true,
+                                    required: false,
                                     placeholder,
                                     autoFocus: false,
                                 }}
@@ -176,6 +177,11 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
                                 }}
                             />
                         </FormControl>
+                        {error && (
+                            <div className="text-destructive text-xs">
+                                {error.message}
+                            </div>
+                        )}
                     </FormItem>
                 );
             }}

@@ -227,15 +227,15 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         : t("common.select_date_range");
         
     return (
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
+        <div className="flex flex-col lg:flex-row lg:items-top lg:justify-between w-full gap-4 bg-white mb-3">
 
             {/* FILTER SECTION */}
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
+            <div className="flex sm:flex-row flex-wrap gap-[12px] items-center w-full">
 
                 {/* Date Range Picker */}
                 <Popover>
                     <PopoverTrigger asChild>
-                        <Button variant="outline" className="w-[240px] h-[36px]">
+                        <Button variant="outline" className="w-[240px] h-[36px] max-sm:w-full">
                             <CalendarIcon className="mr-2 h-4 w-4" />
                               {dateInfo}
                         </Button>
@@ -255,7 +255,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 </Popover>
 
                 {/* Team Members */}
-                <div className="w-[220px]">
+                <div className="w-[220px] max-sm:w-full">
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
@@ -275,30 +275,28 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                         <XCircle className="w-4 h-4" /> {t("common.clear")}
                     </Button>
                 )}
-            </div>
-
             {/* EXPORT SECTION */}
-            <div className="relative" ref={menuRef}>
-                <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
-                    <FileUp  className="w-4 h-4"/>
-                    {exporting ? t("common.exporting") : t("common.label_export")}
-                    <ChevronDown className="w-4 h-4" />
-                </Button>
+                <div className="relative ml-auto" ref={menuRef}>
+                    <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
+                        <FileUp  className="w-4 h-4"/>
+                        {exporting ? t("common.exporting") : t("common.label_export")}
+                        <ChevronDown className="w-4 h-4" />
+                    </Button>
 
-                
+                    
 
-                {exportMenuOpen && (
-                    <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
-                        <div
-                            className="px-4 py-2 cursor-pointer hover:bg-gray-50"
-                            onClick={handleExport}
-                        >
-                          { t("common.label_excel")}
+                    {exportMenuOpen && (
+                        <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
+                            <div
+                                className="px-4 py-2 cursor-pointer hover:bg-gray-50"
+                                onClick={handleExport}
+                            >
+                            { t("common.label_excel")}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
-
         </div>
     );
 };

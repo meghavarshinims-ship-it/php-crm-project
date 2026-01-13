@@ -22,18 +22,23 @@ class OpportunityExport implements FromCollection, WithHeadings
         $data = [];
 
         foreach ($this->opportunities as $opportunity) {
+            // dd($opportunity);
             $tags = $opportunity->tags->pluck('name')->implode(', ');
 
             $data[] = [
-                "contact_name" => $opportunity->contact_name,
-                "email" => $opportunity->email ?? '-',
-                "phone_no" => $opportunity->phone_no ?? '-',
-                "opportunity_name" => $opportunity->opportunity_name,
+               "opportunity_name" => $opportunity->opportunity_name,
                 "stage" => optional($opportunity->opportunityStage)->name ?? '-',
-                "status" => optional($opportunity->opportunityStatus)->status ?? '-',
-                "owner" => optional($opportunity->owner)->work_email ?? '-',
+                "opportunity_value" =>  optional($opportunity)->opportunity_value ?? '-',
+                 "owner" => optional($opportunity->owner)->first_name ?? '-',
                 "follower" => optional($opportunity->follower)->work_email ?? '-',
-                "tags" => $tags ?: '-',
+                "tags" => $opportunity->tags->pluck('name')->implode(', ') ?: '-',
+                // "email" => $opportunity->email ?? '-',
+                // "phone_no" => $opportunity->phone_no ?? '-',
+                // "opportunity_name" => $opportunity->opportunity_name,
+                "created_at" => $opportunity->created_at ? $opportunity->created_at->format('F d, Y') : '-',
+                "updated_on" =>  $opportunity->updated_at ? $opportunity->updated_at->format('F d, Y') : '-',
+                "status" => optional($opportunity->opportunityStatus)->status ?? '-',
+                 "contact_name" => $opportunity->contact->first_name,
                 // "created_at" => $opportunity->created_at ? $opportunity->created_at->format('F d, Y') : '-',
             ];
         }
@@ -44,15 +49,18 @@ class OpportunityExport implements FromCollection, WithHeadings
     public function headings(): array
     {
         return [
-            "Contact Name",
-            "Email",
-            "Phone No",
+            // "Email",
+            // "Phone No",
             "Opportunity Name",
             "Stage",
-            "Status",
-            "Owner",
-            "Follower",
+            "Opportunity Value",
+           " Opportunity Owner",
             "Tags",
+            "Created On",
+            "Updated On",
+             "Status",
+          // "Follower",
+           "Contact Name",
         ];
     }
 }

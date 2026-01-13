@@ -13,6 +13,7 @@ use App\Http\Resources\ContactEditResource;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use App\Models\Tenant\SystemCount;
+use App\Models\Tenant\calendarAppointment;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
 use App\Services\EmailSequenceService;
@@ -133,7 +134,9 @@ class ContactsController extends Controller
             ->when(
                 $roleSlug === 'general_user',
                 fn ($q) => $q->where('contacts.agent_id', $user->id)
-            );
+            )->when($request->has('has_email') && $request->has_email == 'true', function ($query) {
+                 $query->whereNotNull('email')->where('email', '!=', '');
+            });
          
         // Apply Filters to Base Query
         $baseQuery->applyFilters($data);
@@ -437,11 +440,15 @@ class ContactsController extends Controller
     {
         $contact->delete();
 
+        // calendarAppointment::where('contact_id', $contact->id)->delete();
+
         return apiResponse(200, "Contact deleted successfully");
     }
 
     public function deleteContacts(DeleteContactsRequest $request)
     {
+        calendarAppointment::whereIn('contact_id', $request->ids)->delete();
+
         Contact::whereIn("id", $request->ids)->get()->each->delete();
 
         return apiResponse(200, "Contacts deleted successfully");

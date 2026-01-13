@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import GmailIcon from '@/assets/softwareIntegration/GmailIcon.svg'
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
     getGmailAuthUrl,
@@ -37,7 +37,7 @@ export default function EmailIntegration() {
     const [signOutAllLoading, setSignOutAllLoading] = useState(false);
     const [switching, setSwitching] = useState(false);
 
-    const loadGmailAccounts = async () => {
+    const loadGmailAccounts = useCallback(async () => {
         try {
             const list = await getConnectedAccountsByProvider("gmail", i18n.language);
 
@@ -62,11 +62,75 @@ export default function EmailIntegration() {
         } catch (err) {
             console.error("Failed to load Gmail accounts", err);
         }
-    };
-
-    useEffect(() => {
-        loadGmailAccounts();
     }, [i18n.language]);
+
+    // Check Gmail integration status
+    const checkGmailStatus = useCallback(async () => {
+        try {
+            const statusData = await getGmailStatus(currentEmployeeId);
+            setGmailStatus(statusData);
+        } catch (error: any) {
+            console.error('Error checking Gmail status:', error);
+            // If employee not found or other errors, set disconnected state
+            setGmailStatus({
+                employee_id: currentEmployeeId,
+                employee_name: 'Current Employee',
+                gmail: {
+                    connected: false,
+                    email: null,
+                    connected_at: null,
+                    expires_at: null
+                }
+            });
+        }
+    }, [currentEmployeeId]);
+
+    const refreshGmailData = useCallback(async (showLoading = true) => {
+        if (showLoading) setLoading(true);
+        try {
+            await Promise.all([
+                checkGmailStatus(),
+                loadGmailAccounts()
+            ]);
+        } finally {
+            if (showLoading) setLoading(false);
+        }
+    }, [checkGmailStatus, loadGmailAccounts]);
+
+    // Initialize and handle callback
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const gmailConnected = urlParams.get('gmail');
+        const email = urlParams.get('email');
+        const error = urlParams.get('error');
+        const provider = urlParams.get('provider');
+        const gmailEmail = urlParams.get('gmail_email');
+        const workEmail = urlParams.get('work_email');
+
+        if (gmailConnected === 'connected' && email && (!provider || provider === 'gmail')) {
+            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+            refreshGmailData(true);
+        } else if (error && (!provider || provider === 'gmail')) {
+            const errorMessages: Record<string, string> = {
+                'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'profile_fetch_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'callback_failed': t('software_integration.gmail_outlook.connection_failed'),
+                'email_mismatch': gmailEmail && workEmail
+                    ? `${t('software_integration.gmail_outlook.email_mismatch')} (${gmailEmail}) ${t('software_integration.gmail_outlook.does_not_match')} (${workEmail}). ${t('software_integration.gmail_outlook.use_work_email')}`
+                    : t('software_integration.gmail_outlook.email_mismatch_simple'),
+            };
+
+            setTimeout(() => {
+                toast.info(errorMessages[error] || `${t('software_integration.gmail_outlook.gmail_connection_failed')}: ${error}`, { duration: 6000 });
+                window.history.replaceState({}, document.title, window.location.pathname);
+                refreshGmailData(true);
+            }, 2000);
+        } else {
+            refreshGmailData(true);
+        }
+    }, [i18n.language, refreshGmailData, t]);
 
     const confirmDisconnect = async () => {
         if (!selectedAccount) return;
@@ -91,65 +155,8 @@ export default function EmailIntegration() {
         }
     };
 
-    // Check URL params for OAuth callback result
-    useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const gmailConnected = urlParams.get('gmail');
-        const email = urlParams.get('email');
-        const error = urlParams.get('error');
-        const gmailEmail = urlParams.get('gmail_email');
-        const workEmail = urlParams.get('work_email');
 
-        if (gmailConnected === 'connected' && email) {
-            toast.success(`${t('software_integration.gmail_outlook.connected')} (${email})`, { duration: 4000 });
-            // Clean URL
-            window.history.replaceState({}, document.title, window.location.pathname);
-        } else if (error) {
-            const errorMessages: Record<string, string> = {
-                'token_exchange_failed': t('software_integration.gmail_outlook.connection_failed'),
-                'profile_fetch_failed': t('software_integration.gmail_outlook.connection_failed'),
-                'callback_failed': t('software_integration.gmail_outlook.connection_failed'),
-                'email_mismatch': gmailEmail && workEmail
-                    ? `${t('software_integration.gmail_outlook.email_mismatch')} (${gmailEmail}) ${t('software_integration.gmail_outlook.does_not_match')} (${workEmail}). ${t('software_integration.gmail_outlook.use_work_email')}`
-                    : t('software_integration.gmail_outlook.email_mismatch_simple'),
-            };
 
-            setTimeout(() => {
-                toast.info(errorMessages[error] || `${t('software_integration.gmail_outlook.gmail_connection_failed')}: ${error}`, { duration: 6000 });
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }, 2000);
-        }
-    }, []);
-
-    // Initialize - check Gmail status on load
-    useEffect(() => {
-        checkGmailStatus();
-        loadGmailAccounts();
-    }, []);
-
-    // Check Gmail integration status
-    const checkGmailStatus = async () => {
-        try {
-            setLoading(true);
-            const statusData = await getGmailStatus(currentEmployeeId);
-            setGmailStatus(statusData);
-        } catch (error: any) {
-            console.error('Error checking Gmail status:', error);
-            // If employee not found or other errors, set disconnected state
-            setGmailStatus({
-                employee_id: currentEmployeeId,
-                employee_name: 'Current Employee',
-                gmail: {
-                    connected: false,
-                    email: null,
-                    connected_at: null,
-                    expires_at: null
-                }
-            });
-        } finally {
-            setLoading(false);
-        }
-    };
 
     // Gmail login handler - get OAuth URL and redirect
     const handleGmailLogin = async () => {

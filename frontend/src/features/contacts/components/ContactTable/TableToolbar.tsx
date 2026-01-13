@@ -97,7 +97,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
 
     const handleImportExport = (mode: string) => {
         if (mode === 'export') {
-            handleExport('csv', t)
+            handleExport('csv', t, searchValue)
         } else {
             // setOpenImportExport(true)
             setMode(mode)

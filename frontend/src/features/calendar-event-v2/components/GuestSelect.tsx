@@ -2,33 +2,52 @@
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
-import { getContactsForAppointment } from "@/api/contact"; // MAKE SURE THIS API RETURNS CONTACT LIST
+import { getContacts } from "@/api/contact"; // MAKE SURE THIS API RETURNS CONTACT LIST
+import { Popover, PopoverContent, PopoverAnchor } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
+import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 
 
 export default function GuestSelect({ contacts, setContacts, error }: any) {
     const [allContacts, setAllContacts] = useState<any[]>([]);
     const [query, setQuery] = useState("");
-    const { t } = useTranslation();
-    useEffect(() => {
-        getContactsForAppointment().then((res: any) => {
-            const result = res?.data?.data ?? res?.data ?? res;
-            if (Array.isArray(result)) setAllContacts(result);
-        });
-    }, []);
+    const { t, i18n } = useTranslation();
+    const debouncedQuery = useDebounce(query, 500);
 
-    const filtered = query.length
-        ? allContacts?.filter((c) => (`${c?.first_name} ${c?.last_name}`?.toLowerCase() + c?.email?.toLowerCase())
-            .includes(query?.toLowerCase())
-        )
-        : allContacts;
+    useEffect(() => {
+        const fetchContacts = async () => {
+            try {
+                // If query is empty, maybe fetch default list or clear?
+                // The user requested "dynamic search from DB pass params"
+                // Assuming we want to search by name
+                const res: any = await getContacts({ 
+                    search: debouncedQuery, 
+                    limit: '10', 
+                    lang: i18n.language,
+                    has_email: 'true'
+                });
+                const result = res?.data?.data ?? res?.data ?? res;
+                if (Array.isArray(result)) {
+                    // Filter out contacts without email
+                    setAllContacts(result.filter((c: any) => c.email && c.email.trim() !== ""));
+                }
+            } catch (error) {
+                console.error("Failed to fetch contacts", error);
+            }
+        };
+
+        fetchContacts();
+    }, [debouncedQuery, i18n.language]);
+
+    const filtered = allContacts;
 
     const isValidEmail = (email: string) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     const handleSelect = (item: any) => {
         const email = item.email;
-        if (!email || contacts.some((c: any) => c.email === email)) return;
+        if (!email || email.trim() === "") return; // Strict check unique to this item
+        if (contacts.some((c: any) => c.email === email)) return;
 
         setContacts([...contacts, {
             id: item.id || `external-${Date.now()}`,
@@ -39,6 +58,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
     };
 
     const handleAddExternal = () => {
+   
         if (!isValidEmail(query) || contacts.some((c: any) => c.email === query)) return;
         setContacts([...contacts, { id: `external-${Date.now()}`, email: query }]);
         setQuery("");
@@ -46,17 +66,18 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
 
     return (
         <div className="w-full relative">
-            <div className="w-full">
-
-                <Input
-                    placeholder={t("calendar.add_guest")}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                />
-
-                {
-                    query && (
-                        <ul className="absolute z-50 mt-1 w-full bg-white shadow rounded-md max-h-52 overflow-auto">
+                <Popover open={!!query} onOpenChange={() => {}} modal={false}>
+                    <PopoverAnchor asChild>
+                        <div className="relative">
+                            <Input
+                                placeholder={t("calendar.add_guest")}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                            />
+                        </div>
+                    </PopoverAnchor>
+                    <PopoverContent className="p-0 w-[--radix-popover-trigger-width] min-w-[200px]" align="start" onOpenAutoFocus={(e) => e.preventDefault()}>
+                        <ul className="w-full bg-white max-h-52 overflow-auto">
                             {filtered.slice(0, 6).map((c: any) => (
                                 <li
                                     key={c.id}
@@ -67,7 +88,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                                 </li>
                             ))}
 
-                            {isValidEmail(query) && !filtered.find((f) => f.email === query) && (
+                            {isValidEmail(query) && !filtered.find((f: any) => f.email === query) && (
                                 <li
                                     className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
                                     onClick={handleAddExternal}
@@ -82,8 +103,8 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                                 </li>
                             )}
                         </ul>
-                    )
-                }
+                    </PopoverContent>
+                </Popover>
 
                 <div className="flex flex-wrap gap-x-2">
                     {contacts.map((c: any) => (
@@ -112,7 +133,6 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                         </span>
                     ))}
                 </div>
-            </div>
 
             {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
         </div>

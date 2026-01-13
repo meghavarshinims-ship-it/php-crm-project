@@ -1,5 +1,4 @@
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -35,7 +34,6 @@ interface FormValues {
 }
 
 export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
-  const { t } = useTranslation();
   const { create } = useFolderMutations();
 
   const {
@@ -80,28 +78,28 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md bg-white">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('custom_fields.dialog.new_folder')}</DialogTitle>
+          <DialogTitle>New Custom Folder</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
           {/* Folder Key */}
           <div className="space-y-2">
             <Label htmlFor="key">
-              {t('custom_fields.table.unique_key')} *
+              Folder Key *
               <span className="text-xs text-gray-500 ml-2">
-                (e.g., "general_information")
+                (Unique identifier, e.g., "general_information")
               </span>
             </Label>
             <Input
               id="key"
               placeholder="general_information"
-              {...register('key', {
-                required: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
+              {...register('key', { 
+                required: 'Folder key is required',
                 pattern: {
                   value: /^[a-z0-9_]+$/,
-                  message: t('custom_fields.dialog.unique_key_pattern_error')
+                  message: 'Only lowercase letters, numbers, and underscores allowed'
                 }
               })}
             />
@@ -113,15 +111,15 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
           {/* Folder Label */}
           <div className="space-y-2">
             <Label htmlFor="label">
-              {t('custom_fields.form.folder_name')} *
+              Folder Label *
               <span className="text-xs text-gray-500 ml-2">
-                ({t('custom_fields.form.placeholder')})
+                (Display name)
               </span>
             </Label>
             <Input
               id="label"
-              placeholder={t('custom_fields.form.folder_name_placeholder')}
-              {...register('label', { required: t('custom_fields.dialog.folder_name_required') })}
+              placeholder="General Information"
+              {...register('label', { required: 'Folder label is required' })}
             />
             {errors.label && (
               <p className="text-sm text-red-500">{errors.label.message}</p>
@@ -130,22 +128,34 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
 
           {/* Object Type Selection */}
           <div className="space-y-2">
-            <Label htmlFor="type">{t('custom_fields.form.object')} *</Label>
+            <Label htmlFor="type">Object Type *</Label>
             <Select onValueChange={(v) => setValue('type', v)}>
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
+                <SelectValue placeholder="Select object type" />
               </SelectTrigger>
               <SelectContent>
                 {OBJECTS.map((obj) => (
                   <SelectItem key={obj.value} value={obj.value}>
-                    {t(`custom_fields.objects.${obj.value}`, { defaultValue: obj.label })}
+                    {obj.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {errors.type && (
-              <p className="text-sm text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className="text-sm text-red-500">{errors.type.message}</p>
             )}
+          </div>
+
+          {/* Collapsed */}
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="collapsed"
+              checked={watch('collapsed')}
+              onCheckedChange={(checked) => setValue('collapsed', checked as boolean)}
+            />
+            <Label htmlFor="collapsed" className="text-sm font-normal">
+              Start collapsed by default
+            </Label>
           </div>
 
           {/* Deletable */}
@@ -156,17 +166,17 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               onCheckedChange={(checked) => setValue('deletable', checked as boolean)}
             />
             <Label htmlFor="deletable" className="text-sm font-normal">
-              {t('custom_fields.form.allow_deletion')}
+              Allow deletion (custom folder)
             </Label>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-2 pt-4 border-t">
+          <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={handleClose}>
-              {t('custom_fields.dialog.cancel')}
+              Cancel
             </Button>
             <Button type="submit" disabled={create.isPending}>
-              {create.isPending ? t('custom_fields.dialog.saving') : t('custom_fields.add_folder')}
+              {create.isPending ? 'Creating...' : 'Create Folder'}
             </Button>
           </div>
         </form>

@@ -4,7 +4,7 @@ import { MessageSquare, Loader2, X } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { addNotes, getNotes } from '@/api/contact'
+import { addNotes, getNotesList } from '@/api/contact'
 import { toast } from '@/lib/toast-utils'
 import { format } from 'date-fns'
 
@@ -24,7 +24,7 @@ interface NoteItem {
 }
 
 export function ContactNotePopover({ contactId, children }: ContactNotePopoverProps) {
-    const { t } = useTranslation()
+    const { t,i18n } = useTranslation()
     const [open, setOpen] = useState(false)
     const [note, setNote] = useState('')
     const [loading, setLoading] = useState(false)
@@ -43,7 +43,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
 
         setFetchingNotes(true)
         try {
-            const response = await getNotes(Number(contactId), 'contact_id')
+            const response = await getNotesList(Number(contactId), 'contact_id', i18n.language)
             setExistingNotes(response || [])
         } catch (error) {
             console.error('Failed to fetch notes:', error)
@@ -112,7 +112,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                     <div className="flex items-center justify-between">
                         <h4 className="font-medium text-sm flex items-center gap-2">
                             <MessageSquare className="h-4 w-4 text-primary" />
-                            {t('route_planner.add_note', 'Add Note')}
+                            {t('common.add_note', 'Add Note')}
                         </h4>
                         <Button
                             variant="ghost"
@@ -141,7 +141,7 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                                             {stripHtml(noteItem.note)}
                                         </p>
                                         <p className="text-gray-800 mt-2">
-                                          {noteItem.agent?.first_name} {noteItem.agent?.last_name} 
+                                            {noteItem.agent?.first_name} {noteItem.agent?.last_name}
                                             {noteItem.created_at && format(new Date(noteItem.created_at), 'MMM dd, yyyy h:mm a')}
                                         </p>
                                     </div>
@@ -150,12 +150,12 @@ export function ContactNotePopover({ contactId, children }: ContactNotePopoverPr
                         </div>
                     ) : (
                         <p className="text-xs text-muted-foreground italic py-2">
-                            {t('route_planner.no_notes', 'No notes yet')}
+                            {t('opportunity.notes.no_notes', 'No notes yet')}
                         </p>
                     )}
 
                     <Textarea
-                        placeholder={t('route_planner.note_placeholder', 'Enter your note here...')}
+                        placeholder={t('contact.details.client_notes_tab.enter_notes_placeholder', 'Enter your note here...')}
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         className="min-h-[80px] resize-none"

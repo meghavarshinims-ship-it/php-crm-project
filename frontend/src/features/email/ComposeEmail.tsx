@@ -17,9 +17,10 @@ import {
   FileText as FileDoc,
   FileArchive,
   File,
+  X,
 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -273,7 +274,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
         ✖
       </button>
 
-      <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
+      <div className="border-b p-3 bg-gray-100 text-sm font-semibold">
         {t("inbox.new_inbox_message")}
       </div>
 
@@ -282,8 +283,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           From:
         </span> */}
 
-      <div className="flex items-center gap-0 px-4 py-2">
-        <span className="text-md font-medium text-black-400 whitespace-nowrap">
+      <div className="flex items-center gap-3 px-4 py-2">
+        <span className="text-sm text-gray-500 whitespace-nowrap">
           {t("inbox.from")}:
         </span>
 
@@ -294,13 +295,15 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
             value={fromEmail}
             onValueChange={(value) => setFromEmail(value)}
           >
-            <SelectTrigger className="h-8 w-full text-md border-0 shadow-none">
-              <div className="flex items-center gap-2">
-                {getProviderIcon(
-                  fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
-                )}
-                <span>{fromEmail}</span>
-              </div>
+            <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
+              <SelectValue placeholder={t('contact.details.sms.select_from_email')}>
+                <div className="flex items-center gap-2">
+                  {getProviderIcon(
+                    fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
+                  )}
+                  <span>{fromEmail}</span>
+                </div>
+              </SelectValue>
             </SelectTrigger>
 
             <SelectContent>
@@ -327,12 +330,10 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       </div>
       {/* </div> */}
 
-      <hr className="border-gray-300" />
-
-      <div className="px-4 py-2">
-        <div className="flex items-center gap-2">
+      <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+        <div className="flex items-center gap-3">
           {/* Label */}
-          <span className="font-medium whitespace-nowrap">{t("inbox.to")}</span>
+          <span className="font-medium whitespace-nowrap text-sm text-gray-500">{t("inbox.to")}:</span>
 
           {/* Dropdown */}
           <div className="flex-1">
@@ -348,40 +349,31 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           </div>
 
           {/* CC / BCC Buttons */}
-          <div className="flex items-center gap-2 ml-auto">
-            <button
-              onClick={() => setShowCcBcc((prev) => ({ ...prev, cc: true }))}
-              className="text-xs font-medium text-gray-600 px-2 py-1 hover:underline"
-              disabled={isSending}
+          <div className="flex items-center gap-5">
+            <p
+              onClick={() => setShowCcBcc((prev) => ({ ...prev, cc: !prev.cc }))}
+              className="text-muted-foreground cursor-pointer hover:text-gray-800 text-sm"
             >
-              {t("inbox.cc")}
-            </button>
+              Cc
+            </p>
 
-            <button
-              onClick={() => setShowCcBcc((prev) => ({ ...prev, bcc: true }))}
-              className="text-xs font-medium text-gray-600 px-2 py-1 hover:underline"
-              disabled={isSending}
+            <p
+              onClick={() => setShowCcBcc((prev) => ({ ...prev, bcc: !prev.bcc }))}
+              className="text-muted-foreground cursor-pointer hover:text-gray-800 text-sm"
             >
-              {t("inbox.bcc")}
-            </button>
+              Bcc
+            </p>
           </div>
-          <hr className="mt-3 border-gray-300" />
         </div>
-        <hr className="mt-3 border-gray-300" />
-
       </div>
-
 
 
 
       {/* --- CC Field --- */}
       {showCcBcc.cc && (
-        <div className="px-4 py-2">
-
-          {/* CC Row */}
+        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
           <div className="flex items-center gap-3">
-            <span className="font-medium"> {t("inbox.cc")}:</span>
-
+            <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.cc")}:</span>
             <div className="flex-1">
               <SearchableDropdown
                 options={dropdownOptions}
@@ -392,54 +384,67 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
                 onSearch={(query) => fetchContactEmails({ search: query })}
               />
             </div>
+            <button
+              onClick={() => {
+                setShowCcBcc((prev) => ({ ...prev, cc: false }));
+                setSelectedCc([]);
+              }}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-
-          <hr className="mt-3 border-gray-300" />
         </div>
       )}
 
-
-
-
-
       {/* --- BCC Field --- */}
       {showCcBcc.bcc && (
-
-        <div className="px-4 py-2">
+        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
           <div className=" flex items-center gap-3">
-            <span className="font-medium"> {t("inbox.bcc")}:</span>
-            <SearchableDropdown
-              options={dropdownOptions}
-              value={selectedBcc}
-              onChange={(val) => setSelectedBcc(val as EmailOption[])}
-              placeholder=""
-              multiple={true}
-              onSearch={(query) => fetchContactEmails({ search: query })}
-            />
+            <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.bcc")}:</span>
+            <div className="flex-1">
+              <SearchableDropdown
+                options={dropdownOptions}
+                value={selectedBcc}
+                onChange={(val) => setSelectedBcc(val as EmailOption[])}
+                placeholder=""
+                multiple={true}
+                onSearch={(query) => fetchContactEmails({ search: query })}
+              />
+            </div>
+            <button
+              onClick={() => {
+                setShowCcBcc((prev) => ({ ...prev, bcc: false }));
+                setSelectedBcc([]);
+              }}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <hr className="mt-3 border-gray-300" />
         </div>
       )}
 
 
       {/* --- Subject --- */}
-      <div className="px-4 py-3">
+      <div className="px-4 py-3 border-b-2 pb-2 mx-4 border-gray-100">
         <input
           type="text"
           placeholder={t("inbox.placeholder_subject")}
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="w-full outline-none text-sm text-gray-900 placeholder-gray-400"
+          className="w-full outline-none text-sm text-gray-900 placeholder-gray-400 bg-transparent border-none focus:ring-0"
           disabled={isSending}
         />
-        <hr className="mt-3 border-gray-300" />
       </div>
 
       {/* --- Email Body --- */}
       <div
         ref={textRef}
         contentEditable={!isSending}
-        className="px-4 py-3 border-b outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto"
+        className="mx-4 mt-4 px-2 py-2 border rounded-md outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none whitespace-pre-wrap break-words"
+        suppressContentEditableWarning
+        data-placeholder={t("contact.details.email_box.body_text")}
       ></div>
 
 

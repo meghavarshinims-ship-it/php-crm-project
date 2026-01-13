@@ -38,6 +38,7 @@ class Integration extends Model
     const PROVIDER_OUTLOOK = 'outlook';
     const PROVIDER_TWILIO = 'twilio';
     const PROVIDER_SENDGRID = 'sendgrid';
+    const PROVIDER_IMAP_SMTP = 'imap_smtp';
 
     /**
      * Get value by provider and key
