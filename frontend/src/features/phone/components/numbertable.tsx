@@ -1,4 +1,4 @@
-import { CirclePlus, MoreHorizontal, Trash2 } from "lucide-react";
+import { CirclePlus, MoreVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -207,7 +207,7 @@ export function NumbersTable() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
-                        <MoreHorizontal className="h-4 w-4" />
+                        <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-40">
@@ -217,10 +217,10 @@ export function NumbersTable() {
                           setSelectedNumber(item.phoneNumber);
                           setOpenDelete(true);
                         }}
-                        className="text-destructive"
+                        className="text-muted-foreground"
                       >
-                        <Trash2 className="w-5 h-5" />
-                        <span className="text-md font-bold ml-2">{t('phone.delete')}</span>
+                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-md font-bold">{t('phone.delete')}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
