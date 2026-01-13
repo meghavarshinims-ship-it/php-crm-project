@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\EmailSequence;
+use App\Http\Resources\EmailSequenceResource;
 use App\Http\Requests\EmailSequenceRequest;
 use App\Http\Requests\EmailSequenceStatusUpdateRequest;
 use Illuminate\Http\Request;
@@ -60,28 +61,28 @@ class EmailSequenceController extends Controller
             ->orderBy($sortBy, $sortOrder)
             ->paginate($limit);
 
-        $translatedData = collect($sequences->items())->map(function ($sequence) use ($lang) {
+        // $translatedData = collect($sequences->items())->map(function ($sequence) use ($lang) {
 
-            // Translate sequence name
-            $sequence->name = DynamicTranslator::auto_translate(
-                $sequence->name,
-                $lang
-            );
+        //     // Translate sequence name
+        //     $sequence->name = DynamicTranslator::auto_translate(
+        //         $sequence->name,
+        //         $lang
+        //     );
 
-            // OPTIONAL: translate trigger event / model if needed
+        //     // OPTIONAL: translate trigger event / model if needed
 
 
-            // ❌ DO NOT translate employee names (best practice)
-            if ($sequence->employee) {
-                $sequence->employee->username =
-                    DynamicTranslator::auto_translate($sequence->employee->username, $lang);
-            }
+        //     // ❌ DO NOT translate employee names (best practice)
+        //     if ($sequence->employee) {
+        //         $sequence->employee->username =
+        //             DynamicTranslator::auto_translate($sequence->employee->username, $lang);
+        //     }
 
-            return $sequence;
-        });
+        //     return $sequence;
+        // });
 
         $data = [
-            'data' => $sequences->items(),   // records
+            'data' => EmailSequenceResource::collection($sequences)->resolve(),
             'pagination' => [
                 'current_page' => $sequences->currentPage(),
                 'last_page'    => $sequences->lastPage(),
@@ -121,7 +122,7 @@ class EmailSequenceController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Email sequence created successfully.',
-            'data' => $sequence
+            'data' => new EmailSequenceResource($sequence)
         ], 201);
     }
 
@@ -133,7 +134,7 @@ class EmailSequenceController extends Controller
         $sequence = EmailSequence::showType($type)->findOrFail($id);
         $responseData = [
             'type' => strtolower($type),
-            'data' => $sequence,
+            'data' => new EmailSequenceResource($sequence),
             'success' => true,
         ];
         if (strtolower($type) === 'sequencestep') {
@@ -158,7 +159,7 @@ class EmailSequenceController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Email sequence updated successfully.',
-            'data' => $sequence
+            'data' => new EmailSequenceResource($sequence)
         ]);
     }
 
@@ -199,7 +200,7 @@ class EmailSequenceController extends Controller
             'success' => true,
             'message' => 'Email sequence status updated successfully.'
                 . ($shouldRecalculate ? ' Recalculation triggered.' : ' No recalculation needed.'),
-            'data' => $sequence
+            'data' => new EmailSequenceResource($sequence)
         ]);
     }
 
@@ -284,7 +285,7 @@ class EmailSequenceController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => "Email sequence {$status} successfully.",
-                'data' => $sequence
+                'data' => new EmailSequenceResource($sequence)
             ]);
         } catch (ModelNotFoundException $e) {
             return response()->json([
@@ -301,10 +302,11 @@ class EmailSequenceController extends Controller
             'data' => ['key' => ['Contacts', 'Opportunities', 'Appointments'], 'data' => $this->emailSequenceService->SequenceModel($lang)],
         ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
-    public function getSequenceModellist($model)
+    public function getSequenceModellist(Request $request,$model)
     {
+        $lang = $request->input('lang','en');
         return $this->emailSequenceService->jsonResponse([
-            'data' => $this->emailSequenceService->SequenceModellist($model),
+            'data' => $this->emailSequenceService->SequenceModellist($model,$lang),
         ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
     public function whatapp($template_id)

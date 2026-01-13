@@ -89,6 +89,32 @@ class CalendarController extends Controller
             return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
         }
     }
+    public function dropdown(Request $request)
+    {
+        try {
+            $lang = $request->get('lang', 'en');
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+                'view' => 'dropdown'
+            ]);
+            $admin_user = 0;
+            if (auth()->user()->role->slug == "super_admin" || auth()->user()->role->slug == "administrator") {
+                $admin_user = 1;
+            }
+
+            if (!$admin_user) {
+                $request->merge(['team_member' => auth()->user()->id]);
+            }
+            $calendars = Calendar::applyFilters($request->all())
+                ->paginateData($limit);
+            
+            return apiResponse(200, "Calendars retrieved successfully", CalendarResource::collection($calendars));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
+        }
+    }
 
     public function getCalendarsDetails(Request $request)
     {

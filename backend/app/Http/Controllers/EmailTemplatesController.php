@@ -20,6 +20,12 @@ public function index(Request $request)
     $lang = $request->input('lang', 'en');
     
     // Force translation if not English, or use request parameter
+    $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
+
+        // ✅ Merge view into request so Resources can read it
+        $request->merge([
+            'view' => $view,
+        ]);
     if ($lang !== 'en' && !$request->has('translation')) {
         $request->merge(['translation' => true]);
     }
@@ -52,8 +58,12 @@ public function index(Request $request)
     /**
      * Display the specified resource.
      */
-    public function show(EmailTemplate $emailTemplate)
+    public function show(Request $request, EmailTemplate $emailTemplate)
     {
+        $view = $request->get('view', 'listEmailTemplate');
+        $request->merge([
+            'view' => $view,
+        ]);
         $emailTemplate = new EmailTemplateResource($emailTemplate);
 
         return apiResponse(200, "Email Template retrived successfully", $emailTemplate);

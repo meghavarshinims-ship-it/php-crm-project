@@ -91,7 +91,7 @@ function ClientDetail() {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
+            <div className="col-span-1 md:col-span-8 xl:col-span-4 lg:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
               <Clientdetailform contactId={contactId} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
@@ -99,7 +99,7 @@ function ClientDetail() {
               <ClientAdditionalInfo contactId={contactId} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
             </div>
 
-            <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4 rounded-xl">
+            <div className="hidden lg:flex col-span-3 xl:col-span-4 lg:col-span-12 h-full overflow-hidden flex-col space-y-4 rounded-xl">
               <ClientActivity contactId={contactId} />
             </div>
           </div>

@@ -23,6 +23,16 @@ class CalendarResource extends JsonResource
     {
         $translate = $request->get('translation', false);
         $lang = $request->get('lang', 'en');
+        $view = $request->get('view', 'detail');
+
+        if ($view === 'dropdown') {
+            return [
+                'id' => $this->id,
+                'name' => $translate
+                    ? DynamicTranslator::auto_translate($this->name, $lang)
+                    : $this->name,
+            ];
+        }
 
         // Timezone logic (unchanged)
         $timezone = null;

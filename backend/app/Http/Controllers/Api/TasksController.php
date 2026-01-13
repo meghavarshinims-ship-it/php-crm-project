@@ -144,16 +144,13 @@ class TasksController extends Controller
                         
                         $task->save();
                         // refresh resource to include updated fields
-                        $taskResource = new TaskResource($task->fresh());
+                        // $taskResource = new TaskResource($task);
                     }
                 }
                 return apiResponse(
                     200,
                     "Task and appointment created successfully",
-                    [
-                        'task' => $taskResource,
-                        'appointment' => $appointmentResult['data']
-                    ]
+                    []
                 );
             }
             return apiResponse(200, "Task created successfully", ['task' => $taskResource]);
@@ -208,8 +205,7 @@ class TasksController extends Controller
                 }
 
         return apiResponse(200, "Task and appointment updated successfully", [
-            'task'        => $taskResource,
-            'appointment' => $appointmentResult['data']
+           
         ]);
     }
 
