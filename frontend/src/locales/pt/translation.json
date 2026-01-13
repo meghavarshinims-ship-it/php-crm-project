@@ -782,6 +782,7 @@
       },
       "email_box": {
         "heading": "Emails Disponíveis",
+        "no_email": "Nenhum e-mail disponível",
         "new_message": "Nova Mensagem",
         "subject": "Assunto",
         "body_text": "Corpo do Texto",
@@ -1305,21 +1306,21 @@
     "dec": "DEZ"
   },
   "month": {
-  "short": {
-    "jan": "Jan",
-    "feb": "Fev",
-    "mar": "Mar",
-    "apr": "Abr",
-    "may": "Mai",
-    "jun": "Jun",
-    "jul": "Jul",
-    "aug": "Ago",
-    "sep": "Set",
-    "oct": "Out",
-    "nov": "Nov",
-    "dec": "Dez"
-  }
-},
+    "short": {
+      "jan": "Jan",
+      "feb": "Fev",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "Mai",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Set",
+      "oct": "Out",
+      "nov": "Nov",
+      "dec": "Dez"
+    }
+  },
   "full_month": {
     "january": "Janeiro",
     "february": "Fevereiro",
@@ -3700,7 +3701,8 @@
     "next": "Seguinte",
     "showing": "A mostrar",
     "results": "resultados",
-    "no_results": "Sem resultados"
+    "no_results": "Sem resultados",
+    "rows_per_page": "Linhas por página"
   },
   "filter": {
     "owner": "Responsável",

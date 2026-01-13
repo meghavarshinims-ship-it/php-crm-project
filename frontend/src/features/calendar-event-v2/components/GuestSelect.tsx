@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { X } from "lucide-react";
 import { getContacts } from "@/api/contact"; // MAKE SURE THIS API RETURNS CONTACT LIST
+import { Popover, PopoverContent, PopoverAnchor } from "@/components/ui/popover";
 import { useTranslation } from "react-i18next";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 
@@ -65,17 +66,18 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
 
     return (
         <div className="w-full relative">
-            <div className="w-full">
-
-                <Input
-                    placeholder={t("calendar.add_guest")}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                />
-
-                {
-                    query && (
-                        <ul className="absolute z-50 mt-1 w-full bg-white shadow rounded-md max-h-52 overflow-auto">
+                <Popover open={!!query} onOpenChange={() => {}} modal={false}>
+                    <PopoverAnchor asChild>
+                        <div className="relative">
+                            <Input
+                                placeholder={t("calendar.add_guest")}
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                            />
+                        </div>
+                    </PopoverAnchor>
+                    <PopoverContent className="p-0 w-[--radix-popover-trigger-width] min-w-[200px]" align="start" onOpenAutoFocus={(e) => e.preventDefault()}>
+                        <ul className="w-full bg-white max-h-52 overflow-auto">
                             {filtered.slice(0, 6).map((c: any) => (
                                 <li
                                     key={c.id}
@@ -86,7 +88,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                                 </li>
                             ))}
 
-                            {isValidEmail(query) && !filtered.find((f) => f.email === query) && (
+                            {isValidEmail(query) && !filtered.find((f: any) => f.email === query) && (
                                 <li
                                     className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
                                     onClick={handleAddExternal}
@@ -101,8 +103,8 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                                 </li>
                             )}
                         </ul>
-                    )
-                }
+                    </PopoverContent>
+                </Popover>
 
                 <div className="flex flex-wrap gap-x-2">
                     {contacts.map((c: any) => (
@@ -131,7 +133,6 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                         </span>
                     ))}
                 </div>
-            </div>
 
             {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
         </div>

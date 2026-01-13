@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
 import { ListView } from './OpportunitiesTable/ListView'
-import { getOpportunity, getPipelines, downloadOpportunity } from '@/api/Opportunity'
+import { getPipelines, downloadOpportunity } from '@/api/Opportunity'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { CirclePlus, Download, EllipsisVertical, Upload } from 'lucide-react'
@@ -24,7 +24,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
@@ -85,7 +85,7 @@ export default function OpportunitiesTable() {
     const setTabsValue = useOpportunitiesStore((state) => state.setTabsValue)
     const viewValue = useOpportunitiesStore((state) => state.viewValue)
     const setViewValue = useOpportunitiesStore((state) => state.setViewValue)
-    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const navigate = useNavigate()
@@ -96,29 +96,17 @@ export default function OpportunitiesTable() {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const { i18n } = useTranslation();
-      const { t } = useTranslation();
+    const { t } = useTranslation();
 
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
 
-    // Fetch opportunities using TanStack Query
-    const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
-        queryKey: ['opportunities',  i18n.language, searchedValue],
-        queryFn: async () => {
-            const opps = await getOpportunity(searchedValue, i18n.language);
-            return opps;
-        },
-        staleTime: 1000 * 60 * 5, // 5 minutes
-        refetchOnWindowFocus: false,
-        placeholderData: keepPreviousData,
-    })
-
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines',  i18n.language],
+        queryKey: ['pipelines', i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines ({}, i18n.language);
+            const pipes = await getPipelines({}, i18n.language);
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -126,13 +114,7 @@ export default function OpportunitiesTable() {
     })
 
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
-
-    // Update store when data changes
-    useEffect(() => {
-        if (opportunitiesData) {
-            setOpportunitiesData(opportunitiesData);
-        }
-    }, [opportunitiesData, setOpportunitiesData]);
+    const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
         if (pipelineData && pipelineData.length > 0) {
@@ -143,42 +125,42 @@ export default function OpportunitiesTable() {
         }
     }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
-    const loading = isLoadingOpportunities || isLoadingPipelines;
+    const loading = isLoadingPipelines;
 
     const handleDirectExport = async (format: 'csv' | 'pdf' = 'csv') => {
-      try {
-        const blob = await downloadOpportunity(
-          {
-            type: format.toUpperCase()
-          },
-          { responseType: "blob" },
-          selectedPipeline,
-          searchedValue.opportunity_name
-        );
-        const mimeType =
-          format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
-        const filename =
-          format === "csv" ? t("import_export.opportunities_csv") : t("import_export.opportunities_pdf");
-   
-        const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", filename);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-   
-        toast.success(
-          t("import_export.export_success", { format: format.toUpperCase() }),
-          { duration: 3000 }
-        )
-      } catch (error) {
-        toast.error(
-          t("import_export.export_failed", { format: format.toUpperCase() }),
-          { duration: 3000 }
-        )
-      }
+        try {
+            const blob = await downloadOpportunity(
+                {
+                    type: format.toUpperCase()
+                },
+                { responseType: "blob" },
+                selectedPipeline,
+                searchedValue.opportunity_name
+            );
+            const mimeType =
+                format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
+            const filename =
+                format === "csv" ? t("import_export.opportunities_csv") : t("import_export.opportunities_pdf");
+
+            const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            toast.success(
+                t("import_export.export_success", { format: format.toUpperCase() }),
+                { duration: 3000 }
+            )
+        } catch (error) {
+            toast.error(
+                t("import_export.export_failed", { format: format.toUpperCase() }),
+                { duration: 3000 }
+            )
+        }
     }
 
     const handleImportExport = (mode: string) => {
@@ -301,7 +283,7 @@ export default function OpportunitiesTable() {
                                     currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                                     onFieldsUpdate={updateFieldsConfiguration}
                                 />
-                                
+
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
@@ -330,8 +312,6 @@ export default function OpportunitiesTable() {
             ) : viewValue === "list" ? (
                 <ListView
                     tabsValue={tabsValue}
-                    opportunitiesData={opportunitiesData}
-                    pipelineData={pipelineData}
                     setViewValue={setViewValue}
                 />
             ) : (

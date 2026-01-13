@@ -30,12 +30,14 @@ type Props = {
     hideLabel?: boolean
     placeholder?: string
     className?: string
+    open?: boolean
 }
 
-const useListTags = (params: any, lang: string) => {
+const useListTags = (params: any, lang: string, options?: any) => {
     return useQuery({
         queryKey: ['tags', params, lang],
         queryFn: async () => getTags(params, lang, "asc"),
+        ...options
     })
 }
 
@@ -47,6 +49,7 @@ export const TagSearch = ({
     required,
     hideLabel = false,
     placeholder = 'Select..',
+    open: controlledOpen,
 }: Props) => {
     const [tagSearch, setTagSearch] = useState('')
     const [selectedTag, setSelectedTag] = useState<{
@@ -54,6 +57,8 @@ export const TagSearch = ({
         value: string
     } | null>(null)
     const { i18n } = useTranslation();
+    const [dropdownOpen, setDropdownOpen] = useState(false)
+    const isDropdownOpen = controlledOpen !== undefined ? controlledOpen : dropdownOpen
 
     const debouncedSearchValue = useDebounce(tagSearch, 500)
 
@@ -63,7 +68,9 @@ export const TagSearch = ({
             limit: 20,
             is_active: 1,
             q: debouncedSearchValue,
-        }, i18n.language)
+        }, i18n.language, {
+            enabled: isDropdownOpen || debouncedSearchValue.length > 0
+        })
 
     useEffect(() => {
         if (!value) {
@@ -71,9 +78,10 @@ export const TagSearch = ({
             return
         }
 
-        const existsInList = tagsResponse?.data?.find(
+        const list = (tagsResponse as any)?.data || (tagsResponse as any)
+        const existsInList = Array.isArray(list) ? list.find(
             (el: any) => el.id?.toString() === value
-        )
+        ) : undefined
 
         if (existsInList) {
             setSelectedTag({
@@ -99,7 +107,7 @@ export const TagSearch = ({
 
     const mergedOptions = () => {
         const searchOptions =
-            tagsResponse?.data?.map((el: any) => ({
+            ((tagsResponse as any)?.data || (tagsResponse as any))?.map((el: any) => ({
                 label: el.name ?? 'Unknown',
                 value: el.id?.toString(),
             })) ?? []
@@ -140,6 +148,8 @@ export const TagSearch = ({
                 searchResults={mergedOptions()}
                 isLoading={tagLoading}
                 debounceMs={300}
+                open={isDropdownOpen}
+                onOpenChange={setDropdownOpen}
             />
 
             {errorMessage && (
@@ -161,12 +171,13 @@ export const TagMultiSelect = ({
     hideLabel = false,
     placeholder = 'Select..',
     className,
+    open: controlledOpen,
 }: Props) => {
     const [tagSearch, setTagSearch] = useState('')
     const [cachedTags, setCachedTags] = useState<
         Map<string, { label: string; value: string }>
     >(new Map())
-    const [open, setOpen] = useState(false)
+    const [open, setOpen] = useState(false) // Dialog open
     const [newTag, setNewTag] = useState("")
     const [error, setError] = useState("")
     const [localTags, setLocalTags] = useState([])
@@ -177,16 +188,22 @@ export const TagMultiSelect = ({
     const debouncedSearchValue = useDebounce(tagSearch, 500)
     const queryClient = useQueryClient();
 
+    // Dropdown open state
+    const [dropdownOpen, setDropdownOpen] = useState(false)
+    const isDropdownOpen = controlledOpen !== undefined ? controlledOpen : dropdownOpen
+
     const { data: tagsResponse, isLoading: tagLoading } =
         useListTags({
             page: 1,
             limit: 20,
             q: debouncedSearchValue,
-        }, i18n.language)
+        }, i18n.language, {
+            enabled: isDropdownOpen || debouncedSearchValue.length > 0
+        })
 
     const searchOptions = useMemo(
         () =>
-            tagsResponse?.map((el: any) => ({
+            ((tagsResponse as any)?.data || (tagsResponse as any))?.map((el: any) => ({
                 label: el.name ?? 'Unknown',
                 value: el.id?.toString(),
             })) ?? [],
@@ -345,13 +362,15 @@ export const TagMultiSelect = ({
                 searchResults={mergedOptions}
                 isLoading={tagLoading}
                 debounceMs={300}
+                open={isDropdownOpen}
+                onOpenChange={setDropdownOpen}
             />
 
             {errorMessage && (
                 <p className="text-destructive mt-1 text-xs">{errorMessage}</p>
             )}
-            <Dialog 
-                open={open} 
+            <Dialog
+                open={open}
                 onOpenChange={(isOpen) => {
                     setOpen(isOpen)
                     if (!isOpen) {

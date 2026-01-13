@@ -83,8 +83,8 @@ export function CustomFooter() {
               disabled={page === '...'}
               onClick={() => typeof page === 'number' && setPage(page)}
               className={`h-8 w-8 rounded-md ${page === globalPageState
-                  ? 'bg-[var(--crm-btn-color)] text-black'
-                  : ''
+                ? 'bg-[var(--crm-btn-color)] text-black'
+                : ''
                 }`}
             >
               {page}
@@ -117,6 +117,7 @@ export function CommonTable<TData extends RowData>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    manualPagination: true, // ✅ Fix: Assume data is for current page only
   })
 
   const handleOpenEditDialog = (id: any, contact_id: any) => {

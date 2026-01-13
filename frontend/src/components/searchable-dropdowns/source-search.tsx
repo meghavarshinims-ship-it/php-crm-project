@@ -29,14 +29,16 @@ type Props = {
   label?: string | ReactNode
   required?: boolean
   onSourceAdd?: () => void
+  open?: boolean
 }
 
-const useListSources = (params: any) => {
+const useListSources = (params: any, options?: any) => {
   const { i18n } = useTranslation();
 
   return useQuery({
     queryKey: ['sources', params, i18n.language],
     queryFn: async () => getSourcesBySearch(params, i18n.language),
+    ...options
   })
 }
 
@@ -52,17 +54,25 @@ export const SourceSearch = ({
   label,
   required,
   onSourceAdd,
+  open: controlledOpen,
 }: Props) => {
   const [sourceSearch, setSourceSearch] = useState('')
   const [selectedSource, setSelectedSource] = useState<{
     label: string
     value: string
   } | null>(null)
+
+  // Dialog open state for adding new source
   const [open, setOpen] = useState(false)
+
+  // Dropdown open state
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const isDropdownOpen = controlledOpen !== undefined ? controlledOpen : dropdownOpen
+
   const [newSource, setNewSource] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-    const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
@@ -71,6 +81,8 @@ export const SourceSearch = ({
       search: debouncedSearchValue,
       page: 1,
       limit: 20,
+    }, {
+      enabled: isDropdownOpen || debouncedSearchValue.length > 0
     })
 
   const handleAddSource = async () => {
@@ -82,19 +94,19 @@ export const SourceSearch = ({
     }
 
     if (trimmedSource.length > 25) {
-        setError(t("contact.tags_max_length"))
-        return
+      setError(t("contact.tags_max_length"))
+      return
     }
 
     try {
       setLoading(true)
       setError('')
       const response = await createSource({ name: newSource, status: 'active' })
-      
+
       // Update selected source with newly created source
       const newSourceId = response.id || response.name || newSource
       onValueChange(newSourceId.toString())
-      
+
       setNewSource('')
       resetDialog()
       setOpen(false)
@@ -189,7 +201,7 @@ export const SourceSearch = ({
           onClick={() => setOpen(true)}
         />
       </div>
-      
+
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
@@ -204,8 +216,10 @@ export const SourceSearch = ({
         searchResults={mergedOptions()}
         isLoading={sourcesLoading}
         debounceMs={300}
+        open={isDropdownOpen}
+        onOpenChange={setDropdownOpen}
       />
-      
+
       {errorMessage && (
         <div className='flex items-center gap-1 mt-1'>
           <AlertCircle className='h-4 w-4 text-destructive' />
@@ -247,11 +261,10 @@ export const SourceSearch = ({
                   handleAddSource()
                 }
               }}
-              className={`${
-                error
-                  ? 'border-red-500 focus-visible:ring-red-500'
-                  : 'focus-within:ring-2 focus-within:ring-ring/90'
-              }`}
+              className={`${error
+                ? 'border-red-500 focus-visible:ring-red-500'
+                : 'focus-within:ring-2 focus-within:ring-ring/90'
+                }`}
             />
 
             {error && <p className='text-red-500 text-xs -mt-2'>{error}</p>}
@@ -274,7 +287,7 @@ export const SourceSearch = ({
               className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
               disabled={loading}
             >
-              { loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
+              {loading ? t("contact.details.task_tab.adding") : t("contact.add_tag")}
             </Button>
           </DialogFooter>
         </DialogContent>

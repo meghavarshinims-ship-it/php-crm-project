@@ -172,9 +172,9 @@ const EmployeeListView = () => {
                     filters?.status === "Active"
                         ? 1
                         : filters?.status === "Inactive"
-                        ? 0
-                        : undefined,
-                        lang: i18n.language,
+                            ? 0
+                            : undefined,
+                lang: i18n.language,
             });
 
             setEmployeeData(res.map(mapEmployeeStatus));
@@ -200,7 +200,7 @@ const EmployeeListView = () => {
         fetchEmployees();
     }, [i18n.language]);
 
-    
+
     const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1];
     const employeeColumns = getEmployeeColumns({
         selectedRows,
@@ -214,7 +214,7 @@ const EmployeeListView = () => {
         columns: employeeColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-       
+        manualPagination: true,
     });
 
     // ✅ Show skeleton only on initial load
@@ -265,7 +265,7 @@ const EmployeeListView = () => {
                 page={page}
                 setPage={(p) => {
                     setPage(p);
-                     queryClient.invalidateQueries({
+                    queryClient.invalidateQueries({
                         queryKey: ["employees", "page", p, filters],
                     });
                     const lastPage = useEmployeeStore.getState().metaData?.meta?.last_page ?? 1;
@@ -277,10 +277,11 @@ const EmployeeListView = () => {
                                 q: filters.search || undefined,
                                 is_active: filters.status === "Active" ? 1 :
                                     filters.status === "Inactive" ? 0 : undefined,
+
                                 lang: i18n.language
                             }),
                         });
-                        
+
                     }
                 }}
                 fetchMeta={async (currentFilters) => {
@@ -288,7 +289,8 @@ const EmployeeListView = () => {
                         q: currentFilters?.search || undefined,
                         is_active: currentFilters?.status === "Active" ? 1 :
                             currentFilters?.status === "Inactive" ? 0 : undefined,
-                        lang: i18n.language
+                        lang: i18n.language,
+                        limit: currentFilters?.limit,
                     });
                     if (res?.meta) {
                         setMetaData({ meta: res.meta, links: res.links });
@@ -302,10 +304,11 @@ const EmployeeListView = () => {
                             q: currentFilters?.search || undefined,
                             is_active: currentFilters?.status === "Active" ? 1 :
                                 currentFilters?.status === "Inactive" ? 0 : undefined,
-                            lang: i18n.language
+                            lang: i18n.language,
+                            limit: currentFilters?.limit,
                         });
                         setEmployeeData(res.map(mapEmployeeStatus));
-                        return res;
+                        return { data: res, meta: null, links: null };
                     } finally {
                         setLoading(false);
                     }
