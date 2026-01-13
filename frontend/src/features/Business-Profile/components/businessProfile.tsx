@@ -926,7 +926,7 @@ export const BusinessProfile = () => {
       ) : (
         <>
           <div className='mt-2 p-2'>
-            <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4 mt-1'>
+            <CardContent className='px-3 md:px-4 grid grid-cols-1 sm:grid-cols-2 gap-8 xl:grid-cols-4 mt-1'>
               <div className='col-span-2 flex items-start justify-start'>
                 {/* Crop Dialog */}
                 <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
@@ -1075,7 +1075,7 @@ export const BusinessProfile = () => {
                 </Dialog>
 
                 {/* Logo Display and Upload Section */}
-                <div className='flex items-center gap-10 w-full'>
+                <div className='flex flex-col sm:flex-row items-center gap-4 md:gap-6 lg:gap-10 w-full'>
                   <div className='flex flex-col items-center gap-4 w-full'>
                     <div className=''>
                       <CardTitle className='text-md text-[#111322]'>
@@ -1151,7 +1151,7 @@ export const BusinessProfile = () => {
                     </div>
                   </div>
 
-                  <Separator className='!w-[1px] !h-[240px]' />
+                  <Separator className='!w-[1px] !h-[240px] hidden sm:block' />
 
                   {/* Favicon Display and Upload Section */}
                   <div className='flex flex-col items-center gap-4 w-full'>
@@ -1276,7 +1276,7 @@ export const BusinessProfile = () => {
                   <Input
                     type='email'
                     placeholder={t("bussiness_profile.placeholder_company_email")}
-                    className={` ${emailError ? 'border-red-500' : ''} py-4.5 `}
+                    className={` ${emailError ? '' : ''} py-4.5 `}
                     value={business?.company?.email ?? ''}
                     onChange={handleEmailChange}
                     disabled={!hasAccess}
