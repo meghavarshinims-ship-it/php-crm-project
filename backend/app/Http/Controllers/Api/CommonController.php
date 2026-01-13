@@ -105,7 +105,7 @@ class CommonController extends Controller
             'lang' => $lang,
         ]);
 
-        $countries = Country::orderBy('name')->get();
+        $countries = Country::select('id', 'name')->orderBy('name')->get();
 
         $data = CountryResource::collection($countries);
 
@@ -122,7 +122,7 @@ class CommonController extends Controller
             'translation' => true,
             'lang' => $lang,
         ]);
-        $states = State::where('country_id', $country_id)
+        $states = State::select('id', 'name')->where('country_id', $country_id)
             ->orderBy('name')
             ->get();
 
@@ -141,7 +141,7 @@ class CommonController extends Controller
             'translation' => true,
             'lang' => $lang,
         ]);
-        $cities = City::where('state_id', $state_id)
+        $cities = City::select('id', 'name')->where('state_id', $state_id)
             ->orderBy('name')
             ->get();
 

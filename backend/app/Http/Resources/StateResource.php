@@ -19,9 +19,9 @@ class StateResource extends JsonResource
         $translate = $request->get('translation', false);
         return [
             "id" => $this->id,
-            "country_id" => $this->country_id,
+            // "country_id" => $this->country_id,
             "name" => $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
-            "iso_code" => $this->iso_code,
+            // "iso_code" => $this->iso_code,
         ];
     }
 }

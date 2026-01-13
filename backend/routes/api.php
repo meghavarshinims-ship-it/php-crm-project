@@ -439,6 +439,7 @@ Route::prefix('v1')->group(function () {
         Route::get('thread/{emailLog}', [EmailLogController::class, 'thread']);
 
         Route::apiResource('lead-sources', LeadSourceController::class);
+        Route::get('lead-sources-dropdown', [LeadSourceController::class, 'list']);
         Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -891,6 +892,7 @@ Route::prefix('v1')->group(function () {
 
         // Calendars
         //----------------------------------
+        Route::get('calendars/dropdown', [CalendarController::class, 'dropdown']);
         Route::apiResource("calendars", CalendarController::class);
         Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
@@ -903,6 +905,8 @@ Route::prefix('v1')->group(function () {
 
         //Calendar Appointment
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
+        Route::get('calendar-appointment-list', [CalendarAppointmentController::class, 'list']);
+        Route::get('calendar-appointment/{id}/details', [CalendarAppointmentController::class, 'showDetail']);
               // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 

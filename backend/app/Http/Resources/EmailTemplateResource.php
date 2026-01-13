@@ -24,6 +24,13 @@ class EmailTemplateResource extends JsonResource
         $subjectTranslation = $translate && $this->subject ? DynamicTranslator::auto_translate($this->subject, $lang) : $this->subject;
         $htmlContentTranslation = $translate && $this->html_content ? DynamicTranslator::auto_translate($this->html_content, $lang) : $this->html_content;
         $categoryTranslation = $translate && $this->category ? DynamicTranslator::auto_translate($this->category, $lang) : $this->category;
+        $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
+        if ($view === 'dropdown') {
+            return [
+                "id" => $this->id,
+                "name" => $nameTranslation,
+            ];
+        }
 
         return [
             "id" => $this->id,
@@ -35,9 +42,9 @@ class EmailTemplateResource extends JsonResource
             "updated_by" => new EmployeeResource(
                 $this->createdBy
             ),
-            "emailTemplateFolder" => new EmailTemplateFolderResource(
-                $this->emailTemplateFolder
-            ),
+            // "emailTemplateFolder" => new EmailTemplateFolderResource(
+            //     $this->emailTemplateFolder
+            // ),
             'attachments' => $this->attachments,
             'category' => $categoryTranslation,
         ];
