@@ -24,6 +24,12 @@ class EmailTemplateFolderController extends Controller
                     ]);
         $emailTemplateFolders = EmailTemplateFolder::applyFilters($request->all())
             ->paginateData($limit);
+        $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
+
+        // ✅ Merge view into request so Resources can read it
+        $request->merge([
+            'view' => $view,
+        ]);    
 
         $emailTemplateFolders = EmailTemplateFolderResource::collection($emailTemplateFolders);
 
@@ -52,6 +58,12 @@ public function show(Request $request, EmailTemplateFolder $emailTemplateFolder)
     if ($lang !== 'en' && !$request->has('translation')) {
         $request->merge(['translation' => true]);
     }
+     $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
+
+        // ✅ Merge view into request so Resources can read it
+        $request->merge([
+            'view' => $view,
+        ]);
     
     $emailTemplateFolderResource = new EmailTemplateFolderResource($emailTemplateFolder);
     return apiResponse(200, "Folder retrieved successfully", $emailTemplateFolderResource->toArray($request));

@@ -677,6 +677,7 @@
       },
       "email_box": {
         "heading": "Correos Disponibles",
+        "no_email": "No hay correo electrónico disponible",
         "new_message": "Nuevo Mensaje",
         "subject": "Asunto",
         "body_text": "Cuerpo del Mensaje",
@@ -1215,21 +1216,21 @@
     "december": "Diciembre"
   },
   "month": {
-  "short": {
-    "jan": "Ene",
-    "feb": "Feb",
-    "mar": "Mar",
-    "apr": "Abr",
-    "may": "May",
-    "jun": "Jun",
-    "jul": "Jul",
-    "aug": "Ago",
-    "sep": "Sep",
-    "oct": "Oct",
-    "nov": "Nov",
-    "dec": "Dic"
-  }
-},
+    "short": {
+      "jan": "Ene",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Abr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Ago",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dic"
+    }
+  },
   "sites": {
     "title": "Sitio Web",
     "description": "Cree sitios web para mostrar sus productos y construir una marca confiable",
@@ -3649,7 +3650,8 @@
     "next": "Siguiente",
     "showing": "Mostrando",
     "results": "resultados",
-    "no_results": "Sin resultados"
+    "no_results": "Sin resultados",
+    "rows_per_page": "Filas por página"
   },
   "whatsapp_business": {
     "title": "negocios por WhatsApp",

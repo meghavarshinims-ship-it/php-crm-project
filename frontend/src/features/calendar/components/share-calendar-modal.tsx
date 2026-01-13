@@ -41,8 +41,8 @@ export function ShareCalendarModal({
     >
       <div className='relative w-full max-w-2xl rounded-lg bg-white p-6 shadow-lg'>
         {/* Header */}
-        <div className='mb-6 flex items-center justify-between'>
-          <h2 className='text-2xl font-semibold text-gray-900'>
+        <div className='pb-6 flex items-center justify-between cursor-default'>
+          <h2 className='text-2xl font-semibold text-gray-900 cursor-default'>
             {t('calendar.share_calendar')}
           </h2>
           <Button
@@ -60,23 +60,23 @@ export function ShareCalendarModal({
           <div>
             <Label
               htmlFor='scheduling-link'
-              className='mb-3 block text-base font-medium text-gray-900'
+              className='mb-2 block text-base font-medium text-gray-900 cursor-default'
             >
               {t('calendar.scheduling_link')}
             </Label>
-            <div className='flex gap-3'>
+            <div className='flex flex-col sm:flex-row gap-3'>
               <Input
                 id='scheduling-link'
                 value={isLoading ? '' : URL}
                 readOnly
                 disabled={isLoading}
-                className='flex-1 rounded-lg border-2 border-blue-200 bg-white px-4 py-3 text-blue-600 focus:border-blue-400 focus:ring-0'
+                className='flex-1 rounded-md border-2 border-blue-200 bg-white px-2 sm:px-4 py-2 text-blue-600 focus:border-blue-400 focus:ring-0 h-[36px]'
                 placeholder={isLoading ? t('common.loading') : ''}
               />
               <Button
                 onClick={handleCopy}
                 disabled={isLoading || !data?.data?.custom_url}
-                className='flex min-w-[100px] items-center gap-2 rounded-lg px-6 py-3 font-medium text-white'
+                className='flex min-w-[100px] items-center gap-2 rounded-md px-6 py-3 font-medium text-white'
               >
                 {isLoading ? (
                   <>

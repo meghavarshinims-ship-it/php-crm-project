@@ -24,8 +24,8 @@ const PhoneNumberTableToolbar: React.FC<Props> = ({
     const [searchInput, setSearchInput] = useState(searchedValue);
 
     return (
-        <div className="flex justify-end items-center w-full p-3 gap-3 bg-white">
-            <div className="relative w-[320px]">
+        <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center w-full px-0 sm:px-3 py-3 gap-3 bg-white">
+            <div className="relative w-full sm:w-[320px]">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                     type="text"

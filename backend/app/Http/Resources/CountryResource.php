@@ -15,13 +15,13 @@ class CountryResource extends JsonResource
     public function toArray(Request $request): array
     {
         $lang = $request->get('lang', 'en');
-        $translate = $request->get('translation', false);
+        $translate = $lang == 'en' ? false : $request->get('translation', false);
         
         return [
             "id" => $this->id,
             "name" => $translate ? DynamicTranslator::auto_translate($this->name, $lang) : $this->name,
-            "iso_code" => $this->iso_code,
-            "is_region_support" => $this->is_region_support
+            // "iso_code" => $this->iso_code,
+            // "is_region_support" => $this->is_region_support
         ];
     }
 }

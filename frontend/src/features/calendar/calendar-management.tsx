@@ -145,7 +145,7 @@ export default function CalendarManagement() {
       <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
-          <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-4'>
+          <div className='flex flex-row flex-wrap gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:gap-4'>
             {/* Search */}
             <div className='relative w-full sm:w-80'>
               <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
@@ -161,6 +161,7 @@ export default function CalendarManagement() {
             <FilterDropdown
               label={t('calendar.status')}
               value={statusFilter}
+              className='w-full sm:w-auto'
               onValueChange={setStatusFilter}
               options={[
                 { value: 'All', label: t('calendar.all') },
@@ -173,13 +174,13 @@ export default function CalendarManagement() {
             <FilterDropdown
               label={t('calendar.type')}
               value={typeFilter}
+              className='w-full sm:w-auto'
               onValueChange={setTypeFilter}
               options={[
                 { value: 'All', label: t('calendar.all') },
                 { value: 'Personal', label: t('calendar.personal') },
                 { value: 'Event', label: t('calendar.event') },
               ]}
-              className='w-full sm:w-44'
             />
 
             {/* Owned By Filter */}
@@ -189,7 +190,7 @@ export default function CalendarManagement() {
               placeholder={t('calendar.select_team_member')}
               searchPlaceholder={t('calendar.search_team_members')}
               emptyMessage={t('calendar.no_team_member_found')}
-              className='w-60'
+              className='w-full sm:w-60'
               onSearch={async (value) => {
                 setSearchValue(value)
                 return []
@@ -210,7 +211,7 @@ export default function CalendarManagement() {
                 variant='ghost'
                 size='sm'
                 onClick={clearFilters}
-                className='w-full text-gray-600 hover:text-gray-900 sm:w-auto'
+                className='w-full text-gray-600 hover:text-gray-900 sm:w-auto justify-end sm:justify-center'
               >
                 <X className='mr-1 h-4 w-4' />
                 {t('calendar.clear_filter')}
@@ -420,11 +421,11 @@ export default function CalendarManagement() {
             />
           )}
           {/* Show loading state for pagination */}
-          {(loadingCalendars || isFetchingCalendars) && (
+          {/* {(loadingCalendars || isFetchingCalendars) && (
             <div className='flex items-center justify-center border-t px-4 py-3'>
               <LoaderCircle className='h-4 w-4 animate-spin text-gray-400' />
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </div>
@@ -586,7 +587,7 @@ const TableRow = ({
             {permission.includes('settings.calendar_master.delete') && (
               <Button
                 variant='ghost'
-                className='w-full justify-start text-red-600 hover:text-red-600 hover:bg-red-100'
+                className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
                 size='sm'
                 onClick={() =>
                   handleDeleteCalendar(calendar.id?.toString()).finally(() =>

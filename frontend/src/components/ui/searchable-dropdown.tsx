@@ -37,6 +37,9 @@ export interface SearchableSelectProps {
   allowAdd?: boolean
   addNewLabel?: string
   onAddNew?: (searchQuery: string) => void
+  // Extended props
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export function SearchableSelect({
@@ -54,8 +57,14 @@ export function SearchableSelect({
   allowAdd = false,
   addNewLabel = 'Add new',
   onAddNew,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
 }: SearchableSelectProps) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
   const [isCreating, setIsCreating] = React.useState(false)
@@ -248,11 +257,19 @@ export function SearchableMultiSelect({
   searchResults = [],
   isLoading = false,
   debounceMs = 300,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
 }: Omit<SearchableSelectProps, 'value' | 'onValueChange'> & {
   value?: string[]
   onValueChange?: (value: string[]) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
 

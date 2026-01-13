@@ -16,11 +16,11 @@ class CityResource extends JsonResource
     public function toArray(Request $request): array
     {
         $lang = $request->get('lang', 'en');
-        $translate = $request->get('translation', false);
+        $translate = $lang === 'en' ? false : $request->get('translation', false);
         
         return [
             "id" => $this->id,
-            "state_id" => $this->state_id,
+            // "state_id" => $this->state_id,
             "name" => $translate
                 ? DynamicTranslator::auto_translate($this->name, $lang)
                 : $this->name,

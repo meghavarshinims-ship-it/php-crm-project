@@ -3,6 +3,13 @@ import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 interface Props {
     table: Table<any>;
@@ -17,6 +24,8 @@ interface Props {
         total_contacts?: number;
     };
     isLoading: boolean;
+    limit?: number;
+    setLimit?: (limit: number) => void;
 }
 
 export function DataTableNewPagination({
@@ -27,10 +36,12 @@ export function DataTableNewPagination({
     setOffset,
     meta,
     isLoading,
+    limit,
+    setLimit,
 }: Props) {
     const { t } = useTranslation();
 
-    const perPage = meta?.per_page ?? 10;
+    const perPage = meta?.per_page ?? limit ?? 10;
     const nextCursor = meta?.next_cursor ?? null;
     const prevCursor = meta?.prev_cursor ?? null;
     const totalContacts = meta?.total_contacts;
@@ -47,7 +58,7 @@ export function DataTableNewPagination({
     const showingTo = offset + table.getRowModel().rows.length;
 
     return (
-        <div className="flex items-center justify-between pr-4 py-3 text-sm">
+        <div className="flex flex-col md:flex-row items-center justify-between pr-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
             <div className="flex items-center gap-2">
                 {/* Previous */}
@@ -94,20 +105,47 @@ export function DataTableNewPagination({
                 </Button>
             </div>
 
-            {/* RIGHT */}
-            <div className="text-[#64748B] font-semibold">
-                {isLoading ? (
-                    <div className="flex items-center gap-2">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {t("common.loading")}
+            <div className="flex items-center gap-3">
+                {/* Page Size Selector */}
+                {setLimit && (
+                    <div className="flex items-center gap-2 mr-2">
+                        <span className="text-gray-500 whitespace-nowrap text-xs hidden sm:inline-block">{t("pagination.rows_per_page") ?? "Rows per page"}</span>
+                        <Select
+                            value={String(limit ?? perPage)}
+                            onValueChange={(val) => {
+                                setLimit(Number(val));
+                                setOffset(0);
+                                setCursor(null);
+                            }}
+                        >
+                            <SelectTrigger className="h-[32px] w-[70px]">
+                                <SelectValue placeholder={String(perPage)} />
+                            </SelectTrigger>
+                            <SelectContent side="top">
+                                {[10, 25, 50, 100].map((size) => (
+                                    <SelectItem key={size} value={String(size)}>
+                                        {size}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
-                ) : (
-                    <>
-                        {t("common.showing")} {showingFrom} - {showingTo}
-                        {totalContacts !== undefined && ` ${t("common.of")} ${totalContacts}`}
-                        {` ${t("common.results")}`}
-                    </>
                 )}
+                {/* RIGHT */}
+                <div className="text-[#64748B] font-semibold">
+                    {isLoading ? (
+                        <div className="flex items-center gap-2">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {t("common.loading")}
+                        </div>
+                    ) : (
+                        <>
+                            {t("common.showing")} {showingFrom} - {showingTo}
+                            {totalContacts !== undefined && ` ${t("common.of")} ${totalContacts}`}
+                            {` ${t("common.results")}`}
+                        </>
+                    )}
+                </div>
             </div>
         </div>
     );
