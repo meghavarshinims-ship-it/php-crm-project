@@ -20,6 +20,9 @@
     "search": "Search",
     "confirm": "Confirm",
     "loading": "Loading...",
+    "loading_fields": "Loading fields...",
+    "create": "Create",
+    "creating": "Creating...",
     "name": "Name",
     "city": "City",
     "state": "State",
@@ -2956,6 +2959,8 @@
     },
     "add_opportunity": {
       "header_contact_details": "Contact details",
+      "opportunity_buyer_details": "Buyer Details",
+      "add_new_opportunity": "Add New Opportunity",
       "label_primary": "Primary",
       "label_homeBuilder": "homeBuilder",
       "label_buyer": "Buyer",
