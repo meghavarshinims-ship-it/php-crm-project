@@ -135,6 +135,11 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     const [attachedFileData, setAttachedFileData] = useState([])
     const [bodyText, setBodyText] = useState("")
     const queryClient = useQueryClient()
+    const { t } = useTranslation();
+
+    // profileData is passed as an array of emails strings from ClientAdditionalInfo
+    const hasEmails = Array.isArray(profileData) && profileData.length > 0;
+
     function isRequestEmailObjEmpty(obj: any) {
         return (
             (!obj.contact_id || obj.contact_id === 0) &&
@@ -183,16 +188,7 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
 
         // Append normal fields
         formData.append("to_email", cleanedEmailObj.to_email);
-        // if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
-        //     cleanedEmailObj?.cc.forEach((item: any) => {
-        //         formData.append("cc[]", item);
-        //     });
-        // }
-        // if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
-        //     cleanedEmailObj?.bcc.forEach((item: any) => {
-        //         formData.append("bcc[]", item);
-        //     });
-        // }
+        
         if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
             const ccList = Array.isArray(cleanedEmailObj.cc)
                 ? cleanedEmailObj.cc
@@ -219,8 +215,6 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                 })
         }
 
-        // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
-        // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
         formData.append("subject", cleanedEmailObj.subject);
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
@@ -266,13 +260,10 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
     };
 
     useEffect(() => {
-        if (profileData?.toEmail) {
-            setRequestEmailObj({ ...requestEmailObj, to_email: profileData.toEmail })
+        if (Array.isArray(profileData) && profileData.length > 0 && !requestEmailObj.to_email) {
+             setRequestEmailObj(prev => ({...prev, to_email: profileData[0]}));
         }
-        if (profileData?.emails) {
-
-        }
-    }, [profileData.emails])
+    }, [profileData, requestEmailObj.to_email])
 
     useEffect(() => {
         const loadFromEmail = async () => {
@@ -299,7 +290,6 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
         loadFromEmail()
     }, [])
 
-    const { t } = useTranslation();
     return (
         <div className="flex flex-col gap-4">
             <p className="font-semibold text-sm bg-gray-100 p-2 rounded-md">{t("contact.details.email_box.new_message")}</p>
@@ -352,10 +342,32 @@ const EmailModel = ({ contact_id, profileData, onCloseEmail }: { contact_id: num
                     <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
                         To:
                     </span>
-                    <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    {hasEmails ? (
+                        <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    ) : (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled
+                            className="w-full flex justify-start text-gray-500 bg-gray-50 cursor-not-allowed opacity-100"
+                        >
+                           {t("contact.details.email_box.no_email")}
+                        </Button>
+                    )}
                     <div className="w-1/6 flex items-start gap-5">
-                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                        <p 
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                            onClick={() => hasEmails && setCcToggle(!ccToggle)}
+                        >
+                            Cc
+                        </p>
+                        <p 
+                            className={`text-muted-foreground ${!hasEmails ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:text-gray-800'}`} 
+                            onClick={() => hasEmails && setBccToggle(!bccToggle)}
+                        >
+                            Bcc
+                        </p>
                     </div>
                 </div>
             </div>

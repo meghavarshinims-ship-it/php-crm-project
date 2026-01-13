@@ -800,6 +800,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
     // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
+    const hasEmails = Array.isArray(profileData) && profileData.length > 0;
+
     function isRequestEmailObjEmpty(obj: any) {
         return (
             (!obj.contact_id || obj.contact_id === 0) &&
@@ -966,6 +968,13 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         }
     }, [profileData?.toEmail])
 
+    // Auto-select email if available
+    useEffect(() => {
+        if (hasEmails && !requestEmailObj.to_email && profileData.length > 0) {
+            setRequestEmailObj(prev => ({ ...prev, to_email: profileData[0] }));
+        }
+    }, [hasEmails, profileData, requestEmailObj.to_email]);
+
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -1044,10 +1053,35 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     <span className="text-sm text-gray-500 whitespace-nowrap mr-4">
                         {t("contact.details.sms.to")}:
                     </span>
-                    <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    {hasEmails ? (
+                        <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
+                    ) : (
+                        <Button
+                                disabled
+                                variant="outline"
+                                size="sm"
+                                className="w-full flex justify-start text-muted-foreground bg-gray-100 opacity-50 cursor-not-allowed"
+                            >
+                                {t("contact.details.email_box.no_email")}
+                        </Button>
+                    )}
                     <div className="flex items-start gap-5">
-                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>{t("opportunity.email.cc")}</p>
-                        <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>{t("opportunity.email.bcc")}</p>
+                       <p 
+                            className={`text-muted-foreground cursor-pointer ${
+                                !hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
+                            }`} 
+                            onClick={hasEmails ? () => setCcToggle(!ccToggle) : undefined}
+                        >
+                            {t("opportunity.email.cc")}
+                        </p>
+                        <p 
+                            className={`text-muted-foreground cursor-pointer ${
+                                !hasEmails ? "opacity-50 cursor-not-allowed" : "hover:text-gray-800"
+                            }`}
+                            onClick={hasEmails ? () => setBccToggle(!bccToggle) : undefined}
+                        >
+                            {t("opportunity.email.bcc")}
+                        </p>
                     </div>
                 </div>
             </div>
