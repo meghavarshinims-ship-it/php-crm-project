@@ -14,10 +14,52 @@ class CalendarAppointmentResource extends JsonResource
      *
      * @return array<string, mixed>
      */
+    protected $view;
+
+    public function __construct($resource, $view = '')
+    {
+        parent::__construct($resource);
+        $this->view = $view;
+    }
+
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
     public function toArray($request)
     {
-        $lang = $request->get('lang', 'en');
+         $lang = $request->get('lang', 'en');
         $translate = $request->get('translation', false);
+        if ($this->view == 'list') {
+            return [
+                'id'                => $this->id,
+                'calendar_id'       => $this->calendar_id,
+                'appointment_title' => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
+                'appointment_color' => $this->appointment_color,
+                'start_time'        => $this->start_time,
+                'end_time'          => $this->end_time,
+                'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
+            ];
+        }
+
+        if ($this->view == 'detail') {
+            return [
+                'id'                      => $this->id,
+                'calendar_id'             => $this->calendar_id,
+                'guest_list'              => $this->guest_list,
+                'appointment_color'       => $this->appointment_color,
+                'start_time'              => $this->start_time,
+                'end_time'                => $this->end_time,
+                'additional_info'         => !empty($this->additional_info) ? DynamicTranslator::auto_translate($this->additional_info, $lang) : $this->additional_info,
+                'reminder_before_minutes' => $this->reminder_before_minutes,
+                'user_timezone'           => $this->user_timezone,
+                'meeting_location'        => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
+                'appointment_title'       => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
+            ];
+        }
+        
+       
         
         // Get calendar timezone or fallback to app timezone
         $calendarTimezone = optional($this->calendar->timezone)->name ?? config('app.timezone');
@@ -75,13 +117,11 @@ class CalendarAppointmentResource extends JsonResource
             return [
                 'id'                => $this->id,
                 'calendar_id'       => $this->calendar_id,
-                'first_name'        => $this->first_name,
-                'last_name'         => $this->last_name,
-                'email'             => $this->email,
-                'phone'             => $this->phone,
                 'appointment_title' => $this->appointment_title,
                 'status'            => $this->status,
-
+                'phone' =>$this->phone,
+                 'first_name' =>$this->first_name,
+                 'email' =>$this->email,
                 // Use refactorDateTimezone function
                 'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
                 'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),

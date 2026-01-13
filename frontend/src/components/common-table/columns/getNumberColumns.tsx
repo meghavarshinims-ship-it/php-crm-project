@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { EllipsisVertical } from "lucide-react";
+import { Check, EllipsisVertical, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import Warning from "@/assets/whatsappNumber/warning.svg";
@@ -56,7 +56,7 @@ export const getNumberColumns = ({
             accessorKey: "company",
             header: () => (
                 <div className="font-semibold flex items-center gap-2 w-[180px]">
-                    {t("phone.name")} <img src={Warning} alt="Warning" className="w-4 h-4" />
+                    {t("phone.name")} <img src={Warning} alt="Warning" className="w-4 h-4 hidden" />
                 </div>
             ),
             cell: ({ row }) => {
@@ -82,7 +82,7 @@ export const getNumberColumns = ({
             accessorKey: "messagingLimit",
             header: () => (
                 <div className="font-semibold text-center flex items-center gap-2 w-[180px]">
-                    {t("phone.name")} <img src={Warning} alt="Warning" className="w-4 h-4" />
+                    {t("phone.message_limit")} <img src={Warning} alt="Warning" className="w-4 h-4 hidden" />
                 </div>
             ),
             cell: ({ row }) => <div className="text-start">{row.original.messagingLimit}</div>,
@@ -144,6 +144,7 @@ export const getNumberColumns = ({
                                             className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                             onClick={() => onActivate(row.original.id, row.original.status)}
                                         >
+                                            <Check className="w-5 h-5 text-muted-foreground" />
                                             {t("phone.activate")}
                                         </button>
                                     )}
@@ -152,6 +153,7 @@ export const getNumberColumns = ({
                                             className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                             onClick={() => onActivate(row.original.id, row.original.status)}
                                         >
+                                            <X className="w-5 h-5 text-muted-foreground" />
                                             {t("phone.deactivate")}
                                         </button>
                                     )}
@@ -159,6 +161,7 @@ export const getNumberColumns = ({
                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-semibold text-[#64748B]"
                                         onClick={() => setConfirmOpen(true)}
                                     >
+                                        <Trash2 className="w-5 h-5 text-muted-foreground" />
                                         {deleting ? t("common.deleting") : t("common.delete")}
                                     </button>
                                 </div>

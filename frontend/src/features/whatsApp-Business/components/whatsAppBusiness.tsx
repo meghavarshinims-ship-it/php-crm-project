@@ -29,7 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useNavigate, useParams, } from '@tanstack/react-router';
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { Check, MoreVertical, Search, TrendingUp } from "lucide-react";
+import { Check, MoreVertical, PencilLine, Search, Trash2, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import AddPhoneNumberDialog from "./Addphonenumber";
@@ -114,9 +114,9 @@ export const PhoneNumberListView = () => {
         try {
             await deleteWhatsappPhoneNumber(id);
             setData((prev) => prev.filter((row) => row.id !== id));
-            toast.success(t('whatsapp.phone_deleted_successfully'));
+            toast.success(t('whatsapp.phone_deleted_successfully'), { duration: 3000 });
         } catch (err) {
-            toast.error(t('whatsapp.failed_to_delete_phone'));
+            toast.error(t('whatsapp.failed_to_delete_phone'), { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -148,9 +148,9 @@ export const PhoneNumberListView = () => {
                 );
             }
 
-            toast.success(t(`whatsapp.phone_${newStatus === 1 ? 'activated' : 'deactivated'}_successfully`));
+            toast.success(t(`whatsapp.phone_${newStatus === 1 ? 'activated' : 'deactivated'}_successfully`), { duration: 3000 });
         } catch (err) {
-            toast.error(t('whatsapp.failed_to_update_phone_status'));
+            toast.error(t('whatsapp.failed_to_update_phone_status'), { duration: 3000 });
         }
     };
 
@@ -215,7 +215,7 @@ const fetchData = async () => {
                 toast.error(`No results found for "${query}"`, { duration: 3000 });
             }
         } catch (error) {
-                toast.error(t('whatsapp.failed_to_search_phone_numbers'));
+                toast.error(t('whatsapp.failed_to_search_phone_numbers'), { duration: 3000 });
         } finally {
             setLoading(false);
         }
@@ -266,7 +266,7 @@ const fetchData = async () => {
                     </Card>
                 ) : (
                     <>
-                        <CommonTable columns={phoneColumns} data={data} />
+                        <CommonTable columns={phoneColumns} data={data} disableRowClick/>
                         {data.length > 0 && (
                             <DataTableNewPagination
                                 table={table}
@@ -444,7 +444,7 @@ export const WhatsAppBusiness = () => {
             toast.success(t('whatsapp.template_deleted_successfully'), { duration: 3000 });
         } catch (error: any) {
             console.error('Error deleting template:', error);
-            toast.error(t('whatsapp.failed_to_delete_template'));
+            toast.error(t('whatsapp.failed_to_delete_template'), { duration: 3000 });
         }
     }
 
@@ -481,7 +481,7 @@ export const WhatsAppBusiness = () => {
             setTemplates(Array.isArray(data) ? data : []);
         } catch (error: any) {
             console.error('Error searching templates:', error);
-            toast.error(t('whatsapp.failed_to_search_templates'));
+            toast.error(t('whatsapp.failed_to_search_templates'), { duration: 3000 });
             setTemplates([]);
         } finally {
             setTemplatesLoading(false);
@@ -502,17 +502,17 @@ export const WhatsAppBusiness = () => {
             const data = await getAllWhatsappTemplates(i18n.language);
             setTemplates(Array.isArray(data) ? data : []);
 
-            toast.success(t('whatsapp.templates_synced_successfully'));
+            toast.success(t('whatsapp.templates_synced_successfully'), { duration: 3000 });
         } catch (error: any) {
             console.error('Error syncing templates:', error);
-            toast.error(t('whatsapp.failed_to_sync_templates'));
+            toast.error(t('whatsapp.failed_to_sync_templates'), { duration: 3000 });
         } finally {
             setTemplatesLoading(false);
         }
     };
 
     return (
-        <main className="-translate-y-5">
+        <main className="-translate-y-3 sm:-translate-y-5 px-2">
             <Dialog
                 open={tokenDialogOpen}
                 onOpenChange={(isOpen) => {
@@ -540,7 +540,7 @@ export const WhatsAppBusiness = () => {
             </Dialog>
 
             {/* Header with Updated Message Analytics */}
-            <div className="border-b bg-white p-4 sm:p-6">
+            <div className="border-b bg-white p-2 sm:p-4">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="">
                         <h1 className="text-md  font-semibold">{accountName}</h1>
@@ -603,10 +603,10 @@ export const WhatsAppBusiness = () => {
             {/* Tabs */}
             <div className="flex flex-col gap-4 mb-6">
                 <Tabs defaultValue="numbers" className="w-full">
-                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-b">
+                    <TabsList className="w-full bg-white grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 border-b">
                         <TabsTrigger
                             value="numbers"
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 text-xs
                                 data-[state=active]:text-blue-600
                                 data-[state=active]:after:content-['']
                                 data-[state=active]:after:absolute
@@ -620,35 +620,35 @@ export const WhatsAppBusiness = () => {
                         </TabsTrigger>
                         <TabsTrigger
                             value="templates"
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 "
+                            className="flex items-center p-2 relative px-4 py-3 text-xs text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 "
                         >
                             {t('whatsapp.templates')}
-                            <span className="ml-1 rounded bg-blue-50  px-2 py-0.5 text-xs text-blue-600">
-                                {templates.length} {t('whatsapp.templates')}
+                            <span className="ml-1 rounded bg-blue-50  px-2 py-0.5 text-xs text-blue-600 flex gap-2">
+                                {templates.length} <span className="hidden sm:block">{t('whatsapp.templates')}</span>
                             </span>
                         </TabsTrigger>
                     </TabsList>
 
-                    <TabsContent value="numbers" className="pt-4">
+                    <TabsContent value="numbers" className="pt-0">
                         <PhoneNumberListView />
                     </TabsContent>
 
                     <TabsContent value="templates" className="p-4">
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
-                            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
+                        <div className="flex flex-col lg:flex-row items-start lg:items-center md:justify-between gap-3 lg:gap-4 w-full mb-4 lg:mb-6">
+                            <div className="relative w-full max-w-xs">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input
                                     type="text"
                                     placeholder={t('whatsapp.search_templates')}
-                                    className="pl-9 w-full"
+                                    className="pl-9 w-full sm:sm:w-[300px]"
                                     value={searchValue}
                                     onChange={handleSearchChange}
                                     onKeyDown={handleKeyDown}
                                 />
                             </div>
-                            <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
+                            <div className="flex flex-col sm:flex-row gap-3 sm:gap-3 w-full justify-end">
                                 <Button
-                                    className="bg-gray-600 hover:bg-gray-700 text-white "
+                                    className="bg-gray-600 hover:bg-gray-700 text-white text-xs xl:text-sm"
                                     onClick={handleSyncTemplates}
                                     disabled={templatesLoading}
                                 >
@@ -656,7 +656,7 @@ export const WhatsAppBusiness = () => {
                                     {templatesLoading ? t('whatsapp.syncing') : t('whatsapp.sync_templates_from_facebook')}
                                 </Button>
                                 <Button
-                                    className=" text-white "
+                                    className=" text-white text-xs xl:text-sm"
                                     onClick={handleCreateTemplate}
                                 >
                                     <img src={plusIcon} alt="plusIcon" /> {t('whatsapp.create_template')}
@@ -679,7 +679,7 @@ export const WhatsAppBusiness = () => {
                                         key={idx}
                                         className="flex flex-col  justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
                                     >
-                                        <CardHeader className="relative">
+                                        <CardHeader className="relative px-4 sm:px-5">
                                             <div className="flex justify-between items-start">
                                                 <div className="flex-1 min-w-0">
                                                     {tpl.components?.map(
@@ -714,15 +714,19 @@ export const WhatsAppBusiness = () => {
                                                         </button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>{t('whatsapp.edit')}</DropdownMenuItem>
-                                                        <DropdownMenuItem className="text-red-600" onClick={(e) => handleDelete(tpl.id, e)}>
-                                                            {t('whatsapp.delete')}
+                                                        <DropdownMenuItem onClick={() => handleEdit(tpl.id)}>
+                                                            <PencilLine className="w-5 h-5 text-muted-foreground" />
+                                                            <span className="text-sm text-muted-foreground font-medium text-start">{t('whatsapp.edit')}</span>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="" onClick={(e) => handleDelete(tpl.id, e)}>
+                                                            <Trash2 className="w-5 h-5 text-muted-foreground" />
+                                                            <span className="text-sm text-muted-foreground font-medium text-start">{t('whatsapp.delete')}</span>
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </div>
                                         </CardHeader>
-                                        <CardContent className="-translate-y-5 flex-1">
+                                        <CardContent className="-translate-y-5 flex-1 px-4 sm:px-5">
                                             <span
                                                 className={`inline-flex items-center rounded-md text-xs font-medium  p-2 mb-2 
                                                            ${tpl.status === "APPROVED"
@@ -746,7 +750,7 @@ export const WhatsAppBusiness = () => {
                                                 )
                                             }
                                         </CardContent>
-                                        <CardFooter className="">
+                                        <CardFooter className="px-4 sm:px-5">
                                             <Button
                                                 variant="secondary"
                                                 className="ml-auto bg-white text-[#444CE7] hover:bg-[#373DC0] hover:text-white rounded-md px-4"

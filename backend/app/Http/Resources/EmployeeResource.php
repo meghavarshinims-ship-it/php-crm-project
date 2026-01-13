@@ -30,7 +30,10 @@ class EmployeeResource extends JsonResource
         $view = $request->get('view', 'detail');
         if ($view === 'dropdown') {
             return $this->transformDropdown($lang, $translate);
+        }elseif($view === 'listEmailTemplate') {
+            return $this->listEmailTemplate($lang, $translate);
         }
+
         if ($this->view == 'list') {
             // List view with translation
             return [
@@ -207,6 +210,25 @@ class EmployeeResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $fullName,
+        ];
+    }
+    private function listEmailTemplate(string $lang, bool $translate): array
+    {
+        $firstName = $this->first_name ?? '';
+        $lastName = $this->last_name ?? '';
+
+        // Build full name
+        $fullName = trim("{$firstName} {$lastName}");
+
+        // Translate if needed
+        if ($translate && $fullName && $lang !== 'en') {
+            $fullName = DynamicTranslator::auto_translate($fullName, $lang);
+        }
+
+        return [
+            'id' => $this->id,
+            'first_name' => $fullName,
+            // 'email' => $this->work_email,
         ];
     }
 }

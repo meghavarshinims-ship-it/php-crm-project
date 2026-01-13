@@ -74,6 +74,52 @@ class CalendarAppointmentController extends Controller
         }
     }
 
+    public function list(Request $request)
+    {
+        try {
+            $lang = $request->get('lang', 'en');
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+            ]);
+
+            $user = auth()->user();
+            $roleSlug = $user->role->slug ?? null;
+
+            $limit = $request->get('limit', 1000000);
+            $view = 'list';
+
+            // Select only necessary columns
+            $query = CalendarAppointment::select([
+                'id',
+                'calendar_id',
+                'appointment_title',
+                'appointment_color', // Ensure this column is selected
+                'start_time',
+                'end_time',
+                'meeting_location',
+                'team_member' // Needed for role check
+            ])
+            ->applyFilters($request->all())
+            ->latest('start_time'); // More specific sorting
+
+            if (!in_array($roleSlug, ['administrator', 'super_admin'])) {
+                $query->where('team_member', $user->id);
+            }
+
+            // No need for eager loading relationships in list view as per Resource structure
+            $appointments = $query->paginate($limit);
+
+            $appointments->getCollection()->transform(function ($item) use ($view) {
+                return new CalendarAppointmentResource($item, $view);
+            });
+
+            return apiResponse(200, "Calendar appointments list retrieved successfully", $appointments);
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to retrieve appointments list: " . $e->getMessage());
+        }
+    }
+
     /**
      * Book an appointment.
      */
@@ -748,6 +794,30 @@ class CalendarAppointmentController extends Controller
     {
         try {
             return apiResponse(200, "Appointment retrieved successfully", new CalendarAppointmentResource($appointment));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to retrieve appointment: " . $e->getMessage());
+        }
+    }
+
+    public function showDetail(Request $request,$id)
+    {
+        try {
+            $appointment = CalendarAppointment::select([
+                'id',
+                'calendar_id',
+                'guest_list',
+                'appointment_color',
+                'start_time',
+                'end_time',
+                'additional_info',
+                'reminder_before_minutes',
+                'user_timezone',
+                'meeting_location',
+                'appointment_title',
+            ])->findOrFail($id);
+
+            return apiResponse(200, "Appointment retrieved successfully", new CalendarAppointmentResource($appointment, 'detail'));
+
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to retrieve appointment: " . $e->getMessage());
         }

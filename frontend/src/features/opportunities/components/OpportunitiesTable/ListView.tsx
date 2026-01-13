@@ -19,16 +19,16 @@ export function ListViewSkeleton() {
     return (
         <div className="space-y-4 animate-pulse">
             {/* Toolbar */}
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
                 <div className="h-6 w-40 bg-gray-200 rounded" />
                 <div className="h-6 w-20 bg-gray-200 rounded" />
-            </div>
+            </div> */}
 
             {/* Table */}
             <div className="border rounded-lg overflow-hidden">
                 {/* Table Header */}
                 <div className="flex justify-between bg-gray-50 p-3">
-                    {Array.from({ length: 4 }).map((_, i) => (
+                    {Array.from({ length: 5 }).map((_, i) => (
                         <div
                             key={i}
                             className="h-4 w-24 bg-gray-200 rounded"
@@ -37,12 +37,12 @@ export function ListViewSkeleton() {
                 </div>
 
                 {/* Table Rows */}
-                {Array.from({ length: 6 }).map((_, rowIdx) => (
+                {Array.from({ length: 12 }).map((_, rowIdx) => (
                     <div
                         key={rowIdx}
-                        className="flex justify-between items-center p-3 border-t"
+                        className="flex justify-between items-center p-4 border-t"
                     >
-                        {Array.from({ length: 4 }).map((_, colIdx) => (
+                        {Array.from({ length: 5 }).map((_, colIdx) => (
                             <div
                                 key={colIdx}
                                 className="h-4 w-24 bg-gray-200 rounded"
@@ -53,7 +53,7 @@ export function ListViewSkeleton() {
             </div>
 
             {/* Pagination */}
-            <div className="flex justify-between items-center mt-3">
+            {/* <div className="flex justify-between items-center mt-3">
                 <div className="h-4 w-32 bg-gray-200 rounded" />
                 <div className="flex gap-2">
                     {Array.from({ length: 3 }).map((_, i) => (
@@ -63,7 +63,7 @@ export function ListViewSkeleton() {
                         />
                     ))}
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 }

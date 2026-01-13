@@ -170,7 +170,8 @@ class EmployeeController extends Controller
                     'id',
                     'first_name',
                     'last_name',
-                ]);
+                ])
+                ->withCount('appointments');
 
             /**
              * Role-based access (same logic)
@@ -211,6 +212,7 @@ class EmployeeController extends Controller
                     'name' => $translate
                         ? DynamicTranslator::auto_translate($fullName, $lang)
                         : $fullName,
+                    'calendar_appointments_count' => $e->appointments_count ?? 0,
                 ];
             });
 

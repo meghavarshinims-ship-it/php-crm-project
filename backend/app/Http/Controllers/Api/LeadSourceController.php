@@ -34,6 +34,37 @@ class LeadSourceController extends Controller
             return apiResponse(500, "Failed to fetch lead sources: " . $e->getMessage());
         }
     }
+    public function list(Request $request)
+    {
+        try {
+            $limit = $request->get('limit', config('crm.limit'));
+
+            // Force dropdown & translation flags
+            $request->merge([
+                'translation' => true,
+                'type'        => 'dropdown',
+                'lang'        => $request->get('lang', 'en'),
+            ]);
+
+            $leadSources = LeadSource::query()
+                ->select('id', 'name')
+                ->applyFilters($request->all())
+                ->paginateData($limit);
+
+            return apiResponse(
+                200,
+                'Lead sources retrieved successfully',
+                LeadSourceResource::collection($leadSources)
+            );
+        } catch (\Throwable $e) {
+            return apiResponse(
+                500,
+                'Failed to fetch lead sources',
+                ['error' => $e->getMessage()]
+            );
+        }
+    }
+
 
     /**
      * Store a newly created resource in storage.
@@ -105,5 +136,4 @@ class LeadSourceController extends Controller
             return apiResponse(500, "Failed to update lead source status: " . $e->getMessage());
         }
     }
-
 }

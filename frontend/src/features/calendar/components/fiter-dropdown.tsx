@@ -41,12 +41,12 @@ export function FilterDropdown({
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <div
-        className={`h-9 justify-between rounded-sm border-2 bg-white px-2 shadow-sm ${className} flex items-center hover:bg-gray-50`}
+        className={`h-9 justify-between rounded-md border border-gray-300 bg-white px-2  ${className} flex items-center hover:bg-gray-50`}
       >
         <DropdownMenuTrigger asChild>
           <Button
             variant='outline'
-            className='flex-1 border-0 bg-transparent px-1 py-1 outline-0 hover:bg-gray-50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none'
+            className='flex-1 border-0 bg-transparent px-1 py-1 outline-0 hover:bg-gray-50 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none justify-start sm:justify-center'
           >
             {hasSelection ? (
               // Selected state: label + divider + value + clear button
@@ -92,7 +92,7 @@ export function FilterDropdown({
               onValueChange(option.value)
               setIsOpen(false)
             }}
-            className={value === option.value ? 'text-primary bg-blue-50' : ''}
+            className={value === option.value ? 'text-primary bg-blue-50' : 'hover:bg-blue-50'}
           >
             {option.label}
           </DropdownMenuItem>
