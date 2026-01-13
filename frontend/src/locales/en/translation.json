@@ -398,7 +398,7 @@
     "friendly_name": "Friendly Name",
     "capabilities": "Capabilities",
     "action": "Action",
-    "add_number": "Add number",
+    "add_number": "Add Number",
     "buy_phone_number": "Buy Phone Number",
     "no_data_found": "No data found",
     "delete": "Delete",
@@ -785,6 +785,7 @@
       },
       "email_box": {
         "heading": "Available Emails",
+        "no_email": "No email available",
         "new_message": "New Message",
         "subject": "Subject",
         "body_text": "Body Text",
@@ -872,6 +873,7 @@
       "placeholder_last_name": "Enter Last Name",
       "validation_last_name": "Last name is required",
       "validation_last_name_pattern": "Last name can only contain letters and spaces",
+      "validation_email_or_phone": "Either Email Address or Primary Number is required",
       "email": "Email Address",
       "validation_email": "Email is required",
       "validation_email_pattern": "Please enter a valid email address",
@@ -1122,7 +1124,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "update": "Update",
-    "create_appointment_success": "Appointment updated successfully",
+    "create_appointment_success": "Appointment added successfully",
     "update_appointment_success": "Appointment updated successfully",
     "appointment_upate_error": "Failed to update appointment",
     "appointment_create_error": "Failed to create appointment",
@@ -1180,7 +1182,7 @@
     "duplicate": "Duplicate",
     "archive": "Archive",
     "unarchive": "Unarchive",
-    "deactivate": "Deactivate",
+    "deactivate": "Inactivate",
     "activate": "Activate",
     "delete": "Delete",
     "no_data_found": "No data found",
@@ -1321,20 +1323,20 @@
     "november": "November",
     "december": "December"
   },
-  "month":{
-    "short":{
-    "jan": "Jan",
-    "feb": "Feb",
-    "mar": "Mar",
-    "apr": "Apr",
-    "may": "May",
-    "jun": "Jun",
-    "jul": "Jul",
-    "aug": "Aug",
-    "sep": "Sep",
-    "oct": "Oct",
-    "nov": "Nov",
-    "dec": "Dec"
+  "month": {
+    "short": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
     }
   },
   "sites": {
@@ -1979,7 +1981,7 @@
     "no_data_found": "No data found",
     "search": "Search",
     "search_number_or_company": "Search number or company",
-    "add_number": "Add number",
+    "add_number": "Add Number",
     "loading": "Loading...",
     "configure_phone_number": "Configure Phone Number",
     "phone_number_description": "You can choose a number from the system or use a pre-existing WhatsApp number.",
@@ -3710,7 +3712,8 @@
     "next": "Next",
     "showing": "Showing",
     "results": "results",
-    "no_results": "No results"
+    "no_results": "No results",
+    "rows_per_page": "Rows per page"
   },
   "filter": {
     "owner": "Owner",

@@ -52,13 +52,17 @@ class TaskResource extends JsonResource
                     : null,
                 'attachments' => $this->attachments,
  
-                "agent" => new EmployeeResource(
-                    $this->agent
-                ),
- 
-                "contact" => new ContactResource(
-                    $this->contact
-                ),
+               'contact' => $this->contact ? [
+                    'id'         => $this->contact->id,
+                    'first_name' => $this->contact->first_name,
+                    'profile'    => $this->contact->profile ?? null,
+                ] : null,
+
+                'agent' => $this->agent ? [
+                    'id'         => $this->agent->id,
+                    'first_name' => $this->agent->first_name,
+                    'profile'    => $this->agent->profile ?? null,
+                ] : null,
  
                 // "opportunity" => new OpportunityResource(
                 //     $this->opportunity
@@ -101,13 +105,18 @@ class TaskResource extends JsonResource
                     : null,
                 'attachments' => $this->attachments,
  
-                "agent" => new EmployeeResource(
-                    $this->agent
-                ),
- 
-                "contact" => new ContactResource(
-                    $this->contact
-                ),
+                'contact' => $this->contact ? [
+                    'id'         => $this->contact->id,
+                    'first_name' => $this->contact->first_name,
+                    'profile'    => $this->contact->profile ?? null,
+                ] : null,
+
+                'agent' => $this->agent ? [
+                    'id'         => $this->agent->id,
+                    'first_name' => $this->agent->first_name,
+                    'profile'    => $this->agent->profile ?? null,
+                ] : null,
+            
  
                 // "opportunity" => new OpportunityResource(
                 //     $this->opportunity

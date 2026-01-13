@@ -84,14 +84,14 @@ export default function BillingAccount() {
                 </Button>
               ))}
             </div>
-            <div className='relative md:w-[240px]'>
+            <div className='relative w-full md:w-[240px]'>
               <Search className='absolute top-2.5 left-3 h-4 w-4 text-gray-400' />
               <Input
                 type='text'
                 placeholder={t('billing.search_clients')}
                 value={searchQuery}
                 onChange={handleSearchChange}
-                className='h-[38px] rounded-md pl-9'
+                className='h-[36px] rounded-md pl-9'
               />
             </div>
           </div>

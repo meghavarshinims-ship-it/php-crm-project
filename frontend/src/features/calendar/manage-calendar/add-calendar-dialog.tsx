@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useParams } from '@tanstack/react-router'
-import { Loader, Plus, X } from 'lucide-react'
+import { CirclePlus, Loader, X } from 'lucide-react'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { cn } from '@/lib/utils'
@@ -277,7 +277,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
       <DialogTrigger asChild>
         {permission.includes('settings.calendar_master.add') && (
           <Button>
-            <Plus className='h-4 w-4' />
+            <CirclePlus className='h-4 w-4' />
             {t('calendar.add_calendar')}
           </Button>
         )}
@@ -285,14 +285,14 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
       <DialogContent
         hideClose
-        className='flex max-h-[90vh] w-4xl !max-w-none flex-col p-0 bg-white'
+        className='flex max-h-[90vh] flex-col p-0 bg-white w-[95vw] rounded-2xl md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden'
       >
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
             className='flex max-h-[90vh] flex-col overflow-hidden'
           >
-            <DialogHeader className='flex-shrink-0 px-6 py-4'>
+            <DialogHeader className='flex-shrink-0 px-3 lg:px-6 py-4'>
               <div className='flex items-center justify-between'>
                 <DialogTitle>{t('calendar.create_calendar')}</DialogTitle>
                 <Button
@@ -306,7 +306,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               </div>
             </DialogHeader>
 
-            <div className='min-h-0 flex-1 space-y-8 overflow-y-auto px-6 py-4'>
+            <div className='min-h-0 flex-1 space-y-8 overflow-y-auto px-3 lg:px-6 py-4'>
               {/* Calendar Name and Team Member Row */}
               <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-3'>
                 <FormField
@@ -532,9 +532,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 </div>
 
                 <div className='space-y-4'>
-                  <div className='flex flex-wrap items-start justify-between gap-4'>
+                  <div className='flex flex-col md:flex-row md:flex-wrap items-start justify-between gap-4'>
                     {/* Days of Week */}
-                    <div className='mt-2 flex flex-1 flex-wrap justify-around gap-4'>
+                    <div className='mt-2 flex flex-1 flex-wrap justify-start lg:justify-around gap-2 lg:gap-4'>
                       {weekDays.map(({ key, label }) => (
                         <div key={key} className="flex items-center space-x-2">
                           <Checkbox
@@ -613,17 +613,16 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
               {/* Action Buttons */}
             </div>
-            <DialogFooter className='flex-shrink-0 border-t px-6 py-4'>
-              <div className='flex flex-col gap-3 pt-6 sm:flex-row sm:justify-end'>
+            <DialogFooter className='flex-shrink-0 border-t px-3 lg:px-6 py-4'>
+              <div className='flex flex-col gap-3 pt-2 md:pt-6 sm:flex-row sm:justify-end'>
                 <Button
                   type='button'
                   variant='outline'
-                  size='lg'
                   onClick={handleCancel}
                 >
                   {t('calendar.cancel')}
                 </Button>
-                <Button type='submit' size='lg' disabled={isCreating}>
+                <Button type='submit' disabled={isCreating}>
                   {isCreating && <Loader className='h-4 w-4 animate-spin' />}
                   {t('calendar.submit')}
                 </Button>

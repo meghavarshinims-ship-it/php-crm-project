@@ -249,7 +249,7 @@ export function LeadListPanel({
               </div>
             ) : (
               <div className='mb-2'>
-                <h1 className='text-xl sm:text-[18px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3'>
+                <h1 className='text-xl sm:text-[18px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3 mt-4 md:mt-0 [@media(min-width:768px)_and_(max-width:1024px)]:mt-4'>
                   {format(targetDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') ? t("route_planner.today_appointments") : t("route_planner.scheduled_appointments")}
                 </h1>
 

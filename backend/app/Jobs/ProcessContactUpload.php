@@ -76,8 +76,7 @@ class ProcessContactUpload implements ShouldQueue
         $batchSize = 500;
         $batch = [];
         $processedEmails = [];
-
-       
+        $processedPhones = [];
 
         $uploadType = strtolower($this->upload->type ?? 'Create'); // create, update, create-or-update
 
@@ -105,54 +104,66 @@ class ProcessContactUpload implements ShouldQueue
 
               $warnings=[];
 
-            // Validate EMAIL
-            if (empty($mapped['email'])) {
-              //  $this->logError($rowNumber, $data, "Email is required");
-                continue;
-            }
-            $this->upload->increment('total_rows');
-
-            if (!filter_var($mapped['email'], FILTER_VALIDATE_EMAIL)) {
-                $this->logError($rowNumber, $data, "Invalid email format");
-                continue;
-            }
-
-                    // In-CSV duplicate email
-            if (isset($processedEmails[$mapped['email']])) {
-                $this->logError($rowNumber, $data, "Duplicate email in CSV");
-                continue;
-            }
-
             // -------------------------------
-            // PHONE NUMBER
+            // PHONE NUMBER PARSING FIRST (Needed for validation)
             // -------------------------------
+            $validPhone = null;
             if (!empty($mapped['phone_no'])) {
                 $phone = $mapped['phone_no'];
                 // Ensure it starts with +
                 if (!str_starts_with($phone, '+')) {
                     $this->logError($rowNumber, $data, "Phone Number: '{$phone}' must start with a valid country code (e.g. +91...)");
-                    continue;
+                    continue; // Strict phone validation if provided
                 }
 
                 try {
                     $phoneUtil = \libphonenumber\PhoneNumberUtil::getInstance();
-                    // Parse with 'null' default region to force International format (requiring +)
                     $numberProto = $phoneUtil->parse($phone, null);
                     
                     if (!$phoneUtil->isValidNumber($numberProto)) {
                          $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is not a valid number");
                          continue;
                     }
-
-                    // Optional: You could normalize the number here if you wanted consistent storage
-                    // $mapped['phone_no'] = $phoneUtil->format($numberProto, \libphonenumber\PhoneNumberFormat::E164);
-
                 } catch (\libphonenumber\NumberParseException $e) {
                     $this->logError($rowNumber, $data, "Phone Number: '{$phone}' is invalid (Error: " . $e->getMessage() . ")");
                     continue;
                 }
-             $mapped['phone_no'] = preg_replace('/[^0-9]/', '', $phone);
+                // Store sanitized phone for storage/checks
+                $validPhone = preg_replace('/[^0-9]/', '', $phone); 
+                $mapped['phone_no'] = $validPhone;
             }
+
+            // Validate EMAIL OR PHONE REQUIRED
+            if (empty($mapped['email']) && empty($validPhone)) {
+                // Skip if BOTH are missing
+              //   $this->logError($rowNumber, $data, "Either Email or Phone Number is required");
+                 continue;
+            }
+
+            $this->upload->increment('total_rows');
+
+            // Validate Email Format if present
+            if (!empty($mapped['email'])) {
+                if (!filter_var($mapped['email'], FILTER_VALIDATE_EMAIL)) {
+                    $this->logError($rowNumber, $data, "Invalid email format");
+                    continue;
+                }
+                // In-CSV duplicate email check
+                if (isset($processedEmails[$mapped['email']])) {
+                    $this->logError($rowNumber, $data, "Duplicate email in CSV: " . $mapped['email']);
+                    continue;
+                }
+            }
+
+            // In-CSV duplicate phone check
+            if ($validPhone && isset($processedPhones[$validPhone])) {
+                $this->logError($rowNumber, $data, "Duplicate phone in CSV: " . $mapped['phone_no']);
+                continue;
+            }
+
+            // -------------------------------
+            // REMOVED ORIGINAL PHONE BLOCK HERE (MOVED UP)
+            // -------------------------------
 
             // -------------------------------
             // FIRST NAME
@@ -413,26 +424,39 @@ class ProcessContactUpload implements ShouldQueue
                  }
             }
 
-            $existing = Contact::where('email', $mapped['email'])->first();
+            // CHECK DUPLICATE BY EMAIL OR PHONE
+            $existing = null;
+            if (!empty($mapped['email'])) {
+                 $existing = Contact::where('email', $mapped['email'])->first();
+            }
+            if (!$existing && !empty($validPhone)) {
+                 $existing = Contact::where('phone_no', $validPhone)->first();
+            }
+
 
             // -------- TYPE RULES --------
             if ($uploadType === 'create') {
                 if ($existing) {
-                    $this->logError($rowNumber, $data, "Email already exists");
+                    $this->logError($rowNumber, $data, "Contact already exists (Email/Phone)");
                     continue;
                 }
             }
 
             if ($uploadType === 'update') {
                 if (!$existing) {
-                    $this->logError($rowNumber, $data, "Email not found for update");
+                    $this->logError($rowNumber, $data, "Contact not found for update (Email/Phone)");
                     continue;
                 }
             }
 
             // create-or-update → always allowed
 
-            $processedEmails[$mapped['email']] = true;
+            if (!empty($mapped['email'])) {
+                $processedEmails[$mapped['email']] = true;
+            }
+            if ($validPhone) {
+                $processedPhones[$validPhone] = true;
+            }
 
             $relations = $mapped['_relations'] ?? null;
             unset($mapped['_relations']);

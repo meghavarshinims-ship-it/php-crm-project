@@ -246,7 +246,7 @@ const { t, i18n } = useTranslation();
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
 
             {/* LEFT SIDE FILTERS */}
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
+            <div className="flex sm:flex-row flex-wrap gap-[12px] w-full items-center">
 
                 {/* DATE RANGE PICKER */}
                 <Popover>
@@ -272,7 +272,7 @@ const { t, i18n } = useTranslation();
                         </Button>
                     </PopoverTrigger> */}
                     <PopoverTrigger asChild>
-                        <Button variant="outline" className="w-[240px] justify-start">
+                        <Button variant="outline" className="w-[240px] justify-start max-sm:w-full">
                             <CalendarIcon className="mr-2 h-4 w-4" />
                               {dateInfo}
                         </Button>
@@ -293,7 +293,7 @@ const { t, i18n } = useTranslation();
                 </Popover>
 
                 {/* TEAM MEMBERS */}
-                <div className="w-[220px]">
+                <div className="w-[220px] max-sm:w-full">
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
@@ -302,7 +302,7 @@ const { t, i18n } = useTranslation();
                 </div>
 
                 {/* SOURCE */}
-                <div className="w-[220px]">
+                <div className="w-[220px] max-sm:w-full">
                     <SourceSelect
                         sources={sources}
                         value={selectedSources}
@@ -311,7 +311,9 @@ const { t, i18n } = useTranslation();
                 </div>
 
                 {/* STATUS */}
-                <MultiSelectStatus value={status} onChange={setStatus} />
+                <div className="w-[220px] max-sm:w-full">
+                   <MultiSelectStatus value={status} onChange={setStatus} />
+                </div>
 
                 {/* SEARCH + CLEAR BUTTONS */}
                 <div className="flex items-center gap-2">
@@ -335,31 +337,30 @@ const { t, i18n } = useTranslation();
                         </Button>
                     )}
                 </div>
-            </div>
+                {/* EXPORT MENU */}
+                <div className="relative w-full sm:w-auto flex justify-end ml-auto" ref={menuRef}>
+                    <Button
+                        variant="outline"
+                        className="flex items-center gap-2 h-[36px] text-sm relative z-10"
+                        onClick={() => setExportMenuOpen((prev) => !prev)}
 
-            {/* EXPORT MENU */}
-            <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
-                <Button
-                    variant="outline"
-                    className="flex items-center gap-2 h-[36px] text-sm relative z-10"
-                    onClick={() => setExportMenuOpen((prev) => !prev)}
+                    >
+                        <FileUp  className="w-4 h-4"/>
+                        {exporting ?   t("common.exporting") :   t("common.label_export")}
+                        <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
 
-                >
-                    <FileUp  className="w-4 h-4"/>
-                    {exporting ?   t("common.exporting") :   t("common.label_export")}
-                    <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
-
-                {exportMenuOpen && (
-                    <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                        <div
-                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                            onClick={handleExport}
-                        >
-                           {t("common.label_excel")}
+                    {exportMenuOpen && (
+                        <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
+                            <div
+                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                onClick={handleExport}
+                            >
+                            {t("common.label_excel")}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );

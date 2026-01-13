@@ -5,6 +5,7 @@ import {
   FieldError,
   useFormContext,
   Controller,
+  RegisterOptions,
 } from 'react-hook-form'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
@@ -57,6 +58,7 @@ interface PhoneInputFieldProps {
   placeholder?: string
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
+  rules?: RegisterOptions
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -65,6 +67,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   placeholder,
   onCountryCodeChange,
   required = false,
+  rules,
 }) => {
   const { control } = useFormContext()
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
@@ -112,7 +115,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
       <Controller
         control={control}
         name={name}
-        rules={{
+        rules={rules || {
           required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
             if (!value) return true // skip if optional
@@ -743,6 +746,15 @@ function AddContact(): React.ReactElement {
     }
   }, [i18n.language, form])
 
+  const emailValue = form.watch('email')
+  const phoneValue = form.watch('personalNumber')
+
+  useEffect(() => {
+    if (form.formState.isSubmitted) {
+      form.trigger(['email', 'personalNumber'])
+    }
+  }, [emailValue, phoneValue, form])
+
   return (
     <>
       {isSubmitting && (
@@ -912,15 +924,18 @@ function AddContact(): React.ReactElement {
 
                 <InputField
                   name="email"
-                  label={`${t("contact.add_contact_form.email")} *`}
+                  label={`${t("contact.add_contact_form.email")}`}
                   placeholder={t("contact.add_contact_form.placeholder_email")}
                   form={form}
                   rules={{
-                    required: {
-                      value: true,
-                      message: t("contact.add_contact_form.validation_email"),
-                    },
                     validate: {
+                      required: (value: any) => {
+                        const phone = form.getValues('personalNumber')
+                        if (!value && !phone) {
+                          return t("contact.add_contact_form.validation_email_or_phone")
+                        }
+                        return true
+                      },
                       pattern: (value: unknown) => {
                         if (
                           typeof value === "string" &&
@@ -958,12 +973,27 @@ function AddContact(): React.ReactElement {
                 /> */}
                 <PhoneInputField
                   name='personalNumber'
-                  label={t("contact.add_contact_form.primary_number")}
+                  label={`${t("contact.add_contact_form.primary_number")}`}
                   placeholder={t("contact.add_contact_form.placeholder_primary_number")}
                   onCountryCodeChange={(code) =>
                     form.setValue('phone_number_country_code', code)
                   }
-                // required={true}
+                  rules={{
+                    validate: (value: any) => {
+                      const email = form.getValues('email')
+                      if (!value && !email) {
+                        return t("contact.add_contact_form.validation_email_or_phone")
+                      }
+                      if (value) {
+                        const phoneRegex = /^[0-9]{9,15}$/ // allows 9 to 15 digits
+                        return (
+                          phoneRegex.test(value.replace(/\D/g, '')) ||
+                          t('common.invalid_phone_number')
+                        )
+                      }
+                      return true
+                    },
+                  }}
                 />
                 {permission && permission === 'homeBuilder' && (
                   <PhoneInputField

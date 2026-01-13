@@ -9,17 +9,12 @@ export default function WhatsAppBusinessPage() {
 
     return (
         <EmployeesProvider>
-            <PageHeader>
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
-                            {t('whatsapp_business.title')}
-                        </h2>
-                    </div>
-                </div>
-            </PageHeader>
+            <PageHeader>{t('whatsapp_business.title')}</PageHeader>
 
             <Main className="pt-5 bg-white min-h-screen">
+                <div className='px-3 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-2'>
+                    <h1 className="text-lg md:text-lg lg:text-xl font-bold block sm:hidden">{t('whatsapp_business.title')} </h1>
+                </div>
                 <WhatsAppBusiness />
             </Main>
         </EmployeesProvider>

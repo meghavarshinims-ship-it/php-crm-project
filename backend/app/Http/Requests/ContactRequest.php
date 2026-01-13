@@ -402,6 +402,7 @@ class ContactRequest extends FormRequest
         if ($this->isMethod('PUT')) {
             $rules['email'] = [
                 'nullable',
+                'required_without:phone_no',
                 'email:rfc,dns',
                 Rule::unique('tenant.contacts')
                     ->ignore($this->route('contact')->id),
@@ -409,6 +410,7 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
+                'required_without:email',
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];

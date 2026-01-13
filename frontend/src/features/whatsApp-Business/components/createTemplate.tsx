@@ -456,7 +456,7 @@ export default function CreateTemplate(type: any) {
             {/* Main Section */}
             <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
                 {/* Left Form Section */}
-                <div className="w-full lg:w-2/4 overflow-y-auto p-4 sm:p-6 space-y-6 bg-white border-b lg:border-b-0 lg:border-r">
+                <div className="w-full lg:w-2/4 overflow-y-auto p-4 sm:p-4 xl:p-6 space-y-6 bg-white border-b lg:border-b-0 lg:border-r">
                     <div className="flex flex-col space-y-1">
                         <div className="flex items-center space-x-2">
                             <Switch id="show-header" checked={showHeader} onCheckedChange={setShowHeader} />
@@ -468,7 +468,7 @@ export default function CreateTemplate(type: any) {
                             {t("whatsapp_business.sub_heading")}
                         </p>
                     </div>
-                    <div className="w-full rounded-xl border p-4 shadow-xs bg-[#F9F9FF]">
+                    <div className="w-full rounded-xl border p-4 lg:p-2 xl:p-4 shadow-xs bg-[#F9F9FF]">
                         <h2 className="mb-4 font-semibold text-gray-700">{t("whatsapp_business.show_header")}</h2>
 
                         <Tabs defaultValue="text" value={activeTab || activeTab1} onValueChange={setActiveTab || setActiveTab1} className="w-full">
@@ -519,13 +519,13 @@ export default function CreateTemplate(type: any) {
                                     <span className="px-4 py-3 text-sm text-gray-500">
                                         <span className="text-blue-600 font-medium">{t("whatsapp_business.click_to_upload_option")}</span> {t("whatsapp_business.drag_and_drop_option")}
                                     </span>
-                                    <span className="px-4 py-3 bg-gray-100 text-gray-700 text-sm rounded-r-lg">
+                                    <span className="px-4 py-3 bg-gray-100 text-gray-700 text-sm rounded-r-lg mr-2 sm:mr-0">
                                         {t("whatsapp_business.upload_option")}
                                     </span>
                                 </label>
                             )}
                             {["location"].includes(activeTab) && (
-                                <div className="max-w-6xl mx-auto p-6">
+                                <div className="max-w-6xl py-3">
                                     <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
                                         <div className="space-y-6">
                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
@@ -722,7 +722,7 @@ export default function CreateTemplate(type: any) {
                             {loading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    {templateId ? t("whatsapp_business.updating_template") : t("whatsapp_business.creating_template")}
+                                    {templateId ? t("whatsapp_business.updating") : t("whatsapp_business.creating")}
                                 </>
                             ) : (
                                 templateId ? t("whatsapp_business.edit_heading") : t("whatsapp_business.add_heading")
@@ -740,7 +740,7 @@ export default function CreateTemplate(type: any) {
                                 <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3 ps-1">
+                                    <div className="mt-3">
                                         <a
                                             href={buttonLink}
                                             target="_blank"
@@ -755,8 +755,8 @@ export default function CreateTemplate(type: any) {
                         )}
 
                         {["image", "video", "document"].includes(activeTab) && (
-                            <Card className="pt-0">
-                                <div className="mt-1 w-full p-1">
+                            <Card className="p-4">
+                                <div className="mt-1 w-full">
                                     {/* ---------- IMAGE ---------- */}
                                     {activeTab === "image" && (
                                         <>
@@ -898,13 +898,13 @@ export default function CreateTemplate(type: any) {
                                         </>
                                     )}
                                 </div>
-                                <h2 className="font-medium ps-2">{titleText}</h2>
-                                <p className="font-medium ps-2">{headerText}</p>
+                                <h2 className="font-medium">{titleText}</h2>
+                                <p className="font-medium">{headerText}</p>
                                 {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
                                 <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 ps-2">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3 ps-1">
+                                    <div className="mt-3">
                                         <a
                                             href={buttonLink}
                                             target="_blank"
@@ -934,7 +934,7 @@ export default function CreateTemplate(type: any) {
                                 <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
                                 {buttonText && buttonLink && (
-                                    <div className="mt-3 ps-1">
+                                    <div className="mt-3">
                                         <a
                                             href={buttonLink}
                                             target="_blank"

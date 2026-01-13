@@ -200,12 +200,12 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     return (
         <div className="flex flex-col lg:flex-row justify-between w-full gap-4 bg-white mb-3">
 
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="flex flex-wrap gap-[12px] max-sm:flex-col w-full items-center">
 
                 {/* DATE RANGE */}
                 <Popover>
                     <PopoverTrigger asChild>
-                        <Button variant="outline" className="w-[240px] h-[36px]">
+                        <Button variant="outline" className="w-[240px] h-[36px] max-sm:w-full">
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateInfo}
                         </Button>
@@ -245,31 +245,30 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                           {t("common.clear")}
                     </Button>
                 )}
-            </div>
+                 {/* EXPORT */}
+                <div className="relative ml-auto" ref={menuRef}>
+                    <Button
+                        variant="outline"
+                        className="h-[36px]"
+                        onClick={() => setExportMenuOpen((p) => !p)}
+                        disabled={loading || exporting}
+                    >
+                        <FileUp  className="w-4 h-4"/>
+                        {exporting ? t("common.exporting") : t("common.label_export")}
+                        <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
 
-            {/* EXPORT */}
-            <div className="relative" ref={menuRef}>
-                <Button
-                    variant="outline"
-                    className="h-[36px]"
-                    onClick={() => setExportMenuOpen((p) => !p)}
-                    disabled={loading || exporting}
-                >
-                    <FileUp  className="w-4 h-4"/>
-                    {exporting ? t("common.exporting") : t("common.label_export")}
-                    <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
-
-                {exportMenuOpen && (
-                    <div className="absolute right-0 top-[40px] bg-white border shadow rounded w-32">
-                        <div
-                            className="px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
-                            onClick={handleExport}
-                        >
-                            {t("common.label_excel")}
+                    {exportMenuOpen && (
+                        <div className="absolute right-0 top-[40px] bg-white border shadow rounded w-32">
+                            <div
+                                className="px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                onClick={handleExport}
+                            >
+                                {t("common.label_excel")}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );

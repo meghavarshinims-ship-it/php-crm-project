@@ -129,7 +129,7 @@ export function MultiSelect({
     className?: string
 }) {
     const [selectedValues, setSelectedValues] = useState<string[]>([])
-    const { t , i18n} = useTranslation();
+    const { t, i18n } = useTranslation();
     const toggleOption = (val: string) => {
         if (selected.includes(val)) {
             onChange(selected.filter((s) => s !== val))
@@ -143,7 +143,7 @@ export function MultiSelect({
             setSelectedValues([])
         }
     }, [selected])
-    
+
     useEffect(() => {
         setSelectedValues([])
     }, [i18n.language])
@@ -208,7 +208,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
 
     const { t, i18n } = useTranslation();
-    const { owners, statuses, sources } = useFiltersData(i18n.language);
+    const { owners, statuses, sources } = useFiltersData(i18n.language, isOpen);
 
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         [t("opportunity.edit_opportunity.opportunity_value")]: (d) => d.opportunity_value,
@@ -235,21 +235,21 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
             {/* Scrollable Content - NO CHANGES */}
             <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                 <TeamMemberMultiSelect
-                    label= {t("opportunity.edit_opportunity.owner")}
+                    label={t("opportunity.edit_opportunity.owner")}
                     value={selectedFilters.Owner ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
                     className="bg-white"
                 />
 
                 <TeamMemberMultiSelect
-                    label= {t("opportunity.edit_opportunity.label_followers")}
+                    label={t("opportunity.edit_opportunity.label_followers")}
                     value={selectedFilters.Followers ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
                 />
 
                 <MultiSelect
-                    label= {t("opportunity.edit_opportunity.label_status")}
+                    label={t("opportunity.edit_opportunity.label_status")}
                     options={statuses}
                     selected={selectedFilters.Status ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
@@ -294,7 +294,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 <Button
                     variant="outline"
                     onClick={() => {
-                        setActiveFilters({}) 
+                        setActiveFilters({})
                         setSelectedFilters({})
                     }}
                 >
@@ -309,7 +309,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     disabled={Object.keys(selectedFilters).length === 0}
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
-                      {t("filter.apply")}
+                    {t("filter.apply")}
                 </Button>
             </div>
         </div>
@@ -357,7 +357,7 @@ export function FiltersPanel({ type, data }: any) {
     // }, [])
 
     // mapping filters → data fields
-  const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <>
