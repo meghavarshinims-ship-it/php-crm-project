@@ -785,6 +785,7 @@
       },
       "email_box": {
         "heading": "Available Emails",
+        "no_email": "No email available",
         "new_message": "New Message",
         "subject": "Subject",
         "body_text": "Body Text",
@@ -3711,7 +3712,8 @@
     "next": "Next",
     "showing": "Showing",
     "results": "results",
-    "no_results": "No results"
+    "no_results": "No results",
+    "rows_per_page": "Rows per page"
   },
   "filter": {
     "owner": "Owner",
