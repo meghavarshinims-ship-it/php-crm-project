@@ -23,14 +23,14 @@ export interface MetaShape {
     links?: any;
 }
 
-interface Props<TRow = any> {
+export interface Props<TRow = any> {
     table: Table<TRow>;
     page: number;
     setPage: (p: number) => void;
 
     // functions to fetch meta & page data
     fetchMeta?: (filters?: any) => Promise<MetaShape | null>;
-    fetchPage: (page: number, filters?: any) => Promise<{ data: any[]; meta: any; links: any }>;
+    fetchPage: (page: number, filters?: any) => Promise<any>;
 
     // optional callback to receive transformed page data
     onPageData?: (rows: any[]) => void;
