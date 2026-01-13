@@ -776,6 +776,7 @@
       },
       "email_box": {
         "heading": "E-mails Disponibles",
+        "no_email": "Aucun e-mail disponible",
         "new_message": "Nouveau Message",
         "subject": "Objet",
         "body_text": "Corps du Texte",
