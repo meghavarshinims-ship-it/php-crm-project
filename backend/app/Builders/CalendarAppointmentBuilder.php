@@ -74,13 +74,25 @@ class CalendarAppointmentBuilder extends Builder
     public function whereBetweenDates($startDate, $endDate): static
     {
         try {
+            // User timezone (can be dynamic later)
+            $userTimezone = getUserOrCompanyTimezone();
 
-            $start = Carbon::createFromFormat('m-d-Y', $startDate)->format('Y-m-d');
-            $end   = Carbon::createFromFormat('m-d-Y', $endDate)->format('Y-m-d');
+            // Convert UI dates (IST) → UTC
+            $startUtc = Carbon::createFromFormat('m-d-Y', $startDate, $userTimezone)
+                ->startOfDay()
+                ->setTimezone('UTC');
 
-            $this->query->where(function ($q) use ($start, $end) {
-                $q->whereDate('start_time', '<=', $end)
-                ->whereDate('end_time', '>=', $start);
+            $endUtc = Carbon::createFromFormat('m-d-Y', $endDate, $userTimezone)
+                ->endOfDay()
+                ->setTimezone('UTC');
+
+            $this->query->where(function ($q) use ($startUtc, $endUtc) {
+                $q->whereBetween('start_time', [$startUtc, $endUtc])
+                ->orWhereBetween('end_time', [$startUtc, $endUtc])
+                ->orWhere(function ($q) use ($startUtc, $endUtc) {
+                    $q->where('start_time', '<=', $startUtc)
+                        ->where('end_time', '>=', $endUtc);
+                });
             });
 
         } catch (\Exception $e) {
@@ -89,6 +101,7 @@ class CalendarAppointmentBuilder extends Builder
 
         return $this;
     }
+
 
     public function whereEmail($email): static
     {
