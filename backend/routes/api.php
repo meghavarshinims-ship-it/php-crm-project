@@ -639,6 +639,7 @@ Route::prefix('v1')->group(function () {
 
                 // Products
         //----------------------------------
+        Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
         Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
 
@@ -893,6 +894,7 @@ Route::prefix('v1')->group(function () {
         // Calendars
         //----------------------------------
         Route::get('calendars/dropdown', [CalendarController::class, 'dropdown']);
+        Route::get('calendars/list', [CalendarController::class, 'list']);
         Route::apiResource("calendars", CalendarController::class);
         Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
