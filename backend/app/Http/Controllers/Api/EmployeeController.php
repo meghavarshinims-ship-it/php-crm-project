@@ -376,7 +376,8 @@ class EmployeeController extends Controller
             $employee = Employee::findOrFail($employeeId);
 
             // Get the default calendar for this employee
-            $calendar = Calendar::where('team_member_id', $employee->id)
+            $calendar = Calendar::select('id', 'name')
+                ->where('team_member_id', $employee->id)
                 ->where('is_employee_default_calendar', true)
                 ->first();
 
