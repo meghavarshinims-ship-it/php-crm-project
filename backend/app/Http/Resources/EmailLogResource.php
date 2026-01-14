@@ -38,9 +38,16 @@ class EmailLogResource extends JsonResource
         return [
             "id" => $this->id,
             "agent_id" => $this->agent_id,
+            "from_email" => $this->status === 'RECEIVED' 
+                ? ($this->contact->email ?? $this->cleanEmail($this->from_email)) // Fallback if property exists dynamically
+                : ($this->connected_email ?? $this->agent->work_email ?? config('mail.from.address')),
+            
             "to_email" => $this->cleanEmail($this->to_email),
             "cc" => $this->cc,
             "bcc" => $this->bcc,
+            "reply_to_email" => $this->status === 'RECEIVED' 
+                ? ($this->contact->email ?? null)
+                : null,
             "subject" => $translateField($this->subject),
             "body" => $translateField($this->body),
             "sent_at" => $this->sent_at,
