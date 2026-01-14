@@ -468,7 +468,7 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
-        Route::get('/employee_list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
+        Route::get('/employee-list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
         
         Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
         

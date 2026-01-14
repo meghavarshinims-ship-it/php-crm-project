@@ -256,13 +256,39 @@ class EmployeeService
        
         return EmployeeResource::collection($employees);
     }
+
     public function show($id)
     {
-        $employee = Employee::find($id);
+        $employee = Employee::select([
+                'id',
+                'username',
+                'profile_picture',
+                'first_name',
+                'last_name',
+                'work_email',
+                'personal_email',
+                'mobile_no',
+                'work_phone_no',
+                'address',
+                'job_title',
+                'role_id',
+                'country_id',
+                'state_id',
+                'city_id',
+                'is_sales_agent',
+                'timezone_id',
+                'phone_no',
+            ])
+            ->with([
+                'role:id,name',
+                'country:id,name',
+                'state:id,name',
+                'city:id,name',
+                'media:id,model_id,collection_name,file_name'
+            ])
+            ->findOrFail($id);
 
-        $employee->load(["calendar","language",'role','country','city','state']);
-        
-
+        // IMPORTANT: return model directly (do not wrap)
         return $employee;
     }
 
