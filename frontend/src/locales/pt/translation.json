@@ -3901,7 +3901,8 @@
       "mandatory": {
         "title": "Campos obrigatórios para mapear",
         "first_name": "Nome",
-        "email": "E-mail"
+        "email": "E-mail",
+        "phone": "Numéro de téléphone principal"
       },
       "table": {
         "column_header": "Cabeçalho da coluna no ficheiro",
