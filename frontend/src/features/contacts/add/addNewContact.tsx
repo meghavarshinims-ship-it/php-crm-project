@@ -803,7 +803,7 @@ function AddContact(): React.ReactElement {
       }
     }
 
-    if (inputType === 'checkbox') {
+    if (inputType === 'checkbox' && !(field.key.startsWith('dnd'))) {
       return (
         <div key={field.id} className="flex items-center pt-8">
           <CheckboxField
