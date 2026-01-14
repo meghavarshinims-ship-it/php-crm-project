@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { useState, useEffect, ChangeEvent, useRef } from "react"
+import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
@@ -153,6 +153,27 @@ export default function AddScheduleModal({
   // ✅ Static time dropdown values
   const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
   const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
+
+  // Calendar Pagination State
+  const [calendarPage, setCalendarPage] = useState(1);
+  const [hasMoreCalendars, setHasMoreCalendars] = useState(true);
+  const [isFetchingMoreCalendars, setIsFetchingMoreCalendars] = useState(false);
+
+  const observer = useRef<IntersectionObserver | null>(null)
+
+  const lastCalendarElementRef = useCallback((node: HTMLDivElement) => {
+    if (isFetchingMoreCalendars) return
+    if (observer.current) observer.current.disconnect()
+
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMoreCalendars) {
+        fetchCalendars(calendarPage + 1)
+      }
+    })
+
+    if (node) observer.current.observe(node)
+  }, [isFetchingMoreCalendars, hasMoreCalendars, calendarPage])
+
   // Location type: 'in_person' shows address, 'online' shows meeting link
   const [locationType, setLocationType] = useState<'In Person' | 'Online'>('Online')
   const [location, setLocation] = useState("")
@@ -332,69 +353,147 @@ export default function AddScheduleModal({
   }, [open]);
 
   // Fetch calendars
-  async function fetchCalendars() {
+  // Fetch calendars
+  // Initial Data Load on Open
+  useEffect(() => {
+    if (open) {
+      setCalendarPage(1);
+      setHasMoreCalendars(true);
+
+      const init = async () => {
+        // 1. Fetch Page 1
+        console.log("Fetching Calendars Page 1...");
+        let firstPageIds: Set<string> = new Set();
+        try {
+          // We call the API directly here or use fetchCalendars(1) but we need the result immediately for fallback.
+          // Let's use fetchCalendars(1) but modified to be awaitable and return data?
+          // Easier to just use getAllCalendarsList here to control the flow.
+
+          const items: any = await getAllCalendarsList(i18n.language, "asc", 1, 10);
+          console.log("Calendars Page 1 Result:", items);
+
+          let newCalendars: any[] = [];
+          let meta: any = null;
+
+          if (Array.isArray(items)) {
+            newCalendars = items;
+          } else if (items.data) {
+            newCalendars = items.data;
+            meta = items.meta;
+          }
+
+          if (newCalendars.length > 0) {
+            setCalendars(newCalendars);
+            newCalendars.forEach(c => firstPageIds.add(c.id?.toString()));
+          } else {
+            setCalendars([{ id: '1', name: t('calendar.default_calendar') }]);
+            firstPageIds.add('1');
+          }
+
+          if (meta) {
+            setHasMoreCalendars(meta.current_page < meta.last_page);
+          } else {
+            setHasMoreCalendars(false);
+          }
+        } catch (e) {
+          console.error("Fetch Calendars Error", e);
+          setCalendars([{ id: '1', name: t('calendar.default_calendar') }]);
+          firstPageIds.add('1');
+        }
+
+        // 2. Fetch/Set Default Calendar
+        // Only if we aren't editing an existing appointment (which pre-sets calendar)
+        if (!isEditMode && user?.id) {
+          try {
+            const defaultRes = await getEmployeeDefaultCalendar(user.id);
+            console.log("Default Calendar Res:", defaultRes);
+
+            if (defaultRes?.id) {
+              const defaultId = defaultRes.id.toString();
+              setSelectedCalendarId(defaultId);
+
+              // Optional: Validating if default is in the list isn't strictly necessary 
+              // for the Select component to work (it just shows the value).
+            } else {
+              // Fallback: If no default returned, select the first one from the list we just fetched
+              if (firstPageIds.size > 0) {
+                const firstId = firstPageIds.values().next().value;
+                if (firstId) setSelectedCalendarId(firstId);
+              }
+            }
+          } catch (e) {
+            console.error("Error fetching default calendar", e);
+            // Fallback on error
+            if (firstPageIds.size > 0) {
+              const firstId = firstPageIds.values().next().value;
+              if (firstId) setSelectedCalendarId(firstId);
+            }
+          }
+        }
+      };
+
+      init();
+    }
+  }, [open, i18n.language, user?.id, isEditMode]);
+
+
+  // Fetch Calendars (Pagination Only)
+  // This function is now primarily for page > 1, but we keep page=1 logic just in case
+  async function fetchCalendars(page = 1) {
+    if (page === 1) return; // Managed by init effect
+
     try {
-      const items: any = await getAllCalendarsList(i18n.language)
-      if (Array.isArray(items) && items.length > 0) {
-        setCalendars(items)
-      } else if (Array.isArray(items.data) && items.data.length > 0) {
-        setCalendars(items.data)
-      } else {
-        setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
+      setIsFetchingMoreCalendars(true);
+      console.log(`Fetching calendars page ${page}`);
+
+      const items: any = await getAllCalendarsList(i18n.language, "asc", page, 10);
+
+      let newCalendars: any[] = [];
+      let meta: any = null;
+
+      if (Array.isArray(items)) {
+        newCalendars = items;
+      } else if (items.data) {
+        newCalendars = items.data;
+        meta = items.meta;
       }
+
+      setCalendars(prev => {
+        const newIds = new Set(newCalendars.map(c => c.id));
+        const filteredPrev = prev.filter(c => !newIds.has(c.id));
+        return [...filteredPrev, ...newCalendars];
+      });
+      setCalendarPage(page);
+
+      if (meta) {
+        setHasMoreCalendars(meta.current_page < meta.last_page);
+      } else {
+        setHasMoreCalendars(false);
+      }
+
     } catch (error) {
       console.error('fetchCalendars error:', error)
-      setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
+    } finally {
+      setIsFetchingMoreCalendars(false);
     }
   }
+
+  // Observer effect removed in favor of callback ref pattern
+
+
 
   useEffect(() => {
     console.log("🕒 Timezone selected:", popTimezone);
   }, [popTimezone]);
 
-  const defaultCalendarFetchedRef = useRef(false);
-
-  // Reset fetchData ref when modal closes
+  // Clean up selectedCalendarId on close
   useEffect(() => {
     if (!open) {
-      defaultCalendarFetchedRef.current = false;
       setSelectedCalendarId('');
     }
   }, [open]);
 
-  // Fetch default calendar when dialog opens
-  useEffect(() => {
-    if (open && user?.id && !defaultCalendarFetchedRef.current) {
-      defaultCalendarFetchedRef.current = true;
-      (async () => {
-        try {
-          const res = await getEmployeeDefaultCalendar(user.id);
-          if (res?.id) {
-            const defaultId = res.id.toString();
 
-            if (calendars.length > 0) {
-              const match = calendars.find(c => c.id?.toString() === defaultId);
-              if (match) {
-                setSelectedCalendarId(defaultId);
-                return;
-              }
-            }
-
-            setSelectedCalendarId(defaultId);
-            if (calendars.length === 0) await fetchCalendars();
-          }
-        } catch (err) {
-          console.error("❌ Failed to fetch default calendar:", err);
-        }
-      })();
-    }
-  }, [open, user?.id, calendars.length, i18n.language]);
-
-  useEffect(() => {
-    if (open) {
-      fetchCalendars()
-    }
-  }, [i18n.language, open])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {
@@ -718,10 +817,15 @@ export default function AddScheduleModal({
                 <SelectTrigger className="h-10 w-full">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[200px] overflow-y-auto">
                   {calendars.map((c) => (
                     <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
                   ))}
+                  {hasMoreCalendars && (
+                    <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    </div>
+                  )}
                 </SelectContent>
               </Select>
               {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
@@ -1314,10 +1418,15 @@ export default function AddScheduleModal({
                   <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder={t('calendar.select_calendar')} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-h-[200px] overflow-y-auto">
                     {calendars.map((c) => (
                       <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
                     ))}
+                    {hasMoreCalendars && (
+                      <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}

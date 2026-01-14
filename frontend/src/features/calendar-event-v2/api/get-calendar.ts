@@ -9,13 +9,15 @@ export const getCalendar = async (id: string) => {
   return response.data
 }
 
-export const getAllCalendarsList = async (lang?: string, sort_by: string = "asc"): Promise<ICalendar[]> => {
+export const getAllCalendarsList = async (lang?: string, sort_by: string = "asc", page: number = 1, per_page: number = 10): Promise<any> => {
   const { data } = await axios.get('/calendars/dropdown', { 
     params: { 
       lang,
-      sort_by 
+      sort_by,
+      page,
+      per_page
     } 
   })
 
-  return Array.isArray(data) ? data : data.data || []
+  return data
 }
