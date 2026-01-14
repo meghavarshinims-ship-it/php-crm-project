@@ -172,7 +172,7 @@ class OutlookLeadService implements LeadServiceInterface
     private function extractAllDataFromBody($body, $subject = '')
     {
         //$content = $body . ' ' . $subject; // Combine body and subject for better extraction
-        $content = $body;$this->htmlToText($body);
+        $content = $this->htmlToText($body);
         return [
             'name' => $this->extractName($content),
             'email' => $this->extractEmail($content),
@@ -209,17 +209,18 @@ class OutlookLeadService implements LeadServiceInterface
     private function extractName($content)
     {
         $patterns = [
-            // Labels
-            '/(?:name|full name|contact name|your name)[:\s]*([^\n\r<]+)/i',
+            // Explicit labels (highest priority)
+            '/(?:name|full name|contact name|your name|client name|customer name)[:\s]*([^\n\r<]+)/i',
             '/^name[:\s]*([^\n\r]+)/im',
-            '/from[:\s]*([^\n\r<]+)/i',
-            '/dear[:\s]*([^\n\r,]+)/i',
-    
-            // Greetings: Hi, Hello, Hey, Dear
-            '/(?:Hi|Hello|Hey|Dear|Mr|Ms|Mrs|Wellcome|Greetings|Howdy|Salutations)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,3})/i',
-    
-            // Generic First Last with optional middle/initials, hyphens, apostrophes
-            '/\b([A-Z][a-z]+(?:[\s\-\'\.][A-Z][a-z]+){0,3})\b/'
+            
+            // Greetings (high priority)
+            '/(?:dear|hi|hello|hey)[,\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,2})/i',
+            
+            // Salutation patterns
+            '/(?:Mr\.?|Ms\.?|Mrs\.?|Dr\.?)[\s]+([A-Z][a-z]+(?:[\s\-][A-Z][a-z]+){0,2})/i',
+            
+            // From field with name (lower priority)
+            '/from[:\s]*([A-Z][a-z]+(?:[\s][A-Z][a-z]+){0,2})(?:\s|$|,)/i',
         ];
     
         foreach ($patterns as $pattern) {
@@ -227,7 +228,7 @@ class OutlookLeadService implements LeadServiceInterface
                 $name = trim($matches[1]);
     
                 // Remove trailing punctuation
-                $name = rtrim($name, ',.?!');
+                $name = rtrim($name, ',.?!:;');
     
                 // Convert all caps to capitalized format
                 if (strtoupper($name) === $name) {
@@ -246,17 +247,47 @@ class OutlookLeadService implements LeadServiceInterface
 
     private function extractEmail($content)
     {
+        // System/automated email prefixes to exclude
+        $excludedPrefixes = [
+            'noreply', 'no-reply', 'no_reply', 'donotreply', 'do-not-reply',
+            'mailer-daemon', 'postmaster', 'admin', 'administrator',
+            'support', 'help', 'info', 'contact', 'sales', 'marketing',
+            'notifications', 'alerts', 'system', 'automated', 'bounce',
+            'unsubscribe', 'feedback', 'newsletter', 'news', 'updates'
+        ];
+
         $patterns = [
-            '/(?:email|e-mail|email address)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Explicit email labels (highest priority)
+            '/(?:email|e-mail|email address|my email|contact email)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Reply-to or contact patterns
+            '/(?:reply to|reach me at|contact me at)[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
+            // Generic email pattern (lower priority)
             '/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/',
-            '/contact[:\s]*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i',
         ];
 
         foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $content, $matches)) {
-                $email = strtolower(trim($matches[1]));
-                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    return $email;
+            if (preg_match_all($pattern, $content, $matches)) {
+                foreach ($matches[1] as $email) {
+                    $email = strtolower(trim($email));
+                    
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        continue;
+                    }
+
+                    // Check if email starts with excluded prefix
+                    $localPart = explode('@', $email)[0];
+                    $isExcluded = false;
+                    
+                    foreach ($excludedPrefixes as $prefix) {
+                        if (stripos($localPart, $prefix) === 0) {
+                            $isExcluded = true;
+                            break;
+                        }
+                    }
+
+                    if (!$isExcluded) {
+                        return $email;
+                    }
                 }
             }
         }
@@ -267,18 +298,28 @@ class OutlookLeadService implements LeadServiceInterface
     private function extractPhone($content)
     {
         $patterns = [
-            '/(?:phone|tel|mobile|telephone|contact number)[:\s]*([+\d\s\-()]{10,})/i',
-            '/(?:call me at|reach me at|contact me at)[:\s]*([+\d\s\-()]{10,})/i',
-            '/([+\d\s\-()]{10,})/',
-            '/\b(\d{3}[-.\s]??\d{3}[-.\s]??\d{4})\b/',
-            '/\b(\+\d{1,3}[-.\s]??\d{1,4}[-.\s]??\d{1,4}[-.\s]??\d{1,9})\b/',
+            // Explicit phone labels (highest priority)
+            '/(?:phone|tel|mobile|telephone|contact number|mobile no|cell|ph)[:\s\.]*([+]?[\d\s\-().]{10,20})/i',
+            '/(?:call me at|reach me at|contact me at|call|ring)[:\s]*([+]?[\d\s\-().]{10,20})/i',
+            // US format: (123) 456-7890 or 123-456-7890
+            '/\b(\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})\b/',
+            // International format: +1 123 456 7890
+            '/\b(\+\d{1,3}[-.\s]?\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{3,4})\b/',
+            // 10-digit number with optional country code
+            '/\b(\+?\d{10,14})\b/',
         ];
 
         foreach ($patterns as $pattern) {
             if (preg_match($pattern, $content, $matches)) {
-                $phone = preg_replace('/\D/', '', $matches[1]);
-                if (strlen($phone) >= 10) {
-                    return $phone;
+                $phone = preg_replace('/[^\d+]/', '', $matches[1]);
+                
+                // Must be between 10-15 digits
+                $digitsOnly = preg_replace('/\D/', '', $phone);
+                if (strlen($digitsOnly) >= 10 && strlen($digitsOnly) <= 15) {
+                    // Avoid matching dates (year patterns like 2024, 2025)
+                    if (!preg_match('/^(19|20)\d{2}/', $digitsOnly)) {
+                        return $phone;
+                    }
                 }
             }
         }
@@ -472,22 +513,46 @@ class OutlookLeadService implements LeadServiceInterface
     // Validation helper methods
     private function isValidName($name)
     {
-        if (empty($name) || strlen($name) < 2) {
+        if (empty($name) || strlen($name) < 2 || strlen($name) > 100) {
             return false;
         }
     
-        // Only letters and spaces
-        if (!preg_match('/^[a-zA-Z\s]+$/', $name)) {
+        // Only letters, spaces, hyphens, apostrophes
+        if (!preg_match("/^[a-zA-Z][a-zA-Z\s\-\']+$/", $name)) {
             return false;
         }
     
-        // Words or fragments that should not appear anywhere in the name
-        $exclusions = ['unknown', 'n/a', 'none', 'null', 'test', 'document', 'delete', 'deleted', 'void', 'help'];
+        // Common words that should NOT be names
+        $exclusions = [
+            // Generic
+            'unknown', 'n/a', 'none', 'null', 'test', 'testing', 'sample',
+            // Document/UI words
+            'document', 'delete', 'deleted', 'void', 'help', 'click', 'here',
+            'website', 'please', 'thank', 'thanks', 'regards', 'sincerely',
+            // Common email words
+            'unsubscribe', 'subscribe', 'view', 'browser', 'email', 'mail',
+            'inbox', 'message', 'subject', 'sent', 'received', 'forward',
+            // Action words
+            'submit', 'cancel', 'confirm', 'verify', 'update', 'download',
+            'read', 'more', 'learn', 'contact', 'support', 'admin',
+            // Time words
+            'today', 'tomorrow', 'monday', 'tuesday', 'wednesday', 'thursday',
+            'friday', 'saturday', 'sunday', 'january', 'february', 'march',
+            // Common false positives
+            'home', 'property', 'properties', 'house', 'listing', 'real',
+            'estate', 'inquiry', 'enquiry', 'form', 'lead', 'customer',
+        ];
     
+        $nameLower = strtolower($name);
         foreach ($exclusions as $word) {
-            if (stripos($name, $word) !== false) {
+            if ($nameLower === $word || stripos($nameLower, $word) === 0) {
                 return false;
             }
+        }
+
+        // Name should have at least one vowel
+        if (!preg_match('/[aeiouAEIOU]/', $name)) {
+            return false;
         }
     
         return true;
