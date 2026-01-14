@@ -39,6 +39,7 @@ import {
   DollorIcon,
   ProductHubIcon,
   RoutePlannerIcon,
+  CustomFieldsIcon
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useTranslation } from "react-i18next"
@@ -341,11 +342,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: DollorIcon,
                 permission: 'settings.calendar_master.view',
               },
-              // {
-              //   title: t("menu.customFields"),
-              //   url: `/${identifier}/custom-fields`,
-              //   icon: CustomFieldsIcon,
-              // }
+              {
+                title: t("menu.customFields"),
+                url: `/${identifier}/custom-fields`,
+                icon: CustomFieldsIcon,
+              }
             ],
           },
           {

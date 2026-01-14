@@ -109,6 +109,7 @@
     "draft": "Draft",
     "my_profile": "My Profile",
     "logout": "Logout",
+    "at": "at",
     "previous": "Previous",
     "page": "Page",
     "next": "Next",
@@ -735,7 +736,7 @@
       "realtor_brockerage_placeholder": "Enter Brokerage",
       "realtor_comment": "Comment",
       "realtor_comment_placeholder": "Enter comment",
-      "realtor_buyer_details": "Buyer details",
+      "realtor_buyer_details": "Buyer Details",
       "realtor_contact_details": "Contact Details",
       "realtor_update_but": "Update",
       "doc_uploaded": "100% uploaded",
@@ -4130,6 +4131,7 @@
     "restore_field": "Restore Field",
     "export": "Export",
     "search_placeholder": "Search fields...",
+    "back_to_folders": "Back to Folders",
     "tabs": {
       "all_fields": "All Fields",
       "folders": "Folders",
@@ -4141,20 +4143,32 @@
       "folder": "Folder",
       "unique_key": "Unique Key",
       "created_on": "Created On",
-      "fields_count": "Fields"
+      "fields_count": "Fields",
+      "select_all": "Select all",
+      "select_row": "Select row"
     },
     "dialog": {
       "new_field": "New Custom Field",
       "field_configuration": "Field Configuration",
       "new_folder": "New Custom Field Folder",
       "field_name_required": "Field name is required",
+      "label_required": "Label is required",
       "object_required": "Object is required",
       "folder_name_required": "Folder name is required",
+      "unique_key_required": "Unique key is required",
+      "unique_key_pattern_error": "Only lowercase letters, numbers, and underscores allowed",
       "save": "Save",
+      "save_changes": "Save Changes",
       "cancel": "Cancel",
       "back": "Back",
       "next": "Next",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "moving": "Moving...",
+      "restoring": "Restoring...",
+      "deleting": "Deleting...",
+      "move_fields": "Move Fields",
+      "restore": "Restore",
+      "delete": "Delete"
     },
     "field_types": {
       "text_input": "Text Input",
@@ -4178,6 +4192,8 @@
     "form": {
       "field_name": "Field Name",
       "field_name_placeholder": "Enter field name",
+      "field_label": "Field Label",
+      "field_key_readonly": "Field Key (Read-only)",
       "object": "Object",
       "object_placeholder": "Select object",
       "placeholder": "Placeholder",
@@ -4189,7 +4205,12 @@
       "options": "Options",
       "add_option": "Add Option",
       "option_name": "Option name",
-      "allow_custom_values": "Allow custom values"
+      "allow_custom_values": "Allow custom values",
+      "target_folder": "Target Folder",
+      "target_folder_placeholder": "Select a folder",
+      "required_field": "Required Field",
+      "allow_deletion": "Allow deletion (custom folder)",
+      "protected": "Protected"
     },
     "empty_state": {
       "no_fields": "No Custom Fields Found",
@@ -4206,11 +4227,15 @@
       "selected_plural": "{{count}} fields selected",
       "bulk_actions": "Bulk Actions",
       "move_to_folder": "Move to Folder",
+      "move_to_folder_title": "Move {{count}} field(s) to folder",
+      "move_to_folder_description": "Select a folder to move the selected fields into.",
       "export_selected": "Export Selected",
       "delete_selected": "Delete Selected",
       "clear_selection": "Clear Selection",
       "delete_confirm_title": "Delete {{count}} field(s)?",
-      "delete_confirm_description": "These fields will be moved to the Deleted Fields tab and can be restored later."
+      "delete_confirm_description": "Are you sure you want to delete {{count}} selected field(s)? This action will move them to the Deleted Fields tab where they can be restored later.",
+      "restore_confirm_title": "Restore {{count}} field(s)?",
+      "restore_confirm_description": "Are you sure you want to restore {{count}} selected field(s)? This will move them back to the All Fields tab."
     },
     "messages": {
       "field_created": "Field created successfully",
@@ -4224,13 +4249,46 @@
       "create_failed": "Failed to create field",
       "update_failed": "Failed to update field",
       "delete_failed": "Failed to delete field",
-      "restore_failed": "Failed to restore field"
+      "restore_failed": "Failed to restore field",
+      "bulk_delete_success": "{{count}} field(s) moved to trash successfully",
+      "bulk_restore_success": "{{count}} field(s) restored successfully",
+      "bulk_move_success": "{{count}} field(s) moved successfully",
+      "bulk_delete_failed": "Failed to delete fields",
+      "bulk_restore_failed": "Failed to restore fields",
+      "bulk_move_failed": "Failed to move fields",
+      "folder_created_failed": "Failed to create folder",
+      "folder_updated_failed": "Failed to update folder",
+      "folder_deleted_failed": "Failed to delete folder",
+      "folder_restored": "Folder restored successfully",
+      "folder_restored_failed": "Failed to restore folder",
+      "load_folders_failed": "Failed to load folders",
+      "protected_fields_error": "Cannot delete {{count}} field(s) that are protected. Please deselect them first."
     },
     "delete_confirm": {
       "title": "Are you sure?",
       "description": "This will delete the custom field \"{{fieldName}}\". You can restore it from the Deleted Fields tab.",
+      "folder_title": "Are you absolutely sure?",
+      "folder_description": "This action cannot be undone. This will permanently delete the folder \"{{name}}\" and remove your data from our servers.",
       "cancel": "Cancel",
-      "delete": "Delete"
+      "delete": "Delete",
+      "restore": "Restore"
+    },
+    "preview": {
+      "title": "Preview",
+      "description": "This is how the field will appear in forms",
+      "label": "Field Label",
+      "select_option": "Select an option",
+      "option": "Option {{count}}",
+      "item": "Item {{count}}",
+      "checkbox_label": "Check this box",
+      "file_upload_help": "Click to upload or drag and drop",
+      "signature_help": "Sign here",
+      "no_preview": "No preview available"
+    },
+    "objects": {
+      "contact": "Contact",
+      "opportunity": "Opportunity",
+      "account": "Account"
     }
   }
 }

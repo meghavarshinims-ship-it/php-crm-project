@@ -12,6 +12,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StripeConnect_responseRouteImport } from './routes/stripe/connect_response'
 import { Route as authSignUpRouteImport } from './routes/(auth)/sign-up'
 import { Route as authSignIn2RouteImport } from './routes/(auth)/sign-in-2'
 import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
@@ -88,6 +89,7 @@ import { Route as IdentifierAuthenticatedDefaultTemplateIndexRouteImport } from 
 import { Route as IdentifierClerkAuthenticatedUserManagementRouteImport } from './routes/$identifier/clerk/_authenticated/user-management'
 import { Route as IdentifierClerkauthSignUpRouteImport } from './routes/$identifier/clerk/(auth)/sign-up'
 import { Route as IdentifierClerkauthSignInRouteImport } from './routes/$identifier/clerk/(auth)/sign-in'
+import { Route as IdentifierAuthenticatedStripeConnect_responseRouteImport } from './routes/$identifier/_authenticated/stripe/connect_response'
 import { Route as IdentifierAuthenticatedSettingsNotificationsRouteImport } from './routes/$identifier/_authenticated/settings/notifications'
 import { Route as IdentifierAuthenticatedSettingsDisplayRouteImport } from './routes/$identifier/_authenticated/settings/display'
 import { Route as IdentifierAuthenticatedSettingsAppearanceRouteImport } from './routes/$identifier/_authenticated/settings/appearance'
@@ -133,6 +135,11 @@ const IdentifierRoute = IdentifierRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StripeConnect_responseRoute = StripeConnect_responseRouteImport.update({
+  id: '/stripe/connect_response',
+  path: '/stripe/connect_response',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authSignUpRoute = authSignUpRouteImport.update({
@@ -570,6 +577,12 @@ const IdentifierClerkauthSignInRoute =
     path: '/sign-in',
     getParentRoute: () => IdentifierClerkauthRouteRoute,
   } as any)
+const IdentifierAuthenticatedStripeConnect_responseRoute =
+  IdentifierAuthenticatedStripeConnect_responseRouteImport.update({
+    id: '/stripe/connect_response',
+    path: '/stripe/connect_response',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
 const IdentifierAuthenticatedSettingsNotificationsRoute =
   IdentifierAuthenticatedSettingsNotificationsRouteImport.update({
     id: '/notifications',
@@ -785,6 +798,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
+  '/stripe/connect_response': typeof StripeConnect_responseRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
   '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
   '/$identifier/otp': typeof IdentifierauthOtpRoute
@@ -809,6 +823,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
   '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/stripe/connect_response': typeof IdentifierAuthenticatedStripeConnect_responseRoute
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
@@ -896,6 +911,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
+  '/stripe/connect_response': typeof StripeConnect_responseRoute
   '/$identifier/forgot-password': typeof IdentifierauthForgotPasswordRoute
   '/$identifier/otp': typeof IdentifierauthOtpRoute
   '/$identifier/sign-in': typeof IdentifierauthSignInRoute
@@ -918,6 +934,7 @@ export interface FileRoutesByTo {
   '/$identifier/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
   '/$identifier/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/stripe/connect_response': typeof IdentifierAuthenticatedStripeConnect_responseRoute
   '/$identifier/clerk/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
@@ -1007,6 +1024,7 @@ export interface FileRoutesById {
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-in-2': typeof authSignIn2Route
   '/(auth)/sign-up': typeof authSignUpRoute
+  '/stripe/connect_response': typeof StripeConnect_responseRoute
   '/$identifier/_authenticated/settings': typeof IdentifierAuthenticatedSettingsRouteRouteWithChildren
   '/$identifier/clerk/(auth)': typeof IdentifierClerkauthRouteRouteWithChildren
   '/$identifier/clerk/_authenticated': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
@@ -1033,6 +1051,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/settings/appearance': typeof IdentifierAuthenticatedSettingsAppearanceRoute
   '/$identifier/_authenticated/settings/display': typeof IdentifierAuthenticatedSettingsDisplayRoute
   '/$identifier/_authenticated/settings/notifications': typeof IdentifierAuthenticatedSettingsNotificationsRoute
+  '/$identifier/_authenticated/stripe/connect_response': typeof IdentifierAuthenticatedStripeConnect_responseRoute
   '/$identifier/clerk/(auth)/sign-in': typeof IdentifierClerkauthSignInRoute
   '/$identifier/clerk/(auth)/sign-up': typeof IdentifierClerkauthSignUpRoute
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
@@ -1122,6 +1141,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-in-2'
     | '/sign-up'
+    | '/stripe/connect_response'
     | '/$identifier/settings'
     | '/$identifier/forgot-password'
     | '/$identifier/otp'
@@ -1146,6 +1166,7 @@ export interface FileRouteTypes {
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
     | '/$identifier/settings/notifications'
+    | '/$identifier/stripe/connect_response'
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
@@ -1233,6 +1254,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-in-2'
     | '/sign-up'
+    | '/stripe/connect_response'
     | '/$identifier/forgot-password'
     | '/$identifier/otp'
     | '/$identifier/sign-in'
@@ -1255,6 +1277,7 @@ export interface FileRouteTypes {
     | '/$identifier/settings/appearance'
     | '/$identifier/settings/display'
     | '/$identifier/settings/notifications'
+    | '/$identifier/stripe/connect_response'
     | '/$identifier/clerk/sign-in'
     | '/$identifier/clerk/sign-up'
     | '/$identifier/clerk/user-management'
@@ -1343,6 +1366,7 @@ export interface FileRouteTypes {
     | '/(auth)/sign-in'
     | '/(auth)/sign-in-2'
     | '/(auth)/sign-up'
+    | '/stripe/connect_response'
     | '/$identifier/_authenticated/settings'
     | '/$identifier/clerk/(auth)'
     | '/$identifier/clerk/_authenticated'
@@ -1369,6 +1393,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/settings/appearance'
     | '/$identifier/_authenticated/settings/display'
     | '/$identifier/_authenticated/settings/notifications'
+    | '/$identifier/_authenticated/stripe/connect_response'
     | '/$identifier/clerk/(auth)/sign-in'
     | '/$identifier/clerk/(auth)/sign-up'
     | '/$identifier/clerk/_authenticated/user-management'
@@ -1456,6 +1481,7 @@ export interface RootRouteChildren {
   authSignInRoute: typeof authSignInRoute
   authSignIn2Route: typeof authSignIn2Route
   authSignUpRoute: typeof authSignUpRoute
+  StripeConnect_responseRoute: typeof StripeConnect_responseRoute
   authPaymentSuccessIndexRoute: typeof authPaymentSuccessIndexRoute
   authPrivacyPolicyIndexRoute: typeof authPrivacyPolicyIndexRoute
 }
@@ -1474,6 +1500,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stripe/connect_response': {
+      id: '/stripe/connect_response'
+      path: '/stripe/connect_response'
+      fullPath: '/stripe/connect_response'
+      preLoaderRoute: typeof StripeConnect_responseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/sign-up': {
@@ -2008,6 +2041,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierClerkauthSignInRouteImport
       parentRoute: typeof IdentifierClerkauthRouteRoute
     }
+    '/$identifier/_authenticated/stripe/connect_response': {
+      id: '/$identifier/_authenticated/stripe/connect_response'
+      path: '/stripe/connect_response'
+      fullPath: '/$identifier/stripe/connect_response'
+      preLoaderRoute: typeof IdentifierAuthenticatedStripeConnect_responseRouteImport
+      parentRoute: typeof IdentifierAuthenticatedRouteRoute
+    }
     '/$identifier/_authenticated/settings/notifications': {
       id: '/$identifier/_authenticated/settings/notifications'
       path: '/notifications'
@@ -2284,6 +2324,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedContactsClientDetailRoute: typeof IdentifierAuthenticatedContactsClientDetailRoute
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
   IdentifierAuthenticatedSequenceSwitchTabsRoute: typeof IdentifierAuthenticatedSequenceSwitchTabsRoute
+  IdentifierAuthenticatedStripeConnect_responseRoute: typeof IdentifierAuthenticatedStripeConnect_responseRoute
   IdentifierAuthenticatedDefaultTemplateIndexRoute: typeof IdentifierAuthenticatedDefaultTemplateIndexRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
@@ -2371,6 +2412,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedLotEditLotRoute,
     IdentifierAuthenticatedSequenceSwitchTabsRoute:
       IdentifierAuthenticatedSequenceSwitchTabsRoute,
+    IdentifierAuthenticatedStripeConnect_responseRoute:
+      IdentifierAuthenticatedStripeConnect_responseRoute,
     IdentifierAuthenticatedDefaultTemplateIndexRoute:
       IdentifierAuthenticatedDefaultTemplateIndexRoute,
     IdentifierAuthenticatedUserRoleIndexRoute:
@@ -2613,6 +2656,7 @@ const rootRouteChildren: RootRouteChildren = {
   authSignInRoute: authSignInRoute,
   authSignIn2Route: authSignIn2Route,
   authSignUpRoute: authSignUpRoute,
+  StripeConnect_responseRoute: StripeConnect_responseRoute,
   authPaymentSuccessIndexRoute: authPaymentSuccessIndexRoute,
   authPrivacyPolicyIndexRoute: authPrivacyPolicyIndexRoute,
 }

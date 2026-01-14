@@ -23,7 +23,7 @@ const getParams = (existingParams?: URLSearchParams) => {
 // ============ FIELDS ============
 export const getCustomFields = async (
     page: number,
-    filters?: CustomFieldsFilters
+    filters?: CustomFieldsFilters,
 ): Promise<CustomField[]> => {
     const params = getParams();
     params.append('page', page.toString());
@@ -34,6 +34,7 @@ export const getCustomFields = async (
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
+    if (filters?.limit) params.append('limit', filters.limit);
 
     const response = await axios.get(`${BASE_URL}?${params.toString()}`);
     return response.data.data;
