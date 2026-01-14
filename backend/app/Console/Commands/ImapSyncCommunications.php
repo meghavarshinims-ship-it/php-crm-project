@@ -137,8 +137,14 @@ class ImapSyncCommunications extends Command
                 $log->contact_id = $parentLog->contact_id;
                 $log->agent_id = $parentLog->agent_id;
                 $log->connected_email = $integration->connected_account;
-                $log->to_email = $integration->connected_account;
                 
+                // User Request: Save SENDER email in to_email column
+                $log->to_email = $integration->connected_account; // fallback
+                if (isset($header->from[0])) {
+                    $log->to_email = strtolower($header->from[0]->mailbox . '@' . $header->from[0]->host);
+                }
+                
+        
                 $log->subject = $this->decodeSubject($header->subject ?? '');
                 $log->body = $body ?: '(No Content)';
                 $log->message_id = $messageId;
