@@ -91,8 +91,8 @@ class CalendarAppointmentResource extends JsonResource
                 'status'            => $this->status,
 
                 // Use refactorDateTimezone function
-                'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
-                'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),
+                'start_time' => refactorDateTimezone($start, 'M d, Y h:i A',false),
+                'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A',false),
 
                 'additional_info'   => !empty($this->additional_info) ? DynamicTranslator::auto_translate($this->additional_info, $lang) : $this->additional_info,
                 'meeting_location'  => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',

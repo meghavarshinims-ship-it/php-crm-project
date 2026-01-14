@@ -55,6 +55,7 @@ class EmployeeController extends Controller
                 ->select([
                     'id',
                     'first_name',
+                    'profile_picture',
                     'last_name',
                     'work_email',
                     'job_title',
