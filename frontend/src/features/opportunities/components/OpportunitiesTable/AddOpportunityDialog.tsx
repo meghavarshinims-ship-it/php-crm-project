@@ -243,7 +243,26 @@ export function AddOpportunityDialog({
       const customFieldsPayload: Record<string, any> = {}
       Object.entries(data.custom_fields || {}).forEach(([key, value]) => {
         if (value !== undefined && value !== null && value !== '') {
-          customFieldsPayload[key] = value
+          const fieldMeta = customFields.find((f) => f.key === key)
+          // Map special fields back to the flat structure if needed, or put them in custom_fields
+          if (fieldMeta?.deletable) {
+            customFieldsPayload[key] = value
+          } else {
+            // Mapping for core fields if they are in custom_fields
+            const mapping: Record<string, string> = {
+              'primaryContactName': 'contact_id',
+              'email': 'email',
+              'phone_no': 'phone_no',
+              'opportunityName': 'opportunity_name',
+              'pipline_id': 'pipline_id',
+              'stage_id': 'opportunity_stage_id',
+              'status_id': 'opportunity_status_id',
+              'opportunity_value': 'opportunity_value',
+              'owner_id': 'owner_id'
+            }
+            const targetKey = mapping[key] || key
+            payload[targetKey] = value
+          }
         }
       })
 
@@ -288,6 +307,9 @@ export function AddOpportunityDialog({
                   const contact = await getContactById(parseInt(val, 10))
                   setValue('email', contact.email || '')
                   setValue('phone_no', contact.phone_no || '')
+                  // Also update the fields in custom_fields if they exist
+                  setValue('custom_fields.primaryEmail' as any, contact.email || '')
+                  setValue('custom_fields.phone_no' as any, contact.phone_no || '')
                 } catch (error) {
                   console.error('Failed to fill contact details', error)
                 }
@@ -365,12 +387,16 @@ export function AddOpportunityDialog({
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_pipeline")}
           options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
           form={form}
+          onValueChange={(val) => {
+            setValue('pipline_id', val)
+            setValue('opportunity_stage_id', '')
+          }}
           rules={{ required: { value: true, message: t("opportunity.add_opportunity.pipeline_required") } }}
         />
       )
     }
 
-    if (fieldKey === 'opportunity_stage_id') {
+    if (fieldKey === 'stage_id') {
       return (
         <SearchableSelectField
           name="opportunity_stage_id"
@@ -493,7 +519,11 @@ export function AddOpportunityDialog({
             <SourceSearch
               label={<Label className='font-semibold mb-1 text-black'>{label}</Label>}
               value={value}
-              onValueChange={onChange}
+              onValueChange={(val) => {
+                onChange(val)
+                setValue('opportunity_source', val)
+                setValue(`custom_fields.${field.key}` as any, val)
+              }}
               required={isRequired}
             />
           )}
@@ -609,23 +639,23 @@ export function AddOpportunityDialog({
       {permission.includes('opportunities.add') && (
         <DialogTrigger asChild>
           <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant='default'
-                    size='icon'
-                    onClick={() => onOpenChange(true)}
-                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
-                  >
-                    <CirclePlus className='h-4 w-4' />
-                    {t("opportunity.add_opportunity.add")}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{t("opportunity.header_add_opportunity")}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant='default'
+                  size='icon'
+                  onClick={() => onOpenChange(true)}
+                  className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
+                >
+                  <CirclePlus className='h-4 w-4' />
+                  {t("opportunity.add_opportunity.add")}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t("opportunity.header_add_opportunity")}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </DialogTrigger>
       )}
       <DialogContent className='max-h-[85vh] w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[500px] md:w-[600px] sm:max-w-xl bg-white'>

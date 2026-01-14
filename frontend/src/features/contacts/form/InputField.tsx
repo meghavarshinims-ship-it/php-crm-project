@@ -100,7 +100,7 @@ export const InputField = <T extends FieldValues>({
 
       render={({ field, fieldState: { error } }) => (
         <FormItem className={`relative ${className}`}>
-          <FormLabel className="font-semibold gap-0">
+          <FormLabel className="font-semibold gap-0 mb-0">
             <span className="text-black">{label.replace("*", "")}</span>
             {label.includes("*") && <span className="text-destructive">*</span>}
           </FormLabel>
