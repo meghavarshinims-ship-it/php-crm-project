@@ -19,6 +19,9 @@ export default function userRole() {
             </PageHeader>
 
             <Main className="pt-5 bg-white pl-4 pr-3 h-screen">
+                <div className='px-0 pr-4 pb-2 block sm:hidden'>
+                    <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t('user_role.title')} </h1>
+                </div>
                 <UserRole />
             </Main>
         </EmployeesProvider>

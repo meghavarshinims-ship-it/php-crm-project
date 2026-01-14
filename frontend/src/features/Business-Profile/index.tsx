@@ -22,10 +22,22 @@ export default function BusinessProfilePage() {
                         </p>
                     </div>
                 </div>
-
             </PageHeader>
 
             <Main className="pt-5 bg-white">
+                <div className='px-3 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-2 block sm:hidden'>
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 className="text-xl font-semibold tracking-tight mt-1">
+                                {t("bussiness_profile.company_profile_heading")}
+                                
+                            </h2>
+                            <p className="lg:text-md text-muted-foreground text-sm font-normal pt-1">
+                            {t("bussiness_profile.company_profile_desc")}
+                            </p>
+                        </div>
+                    </div>
+                </div>
                 <BusinessProfile />
             </Main>
         </EmployeesProvider>
