@@ -335,7 +335,9 @@ export default function AddScheduleModal({
   async function fetchCalendars() {
     try {
       const items: any = await getAllCalendarsList(i18n.language)
-      if (Array.isArray(items.data) && items.data.length > 0) {
+      if (Array.isArray(items) && items.length > 0) {
+        setCalendars(items)
+      } else if (Array.isArray(items.data) && items.data.length > 0) {
         setCalendars(items.data)
       } else {
         setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
@@ -367,8 +369,8 @@ export default function AddScheduleModal({
       (async () => {
         try {
           const res = await getEmployeeDefaultCalendar(user.id);
-          if (res?.data?.calendar_id) {
-            const defaultId = res.data.calendar_id.toString();
+          if (res?.id) {
+            const defaultId = res.id.toString();
 
             if (calendars.length > 0) {
               const match = calendars.find(c => c.id?.toString() === defaultId);
