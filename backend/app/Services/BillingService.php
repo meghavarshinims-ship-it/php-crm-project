@@ -1605,38 +1605,38 @@ public function fetchInvoiceDetails(Request $request)
             'data' => [
                 'invoice_id' => $invoice->id,
                 'invoice_number' => $invoice->invoice_number ?? 'INV-' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
-                'company_id' => $invoice->company_id,
-                'company_name' => DynamicTranslator::auto_translate($invoice->company->name ?? 'N/A', $lang),
-                'company_email' => $invoice->company->email ?? null,
-                'company_phone' => $invoice->company->phone ?? null,
-                'company_address' => DynamicTranslator::auto_translate($invoice->company->address ?? '', $lang),
+                // 'company_id' => $invoice->company_id,
+                // 'company_name' => DynamicTranslator::auto_translate($invoice->company->name ?? 'N/A', $lang),
+                // 'company_email' => $invoice->company->email ?? null,
+                // 'company_phone' => $invoice->company->phone ?? null,
+                // 'company_address' => DynamicTranslator::auto_translate($invoice->company->address ?? '', $lang),
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
                 // Conditionally set due_date: if paid, show 'N/A', otherwise show actual due date
                 'due_date' => $isInvoicePaid ? 
                     DynamicTranslator::auto_translate('N/A', $lang) : 
                     Carbon::parse($invoice->due_date)->format('m/d/Y'),
-                'billing_type' => DynamicTranslator::auto_translate($invoice->billing_type, $lang),
-                'billing_frequency' => DynamicTranslator::auto_translate($invoice->billing_frequency, $lang),
+                // 'billing_type' => DynamicTranslator::auto_translate($invoice->billing_type, $lang),
+                // 'billing_frequency' => DynamicTranslator::auto_translate($invoice->billing_frequency, $lang),
                 'subtotal' => floatval($invoice->total_amount),
                 'tax_percentage' => floatval($invoice->tax_percentage),
                 'tax_amount' => $taxAmount,
                 'grand_total' => $grandTotal,
                 'total_paid' => $totalPaid, // Current invoice paid amount
                 'amount_due' => $amountDue,
-                'invoice_notes' =>  DynamicTranslator::auto_translate($invoice->invoice_notes ?? '', $lang),
+                // 'invoice_notes' =>  DynamicTranslator::auto_translate($invoice->invoice_notes ?? '', $lang),
                 'status' => $invoice->status,
                 'last_payment' => $lastPayment,
                 'payment_status' => $paymentStatus,
                 // New fields for company-wide totals
                 'total_paid_all_invoices' => floatval($totalPaidAllInvoices),
-                'total_invoices_count' => $totalInvoicesCount,
-                'paid_invoices_count' => $paidInvoicesCount,
-                'payment_history_summary' => [
-                    'total_amount_paid' => floatval($totalPaidAllInvoices),
-                    'total_invoices' => $totalInvoicesCount,
-                    'paid_invoices' => $paidInvoicesCount,
-                    'pending_invoices' => $totalInvoicesCount - $paidInvoicesCount
-                ]
+                // 'total_invoices_count' => $totalInvoicesCount,
+                // 'paid_invoices_count' => $paidInvoicesCount,
+                // 'payment_history_summary' => [
+                //     'total_amount_paid' => floatval($totalPaidAllInvoices),
+                //     'total_invoices' => $totalInvoicesCount,
+                //     'paid_invoices' => $paidInvoicesCount,
+                //     'pending_invoices' => $totalInvoicesCount - $paidInvoicesCount
+                // ]
             ]
         ];
         // Include Stripe checkout link

@@ -101,6 +101,87 @@ public function index(Request $request)
         ]
     ]);
 }
+public function getlist(Request $request)
+{
+    $filters = $request->only(['company_id','status','q','tab','per_page']);
+    $perPage = (int) ($filters['per_page'] ?? 15);
+    $lang = $request->input('lang', 'en');
+    
+    // Force translation if not English, or use request parameter
+    if ($lang !== 'en' && !$request->has('translation')) {
+        $request->merge(['translation' => true]);
+    }
+      $request->merge([               
+                'view' => 'invoicelist'
+            ]);
+    // OR always enable translation when lang is specified
+    // $request->merge(['translation' => $lang !== 'en']);
+    
+    // Get paginated results
+    $paginatedInvoices = $this->service->list($filters, $perPage);
+
+    // Build summary query directly in controller
+    $summaryQuery = Invoice::query();
+    
+    // Apply same filters as list() method
+    if (!empty($filters['company_id'])) {
+        $summaryQuery->where('company_id', $filters['company_id']);
+    }
+    if (!empty($filters['status'])) {
+        $summaryQuery->where('status', $filters['status']);
+    }
+    if (!empty($filters['q'])) {
+        $summaryQuery->where('invoice_number', 'like', '%' . $filters['q'] . '%');
+    }
+    
+    $today = now()->format('Y-m-d');
+    $nextWeek = now()->addDays(7)->format('Y-m-d');
+    
+    $summary = $summaryQuery->selectRaw('
+        SUM(total_amount + (total_amount * tax_percentage / 100)) as over_total,
+        SUM(paid_amount) as over_paid_amount,
+        SUM(GREATEST((total_amount + (total_amount * tax_percentage / 100)) - paid_amount, 0)) as un_paid_amount,
+        SUM(CASE WHEN due_date BETWEEN ? AND ? THEN GREATEST((total_amount + (total_amount * tax_percentage / 100)) - paid_amount, 0) ELSE 0 END) as due_in_7_days,
+        MAX(updated_at) as latest_update_all,
+        MAX(CASE WHEN paid_amount > 0 THEN updated_at END) as latest_paid_update,
+        MAX(CASE WHEN (total_amount + (total_amount * tax_percentage / 100)) > paid_amount THEN updated_at END) as latest_unpaid_update,
+        MAX(CASE WHEN due_date BETWEEN ? AND ? THEN updated_at END) as latest_due_soon_update
+    ', [$today, $nextWeek, $today, $nextWeek])->first();
+
+    $format = fn($date) => $date ? Carbon::parse($date)->format('m/d/Y') : null;
+
+    // Pass the modified request to the resource
+    $invoiceCollection = InvoiceResource::collection($paginatedInvoices,'invoicelist')
+        ->toArray($request);
+
+    return response()->json([
+        'data' => $invoiceCollection,
+        'meta' => [
+            // 'summary' => [
+            //     'over_total' => number_format($summary['over_total'], 2),
+            //     'over_total_date' => $format($summary['latest_update_all']),
+            //     'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
+            //     'over_paid_amount_date' => $format($summary['latest_paid_update']),
+            //     'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
+            //     'un_paid_date' => $format($summary['latest_unpaid_update']),
+            //     'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
+            //     'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
+            // ],
+            'pagination' => [
+                'current_page' => $paginatedInvoices->currentPage(),
+                'last_page' => $paginatedInvoices->lastPage(),
+                'per_page' => $paginatedInvoices->perPage(),
+                'total' => $paginatedInvoices->total(),
+            ],
+            'links' => [
+                'first' => $paginatedInvoices->url(1),
+                'last' => $paginatedInvoices->url($paginatedInvoices->lastPage()),
+                'prev' => $paginatedInvoices->previousPageUrl(),
+                'next' => $paginatedInvoices->nextPageUrl(),
+            ],
+        ]
+    ]);
+}
     public function show(int $id)
     {
         $invoice = $this->service->find($id);
