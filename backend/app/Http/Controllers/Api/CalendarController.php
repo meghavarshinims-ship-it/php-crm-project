@@ -163,6 +163,31 @@ class CalendarController extends Controller
             return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
         }
     }
+    public function list(Request $request)
+    {
+        try {
+            $lang = $request->get('lang', 'en');
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            
+            $calendars = Calendar::applyFilters($request->all())
+                ->paginateData($limit);
+            
+            $request->merge([
+                'translation' => true,
+                'lang' => $lang,
+                'view' => 'list'
+            ]);
+
+            $calendarResources = CalendarResource::collection($calendars);
+
+            
+
+            return apiResponse(200, "Calendars retrieved successfully", $calendarResources);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
+        }
+    }
     
 
     /**
@@ -893,13 +918,13 @@ class CalendarController extends Controller
                         'slot_interval' => $this->formatDuration($calendar->slot_interval ?: '30 minutes'),
                         'timezone_id' => $calendar->timezone_id,
                         'timezone' => $calendarTimezone,
-                        'weekly_availability' => $calendar->weekly_availability,
+                        // 'weekly_availability' => $calendar->weekly_availability,
                     ],
                     'date' => $requestDate,
                     'slots' => $slots,
                     'user_timezone' => $userTimezone,
                 ],
-                'debug_log' => $debugLog
+                // 'debug_log' => $debugLog
             ]);
 
         } catch (\Exception $e) {
