@@ -40,5 +40,5 @@ export const FIELD_CATEGORIES = [
 export const OBJECTS = [
     { value: 'contact', label: 'Contact' },
     { value: 'opportunity', label: 'Opportunity' },
-    { value: 'account', label: 'Account' },
+    // { value: 'account', label: 'Account' },
 ];
