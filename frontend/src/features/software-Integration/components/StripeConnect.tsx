@@ -32,7 +32,12 @@ const StripeConnect: React.FC = () => {
     const onConnect = async () => {
         try {
             setConnecting(true);
-            const res = await axios.get("/stripe/connect");
+            const redirectUrl = window.location.origin + window.location.pathname.split("/").slice(0, 2).join("/") + '/stripe/connect_response';
+            const res = await axios.get("/stripe/connect", {
+                params: {
+                    redirect_url: redirectUrl
+                }
+            });
             const url = res?.data?.data?.auth_url;
             if (url) window.location.href = url;
         } catch (e) {
@@ -72,11 +77,10 @@ const StripeConnect: React.FC = () => {
                     </p>
                     <hr />
                     <Button
-                        className={`w-fit font-medium py-2 rounded-md ${
-                            connected
+                        className={`w-fit font-medium py-2 rounded-md ${connected
                                 ? "bg-red-600 hover:bg-red-700 text-white"
                                 : "bg-background hover:bg-blue-700 text-black hover:text-white"
-                        }`}
+                            }`}
                         onClick={connected ? onDisconnect : onConnect}
                         disabled={loading || connecting || disconnecting}
                     >
@@ -85,12 +89,12 @@ const StripeConnect: React.FC = () => {
                         {loading
                             ? t('software_integration.checking')
                             : connecting
-                            ? t('software_integration.connecting')
-                            : disconnecting
-                            ? t('software_integration.disconnecting')
-                            : connected
-                            ? t('software_integration.disconnect')
-                            : t('software_integration.connect')}
+                                ? t('software_integration.connecting')
+                                : disconnecting
+                                    ? t('software_integration.disconnecting')
+                                    : connected
+                                        ? t('software_integration.disconnect')
+                                        : t('software_integration.connect')}
                     </Button>
 
                 </CardContent>

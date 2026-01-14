@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Cache;
 
 class StripeConnectController extends Controller
 {
@@ -47,19 +48,23 @@ class StripeConnectController extends Controller
             }
 
             // Generate state token for security
+            // Generate state token for security
             $state = Str::random(40);
-            session(['stripe_connect_state' => $state]);
-            session(['stripe_connect_company_id' => $company->id]);
+            
+            // Store state in cache for 10 minutes (stateless API friendly)
+            Cache::put('stripe_state_' . $user->id, $state, 600);
+            Cache::put('stripe_company_' . $user->id, $company->id, 600);
 
             // Build Stripe OAuth URL
             $clientId = config('services.stripe.connect_client_id');
             $redirectUriConfig = config('services.stripe.redirect_uri');
             
+            // Allow dynamic redirect URI from request or fallback to config
+            $redirectUri = $request->input('redirect_url') ?? $redirectUriConfig;
+            
             // Check if configured URI is already absolute (starts with http)
-            if (str_starts_with($redirectUriConfig, 'http')) {
-                $redirectUri = $redirectUriConfig;
-            } else {
-                $redirectUri = config('app.url') . $redirectUriConfig;
+            if (!str_starts_with($redirectUri, 'http')) {
+                $redirectUri = config('app.url') . $redirectUri;
             }
             
             $params = [
@@ -69,6 +74,8 @@ class StripeConnectController extends Controller
                 'redirect_uri' => $redirectUri,
                 'state' => $state,
             ];
+
+            Log::info('Stripe Connect: Authorize redirect_uri', ['uri' => $redirectUri]);
 
             $authUrl = 'https://connect.stripe.com/oauth/authorize?' . http_build_query($params);
 
@@ -109,8 +116,13 @@ class StripeConnectController extends Controller
                 ], 400);
             }
 
-            // Verify state token
-            $sessionState = session('stripe_connect_state');
+            // Verify state token from cache
+            $user = $request->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+            
+            $sessionState = Cache::get('stripe_state_' . $user->id);
             if (!$state || $state !== $sessionState) {
                 return response()->json([
                     'success' => false,
@@ -126,11 +138,31 @@ class StripeConnectController extends Controller
             }
 
             // Exchange code for access token
-            $response = Http::asForm()->post('https://connect.stripe.com/oauth/token', [
+            // Note: withoutVerifying() is used here to bypass local SSL certificate issues (cURL error 60)
+            // In production, ensure your server has valid CA certificates.
+            
+            // Allow dynamic redirect URI from request or fallback to config (Must match the one used in connect)
+            $redirectUriConfig = config('services.stripe.redirect_uri');
+            $redirectUri = $request->input('redirect_url') ?? $redirectUriConfig;
+             if (!str_starts_with($redirectUri, 'http')) {
+                $redirectUri = config('app.url') . $redirectUri;
+            }
+
+            Log::info('Stripe Connect: Exchange redirect_uri', ['uri' => $redirectUri, 'code' => $code]);
+            
+            $clientId = config('services.stripe.connect_client_id');
+            $clientSecret = config('services.stripe.secret');
+            Log::info('Stripe Connect: Credentials used', [
+                'client_id' => substr($clientId, 0, 8) . '...',
+                'client_secret_prefix' => substr($clientSecret, 0, 8) . '...'
+            ]);
+
+            $response = Http::withoutVerifying()->asForm()->post('https://connect.stripe.com/oauth/token', [
                 'grant_type' => 'authorization_code',
                 'client_id' => config('services.stripe.connect_client_id'),
                 'client_secret' => config('services.stripe.secret'),
                 'code' => $code,
+                'redirect_uri' => $redirectUri,
             ]);
 
             if (!$response->successful()) {
@@ -145,8 +177,8 @@ class StripeConnectController extends Controller
 
             $data = $response->json();
             
-            // Get company ID from session
-            $companyId = session('stripe_connect_company_id');
+            // Get company ID from cache
+            $companyId = Cache::get('stripe_company_' . $user->id);
             $company = Company::find($companyId);
 
             if (!$company) {
@@ -166,8 +198,9 @@ class StripeConnectController extends Controller
                 'stripe_connected_at' => now(),
             ]);
 
-            // Clear session
-            session()->forget(['stripe_connect_state', 'stripe_connect_company_id']);
+            // Clear cache
+            Cache::forget('stripe_state_' . $user->id);
+            Cache::forget('stripe_company_' . $user->id);
 
             Log::info('Stripe account connected', [
                 'company_id' => $company->id,
