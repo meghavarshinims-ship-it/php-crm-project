@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { ScrollableUserList } from './users-list'
 import { useTranslation } from 'react-i18next'
+import { ICalendar } from '@/features/calendar/types'
 
 interface SidebarProps {
   currentDate: Date
@@ -31,10 +32,12 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
 
 
 
-  const { data: calendars, isLoading: isLoadingCalendars } = useQuery({
+  const { data: calendarsData, isLoading: isLoadingCalendars } = useQuery({
     queryKey: ['calendars-list', i18n.language],
     queryFn: () => getAllCalendarsList(i18n.language),
   })
+
+  const calendars: ICalendar[] = Array.isArray(calendarsData) ? calendarsData : calendarsData?.data || []
 
   const handleUserToggle = (user: string) => {
     const newSelection = selectedUsers.includes(user)
