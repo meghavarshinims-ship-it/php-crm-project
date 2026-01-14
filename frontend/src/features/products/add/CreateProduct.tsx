@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,6 +28,10 @@ import { createProduct } from '@/api/product'
 import { getActiveEmployees } from '@/api/Employee'
 import { SearchableSingleSelect } from '@/components/SearchableSingleSelect'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { Employee } from '../types/product'
+
+
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -124,21 +128,13 @@ export default function CreateProduct() {
   })
   const [errors, setErrors] = useState<Record<string, string>>({})
   // Employees State
-  const [employees, setEmployees] = useState<any[]>([])
 
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        const data = await getActiveEmployees(i18n.language)
-        if (Array.isArray(data)) {
-          setEmployees(data)
-        }
-      } catch (error) {
-        console.error("Failed to fetch employees", error)
-      }
-    }
-    fetchEmployees()
-  }, [i18n.language])
+  const { data: employees = [] } = useQuery<Employee[]>({
+    queryKey: ['employees', 'active', i18n.language],
+    queryFn: () => getActiveEmployees(i18n.language),
+  })
+
+
 
   const [taxable, setTaxable] = useState(false)
   const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
