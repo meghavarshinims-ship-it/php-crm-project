@@ -39,6 +39,52 @@ class EmailLogController extends Controller
     /**
      * Get inbox emails (status = 'received')
      */
+    // public function inbox(Request $request)
+    // {
+       
+    //     $limit = (int) $request->input('limit', config('crm.limit'));
+    //     $lang  = $request->input('lang', 'en');
+    
+    //     $request->merge([
+    //         'translation' => true,
+    //         'lang' => $lang,
+    //         'view' => 'list',
+    //     ]);
+    
+    //     // Subquery: latest received mail per thread
+    //     $latestPerThread = EmailLog::query()
+    //         ->selectRaw('MAX(id) as id')
+    //         ->where('status', EmailLog::STATUS_RECEIVED)
+    //         ->groupBy('thread_id');
+    
+    //     $emailLogs = EmailLog::query()
+    //         ->joinSub($latestPerThread, 'latest', function ($join) {
+    //             $join->on('email_logs.id', '=', 'latest.id');
+    //         })
+    //         ->applyFilters($request->all())
+    //         ->where('email_logs.status', EmailLog::STATUS_RECEIVED)
+    //         ->select([
+    //             'email_logs.id',
+    //             'email_logs.subject',
+    //             'email_logs.body',
+    //             'email_logs.is_read',
+    //             'email_logs.is_favorite',
+    //             'email_logs.provider',
+    //             'email_logs.connected_email',
+    //             'email_logs.to_email',
+    //             'email_logs.sent_at',
+    //             'email_logs.received_at',
+    //             'email_logs.agent_id',
+    //             'email_logs.contact_id',
+    //         ])
+    //         ->with([
+    //             'contact:id,first_name',
+    //         ])
+    //         ->orderByDesc('email_logs.id')
+    //         ->cursorPaginate($limit); // ✅ Now safe
+    
+    //     return EmailLogResource::collection($emailLogs);
+    // }
     public function inbox(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
@@ -57,7 +103,7 @@ class EmailLogController extends Controller
             $q->selectRaw('MAX(id)')
               ->from('email_logs')
               ->where('status', EmailLog::STATUS_RECEIVED)
-              ->groupBy('thread_id');
+              ->groupByRaw('COALESCE(thread_id, id)');
         })
         ->orderByDesc('id')
         ->cursorPaginate($limit);
@@ -268,7 +314,14 @@ class EmailLogController extends Controller
         }
 
         $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-        $thread = EmailLog::where(function ($q) use ($parentEmail) {
+        $thread = EmailLog::with([
+            
+            'agent:id,first_name,last_name,profile_picture',
+            'contact:id,first_name,last_name',
+            'replies.agent:id,first_name,last_name',
+            'replies.contact:id,first_name,last_name',
+        ])
+        ->where(function ($q) use ($parentEmail) {
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
