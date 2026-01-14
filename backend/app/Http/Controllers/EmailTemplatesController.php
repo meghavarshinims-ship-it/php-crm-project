@@ -14,30 +14,33 @@ class EmailTemplatesController extends Controller
     /**
      * Display a listing of the resource.
      */
-public function index(Request $request)
-{
-    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-    $lang = $request->input('lang', 'en');
-    
-    // Force translation if not English, or use request parameter
-    $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
+    public function index(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
+        $lang = $request->input('lang', 'en');
+        
+        // Force translation if not English, or use request parameter
+        $view = $request->get('view', 'listEmailTemplate'); // dropdown | detail
 
         // ✅ Merge view into request so Resources can read it
         $request->merge([
             'view' => $view,
         ]);
-    if ($lang !== 'en' && !$request->has('translation')) {
-        $request->merge(['translation' => true]);
-    }
-    
-    $emailTemplates = EmailTemplate::applyFilters($request->all())
-        ->paginateData($limit);
-    
-    $emailTemplates = EmailTemplateResource::collection($emailTemplates)
-        ->toArray($request);
+        
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $request->merge(['translation' => true]);
+        }
+        
+        $query = EmailTemplate::applyFilters($request->all());
 
-    return apiResponse(200, "Email Templates retrieved successfully", $emailTemplates);
-}
+        if ($limit === 'all') {
+            $emailTemplates = $query->get();
+        } else {
+            $emailTemplates = $query->paginate($limit);
+        }
+        
+        return apiResponse(200, "Email Templates retrieved successfully", EmailTemplateResource::collection($emailTemplates));
+    }
 
     /**
      * Store a newly created resource in storage.
