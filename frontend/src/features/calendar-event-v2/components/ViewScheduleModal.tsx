@@ -70,7 +70,7 @@ interface Appointment {
 }
 
 const getAppointmentById = async (id: string) => {
-    const res = await axios.get(`/calendar-appointment/${id}`);
+    const res = await axios.get(`/calendar-appointment/${id}/details`);
     return res?.data?.data as Appointment;
 };
 
@@ -205,14 +205,14 @@ export default function ViewScheduleModal({
                     <div className="grid grid-cols-2 items-center justify-end gap-3 w-full">
                         {!isLoading && data && (
                             <>
-                            {(data.start_time || data.end_time) && (
-                                <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-1">
-                                    <div className="w-[14px] h-[14px] rounded-[4px] mt-[7px]" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
-                                    {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
-                                    {/* <div className="font-medium mb-0 text-sm">Time</div> */}
-                                    <div className="text-lg font-medium truncate block w-full">{data?.appointment_title || t("calendar.meeting_details") }</div>
-                                </div>
-                            )}
+                                {(data.start_time || data.end_time) && (
+                                    <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-1">
+                                        <div className="w-[14px] h-[14px] rounded-[4px] mt-[7px]" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
+                                        {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
+                                        {/* <div className="font-medium mb-0 text-sm">Time</div> */}
+                                        <div className="text-lg font-medium truncate block w-full">{data?.appointment_title || t("calendar.meeting_details")}</div>
+                                    </div>
+                                )}
                             </>
                         )}
                         <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 w-[100px] ml-auto">
@@ -228,7 +228,7 @@ export default function ViewScheduleModal({
                                                         onClick={async () => {
                                                             try {
                                                                 // ✅ Refetch latest appointment details before opening
-                                                            const freshData = await getAppointmentById(appointmentId!);
+                                                                const freshData = await getAppointmentById(appointmentId!);
                                                                 setOpenEditModal(true);
                                                                 setEditData(freshData); // We'll store it in local state below
                                                             } catch (error) {
@@ -325,7 +325,7 @@ export default function ViewScheduleModal({
 
                     {!isLoading && data && (
                         <>
-                            
+
 
                             {(data.start_time || data.end_time) && (
                                 <div className="flex flex-col items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
@@ -490,7 +490,7 @@ export default function ViewScheduleModal({
                     isEditMode
                     appointmentId={appointmentId || ""}
                     editData={editData}
-                    onReset= {onReset}
+                    onReset={onReset}
                 />
             </DialogContent>
         </Dialog >

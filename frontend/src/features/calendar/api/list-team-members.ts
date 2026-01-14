@@ -21,6 +21,16 @@ export const listTeamMembers = async (params: Params,sort_by = "asc",) => {
   return data
 }
 
+export const listTeamMembersDropdown = async (params: Params,sort_by = "asc",) => {
+  const { data } = await axios.get<TeamMemberResponse>(`/employees_dropdown`, {
+    params: {
+      ...params,
+      sort_by,
+    },
+  })
+  return data
+}
+
 export const getTeamMemberById = async (id: string) => {
   const { data } = await axios.get(`/employees/${id}`)
   return data

@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { listTeamMembers } from '@/features/calendar/api/list-team-members'
+// import { listTeamMembers } from '@/features/calendar/api/list-team-members'
+import { listTeamMembersDropdown } from '@/features/calendar/api/list-team-members'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { useTranslation } from 'react-i18next'
 
@@ -40,7 +41,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
   } = useInfiniteQuery({
     queryKey: ['teamMembers', searchQuery, i18n.language],
     queryFn: ({ pageParam = 1 }) =>
-      listTeamMembers({
+      listTeamMembersDropdown({
         page: pageParam,
         limit: 20,
         is_active: 1,
@@ -118,7 +119,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>
-        {allUsers.map((user) => {
+        {allUsers.map((user: any) => {
           const userId = user.id?.toString()
           return (
             <div key={userId} className='flex items-center space-x-3'>
@@ -131,7 +132,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
                 htmlFor={userId}
                 className='font-regular flex-1 cursor-pointer text-sm text-[#111322]'
               >
-                {user.first_name} {user.last_name}
+                {user.name}
               </label>
 
               <div className='text-xs text-[#111322] bg-[#F5F5F5] px-2 py-1 rounded-sm'>

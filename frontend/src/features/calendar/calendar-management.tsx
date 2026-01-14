@@ -450,9 +450,10 @@ const TableRow = ({
         </div>
       </td>
       <td className='px-4 py-4 text-sm text-gray-600'>
-        {calendar.meeting_duration?.value +
+        {/* {calendar.meeting_duration?.value +
           ' ' +
-          calendar.meeting_duration?.unit || 'N/A'}
+          calendar.meeting_duration?.unit || 'N/A'} */}
+        {calendar.duration}
       </td>
       <td className='px-4 py-4 text-sm text-gray-600'>
         {calendar.type ?? 'N/A'}
