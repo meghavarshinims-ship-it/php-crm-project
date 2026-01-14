@@ -38,6 +38,7 @@ class MessageLogResource extends JsonResource
         $formattedCreatedAt = $this->created_at
             ? refactorDateTimezone($this->created_at, 'd M Y, h:i A')
             : null;
+        
 
         return [
             "id" => $this->id,
