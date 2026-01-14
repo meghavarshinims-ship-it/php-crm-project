@@ -1,26 +1,25 @@
 import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CustomFormMessage } from "./FormMessage"
-import type { Contact } from "@/types/contact"
-import type { UseFormReturn, FieldError } from "react-hook-form"
+import type { UseFormReturn, FieldError, Path, FieldValues } from "react-hook-form"
 
-interface Props {
-  name: keyof Contact
+interface Props<T extends FieldValues> {
+  name: Path<T>
   label: string
-  form: UseFormReturn<Contact>
+  form: UseFormReturn<T>
   required?: boolean
-  triggerFields?: (keyof Contact)[]
+  triggerFields?: Path<T>[]
   onChangeExtra?: (val: boolean) => void
 }
 
-export const CheckboxField = ({
+export const CheckboxField = <T extends FieldValues>({
   name,
   label,
   form,
   required = false,
   triggerFields,
   onChangeExtra,
-}: Props) => {
+}: Props<T>) => {
   return (
     <FormField
       control={form.control}
@@ -33,7 +32,7 @@ export const CheckboxField = ({
             }
           : undefined
       }
-      render={({ field, fieldState: { error } }) => (
+      render={({ field, fieldState: { error } }: { field: any, fieldState: { error?: FieldError } }) => (
         <FormItem className="flex flex-row items-center space-y-0 relative">
           <FormControl>
             <Checkbox

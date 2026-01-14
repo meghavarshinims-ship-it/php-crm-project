@@ -36,7 +36,7 @@ export const sharePipeline = async (body: any) => {
   return data
 }
 export const getOpportunityById = async (id: string | number) => {
-  const { data } = await axios.get(`/edit-opportunity/${id}`)
+  const { data } = await axios.get(`/opportunities/${id}`)
   return data.data
 }
 export const updateOpportunity = async (id: number | string, payload: any) => {
@@ -45,7 +45,7 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
 };
 
 export const getContact = async (lang?: string) => {
-  const { data } = await axios.get(`/contacts`, {params: { lang }});
+  const { data } = await axios.get(`/contacts`, { params: { lang } });
   return data.data;
 };
 export const getContactById = async (id: number) => {
@@ -74,22 +74,21 @@ export const searchopportunityEmployees = async (params?: { q?: string, pipeline
   const { data } = await axios.get('/employee-pipeline', { params });
   return data.data;
 };
-export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all" , lang?: string) => {
+export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all", lang?: string) => {
   const { data } = await axios.get(`/opportunity-stages`, {
     params: { pipline_id: pipelineId, limit, lang },
   });
   return data.data;
 };
 
-export const getPipelines = async (params?: any, lang?: string,sort_by = "asc",) => {
+export const getPipelines = async (params?: any, lang?: string) => {
   const { data } = await axios.get(`/piplines`, {
     headers: {
       'Content-Type': 'application/json',
     },
-     params: {
+    params: {
       ...params,
-      lang, 
-      sort_by,
+      lang,
     },
   })
   return data.data
@@ -162,15 +161,8 @@ export const CreatePiplines = async (payload: any) => {
   }
 };
 
-export const downloadOpportunity = async (body: any, config?: any, pipeline_id?: number, opportunity_name?: string) => {
-  const queryParams = new URLSearchParams();
-  if (pipeline_id) {
-    queryParams.append('pipeline_id', pipeline_id.toString());
-  }
-  if (opportunity_name) {
-    queryParams.append('search', opportunity_name);
-  }
-  const { data } = await axios.post(`/export-opportunities?${queryParams.toString()}`, body, config)
+export const downloadOpportunity = async (body: any, config?: any) => {
+  const { data } = await axios.post(`/export-opportunities`, body, config)
   return data
 }
 
@@ -216,22 +208,21 @@ export const getSources = async (lang?: string) => {
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", }, lang?: string, sort_by = "asc",) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
-      lang,
-      sort_by, 
+      lang
     },
   });
   return data.data;
 };
 
 
-export const getSourcesById = async (id: number) => {
-  const { data } = await axios.get(`/lead-sources/${id}`);
+export const getSourcesById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/lead-sources/${id}`, { params: { lang } });
   return data.data;
 }
 
@@ -239,7 +230,7 @@ export const getOpportunityByPage = async (
   page: number,
   params?: any,
   lang?: string
-): Promise<{ data: any[]; meta: any; links: any }> => {
+): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
 
@@ -253,12 +244,8 @@ export const getOpportunityByPage = async (
   if (lang) {
     queryParams.append('lang', lang)
   }
-  const { data } = await axios.get(`/opportunities_list?${queryParams.toString()}`);
-  return {
-    data: data.data,
-    meta: data.meta,
-    links: data.links
-  };
+  const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
+  return data.data;
 };
 
 export const getOpportunityMetaData = async (params?: any, lang?: string) => {
@@ -276,8 +263,8 @@ export const getOpportunityMetaData = async (params?: any, lang?: string) => {
   }
 
   const url = params && Object.keys(params).length > 0
-    ? `/opportunities_list?${queryParams.toString()}`
-    : '/opportunities_list';
+    ? `/opportunities?${queryParams.toString()}`
+    : '/opportunities';
 
   const { data } = await axios.get<{ meta: any; links: any }>(url);
   return {
@@ -290,7 +277,7 @@ export const getPipelineByPage = async (
   page: number,
   params?: any,
   lang?: string
-): Promise<{ data: any[]; meta: any; links: any }> => {
+): Promise<any[]> => {
   const queryParams = new URLSearchParams();
   queryParams.append('page', page.toString());
 
@@ -305,12 +292,8 @@ export const getPipelineByPage = async (
   if (lang) {
     queryParams.append('lang', lang)
   }
-  const { data } = await axios.get(`/pipelines_list?${queryParams.toString()}`);
-  return {
-    data: data.data,
-    meta: data.meta,
-    links: data.links
-  };
+  const { data } = await axios.get(`/piplines?${queryParams.toString()}`);
+  return data.data;
 };
 
 export const getPipelineMetaData = async (params?: any, lang?: string) => {
@@ -329,8 +312,8 @@ export const getPipelineMetaData = async (params?: any, lang?: string) => {
   }
 
   const url = params && Object.keys(params).length > 0
-    ? `/pipelines_list?${queryParams.toString()}`
-    : '/pipelines_list';
+    ? `/piplines?${queryParams.toString()}`
+    : '/piplines';
 
   const { data } = await axios.get<{ meta: any; links: any }>(url);
   return {

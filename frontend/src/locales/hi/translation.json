@@ -2965,8 +2965,7 @@
       "no_opportunities_found": "कोई अवसर नहीं मिला।",
       "filter": "फ़िल्टर्ड अवसर सीएसवी के रूप में निर्यात किए गए",
       "opportunity_added_successfully": "अवसर सफलतापूर्वक जोड़ा गया",
-      "label_stages": "चरणों की संख्या",
-      "no_contact_found": "कोई संपर्क नहीं मिला"
+      "opportunity_add_error": "अवसर जोड़ने में त्रुटि"
     },
     "edit_opportunity": {
       "mb_per_file": " प्रति फ़ाइल एमबी",

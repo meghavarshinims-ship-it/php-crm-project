@@ -76,7 +76,7 @@ export const SourceSearch = ({
 
   const debouncedSearchValue = useDebounce(sourceSearch, 500)
 
-  const { data: sourcesResponse, isLoading: sourcesLoading, refetch } =
+  const { data: sourcesResponse, isLoading: sourcesLoading, refetch }: any =
     useListSources({
       search: debouncedSearchValue,
       page: 1,
@@ -262,8 +262,8 @@ export const SourceSearch = ({
                 }
               }}
               className={`${error
-                ? 'border-red-500 focus-visible:ring-red-500'
-                : 'focus-within:ring-2 focus-within:ring-ring/90'
+                  ? 'border-red-500 focus-visible:ring-red-500'
+                  : 'focus-within:ring-2 focus-within:ring-ring/90'
                 }`}
             />
 

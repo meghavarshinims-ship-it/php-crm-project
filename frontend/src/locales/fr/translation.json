@@ -2974,7 +2974,8 @@
       "filter": "Opportunités filtrées exportées en fichier CSV",
       "opportunity_added_successfully": "Opportunité ajoutée avec succès",
       "label_stages": "Nombre d'Étapes",
-      "no_contact_found": "Aucun contact trouvé"
+      "no_contact_found": "Aucun contact trouvé",
+      "opportunity_add_error": "Echec de l'ajout de l'opportunité"
     },
     "edit_opportunity": {
       "mb_per_file": " Mo par fichier",

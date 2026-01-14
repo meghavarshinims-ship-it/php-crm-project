@@ -8,8 +8,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronDown, PlusCircle } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
-import type { FieldError, UseFormReturn } from "react-hook-form"
-import type { Contact } from "@/types/contact"
+import type { FieldError, UseFormReturn, Path, FieldValues } from "react-hook-form"
 import { cn } from "@/lib/utils"
 import { Label } from "@radix-ui/react-label"
 import { useTranslation } from "react-i18next"
@@ -20,19 +19,19 @@ interface SelectOption {
   value: string
 }
 
-interface MultiSelectFieldProps {
-  name: keyof Contact
+interface MultiSelectFieldProps<T extends FieldValues> {
+  name: Path<T>
   label: string
   placeholder: string
   options: SelectOption[]
-  form: UseFormReturn<Contact>
-  openDropdown: keyof Contact | null
-  setOpenDropdown: (name: keyof Contact | null) => void
+  form: UseFormReturn<T>
+  openDropdown: string | null
+  setOpenDropdown: (name: Path<T> | null) => void
   addNewTag?: boolean
   setOpenDialog?: any
 }
 
-export const MultiSelectField = ({
+export const MultiSelectField = <T extends FieldValues>({
   name,
   label,
   placeholder,
@@ -41,8 +40,8 @@ export const MultiSelectField = ({
   openDropdown,
   setOpenDropdown,
   setOpenDialog,
-}: MultiSelectFieldProps) => {
-  const isOpen = openDropdown === name
+}: MultiSelectFieldProps<T>) => {
+  const isOpen = openDropdown === (name as string)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation();
 
@@ -104,7 +103,7 @@ export const MultiSelectField = ({
           <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
-              {["tag", "tags"].includes(name) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}
+              {["tag", "tags"].includes(name as string) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}
             </FormLabel>
 
             <FormControl>
