@@ -19,7 +19,7 @@ class ProcessEmailLeads extends Command
 
     public function handle()
     {
-        $tenantOption = $this->option('tenant') ?? 29;
+        $tenantOption = $this->option('tenant') ?? '';
         $employeeId = $this->option('employee');
         $source = $this->option('source');
         $limit = (int)$this->option('limit');

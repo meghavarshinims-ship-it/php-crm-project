@@ -75,19 +75,23 @@ class OutlookLeadService implements LeadServiceInterface
                     $contact = $this->createOrUpdateContact($leadData);
                     if ($contact) {
                         $leads[] = $contact;
-                        //Add Note Lead Added from this Mail
+                        //Add Note Lead Added from this Mail - clean and truncate
+                        $cleanMessage = $this->htmlToText($leadData['message']);
+                        $truncatedMessage = mb_substr($cleanMessage, 0, 5000); // Limit to 5000 chars
+                        
                         $note = Note::create([
                             'contact_id'   => $contact->id,
-                            'note'         => $leadData['message'], 
+                            'note'         => $truncatedMessage, 
                             'agent_id'     => $this->employeeId, 
                         ]);
                         //$this->createAuditLog($note, 'created', [], $note->toArray());
                         //auditRelationChange($contact, 'created', 'notes', null, 'Note Added', false);
                         if($leadData['comments']){
                             //$noteText = "\n\n---\nUTM DATA\n" . json_encode($leadData['utm']);
+                            $cleanComments = mb_substr($leadData['comments'], 0, 5000);
                             $utm_note =Note::create([
                                 'contact_id'   => $contact->id,
-                                'note'         => $leadData['comments'], 
+                                'note'         => $cleanComments, 
                                 'agent_id'     => $this->employeeId, 
                             ]);
                             $this->createAuditLog($utm_note, 'created', [], $utm_note->toArray());
