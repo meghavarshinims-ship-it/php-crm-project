@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import { listTimezones } from '@/features/calendar/api/list-timezone'
@@ -17,10 +17,11 @@ type Props = {
   useId?: boolean // NEW: Flag to determine if we use ID or name
 }
 
-const useListTimezones = (params: any, lang: string) => {
+const useListTimezones = (params: any, lang: string, options?: { enabled: boolean }) => {
   return useQuery({
     queryKey: ['timezones', params, lang],
     queryFn: async () => listTimezones(params, lang),
+    enabled: options?.enabled
   })
 }
 
@@ -48,15 +49,19 @@ export const TimezoneSearch = ({
     label: string
     value: string
   } | null>(null)
-  const { t , i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const debouncedSearchValue = useDebounce(timezoneSearch, 500)
+
+  const [isOpen, setIsOpen] = useState(false)
 
   const { data: timezonesResponse, isLoading: timezoneLoading } =
     useListTimezones({
       name: debouncedSearchValue,
       limit: 20,
-    },i18n.language)
+    }, i18n.language, { enabled: isOpen || !!debouncedSearchValue })
+
+  const fetchingValueRef = useRef<string | null>(null)
 
   // Fetch the selected timezone if it's not in the current list
   useEffect(() => {
@@ -80,7 +85,8 @@ export const TimezoneSearch = ({
     }
 
     // If not in list and we don't have it cached, fetch it
-    if (!selectedTimezone || selectedTimezone.value !== value) {
+    if ((!selectedTimezone || selectedTimezone.value !== value) && fetchingValueRef.current !== value) {
+      fetchingValueRef.current = value
       getTimezoneByIdOrName(value, useId, i18n.language)
         .then((response) => {
           if (response?.data) {
@@ -94,6 +100,9 @@ export const TimezoneSearch = ({
         })
         .catch((error) => {
           console.error('Failed to fetch timezone:', error)
+        })
+        .finally(() => {
+          fetchingValueRef.current = null
         })
     }
   }, [value, timezonesResponse, useId, i18n.language])
@@ -125,10 +134,12 @@ export const TimezoneSearch = ({
         </Label>
       )}
       <SearchableSelect
+        open={isOpen}
+        onOpenChange={setIsOpen}
         value={value}
         onValueChange={onValueChange}
-       placeholder={t("bussiness_profile.placeholder_timezone")}
-        searchPlaceholder= {t("common.search_timezones")}
+        placeholder={t("bussiness_profile.placeholder_timezone")}
+        searchPlaceholder={t("common.search_timezones")}
         emptyMessage='No timezone found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {

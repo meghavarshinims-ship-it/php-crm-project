@@ -107,7 +107,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
               }}
               onClick={(e) => e.stopPropagation()}
             />
-            <div className="flex justify-end gap-2 mt-4 relative">
+            <div className="flex justify-end gap-2 mt-4 relative flex-wrap">
               {/* Discard */}
               <button
                 className="border px-3 py-1 rounded-[6px] text-sm hover:bg-gray-100"

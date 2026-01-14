@@ -75,9 +75,6 @@ import {
   UserRoleIcon,
   WhatsAppBusinessIcon,
 } from '@/components/icons/custom-icons'
-import { getPermissionsList } from '@/api/permissionsList'
-import { usePermissionStore } from '@/stores/permissionStore'
-import { useAuth } from '@/context/AuthContext'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 import { Separator } from "@radix-ui/react-separator"
@@ -239,11 +236,9 @@ export default function UserRole() {
   const [selectedRole, setSelectedRole] = useState("")
   const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
   const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
-  const setModulePermissions = usePermissionStore((state) => state.setPermissions);
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
 
-  const { updateUserPermissions } = useAuth()
 
   const fetchRolesData = async () => {
     try {
@@ -365,14 +360,10 @@ export default function UserRole() {
   useEffect(() => {
     const delay = setTimeout(() => {
       if (searchInput.trim()) handleSearch()
-      else fetchRolesData()
     }, 500)
     return () => clearTimeout(delay)
   }, [searchInput])
 
-  useEffect(() => {
-    fetchRolesData()
-  }, [])
 
   const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
     setPermissions((prev) => {
@@ -406,7 +397,7 @@ export default function UserRole() {
 
   const handleSaveRole = async () => {
     if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
-   
+    
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
         Object.entries(actions)
@@ -427,12 +418,6 @@ export default function UserRole() {
       if (update_id) await addNewRoles(update_id, editObj)
       else await addRole(obj)
 
-     const resp = await getPermissionsList()
-    setModulePermissions(resp)
-
-    updateUserPermissions(resp)
- 
-      await fetchRolesData()
       toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
       setOpenDialog(false)
       setSelectedRole('')
@@ -533,9 +518,9 @@ function UserRoleTableContentSkeleton() {
   }
 
   return (
-    <div className='space-y-4 pl-2 pr-1 lg:pl-0 lg:pr-1'>
+    <div className='space-y-4 pl-0 pr-1 lg:pl-0 lg:pr-1'>
       {/* Search and Add */}
-      <div className='flex flex-col items-center justify-between gap-3 sm:flex-row'>
+      <div className='flex flex-col items-end sm:items-center justify-between gap-3 sm:flex-row'>
         <div className='relative w-full sm:w-[20rem] lg:w-[24rem]'>
           <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
@@ -658,7 +643,7 @@ function UserRoleTableContentSkeleton() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className='max-w-xl sm:max-w-6xl overflow-hidden'>
+        <DialogContent className='w-[95vw] max-w-xl sm:max-w-6xl overflow-hidden'>
           <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
               <DialogHeader className='mb-3'>
                 <DialogTitle>
@@ -687,7 +672,7 @@ function UserRoleTableContentSkeleton() {
 
                 {/* Permissions Table */}
                 <div className='mt-6 space-y-3'>
-                  <div className='grid grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
+                  <div className='grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
                     <span>{t('user_role.module_permission')}</span>
                     <span className='text-center'>{t('user_role.add')}</span>
                     <span className='text-center'>{t('user_role.edit')}</span>
@@ -710,8 +695,8 @@ function UserRoleTableContentSkeleton() {
                         return (
                           <div
                             key={module.key}
-                            className={`grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
-                              modules.length > 1 ? "pl-6" : ""
+                            className={`grid grid-cols-[220px_repeat(5,100px)] sm:grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
+                              modules.length > 1 ? "pl-2 md:pl-5" : ""
                             }`}
                           >
                             <div className="flex items-center gap-3">

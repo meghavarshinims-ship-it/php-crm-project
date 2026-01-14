@@ -55,6 +55,43 @@ class ProductController extends Controller
             return apiResponse(200, "Products retrieved successfully", ProductResource::collection($products));
 
     }
+   public function list(Request $request)
+    {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
+
+        $query = Product::query()->with(['owner', 'handler', 'category']);
+
+         $lang = $request->get('lang', 'en');
+            $translate = $request->get('translation', false);
+    
+        if ($lang !== 'en' && !$request->has('translation')) {
+            $translate = true;
+        }
+        $request->merge([
+                'translation_lang' => $lang,
+                'translation_enabled' => $translate,
+                'view'=>'list'
+            ]);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('product_name', 'like', "%{$search}%")
+                  ->orWhere('product_code', 'like', "%{$search}%");
+            });
+        }
+        
+        if ($request->filled('sort_by') && $request->filled('sort_order')) {
+            $query->orderBy($request->sort_by, $request->sort_order);
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $products = $query->paginate($limit);
+
+        return apiResponse(200, "Products retrieved successfully", ProductResource::collection($products));
+
+    }
 
     /**
      * Store a newly created resource in storage.
@@ -70,22 +107,34 @@ class ProductController extends Controller
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to create product: " . $e->getMessage());
         }
-    }
+    }  
 
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
-        $product = Product::with(['owner', 'handler', 'category'])->find($id);
+        try {
+            $product = Product::with(['owner', 'handler', 'category'])->findOrFail($id);
 
-        if (!$product) {
+            $lang = $request->get('lang', 'en');
+            $translate = $request->get('translation', false);
+        
+            if ($lang !== 'en' && !$request->has('translation')) {
+                $translate = true;
+            }
+            
+            $request->merge([
+                'translation_lang' => $lang,
+                'translation_enabled' => $translate,
+                'view' => 'detaillist'
+            ]);
+
+            return apiResponse(200, "Product retrieved successfully", new ProductResource($product));
+            
+        } catch (\Exception $e) {
             return apiResponse(404, "Product not found");
         }
-
-        $product->image_url = url($product->product_image);
-
-        return apiResponse(200, "Product retrieved successfully", new ProductResource($product));
     }
 
     /**

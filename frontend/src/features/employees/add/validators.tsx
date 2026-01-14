@@ -139,7 +139,7 @@ export const useEmployeeFormValidator = (
     work_email: t("employee.validation.primary_email_required"),
     mobile_no: t("employee.validation.primary_phone_required"),
     role_id: t("employee.validation.role_required"),
-    employee_id: t("employee.validation.employee_id_required"),
+    //employee_id: t("employee.validation.employee_id_required"),
   };
 
   // -------------------------------------------
@@ -158,8 +158,8 @@ export const useEmployeeFormValidator = (
       "role_id",
     ];
 
-    if (employeeId) {
-      requiredFields.push("employee_id");
+    if (formData.username) {
+      //requiredFields.push("employee_id");
       requiredFields = requiredFields.filter((f) => f !== "password");
     }
 

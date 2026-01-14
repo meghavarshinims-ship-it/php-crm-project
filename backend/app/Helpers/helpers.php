@@ -729,13 +729,15 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-function refactorDateTimezone($date, $format)
+function refactorDateTimezone($date, $format,$translation = true)
 {
     $request = request();
     $lang = $request->get('lang', 'en');
     $translate = $request->get('translation', false);
     $timezone = getUserOrCompanyTimezone();
-    
+    if(!$translation){
+        $translate = false;
+    }
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();

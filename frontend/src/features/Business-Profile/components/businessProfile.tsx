@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, Upload } from 'lucide-react'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
@@ -39,8 +39,8 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 // import { AppSidebar } from '@/components/layout/app-sidebar'
-import { getUserLocation } from '@/api/Employee'
 import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
+import { getUserLocation } from '@/api/Employee'
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
@@ -55,13 +55,34 @@ export const BusinessProfile = () => {
   const [loading, setLoading] = useState(false)
 
   // dropdown data
-  const [countries, setCountries] = useState<any[]>([])
+  // React Query for dropdowns
+  const { data: countries = [] } = useQuery({
+    queryKey: ['countries', i18n.language],
+    queryFn: () => getAllCountries(i18n.language),
+    staleTime: Infinity,
+  })
+
+  const { data: businessTypes = [] } = useQuery({
+    queryKey: ['businessTypes', i18n.language],
+    queryFn: () => getAllBusinessType(i18n.language),
+    staleTime: Infinity,
+  })
+
+  const { data: businessIndustry = [] } = useQuery({
+    queryKey: ['businessIndustry', i18n.language],
+    queryFn: () => getAllBusinessIndustry(i18n.language),
+    staleTime: Infinity,
+  })
+
+  const { data: businessReg = [] } = useQuery({
+    queryKey: ['businessReg', i18n.language],
+    queryFn: () => getAllBusinessRegIdTypes(i18n.language),
+    staleTime: Infinity,
+  })
+
   const [states, setStates] = useState<any[]>([])
   const [cities, setCities] = useState<any[]>([])
   // const [timeZones, setTimeZones] = useState<any[]>([])
-  const [businessTypes, setBusinessTypes] = useState<any[]>([])
-  const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
-  const [businessReg, setBusinessReg] = useState<any[]>([])
   // const [regions, setRegions] = useState<any[]>([])
   // selected fields
   const [selectedCountry, setSelectedCountry] = useState<any>('')
@@ -112,9 +133,6 @@ export const BusinessProfile = () => {
   const [legalnameError, setLegalNameError] = useState('')
   const [, setIsFetching] = useState<boolean>(false)
 
-  // save trigger
-  const [saveStatus, setSaveStatus] = useState<boolean>(false)
-
   const [isPageLoading, setIsPageLoading] = useState(true)
 
   // image cropping
@@ -149,12 +167,23 @@ export const BusinessProfile = () => {
   })
   const [faviconCompletedCrop, setFaviconCompletedCrop] = useState<PixelCrop | null>(null)
   const [faviconError, setFaviconError] = useState(false);
+
+  const { data: businessData, isLoading: isBusinessLoading } = useQuery({
+    queryKey: ['businessProfile'],
+    queryFn: getSuperAdmindetils,
+    staleTime: Infinity,
+  })
+
+  useEffect(() => {
+    setIsPageLoading(isBusinessLoading)
+  }, [isBusinessLoading])
+
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
     setFilteredCountries(
-      countries.filter((c) =>
+      countries.filter((c: any) =>
         c.name.toLowerCase().includes(value.toLowerCase())
       )
     )
@@ -187,7 +216,7 @@ export const BusinessProfile = () => {
   // Optional: Update name if selectedCountry changes externally
   useEffect(() => {
     if (selectedCountry && countries.length > 0) {
-      const c = countries.find((c) => c.id.toString() === selectedCountry)
+      const c = countries.find((c: any) => c.id.toString() === selectedCountry)
       setSelectedCountryName(c?.name || '')
     }
   }, [selectedCountry, countries])
@@ -511,73 +540,50 @@ export const BusinessProfile = () => {
   }
 
   useEffect(() => {
-    // getSuperAdmindetils().then((data) => {
-    //   setBusiness(data)
-    const fetchInitialData = async () => {
+    if (businessData) {
       try {
-        setIsPageLoading(true)
-
-        const data = await getSuperAdmindetils()
-        setBusiness(data)
-        if (data?.company?.logo) setSelectedImage({ file: null, preview: data.company.logo })
-        if (data?.company?.favicon) setSelectedFavicon({ file: null, preview: data.company.favicon })
-        if (data?.company?.country?.id)
-          setSelectedCountry(data.company.country.id.toString())
-        if (data?.company?.state?.id)
-          setSelectedState(data.company.state.id.toString())
-        if (data?.company?.city?.id)
-          setSelectedCity(data.company.city.id.toString())
-        if (data?.company?.timezone?.id)
-          setSelectedTimeZone(data.company.timezone.id.toString())
-        if (data?.company?.businessType?.id)
-          setSelectedBusinessType(data.company.businessType.id.toString())
-        if (data?.company?.businessIndustry?.id)
-          setSelectedBusinessIndustry(data.company.businessIndustry.id.toString())
-        if (data?.company?.businessRegistrationType?.id)
+        setBusiness(businessData)
+        if (businessData?.company?.logo) setSelectedImage({ file: null, preview: businessData.company.logo })
+        if (businessData?.company?.favicon) setSelectedFavicon({ file: null, preview: businessData.company.favicon })
+        if (businessData?.company?.country?.id)
+          setSelectedCountry(businessData.company.country.id.toString())
+        if (businessData?.company?.state?.id)
+          setSelectedState(businessData.company.state.id.toString())
+        if (businessData?.company?.city?.id)
+          setSelectedCity(businessData.company.city.id.toString())
+        if (businessData?.company?.timezone?.id)
+          setSelectedTimeZone(businessData.company.timezone.id.toString())
+        if (businessData?.company?.businessType?.id)
+          setSelectedBusinessType(businessData.company.businessType.id.toString())
+        if (businessData?.company?.businessIndustry?.id)
+          setSelectedBusinessIndustry(businessData.company.businessIndustry.id.toString())
+        if (businessData?.company?.businessRegistrationType?.id)
           setSelectedBusinessReg(
-            data.company.businessRegistrationType.id.toString()
+            businessData.company.businessRegistrationType.id.toString()
           )
-        if (data?.company?.businessRegions?.length)
+        if (businessData?.company?.businessRegions?.length)
           setSelectedRegions(
-            data.company.businessRegions.map((r: any) => String(r.id))
+            businessData.company.businessRegions.map((r: any) => String(r.id))
           )
-        if (data?.employee?.first_name)
-          setSelectedFirstName(data.employee.first_name)
-        if (data?.employee?.last_name)
-          setSelectedLastName(data.employee.last_name)
-        if (data?.employee?.work_email)
-          setSelectedResEmail(data.employee.work_email)
-        if (data?.employee?.job_title)
-          setSelectedJobPosition(data.employee.job_title)
-        if (data?.employee?.mobile_no)
-          setSelectedWorkPhone(data.employee.mobile_no)
-        if (data?.company?.phone) setSelectedPhone(data.company?.phone)
-        if (data?.company?.business_registration_no)
-          setBusinessRegistrationNo(data.company.business_registration_no)
+        if (businessData?.employee?.first_name)
+          setSelectedFirstName(businessData.employee.first_name)
+        if (businessData?.employee?.last_name)
+          setSelectedLastName(businessData.employee.last_name)
+        if (businessData?.employee?.work_email)
+          setSelectedResEmail(businessData.employee.work_email)
+        if (businessData?.employee?.job_title)
+          setSelectedJobPosition(businessData.employee.job_title)
+        if (businessData?.employee?.mobile_no)
+          setSelectedWorkPhone(businessData.employee.mobile_no)
+        if (businessData?.company?.phone) setSelectedPhone(businessData.company?.phone)
+        if (businessData?.company?.business_registration_no)
+          setBusinessRegistrationNo(businessData.company.business_registration_no)
       } catch (error) {
         console.error(error)
         toast.error('Failed to load business profile')
-      } finally {
-        setIsPageLoading(false)
       }
     }
-
-    fetchInitialData()
-
-    // getAllTime().then(setTimeZones)
-    getAllBusinessType(i18n.language).then(setBusinessTypes)
-    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
-    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
-    // getAllBusinessRegions().then(setRegions)
-  }, [saveStatus])
-
-  // Recall Country API on language change
-  useEffect(() => {
-    getAllCountries(i18n.language).then(setCountries)
-    getAllBusinessType(i18n.language).then(setBusinessTypes)
-    getAllBusinessIndustry(i18n.language).then(setBusinessIndustry)
-    getAllBusinessRegIdTypes(i18n.language).then(setBusinessReg)
-  }, [i18n.language])
+  }, [businessData])
 
   // Recall State API on country or language change
   useEffect(() => {
@@ -770,9 +776,12 @@ export const BusinessProfile = () => {
       queryClient.invalidateQueries({
         queryKey: ['businessLogo'],
       })
+      queryClient.invalidateQueries({
+        queryKey: ['businessProfile'],
+      })
 
       setIsFetching(true)
-      setSaveStatus(true)
+      // setSaveStatus(true)
       // const latest = await getSuperAdmindetils()
       setIsFetching(false)
       toast.success(t("bussiness_profile.company_profile_update"), { duration: 3000 })
@@ -926,7 +935,7 @@ export const BusinessProfile = () => {
       ) : (
         <>
           <div className='mt-2 p-2'>
-            <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4 mt-1'>
+            <CardContent className='px-3 md:px-4 grid grid-cols-1 sm:grid-cols-2 gap-8 xl:grid-cols-4 mt-1'>
               <div className='col-span-2 flex items-start justify-start'>
                 {/* Crop Dialog */}
                 <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
@@ -1075,7 +1084,7 @@ export const BusinessProfile = () => {
                 </Dialog>
 
                 {/* Logo Display and Upload Section */}
-                <div className='flex items-center gap-10 w-full'>
+                <div className='flex flex-col sm:flex-row items-center gap-4 md:gap-6 lg:gap-10 w-full'>
                   <div className='flex flex-col items-center gap-4 w-full'>
                     <div className=''>
                       <CardTitle className='text-md text-[#111322]'>
@@ -1151,7 +1160,7 @@ export const BusinessProfile = () => {
                     </div>
                   </div>
 
-                  <Separator className='!w-[1px] !h-[240px]' />
+                  <Separator className='!w-[1px] !h-[240px] hidden sm:block' />
 
                   {/* Favicon Display and Upload Section */}
                   <div className='flex flex-col items-center gap-4 w-full'>
@@ -1276,7 +1285,7 @@ export const BusinessProfile = () => {
                   <Input
                     type='email'
                     placeholder={t("bussiness_profile.placeholder_company_email")}
-                    className={` ${emailError ? 'border-red-500' : ''} py-4.5 `}
+                    className={` ${emailError ? '' : ''} py-4.5 `}
                     value={business?.company?.email ?? ''}
                     onChange={handleEmailChange}
                     disabled={!hasAccess}
@@ -1458,7 +1467,7 @@ export const BusinessProfile = () => {
                     {isCountryDropdownOpen && (
                       <div className='absolute z-[9] mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white text-sm shadow-md'>
                         {filteredCountries.length > 0 ? (
-                          filteredCountries.map((c) => (
+                          filteredCountries.map((c: any) => (
                             <div
                               key={c.id}
                               className={`flex cursor-pointer items-center justify-between px-3 py-2 hover:bg-blue-50 ${c.id.toString() === selectedCountry ? 'bg-blue-50' : ''}`}
