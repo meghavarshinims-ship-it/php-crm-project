@@ -90,18 +90,9 @@ class CalendarAppointmentController extends Controller
             $view = 'list';
 
             // Select only necessary columns
-            $query = CalendarAppointment::select([
-                'id',
-                'calendar_id',
-                'appointment_title',
-                'appointment_color', // Ensure this column is selected
-                'start_time',
-                'end_time',
-                'meeting_location',
-                'team_member' // Needed for role check
-            ])
+            $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact.city', 'contact.state', 'contacts', 'opportunity'])
             ->applyFilters($request->all())
-            ->latest('start_time'); // More specific sorting
+            ->latest();
 
             if (!in_array($roleSlug, ['administrator', 'super_admin'])) {
                 $query->where('team_member', $user->id);
