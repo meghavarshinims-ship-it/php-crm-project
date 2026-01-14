@@ -33,13 +33,13 @@ export interface SearchableSelectProps {
   searchResults?: Array<{ label: string; value: string }>
   isLoading?: boolean
   debounceMs?: number
-  // New props for add functionality
   allowAdd?: boolean
   addNewLabel?: string
   onAddNew?: (searchQuery: string) => void
   // Extended props
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  disabled?: boolean
 }
 
 export function SearchableSelect({
@@ -59,6 +59,7 @@ export function SearchableSelect({
   onAddNew,
   open: controlledOpen,
   onOpenChange: setControlledOpen,
+  disabled = false,
 }: SearchableSelectProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
 
@@ -144,6 +145,7 @@ export function SearchableSelect({
             className,
             !selectedOption && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -259,6 +261,7 @@ export function SearchableMultiSelect({
   debounceMs = 300,
   open: controlledOpen,
   onOpenChange: setControlledOpen,
+  disabled = false,
 }: Omit<SearchableSelectProps, 'value' | 'onValueChange'> & {
   value?: string[]
   onValueChange?: (value: string[]) => void
@@ -379,6 +382,7 @@ export function SearchableMultiSelect({
             className,
             (value?.length || 0) === 0 && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           {selectedOptions.length > 0
             ? `${selectedOptions.length} ${t("common.selected")}`

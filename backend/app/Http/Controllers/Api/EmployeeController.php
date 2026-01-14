@@ -55,6 +55,7 @@ class EmployeeController extends Controller
                 ->select([
                     'id',
                     'first_name',
+                    'profile_picture',
                     'last_name',
                     'work_email',
                     'job_title',
@@ -124,12 +125,15 @@ class EmployeeController extends Controller
                             ? DynamicTranslator::auto_translate($item->job_title, $lang)
                             : $item->job_title)
                         : null,
+                    "work_email" => $item->work_email ?? null,
+                    "city_id" => $item->city_id ?? null,
                     'city' => $item->city ? [
                         'name' => $translate
                             ? DynamicTranslator::auto_translate($item->city->name, $lang)
                             : $item->city->name,
                     ] : null,
                     'is_active' => (bool) $item->is_active,
+                    "profile_picture" => $item->profile_picture ?? null,
                 ];
             };
 
@@ -162,6 +166,7 @@ class EmployeeController extends Controller
         try {
             $lang = $request->get('lang', 'en');
             $translate = $lang !== 'en';
+            $limit = $request->get('limit', config('crm.limit', 15));
 
             $user = auth()->user();
 
@@ -195,16 +200,16 @@ class EmployeeController extends Controller
             }
 
             /**
-             * Fetch (NO pagination → dropdown)
+             * Fetch with pagination
              */
-            $employees = $query
-                ->orderBy('first_name')
-                ->get();
+            $employees = $limit === 'all' 
+                ? $query->orderBy('first_name')->get()
+                : $query->orderBy('first_name')->paginate($limit);
 
             /**
              * Transform (FAST)
              */
-            $data = $employees->map(function ($e) use ($translate, $lang) {
+            $transform = function ($e) use ($translate, $lang) {
                 $fullName = trim($e->first_name . ' ' . $e->last_name);
 
                 return [
@@ -214,12 +219,21 @@ class EmployeeController extends Controller
                         : $fullName,
                     'calendar_appointments_count' => $e->appointments_count ?? 0,
                 ];
-            });
+            };
+
+            // Apply transformation
+            if ($employees instanceof \Illuminate\Pagination\AbstractPaginator) {
+                $employees->setCollection(
+                    $employees->getCollection()->map($transform)
+                );
+            } else {
+                $employees = $employees->map($transform);
+            }
 
             return apiResponse(
                 200,
                 'Employees retrieved successfully',
-                $data
+                $employees
             );
 
         } catch (\Throwable $e) {

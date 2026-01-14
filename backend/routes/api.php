@@ -470,7 +470,7 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
-        Route::get('/employee_list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
+        Route::get('/employee-list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
         
         Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
         
@@ -641,6 +641,7 @@ Route::prefix('v1')->group(function () {
 
                 // Products
         //----------------------------------
+        Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
         Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
 
@@ -895,6 +896,7 @@ Route::prefix('v1')->group(function () {
         // Calendars
         //----------------------------------
         Route::get('calendars/dropdown', [CalendarController::class, 'dropdown']);
+        Route::get('calendars/list', [CalendarController::class, 'list']);
         Route::apiResource("calendars", CalendarController::class);
         Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
@@ -1230,10 +1232,12 @@ Route::prefix('v1')->group(function () {
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
 
         // Stripe Connect routes
-        Route::prefix('stripe')->group(function () {
+        Route::prefix('stripe')
+            ->group(function () {
             Route::get('/connect', [StripeConnectController::class, 'connect']);
             Route::get('/connect/status', [StripeConnectController::class, 'status']);
             Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+            Route::get('/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
         });
 
         // Ninja Support URL
@@ -1273,8 +1277,7 @@ Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
@@ -1292,8 +1295,7 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');

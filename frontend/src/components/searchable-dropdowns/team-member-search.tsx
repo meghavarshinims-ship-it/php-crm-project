@@ -22,6 +22,7 @@ type Props = {
   hideLabel?: boolean // 👈 NEW prop
   placeholder?: string // 👈 NEW prop
   className?: string
+  disabled?: boolean
 }
 
 import { TeamMemberResponse } from '@/features/calendar/types'
@@ -42,6 +43,7 @@ export const TeamMemberSearch = ({
   required,
   hideLabel = false, // 👈 default: show label
   placeholder = 'Select..', // 👈 default: show label
+  disabled = false,
 }: Props) => {
   const { t } = useTranslation();
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
@@ -140,6 +142,7 @@ export const TeamMemberSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         placeholder={placeholder}
         searchPlaceholder={t('common.search')}
         emptyMessage={t('common.no_team_member_found')}
@@ -173,6 +176,7 @@ export const TeamMemberMultiSelect = ({
   required,
   hideLabel = false,
   className,
+  disabled = false,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [cachedMembers, setCachedMembers] = useState<
@@ -298,6 +302,7 @@ export const TeamMemberMultiSelect = ({
       <SearchableMultiSelect
         value={normalizedValue}
         onValueChange={onValueChange}
+        disabled={disabled}
         placeholder={t('common.search')}
         searchPlaceholder={t('common.search')}
         emptyMessage="No team members found."

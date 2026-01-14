@@ -350,7 +350,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
-                                const res = await getOpportunityByPage(p, params, i18n.language);
+                                const res: any = await getOpportunityByPage(p, params, i18n.language);
                                 setOpportunities(res.data);
                                 return res;
                             } catch (error) {
@@ -366,10 +366,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
-                            {isPaginationLoading ? (
-                                <ListViewSkeleton />
-                            ) : pipelineData.length === 0 ? (
+                            <TableToolbar type="pipeline" setViewValue={setViewValue} />
+                            {pipelineData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     <EmptyCardState
                                         imageSrc={showEmptyIconPipeline}
@@ -402,7 +400,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);
-                                const res = await getPipelineByPage(p, params);
+                                const res: any = await getPipelineByPage(p, params);
                                 setPipelineData(res.data);
                                 return res;
                             } catch (error) {

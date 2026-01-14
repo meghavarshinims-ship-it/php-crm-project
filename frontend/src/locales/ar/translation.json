@@ -3191,7 +3191,8 @@
       "no_opportunities_found": "لم يتم العثور على فرص.",
       "opportunity_added_successfully": "تمت إضافة الفرصة بنجاح",
       "label_stages": "عدد المراحل",
-      "no_contact_found": "لم يتم العثور على جهات الاتصال"
+      "no_contact_found": "لم يتم العثور على جهات الاتصال",
+      "opportunity_add_error": "حدث خطأ اثناء اضافة الفرصة"
     },
     "edit_opportunity": {
       "mb_per_file": " ميجابايت لكل ملف",
@@ -4127,7 +4128,8 @@
       "mandatory": {
         "title": "الحقول الإلزامية للتعيين",
         "first_name": "الاسم الأول",
-        "email": "البريد الإلكتروني"
+        "email": "البريد الإلكتروني",
+        "phone": "رقم الهاتف الأساسي"
       },
       "table": {
         "column_header": "عنوان العمود في الملف",

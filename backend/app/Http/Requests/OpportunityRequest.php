@@ -6,9 +6,23 @@ use App\Enums\PriorityEnum;
 use App\Models\Tenant\Opportunity;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Tenant\Customfields\CustomFolderField;
+use App\Enums\CustomFolderType;
 
 class OpportunityRequest extends FormRequest
 {
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->custom_fields)) {
+            $this->merge([
+                'custom_fields' => json_decode($this->custom_fields, true),
+            ]);
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -96,6 +110,7 @@ class OpportunityRequest extends FormRequest
             "expected_closing_date" => ["nullable","date"],
             "estimated_move_in" => ["nullable","date"],
             'followers.*' => ["nullable", Rule::exists("tenant.employees", "id")->whereNull("deleted_at")],
+            'custom_fields' => ['nullable', 'array'],
         ];
 
         if ($this->isMethod('PUT')) {
@@ -106,6 +121,38 @@ class OpportunityRequest extends FormRequest
                 'file',
                 'max:266240'
             ];
+        }
+
+        // Dynamic Custom Fields Validation
+        $customFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::OPPORTUNITY);
+        })->where('deletable', true)->get();
+
+        foreach ($customFields as $field) {
+            $fieldRules = [];
+            $fieldData = is_string($field->fields) ? json_decode($field->fields, true) : $field->fields;
+
+            if (!empty($fieldData['required'])) {
+                $fieldRules[] = 'required';
+            } else {
+                $fieldRules[] = 'nullable';
+            }
+
+            if (!empty($fieldData['input_type'])) {
+                switch ($fieldData['input_type']) {
+                    case 'email':
+                        $fieldRules[] = 'email';
+                        break;
+                    case 'number':
+                        $fieldRules[] = 'numeric';
+                        break;
+                    case 'date':
+                        $fieldRules[] = 'date';
+                        break;
+                }
+            }
+
+            $rules["custom_fields." . $field->key] = $fieldRules;
         }
 
         return $rules;
@@ -121,12 +168,45 @@ class OpportunityRequest extends FormRequest
             $order = $this->getOrderForPostRequest();
         }
 
-        return collect($this->validated())
-            ->except([
-                "tags",
-                "followers",
-                "attachments",
-            ])
+        $validated = collect($this->validated());
+
+        $nativeFields = [
+            "contact_id", "email", "phone_no", "country_code", "opportunity_name",
+            "opportunity_stage_id", "opportunity_status_id", "owner_id", "business_name",
+            "opportunity_value", "opportunity_source", "date", "time", "meeting_location",
+            "appointment_title", "source_id", "employee_id", "pipline_id", "source",
+            "industry_type_id", "industry_id", "interested_id", "follow_up_id", "priority",
+            "expected_closing_date", "estimated_move_in", "order"
+        ];
+
+        $payload = $validated->only($nativeFields)->toArray();
+
+        // Query which fields are actually defined in the custom folder fields table
+        $definedFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::OPPORTUNITY);
+        })->where('deletable', true)->pluck('key')->toArray();
+
+        $customFieldsPayload = [];
+
+        // 1. Check top-level request for defined keys
+        foreach ($definedFields as $key) {
+            if ($this->has($key)) {
+                $customFieldsPayload[$key] = $this->input($key);
+            }
+        }
+
+        // 2. Check the explicit 'custom_fields' array for defined keys
+        if ($this->has('custom_fields') && is_array($this->custom_fields)) {
+            foreach ($this->custom_fields as $key => $value) {
+                if (in_array($key, $definedFields)) {
+                    $customFieldsPayload[$key] = $value;
+                }
+            }
+        }
+
+        $payload['custom_fields'] = !empty($customFieldsPayload) ? $customFieldsPayload : null;
+
+        return collect($payload)
             ->merge([
                 "order" => $order,
                 "owner_id" => $this->owner_id ?? $user->id,
