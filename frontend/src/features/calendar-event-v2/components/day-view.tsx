@@ -138,7 +138,7 @@ export default function DayView({ date }: DayViewProps) {
   }
 
   return (
-    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
+    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-178px)]'>
       <div className='flex-1 overflow-y-auto'>
         <div className='border-border bg-card sticky top-0 z-10 flex h-16 border-b'>
           <div className='w-16 flex-shrink-0 border-[#EEEEEE] bg-[#FCFCFC] lg:w-20'></div>
@@ -237,14 +237,14 @@ export default function DayView({ date }: DayViewProps) {
         open={openViewDialog}
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
-        onReset={() => {}}
+        onReset={() => { }}
       />
 
       <AddScheduleModal
         open={openAddDialog}
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
-        onReset={() => {}}
+        onReset={() => { }}
       />
     </div>
   )

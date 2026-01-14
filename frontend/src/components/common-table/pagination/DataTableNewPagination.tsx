@@ -48,6 +48,9 @@ export interface Props<TRow = any> {
 
     // ✅ NEW: Option to use meta from page response instead of separate query
     usePageMeta?: boolean;
+
+    // ✅ NEW: Option to provide manual pagination data directly
+    manualPagination?: MetaShape;
 }
 
 export function DataTableNewPagination<TRow = any>({
@@ -62,6 +65,7 @@ export function DataTableNewPagination<TRow = any>({
     children,
     filters,
     usePageMeta = false,
+    manualPagination,
 }: Props<TRow>) {
     const { t } = useTranslation();
     const [pageSize, setPageSize] = useState<number | null>(null);
@@ -87,7 +91,7 @@ export function DataTableNewPagination<TRow = any>({
         queryFn: () => fetchMeta ? fetchMeta(combinedFilters) : Promise.resolve(null), // ✅ Pass combinedFilters
         staleTime: 1000 * 60 * 2,
         refetchOnWindowFocus: false,
-        enabled: !!fetchMeta && !usePageMeta, // ✅ Disable if using page meta
+        enabled: !!fetchMeta && !usePageMeta && !manualPagination, // ✅ Disable if using page meta or manual pagination
     });
 
     // fetch current page rows - ✅ Add filters and pageSize to query key
@@ -96,13 +100,14 @@ export function DataTableNewPagination<TRow = any>({
         queryFn: () => fetchPage(page, combinedFilters), // ✅ Pass combinedFilters
         staleTime: 0, // Always fetch fresh data on page change
         refetchOnWindowFocus: false,
-        enabled: true, // Always enabled
+        enabled: !manualPagination, // Disable if manual pagination is provided
     });
 
     useEffect(() => {
         if (pageQuery.data && onPageData) {
-            // Extract the data array from the response
-            onPageData(pageQuery.data.data);
+            // Extract the data array from the response - handle both array direct return and object with data property
+            const rowData = Array.isArray(pageQuery.data) ? pageQuery.data : (pageQuery.data.data || []);
+            onPageData(rowData);
         }
         // move table's internal page index in sync (ensure 0-based)
         table.setPageIndex(page - 1);
@@ -116,7 +121,7 @@ export function DataTableNewPagination<TRow = any>({
         }
     }, [pageQuery.isLoading, pageQuery.isFetching, onLoadingChange]);
 
-    const meta: MetaShape | null = usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null);
+    const meta: MetaShape | null = manualPagination ? manualPagination : (usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null));
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
     const currentPerPage = meta?.meta?.per_page ?? 10;
@@ -128,7 +133,7 @@ export function DataTableNewPagination<TRow = any>({
     }
 
     const availablePageSizes = useMemo(() => {
-        const defaults = [25, 50, 100];
+        const defaults = [10, 25, 50, 100];
         const initial = initialPerPage.current;
         if (initial && !defaults.includes(initial)) {
             return [initial, ...defaults].sort((a, b) => a - b);
@@ -189,6 +194,7 @@ export function DataTableNewPagination<TRow = any>({
                         onValueChange={(val) => {
                             const newSize = Number(val);
                             setPageSize(newSize);
+                            table.setPageSize(newSize);
                             setPage(1);
                         }}
                     >

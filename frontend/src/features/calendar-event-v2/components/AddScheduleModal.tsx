@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer,Loader2 } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2 } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -298,8 +298,18 @@ export default function AddScheduleModal({
     }
   }, [open, isEditMode, editData])
 
+  const timezoneFetchedRef = useRef(false);
+
   useEffect(() => {
+    if (!open) {
+      timezoneFetchedRef.current = false;
+      return;
+    }
+
+    if (timezoneFetchedRef.current) return;
+
     const loadTimezone = async () => {
+      timezoneFetchedRef.current = true;
       try {
         const userRes = await getUserLocation();
         if (userRes?.timezone?.name) {
@@ -319,13 +329,15 @@ export default function AddScheduleModal({
     };
 
     loadTimezone();
-  }, []);
+  }, [open]);
 
   // Fetch calendars
   async function fetchCalendars() {
     try {
       const items: any = await getAllCalendarsList(i18n.language)
-      if (Array.isArray(items.data) && items.data.length > 0) {
+      if (Array.isArray(items) && items.length > 0) {
+        setCalendars(items)
+      } else if (Array.isArray(items.data) && items.data.length > 0) {
         setCalendars(items.data)
       } else {
         setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
@@ -340,14 +352,25 @@ export default function AddScheduleModal({
     console.log("🕒 Timezone selected:", popTimezone);
   }, [popTimezone]);
 
+  const defaultCalendarFetchedRef = useRef(false);
+
+  // Reset fetchData ref when modal closes
+  useEffect(() => {
+    if (!open) {
+      defaultCalendarFetchedRef.current = false;
+      setSelectedCalendarId('');
+    }
+  }, [open]);
+
   // Fetch default calendar when dialog opens
   useEffect(() => {
-    if (open && user?.id) {
+    if (open && user?.id && !defaultCalendarFetchedRef.current) {
+      defaultCalendarFetchedRef.current = true;
       (async () => {
         try {
           const res = await getEmployeeDefaultCalendar(user.id);
-          if (res?.data?.calendar_id) {
-            const defaultId = res.data.calendar_id.toString();
+          if (res?.id) {
+            const defaultId = res.id.toString();
 
             if (calendars.length > 0) {
               const match = calendars.find(c => c.id?.toString() === defaultId);
@@ -368,20 +391,18 @@ export default function AddScheduleModal({
   }, [open, user?.id, calendars.length, i18n.language]);
 
   useEffect(() => {
-    if (!open) setSelectedCalendarId('');
-  }, [open]);
-
-  useEffect(() => {
-    fetchCalendars()
-  }, [i18n.language])
+    if (open) {
+      fetchCalendars()
+    }
+  }, [i18n.language, open])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {
     if (!open || isEditMode || selectedDate) return; // ⬅️ added condition
 
     setExternalGuests([]);
-   // setExternalInput("");
-  //  setExternalError("");
+    // setExternalInput("");
+    //  setExternalError("");
 
     const now = new Date();
     const minutes = now.getMinutes();
@@ -540,32 +561,32 @@ export default function AddScheduleModal({
     }
   }, [description])
 
- /* const handleContactAdd = async (id: string) => {
-    if (!id || contacts.some((c) => c.id === id)) return;
-    try {
-      const res = await getContactById(Number(id));
-      const c = res?.data?.data ?? res?.data ?? res;
-
-      // Strict check: Must have a valid email
-      if (c && c.email && c.email.trim() !== "") {
-          const email = c.email.trim();
-          const profile = c.profile;
-
-          setContacts((prev) => [
-            ...prev,
-            { id, email, profile }
-          ]);
-      } else {
-        toast.error(t('calendar.errors.contact_has_no_email'));
-      }
-    } catch {
-      toast.error(t('calendar.unable_to_fetch_contact'));
-    }
-  };
-
-  const handleContactRemove = (id: string) => {
-    setContacts((prev) => prev.filter((c) => c.id !== id));
-  };*/
+  /* const handleContactAdd = async (id: string) => {
+     if (!id || contacts.some((c) => c.id === id)) return;
+     try {
+       const res = await getContactById(Number(id));
+       const c = res?.data?.data ?? res?.data ?? res;
+ 
+       // Strict check: Must have a valid email
+       if (c && c.email && c.email.trim() !== "") {
+           const email = c.email.trim();
+           const profile = c.profile;
+ 
+           setContacts((prev) => [
+             ...prev,
+             { id, email, profile }
+           ]);
+       } else {
+         toast.error(t('calendar.errors.contact_has_no_email'));
+       }
+     } catch {
+       toast.error(t('calendar.unable_to_fetch_contact'));
+     }
+   };
+ 
+   const handleContactRemove = (id: string) => {
+     setContacts((prev) => prev.filter((c) => c.id !== id));
+   };*/
 
   // Format date to YYYY-MM-DD in local timezone
   const formatDateToYMD = (date: Date): string => {
@@ -593,10 +614,10 @@ export default function AddScheduleModal({
     setPlatformIcon(getPlatformIcon(value));
   };
 
- // const [openExternalDialog, setOpenExternalDialog] = useState(false);
- // const [externalInput, setExternalInput] = useState("");
+  // const [openExternalDialog, setOpenExternalDialog] = useState(false);
+  // const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
-//  const [externalError, setExternalError] = useState("");
+  //  const [externalError, setExternalError] = useState("");
   const [contacts, setContacts] = useState<{ id: string; email: string; profile?: string }[]>([])
   const [selectedColor, setSelectedColor] = useState<string>("#4DB251");
 
@@ -612,43 +633,43 @@ export default function AddScheduleModal({
     }
   }, [contacts]);
 
- /* const isValidEmail = (email: string) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-  };*/
+  /* const isValidEmail = (email: string) => {
+     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+     return regex.test(email);
+   };*/
 
- /* const handleExternalSubmit = () => {
-    if (!externalInput.trim()) {
-      setExternalError(t('calendar.errors.email_cannot_be_empty'));
-      return;
-    }
-
-    const enteredEmails = externalInput
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter((e) => e !== "");
-
-    if (enteredEmails.length === 0) {
-      setExternalError(t('calendar.errors.email_cannot_be_empty'));
-      return;
-    }
-
-    const invalidEmails = enteredEmails.filter((e) => !isValidEmail(e));
-    if (invalidEmails.length > 0) {
-      setExternalError(`${t('calendar.errors.invalid_emails')} ${invalidEmails.join(", ")}`);
-      return;
-    }
-
-    const newEmails = enteredEmails.filter(
-      (email) => !externalGuests.includes(email)
-    );
-
-    setExternalGuests((prev) => [...prev, ...newEmails]);
-
-    setExternalInput("");
-    setExternalError("");
-    setOpenExternalDialog(false);
-  };*/
+  /* const handleExternalSubmit = () => {
+     if (!externalInput.trim()) {
+       setExternalError(t('calendar.errors.email_cannot_be_empty'));
+       return;
+     }
+ 
+     const enteredEmails = externalInput
+       .split(",")
+       .map((e) => e.trim().toLowerCase())
+       .filter((e) => e !== "");
+ 
+     if (enteredEmails.length === 0) {
+       setExternalError(t('calendar.errors.email_cannot_be_empty'));
+       return;
+     }
+ 
+     const invalidEmails = enteredEmails.filter((e) => !isValidEmail(e));
+     if (invalidEmails.length > 0) {
+       setExternalError(`${t('calendar.errors.invalid_emails')} ${invalidEmails.join(", ")}`);
+       return;
+     }
+ 
+     const newEmails = enteredEmails.filter(
+       (email) => !externalGuests.includes(email)
+     );
+ 
+     setExternalGuests((prev) => [...prev, ...newEmails]);
+ 
+     setExternalInput("");
+     setExternalError("");
+     setOpenExternalDialog(false);
+   };*/
 
   useEffect(() => {
     if (!contactId) return;
@@ -871,23 +892,23 @@ export default function AddScheduleModal({
           </div>
 */}
           <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
-                </div>
-                <label className="text-sm font-medium">
-                  {t('calendar.guests')} <span className="text-red-600">*</span>
-                </label>
+            <div className="flex items-center gap-2 pt-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
-
-              <div className="flex items-start gap-2 w-full">
-                <GuestSelect
-                  contacts={contacts}
-                  setContacts={setContacts}
-                  error={errors.contact}
-                />
-              </div>
+              <label className="text-sm font-medium">
+                {t('calendar.guests')} <span className="text-red-600">*</span>
+              </label>
             </div>
+
+            <div className="flex items-start gap-2 w-full">
+              <GuestSelect
+                contacts={contacts}
+                setContacts={setContacts}
+                error={errors.contact}
+              />
+            </div>
+          </div>
 
           {/* Location Type */}
           <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">

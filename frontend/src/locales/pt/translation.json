@@ -3009,6 +3009,7 @@
       "no_opportunities_found": "Nenhuma oportunidade encontrada",
       "filter": "Oportunidades filtradas exportadas como CSV",
       "opportunity_added_successfully": "Oportunidade adicionada com sucesso",
+      "opportunity_add_error": "Falha ao adicionar oportunidade",
       "pipeline_load_failed": "Falha ao carregar dados do gasoduto",
       "pipeline_updated_successfully": "Pipeline atualizado com sucesso",
       "label_stages": "Número de Estágios",
@@ -3900,7 +3901,8 @@
       "mandatory": {
         "title": "Campos obrigatórios para mapear",
         "first_name": "Nome",
-        "email": "E-mail"
+        "email": "E-mail",
+        "phone": "Numéro de téléphone principal"
       },
       "table": {
         "column_header": "Cabeçalho da coluna no ficheiro",
