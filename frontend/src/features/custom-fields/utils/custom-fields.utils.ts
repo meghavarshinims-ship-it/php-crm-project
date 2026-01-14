@@ -1,6 +1,6 @@
 // src/features/custom-fields/utils/custom-fields.utils.ts
 
-import { CustomField, FieldType } from '../types/custom-fields.types';
+import { FieldType } from '../types/custom-fields.types';
 
 /**
  * Generate unique key for a field
@@ -75,40 +75,6 @@ export const validateFieldOptions = (options: { name: string }[]): string | null
     return null;
 };
 
-/**
- * Format field for display
- */
-export const formatFieldForDisplay = (field: CustomField) => {
-    return {
-        ...field,
-        objectLabel: field.object.charAt(0).toUpperCase() + field.object.slice(1),
-        folderLabel: field.folder?.folder_name || 'No Folder',
-        typeLabel: field.field_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-    };
-};
-
-/**
- * Export fields to CSV format
- */
-export const exportFieldsToCSV = (fields: CustomField[]): string => {
-    const headers = ['Field Name', 'Object', 'Folder', 'Type', 'Unique Key', 'Created On'];
-
-    const rows = fields.map(field => [
-        field.field_name,
-        field.object,
-        field.folder?.folder_name || '',
-        field.field_type.replace(/_/g, ' '),
-        field.unique_key,
-        new Date(field.created_at).toLocaleDateString(),
-    ]);
-
-    const csvContent = [
-        headers.join(','),
-        ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
-    ].join('\n');
-
-    return csvContent;
-};
 
 /**
  * Download CSV file

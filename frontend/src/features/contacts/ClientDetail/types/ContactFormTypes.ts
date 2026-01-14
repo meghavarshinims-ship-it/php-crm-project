@@ -102,6 +102,7 @@ export interface FormInputProps {
     type?: string;
     onChangeFn?: () => void;
     externalError?: string;
+    rules?: any;
 }
 
 export interface PhoneInputProps {
