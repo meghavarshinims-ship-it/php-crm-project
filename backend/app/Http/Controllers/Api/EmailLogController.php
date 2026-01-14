@@ -270,7 +270,7 @@ class EmailLogController extends Controller
         $rootEmail = null;
         if (!empty($emailLog->thread_id)) {
             $rootEmail = EmailLog::where('thread_id', $emailLog->thread_id)
-                ->orderBy('sent_at', 'asc')
+                ->orderByRaw('COALESCE(sent_at, received_at, created_at) ASC')
                 ->orderBy('id', 'asc')
                 ->first();
         }
