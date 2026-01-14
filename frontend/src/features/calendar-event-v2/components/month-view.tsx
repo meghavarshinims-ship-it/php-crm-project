@@ -125,7 +125,7 @@ export default function MonthView({ date }: MonthViewProps) {
                       setSelectedDateForAdd(day)
                       setOpenAddDialog(true)
                     }}
-                    className={`relative p-1 md:p-2 min-h-[110px] max-h-[160px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}
+                    className={`relative p-1 md:p-2 min-h-[175px] max-h-[175px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}
       ${isToday ? 'bg-blue-50 dark:bg-blue-950' : ''}`}
                   >
                     {/* Date */}
@@ -261,14 +261,14 @@ export default function MonthView({ date }: MonthViewProps) {
         open={openViewDialog}
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
-        onReset={() => {}}
+        onReset={() => { }}
       />
 
       <AddScheduleModal
         open={openAddDialog}
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
-        onReset={() => {}}
+        onReset={() => { }}
       />
 
     </div>

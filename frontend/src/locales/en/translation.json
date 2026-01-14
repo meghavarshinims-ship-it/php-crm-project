@@ -20,6 +20,9 @@
     "search": "Search",
     "confirm": "Confirm",
     "loading": "Loading...",
+    "loading_fields": "Loading fields...",
+    "create": "Create",
+    "creating": "Creating...",
     "name": "Name",
     "city": "City",
     "state": "State",
@@ -297,6 +300,7 @@
     "delete_mail_log_confirmation": "Are you sure you want to delete this mail log?",
     "excel_dowload_success": "Excel downloaded successfully!",
     "excel_dowload_failed": "Failed to export Excel.",
+    "search_timezones": "Search Timezones",
     "favorite": "Favorite",
     "normal": "Normal",
     "email_marked_as": "Email marked as",
@@ -2956,6 +2960,8 @@
     },
     "add_opportunity": {
       "header_contact_details": "Contact details",
+      "opportunity_buyer_details": "Buyer Details",
+      "add_new_opportunity": "Add New Opportunity",
       "label_primary": "Primary",
       "label_homeBuilder": "homeBuilder",
       "label_buyer": "Buyer",
@@ -3020,6 +3026,7 @@
       "no_opportunities_found": "No opportunities found",
       "filter": "Filtered opportunities exported as CSV",
       "opportunity_added_successfully": "Opportunity added successfully",
+      "opportunity_add_error": "Failed to add opportunity",
       "pipeline_load_failed": "Failed to load pipeline data",
       "pipeline_updated_successfully": "Pipeline updated successfully",
       "label_stages": "Number of Stages",
@@ -3923,7 +3930,8 @@
       "mandatory": {
         "title": "Mandatory fields to map",
         "first_name": "First Name",
-        "email": "Email"
+        "email": "Email",
+        "phone": "Primary Phone Number"
       },
       "table": {
         "column_header": "Column header in file",

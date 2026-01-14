@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from '@tanstack/react-router'
 import { Archive, ArchiveRestore, Check, Copy, LoaderCircle, MoreVertical, Search, Share2, Trash2, X } from 'lucide-react'
 import showEmptyIconCalender from '@/assets/calender_management.svg'
@@ -28,11 +27,10 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
-import { listCalendar } from './api/list-calendar'
 import { useTranslation } from 'react-i18next'
 
 export default function CalendarManagement() {
-  const { t , i18n} = useTranslation()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
@@ -45,8 +43,8 @@ export default function CalendarManagement() {
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
+  const [currentPageSize, setCurrentPageSize] = useState(10)
   const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
-  const queryClient = useQueryClient()
 
   const handleSelectCalendar = (id: number, checked: boolean) => {
     if (checked) {
@@ -58,9 +56,10 @@ export default function CalendarManagement() {
 
   const minimalTable = {
     getState: () => ({
-      pagination: { pageIndex: currentPage - 1, pageSize: 10 },
+      pagination: { pageIndex: currentPage - 1, pageSize: currentPageSize },
     }),
     setPageIndex: (index: number) => setCurrentPage(index + 1),
+    setPageSize: (size: number) => setCurrentPageSize(size),
     getCanPreviousPage: () => currentPage > 1,
     getCanNextPage: () =>
       currentPage < (listCalenderResponse?.meta?.last_page ?? 1),
@@ -93,7 +92,7 @@ export default function CalendarManagement() {
   const { data: listCalenderResponse, isLoading: loadingCalendars, isFetching: isFetchingCalendars } =
     useListCalendars({
       page: currentPage,
-      limit: 10,
+      limit: currentPageSize,
       team_member_id: ownedByFilter === 'All' ? undefined : ownedByFilter,
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
@@ -382,42 +381,12 @@ export default function CalendarManagement() {
             <DataTableNewPagination
               table={minimalTable as any}
               page={currentPage}
-              setPage={(p) => {
-                setCurrentPage(p)
-                const lastPage = listCalenderResponse?.meta?.last_page ?? 1
-                if (p < lastPage) {
-                  queryClient.prefetchQuery({
-                    queryKey: ['calendars', 'page', p + 1, filters], // ✅ Add filters
-                    queryFn: async () => {
-                      // If you have an API function for calendars, use it here
-                      // return await getCalendarsByPage(p + 1, filters);
-                      return []
-                    },
-                  })
-                }
-              }}
-              fetchMeta={async (filters) => {
-                return listCalendar({
-                  page: 1,
-                  limit: 10,
-                  status: filters?.status,
-                  type: filters?.type,
-                  team_member: filters?.ownedBy,
-                  custom_url: filters?.search,
-                })
-              }}
-              fetchPage={async (p, filters) => {
-                return listCalendar({
-                  page: p,
-                  limit: 10,
-                  status: filters?.status,
-                  type: filters?.type,
-                  team_member: filters?.ownedBy,
-                  custom_url: filters?.search,
-                }).then((res) => res.data)
-              }}
+              setPage={(p) => setCurrentPage(p)}
               moduleKey='calendars'
-              filters={filters} // ✅ Pass filters prop
+              filters={filters}
+              fetchPage={async () => Promise.resolve([])}
+              fetchMeta={async () => Promise.resolve(null)}
+              manualPagination={listCalenderResponse as any}
             />
           )}
           {/* Show loading state for pagination */}

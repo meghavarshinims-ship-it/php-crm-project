@@ -1,56 +1,49 @@
 import React, { useState, useRef, ChangeEvent, useEffect } from 'react'
 import { AxiosError } from 'axios'
+import axios from 'axios'
 import {
   useForm,
   FieldError,
   useFormContext,
   Controller,
-  RegisterOptions,
 } from 'react-hook-form'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
-import type { Option } from '@/types/api'
-// import { CheckboxField } from '../form/CheckboxField'
 import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { 
-  // getEmployees, 
-  getSources, getSourcesById } from '@/api/Opportunity'
+import { getEmployees, getSourcesById } from '@/api/Opportunity'
 import { useTranslation } from "react-i18next"
-// import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
   getStatesByCountry,
   getCitiesByState,
   getPriceRanges,
   createContact,
-  // getCommunities,
-  // getRegions,
-  // getTags,
-  // getHomeDesigns,
-  // getRealtors,
   getRelationships,
 } from '@/api/contact'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
-// import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/context/AuthContext'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { InputField } from '../form/InputField'
-// import { MultiSelectField } from '../form/Multiselect'
-import { SearchableSelectField } from '../form/SearchableSelectField'
-// import { TagMultiSelectField } from '@/components/TagMultiSelect'
-import { getUserLocation } from '@/api/Employee'
-import { DatePickerDOB } from '../components/datePickerContact'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
-
+import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
+import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
+import { CheckboxField } from '../form/CheckboxField'
+import { MultiSelectField } from '../form/Multiselect'
+import { Checkbox } from '@/components/ui/checkbox'
+import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 
 interface PhoneInputFieldProps {
   name: string
@@ -58,7 +51,6 @@ interface PhoneInputFieldProps {
   placeholder?: string
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
-  rules?: RegisterOptions
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -67,44 +59,15 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   placeholder,
   onCountryCodeChange,
   required = false,
-  rules,
 }) => {
   const { control } = useFormContext()
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const defaultCountry = 'in'
   const { t } = useTranslation()
 
-  // Detect user's country from IP first
+  // Default country is set to 'in' by default
   useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-          if (data?.country_calling_code) {
-            const dial = String(data.country_calling_code).replace('+', '')
-            onCountryCodeChange?.(dial)
-          }
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
-      }
-    }
-    detectUserCountry()
-  }, [])
-
-  // Fallback: getUserLocation from backend if available
-  useEffect(() => {
-    getUserLocation().then((res) => {
-      if (res?.country?.phone_code) {
-        onCountryCodeChange?.(String(res.country.phone_code))
-      }
-      if (res?.country?.iso2) {
-        setDefaultCountry(res.country.iso2.toLowerCase())
-      }
-    })
-  }, [])
+    // onCountryCodeChange can still be used if needed, but we remove the automatic detection
+  }, [onCountryCodeChange])
 
   return (
     <div className='relative w-full gap-2'>
@@ -115,11 +78,11 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
       <Controller
         control={control}
         name={name}
-        rules={rules || {
+        rules={{
           required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
-            if (!value) return true // skip if optional
-            const phoneRegex = /^[0-9]{9,15}$/ // allows 9 to 15 digits
+            if (!value) return true
+            const phoneRegex = /^[0-9]{7,15}$/
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
@@ -138,7 +101,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     onCountryCodeChange?.(data.dialCode)
                   }
                 }}
-                inputClass='flex items-center border border-gray-300   rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                inputClass='flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                 dropdownClass='overflow-auto top-8'
                 inputStyle={{ width: '100% !important' }}
@@ -164,220 +127,173 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
     </div>
   )
 }
-// type Employee = {
-//   id: number
-//   username: string
-//   employee_id: string
-// }
+
+// Checkbox Row Component
+interface CheckboxRowProps {
+  label: string
+  checked: boolean
+  onChange: () => void
+  isHeader?: boolean
+  indeterminate?: boolean
+}
+
+const CheckboxRow = ({ label, checked, onChange, isHeader = false, indeterminate = false }: CheckboxRowProps) => {
+  if (isHeader) {
+    return (
+      <div className="py-2">
+        <h3 className="text-md font-semibold text-gray-900">{label}</h3>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-start py-3 gap-4">
+      <Checkbox
+        checked={indeterminate ? "indeterminate" : checked}
+        onCheckedChange={() => onChange()}
+        className="border border-gray-300 bg-white data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:border-[var(--crm-btn-color)]"
+      />
+      <label className="text-md text-gray-900 font-semibold">{label}</label>
+    </div>
+  );
+};
 
 function AddContact(): React.ReactElement {
-  //   const { identifier } = useParams({ strict: false })
+  const { identifier } = useParams({ strict: false })
+  const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [profileImage, setProfileImage] = useState<string>(
-    '/images/formAvatar.png'
-  )
+  const [profileImage, setProfileImage] = useState<string>('/images/formAvatar.png')
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
-  // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
-  // const [passwordError, setPasswordError] = useState<string | null>(null)
-  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
-
-  // const [countries, setCountries] = useState([]);
-  // const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([])
-  const [countries, setCountries] = useState<
-    { label: string; value: string }[]
-  >([])
-  const [allStates, setAllStates] = useState<
-    { label: string; value: string }[]
-  >([])
-  // const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
-
-  const [selectedCountryId, setSelectedCountryId] = useState<number | null>(
-    null
-  )
-  const [selectedStateId, setSelectedStateId] = useState<number | null>(null)
-
-  const [priceRanges, setPriceRanges] = useState<
-    { label: string; value: string }[]
-  >([])
-  // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
-  // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
-  // const [tagsOptions, setTagsOptions] = useState<
-  //   { label: string; value: string }[]
-  // >([])
-  // const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
-  // const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
-  const [relationshipOptions, setRelationshipOptions] = useState<
-    { value: string; label: string }[]
-  >([])
+  const permission = usePermissionStore((state) => state.industryType)
+  const { t, i18n } = useTranslation()
+  const { user } = useAuth()
+  const [customFields, setCustomFields] = useState<CustomField[]>([])
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
+  const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
+  const [isLoadingFields, setIsLoadingFields] = useState(true)
+
+  // Legacy state for backward compatibility with existing form
+  const [cities, setCities] = useState([])
+  const [countries, setCountries] = useState<{ label: string; value: string }[]>([])
+  const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([])
+  const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null)
+  const [selectedStateId, setSelectedStateId] = useState<number | null>(null)
+  const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([])
+  const [relationshipOptions, setRelationshipOptions] = useState<{ value: string; label: string }[]>([])
   const [isCitiesLoading, setIsCitiesLoading] = useState(false)
   const [isStateLoading, setIsStateLoading] = useState(false)
-  // const [employees, setEmployees] = useState<Employee[]>([])
-  const permission = usePermissionStore((state) => state.industryType)
-  const [sources, setSources] = useState([])
-  // const { t } = useTranslation()
-  const [country, setCountry] = useState<string | null>(null)
-  const { t, i18n } = useTranslation()
-
-  const navigate = useNavigate()
-  const { identifier } = useParams({ strict: false })
-  // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
-  // const priorityOptions = [
-  //   { label: 'A - High', value: 'A-HIGH' },
-  //   { label: 'B - Medium', value: 'B-MEDIUM' },
-  //   { label: 'C - Low', value: 'C-LOW' },
-  // ]
-
-  const fetchSources = async () => {
-    const data = await getSources(i18n.language)
-    setSources(data)
-  }
-
-  // const fetchTags = async () => {
-  //   const data = await getTags({}, i18n.language)
-  //   setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
-  // }
-
-  useEffect(() => {
-    fetchSources();
-    // fetchTags();
-  }, [i18n.language])
-
-
-  // const statusOptions = [
-  //   { label: "Protect", value: "PROTECT" },
-  //   { label: "UnProtect", value: "UNPROTECT" },
-  // ]
-
-  // const { data: contacts, isLoading, error } = useContacts()
-  // useEffect(() => {
-  //     if (contacts) {
-  //       console.log('Fetched contacts:', contacts)
-  //     }
-  //   }, [contacts])
-
-  // if (isLoading) return <div>Loading...</div>
-  // if (error) return <div>Error fetching contacts: {error.message}</div>
-
+  const country = null;
   const form = useForm<Contact>({
     defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      nickName: '',
-      gender: '',
-      personalNumber: '',
-      homePhone: '',
-      phone_number_country_code: '',
-      home_phone_number_country_code: '',
-      password: '',
-      address: '',
-      // officeNo: '',
-      country: '',
-      state: '',
-      city: '',
-      zipCode: '',
-      dob: "",
-      preferredCommunities: [],
-      preferredRegion: [],
-      preferredHomeDesign: [],
-      priceRange: '',
-      tag: [],
-      preferredCities: [],
-      financialFit: false,
-      secondaryFirstName: '',
-      secondaryLastName: '',
-      secondaryEmail: '',
-      secondaryPhone: '',
-      secondaryRelationship: '',
-      realtorFirstName: '',
-      realtorLastName: '',
-      realtorEmail: '',
-      realtorPhone: '',
-      realtor: '',
-      brokerage: '',
-      comment: '',
       profilePicture: null,
-      isPreferredRealtor: false,
-      SellThrough: false,
-      LeaseThrough: false,
-      // status: '',
-      priority: '',
-      owner_id: '',
-      followers: [],
-      contactSource: '',
-      source_id: '',
-      source: '',
-      source_url: '',
+      custom_fields: {} as Record<string, any>,
     },
     mode: 'onChange',
-    reValidateMode: 'onChange',
   })
-  // const { user } = useAuth()
-  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
-    const file = event.target.files?.[0]
-    if (!file) return
 
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      form.setError('profilePicture', {
-        message: t("common.invalid_image"),
-      })
-      return
+  useEffect(() => {
+    const fetchCustomFields = async () => {
+      setIsLoadingFields(true)
+      try {
+        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language })
+        if (response?.data) {
+          setCustomFields(response.data)
+        }
+      } catch (err) {
+        console.error('Failed to load custom fields:', err)
+      } finally {
+        setIsLoadingFields(false)
+      }
     }
+    fetchCustomFields()
+  }, [i18n.language])
 
-    // if (file.size > 2 * 1024 * 1024) {
-    //   form.setError('profilePicture', { message: 'File must be under 2MB' })
-    //   return
-    // }
-
-    const img = new Image()
-    img.onload = (): void => {
-      // const { width, height } = img
-
-      // if (width > 512 || height > 512) {
-      //   form.setError('profilePicture', {
-      //     message: 'Image dimensions must not exceed 512×512 pixels',
-      //   })
-      //   return
-      // }
-
-      form.clearErrors('profilePicture')
-      form.setValue('profilePicture', file)
-      setProfileImage(URL.createObjectURL(file))
-      setHasCustomImage(true)
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const data = await getEmployees(i18n.language)
+        if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
+          form.setValue(
+            'custom_fields.owner_id',
+            permission !== 'homeBuilder' ? String(user?.id) : data[0].id.toString(),
+            { shouldValidate: true }
+          )
+        }
+      } catch (error) {
+        console.error('Failed to fetch employees', error)
+      }
     }
+    fetchEmployees()
+  }, [i18n.language, permission, user?.id])
 
-    img.onerror = (): void => {
-      form.setError('profilePicture', { message: 'Invalid image file' })
+  // ==================== DND LOGIC ====================
+  const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
+    "custom_fields.dnd_call",
+    "custom_fields.dnd_mail",
+    "custom_fields.dnd_sms",
+    "custom_fields.dnd_whatsapp",
+    "custom_fields.dnd_all",
+  ]) as number[];
+
+  const values = [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp];
+  const allSelected = values.every((v) => v === 1);
+  const someSelected = values.some((v) => v === 1) && !allSelected;
+
+  useEffect(() => {
+    if (allSelected && dndAllChannels === 0) {
+      form.setValue("custom_fields.dnd_all", 1);
     }
+    if (!allSelected && dndAllChannels === 1) {
+      form.setValue("custom_fields.dnd_all", 0);
+    }
+  }, [allSelected, dndAllChannels]);
 
-    img.src = URL.createObjectURL(file)
+  const toggleAll = () => {
+    const next = allSelected ? 0 : 1;
+    form.setValue("custom_fields.dnd_call", next);
+    form.setValue("custom_fields.dnd_mail", next);
+    form.setValue("custom_fields.dnd_sms", next);
+    form.setValue("custom_fields.dnd_whatsapp", next);
+    form.setValue("custom_fields.dnd_all", next);
+  };
+
+  const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
+    if (dynamicOptions[fieldKey]) return
+
+    setLoadingOptions(prev => ({ ...prev, [fieldKey]: true }))
+    try {
+      const response = await axios.get(`${apiUrl}?lang=${i18n.language}`)
+
+      let options = []
+      if (response.data?.data) {
+        options = response.data.data
+      } else if (Array.isArray(response.data)) {
+        options = response.data
+      } else {
+        options = []
+      }
+
+      setDynamicOptions(prev => ({ ...prev, [fieldKey]: options }))
+    } catch (error) {
+      console.error(`Failed to load options from ${apiUrl}:`, error)
+      setDynamicOptions(prev => ({ ...prev, [fieldKey]: [] }))
+    } finally {
+      setLoadingOptions(prev => ({ ...prev, [fieldKey]: false }))
+    }
   }
 
-  const removeProfilePicture = (): void => {
-    form.setValue('profilePicture', null)
-    form.clearErrors('profilePicture')
-    setProfileImage('/images/formAvatar.png')
-    setHasCustomImage(false)
-    if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-    }
-  }
-  // Dynamic: States by Country
   useEffect(() => {
     if (!selectedCountryId) {
-      setAllStates([]) // Clear states if no country selected
+      setAllStates([])
       return
     }
     const fetchStates = async () => {
       try {
         setIsStateLoading(true)
         const res = await getStatesByCountry(selectedCountryId, i18n.language)
-        setAllStates(
-          res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
-        )
-        // setCities([]); // Clear cities if country changes
+        setAllStates(res.map((s: any) => ({ label: s.name, value: String(s.id) })))
       } catch (err) {
         console.error('Failed to load states:', err)
       } finally {
@@ -387,16 +303,13 @@ function AddContact(): React.ReactElement {
     fetchStates()
   }, [selectedCountryId, i18n.language])
 
-  // Dynamic: Cities by State
   useEffect(() => {
     if (!selectedStateId) return
     const fetchCities = async () => {
       try {
         setIsCitiesLoading(true)
         const res = await getCitiesByState(selectedStateId, i18n.language)
-        setCities(
-          res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
-        )
+        setCities(res.map((c: any) => ({ label: c.name, value: String(c.id) })))
       } catch (err) {
         console.error('Failed to load cities:', err)
         setCities([])
@@ -408,225 +321,109 @@ function AddContact(): React.ReactElement {
   }, [selectedStateId, i18n.language])
 
   useEffect(() => {
-    form.register('profilePicture')
-  }, [form])
-
-  useEffect(() => {
-    // async function fetchEmployees() {
-    //   try {
-    //     const data = await getEmployees(i18n.language)
-    //     setEmployees(data)
-
-    //     if (data && data.length > 0 && !form.getValues('owner_id')) {
-    //       form.setValue(
-    //         'owner_id',
-    //         permission !== 'homeBuilder'
-    //           ? String(user?.id)
-    //           : data[0].id.toString(),
-    //         {
-    //           shouldValidate: true,
-    //           shouldDirty: true,
-    //         }
-    //       )
-    //     }
-    //   } catch (error) {
-    //     console.error('Failed to fetch employees', error)
-    //   }
-    // }
     const fetchStaticOptions = async () => {
       try {
-        const [
-          countriesRes,
-          // statesRes,
-          priceRangeRes,
-          // communitiesRes,
-          // regionsRes,
-          // tagsRes,
-          // homeDesignsRes,
-          // realtorsRes,
-          relationshipsRes,
-        ] = await Promise.all([
+        const [countriesRes, priceRangeRes, relationshipsRes] = await Promise.all([
           getCountries(i18n.language),
-          // getStatesByCountry(1),
           getPriceRanges(),
-          // getCommunities(),
-          // getRegions(),
-          // getTags({}, i18n.language),
-          // getHomeDesigns(),
-          // getRealtors(),
           getRelationships(i18n.language),
         ])
-        setCountries(
-          countriesRes.map((c: Option) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-        )
-        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setPriceRanges(
-          priceRangeRes.map((p: Option) => ({
-            label: p.range || '',
-            value: String(p.id),
-          }))
-        )
-        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        // setTagsOptions(
-        //   tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        // )
-        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
-        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        // setRelationshipOptions(
-        //   relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        // )
-        const options: any = Object.entries(relationshipsRes).map(
-          ([key, value]) => ({
-            label: value,
-            value: key,
-          })
-        );
-
-        setRelationshipOptions(options);
-
-
+        setCountries(countriesRes.map((c: any) => ({ label: c.name, value: String(c.id) })))
+        setPriceRanges(priceRangeRes.map((p: any) => ({ label: p.range || '', value: String(p.id) })))
+        const options: any = Object.entries(relationshipsRes).map(([key, value]) => ({
+          label: value,
+          value: key,
+        }))
+        setRelationshipOptions(options)
       } catch (err) {
         console.error('Failed to load form options:', err)
       }
     }
     fetchStaticOptions()
-    // fetchEmployees()
   }, [i18n.language])
 
-  // useEffect(() => {
-  //   if (employees.length > 0 && !form.getValues('owner_id')) {
-  //     form.setValue(
-  //       'owner_id',
-  //       permission !== 'homeBuilder'
-  //         ? String(user?.id)
-  //         : employees[0].id.toString(),
-  //       {
-  //         shouldValidate: true,
-  //         shouldDirty: true,
-  //       }
-  //     )
-  //   }
-  // }, [employees, form])
+  // Removed unnecessary location call
+  useEffect(() => {
+    // Default country/location handling if any
+  }, [])
 
-  // const formatPhone = (phone: string): string => {
-  //   return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
-  // }
+  const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
+    const file = event.target.files?.[0]
+    if (file) {
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      if (!validTypes.includes(file.type)) {
+        form.setError('profilePicture', {
+          type: 'manual',
+          message: t('common.invalid_image')
+        });
+        return;
+      }
+
+      // Validate file size (2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        form.setError('profilePicture', {
+          type: 'manual',
+          message: t('common.invalid_image_size')
+        });
+        return;
+      }
+
+      // If valid, clear errors and set value
+      form.clearErrors('profilePicture');
+      form.setValue('profilePicture', file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfileImage(reader.result as string);
+        setHasCustomImage(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeProfilePicture = (): void => {
+    setProfileImage('/images/formAvatar.png')
+    setHasCustomImage(false)
+    form.setValue('profilePicture', null)
+    form.clearErrors('profilePicture')
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
 
   const onSubmit = async (data: Contact): Promise<void> => {
     setIsSubmitting(true)
     try {
       const formData = new FormData()
-      if (data.firstName) formData.append('first_name', data.firstName)
-      if (data.lastName) formData.append('last_name', data.lastName)
-      if (data.gender) formData.append('gender', data.gender.toUpperCase())
-      if (data.nickName) formData.append('nick_name', data.nickName)
-      if (data.email) formData.append('email', data.email)
-      // if (data.personalNumber) formData.append('phone_no', formatPhone(data.personalNumber));
-      // if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
-      if (data.personalNumber) formData.append('phone_no', data.personalNumber)
-      if (data.phone_number_country_code)
-        formData.append(
-          'phone_number_country_code',
-          data.phone_number_country_code
-        )
-
-      if (data.homePhone) formData.append('home_phone_no', data.homePhone)
-      if (data.home_phone_number_country_code)
-        formData.append(
-          'home_phone_number_country_code',
-          data.home_phone_number_country_code
-        )
-      // if (data.officeNo) formData.append('office_no', data.officeNo);
-      if (data.address) formData.append('address', data.address)
-      if (data.zipCode) formData.append('zip_code', data.zipCode)
-      if (data.city) formData.append('city_id', data.city)
-      if (data.state) formData.append('state_id', data.state)
-      if (data.dob) formData.append('dob', data.dob)
-      if (selectedCountryId)
-        formData.append('country_id', selectedCountryId.toString())
-      if (data.priceRange)
-        formData.append('price_range_id', data.priceRange.toString())
-
-      formData.append('financial_fit', data.financialFit ? '1' : '0')
-
-      // if (data.status) formData.append('status', data.status);
-      if (data.priority) formData.append('priority', data.priority)
-      formData.append('is_email_verified', '1')
-      formData.append('is_business_email_verified', '1')
-      if (data.owner_id) formData.append('owner_id', data.owner_id)
-      if (Array.isArray(data.followers)) {
-        data.followers.forEach((followerId) =>
-          formData.append('followers[]', followerId.toString())
-        )
+      if (data.profilePicture) {
+        formData.append('profile_picture', data.profilePicture)
       }
+      const customFieldsPayload: Record<string, any> = {}
 
-      // if (data.password) formData.append('password', data.password);
-
-      // formData.append('password', data.password)
-
-      // Secondary Contact
-      if (data.secondaryFirstName)
-        formData.append('secondary_contacts[first_name]', data.secondaryFirstName)
-      if (data.secondaryLastName)
-        formData.append('secondary_contacts[last_name]', data.secondaryLastName)
-      if (data.secondaryEmail)
-        formData.append('secondary_contacts[email]', data.secondaryEmail)
-      if (data.secondaryPhone)
-        formData.append('secondary_contacts[mobile_no]', data.secondaryPhone)
-      if (data.secondaryRelationship)
-        formData.append(
-          'secondary_contacts[relationship]',
-          data.secondaryRelationship
-        )
-
-      if (data.contactSource) {
-        formData.append('source', data.source)
-        formData.append('source_id', data.contactSource)
-      }
-
-      // Realtor Info
-      // formData.append('realtorInfo[first_name]', data.realtorFirstName)
-      // formData.append('realtorInfo[last_name]', data.realtorLastName)
-      // formData.append('realtorInfo[email]', data.realtorEmail)
-      // formData.append('realtorInfo[phone_no]', data.realtorPhone)
-      // formData.append('realtorInfo[is_preferred_realtor]', data.isPreferredRealtor ? '1' : '0')
-      // formData.append('realtorInfo[comment]', data.comment)
-      // formData.append('realtorInfo[brokerage]', data.brokerage)
-      // formData.append('realtorInfo[realtor_id]', data.realtor)
-
-      // Optional: Loop through arrays if backend expects them
-      data.preferredCities.forEach((id) => {
-        formData.append('cities[]', id)
+      Object.entries(data.custom_fields || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          const fieldMeta = customFields.find((f) => f.key === key)
+          if (fieldMeta?.deletable) {
+            customFieldsPayload[key] = value
+          } else {
+            if (Array.isArray(value)) {
+              value.forEach((v) => formData.append(`${key}[]`, v))
+            } else {
+              if (key === "gender") {
+                formData.append(key, value.toUpperCase().trim())
+              } else {
+                formData.append(key, value.toString())
+              }
+            }
+          }
+        }
       })
 
-      // data.tag.forEach(id => {
-      //   formData.append('tags[]', id)
-      // })
-
-      if (Array.isArray(data.tag) && data.tag.length) {
-        data.tag.forEach((id) => formData.append('tags[]', id))
+      if (Object.keys(customFieldsPayload).length > 0) {
+        formData.append('custom_fields', JSON.stringify(customFieldsPayload))
       }
-      // data.preferredCommunities.forEach(id => {
-      //   formData.append('communities[]', id)
-      // })
-      // data.preferredRegion.forEach(id => {
-      //   formData.append('regions[]', id)
-      // })
-      // data.preferredHomeDesign.forEach(id => {
-      //   formData.append('homeDesigns[]', id)
-      // })
-
-      formData.append('sell_through', data.SellThrough ? '1' : '0')
-      formData.append('lease_through', data.LeaseThrough ? '1' : '0')
-
-      const file = data.profilePicture
-      if (file) {
-        formData.append('profile_picture', data.profilePicture as File)
-      }
+      formData.append('is_email_verified', '1')
+      formData.append('is_business_email_verified', '1')
 
       await createContact(formData)
       toast.success(t('common.contact_created_success'), { duration: 3000 })
@@ -635,1088 +432,587 @@ function AddContact(): React.ReactElement {
       navigate({ to: `/${identifier}/contacts/` })
     } catch (error) {
       const err = error as AxiosError<any>
-      console.error('Form submission failed:', err)
-
-      const responseMessage =
-        err.response?.data?.message ||
-        t('common.something_went_wrong_submit')
-      const fieldErrors = err.response?.data?.errors
-
-      if (fieldErrors && typeof fieldErrors === 'object') {
-        const messages = Object.values(fieldErrors)
-          .flat()
-          .filter((msg): msg is string => typeof msg === 'string')
-
-        if (messages.length > 0) {
-          messages.forEach((msg) => toast.error(`${msg}`, { duration: 3000 }))
-        } else {
-          toast.error(`${responseMessage}`, { duration: 3000 })
-        }
-      } else {
-        toast.error(`${responseMessage}`, { duration: 3000 })
-      }
-    } finally {
+      const responseMessage = err.response?.data?.message || t('common.something_went_wrong_submit')
+      toast.error(`${responseMessage}`, { duration: 3000 })
       setIsSubmitting(false)
     }
   }
 
-  // const employeeOptions: { label: string; value: string }[] = employees.map(
-  //   (emp) => ({
-  //     label: `${emp.username}`,
-  //     value: emp.id.toString(),
-  //   })
-  // )
+  const handleInputTrim = (value: string): string => {
+    return value.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')
+  }
 
-  const CustomFormMessage = ({
-    error,
-    isFileUpload = false,
-  }: {
-    error?: FieldError
-    isFileUpload?: boolean
-  }): React.ReactElement | null => {
+  useEffect(() => {
+    if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
+      form.trigger()
+    }
+  }, [i18n.language, form])
+
+  const CustomFormMessage = ({ error, isFileUpload = false }: { error: FieldError | undefined, isFileUpload?: boolean }) => {
     if (!error) return null
-
     return (
-      <div
-        className={`text-destructive flex justify-center items-center gap-1 text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px] w-max' : 'absolute bottom-[-23px] w-max'}`}
-      >
+      <div className={`text-destructive flex items-center gap-1 text-[12px] ${isFileUpload ? 'mt-1' : 'absolute bottom-[-20px]'}`}>
         <AlertCircle className='h-4 w-4' />
         <span>{error.message}</span>
       </div>
     )
   }
 
-  // const handleTogglePasswordVisibility = (): void => {
-  //   setIsPasswordVisible(prev => !prev)
-  // }
+  const getFieldOptions = (field: CustomField) => {
+    const apiUrl = field.fields?.api_url
+    const staticOptions = field.fields?.options || []
 
-  // const handlePasswordChange = (
-  //   e: React.ChangeEvent<HTMLInputElement>,
-  //   field: ControllerRenderProps<Contact, "password">
-  // ): void => {
-  //   const value = e.target.value.replace(/\s/g, '')
-  //   field.onChange(value)
+    if (apiUrl) {
+      if (!dynamicOptions[field.key] && !loadingOptions[field.key]) {
+        fetchOptionsFromAPI(field.key, apiUrl)
+      }
 
-  //   form.clearErrors('password')
-
-  //   if (value === '') {
-  //     setPasswordError('Password is required')
-  //   } else if (!/[A-Z]/.test(value)) {
-  //     setPasswordError('Needs 1 uppercase letter')
-  //   } else if (!/[!@#$%^&*]/.test(value)) {
-  //     setPasswordError('Needs 1 special character.')
-  //   } else if (!/\d/.test(value)) {
-  //     setPasswordError('Needs 1 number.')
-  //   } else if (value.length < 8) {
-  //     setPasswordError('Min 8 characters.')
-  //   } else {
-  //     setPasswordError(null)
-  //   }
-  // }
-
-  const handleInputTrim = (value: string): string => {
-    const trimmedValue = value.replace(/^\s+/, '')
-
-    if (trimmedValue.length > 0) {
-      return value.replace(/^\s+/, '')
+      const options = dynamicOptions[field.key] || []
+      return options.map((opt: any) => ({
+        label: opt.name || opt.label || opt.title || opt.value || opt,
+        value: opt.id?.toString() || opt.value || opt.name || opt
+      }))
     }
 
-    return trimmedValue
+    return staticOptions.map((opt: any) => ({
+      label: typeof opt === 'string' ? opt : (opt.name || opt.label || opt.value),
+      value: typeof opt === 'string' ? opt : (opt.id?.toString() || opt.value || opt.name)
+    }))
   }
 
-  const { contactSource } = form.watch()
-
-
-  console.log('@contactSource', contactSource)
-  console.log(sources)
-
-  useEffect(() => {
-    getUserLocation().then((res) => {
-      setCountry(res.country.name);
-      setSelectedCountryId(res?.country?.id)
-    })
-  }, [])
-
-
-
-  // Re-validate form when language changes to update error messages
-  useEffect(() => {
-    if (form.formState.errors && Object.keys(form.formState.errors).length > 0) {
-      form.trigger() // Re-validate all fields to update error messages
+  const renderDynamicField = (field: CustomField) => {
+    const fieldName = `custom_fields.${field.key}`
+    let fieldLabel = field.fields?.label || field.key
+    const fieldPlaceholder = field.fields?.placeholder || ""
+    const isRequired = field.fields?.required || false
+    const inputType = field.fields?.input_type
+    const selectionType = field.fields?.selection_type
+    const isLoading = loadingOptions[field.key]
+    if (isRequired) {
+      // fieldLabel = `${fieldLabel} *`
     }
-  }, [i18n.language, form])
 
-  const emailValue = form.watch('email')
-  const phoneValue = form.watch('personalNumber')
-
-  useEffect(() => {
-    if (form.formState.isSubmitted) {
-      form.trigger(['email', 'personalNumber'])
+    // Special handling for specific field keys to use legacy components
+    if (field.key === 'owner_id') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={{ required: isRequired ? t("contact.add_contact_form.owner_required") : false }}
+          render={({ field: controllerField, fieldState }) => (
+            <div className="space-y-2">
+              <TeamMemberSearch
+                label={<Label className='font-semibold'>{fieldLabel}</Label>}
+                value={controllerField.value}
+                onValueChange={(val) => controllerField.onChange(val)}
+                placeholder={fieldPlaceholder}
+              />
+              {fieldState.error && (
+                <p className="text-destructive flex items-center gap-1 text-sm">
+                  <AlertCircle className="h-4 w-4" />
+                  {fieldState.error.message}
+                </p>
+              )}
+            </div>
+          )}
+        />
+      )
     }
-  }, [emailValue, phoneValue, form])
+
+    if (field.key === 'followers') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TeamMemberMultiSelect
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              value={controllerField.value ?? []}
+              onValueChange={(val) => {
+                const ownerId = form.getValues("custom_fields.owner_id")
+                const filtered = val.filter((v: string) => v !== ownerId)
+                const uniqueValues = Array.from(new Set(filtered))
+                controllerField.onChange(uniqueValues)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'tags' || field.key === 'tag') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TagMultiSelect
+              label={<Label>{fieldLabel}</Label>}
+              value={controllerField.value ?? []}
+              onValueChange={(val) => {
+                const uniqueValues = Array.from(new Set(val))
+                controllerField.onChange(uniqueValues)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'source_id' || field.key === 'source') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <SourceSearch
+              value={controllerField.value || ""}
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              onValueChange={async (value) => {
+                controllerField.onChange(value)
+                form.setValue(fieldName as any, value)
+                try {
+                  const source = await getSourcesById(Number(value), i18n.language)
+                  form.setValue("custom_fields.source" as any, source?.name || "")
+                } catch (error) {
+                  console.error("Failed to fetch source:", error)
+                }
+              }}
+            />
+          )}
+        />
+      )
+    }
+
+    // Handle country with special state management
+    if (field.key === 'country' || field.key === 'country_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={country ? <span className="text-black">{country}</span> : fieldPlaceholder}
+          options={countries}
+          form={form}
+          onValueChange={(val: any) => {
+            setSelectedCountryId(Number(val))
+            form.setValue(fieldName as any, val)
+            form.setValue('custom_fields.state' as any, '')
+            form.setValue('custom_fields.city' as any, '')
+          }}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle state with dependency on country
+    if (field.key === 'state' || field.key === 'state_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={allStates}
+          form={form}
+          onValueChange={(val: any) => {
+            setSelectedStateId(Number(val))
+            form.setValue(fieldName as any, val)
+            form.setValue('custom_fields.city' as any, '')
+          }}
+          loading={isStateLoading}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle city with dependency on state
+    if (field.key === 'city' || field.key === 'city_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={cities}
+          form={form}
+          loading={isCitiesLoading}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle price range with homeBuilder permission
+    if (field.key === 'price_range' || field.key === 'price_range_id') {
+      if (permission !== 'homeBuilder') return null
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={priceRanges}
+          form={form}
+          className="h-[15px] gap-0"
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Handle relationship with static options
+    if (field.key === 'secondaryRelationship' || field.key === 'relationship') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={relationshipOptions}
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+        />
+      )
+    }
+
+    // Standard field rendering
+    if (inputType === 'text') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="text"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'number') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="number"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'email') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="email"
+          form={form}
+          rules={isRequired ? {
+            required: { value: true, message: `${fieldLabel} is required` },
+          } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'phone') {
+      return (
+        <PhoneInputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          required={true}
+          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+        />
+      )
+    }
+
+    if (inputType === 'textarea') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          as="textarea"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'date') {
+      return (
+        <DatePickerDOBForm
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+        />
+      )
+    }
+
+    if (inputType === 'select') {
+      const options = getFieldOptions(field)
+
+      if (selectionType === 'single') {
+        return (
+          <SearchableSelectField
+            key={field.id}
+            name={fieldName as any}
+            label={fieldLabel}
+            placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
+            options={options}
+            form={form}
+            rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          />
+        )
+      }
+
+      if (selectionType === 'multiple') {
+        return (
+          <MultiSelectField
+            key={field.id}
+            name={fieldName as any}
+            label={fieldLabel}
+            placeholder={isLoading ? 'Loading options...' : fieldPlaceholder}
+            options={options}
+            form={form}
+            openDropdown={openDropdown}
+            setOpenDropdown={setOpenDropdown}
+          />
+        )
+      }
+    }
+
+    if (inputType === 'checkbox') {
+      return (
+        <div key={field.id} className="flex items-center pt-8">
+          <CheckboxField
+            name={fieldName as any}
+            label={fieldLabel}
+            form={form}
+            required={isRequired}
+          />
+        </div>
+      )
+    }
+
+    return null
+  }
+
+  const ContactFormSkeleton = () => (
+    <div className="space-y-8">
+      {/* Profile Picture Skeleton */}
+      <Card className="p-6">
+        <div className="space-y-4">
+          <Skeleton className="h-7 w-48 mb-2" />
+          <Separator className="mb-4" />
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <Skeleton className="h-10 w-32" />
+          </div>
+        </div>
+      </Card>
+
+      {[1, 2, 3].map((i) => (
+        <Card key={i} className="p-6">
+          <div className="space-y-4">
+            <div>
+              <Skeleton className="h-7 w-48 mb-2" />
+              <Separator className="mb-4" />
+            </div>
+            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+              {[1, 2, 3, 4, 5, 6].map((j) => (
+                <div key={j} className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
+  )
 
   return (
     <>
       {isSubmitting && (
         <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
           <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-          <p className='mt-2 text-sm text-gray-600'>
-            {t("contact.add_contact_form.submitting")}
-          </p>
+          <p className='mt-2 text-sm text-gray-600'>{t("contact.add_contact_form.submitting")}</p>
         </div>
       )}
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className='ctl-block-border space-y-6 rounded-md bg-white p-4'>
-            <section>
-              <h1 className='mb-2 text-lg font-semibold'>{t("contact.add_contact_form.primary_contact")}</h1>
-              <Separator className='mb-4' />
-              <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
-                <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
-                  <Avatar className='h-16 w-16'>
-                    <AvatarImage src={profileImage} alt='Profile left' />
-                  </Avatar>
-                  <div className='relative'>
-                    <p className='mb-2 text-xs font-semibold'>{t("contact.add_contact_form.profile_picture")}</p>
-                    {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
-                      Image size should be 512×512px
-                    </p> */}
-                    {/* <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
-                      No bigger than 2MB
-                    </p> */}
-                    <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
-                      {!hasCustomImage && (
-                        <Button
-                          type='button'
-                          variant='outline'
-                          size='sm'
-                          onClick={() => fileInputRef.current?.click()}
-                        >
-                          <Upload className='mr-1 h-4 w-4' />
-                          {t("contact.add_contact_form.upload")}
-                        </Button>
-                      )}
-                      {hasCustomImage && (
-                        <Button
-                          type='button'
-                          variant='outline'
-                          size='sm'
-                          onClick={removeProfilePicture}
-                        >
-                          {t("contact.add_contact_form.remove")}
-                        </Button>
-                      )}
+      <section className='mt-8 mb-20'>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4' autoComplete='off'>
+            <div className="space-y-8">
+              {/* Profile Picture Upload Section at the top */}
+              {!isLoadingFields && (
+                <Card className="p-6">
+                  <div className="space-y-4">
+                    <h2 className="text-lg font-semibold mb-2">
+                      {t("contact.add_contact_form.profile_picture")}
+                    </h2>
+                    <Separator className="mb-4" />
+                    <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:flex-row md:text-left lg:h-16 lg:text-left'>
+                      <Avatar className='h-16 w-16'>
+                        <AvatarImage src={profileImage} alt='Profile' />
+                      </Avatar>
+                      <div className='relative'>
+                        <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
+                          {!hasCustomImage && (
+                            <Button type='button' variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
+                              <Upload className='mr-1 h-4 w-4' />
+                              {t("contact.add_contact_form.upload")}
+                            </Button>
+                          )}
+                          {hasCustomImage && (
+                            <Button type='button' variant='outline' size='sm' onClick={removeProfilePicture}>
+                              {t("contact.add_contact_form.remove")}
+                            </Button>
+                          )}
+                        </div>
+                        <input ref={fileInputRef} type='file' accept='image/jpeg,image/png' onChange={handleFileUpload} className='hidden' />
+                        {form.formState.errors.profilePicture && (
+                          <CustomFormMessage error={form.formState.errors.profilePicture as any} isFileUpload={true} />
+                        )}
+                      </div>
                     </div>
-                    <input
-                      ref={fileInputRef}
-                      type='file'
-                      accept='image/jpeg,image/png'
-                      onChange={handleFileUpload}
-                      className='hidden'
-                    />
-                    {form.formState.errors.profilePicture && (
-                      <CustomFormMessage
-                        error={form.formState.errors.profilePicture}
-                        isFileUpload={true}
-                      />
-                    )}
                   </div>
-                </div>
-                <InputField
-                  name='firstName'
-                  label={t("contact.add_contact_form.first_name")}
-                  placeholder={t("contact.add_contact_form.placeholder_first_name")}
-                  form={form}
-                  rules={{
-                    required: {
-                      value: true,
-                      message: t("contact.add_contact_form.validation_first_name"),
-                    },
+                </Card>
+              )}
 
-                    minLength: {
-                      value: 3,
-                      message: t("contact.add_contact_form.validation_min_3"),
-                      // or just: "Minimum 3 characters required"
-                    },
-
-                    maxLength: {
-                      value: 50,
-                      message: t("contact.add_contact_form.validation_max_50"),
-                      // or: "Maximum 50 characters allowed"
-                    },
-
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === 'string' &&
-                          value &&
-                          !/^[A-Za-z\s]+$/.test(value)
-                        ) {
-                          return t("contact.add_contact_form.validation_first_name_pattern")
-                        }
-                        return true
-                      },
-                      maxChars: (value: unknown) => {
-                        if (typeof value === "string" && value.length >= 50) {
-                          return t("contact.add_contact_form.validation_reached_50")
-                        }
-                        return true
-                      }
-
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-
-
-                <InputField
-                  name='lastName'
-                  label={t("contact.add_contact_form.last_name")}
-                  placeholder={t("contact.add_contact_form.placeholder_last_name")}
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Last name is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === 'string' &&
-                          value &&
-                          !/^[A-Za-z\s]+$/.test(value)
-                        ) {
-                          return t("contact.add_contact_form.validation_last_name_pattern")
-                        }
-                        return true
-                      },
-
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                <SearchableSelectField
-                  name='gender'
-                  label={t("contact.add_contact_form.gender")}
-                  placeholder={t("contact.add_contact_form.placeholder_gender")}
-                  options={[
-                    { value: 'male', label: t("contact.male") },
-                    { value: 'female', label: t("contact.female") },
-                    { value: 'other', label: t("contact.other") },
-                  ]}
-                  form={form}
-                />
-
-                <DatePickerDOB
-                  label={t("contact.add_contact_form.dob")}
-                  placeholder={t("contact.add_contact_form.placeholder_dob")}
-                  value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
-                  onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
-                //  error={errors.dob}  // Optional error message
-                />
-
-                {/* <InputField
-                  name="nickName"
-                  label="Nick Name"
-                  placeholder="Enter Nick Name"
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                /> */}
-
-                <InputField
-                  name="email"
-                  label={`${t("contact.add_contact_form.email")}`}
-                  placeholder={t("contact.add_contact_form.placeholder_email")}
-                  form={form}
-                  rules={{
-                    validate: {
-                      required: (value: any) => {
-                        const phone = form.getValues('personalNumber')
-                        if (!value && !phone) {
-                          return t("contact.add_contact_form.validation_email_or_phone")
-                        }
-                        return true
-                      },
-                      pattern: (value: unknown) => {
-                        if (
-                          typeof value === "string" &&
-                          value &&
-                          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                        ) {
-                          return t("contact.add_contact_form.validation_email_pattern");
-                        }
-                        return true;
-                      },
-                    },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                {/* 
-                <InputField
-                  name="personalNumber"
-                  label="Personal Number *"
-                  placeholder="Enter Personal Number"
-                  // type="number"
-                  form={form}
-                  rules={{
-                    required: { value: true, message: t("contact.add_contact_form.validation_personal_number") },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return t("contact.add_contact_form.validation_personal_number_pattern")
-                        }
-                        return true
-                      }
+              {isLoadingFields ? (
+                <ContactFormSkeleton />
+              ) : (
+                Object.entries(
+                  customFields.reduce((acc: Record<string, { folder: any, fields: CustomField[] }>, field: CustomField) => {
+                    const folderId = (field.custom_folder_id || 'no-folder').toString()
+                    if (!acc[folderId]) acc[folderId] = {
+                      folder: field.custom_folder || field.folder,
+                      fields: []
                     }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                /> */}
-                <PhoneInputField
-                  name='personalNumber'
-                  label={`${t("contact.add_contact_form.primary_number")}`}
-                  placeholder={t("contact.add_contact_form.placeholder_primary_number")}
-                  onCountryCodeChange={(code) =>
-                    form.setValue('phone_number_country_code', code)
+                    acc[folderId].fields.push(field)
+                    return acc
+                  }, {} as Record<string, { folder: any, fields: CustomField[] }>)
+                ).map(([folderId, { folder, fields }]) => {
+                  const industryTypeKey = (permission === 'homeBuilder' ? 'homeBuilder' : 'default') as 'homeBuilder' | 'default'
+                  const folderIndustryTypes = folder?.fields?.industry_type || []
+
+                  if (folderIndustryTypes.length > 0 && !folderIndustryTypes.includes(permission)) {
+                    return null
                   }
-                  rules={{
-                    validate: (value: any) => {
-                      const email = form.getValues('email')
-                      if (!value && !email) {
-                        return t("contact.add_contact_form.validation_email_or_phone")
-                      }
-                      if (value) {
-                        const phoneRegex = /^[0-9]{9,15}$/ // allows 9 to 15 digits
-                        return (
-                          phoneRegex.test(value.replace(/\D/g, '')) ||
-                          t('common.invalid_phone_number')
-                        )
-                      }
-                      return true
-                    },
-                  }}
-                />
-                {permission && permission === 'homeBuilder' && (
-                  <PhoneInputField
-                    name='homePhone'
-                    label={t("contact.add_contact_form.secondary_number")}
-                    placeholder={t("contact.add_contact_form.placeholder_secondary_number")}
-                    onCountryCodeChange={(code) =>
-                      form.setValue('home_phone_number_country_code', code)
-                    }
-                  />
-                )}
-                
-                <Controller
-                  control={form.control}
-                  name="tag"
-                  render={({ field }) => (
-                    <TagMultiSelect
-                      label={
-                        <Label>
-                          {t("opportunity.add_opportunity.tags")}
-                        </Label>}
-                      value={field.value ?? []}
-                      onValueChange={(val) => {
-                        const uniqueValues = Array.from(new Set(val));
-                        field.onChange(uniqueValues);
-                      }}
-                      className="bg-white"
-                      placeholder={t("opportunity.add_opportunity.select_tags")}
-                    />
-                  )}
-                />
-                <Controller
-                  control={form.control}
-                  name="contactSource"
-                  render={({ field }) => (
-                    <SourceSearch
-                      value={field.value || ""}
-                      label={<Label className='font-semibold'>{t("common.source")}</Label>}
-                      onValueChange={async (value) => {
-                        // update the main field
-                        field.onChange(value);
 
-                        // also update hidden field in form
-                        form.setValue("contactSource", value);
+                  const filteredFields = fields.filter(field => {
+                    const fieldIndustryTypes = field.fields?.industry_type || []
+                    if (fieldIndustryTypes.length === 0) return true
+                    return fieldIndustryTypes.includes(permission)
+                  })
 
-                        // Fetch source details to get the name
-                        try {
-                          const source = await getSourcesById(Number(value));
-                          form.setValue("source", source?.name || "");
-                        } catch (error) {
-                          console.error("Failed to fetch source:", error);
-                        }
-                      }}
-                    />
-                  )}
-                />
-                <InputField
-                  name='source_url'
-                  label={t("common.source_url")}
-                  placeholder={t("common.source_url")}
-                  type="url"
-                  form={form}
-                // rules={{
-                //   validate: {
-                //     isValidUrl: (value: string) => {
-                //       if (!value) return true; // allow empty if not required
-                //       try {
-                //         new URL(value);
-                //         return true;
-                //       } catch {
-                //         return 'Please enter a valid URL.';
-                //       }
-                //     }
-                //   }
-                // }}
-                />
+                  if (filteredFields.length === 0) return null
 
+                  const folderLabel = (folder?.fields?.labels as any)?.[industryTypeKey] || folder?.fields?.label || folder?.key || t("custom_fields.title");
+                  const dndKeys = ['dnd_call', 'dnd_mail', 'dnd_sms', 'dnd_whatsapp'];
+                  const dndFieldsInFolder = filteredFields.filter(f => dndKeys.includes(f.key));
+                  const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
-                {/* {permission && permission === 'homeBuilder' && (
-                  <> */}
+                  return (
+                    <Card key={folderId} className="p-6">
+                      <div className="space-y-4">
+                        {folder && (
+                          <div>
+                            <h2 className="text-lg font-semibold mb-2">
+                              {folderLabel}
+                            </h2>
+                            <Separator className="mb-4" />
+                          </div>
+                        )}
 
-                <Controller
-                  control={form.control}
-                  name="owner_id"
-                  rules={{ required: t("contact.add_contact_form.owner_required") }}
-                  render={({ field, fieldState }) => (
-                    <div className="space-y-2">
-                      <TeamMemberSearch
-                        label={
-                          <Label className='font-semibold'>
-                            {t("contact.add_contact_form.owner")}<span className='text-red-500 translate-x-[-6px]'>*</span>
-                          </Label>
-                        }
+                        <div className="space-y-6">
+                          {/* Regular fields rendering */}
+                          {nonDNDFieldsInFolder.length > 0 && (
+                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                              {nonDNDFieldsInFolder
+                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                .map((field) => renderDynamicField(field))}
+                            </div>
+                          )}
 
-                        value={field.value}
-                        onValueChange={(val) => field.onChange(val)}
-                        placeholder={t("contact.add_contact_form.placeholder_owner")}
-                      />
+                          {/* Special handling for DND fields within this folder */}
+                          {dndFieldsInFolder.length > 0 && (
+                            <div className="space-y-2 mt-4 pt-4 border-t">
+                              {/* DND All Checkbox */}
+                              <CheckboxRow
+                                label={t("contact.details.dnd_all")}
+                                checked={allSelected}
+                                indeterminate={someSelected}
+                                onChange={toggleAll}
+                              />
 
-                      {fieldState.error && (
-                        <p className="text-destructive flex items-center gap-1 text-sm">
-                          <AlertCircle className="h-4 w-4" />
-                          {fieldState.error.message}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                />
+                              <hr className="my-4" />
 
-                <Controller
-                  control={form.control}
-                  name="followers"
-                  render={({ field }) => (
-                    <TeamMemberMultiSelect
-                      label={<Label className='font-semibold'>{t("contact.add_contact_form.followers")}</Label>}
-                      value={field.value ?? []}
-                      onValueChange={(val) => {
-                        const ownerId = form.getValues("owner_id");
-                        const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
-                        const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
-                        field.onChange(uniqueValues);
-                      }}
-                      className="bg-white"
-                      placeholder={t("contact.add_contact_form.placeholder_followers")}
-                    />
-                  )}
-                />
-                {/* </>)} */}
-
-                {/* <InputField
-                  name="password"
-                  label="Password *"
-                  placeholder="Enter Password"
-                  type="password"
-                  form={form}
-                  rules={{
-                    required: { value: true, message: "Password is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/.test(value)) {
-                          return 'Password must meet requirements'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  passwordError={passwordError}
-                  onPasswordChange={handlePasswordChange}
-                  onTogglePassword={handleTogglePasswordVisibility}
-                  isPasswordVisible={isPasswordVisible}
-                /> */}
-
-                {/* <InputField
-                  name="homePhone"
-                  label="Home Phone "
-                  placeholder="Enter Home Phone"
-                  // type="number"
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Home phone is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return 'Home phone must be 10 digits.'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                /> */}
-
-                {/* <InputField
-                  name="officeNo"
-                  label="Office No *"
-                  placeholder="Enter Office No"
-                  form={form}
-                  rules={{
-                    required: { value: true, message: "Office number is required" },
-                  }}
-                  handleInputTrim={handleInputTrim}
-                /> */}
-
-                {/* <PhoneInputField
-                  name="officeNo"
-                  label="Office No *"
-                  placeholder="Enter Office No"
-                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                /> */}
-
-
-
-
-                <SearchableSelectField
-                  name='country'
-                  label={t("contact.add_contact_form.country")}
-                  // placeholder={country ? country : 'Select Country'}
-                  placeholder={
-                    country ? (
-                      <span className="text-black">{country}</span>
-                    ) : (
-                      t("contact.add_contact_form.placeholder_country")
-                    )
-                  }
-                  options={countries}
-                  form={form}
-                  onValueChange={(val) => {
-                    setSelectedCountryId(Number(val))
-                    form.setValue('country', val)
-                    form.setValue('state', '')
-                    form.setValue('city', '')
-                  }}
-                />
-
-                <SearchableSelectField
-                  name='state'
-                  label={t("contact.add_contact_form.state")}
-                  // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
-                  placeholder={t("contact.add_contact_form.placeholder_state")}
-                  options={allStates}
-                  form={form}
-                  onValueChange={(val) => {
-                    setSelectedStateId(Number(val))
-                    form.setValue('state', val)
-                    form.setValue('city', '')
-                  }}
-                  loading={isStateLoading}
-                // disabled={!selectedCountryId || states.length === 0}
-                />
-
-                <SearchableSelectField
-                  name='city'
-                  label={t("contact.add_contact_form.city")}
-                  // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
-                  placeholder={t("contact.add_contact_form.placeholder_city")}
-                  options={cities}
-                  form={form}
-                  loading={isCitiesLoading}
-                // disabled={!selectedStateId || cities.length === 0}
-                />
-                <InputField
-                  name="zipCode"
-                  label={t("contact.add_contact_form.zip_code")}
-                  placeholder={t("contact.add_contact_form.placeholder_zip_code")}
-                  form={form}
-                  className=""
-                  rules={{
-                    // required: {
-                    //   value: true,
-                    //   message: t("contact.add_contact_form.zip_required"),
-                    // },
-                    // validate: {
-                    //   onlyNumbers: (value: unknown) => {
-                    //     if (typeof value === "string" && !/^\d*$/.test(value)) {
-                    //       return t('common.only_allow_number');
-                    //     }
-                    //     return true;
-                    //   },
-                    //   minLength: (value: unknown) => {
-                    //     if (typeof value === "string" && value.length < 5) {
-                    //       return t("common.validation_5_digts");
-                    //     }
-                    //     return true;
-                    //   },
-                    //   maxLength: (value: unknown) => {
-                    //     if (typeof value === "string" && value.length > 40) {
-                    //       return t('common.validation_40_digts');
-                    //     }
-                    //     return true;
-                    //   },
-                    // },
-
-                  }}
-                  handleInputTrim={(val: string) => {
-                    return val.replace(/\D/g, ""); // remove all non-numeric characters
-                  }}
-                />
-
-
-                <InputField
-                  name='address'
-                  label={t("contact.add_contact_form.address")}
-                  placeholder={t("contact.add_contact_form.placeholder_address")}
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
-                />
-
-
-                {permission === "homeBuilder" && (
-                  <SearchableSelectField
-                    name="priceRange"
-                    label={t("contact.add_contact_form.price_range")}
-                    placeholder={t("contact.add_contact_form.placeholder_price_range")}
-                    options={priceRanges}
-                    form={form}
-                    className="h-[15px] gap-0"  // height fixed to 15px
-                  />
-                )}
-
-
-                {/* <MultiSelectField
-                  name="preferredCommunities"
-                  label="Preferred Communities"
-                  placeholder="Select Communities"
-                  options={communitiesOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                /> */}
-                {/* Shaheer: Commented */}
-
-                {/* ----- */}
-                {/* <MultiSelectField
-                  name='tag'
-                  label='Tag'
-                  placeholder='Select Tag'
-                  options={tagsOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                  addNewTag={true}
-                /> */}
-
-
-
-
-                {/* ------- */}
-                {/* Shaheer: Commented */}
-                {/* <MultiSelectField
-                  name="tag"
-                  label="Tag"
-                  placeholder="Select Tag"
-                  options={tagsOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                  createTagApi={async (name: string) => {
-                    // call backend API
-                    const res = await createTag(name) // <- replace with your API call
-                    return res // must return {id, name}
-                  }}
-                  onTagCreated={(newTag) => {
-                    setTagsOptions((prev) => [...prev, newTag])
-                  }}
-                /> */}
-
-                {/* <MultiSelectField
-                  name="preferredCities"
-                  label="Preferred Cities"
-                  placeholder="Select Cities"
-                  options={cities}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                /> */}
-
-                {/* <MultiSelectField
-                  name="preferredRegion"
-                  label="Preferred Region *"
-                  placeholder="Select Region"
-                  options={regionsOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                /> */}
-
-                {/* <MultiSelectField
-                  name="preferredHomeDesign"
-                  label="Preferred Home Design"
-                  placeholder="Select Home Designs"
-                  options={homeDesignOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                /> */}
-
-                {/* <SelectField
-                name="financialFit"
-                label="Financial fit"
-                placeholder="Select Status"
-                options={[
-                  { value: 'Excellent', label: 'Excellent' },
-                  { value: 'Good', label: 'Good' },
-                  { value: 'Fair', label: 'Fair' }
-                ]}
-                form={form}
-              /> */}
-
-                {/* <SelectField
-                  name='priority'
-                  label='Priority'
-                  placeholder='Select Priority'
-                  options={priorityOptions}
-                  form={form}
-                /> */}
-
-                {/* <SelectField
-                  name="status"
-                  label="Status*"
-                  placeholder="Select status"
-                  options={statusOptions}
-                  form={form}
-                  rules={{
-                    required: { value: true, message: "Status is required" }
-                  }}
-                /> */}
-
-                {/* <CheckboxField
-                  name="financialFit"
-                  label="Financial Fit"
-                  form={form}
-                /> */}
-              </div>
-            </section>
-
-            {permission === 'homeBuilder' && (
-              <section>
-                <h2 className='mb-2 text-lg font-semibold'>
-                  {t("contact.add_contact_form.secondary_contact")}
-                </h2>
-                <Separator className='mb-4' />
-                <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2'>
-                  <InputField
-                    name='secondaryFirstName'
-                    label={t("contact.add_contact_form.secondary_first_name")}
-                    placeholder={t("contact.add_contact_form.placeholder_secondary_first_name")}
-                    form={form}
-                    rules={{
-                      // required: { value: true, message: "Secondary first name is required" },
-                      validate: {
-                        pattern: (value: unknown) => {
-                          if (
-                            typeof value === "string" &&
-                            value &&
-                            !/^[A-Za-z\s]+$/.test(value)
-                          ) {
-                            return t("contact.add_contact_form.validation_first_name_pattern")
-                          }
-                          return true
-                        },
-
-                        maxChars: (value: unknown) => {
-                          if (typeof value === "string" && value.length >= 50) {
-                            return t("contact.add_contact_form.validation_reached_50")
-                          }
-                          return true
-                        }
-                      }
-
-                    }}
-                    handleInputTrim={handleInputTrim}
-                  />
-
-                  <InputField
-                    name='secondaryLastName'
-                    label={t("contact.add_contact_form.secondary_last_name")}
-                    placeholder={t("contact.add_contact_form.placeholder_secondary_last_name")}
-                    form={form}
-                    rules={{
-                      // required: { value: true, message: "Secondary last name is required" },
-                      validate: {
-                        pattern: (value: unknown) => {
-                          if (
-                            typeof value === 'string' &&
-                            value &&
-                            !/^[A-Za-z\s]+$/.test(value)
-                          ) {
-                            return t("contact.add_contact_form.validation_secondary_email_pattern")
-                          }
-                          return true
-                        },
-                      },
-                    }}
-                    handleInputTrim={handleInputTrim}
-                  />
-
-                  <SearchableSelectField
-                    name='secondaryRelationship'
-                    label={t("contact.add_contact_form.relationship")}
-                    placeholder={t("contact.add_contact_form.placeholder_relationship")}
-                    options={relationshipOptions}
-                    form={form}
-                  />
-
-                  <InputField
-                    name='secondaryEmail'
-                    label={t("contact.add_contact_form.secondary_email")}
-                    placeholder={t("contact.add_contact_form.placeholder_secondary_email")}
-                    form={form}
-                    rules={{
-                      // required: { value: true, message: "Secondary email is required" },
-                      validate: {
-                        pattern: (value: unknown) => {
-                          if (
-                            typeof value === 'string' &&
-                            value &&
-                            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                          ) {
-                            return t("contact.add_contact_form.validation_secondary_email_pattern")
-                          }
-                          return true
-                        },
-                      },
-                    }}
-                    handleInputTrim={handleInputTrim}
-                  />
-
-                  <PhoneInputField
-                    name='secondaryPhone'
-                    label={t("contact.add_contact_form.contact_number")}
-                    placeholder={t("contact.add_contact_form.placeholder_contact_number")}
-                  // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                  />
-                  {/* <InputField
-                  name="secondaryPhone"
-                  label="Personal Number"
-                  placeholder="Enter Personal Number"
-                  // type="number"
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Secondary phone is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return 'Phone number must be exactly 10 digits'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                /> */}
-                </div>
-              </section>
-            )}
-
-            {/* <section>
-              <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
-              <Separator className="mb-4" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-center">
-                <CheckboxField
-                  name="isPreferredRealtor"
-                  label="Is Preferred Realtor"
-                  form={form}
-                  onChangeExtra={handlePreferredRealtorChange}
-                />
-
-                <SelectField
-                  name="realtor"
-                  label="Realtor"
-                  placeholder="Select Realtor"
-                  options={realtorOptions}
-                  form={form}
-                />
-
-                <InputField
-                  name="realtorFirstName"
-                  label="First Name *"
-                  placeholder="Enter First Name"
-                  form={form}
-                  rules={{
-                    validate: {
-                      required: (value: unknown) => {
-                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                          return 'Realtor first name is required'
-                        }
-                        return true
-                      },
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'First name can only contain letters and spaces'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-8 items-start">
-                <InputField
-                  name="realtorLastName"
-                  label="Last Name *"
-                  placeholder="Enter Last Name"
-                  form={form}
-                  rules={{
-                    validate: {
-                      required: (value: unknown) => {
-                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                          return 'Realtor last name is required'
-                        }
-                        return true
-                      },
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'Last name can only contain letters and spaces'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                <InputField
-                  name="brokerage"
-                  label="Brokerage"
-                  placeholder="Enter Brokerage"
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                <InputField
-                  name="realtorEmail"
-                  label="Email *"
-                  placeholder="Enter Email"
-                  form={form}
-                  rules={{
-                    validate: {
-                      required: (value: unknown) => {
-                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                          return 'Realtor email is required'
-                        }
-                        return true
-                      },
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                          return 'Please enter a valid email address'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 mb-6 items-start">
-                <InputField
-                  name="realtorPhone"
-                  label="Phone No *"
-                  placeholder="Enter Phone No"
-                  // type="number"
-                  form={form}
-                  rules={{
-                    validate: {
-                      required: (value: unknown) => {
-                        if (showPreferredFields && (typeof value !== 'string' || !value.trim())) {
-                          return 'Realtor phone number is required'
-                        }
-                        return true
-                      },
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^\d{10}$/.test(value)) {
-                          return 'Phone number must be exactly 10 digits'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                <InputField
-                  name="comment"
-                  label="Comment"
-                  placeholder="Enter Comment"
-                  form={form}
-                  as="textarea"
-                  handleInputTrim={handleInputTrim}
-                  className="lg:col-span-2"
-                />
-              </div>
-            </section> */}
-
-            {/* <section>
-              <h2 className="text-lg font-semibold mb-2">Smart Move Advantage</h2>
-              <Separator className="mb-4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <CheckboxField
-                  name="SellThrough"
-                  label="Sell through"
-                  form={form}
-                />
-
-                <CheckboxField
-                  name="LeaseThrough"
-                  label="Lease through"
-                  form={form}
-                />
-              </div>
-            </section> */}
-
+                              {/* Map only the DND fields that exist in this folder */}
+                              {dndFieldsInFolder
+                                .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                                .map(field => {
+                                  const name = `custom_fields.${field.key}`;
+                                  const label = field.fields?.label || field.key;
+                                  return (
+                                    <Controller
+                                      key={field.id}
+                                      control={form.control}
+                                      name={name as any}
+                                      render={({ field: controllerField }) => (
+                                        <CheckboxRow
+                                          label={label}
+                                          checked={controllerField.value === 1}
+                                          onChange={() => controllerField.onChange(controllerField.value === 1 ? 0 : 1)}
+                                        />
+                                      )}
+                                    />
+                                  );
+                                })
+                              }
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+                  )
+                })
+              )}
+            </div>
             <div className='flex justify-end gap-2 pt-6'>
-              <Button
-                type='button'
-                variant='outline'
-                className=' '
-                onClick={() => navigate({ to: `/${identifier}/contacts/` })}
-              >
+              <Button type='button' variant='outline' onClick={() => navigate({ to: `/${identifier}/contacts/` })}>
                 {t("contact.add_contact_form.cancel_button")}
               </Button>
-              {/* <Button type="submit">Submit</Button> */}
-              <Button
-                type='submit'
-                disabled={isSubmitting}
-                className='  bg-[var(--crm-btn-color)]'
-              >
-                {isSubmitting ? (
-                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                ) : (
-                  t("contact.add_contact_form.submit_button")
-                )}
+              <Button type='submit' disabled={isSubmitting} className='bg-[var(--crm-btn-color)]'>
+                {isSubmitting ? <Loader2 className='mr-2 h-4 w-4 animate-spin' /> : t("contact.add_contact_form.submit_button")}
               </Button>
             </div>
-          </div>
-        </form>
-      </Form>
+          </form>
+        </Form>
+      </section>
     </>
   )
 }

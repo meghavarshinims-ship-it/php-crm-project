@@ -28,6 +28,9 @@ export default function SoftwareIntegrationPage() {
                     </div>
                 </PageHeader>
                 <Main className="pt-5 grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 bg-white pl-4 pr-4">
+                    <div className='px-2 md:px-2 pr-4 lg:pr-0 lg:px-4 pb-0 block sm:hidden'>
+                        <h1 className="text-lg md:text-lg lg:text-xl font-bold ">{t('software_integration.title')} </h1>
+                    </div>
                     {["super_admin", "administrator"].includes(role.slug) && (
                         <>
                             <TwilioConnect />

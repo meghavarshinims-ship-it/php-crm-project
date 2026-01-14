@@ -324,7 +324,7 @@ const AddCompanyForm: React.FC = () => {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6">
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="logo"
@@ -406,7 +406,7 @@ const AddCompanyForm: React.FC = () => {
                 />
               </div>
 
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="favicon"
@@ -493,7 +493,7 @@ const AddCompanyForm: React.FC = () => {
 
               {/* Reseller */}
               {!company?.reseller_id && (
-                <div className="col-span-12 sm:col-span-4">
+                <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                   <FormField
                     control={form.control}
                     name="reseller"
@@ -568,7 +568,7 @@ const AddCompanyForm: React.FC = () => {
 
 
               {/* Company Name */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -599,7 +599,7 @@ const AddCompanyForm: React.FC = () => {
               </div>
 
               {/* Email */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="email"
@@ -634,7 +634,7 @@ const AddCompanyForm: React.FC = () => {
 
 
               {/* Contact Person (Added Field) */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="contact_person"
@@ -666,7 +666,7 @@ const AddCompanyForm: React.FC = () => {
                 />
               </div>
               {/* Phone */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="phone"
@@ -700,7 +700,7 @@ const AddCompanyForm: React.FC = () => {
               </div>
 
               {/* Address */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="address"
@@ -734,7 +734,7 @@ const AddCompanyForm: React.FC = () => {
 
 
               {/* Industry (crm_type) */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="crm_type"
@@ -791,7 +791,7 @@ const AddCompanyForm: React.FC = () => {
               {/* Passwords only in Add mode */}
               {!isEditMode && (
                 <>
-                  <div className="col-span-12 sm:col-span-4">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="password"
@@ -828,7 +828,7 @@ const AddCompanyForm: React.FC = () => {
                     />
                   </div>
 
-                  <div className="col-span-12 sm:col-span-4">
+                  <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                     <FormField
                       control={form.control}
                       name="confirmPassword"

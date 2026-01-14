@@ -649,7 +649,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                     )}
                 </div>
             )}
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end gap-3 flex-wrap">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label={t("contact.details.email_box.smart_assist")} />
 
                 <Button
@@ -758,7 +758,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     }
 
     return (
-        <div className="flex items-center gap-4 w-1/2">
+        <div className="flex items-center gap-4 w-full sm:w-1/2">
             <div className="w-full">
                 <p className="mb-2 font-medium text-sm">
                     {t("contact.details.task_tab.date")}
@@ -935,7 +935,7 @@ export function TimePicker({
 
 
     return (
-        <div className="w-1/2 relative">
+        <div className="w-full sm:w-1/2 relative">
             <p className="mb-2 font-medium text-sm rounded-lg">
                 {label}<span className="text-red-500">*</span>
             </p>
@@ -1405,7 +1405,7 @@ const TaskModel = ({
                     debounceMs={300}
                 />
             </div>
-            <div className="flex items-center w-full gap-2">
+            <div className="flex flex-col w-full gap-2 sm:flex-row sm:items-center">
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
                     label={t("contact.details.task_tab.start_time")}

@@ -55,6 +55,7 @@ class EmployeeController extends Controller
                 ->select([
                     'id',
                     'first_name',
+                    'profile_picture',
                     'last_name',
                     'work_email',
                     'job_title',
@@ -124,12 +125,15 @@ class EmployeeController extends Controller
                             ? DynamicTranslator::auto_translate($item->job_title, $lang)
                             : $item->job_title)
                         : null,
+                    "work_email" => $item->work_email ?? null,
+                    "city_id" => $item->city_id ?? null,
                     'city' => $item->city ? [
                         'name' => $translate
                             ? DynamicTranslator::auto_translate($item->city->name, $lang)
                             : $item->city->name,
                     ] : null,
                     'is_active' => (bool) $item->is_active,
+                    "profile_picture" => $item->profile_picture ?? null,
                 ];
             };
 
