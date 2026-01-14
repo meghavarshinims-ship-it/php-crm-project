@@ -488,7 +488,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
           profilePayload.append('first_name', formData.first_name || '')
           profilePayload.append('last_name', formData.last_name || '')
           if (profileFile) profilePayload.append('profile_picture', profileFile)
-          if (removeProfile) profilePayload.append('remove_profile_picture', '1')
+          if (profileFile) { profilePayload.append('remove_profile_picture', '0' ) } else { profilePayload.append('remove_profile_picture', '1') }
           await updateEmployeeProfile(profilePayload)
         }
 
@@ -656,10 +656,15 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <div className='grid gap-0 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
                 <div className='relative h-16 w-16'>
-                  <Avatar className='h-16 w-16 rounded-full border bg-[#FFCC8A]'>
+                  <Avatar
+                      className={`h-16 w-16 rounded-full border ${
+                        formData.profile_picture && !removeProfile ? '' : 'bg-[#FFCC8A]'
+                      }`}
+                  >
                     <AvatarImage
                       src={formData.profile_picture || '/images/formAvatar.png'}
                       alt='Profile'
+                      className='object-contain'
                     />
                   </Avatar>
                   <button
