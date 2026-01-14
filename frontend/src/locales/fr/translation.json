@@ -3926,7 +3926,8 @@
       "mandatory": {
         "title": "Champs obligatoires à mapper",
         "first_name": "Prénom",
-        "email": "E-mail"
+        "email": "E-mail",
+        "phone": "Numéro de téléphone principal"
       },
       "table": {
         "column_header": "En-tête de colonne du fichier",

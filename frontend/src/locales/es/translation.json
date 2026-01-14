@@ -3849,7 +3849,8 @@
       "mandatory": {
         "title": "Campos obligatorios para asignar",
         "first_name": "Nombre",
-        "email": "Correo electrónico"
+        "email": "Correo electrónico",
+        "phone": "Número de teléfono principal"
       },
       "table": {
         "column_header": "Encabezado de columna en el archivo",

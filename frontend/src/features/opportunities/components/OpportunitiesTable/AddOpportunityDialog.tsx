@@ -579,11 +579,19 @@ export function AddOpportunityDialog({
                         setValue('contact_id', value)
                         try {
                           const contact = await getContactById(parseInt(value, 10))
-                          setValue('email', contact.email || '')
-                          setValue('phone_no', contact.phone_no || '')
+                          const email = contact.email || ''
+                          const phone = contact.phone_no || ''
+                          
+                          setValue('email', email)
+                          setValue('phone_no', phone)
                           setValue('tags', contact?.tags?.map((t: any) => t.id) ?? [])
                           setValue('source_id', contact.source_detail?.id || '')
                           setValue('opportunity_source', contact.source_detail?.id || '')
+                          
+                          // Trigger validation for email and phone
+                          validateField('email', email)
+                          validateField('phone_no', phone)
+                         
                         } catch (error) {
                           setValue('email', '')
                           setValue('phone_no', '')
