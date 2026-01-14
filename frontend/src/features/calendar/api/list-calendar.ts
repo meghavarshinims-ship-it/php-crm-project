@@ -16,7 +16,7 @@ export const listCalendar = async ({
   limit = 10,
   ...rest
 }: Params) => {
-  const { data } = await axios.get<CalendarResponse>(`/calendars/details`, {
+  const { data } = await axios.get<CalendarResponse>(`/calendars/list`, {
     params: {
       page,
       limit,

@@ -1228,10 +1228,12 @@ Route::prefix('v1')->group(function () {
         Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
 
         // Stripe Connect routes
-        Route::prefix('stripe')->group(function () {
+        Route::prefix('stripe')
+            ->group(function () {
             Route::get('/connect', [StripeConnectController::class, 'connect']);
             Route::get('/connect/status', [StripeConnectController::class, 'status']);
             Route::post('/connect/disconnect', [StripeConnectController::class, 'disconnect']);
+            Route::get('/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
         });
 
         // Ninja Support URL
@@ -1271,8 +1273,7 @@ Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api
 Route::get('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'verify']);
 Route::post('/webhooks/template/status', [App\Http\Controllers\Api\TemplateStatusWebHookController::class, 'handleWebhook']);
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
 
@@ -1290,8 +1291,7 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
-// Stripe Connect OAuth callback (no auth required)
-Route::get('/stripe/connect/callback', [StripeConnectController::class, 'callback'])->name('stripe.connect.callback');
+
 
 // Stripe webhook (no auth required, signature verification in controller)
 Route::post('/webhooks/stripe', [App\Http\Controllers\Api\StripeWebhookController::class, 'handleWebhook'])->name('stripe.webhook');
