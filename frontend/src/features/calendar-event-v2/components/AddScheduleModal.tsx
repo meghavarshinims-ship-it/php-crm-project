@@ -4,15 +4,16 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { useState, useEffect, ChangeEvent, useRef } from "react"
+import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2 } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
 import { createAppointment } from "../api/create-appointment"
+import { useDebounce } from "@/features/media-storage/hooks/useDebounce"
 import MiniCalendar from "./mini-calendar"
 import { toast } from "sonner"
 import { useQueryClient } from "@tanstack/react-query"
@@ -153,6 +154,31 @@ export default function AddScheduleModal({
   // ✅ Static time dropdown values
   const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
   const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
+
+  // Calendar Pagination State
+  const [calendarPage, setCalendarPage] = useState(1);
+  const [hasMoreCalendars, setHasMoreCalendars] = useState(true);
+  const [isFetchingMoreCalendars, setIsFetchingMoreCalendars] = useState(false);
+
+  // Calendar Search State
+  const [calendarSearch, setCalendarSearch] = useState("");
+  const debouncedCalendarSearch = useDebounce(calendarSearch, 500);
+
+  const observer = useRef<IntersectionObserver | null>(null)
+
+  const lastCalendarElementRef = useCallback((node: HTMLDivElement) => {
+    if (isFetchingMoreCalendars) return
+    if (observer.current) observer.current.disconnect()
+
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasMoreCalendars) {
+        fetchCalendars(calendarPage + 1)
+      }
+    })
+
+    if (node) observer.current.observe(node)
+  }, [isFetchingMoreCalendars, hasMoreCalendars, calendarPage])
+
   // Location type: 'in_person' shows address, 'online' shows meeting link
   const [locationType, setLocationType] = useState<'In Person' | 'Online'>('Online')
   const [location, setLocation] = useState("")
@@ -332,67 +358,129 @@ export default function AddScheduleModal({
   }, [open]);
 
   // Fetch calendars
-  async function fetchCalendars() {
+  // Fetch calendars
+  // Initial Data Load on Open - REFACTORED to avoid conflict with Search Effect
+  // We only handle DEFAULT SELECTION here logic.
+  // The data fetching is handled by the Search Effect (which runs on mount/open).
+  useEffect(() => {
+    if (open) {
+      const initDefault = async () => {
+        // 2. Fetch/Set Default Calendar
+        // Only if we aren't editing an existing appointment (which pre-sets calendar)
+        if (!isEditMode && user?.id) {
+          try {
+            const defaultRes = await getEmployeeDefaultCalendar(user.id);
+            console.log("Default Calendar Res:", defaultRes);
+
+            if (defaultRes?.id) {
+              const defaultId = defaultRes.id.toString();
+              setSelectedCalendarId(defaultId);
+
+              // Ensure the default calendar is in the list so the name shows up
+              setCalendars((prev) => {
+                const exists = prev.some(c => c.id?.toString() === defaultId);
+                if (!exists) {
+                  return [{ id: defaultRes.id, name: defaultRes.name || t('calendar.default_calendar') }, ...prev];
+                }
+                return prev;
+              });
+            }
+          } catch (e) {
+            console.error("Error fetching default calendar", e);
+          }
+        }
+      };
+
+      initDefault();
+    }
+  }, [open, user?.id, isEditMode]);
+  // Removed i18n from deps as it triggers with search effect
+
+
+
+  // Fetch Calendars (Pagination Only)
+  // This function is now primarily for page > 1, but we keep page=1 logic just in case
+  async function fetchCalendars(page = 1) {
+    // If page 1, we let the effects handle it or force it here?
+    // We updated the effect for search changes to call this manually or logic inside.
+
     try {
-      const items: any = await getAllCalendarsList(i18n.language)
-      if (Array.isArray(items.data) && items.data.length > 0) {
-        setCalendars(items.data)
-      } else {
-        setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
+      if (page > 1) setIsFetchingMoreCalendars(true);
+      console.log(`Fetching calendars page ${page}, search: ${debouncedCalendarSearch}`);
+
+      const items: any = await getAllCalendarsList(i18n.language, "asc", page, 10, debouncedCalendarSearch);
+
+      let newCalendars: any[] = [];
+      let meta: any = null;
+
+      if (Array.isArray(items)) {
+        newCalendars = items;
+      } else if (items.data) {
+        newCalendars = items.data;
+        meta = items.meta;
       }
+
+      setCalendars(prev => {
+        if (page === 1) {
+          // Preserve selected item if not in new list
+          if (selectedCalendarId) {
+            const selectedInNew = newCalendars.some(c => c.id?.toString() === selectedCalendarId);
+            if (!selectedInNew) {
+              const selectedItem = prev.find(c => c.id?.toString() === selectedCalendarId);
+              if (selectedItem) {
+                return [selectedItem, ...newCalendars];
+              }
+            }
+          }
+          return newCalendars;
+        }
+        const newIds = new Set(newCalendars.map(c => c.id));
+        const filteredPrev = prev.filter(c => !newIds.has(c.id));
+        return [...filteredPrev, ...newCalendars];
+      });
+      setCalendarPage(page);
+
+      if (meta) {
+        setHasMoreCalendars(meta.current_page < meta.last_page);
+      } else {
+        setHasMoreCalendars(false);
+      }
+
     } catch (error) {
       console.error('fetchCalendars error:', error)
-      setCalendars([{ id: '1', name: t('calendar.default_calendar') }])
+      if (page === 1) setCalendars([]);
+    } finally {
+      setIsFetchingMoreCalendars(false);
     }
   }
+
+  // Refetch when search changes
+  useEffect(() => {
+    // Skip initial empty load if open is false, but we need to handle "open" logic too.
+    if (open) {
+      setCalendarPage(1);
+      setHasMoreCalendars(true);
+      // We call fetchCalendars(1) which uses the current debouncedCalendarSearch
+      fetchCalendars(1);
+    }
+  }, [debouncedCalendarSearch, open]);
+
+  // Observer effect removed in favor of callback ref pattern
+
+
 
   useEffect(() => {
     console.log("🕒 Timezone selected:", popTimezone);
   }, [popTimezone]);
 
-  const defaultCalendarFetchedRef = useRef(false);
-
-  // Reset fetchData ref when modal closes
+  // Clean up selectedCalendarId on close
   useEffect(() => {
     if (!open) {
-      defaultCalendarFetchedRef.current = false;
       setSelectedCalendarId('');
     }
   }, [open]);
 
-  // Fetch default calendar when dialog opens
-  useEffect(() => {
-    if (open && user?.id && !defaultCalendarFetchedRef.current) {
-      defaultCalendarFetchedRef.current = true;
-      (async () => {
-        try {
-          const res = await getEmployeeDefaultCalendar(user.id);
-          if (res?.data?.calendar_id) {
-            const defaultId = res.data.calendar_id.toString();
 
-            if (calendars.length > 0) {
-              const match = calendars.find(c => c.id?.toString() === defaultId);
-              if (match) {
-                setSelectedCalendarId(defaultId);
-                return;
-              }
-            }
-
-            setSelectedCalendarId(defaultId);
-            if (calendars.length === 0) await fetchCalendars();
-          }
-        } catch (err) {
-          console.error("❌ Failed to fetch default calendar:", err);
-        }
-      })();
-    }
-  }, [open, user?.id, calendars.length, i18n.language]);
-
-  useEffect(() => {
-    if (open) {
-      fetchCalendars()
-    }
-  }, [i18n.language, open])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {
@@ -716,10 +804,27 @@ export default function AddScheduleModal({
                 <SelectTrigger className="h-10 w-full">
                   <SelectValue placeholder={t("calendar.choose_calendar")} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="max-h-[250px] overflow-y-auto">
+                  <div className="sticky top-0 z-10 bg-white p-2 border-b">
+                    <div className="relative">
+                      <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder={t('calendar.search_placeholder')}
+                        className="pl-8 h-9"
+                        value={calendarSearch}
+                        onChange={(e) => setCalendarSearch(e.target.value)}
+                        onKeyDown={(e) => e.stopPropagation()} // Prevent Select from intercepting keys
+                      />
+                    </div>
+                  </div>
                   {calendars.map((c) => (
                     <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
                   ))}
+                  {hasMoreCalendars && (
+                    <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    </div>
+                  )}
                 </SelectContent>
               </Select>
               {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
@@ -1312,10 +1417,27 @@ export default function AddScheduleModal({
                   <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder={t('calendar.select_calendar')} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-h-[250px] overflow-y-auto">
+                    <div className="sticky top-0 z-10 bg-white p-2 border-b">
+                      <div className="relative">
+                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          placeholder={t('calendar.search_placeholder')}
+                          className="pl-8 h-9"
+                          value={calendarSearch}
+                          onChange={(e) => setCalendarSearch(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                        />
+                      </div>
+                    </div>
                     {calendars.map((c) => (
                       <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
                     ))}
+                    {hasMoreCalendars && (
+                      <div ref={lastCalendarElementRef} className="p-2 flex justify-center">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      </div>
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}

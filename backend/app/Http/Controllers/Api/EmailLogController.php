@@ -29,6 +29,7 @@ class EmailLogController extends Controller
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where("contact_id", $request->contact_id)
             ->whereNull('parent_id') 
+            ->orderByRaw('COALESCE(sent_at, received_at, created_at) DESC')
             ->paginateData($limit);
 
         $emailLogs = (EmailLogResource::collection($emailLogs));
@@ -259,31 +260,80 @@ class EmailLogController extends Controller
 
     public function thread(Request $request, EmailLog $emailLog)
     {
-       // $provider = EmailLog::getProvider($request);
-        
-         $lang = $request->input('lang', 'en');
-            
+        $lang = $request->input('lang', 'en');
+
         if ($lang !== 'en' && !$request->has('translation')) {
             $request->merge(['translation' => true]);
         }
 
-        $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-        $thread = EmailLog::where(function ($q) use ($parentEmail) {
-                $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
-            })
-            ->orderBy('created_at', 'asc')
-            ->first();
+        // 1. FIND THE ROOT EMAIL (Start of Thread)
+        $rootEmail = null;
+        if (!empty($emailLog->thread_id)) {
+            $rootEmail = EmailLog::where('thread_id', $emailLog->thread_id)
+                ->orderBy('sent_at', 'asc')
+                ->orderBy('id', 'asc')
+                ->first();
+        }
 
-       /* $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        if (!$thread) {
-            return apiResponse(
-                404,
-                'Email thread not found',
-                null
-            );
-        }*/
-            
+        if (!$rootEmail) {
+            // Recursive fallback for strictly linked parents
+            $current = $emailLog;
+            $visited = [$current->id]; 
+            while ($current->parent_id) {
+                if (in_array($current->parent_id, $visited)) break;
+                $parent = EmailLog::find($current->parent_id);
+                if (!$parent) break;
+                $current = $parent;
+                $visited[] = $current->id;
+            }
+            $rootEmail = $current;
+        }
+
+        // 2. FETCH ALL RELATED MESSAGES
+        $thread = $rootEmail ?: $emailLog;
+        $allMessages = collect([]);
+
+        if (!empty($thread->thread_id)) {
+            // OPTION A: Trust Thread ID
+            $allMessages = EmailLog::where('thread_id', $thread->thread_id)
+                ->where('id', '!=', $thread->id)
+                ->orderByRaw('COALESCE(sent_at, received_at, created_at) ASC')
+                ->orderBy('id', 'asc')
+                ->get();
+        } else {
+            // OPTION B: Recursively find replies (Strict Logic)
+            $allMessages = $this->getFlatDescendants($thread);
+        }
+
+        // 3. FLATTEN & CLEAN
+        foreach ($allMessages as $msg) {
+            $msg->setRelation('replies', collect([]));
+        }
+
+        $thread->setRelation('replies', $allMessages);
+
         return apiResponse(200, "Email thread retrieved successfully", new EmailLogResource($thread));
+    }
+
+    /**
+     * Recursively find all descendants and flatten them.
+     */
+    private function getFlatDescendants($emailLog)
+    {
+        $descendants = collect([]);
+        // Ensure 'replies' relation is loaded
+        if (!$emailLog->relationLoaded('replies')) {
+            $emailLog->load('replies');
+        }
+        
+        foreach ($emailLog->replies as $child) {
+            $descendants->push($child);
+            $descendants = $descendants->merge($this->getFlatDescendants($child));
+        }
+
+        return $descendants->sortBy(function ($log) {
+            return $log->sent_at ?? $log->received_at ?? $log->created_at;
+        });
     }
 
     /**

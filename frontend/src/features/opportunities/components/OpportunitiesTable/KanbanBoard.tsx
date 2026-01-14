@@ -1026,7 +1026,6 @@ export default function KanbanBoard() {
                     stageId={columnData.stageId}
                     open={openAddDialog}
                     onOpenChange={setOpenAddDialog}
-                    onClose={() => setOpenAddDialog(false)}
                 />
             )}
 
