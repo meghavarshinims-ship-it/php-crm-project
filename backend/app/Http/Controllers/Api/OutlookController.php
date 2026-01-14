@@ -86,13 +86,11 @@ class OutlookController extends Controller
         $tokenResponse = $response->json();
        
         if (isset($tokenResponse['error'])) {
-            return response()->json([
-                'message' => 'Microsoft OAuth error: ' . ($tokenResponse['error_description'] ?? 'Unknown error')
-            ], 422);
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('ms_oauth_error') . '&details=' . urlencode($tokenResponse['error_description'] ?? 'Unknown error') . '&provider=outlook');
         }
         
         if (!isset($tokenResponse['refresh_token'])) {
-            return response()->json(['message' => 'Could not obtain refresh token. Make sure to approve consent.'], 422);
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('no_refresh_token') . '&provider=outlook');
         }
 
         $accessToken = $tokenResponse['access_token'];
@@ -102,14 +100,20 @@ class OutlookController extends Controller
         
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
         $displayName = $me['displayName'] ?? null;
+
+        if (!$outlookEmail) {
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed') . '&provider=outlook');
+        }
         
-        $email_account_exist = Integration::on('tenant')->where('connected_account', $outlookEmail)
-        ->orderBy('connection_order','desc')->exists();
-        
-        if($email_account_exist==true){
-            return response()->json([
-                'message' => 'Account already exists'
-            ], 422);
+        // Check if the same email is already connected
+        $alreadyConnected = Integration::on('tenant')
+            ->where('master_id', $employeeId)
+            ->where('connected_account', $outlookEmail)
+            ->exists();
+
+        if ($alreadyConnected) {
+     
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('This email is already connected. Multiple account connection is not allowed for the same email.') . '&provider=outlook');
         }
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
@@ -175,9 +179,7 @@ class OutlookController extends Controller
                     'email_name' => $displayName
                     ]);
                 }else{
-                    return response()->json([
-                        'message' => 'Account already exists'
-                    ], 422);
+                    return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('Account already exists') . '&provider=outlook');
                 }
                 
             }catch(\Exception $e){
@@ -207,12 +209,14 @@ class OutlookController extends Controller
         );
         }
         // 7️⃣ Redirect to frontend
-        if($connection_order>0){
-            $url = $reseller_url . "/$tenantIdentifier/email";
-        }else{
-            $url = $reseller_url . "/$tenantIdentifier/integrations";
-        }
-         return redirect($url);
+        $params = [
+            'outlook' => 'connected',
+            'email' => $outlookEmail,
+            'provider' => 'outlook',
+        ];
+        
+        $url = $reseller_url . "/$tenantIdentifier/integrations?" . http_build_query($params);
+        return redirect($url);
     }
     public function splitOutlookReply($htmlBody)
     {

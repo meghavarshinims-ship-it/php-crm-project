@@ -52,7 +52,7 @@ export default function TableToolbar({ selectedRowsData, onSearch, setOpenDelete
           />
         </div>
 
-        <div className="flex justify-center items-center gap-2 rctlButtonSvgHeightWidth w-full sm:w-auto">
+        <div className="flex justify-end items-center gap-2 rctlButtonSvgHeightWidth w-full sm:w-auto">
           <TooltipProvider>
             {/* Add Product */}
             <Tooltip>

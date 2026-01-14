@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
 import { ListView } from './OpportunitiesTable/ListView'
-import { getOpportunity, getPipelines } from '@/api/Opportunity'
+import { getPipelines, downloadOpportunity } from '@/api/Opportunity'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { CirclePlus, Download, EllipsisVertical, Upload } from 'lucide-react'
@@ -21,9 +21,10 @@ import TableToolbar from './OpportunitiesTable/TableToolbar'
 import {
     Tooltip,
     TooltipContent,
+    TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
@@ -66,7 +67,7 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
 
                     {/* Cards */}
                     <div className="flex flex-col gap-3 mt-3 justify-center items-center">
-                        {Array.from({ length: 1 }).map((_, i) => (
+                        {Array.from({ length: 7 }).map((_, i) => (
                             <div
                                 key={i}
                                 className="shadow-none border-[1.5px] border-[#F4F3FF] w-[308px] bg-white py-3 rounded-md h-[191px]"
@@ -84,7 +85,7 @@ export default function OpportunitiesTable() {
     const setTabsValue = useOpportunitiesStore((state) => state.setTabsValue)
     const viewValue = useOpportunitiesStore((state) => state.viewValue)
     const setViewValue = useOpportunitiesStore((state) => state.setViewValue)
-    const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const navigate = useNavigate()
@@ -95,29 +96,17 @@ export default function OpportunitiesTable() {
     const [openImportExport, setOpenImportExport] = useState(false)
     const [mode, setMode] = useState('add')
     const { i18n } = useTranslation();
-      const { t } = useTranslation();
+    const { t } = useTranslation();
 
     // const queryClient = useQueryClient()
     // Fetch opportunities using TanStack Query
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
 
-    // Fetch opportunities using TanStack Query
-    const { data: opportunitiesData = [], isLoading: isLoadingOpportunities } = useQuery({
-        queryKey: ['opportunities',  i18n.language, searchedValue],
-        queryFn: async () => {
-            const opps = await getOpportunity(searchedValue, i18n.language);
-            return opps;
-        },
-        staleTime: 1000 * 60 * 5, // 5 minutes
-        refetchOnWindowFocus: false,
-        placeholderData: keepPreviousData,
-    })
-
     // Fetch pipelines using TanStack Query
     const { data: pipelineData = [], isLoading: isLoadingPipelines } = useQuery({
-        queryKey: ['pipelines',  i18n.language],
+        queryKey: ['pipelines', i18n.language],
         queryFn: async () => {
-            const pipes = await getPipelines ({}, i18n.language);
+            const pipes = await getPipelines({}, i18n.language);
             return pipes;
         },
         staleTime: 1000 * 60 * 5, // 5 minutes
@@ -125,13 +114,7 @@ export default function OpportunitiesTable() {
     })
 
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
-
-    // Update store when data changes
-    useEffect(() => {
-        if (opportunitiesData) {
-            setOpportunitiesData(opportunitiesData);
-        }
-    }, [opportunitiesData, setOpportunitiesData]);
+    const opportunitiesData = useOpportunitiesStore((state) => state.opportunities);
 
     useEffect(() => {
         if (pipelineData && pipelineData.length > 0) {
@@ -142,63 +125,41 @@ export default function OpportunitiesTable() {
         }
     }, [pipelineData, setPipelineData, selectedPipeline, setSelectedPipeline]);
 
-    const loading = isLoadingOpportunities || isLoadingPipelines;
+    const loading = isLoadingPipelines;
 
-    const handleDirectExport = async () => {
+    const handleDirectExport = async (format: 'csv' | 'pdf' = 'csv') => {
         try {
-            const data = opportunitiesData
+            const blob = await downloadOpportunity(
+                {
+                    type: format.toUpperCase()
+                },
+                { responseType: "blob" },
+                selectedPipeline,
+                searchedValue.opportunity_name
+            );
+            const mimeType =
+                format === "csv" ? "text/csv;charset=utf-8;" : "application/pdf";
+            const filename =
+                format === "csv" ? t("import_export.opportunities_csv") : t("import_export.opportunities_pdf");
 
-            if (!data || data.length === 0) {
-                toast.error(t("opportunity.no_opportunities_to_export"), { duration: 3000 })
-                return
-            }
+            const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
 
-            // Define only the columns you want to export
-            const columnsToExport = [
-                'Opportunity Name',
-                'Stage',
-                'Status',
-                'Opportunity Value',
-                'Opportunity Owner',
-                'Tags',
-                'Contact'
-            ]
-
-            const csvRows = []
-
-            // Add header row with only selected columns
-            csvRows.push(columnsToExport.join(','))
-
-            // Add data rows with only selected columns
-            for (const row of data) {
-                const values = columnsToExport.map((header) => {
-                    const val = row[header]
-                    // escape quotes and commas safely 
-                    if (typeof val === 'string') {
-                        return `"${val.replace(/"/g, '""')}"`
-                    }
-                    return val ?? '' // handle undefined/null values
-                })
-                csvRows.push(values.join(','))
-            }
-
-            const csvString = csvRows.join('\n')
-
-            // Create blob and trigger download 
-            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
-            const url = URL.createObjectURL(blob)
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', 'opportunities.csv')
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-
-            toast.success(t("opportunity.add_opportunity.filter"), { duration: 3000 })
+            toast.success(
+                t("import_export.export_success", { format: format.toUpperCase() }),
+                { duration: 3000 }
+            )
         } catch (error) {
-            console.error(error)
-            toast.error(t("opportunity.export_filtered_opportunities_failed"), { duration: 3000 })
+            toast.error(
+                t("import_export.export_failed", { format: format.toUpperCase() }),
+                { duration: 3000 }
+            )
         }
     }
 
@@ -221,11 +182,11 @@ export default function OpportunitiesTable() {
                         viewValue === "grid" ? (
                             <>
                                 <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
-                                    <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                    <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                     <Tooltip>
                                         <TooltipTrigger asChild>
                                             <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
-                                                onClick={handleDirectExport}
+                                                onClick={() => handleDirectExport('csv')}
                                             >
                                                 <Upload className="w-6 h-6 text-black" />
                                             </Button>
@@ -249,7 +210,6 @@ export default function OpportunitiesTable() {
 
                                     <FiltersPanel type={viewValue} data={opportunitiesData} />
                                     <AddOpportunityDialog
-                                        type={viewValue}
                                         pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
                                         open={isAddDialogOpen}
                                         onOpenChange={setIsAddDialogOpen}
@@ -264,7 +224,7 @@ export default function OpportunitiesTable() {
                                             <div className="flex flex-col gap-2">
                                                 <div
                                                     className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                                    onClick={() => { handleDirectExport() }}
+                                                    onClick={() => { handleDirectExport('csv') }}
                                                 >
                                                     <Upload className="w-5 h-5 text-muted-foreground" />
                                                     <span className="text-sm text-muted-foreground font-medium text-start">{t("opportunity.add_opportunity.export")}</span>
@@ -294,10 +254,10 @@ export default function OpportunitiesTable() {
                             </>
                         ) : (
                             <div className="flex items-center gap-1.5 sm:gap-3 h-[-webkit-fill-available]">
-                                <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                <TableToolbar type={viewValue} setViewValue={setViewValue} />
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
+                                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport('csv') }}>
                                             <Upload className="w-6 h-6 text-black" />
                                         </Button>
                                     </TooltipTrigger>
@@ -322,14 +282,24 @@ export default function OpportunitiesTable() {
                                     currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                                     onFieldsUpdate={updateFieldsConfiguration}
                                 />
-                                <Button
-                                    variant="default"
-                                    size="icon"
-                                    onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
-                                    className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
-                                >
-                                    <CirclePlus className="h-4 w-4" />
-                                </Button>
+
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button
+                                                variant="default"
+                                                size="icon"
+                                                onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                                                className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
+                                            >
+                                                <CirclePlus className="h-4 w-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>{t("opportunity.header_add_opportunity")}</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
                             </div>
                         )
                     )
@@ -341,8 +311,6 @@ export default function OpportunitiesTable() {
             ) : viewValue === "list" ? (
                 <ListView
                     tabsValue={tabsValue}
-                    opportunitiesData={opportunitiesData}
-                    pipelineData={pipelineData}
                     setViewValue={setViewValue}
                 />
             ) : (

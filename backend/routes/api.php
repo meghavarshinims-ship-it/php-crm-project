@@ -112,6 +112,7 @@ use App\Http\Controllers\Api\CompanySubDomainLogController;
 use App\Http\Controllers\Api\Workspace\WorkspaceIntegrationController;
 use App\Http\Controllers\Api\Workspace\EmailCampaignSettingController;
 use App\Http\Controllers\Api\Workspace\MailController;
+use App\Http\Controllers\Api\ImapSmtpIntegrationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SavedRouteController;
 use App\Http\Controllers\Api\Customfields\CustomFolderController;
@@ -404,6 +405,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/{id}', [EmailCampaignSettingController::class, 'getEmailSettings']);
         });
 
+        Route::prefix('imap-smtp')->group(function () {
+            Route::get('/all', [ImapSmtpIntegrationController::class, 'index']);
+            Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
+            Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
+            Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
+        });
+
         Route::post("share-pipeline", [PiplineController::class, "share"]);
 
         Route::get('inbox', [EmailLogController::class, 'inbox']);
@@ -431,6 +439,7 @@ Route::prefix('v1')->group(function () {
         Route::get('thread/{emailLog}', [EmailLogController::class, 'thread']);
 
         Route::apiResource('lead-sources', LeadSourceController::class);
+        Route::get('lead-sources-dropdown', [LeadSourceController::class, 'list']);
         Route::put('lead-sources/{id}/toggle-status', [LeadSourceController::class, 'toggleStatus']);
 
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -459,7 +468,7 @@ Route::prefix('v1')->group(function () {
         });
         // Employees Routes
         Route::get('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'index']);
-        Route::get('/employee_list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
+        Route::get('/employee-list', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeList']);
         
         Route::get('/employees_dropdown', [\App\Http\Controllers\Api\EmployeeController::class, 'employeeDropdown']);
         
@@ -630,6 +639,7 @@ Route::prefix('v1')->group(function () {
 
                 // Products
         //----------------------------------
+        Route::get("products/list", [ProductController::class, "list"]);
         Route::post("delete-products", [\App\Http\Controllers\Api\ProductController::class, "deleteProducts"]);
         Route::apiResource("products", \App\Http\Controllers\Api\ProductController::class);
 
@@ -883,6 +893,8 @@ Route::prefix('v1')->group(function () {
 
         // Calendars
         //----------------------------------
+        Route::get('calendars/dropdown', [CalendarController::class, 'dropdown']);
+        Route::get('calendars/list', [CalendarController::class, 'list']);
         Route::apiResource("calendars", CalendarController::class);
         Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
@@ -895,6 +907,8 @@ Route::prefix('v1')->group(function () {
 
         //Calendar Appointment
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
+        Route::get('calendar-appointment-list', [CalendarAppointmentController::class, 'list']);
+        Route::get('calendar-appointment/{id}/details', [CalendarAppointmentController::class, 'showDetail']);
               // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
 

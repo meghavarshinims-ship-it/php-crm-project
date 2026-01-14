@@ -33,10 +33,13 @@ export interface SearchableSelectProps {
   searchResults?: Array<{ label: string; value: string }>
   isLoading?: boolean
   debounceMs?: number
-  // New props for add functionality
   allowAdd?: boolean
   addNewLabel?: string
   onAddNew?: (searchQuery: string) => void
+  // Extended props
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  disabled?: boolean
 }
 
 export function SearchableSelect({
@@ -54,8 +57,15 @@ export function SearchableSelect({
   allowAdd = false,
   addNewLabel = 'Add new',
   onAddNew,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
+  disabled = false,
 }: SearchableSelectProps) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
   const [isCreating, setIsCreating] = React.useState(false)
@@ -135,6 +145,7 @@ export function SearchableSelect({
             className,
             !selectedOption && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -248,11 +259,20 @@ export function SearchableMultiSelect({
   searchResults = [],
   isLoading = false,
   debounceMs = 300,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
+  disabled = false,
 }: Omit<SearchableSelectProps, 'value' | 'onValueChange'> & {
   value?: string[]
   onValueChange?: (value: string[]) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+
+  const open = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen
+  const setOpen = setControlledOpen !== undefined ? setControlledOpen : setUncontrolledOpen
+
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
 
@@ -362,6 +382,7 @@ export function SearchableMultiSelect({
             className,
             (value?.length || 0) === 0 && 'text-muted-foreground font-normal'
           )}
+          disabled={disabled}
         >
           {selectedOptions.length > 0
             ? `${selectedOptions.length} ${t("common.selected")}`

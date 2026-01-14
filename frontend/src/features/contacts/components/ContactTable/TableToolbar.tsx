@@ -204,7 +204,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
     return (
         <div className='pt-1'>
 
-            <div className="flex justify-start items-start lg:justify-between lg:items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            <div className="flex justify-start items-start lg:justify-between lg:items-top w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className='flex gap-3 flex-wrap'>
                     <div className="relative mr-3 md:mr-0">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
@@ -223,7 +223,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                     </div>
                     <div className='flex gap-1 sm:gap-2'>
                         {/* Left: Search + Filters */}
-                        <div className="flex justify-center items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
+                        <div className="flex justify-start items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
                             {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder = {t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
@@ -262,7 +262,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                     </Button> */}
 
                     <TooltipProvider>
-                        <div className="flex gap-1.5 md:gap-2">
+                        <div className="flex gap-1.5 md:gap-2 flex-wrap justify-end">
                             {/* Add Contact */}
                             {permission.includes('contacts.add') &&
                                 <Tooltip>
@@ -373,12 +373,12 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                     <p>{t("contact.bulk_actions")}</p>
                                 </TooltipContent>
                             </Tooltip>
+                          <FilterBlock />
                         </div>
                     </TooltipProvider>
 
                     {/* <MultiSelect /> */}
 
-                    <FilterBlock />
                     <TagsDialog open={openTags} setOpen={setOpenTags} mode={mode} tagsData={tags} />
                     <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
                     <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />

@@ -10,9 +10,35 @@ use App\Models\Tenant\Employee;
 use App\Models\Tenant\LeadSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Tenant\Customfields\CustomFolderField;
+use App\Enums\CustomFolderType;
 
 class ContactRequest extends FormRequest
 {
+    protected function prepareForValidation()
+    {
+        if ($this->has('custom_fields') && is_string($this->custom_fields)) {
+            $decoded = json_decode($this->custom_fields, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $this->merge(['custom_fields' => $decoded]);
+            }
+        }
+
+        if ($this->has('secondary_contacts') && is_string($this->secondary_contacts)) {
+            $decoded = json_decode($this->secondary_contacts, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $this->merge(['secondary_contacts' => $decoded]);
+            }
+        }
+
+        if ($this->has('realtor_infos') && is_string($this->realtor_infos)) {
+            $decoded = json_decode($this->realtor_infos, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $this->merge(['realtor_infos' => $decoded]);
+            }
+        }
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -46,11 +72,16 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "required",
+                    "nullable",
+                    "required_without:phone_no",
+                    "nullable",
                     "email:rfc,dns",
                     Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
                 ],
                 "phone_no" => [
+                    "nullable",
+                    "required_without:email",
+                    "nullable",
                     "min:5",
                     // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                     Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
@@ -208,6 +239,7 @@ class ContactRequest extends FormRequest
                 "realtor_infos.email" => ["nullable", "email:rfc,dns"],
                 "realtor_infos.mobile_no" => ["nullable", "min:5"],
                 "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
+                "custom_fields" => ["nullable", "array"],
             ];
         }else{
             $rules = [
@@ -216,9 +248,16 @@ class ContactRequest extends FormRequest
                 "gender" => ["nullable", Rule::in([Contact::GENDER_FEMALE, Contact::GENDER_MALE, Contact::GENDER_OTHER])],
                 "nick_name" => ["nullable", "string", "max:100"],
                 "email" => [
-                    "nullable"],
+                    "nullable",
+                    "required_without:phone_no",
+                    "email:rfc,dns",
+                    Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
+                ],
                 "phone_no" => [
-                    "nullable"
+                    "nullable",
+                    "required_without:email",
+                    "min:5",
+                    Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
                 ],
                 "phone_number_country_code" => [
                     "nullable"
@@ -372,6 +411,7 @@ class ContactRequest extends FormRequest
                 "realtor_infos.email" => ["nullable", "email:rfc,dns"],
                 "realtor_infos.mobile_no" => ["nullable", "min:5"],
                 "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
+                "custom_fields" => ["nullable", "array"],
             ];
         }
         
@@ -393,6 +433,7 @@ class ContactRequest extends FormRequest
         if ($this->isMethod('PUT')) {
             $rules['email'] = [
                 'nullable',
+                'required_without:phone_no',
                 'email:rfc,dns',
                 Rule::unique('tenant.contacts')
                     ->ignore($this->route('contact')->id),
@@ -400,6 +441,7 @@ class ContactRequest extends FormRequest
 
             $rules['phone_no'] = [
                 "nullable",
+                'required_without:email',
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")->ignore($this->route('contact')->id),
             ];
@@ -410,79 +452,87 @@ class ContactRequest extends FormRequest
          return $rules;
     }
 
+        // Dynamic Custom Fields Validation
+        $customFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::CONTACT);
+        })->where('deletable', true)->get();
+        foreach ($customFields as $field) {
+            $fieldRules = [];
+            $fieldData = is_string($field->fields) ? json_decode($field->fields, true) : $field->fields;
+
+            if (!empty($fieldData['required'])) {
+                $fieldRules[] = 'required';
+            } else {
+                $fieldRules[] = 'nullable';
+            }
+
+            if (!empty($fieldData['input_type'])) {
+                switch ($fieldData['input_type']) {
+                    case 'email':
+                        $fieldRules[] = 'email';
+                        break;
+                    case 'number':
+                        $fieldRules[] = 'numeric';
+                        break;
+                    case 'date':
+                        $fieldRules[] = 'date';
+                        break;
+                }
+            }
+
+            $rules["custom_fields." . $field->key] = $fieldRules;
+        }
+
+        return $rules;
+    }
+
     public function getContactPayload()
     {
         $user = $this->user();
-        $checkEmployee = (class_basename($user) == class_basename(Employee::class));
+        $validated = collect($this->validated());
 
-        return collect($this->validated())
-            ->only([
-                "first_name",
-                "last_name",
-                "gender",
-                "nick_name",
-                "email",
-                "phone_no",
-                "password",
-                "home_phone_no",
-                "address",
-                "office_no",
-                "city_id",
-                "country_id",
-                "state_id",
-                "timezone_id",
-                "zip_code",
-                "price_range_id",
-                "financial_fit",
-                "status",
-                "sell_through",
-                "lease_through",
-                "description",
-                "home_type",
-                // "social_reference_id",
-                "social_reference",
-                "business_name",
-                "industry",
-                "company_size",
-                "project_deadline",
-                "bedrooms",
-                "job_title",
-                "facebook_url",
-                "instagram_url",
-                "linkedin_url",
-                "estimated_move_in",
-                "additional_information",
-                "no_of_people",
-                "business_email",
-                "is_email_subscribed",
-                "is_message_subscribed",
-                "first_contact_date",
-                "second_contact_date",
-                "currently_renting",
-                "no_of_children",
-                "pipline_id",
-                "dnd_whatsapp",
-                "dnd_sms",
-                "dnd_call",
-                "dnd_mail",
-                "priority",
-                "home_budget",
-                "intend_to_buy",
-                "employer_name",
-                "special_instruction",
-                "phone_number_country_code",
-                "home_phone_number_country_code",
-                "is_email_verified",
-                "is_business_email_verified",
-                "source",
-                "source_id",
-                "dob"
-            ])
-            ->merge([
-                "owner_id" => $this->owner_id ?? $user->id,
-                "agent_id" => $checkEmployee ? $user->id : null,
-                "agent_assign_date" => $checkEmployee ? now() : null,
-            ])
-            ->toArray();
+        $nativeFields = [
+            "first_name", "last_name", "gender", "nick_name", "email", "phone_no", "password",
+            "home_phone_no", "address", "office_no", "city_id", "country_id", "state_id",
+            "timezone_id", "zip_code", "price_range_id", "financial_fit", "status",
+            "sell_through", "lease_through", "description", "home_type", "social_reference",
+            "business_name", "industry", "company_size", "project_deadline", "bedrooms",
+            "job_title", "facebook_url", "instagram_url", "linkedin_url", "estimated_move_in",
+            "additional_information", "no_of_people", "business_email", "is_email_subscribed",
+            "is_message_subscribed", "first_contact_date", "second_contact_date", "currently_renting",
+            "no_of_children", "pipline_id", "dnd_whatsapp", "dnd_sms", "dnd_call", "dnd_mail",
+            "priority", "home_budget", "intend_to_buy", "employer_name", "special_instruction",
+            "phone_number_country_code", "home_phone_number_country_code", "is_email_verified",
+            "is_business_email_verified", "source", "source_id", "dob", "owner_id"
+        ];
+
+        $payload = $validated->only($nativeFields)->toArray();
+
+        // Query which fields are actually defined in the custom folder fields table (filtering by deletable as per snippet)
+        $definedFields = CustomFolderField::whereHas('customFolder', function($q) {
+            $q->where('type', CustomFolderType::CONTACT);
+        })->where('deletable', true)->pluck('key')->toArray();
+
+        $customFieldsPayload = [];
+        
+        // 1. Check top-level request for defined keys
+        foreach ($definedFields as $key) {
+            if ($this->has($key)) {
+                $customFieldsPayload[$key] = $this->input($key);
+            }
+        }
+
+        // 2. Check the explicit 'custom_fields' array for defined keys
+        if ($this->has('custom_fields') && is_array($this->custom_fields)) {
+            foreach ($this->custom_fields as $key => $value) {
+                if (in_array($key, $definedFields)) {
+                    $customFieldsPayload[$key] = $value;
+                }
+            }
+        }
+
+        $payload['custom_fields'] = !empty($customFieldsPayload) ? $customFieldsPayload : null;
+
+        return $payload;
     }
 }

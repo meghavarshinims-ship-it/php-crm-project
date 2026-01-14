@@ -111,8 +111,9 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
 
   // Check if mandatory fields are mapped
   const isEmailMapped = fields.some((field) => field.mappedTo === 'email');
+  const isPhoneMapped = fields.some((field) => field.mappedTo === 'phone_no');
   const isFirstNameMapped = fields.some((field) => field.mappedTo === 'first_name');
-  const areMandatoryFieldsMapped = isEmailMapped && isFirstNameMapped;
+  const areMandatoryFieldsMapped = (isEmailMapped || isPhoneMapped) && isFirstNameMapped;
 
   // const pendingCount = fields.filter((f) => f.status === 'pending').length;
 
@@ -166,8 +167,8 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
             )}
           </div>
           <div className="flex items-center text-sm text-gray-600">
-            <span className="mr-2">•</span> {t('upload.mapping.mandatory.email')}
-            {isEmailMapped ? (
+            <span className="mr-2">•</span> {t('upload.mapping.mandatory.email')} or {t('upload.mapping.mandatory.phone')}
+            {(isEmailMapped || isPhoneMapped) ? (
               <CheckCircle className="w-4 h-4 text-green-600 ml-2" />
             ) : (
               <AlertCircle className="w-4 h-4 text-red-600 ml-2" />

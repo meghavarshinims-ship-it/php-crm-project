@@ -207,15 +207,15 @@ export default function BuyNumberDialog({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
  
-      <DialogContent className="max-w-4xl sm:max-w-4xl rounded-lg p-0 overflow-hidden">
+      <DialogContent className="rounded-lg p-0 overflow-hidden w-[95vw] md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px]">
         {/* Header */}
-        <div className="px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
+        <div className="px-3 sm:px-6 pt-6 pb-4 border-b sticky top-0 bg-white z-10">
           <div className="flex items-start justify-between">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
+              <DialogTitle className="flex items-center gap-2 text-[16px] sm:text-xl font-semibold">
                 <Lock className="w-5 h-5" /> {t("phone.buy_number")}
               </DialogTitle>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground text-left">
               {t("phone.buy_desc")}{" "}
                 <a href="https://help.leadconnectorhq.com/support/solutions/articles/48001239675-how-to-purchase-a-phone-number-for-your-business" className="text-blue-600 hover:underline">
                 {t("phone.learn_more")}
@@ -223,16 +223,16 @@ export default function BuyNumberDialog({
               </p>
             </DialogHeader>
  
-            <DialogClose className="absolute right-6 top-6 rounded-sm opacity-70 hover:opacity-100">
+            <DialogClose className="absolute right-4 top-6 rounded-sm opacity-70 hover:opacity-100">
               <X className="h-5 w-5" />
             </DialogClose>
           </div>
         </div>
  
         {/* Scrollable Body */}
-        <div className="px-6 py-0 bg-muted/30">
-          <div className="flex gap-2 items-center">
-            <div className="mb-5">
+        <div className="px-3 lg:px-6 py-0 bg-muted/30">
+          <div className="flex flex-col md:flex-row gap-2 items-center">
+            <div className="mb-2 md:mb-5 w-full sm:w-auto">
               <Label className="block font-medium text-sm mb-1">
                {t("phone.select_country")}
               </Label>
@@ -244,7 +244,7 @@ export default function BuyNumberDialog({
                     <Button
                       variant="outline"
                       role="combobox"
-                      className="w-64 justify-between bg-white"
+                      className="w-full sm:w-64 justify-between bg-white max-w-[260px]"
                     >
                       {selectedCountry
                         ? countryOptions.find((c) => c.value === selectedCountry)?.label
@@ -253,7 +253,7 @@ export default function BuyNumberDialog({
                     </Button>
                   </PopoverTrigger>
   
-                  <PopoverContent className="p-0 w-64">
+                  <PopoverContent className="p-0 w-full sm:w-64 max-w-[260px]">
                   <Command>
                     <CommandInput
                       placeholder= {t("phone.placeholder_country")}
@@ -334,7 +334,7 @@ export default function BuyNumberDialog({
 
             {/* STATE SELECT */}
             {showStateUI && (
-              <div className="mb-5">
+              <div className="mb-3 md:mb-5 w-full sm:w-auto">
                 <Label className="block font-medium text-sm mb-1">{t("phone.select_state")}</Label>
                 
                 <div className="flex gap-3 flex-wrap">
@@ -343,7 +343,7 @@ export default function BuyNumberDialog({
                       <Button
                         variant="outline"
                         role="combobox"
-                        className="w-64 justify-between bg-white"
+                        className="w-full sm:w-64 justify-between bg-white max-w-[260px]"
                       >
                         {selectedState
                           ? stateOptions.find((s) => s.value === selectedState)?.label
@@ -352,7 +352,7 @@ export default function BuyNumberDialog({
                       </Button>
                     </PopoverTrigger>
 
-                    <PopoverContent className="p-0 w-64">
+                    <PopoverContent className="p-0 w-full sm:w-64 max-w-[260px]">
                       <Command>
                         <CommandInput placeholder="Search state..." className="h-9" value={stateSearchTerm} onValueChange={(value) => setStateSearchTerm(value)}/>
 
@@ -412,118 +412,121 @@ export default function BuyNumberDialog({
 
           {/* Table */}
           <div className="max-h-[400px] overflow-y-auto px-0 py-0 bg-muted/30">
-            <div className="border rounded-lg overflow-hidden bg-white">
-              <Table className="table-fixed w-full">
-                <TableHeader>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="w-10"></TableHead>
-                    <TableHead className="w-44 font-semibold">{t("phone.numbers")}</TableHead>
-                    <TableHead className="w-28 font-semibold text-left">{t("phone.capabilities")}</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">{t("phone.type")}</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">{t("phone.region")}</TableHead>
-                    <TableHead className="w-24 font-semibold text-center">{t("phone.monthly_price")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-  
-                <TableBody>
-                  {/* LOADING SKELETON */}
-                  {loadingNumbers && (
-                    <>
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <TableRow key={i}>
-                          <TableCell className="w-10">
-                            <div className="h-4 w-4 bg-gray-200 animate-pulse rounded"></div>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="h-4 w-32 bg-gray-200 animate-pulse rounded"></div>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="h-4 w-20 bg-gray-200 animate-pulse rounded"></div>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
-                          </TableCell>
-
-                          <TableCell>
-                            <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
-                          </TableCell>
+            <div className="border rounded-lg overflow-hidden bg-white max-w-[80vw]">
+              <div className="overflow-x-auto max-w-[80vw]">
+                  <Table className="table-fixed w-full">
+                      <TableHeader>
+                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                          <TableHead className="w-10"></TableHead>
+                          <TableHead className="w-44 font-semibold">{t("phone.numbers")}</TableHead>
+                          <TableHead className="w-28 font-semibold text-left">{t("phone.capabilities")}</TableHead>
+                          <TableHead className="w-24 font-semibold text-center">{t("phone.type")}</TableHead>
+                          <TableHead className="w-24 font-semibold text-center">{t("phone.region")}</TableHead>
+                          <TableHead className="w-28 font-semibold text-center">{t("phone.monthly_price")}</TableHead>
                         </TableRow>
-                      ))}
-                    </>
-                  )}
+                      </TableHeader>
+        
+                      <TableBody>
+                        {/* LOADING SKELETON */}
+                        {loadingNumbers && (
+                          <>
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <TableRow key={i}>
+                                <TableCell className="w-10">
+                                  <div className="h-4 w-4 bg-gray-200 animate-pulse rounded"></div>
+                                </TableCell>
 
-                  {/* NO DATA */}
-                  {!loadingNumbers && numbers.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                      {t("phone.no_numbers")}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                  
-                  {/* DATA */}
-                  {!loadingNumbers &&
-                    numbers.length > 0 &&
-                    numbers.map((item: any) => {
-                      const isSelected = selected === item.phoneNumber;
-                      return (
-                        <TableRow
-                          key={item.phoneNumber}
-                          className={`cursor-pointer ${isSelected ? "bg-muted/50" : ""}`}
-                          onClick={() => setSelected(item.phoneNumber)}
-                        >
-                          <TableCell className="w-10">
-                            <input
-                              type="radio"
-                              name="number"
-                              value={item.phoneNumber}
-                              checked={isSelected}
-                              onChange={() => setSelected(item.phoneNumber)}
-                              className="h-4 w-4"
-                            />
-                          </TableCell>
-                
-                          <TableCell className="w-44 whitespace-nowrap">
-                            {item.phoneNumber}
-                          </TableCell>
-                
-                          <TableCell className="w-28 text-center flex gap-2">
-                            {item.sms && <img src={chattingIcon} alt="SMS" className="w-4 h-4" />}
-                            {item.mms && <img src={mmsIcon} alt="MMS" className="w-4 h-4" />}
-                            {item.voice && <img src={callIcon} alt="Voice" className="w-4 h-4" />}
-                          </TableCell>
-                
-                          <TableCell className="w-24 text-center">
-                            <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                              {item.type}
-                            </span>
-                          </TableCell>
+                                <TableCell>
+                                  <div className="h-4 w-32 bg-gray-200 animate-pulse rounded"></div>
+                                </TableCell>
 
-                          <TableCell className="w-24 text-center font-semibold whitespace-nowrap">
-                            {item.region_name}
-                          </TableCell>
-                
-                          <TableCell className="w-24 text-center font-semibold whitespace-nowrap">
-                            {item.price}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                </TableBody>
-              </Table>
+                                <TableCell>
+                                  <div className="h-4 w-20 bg-gray-200 animate-pulse rounded"></div>
+                                </TableCell>
+
+                                <TableCell>
+                                  <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
+                                </TableCell>
+
+                                <TableCell>
+                                  <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
+                                </TableCell>
+
+                                <TableCell>
+                                  <div className="h-4 w-16 bg-gray-200 animate-pulse rounded mx-auto"></div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </>
+                        )}
+
+                        {/* NO DATA */}
+                        {!loadingNumbers && numbers.length === 0 && (
+                          <TableRow>
+                            <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
+                            {t("phone.no_numbers")}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        
+                        {/* DATA */}
+                        {!loadingNumbers &&
+                          numbers.length > 0 &&
+                          numbers.map((item: any) => {
+                            const isSelected = selected === item.phoneNumber;
+                            return (
+                              <TableRow
+                                key={item.phoneNumber}
+                                className={`cursor-pointer ${isSelected ? "bg-muted/50" : ""}`}
+                                onClick={() => setSelected(item.phoneNumber)}
+                              >
+                                <TableCell className="w-10">
+                                  <input
+                                    type="radio"
+                                    name="number"
+                                    value={item.phoneNumber}
+                                    checked={isSelected}
+                                    onChange={() => setSelected(item.phoneNumber)}
+                                    className="h-4 w-4"
+                                  />
+                                </TableCell>
+                      
+                                <TableCell className="w-44 whitespace-nowrap">
+                                  {item.phoneNumber}
+                                </TableCell>
+                      
+                                <TableCell className="w-28 text-center flex gap-2">
+                                  {item.sms && <img src={chattingIcon} alt="SMS" className="w-4 h-4" />}
+                                  {item.mms && <img src={mmsIcon} alt="MMS" className="w-4 h-4" />}
+                                  {item.voice && <img src={callIcon} alt="Voice" className="w-4 h-4" />}
+                                </TableCell>
+                      
+                                <TableCell className="w-24 text-center">
+                                  <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                    {item.type}
+                                  </span>
+                                </TableCell>
+
+                                <TableCell className="w-24 text-center font-semibold whitespace-nowrap">
+                                  {item.region_name}
+                                </TableCell>
+                      
+                                <TableCell className="w-28 text-center font-semibold whitespace-nowrap">
+                                  {item.price}
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
+                      </TableBody>
+                  </Table>
+              </div>
+              
             </div>
             </div>
         </div>
  
         {/* Footer */}
-        <DialogFooter className="px-6 py-4 border-t sticky bottom-0 bg-white flex items-center justify-between sm:justify-between">
+        <DialogFooter className="px-4 lg:px-6 py-4 border-t sticky bottom-0 bg-white flex items-end sm:items-center justify-between sm:justify-between">
           <div className="text-sm text-muted-foreground"></div>
           <Button
             disabled={!selected} onClick={() => handleProceedToBuy()}

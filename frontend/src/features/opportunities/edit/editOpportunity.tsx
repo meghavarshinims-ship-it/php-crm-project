@@ -3,14 +3,10 @@ import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { useQueryClient } from '@tanstack/react-query'
 import {
-  AlertCircle,
   Check,
   CheckCheck,
   Edit,
-  // Edit,
-  // Download,
   Loader2,
   Mail,
   MessageSquareMore,
@@ -23,7 +19,6 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
 import EmptyNoEmail from '@/assets/Contact/1email.png'
@@ -33,21 +28,12 @@ import EmptyNoText from '@/assets/Contact/6notext.svg'
 import EmptyNoNote from '@/assets/Contact/9nonotes.svg'
 import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
-//import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
-// import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import uploadIcon from '@/assets/Contact/uploadFolderInFormIconNew.svg'
 import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
-// import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
-  getContact,
-  getFollowUps,
-  getIndustries,
-  // getIndustryTypes,
-  // getInterested,
   getOpportunityById,
   getOpportunityStages,
   getPipelines,
-  getSources,
   getStatuses,
   updateOpportunity,
 } from '@/api/Opportunity'
@@ -58,26 +44,29 @@ import {
   getMailLogs,
   getMessagesLogs,
   getNoteLogs,
-  getTags,
   getTasksLogs,
-  /*makeCall ,*/ sendMessage,
+  sendMessage,
   updateEmailLog,
 } from '@/api/contact'
+import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api'
+import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
+import { PhoneInputField } from '@/features/opportunities/add/addOpportunity'
+import { InputField } from '@/features/contacts/form/InputField'
+import { MultiSelectField } from '@/features/contacts/form/Multiselect'
+import { CheckboxField } from '@/features/contacts/form/CheckboxField'
+import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
+import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
+import { ContactMultiSearch, ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { Separator } from '@/components/ui/separator'
+import { Card } from '@/components/ui/card'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
-import { cn } from '@/lib/utils'
 import { useTwilioClient } from '@/hooks/useTwilioClient'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  FormControl,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
+
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -85,46 +74,27 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-// import { TagMultiSelectField } from '@/components/TagMultiSelect'
-// import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
-// import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
-// import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import {
-  // downloadFile,
   MessageAttachments,
 } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
 import { ReplyEditor } from '@/features/contacts/ClientDetail/common/ReplyEditor'
-// import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from '@/features/contacts/ClientDetail/dialogs/AudioPlayerPopup'
 import ConfirmDeleteCallLog from '@/features/contacts/ClientDetail/dialogs/ConfirmDeleteCallLog'
-// import uploadFromMediaIcon from "@/assets/uploadFromMediaIcon.svg"
 import ConfirmDeleteMailLog from '@/features/contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
-// import { getWhatsAppStatus } from "@/api/whatsapp";
 import MediaPreview from '@/features/contacts/ClientDetail/dialogs/MediaPreview'
 import { PhoneCallPopup } from '@/features/contacts/ClientDetail/dialogs/PhoneCallPopup'
 import StartWithTemplateModal from '@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal'
 import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-// import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
-import AddAppointment from './addAppointment'
-import { useTranslation } from "react-i18next";
 
-
-//import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 type Pipeline = {
   id: number
@@ -145,25 +115,6 @@ type Status = {
 type Tag = {
   id: number
   name: string
-}
-
-// type Employee = {
-//   id: number
-//   username: string
-//   employee_id: string
-//   first_name?: string
-//   last_name?: string
-// }
-
-// type IndustryType = {
-//   id: number
-//   name: string
-// }
-
-interface Contact {
-  id: number
-  first_name: string
-  last_name: string
 }
 
 const TABS_NAME: { [key: string]: string } = {
@@ -194,10 +145,6 @@ const tabs: { value: TabKey; label: string }[] = [
   { value: 'notes', label: 'Notes' },
   { value: 'tasks', label: 'Tasks' },
 ]
-// type Props = {
-//     open: boolean;
-//     setOpen: (open: boolean) => void
-// }
 
 type TaskCardProps = {
   avatar: string
@@ -406,11 +353,10 @@ function TaskCard({
             <span className='font-semibold text-black'>Description: </span>
             {description}
           </p>
-          {!expanded && (description.length > 280 || attachments.length > 0) && (
-            <span className='ml-1 text-xs text-blue-600 underline'>Read more</span>
-          )} 
-          {expanded && (
-            <span className='ml-1 text-xs text-blue-600 underline'>Read less</span>
+          {!expanded && (description.length > 50 || attachments.length > 0) && (
+            <span className='ml-1 text-xs text-blue-600 underline'>
+              Read more
+            </span>
           )}
         </div>
       )}
@@ -560,11 +506,6 @@ function NoteCard({
                   )}
                 </button>
               )}
-              {/* <img
-                                src={avatar}
-                                alt={author || "Author"}
-                                className="w-6 h-6 rounded-full shrink-0"
-                            /> */}
               <Avatar className='h-8 w-8'>
                 <AvatarImage src={avatar} alt={avatar || 'User'} />
                 <AvatarFallback>
@@ -1515,14 +1456,14 @@ function ChatSection({
             {/* To */}
             <Popover open={toPopOverOpen} onOpenChange={setToPopOverOpen}>
               <PopoverTrigger asChild>
-                <button className='flex w-auto flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
+                <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>{t("opportunity.text.to")}: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? formatPhoneNumber(contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : formatPhoneNumber(contactData?.phone_no ?? t("common.na"))}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? t("common.na")) : '+' + (contactData?.phone_no ?? t("common.na"))}</span>
                   </div>
                 </button>
               </PopoverTrigger>
-              <PopoverContent className='flex w-auto flex-col gap-1'>
+              <PopoverContent className='flex w-40 flex-col gap-1'>
                 {[contactData?.phone_no?.replace(/\D/g, '')].map((num) => (
                   <span
                     key={num}
@@ -1531,7 +1472,7 @@ function ChatSection({
                     }}
                     className='hover:text-muted-foreground cursor-pointer border-b p-2 text-sm'
                   >
-                    {formatPhoneNumber(num)}
+                    {num}
                   </span>
                 ))}
               </PopoverContent>
@@ -1786,10 +1727,10 @@ import {
 } from '@/components/EmailThreadComponent'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
-import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 import { DocumentViewer } from '@/components/DocumentViewer'
-import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search'
-import { formatPhoneNumber } from '@/utils/numberFormat'
+import { useTranslation } from 'react-i18next'
+import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import AddAppointment from './addAppointment'
 
 type Email = {
   id: string
@@ -1990,100 +1931,27 @@ function EmailHistory({
   )
 }
 
-const DatePickerInput = ({
-  control,
-  name,
-  label,
-}: {
-  control: any
-  name: string
-  label?: string
-  placeholder?: string
-}) => {
-  return (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => {
-        const dateValue: Date | undefined =
-          field.value instanceof Date
-            ? field.value
-            : typeof field.value === 'string' && field.value !== ''
-              ? new Date(field.value)
-              : undefined
-        const { t } = useTranslation();
-
-        return (
-          <FormItem className='flex flex-col'>
-            {label && <FormLabel>{label}</FormLabel>}
-            <Popover>
-              <PopoverTrigger asChild>
-                <FormControl>
-                  <Button
-                    variant='outline'
-                    className={cn(
-                      'w-full pl-3 text-left font-normal border border-gray-300 bg-white',
-                      !dateValue && 'text-muted-foreground'
-                    )}
-                  >
-                    {dateValue ? (
-                      format(dateValue, 'PPP')
-                    ) : (
-                      <span>{t("opportunity.edit_opportunity.pick_a_date")}</span>
-                    )}
-                    <img
-                      src='/images/clientdetail/calenderIcon.svg'
-                      alt='calendar icon'
-                      className='ml-auto h-4 w-4'
-                    />
-                  </Button>
-                </FormControl>
-              </PopoverTrigger>
-              <PopoverContent className='w-auto p-0 z-[9]' align='start'>
-                <Calendar
-                  mode='single'
-                  selected={dateValue}
-                  onSelect={field.onChange}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-            <FormMessage />
-          </FormItem>
-        )
-      }}
-    />
-  )
-}
-
 type FormValues = {
-  primaryContactName: string
-  primaryEmail: string
-  primaryPhoneNo: string
-  additionalContacts: number[]
-  opportunityName: string
-  pipelineId: number | null
-  stageId: number | null
-  statusId: number | null
-  opportunityValue: string
-  ownerId: number | null
-  followerId: number | null
-  businessName: string
-  opportunitySource: string
-  tags: number[]
-  industryTypeId: number | null
-  followUpId: number | null
-  expectedClosingDate: string | null
-  estimatedMoveInDate: string | null
-  industry: string | null
-  priority: string | null
-  interestedId: number | null
-  intendedClosingDay: string | null
-  notesModifiedDate: string | null
-  attachments?: File[] | null
-  source_id: number | null
-  followers: number[]
+  contact_id: string
+  email: string
   phone_no: string
+  opportunity_name: string
+  pipline_id: string
+  opportunity_stage_id: string
+  opportunity_status_id: string
+  opportunity_value: string
+  owner_id: string
+  followers: number[]
+  business_name: string
+  opportunity_source: string
+  tags: number[]
+  industry_type_id: string
+  phone_country_code: string
+  custom_fields: Record<string, any>
+  attachments?: File[] | null
+  additional_contact_ids: any,
+  expected_closing_date: any,
+  estimated_move_in: any
 }
 
 type OpportunityDetailProps = {
@@ -2093,91 +1961,83 @@ type OpportunityDetailProps = {
 function normalizeOpportunityData(apiData: any): FormValues {
   if (!apiData) {
     return {
-      primaryContactName: '',
-      primaryEmail: '',
-      primaryPhoneNo: '',
-      additionalContacts: [],
-      opportunityName: '',
-      pipelineId: null,
-      stageId: null,
-      statusId: null,
-      opportunityValue: '',
-      ownerId: null,
-      followerId: null,
-      businessName: '',
-      opportunitySource: '',
-      tags: [],
-      industryTypeId: null,
-      followUpId: null,
-      expectedClosingDate: null,
-      estimatedMoveInDate: null,
-      industry: null,
-      priority: null,
-      interestedId: null,
-      intendedClosingDay: null,
-      notesModifiedDate: null,
-      attachments: null,
-      source_id: null,
-      followers: [],
+      contact_id: '',
+      email: '',
       phone_no: '',
+      opportunity_name: '',
+      pipline_id: '',
+      opportunity_stage_id: '',
+      opportunity_status_id: '',
+      opportunity_value: '',
+      owner_id: '',
+      followers: [],
+      business_name: '',
+      opportunity_source: '',
+      tags: [],
+      industry_type_id: '',
+      phone_country_code: '',
+      custom_fields: {},
+      additional_contact_ids: [],
+      expected_closing_date: null,
+      estimated_move_in: null
     }
   }
 
+  // Build custom_fields object from API data
+  const initialCustomFields: Record<string, any> = { ...apiData.custom_fields }
+
+  // Map core fields into custom_fields for unified handling
+  const coreFieldsMapping: Record<string, any> = {
+    'primaryContactName': apiData?.contact ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim() : '',
+    'email': apiData?.contact?.email ?? '',
+    'phone_no': apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
+    'opportunity_name': apiData?.opportunity_name ?? '',
+    'pipline_id': apiData?.pipeline?.id ?? apiData?.pipline_id ?? null,
+    'stage_id': apiData?.stage?.id ?? apiData?.opportunity_stage_id ?? apiData?.opportunityStage?.id ?? null,
+    'status_id': apiData?.status?.id ?? apiData?.opportunity_status_id ?? apiData?.opportunityStatus?.id ?? null,
+    'opportunity_value': apiData?.opportunity_value ?? '',
+    'owner_id': apiData?.owner?.id ?? null,
+    'tags': apiData?.tags?.map((t: any) => t.id) ?? [],
+    'source_id': apiData?.source_id ?? null,
+    'followers': apiData?.followers?.map((f: any) => f.id) ?? [],
+    'industry_type_id': apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
+    'follow_up_id': apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
+    'expected_closing_date': apiData?.expected_closing_date ?? null,
+    'estimated_move_in': apiData?.estimated_move_in ?? null,
+    'business_name': apiData?.business_name ?? '',
+    'priority': apiData?.priority ?? null,
+    'contact_id': apiData?.contact?.id ?? null,
+    "additional_contact_ids": apiData?.additional_contacts?.map((t: any) => t.id) ?? []
+  }
+
+  Object.entries(coreFieldsMapping).forEach(([key, value]) => {
+    initialCustomFields[key] = value
+  })
+
   return {
-    primaryContactName: apiData?.contact
-      ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim()
-      : '',
-    primaryEmail: apiData?.contact?.email ?? '',
-    primaryPhoneNo: apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
-    additionalContacts:
-      apiData?.additional_contacts?.map((c: any) => c.id) ?? [],
-
-    opportunityName: apiData?.opportunity_name ?? '',
-    pipelineId: apiData?.pipeline?.id ?? apiData?.pipline_id ?? null,
-    // stageId: apiData?.stage?.id ?? apiData?.opportunity_stage_id ?? null,
-    stageId:
-      apiData?.stage?.id ??
-      apiData?.opportunity_stage_id ??
-      apiData?.opportunityStage?.id ??
-      null,
-
-    // statusId: apiData?.status?.id ?? apiData?.opportunity_status_id ?? null,
-    statusId:
-      apiData?.status?.id ??
-      apiData?.opportunity_status_id ??
-      apiData?.opportunityStatus?.id ??
-      null,
-
-    opportunityValue: apiData?.opportunity_value ?? '',
-    ownerId: apiData?.owner?.id ?? null,
-    // followerId: apiData?.follower?.id ?? null,
-    followerId:
-      apiData?.follower?.id ??
-      (Array.isArray(apiData.followers) && apiData.followers.length > 0
-        ? apiData.followers[0].id
-        : null),
-    followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
-    businessName: apiData?.business_name ?? '',
-    opportunitySource: apiData?.contact?.source_detail?.id ?? '',
-
+    contact_id: apiData?.contact?.id?.toString() ?? '',
+    email: apiData?.contact?.email ?? '',
+    phone_no: apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
+    opportunity_name: apiData?.opportunity_name ?? '',
+    pipline_id: apiData?.pipeline?.id?.toString() ?? apiData?.pipline_id?.toString() ?? '',
+    opportunity_stage_id: apiData?.stage?.id?.toString() ?? apiData?.opportunity_stage_id?.toString() ?? '',
+    opportunity_status_id: apiData?.status?.id?.toString() ?? apiData?.opportunity_status_id?.toString() ?? '',
+    opportunity_value: apiData?.opportunity_value ?? '',
+    owner_id: apiData?.owner?.id?.toString() ?? '',
+    followers: apiData?.followers?.map((t: any) => t.id) ?? [],
+    business_name: apiData?.business_name ?? '',
+    opportunity_source: apiData?.opportunity_source ?? '',
     tags: Array.from(new Set([
       ...(apiData?.contact?.tags?.map((t: any) => t.id) ?? []),
       ...(apiData?.tags?.map((t: any) => t.id) ?? [])
     ])),
-
-    industryTypeId:
-      apiData?.industry_type?.id ?? apiData?.industryType?.id ?? null,
-    followUpId: apiData?.follow_up?.id ?? apiData?.followUp?.id ?? null,
-    expectedClosingDate: apiData?.expected_closing_date ?? null,
-    estimatedMoveInDate: apiData?.estimated_move_in ?? null,
-    industry: apiData?.industry?.name ?? null,
-    priority: apiData?.priority ?? null,
-    interestedId: apiData?.interested?.id ?? null,
-    intendedClosingDay: apiData?.intended_closing_day ?? null,
-    notesModifiedDate: apiData?.notes_modified_date ?? null,
+    industry_type_id: apiData?.industry_type?.id?.toString() ?? apiData?.industryType?.id?.toString() ?? '',
+    phone_country_code: '', // Assuming not directly available or handled by PhoneInput
+    custom_fields: initialCustomFields,
     attachments: null,
-    source_id: apiData?.contact?.source_detail?.id,
-    phone_no: apiData?.contact?.phone_no ?? '',
+    additional_contact_ids: apiData?.additional_contacts?.map((t: any) => t.id) ?? [],
+    expected_closing_date: apiData?.expected_closing_date ?? null,
+    estimated_move_in: apiData?.estimated_move_in ?? null
   }
 }
 
@@ -2185,6 +2045,8 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
   const fileRef = useRef<HTMLInputElement | null>(null)
   // const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
+
+  const { t } = useTranslation();
 
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
@@ -2357,7 +2219,6 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
       setFiles(attachments)
     }
   }, [attachments])
-  const { t } = useTranslation();
 
 
   return (
@@ -2432,13 +2293,13 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
             ) : (
               files.map((file: any) => (
                 <div
-                  key={file.name + file.size}
+                  key={(file.name || file.file_name) + (file.size || file.id)}
                   className={`flex items-center justify-between rounded-lg border p-3 shadow-sm ${file.invalid ? 'border-red-400 bg-red-50' : 'bg-white'
                     }`}
                 >
                   <div className='flex items-center gap-3'>
                     <img
-                      src={getFileIcons(file.type || file.name)}
+                      src={getFileIcons(file.type || file.name || file.file_name)}
                       alt=''
                       className='h-8 w-8'
                     />
@@ -2450,7 +2311,7 @@ const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files
                         className={`text-sm font-medium ${file.invalid ? 'text-red-600' : ''
                           }`}
                       >
-                        {file.name}
+                        {file.name || file.file_name}
                       </p>
                       <p
                         className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
@@ -2537,67 +2398,90 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
-  // const [employees, setEmployees] = useState<Employee[]>([])
-  const [contacts, setContacts] = useState<Contact[]>([])
-  // const [tags, setTags] = useState<any>([])
-  // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const [followUps, setFollowUps] = useState<any[]>([])
-  const [industries, setIndustries] = useState<any[]>([])
-  // const [interestedList, setInterestedList] = useState<any[]>([])
-  const [sources, setSources] = useState<any[]>([])
+  const [isStageLoading, setIsStageLoading] = useState(false)
   const [selectDataLoading, setSelectDataLoading] = useState(true)
+
+  // Dynamic fields state
+  const [customFields, setCustomFields] = useState<CustomField[]>([])
+  const [isLoadingFields, setIsLoadingFields] = useState(true)
+  const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
+  const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+
   const industryType = usePermissionStore((state) => state.industryType)
-  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
-  const [removedFileData, setRemovedFileData] = useState<any>([]);
+  const [removedFileData, setRemovedFileData] = useState<any>([])
   const [files, setFiles] = useState<File[]>([])
-  const [defaultCountry, setDefaultCountry] = useState<string>('in');
-  const { t, i18n } = useTranslation();
-  // const employeeOptions: { label: string; value: string }[] = employees.map(
-  //   (emp) => ({
-  //     label: `${emp.username}`,
-  //     value: emp.id.toString(),
-  //   })
-  // )
+  const { t, i18n } = useTranslation()
 
+  // Fetch custom fields
+  useEffect(() => {
+    const fetchFields = async () => {
+      try {
+        setIsLoadingFields(true)
+        const response: any = await getCustomFieldsMeta({
+          type: 'opportunity',
+          limit: 'all',
+          lang: i18n.language
+        })
+        if (response?.data) {
+          setCustomFields(response.data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch custom fields:', error)
+      } finally {
+        setIsLoadingFields(false)
+      }
+    }
+    fetchFields()
+  }, [i18n.language])
+
+  // Fetch dynamic options from API
+  const fetchOptionsFromAPI = async (fieldKey: string, apiUrl: string) => {
+    if (dynamicOptions[fieldKey]) return
+
+    setLoadingOptions(prev => ({ ...prev, [fieldKey]: true }))
+    try {
+      const response = await axios.get(`${apiUrl}?lang=${i18n.language}`)
+      const data = response.data.data || response.data
+      setDynamicOptions((prev) => ({ ...prev, [fieldKey]: data }))
+    } catch (error) {
+      console.error(`Failed to load options from ${apiUrl}:`, error)
+      setDynamicOptions(prev => ({ ...prev, [fieldKey]: [] }))
+    } finally {
+      setLoadingOptions(prev => ({ ...prev, [fieldKey]: false }))
+    }
+  }
+
+  // Group fields by folders (matching addOpportunity logic)
+  const groupedFields = useMemo(() => {
+    return customFields.reduce((acc, field) => {
+      const folderId = (field.custom_folder_id || 'no-folder').toString()
+      if (!acc[folderId]) {
+        acc[folderId] = {
+          name: field.custom_folder?.fields?.label || field.custom_folder?.fields?.labels?.homeBuilder || t('opportunity.add_opportunity.opportunity_buyer_details'),
+          fields: []
+        }
+      }
+      acc[folderId].fields.push(field)
+      return acc
+    }, {} as Record<string, { name: string, fields: CustomField[] }>)
+  }, [customFields, t, i18n.language])
+
+  // Fetch static select data
   const fetchSelectData = async () => {
     try {
       setSelectDataLoading(true)
       const [
         pipelinesRes,
         statusesRes,
-        // employeesRes,
-        contactsRes,
-        // tagsRes,
-        // industryTypesRes,
-        followUpsRes,
-        industriesRes,
-        // interestedRes,
-        sourcesRes,
       ] = await Promise.all([
         getPipelines({}, i18n.language),
         getStatuses(i18n.language),
-        // getEmployees(),
-        getContact(i18n.language),
-        getTags({}, i18n.language),
-        // getIndustryTypes(),
-        getFollowUps(i18n.language),
-        getIndustries(i18n.language),
-        // getInterested(),
-        getSources(i18n.language),
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
-      // setEmployees(employeesRes)
-      setContacts(contactsRes)
-      // const formattedTags = processTags(tagsRes)
-      // setTags(formattedTags)
-      // setIndustryTypes(industryTypesRes)
-      setFollowUps(followUpsRes)
-      setIndustries(industriesRes)
-      // setInterestedList(interestedRes)
-      setSources(sourcesRes)
     } catch (err) {
       console.error('Failed fetching select data: ', err)
     } finally {
@@ -2605,724 +2489,553 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-  // const fetchTags = async () => {
-  //   const data = await getTags()
-  //   const formattedData = processTags(data)
-  //   setTags(formattedData)
-  // }
-
-
   useEffect(() => {
     fetchSelectData()
-  }, [open, i18n.language])
+  }, [i18n.language])
 
+  // Form setup
   const form = useForm<FormValues>({
     defaultValues: normalizeOpportunityData(data),
   })
-  const { control, watch, setValue, reset, handleSubmit } = form
+  const { control, watch, reset, handleSubmit } = form
 
-  const pipelineId = watch('pipelineId')
+  const pipelineId = watch('pipline_id')
 
-  useEffect(() => {
-    if (!pipelineId) {
-      setStages([]);
-      setValue("stageId", null);
-      return;
+  // Fetch stages when pipeline changes
+  const fetchStagesForPipeline = async (pId: number) => {
+    try {
+      setIsStageLoading(true)
+      const res = await getOpportunityStages(pId, 'all', i18n.language)
+      setStages(res || [])
+    } catch (error) {
+      console.error('Failed to fetch stages:', error)
+      setStages([])
+    } finally {
+      setIsStageLoading(false)
     }
-
-    getOpportunityStages(pipelineId, "all", i18n.language)
-      .then((res: Stage[]) => {
-        let stagesFromApi: Stage[] = res || [];
-
-        // Add current saved stage if missing
-        //const initialStage = data?.opportunityStage;
-        if (!stagesFromApi.find(s => s.id)) {
-          stagesFromApi = [...stagesFromApi];
-        }
-
-        setStages(stagesFromApi);
-
-        // Set stageId
-        const initialStageId = data?.opportunityStage?.id ?? data.opportunity_stage_id;
-        setValue("stageId", initialStageId || null);
-      })
-      .catch(() => {
-        setStages([]);
-        setValue("stageId", null);
-      });
-  }, [pipelineId, i18n.language, data, setValue,]);
+  }
 
   useEffect(() => {
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch("https://ipinfo.io/json?token=168765ae763d56");
-        const data = await resp.json();
-        if (data?.country) {
-          setDefaultCountry(String(data.country).toLowerCase() || "in");
-        }
-      } catch {
-        console.warn("IP-based detection failed");
-      }
-    };
+    if (pipelineId) {
+      fetchStagesForPipeline(Number(pipelineId))
+    } else {
+      setStages([])
+    }
+  }, [pipelineId, i18n.language])
 
-    detectUserCountry();
-  }, []);
-
-  const additionalContactsSelected = watch('additionalContacts')
-
+  // Reset form when data loads
   useEffect(() => {
     setLoading(true)
     if (data && !selectDataLoading && Object.keys(data).length > 0) {
-      //reset(normalizeOpportunityData(data))
       setLoading(false)
     }
-  }, [data, reset, selectDataLoading, stages])
+  }, [data, reset, selectDataLoading])
 
-  const { formState } = form;
+  const { formState } = form
   useEffect(() => {
     if (data && !selectDataLoading && !formState.isDirty) {
-      reset(normalizeOpportunityData(data));
+      reset(normalizeOpportunityData(data))
     }
-  }, [data, selectDataLoading]);
+  }, [data, selectDataLoading])
 
-  const tagsKey = useMemo(() => {
-    if (!data) return '';
-    return JSON.stringify(data?.contact?.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
-  }, [data?.contact?.tags, data?.contact?.id]);
-
-  useEffect(() => {
-
-    // Always sync tags with data data
-    const tags = data?.contact?.tags || [];
-    // Also update form value
-    if (tags.length > 0) {
-      form.setValue('tags', tags.map((t: any) => String(t.id)));
-    } else {
-      form.setValue('tags', []);
-    }
-  }, [tagsKey, data?.contact?.id]);
-
-  const toggleAdditionalContact = (contactId: number) => {
-    let newContacts = additionalContactsSelected ?? []
-    if (newContacts.includes(contactId)) {
-      newContacts = newContacts.filter((id) => id !== contactId)
-    } else {
-      if (newContacts.length < 10) newContacts.push(contactId)
-    }
-    setValue('additionalContacts', newContacts)
+  const handleInputTrim = (value: string): string => {
+    return value.replace(/^\s+/, '').replace(/\s{2,}/g, ' ')
   }
 
-  function mapFormToPayload(values: FormValues) {
-    const payload: any = {
-      opportunity_name: values.opportunityName,
-      opportunity_value: values.opportunityValue,
-      pipline_id: values.pipelineId,
-      opportunity_stage_id: values.stageId,
-      opportunity_status_id: values.statusId,
-      owner_id: values.ownerId,
-      follower_id: values.followerId,
-      business_name: values.businessName,
-      opportunity_source: values.opportunitySource,
-      tags: values.tags,
-      industry_type_id: values.industryTypeId,
-      follow_up_id: values.followUpId,
-      expected_closing_date: values.expectedClosingDate ? format(values.expectedClosingDate, 'yyyy-MM-dd') : null,
-      industry: values.industry,
-      priority: values.priority,
-      interested_id: values.interestedId,
-      intended_closing_day: values.intendedClosingDay,
-      notes_modified_date: values.notesModifiedDate,
-      _method: 'PUT',
-      contact_id: data?.contact?.id,
-      source_id: values.source_id,
-      additional_contact_ids: values.additionalContacts,
-      followers: values.followers,
-      estimated_move_in: values.estimatedMoveInDate ? format(values.estimatedMoveInDate, 'yyyy-MM-dd') : null
+  // Helper: Get field options (static or dynamic)
+  const getFieldOptions = (field: CustomField) => {
+    const apiUrl = field.fields?.api_url
+    const staticOptions = field.fields?.options || []
+
+    if (apiUrl) {
+      if (!dynamicOptions[field.key] && !loadingOptions[field.key]) {
+        fetchOptionsFromAPI(field.key, apiUrl)
+      }
+
+      const options = dynamicOptions[field.key] || []
+      return options.map((opt: any) => ({
+        label: opt.name || opt.label || opt.title || opt.value || opt,
+        value: opt.id?.toString() || opt.value || opt.name || opt
+      }))
     }
 
-    if (values.attachments) {
-      const formData = new FormData()
-      Object.entries(payload).forEach(([key, value]) => {
-        if (value !== null && value !== undefined) {
-          if (Array.isArray(value)) {
-            value.forEach((v) => formData.append(`${key}[]`, v))
+    return staticOptions.map((opt: any) => ({
+      label: typeof opt === 'string' ? opt : (opt.name || opt.label || opt.value),
+      value: typeof opt === 'string' ? opt : (opt.id?.toString() || opt.value || opt.name)
+    }))
+  }
+
+  // Submit handler
+  const onSubmit = async (dataValues: FormValues) => {
+    try {
+      setLoading(true)
+      const customFieldsData = dataValues.custom_fields || {}
+
+      const payload: Record<string, any> = {
+        opportunity_name: dataValues.opportunity_name,
+        opportunity_value: dataValues.opportunity_value,
+        pipline_id: dataValues.pipline_id,
+        opportunity_stage_id: dataValues.opportunity_stage_id,
+        opportunity_status_id: dataValues.opportunity_status_id,
+        owner_id: dataValues.owner_id,
+        business_name: dataValues.business_name,
+        opportunity_source: dataValues.opportunity_source,
+        tags: dataValues.tags,
+        industry_type_id: dataValues.industry_type_id,
+        followers: dataValues.followers,
+        phone_no: dataValues.phone_no,
+        email: dataValues.email,
+        contact_id: data?.contact?.id,
+        _method: 'PUT',
+      }
+
+      // Merge custom fields
+      const customFieldsPayload: Record<string, any> = {}
+      Object.entries(customFieldsData).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          const fieldMeta = customFields.find((f) => f.key === key)
+          if (fieldMeta?.deletable) {
+            customFieldsPayload[key] = value
           } else {
-            formData.append(key, value as any)
+            // Mapping for core fields if they are in custom_fields
+            const mapping: Record<string, string> = {
+              'contact_id': 'contact_id',
+              'primaryEmail': 'email',
+              'phone_no': 'phone_no',
+              'opportunityName': 'opportunity_name',
+              'opportunity_name': 'opportunity_name',
+              'pipline_id': 'pipline_id',
+              'stage_id': 'opportunity_stage_id',
+              'status_id': 'opportunity_status_id',
+              'opportunity_value': 'opportunity_value',
+              'owner_id': 'owner_id',
+              'business_name': 'business_name',
+              'opportunity_source': 'opportunity_source',
+              'tags': 'tags',
+              'industry_type_id': 'industry_type_id',
+              'followers': 'followers'
+            }
+            const targetKey = mapping[key] || key
+            payload[targetKey] = value
           }
         }
       })
-      return formData
-    }
 
-    return payload
-  }
-  // console.log(data.id, 'data.id');
-
-  const queryClient = useQueryClient()
-  const onSubmit = async (values: FormValues) => {
-    try {
-      setLoading(true)
-      if (sources.find((item) => item.name === values.opportunitySource)) {
-        values.source_id = sources.find(
-          (item) => item.name === values.opportunitySource
-        )?.id
+      if (Object.keys(customFieldsPayload).length > 0) {
+        payload.custom_fields = customFieldsPayload
       }
-      const payload = mapFormToPayload(values)
+
+      const finalPayload = new FormData()
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          if (Array.isArray(value)) {
+            value.forEach((v) => finalPayload.append(`${key}[]`, v))
+          } else if (typeof value === 'object' && key === 'custom_fields') {
+            finalPayload.append(key, JSON.stringify(value))
+          } else {
+            finalPayload.append(key, value as any)
+          }
+        }
+      })
 
       if (files?.length > 0) {
         files.forEach((file: any) => {
-          // Only append if it's actually a File or Blob
           if (file instanceof File || file instanceof Blob) {
-            payload.append("attachments[]", file);
+            finalPayload.append("attachments[]", file)
           }
-        });
+        })
       }
 
       if (removedFileData?.length > 0) {
-        removedFileData.forEach((file: any) => {
-          payload.append("attachments_to_delete[]", file);
-        });
+        removedFileData.forEach((fileId: any) => {
+          finalPayload.append("attachments_to_delete[]", fileId)
+        })
       }
-      await updateOpportunity(data.id, payload)
-      await queryClient.invalidateQueries({ queryKey: ['opportunities'] })
+
+      await updateOpportunity(data.id, finalPayload)
       toast.success(t('opportunity.edit_opportunity.opportunity_updated_successfully'), { duration: 3000 })
-      //navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
-
-      const responseMessage =
-        err.response?.data?.message ||
-        'Something went wrong while the opportunity.'
-
-      const fieldErrors = err.response?.data?.errors
-
-      if (fieldErrors && typeof fieldErrors === 'object') {
-        const messages = Object.values(fieldErrors)
-          .flat()
-          .filter((msg): msg is string => typeof msg === 'string')
-
-        if (messages.length > 0) {
-          messages.forEach((msg) => toast.error(msg))
-        } else {
-          toast.error(responseMessage, { duration: 3000 })
-        }
-      } else {
-        toast.error(responseMessage, { duration: 3000 })
-      }
+      toast.error(err.response?.data?.message || 'Failed to update opportunity', { duration: 3000 })
     } finally {
       setLoading(false)
     }
   }
-  if (loading || !data) {
+
+  // Dynamic field renderer (Matching addOpportunity)
+  const renderDynamicField = (field: CustomField) => {
+    const fieldName = `custom_fields.${field.key}`
+    let fieldLabel = field.fields?.label || field.key
+    const fieldPlaceholder = field.fields?.placeholder || ""
+    const isRequired = field.fields?.required || false
+    const inputType = field.fields?.input_type
+    const selectionType = field.fields?.selection_type
+    const isLoading = loadingOptions[field.key]
+    // if (isRequired) fieldLabel = `${fieldLabel} *`
+
+    // ========== SPECIAL FIELD HANDLING ==========
+
+    if (field.key === 'primaryContactName' || field.key === 'contact_id') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={{ required: isRequired ? t("opportunity.add_opportunity.contact_required") : false }}
+          render={({ field: controllerField, fieldState }) => (
+            <div className="space-y-4">
+              <ContactSearch
+                label={<Label className='font-semibold mb-2 text-black'>{fieldLabel} <span className='text-destructive'>*</span></Label>}
+                value={form.watch("contact_id") as string}
+                onValueChange={async (value) => {
+                  form.setValue('contact_id', value)
+                  controllerField.onChange(value)
+                  try {
+                    const contact = await getContactById(parseInt(value, 10))
+                    form.setValue('email', contact.email || '')
+                    form.setValue('phone_no', contact.phone_no || '')
+                    // Also update the fields in custom_fields if they exist
+                    form.setValue('custom_fields.primaryEmail' as any, contact.email || '')
+                    form.setValue('custom_fields.phone_no' as any, contact.phone_no || '')
+                  } catch (error) {
+                    console.error('Failed to fill contact details', error)
+                  }
+                }}
+                errorMessage={fieldState.error?.message}
+                allowAdd={true}
+                disabled={true} // Usually can't change contact on edit
+              />
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'additional_contact_ids') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <ContactMultiSearch
+                label={<Label className='font-semibold mb-2'>{fieldLabel}</Label>}
+                value={form.watch("additional_contact_ids") as string[]}
+                onValueChange={(value) => {
+                  form.setValue('additional_contact_ids', value)
+                  controllerField.onChange(value)
+                }}
+              />
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'owner_id' || field.key === 'owner') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={{ required: isRequired ? t("opportunity.add_opportunity.owner_required") : false }}
+          render={({ field: controllerField, fieldState }) => (
+            <div className="space-y-2">
+              <TeamMemberSearch
+                label={<Label className='font-semibold'>{fieldLabel} <span className='text-destructive'>*</span></Label>}
+                value={form.watch('owner_id') as string}
+                onValueChange={(val) => {
+                  controllerField.onChange(val)
+                  form.setValue('owner_id', val)
+                }}
+                placeholder={fieldPlaceholder}
+                errorMessage={fieldState.error?.message}
+              />
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'followers') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TeamMemberMultiSelect
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              value={form.watch('followers') ?? []}
+              onValueChange={(val) => {
+                controllerField.onChange(val)
+                form.setValue('followers', val as any)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'pipline_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel + "*"}
+          placeholder={fieldPlaceholder}
+          options={pipelines.map(p => ({ label: p.name, value: p.id.toString() }))}
+          form={form}
+          onValueChange={(val) => {
+            form.setValue('pipline_id', val)
+            fetchStagesForPipeline(Number(val))
+            form.setValue('custom_fields.stage_id' as any, '')
+          }}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.pipeline_required") } }}
+        />
+      )
+    }
+
+    if (field.key === 'stage_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel + "*"}
+          placeholder={fieldPlaceholder}
+          options={stages.map(s => ({ label: s.name, value: s.id.toString() }))}
+          form={form}
+          loading={isStageLoading}
+          onValueChange={(val) => form.setValue('opportunity_stage_id', val)}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.stage_required") } }}
+        />
+      )
+    }
+
+    if (field.key === 'status_id') {
+      return (
+        <SearchableSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          options={statuses.map(s => ({ label: s.status, value: s.id.toString() }))}
+          form={form}
+          onValueChange={(val) => form.setValue('opportunity_status_id', val)}
+          rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.status_required") } } : {}}
+        />
+      )
+    }
+
+    if (field.key === 'tags') {
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          render={({ field: controllerField }) => (
+            <TagMultiSelect
+              label={<Label className='font-semibold'>{fieldLabel}</Label>}
+              value={form.watch('tags') ?? []}
+              onValueChange={(val) => {
+                controllerField.onChange(val)
+                form.setValue('tags', val as any)
+              }}
+              className="bg-white"
+              placeholder={fieldPlaceholder}
+            />
+          )}
+        />
+      )
+    }
+
+    if (field.key === 'opportunity_source' || field.key === 'source' || field.key === 'opportunitySource') {
+      return (
+        <SourceSearch
+          key={field.id}
+          label={<Label className='font-semibold'>{fieldLabel}</Label>}
+          value={form.watch('opportunity_source')}
+          onValueChange={(val) => {
+            form.setValue('opportunity_source', val)
+            form.setValue(`custom_fields.${field.key}` as any, val)
+          }}
+          required={isRequired}
+        />
+      )
+    }
+
+    // ========== STANDARD FIELD TYPES (Matching addOpportunity) ==========
+
+    if (inputType === 'text' || inputType === 'single_line') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={field.key === 'opportunity_name' ? fieldLabel + "*" : fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="text"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'number' || inputType === 'monetary') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="number"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'email') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          type="email"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'phone') {
+      return (
+        <PhoneInputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+        />
+      )
+    }
+
+    if (inputType === 'textarea' || inputType === 'multi_line') {
+      return (
+        <InputField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+          as="textarea"
+          form={form}
+          rules={isRequired ? { required: { value: true, message: `${field.fields?.label} is required` } } : {}}
+          handleInputTrim={handleInputTrim}
+        />
+      )
+    }
+
+    if (inputType === 'select' || inputType === 'dropdown_single' || inputType === 'dropdown_multiple') {
+      const options = getFieldOptions(field)
+      if (selectionType === 'single' || inputType === 'dropdown_single') {
+        return (
+          <SearchableSelectField
+            key={field.id}
+            name={fieldName as any}
+            label={fieldLabel}
+            placeholder={isLoading ? t("common.loading") : fieldPlaceholder}
+            options={options}
+            form={form}
+            rules={isRequired ? { required: { value: true, message: `${field.fields?.label || fieldLabel} ${t("common.is_required")}` } } : {}}
+          />
+        )
+      }
+      return (
+        <MultiSelectField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={isLoading ? t("common.loading") : fieldPlaceholder}
+          options={options}
+          form={form}
+          openDropdown={openDropdown}
+          setOpenDropdown={setOpenDropdown}
+        />
+      )
+    }
+
+    if (inputType === 'checkbox') {
+      return (
+        <CheckboxField
+          key={field.id}
+          name={fieldName as any}
+          label={fieldLabel}
+          form={form}
+        />
+      )
+    }
+
+    if (inputType === 'date') {
+      return (
+        <DatePickerDOBForm
+          control={form.control}
+          name={fieldName as any}
+          label={fieldLabel}
+          placeholder={fieldPlaceholder}
+        />
+      )
+    }
+
+    return null
+  }
+
+  // Main render
+  if (loading || !data || isLoadingFields) {
     return <FormSkeleton />
   }
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
-          {industryType === 'homeBuilder' ? t("contact.details.realtor_buyer_details") : t("opportunity.edit_opportunity.header_contact_details")}
-        </h3>
-        <div className='grid translate-y-[-10px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
-          <div>
-            <Controller
-              control={control}
-              name='primaryContactName'
-              rules={{
-                required: t("opportunity.edit_opportunity.primary_email_required"),
-                minLength: {
-                  value: 2,
-                  message: 'Primary Contact Name must be at least 2 characters',
-                },
-              }}
-              render={({ field, fieldState }) => (
-                <div>
-                  <Label className='mb-2 text-sm gap-0'>
-                    {t("opportunity.edit_opportunity.primary_contact_name")}<span className='text-red-500'>*</span>
-                  </Label>
-                  <Input
-                    {...field}
-                    placeholder={t("opportunity.edit_opportunity.placeholder_primary_contact_name")}
-                    className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
-                    disabled={true}
-                  />
-                  {fieldState.error && (
-                    <div className='flex items-center gap-1 text-destructive mt-1'>
-                      <AlertCircle className='h-4 w-4' />
-                      <p className='text-xs'>
-                        {fieldState.error.message}
-                      </p>
-                    </div>
-                  )}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        {/* Render dynamic fields grouped by folders */}
+        <div className="space-y-6">
+          {Object.values(groupedFields).map((folder, index) => {
+            // Filter if needed (logic from current editOpportunity)
+            const filteredFields = folder.fields.filter(field => {
+              const fieldIndustryTypes = field.fields?.industry_type || []
+              if (fieldIndustryTypes.length === 0) return true
+              return fieldIndustryTypes.includes(industryType)
+            })
+            if (filteredFields.length === 0) return null
+
+            return (
+              <Card key={index} className="p-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
+                      {folder.name}
+                    </h3>
+                    <Separator className="flex-1" />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 items-start">
+                    {filteredFields
+                      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+                      .map((field) => renderDynamicField(field))}
+                  </div>
                 </div>
-              )}
-            />
-          </div>
-
-          <div>
-            <Controller
-              control={control}
-              name='primaryEmail'
-              render={({ field }) => (
-                <div>
-                  <Label className='mb-2 text-sm'>
-                    {t("opportunity.edit_opportunity.label_primary_email")}
-                  </Label>
-                  <Input
-                    {...field}
-                    placeholder={t("opportunity.edit_opportunity.placeholder_primary_email")}
-
-                    className='border-1'
-                    disabled={true}
-                  />
-                </div>
-              )}
-            />
-          </div>
-
-          <div className=''>
-            <Controller
-              control={control}
-              name='phone_no'
-              render={({ field }) => (
-                <div className='space-y-2'>
-                  <Label className='mb-2 text-sm'>
-                    <Label>{t("opportunity.edit_opportunity.label_primary_phone_no")}</Label>
-
-                  </Label>
-                  <PhoneInput
-                    {...field}
-                    country={defaultCountry}
-                    value={field.value || ''}
-                    onChange={(value) => field.onChange(value)}
-                    inputProps={{
-                      name: field.name,
-                      required: true,
-                      autoFocus: false,
-                    }}
-                    inputClass='opacity-50 flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-gray-600 focus-within:ring-2 focus-within:ring-ring/90'
-                    buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
-                    dropdownClass='overflow-auto top-8'
-                    // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                    enableAreaCodes={true}
-                    disableDropdown={false}
-                    enableSearch={true}
-                    disabled={true}
-                  />
-                </div>
-              )}
-            />
-          </div>
-          <div>
-            <Label className='mb-0.5 text-sm'>
-              {t("opportunity.edit_opportunity.additional_contacts")}
-            </Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  type='button'
-                  variant='outline'
-                  className='w-full justify-between bg-white border border-gray-300 h-[35px]'
-                >
-                  {additionalContactsSelected &&
-                    additionalContactsSelected.length > 0
-                    ? `${additionalContactsSelected.length} ${t("common.selected")}`
-                    : t("opportunity.edit_opportunity.add_contacts_addition")}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                align='start'
-                sideOffset={4}
-                style={{ width: 'var(--radix-popover-trigger-width)' }}
-                className='max-h-[200px] overflow-y-auto p-2'
-              >
-                <div className='flex flex-col gap-2'>
-                  {contacts.length > 0 ? (
-                    contacts.map((contact) => (
-                      <label
-                        key={contact.id}
-                        className='flex cursor-pointer items-center space-x-2'
-                      >
-                        <Checkbox
-                          checked={
-                            additionalContactsSelected?.includes(contact.id) ||
-                            false
-                          }
-                          onCheckedChange={() =>
-                            toggleAdditionalContact(contact.id)
-                          }
-                          className='h-5 w-5 border border-gray-300'
-                        />
-                        <span className='text-sm'>
-                          {contact.first_name} {contact.last_name}
-                        </span>
-                      </label>
-                    ))
-                  ) : (
-                    <p className='text-sm text-gray-500'> {t("common.no_data_found")}</p>
-                  )}
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-        <div className='translate-y-[-20px]'>
-          <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
-            {t("opportunity.edit_opportunity.header_opportunity_details")}
-
-          </h3>
-        </div>
-        <div className='grid translate-y-[-25px] grid-cols-1 sm:grid-cols-2 gap-4 p-2'>
-          <div>
-            <Controller
-              control={control}
-              name='opportunityName'
-              rules={{
-                required: t("opportunity.edit_opportunity.opportunity_name_required"),
-                minLength: {
-                  value: 2,
-                  message: 'Opportunity Name must be at least 2 characters',
-                },
-              }}
-              render={({ field, fieldState }) => (
-                <div>
-                  <Label className='mb-2 text-sm gap-0'>
-                    {t("opportunity.edit_opportunity.opportunity_name")}<span className='text-red-500'>*</span>
-                  </Label>
-                  <Input
-                    {...field}
-                    placeholder={t("opportunity.edit_opportunity.placeholder_opportunity_name")} />
-
-                  {fieldState.error && (
-                    <div className='flex items-center gap-1 mt-1 text-destructive'>
-                      <AlertCircle className='h-4 w-4' />
-                      <p className='text-xs'>
-                        {fieldState.error.message}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            />
-          </div>
-
-          <div>
-            <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.pipeline")}</Label>
-            <Controller
-              control={control}
-              name='pipelineId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_pipeline")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {pipelines.length > 0 ? (
-                      pipelines.map((p) => (
-                        <SelectItem key={p.id} value={String(p.id)}>
-                          {p.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        {t("common.no_data_found")}
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-          <div>
-            <Label className='mb-2 text-sm gap-0'>
-              {t("opportunity.edit_opportunity.stage")}<span className='text-red-500'>*</span>
-            </Label>
-            <Controller
-              control={control}
-              name='stageId'
-              rules={{
-                required: t("opportunity.edit_opportunity.stage_required"),
-                validate: (value) =>
-                  value !== null && value !== undefined && value !== 0,
-              }}
-              render={({ field, fieldState }) => (
-                <>
-                  <Select
-                    onValueChange={(val) => field.onChange(Number(val))}
-                    value={
-                      field.value !== null && field.value !== undefined
-                        ? String(field.value)
-                        : ''
-                    }
-                  >
-                    <SelectTrigger
-                      className={`w-full border-1 ${fieldState.error ? 'border-red-500' : ''}`}
-                    >
-                      <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_stage")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {stages.length > 0 ? (
-                        stages.map((s) => (
-                          <SelectItem key={s.id} value={String(s.id)}>
-                            {s.name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value='no-data' disabled>
-                          {t("common.no_data_found")}
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.type === 'required'
-                        ? t("opportunity.edit_opportunity.stage_required")
-                        : t("opportunity.edit_opportunity.valid_stage")}
-                    </p>
-                  )}
-                </>
-              )}
-            />
-          </div>
-
-          <div>
-            <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.label_status")}</Label>
-            <Controller
-              control={control}
-              name='statusId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '1')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_status")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {statuses.length > 0 ? (
-                      statuses.map((st) => (
-                        <SelectItem key={st.id} value={String(st.id)}>
-                          {st.status}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        {t("common.no_data_found")}
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-          <div>
-            <Controller
-              control={control}
-              name='opportunityValue'
-              render={({ field }) => (
-                <div>
-                  <Label className='mb-2 text-sm'>
-                    {t("opportunity.edit_opportunity.opportunity_value")}
-                  </Label>
-                  <Input
-                    {...field}
-                    type="number"
-                    step="0.01"
-                    onKeyDown={(e) => {
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </div>
-              )}
-            />
-          </div>
-
-          <div className='flex flex-col justify-end'>
-            <Controller
-              control={control}
-              name='ownerId'
-              rules={{
-                required: t("opportunity.edit_opportunity.owner_required"),
-                validate: (value) =>
-                  value !== null && value !== undefined && value !== 0,
-              }}
-              render={({ field, fieldState }) => (
-                <TeamMemberSearch
-                  label={
-                    <Label className='mb-2 gap-0'>
-                      {t("opportunity.edit_opportunity.owner")}<span className='text-red-500'>*</span>
-                    </Label>
-                  }
-                  value={field.value?.toString() || ''}
-                  onValueChange={(value) => {
-                    field.onChange(value)
-                  }}
-                  errorMessage={fieldState?.error?.message}
-                  placeholder={t("opportunity.edit_opportunity.select_owner")}
-                />
-              )}
-            />
-          </div>
-
-          <div>
-            <Controller
-              control={form.control}
-              name="followers"
-              render={({ field }) => (
-                <TeamMemberMultiSelect
-                  label={t("opportunity.edit_opportunity.label_followers")}
-                  value={field.value ?? []}
-                  onValueChange={(val) => {
-                    const ownerId = form.getValues("ownerId");
-                    const filtered = val.filter((v: number) => v !== ownerId); // remove if owner added
-                    const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
-                    field.onChange(uniqueValues);
-                  }}
-                  className="bg-white"
-                  placeholder={t("opportunity.edit_opportunity.placeholder_followers")}
-                />
-              )}
-            />
-          </div>
-
-          <div>
-            <Controller
-              control={control}
-              name='businessName'
-              render={({ field }) => (
-                <div>
-                  <Label className='mb-2 text-sm'>
-                    {t("opportunity.edit_opportunity.business_name")}
-                  </Label>
-                  <Input className='' {...field} placeholder={t("opportunity.edit_opportunity.placeholder_business")} />
-                </div>
-              )}
-            />
-          </div>
-
-          <div>
-            <Controller
-              control={control}
-              name='opportunitySource'
-              render={({ field }) => (
-                <SourceSearch
-                  value={field.value || ''}
-                  onValueChange={field.onChange}
-                  label={
-                    <Label className='mb-0'>
-                      {t("opportunity.edit_opportunity.opportunity_source")}
-                    </Label>
-                  }
-                />
-              )}
-            />
-          </div>
-          <div>
-            <Controller
-              control={form.control}
-              name="tags"
-              render={({ field }) => (
-                <TagMultiSelect
-                  label={
-                    <Label>
-                      {t("opportunity.add_opportunity.tags")}
-                    </Label>}
-                  value={field.value ?? []}
-                  onValueChange={(val) => {
-                    const uniqueValues = Array.from(new Set(val));
-                    field.onChange(uniqueValues);
-                  }}
-                  className="bg-white"
-                  placeholder={t("opportunity.add_opportunity.select_tags")}
-                />
-              )}
-            />
-          </div>
-
-          {industryType === 'homeBuilder' && (
-            <>
-              <div>
-                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.follow_up")}</Label>
-                <Controller
-                  control={control}
-                  name='followUpId'
-                  render={({ field }) => (
-                    <Select
-                      onValueChange={(val) => field.onChange(Number(val))}
-                      value={String(field.value ?? '')}
-                    >
-                      <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_follow_up")} />
-                      </SelectTrigger>
-                      <SelectContent className='max-h-[250px]'>
-                        {followUps.length > 0 ? (
-                          followUps.map((fu) => (
-                            <SelectItem key={fu.id} value={String(fu.id)}>
-                              {fu.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value='no-data' disabled>
-                            {t("common.no_data_found")}
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </div>
-
-              <div>
-                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.expected_closing_date")}</Label>
-                <DatePickerInput control={control} name='expectedClosingDate' />
-              </div>
-              <div>
-                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.estimated_move_in_date")}</Label>
-                <DatePickerInput control={control} name='estimatedMoveInDate' />
-              </div>
-              <div>
-                <Label className='mb-2 text-sm'>{t("opportunity.edit_opportunity.industry")}</Label>
-                <Controller
-                  control={control}
-                  name='industry'
-                  render={({ field }) => (
-                    <Select
-                      onValueChange={(val) => field.onChange(val)}
-                      value={field.value ?? ''}
-                    >
-                      <SelectTrigger className='w-full border-1'>
-                        <SelectValue placeholder={t("opportunity.edit_opportunity.placeholder_industry_type")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {industries.length > 0 ? (
-                          industries.map((ind: any) => (
-                            <SelectItem key={ind.id} value={ind.name}>
-                              {ind.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <SelectItem value='no-data' disabled>
-                            {t("common.no_data_found")}
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </div>
-            </>
-          )}
+              </Card>
+            )
+          })}
         </div>
 
+        {/* Attachments section */}
         <div className='col-span-2'>
           <Label className='mb-2 ml-2 translate-y-1 text-sm'>
             {t("opportunity.edit_opportunity.add_attachment")}
@@ -3331,54 +3044,66 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             control={control}
             name='attachments'
             render={({ field }) => (
-              <DocumentModel field={field} attachments={data?.attachments} setFiles={setFiles} setRemovedFileData={setRemovedFileData} files={files} />
+              <DocumentModel
+                field={field}
+                attachments={data?.attachments}
+                setFiles={setFiles}
+                setRemovedFileData={setRemovedFileData}
+                files={files}
+              />
             )}
           />
         </div>
 
-        <div className='mt-6 flex flex-col sm:flex-row sm:items-center justify-end px-2'>
-          {/* <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
-            <p>
-              {t("opportunity.edit_opportunity.created_by")}:{' '}
-              <span className='text-[#455DE4] capitalize'>
-                {data?.created_by ||
-                  'N/A'}
-              </span>
-            </p>
-            <p>
-              {t("opportunity.edit_opportunity.created_on")}:{' '}
-              <span className='text-black'>
-                {data?.created_at_formatted_date || 'N/A'}
-              </span>
-            </p>
-            <p>
-              {t("opportunity.edit_opportunity.updated_on")}:{' '}
-              <span className='text-black'>
-                {data?.updated_at_formatted_date || 'N/A'}
-              </span>
-            </p>
-          </div> */}
-          <div className='mt-4 flex gap-4 sm:mt-0'>
-            <Button className='' variant='outline' onClick={(e) => {
+        {/* Submit buttons */}
+        <div className='sticky bottom-0 z-20 bg-white flex flex-col sm:flex-row sm:items-center justify-end px-6 py-4 border-t gap-4'>
+          <Button
+            type='button'
+            variant='outline'
+            className='min-w-[100px]'
+            onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()
               navigate({ to: `/${identifier}/opportunities/` })
-            }}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              className=' bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-              type='submit'
-              disabled={loading}
-            >
-              {loading ? t("common.updating") : t("common.update")}
-            </Button>
-          </div>
+            }}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            className='bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] min-w-[120px]'
+            type='submit'
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {t("common.updating")}
+              </>
+            ) : (
+              t("common.update")
+            )}
+          </Button>
         </div>
       </form>
     </FormProvider>
   )
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const EditOpportunities = ({ }) => {
   const { id, contact_id }: any = useSearch({
@@ -3892,7 +3617,7 @@ const EditOpportunities = ({ }) => {
                         {t("common.primary_no")}
                       </span>
                       <span className='text-xs font-semibold'>
-                        {formatPhoneNumber(opportunityData?.contact?.phone_no)}
+                        {opportunityData?.contact?.phone_no}
                       </span>
                     </div>
                     {/* {opportunityData?.contact?.office_no && (

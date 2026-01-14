@@ -12,7 +12,7 @@ import { useContactStore } from '@/stores/contactStore'
 import { getParams } from './ContactTable/TableToolbar/toolBar'
 import { transformContactData } from './ContactTable/table'
 import { DataTableNewPagination } from './ContactTable/TableToolbar/DataTableNewPagination'
-import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { EmptyCardState } from './EmptyCard/EmptyState'
@@ -76,10 +76,10 @@ export function ContactTableSkeleton() {
 function ContactTableContentSkeleton() {
     return (
         <div className="divide-y">
-            {[...Array(6)].map((_, row) => (
+            {[...Array(11)].map((_, row) => (
                 <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
                     {[...Array(6)].map((_, col) => (
-                        <Skeleton key={col} className="h-4 w-24" />
+                        <Skeleton key={col} className="h-4 w-24 bg-gray-200 rounded" />
                     ))}
                 </div>
             ))}
@@ -112,6 +112,7 @@ export default function ContactTable() {
     const [searchInput, setSearchInput] = useState('')
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
+    const [limit, setLimit] = useState<number>(10);
 
     // ✅ Create a stable serialized version of advanced filters
     const advancedFiltersKey = useMemo(() =>
@@ -126,12 +127,14 @@ export default function ContactTable() {
         selectedStatus: selectedStatus,
         filterLabel: selectedFilters?.label,
         advancedFilters: advancedFilter,
+        limit: limit,
     }), [
         searchedValue,
         selectedFilters?.value,
         selectedStatus,
         selectedFilters?.label,
         advancedFiltersKey,
+        limit,
     ]);
 
     // ✅ Memoize buildParams
@@ -160,6 +163,10 @@ export default function ContactTable() {
 
         if (cursorValue) {
             params.cursor = cursorValue;
+        }
+
+        if (currentFilters?.limit) {
+            params.limit = currentFilters.limit;
         }
 
         return params;
@@ -265,7 +272,7 @@ export default function ContactTable() {
         columns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+        manualPagination: true,
     })
 
     useEffect(() => {
@@ -302,7 +309,7 @@ export default function ContactTable() {
                         </div>
                     ) : (
                         !isLoading && (
-                            <div className="pr-3">
+                            <div className="pr-2 md:pr-3">
                                 <CommonTable<Contact>
                                     columns={columns}
                                     data={contactData}
@@ -335,6 +342,8 @@ export default function ContactTable() {
                 setOffset={setOffset}
                 meta={meta}          // ✅ PASS META DIRECTLY
                 isLoading={isLoading}
+                limit={limit}
+                setLimit={setLimit}
             />
         </>
     )

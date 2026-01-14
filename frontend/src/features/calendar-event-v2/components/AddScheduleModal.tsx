@@ -1,6 +1,6 @@
 "use client"
 
-import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, Loader2, X, NotebookText, Map, PlusCircle, Timer } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2 } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -16,7 +16,7 @@ import { createAppointment } from "../api/create-appointment"
 import MiniCalendar from "./mini-calendar"
 import { toast } from "sonner"
 import { useQueryClient } from "@tanstack/react-query"
-import { ContactSearch } from "@/components/searchable-dropdowns/contact-search"
+//import { ContactSearch } from "@/components/searchable-dropdowns/contact-search"
 import { TimezoneSearch } from "@/components/searchable-dropdowns/timezone-search"
 import { getUserLocation } from "@/api/Employee"
 import GuestIconsScheduleIcon from "@/assets/GuestIconsSchedule.svg";
@@ -25,15 +25,15 @@ import DateTimeIconScheduleIcon from "@/assets/clock.svg";
 import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
 import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
 import TeamsIcon from "@/assets/teamsIcon.svg"
-import defaultcontactIMGSchedule from "@/assets/defaultcontactIMGSchedule.svg"
+//import defaultcontactIMGSchedule from "@/assets/defaultcontactIMGSchedule.svg"
 import calendarSvg from '@/assets/Calendar.svg'
 import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
-import {
+/*import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   TooltipProvider,
-} from "@/components/ui/tooltip"
+} from "@/components/ui/tooltip"*/
 import { getContactById } from "@/api/contact";
 import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
@@ -67,7 +67,7 @@ interface AddScheduleModalProps {
   opportunityId?: string | number
   selectedDate?: Date | null
   contactInvalidateQueries?: () => void
-  onReset: () => void
+  onReset?: () => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -298,8 +298,18 @@ export default function AddScheduleModal({
     }
   }, [open, isEditMode, editData])
 
+  const timezoneFetchedRef = useRef(false);
+
   useEffect(() => {
+    if (!open) {
+      timezoneFetchedRef.current = false;
+      return;
+    }
+
+    if (timezoneFetchedRef.current) return;
+
     const loadTimezone = async () => {
+      timezoneFetchedRef.current = true;
       try {
         const userRes = await getUserLocation();
         if (userRes?.timezone?.name) {
@@ -319,7 +329,7 @@ export default function AddScheduleModal({
     };
 
     loadTimezone();
-  }, []);
+  }, [open]);
 
   // Fetch calendars
   async function fetchCalendars() {
@@ -340,9 +350,20 @@ export default function AddScheduleModal({
     console.log("🕒 Timezone selected:", popTimezone);
   }, [popTimezone]);
 
+  const defaultCalendarFetchedRef = useRef(false);
+
+  // Reset fetchData ref when modal closes
+  useEffect(() => {
+    if (!open) {
+      defaultCalendarFetchedRef.current = false;
+      setSelectedCalendarId('');
+    }
+  }, [open]);
+
   // Fetch default calendar when dialog opens
   useEffect(() => {
-    if (open && user?.id) {
+    if (open && user?.id && !defaultCalendarFetchedRef.current) {
+      defaultCalendarFetchedRef.current = true;
       (async () => {
         try {
           const res = await getEmployeeDefaultCalendar(user.id);
@@ -368,20 +389,18 @@ export default function AddScheduleModal({
   }, [open, user?.id, calendars.length, i18n.language]);
 
   useEffect(() => {
-    if (!open) setSelectedCalendarId('');
-  }, [open]);
-
-  useEffect(() => {
-    fetchCalendars()
-  }, [i18n.language])
+    if (open) {
+      fetchCalendars()
+    }
+  }, [i18n.language, open])
 
   // When adding new schedule (not edit): round to nearest 30 min & set default times
   useEffect(() => {
     if (!open || isEditMode || selectedDate) return; // ⬅️ added condition
 
     setExternalGuests([]);
-    setExternalInput("");
-    setExternalError("");
+    // setExternalInput("");
+    //  setExternalError("");
 
     const now = new Date();
     const minutes = now.getMinutes();
@@ -502,7 +521,7 @@ export default function AddScheduleModal({
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
       onClose()
-      onReset()
+      onReset?.()
     } catch (err) {
       console.error("❌ Failed:", err)
       toast.error(isEditMode ? t("calendar.appointment_upate_error") : t("calendar.appointment_create_error"), { duration: 3000 })
@@ -540,27 +559,32 @@ export default function AddScheduleModal({
     }
   }, [description])
 
-  const handleContactAdd = async (id: string) => {
-    if (!id || contacts.some((c) => c.id === id)) return;
-    try {
-      const res = await getContactById(Number(id));
-      const c = res?.data?.data ?? res?.data ?? res;
-
-      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
-      const profile = c.profile;
-
-      setContacts((prev) => [
-        ...prev,
-        { id, email, profile }
-      ]);
-    } catch {
-      toast.error(t('calendar.unable_to_fetch_contact'));
-    }
-  };
-
-  const handleContactRemove = (id: string) => {
-    setContacts((prev) => prev.filter((c) => c.id !== id));
-  };
+  /* const handleContactAdd = async (id: string) => {
+     if (!id || contacts.some((c) => c.id === id)) return;
+     try {
+       const res = await getContactById(Number(id));
+       const c = res?.data?.data ?? res?.data ?? res;
+ 
+       // Strict check: Must have a valid email
+       if (c && c.email && c.email.trim() !== "") {
+           const email = c.email.trim();
+           const profile = c.profile;
+ 
+           setContacts((prev) => [
+             ...prev,
+             { id, email, profile }
+           ]);
+       } else {
+         toast.error(t('calendar.errors.contact_has_no_email'));
+       }
+     } catch {
+       toast.error(t('calendar.unable_to_fetch_contact'));
+     }
+   };
+ 
+   const handleContactRemove = (id: string) => {
+     setContacts((prev) => prev.filter((c) => c.id !== id));
+   };*/
 
   // Format date to YYYY-MM-DD in local timezone
   const formatDateToYMD = (date: Date): string => {
@@ -588,61 +612,79 @@ export default function AddScheduleModal({
     setPlatformIcon(getPlatformIcon(value));
   };
 
-  const [openExternalDialog, setOpenExternalDialog] = useState(false);
-  const [externalInput, setExternalInput] = useState("");
+  // const [openExternalDialog, setOpenExternalDialog] = useState(false);
+  // const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
-  const [externalError, setExternalError] = useState("");
+  //  const [externalError, setExternalError] = useState("");
   const [contacts, setContacts] = useState<{ id: string; email: string; profile?: string }[]>([])
   const [selectedColor, setSelectedColor] = useState<string>("#4DB251");
 
-  const isValidEmail = (email: string) => {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-  };
-
-  const handleExternalSubmit = () => {
-    if (!externalInput.trim()) {
-      setExternalError(t('calendar.errors.email_cannot_be_empty'));
-      return;
+  useEffect(() => {
+    if (contacts.length > 0) {
+      setErrors((prev) => {
+        if (prev.contact) {
+          const { contact, ...rest } = prev;
+          return rest;
+        }
+        return prev;
+      });
     }
+  }, [contacts]);
 
-    const enteredEmails = externalInput
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter((e) => e !== "");
+  /* const isValidEmail = (email: string) => {
+     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+     return regex.test(email);
+   };*/
 
-    if (enteredEmails.length === 0) {
-      setExternalError(t('calendar.errors.email_cannot_be_empty'));
-      return;
-    }
-
-    const invalidEmails = enteredEmails.filter((e) => !isValidEmail(e));
-    if (invalidEmails.length > 0) {
-      setExternalError(`${t('calendar.errors.invalid_emails')} ${invalidEmails.join(", ")}`);
-      return;
-    }
-
-    const newEmails = enteredEmails.filter(
-      (email) => !externalGuests.includes(email)
-    );
-
-    setExternalGuests((prev) => [...prev, ...newEmails]);
-
-    setExternalInput("");
-    setExternalError("");
-    setOpenExternalDialog(false);
-  };
+  /* const handleExternalSubmit = () => {
+     if (!externalInput.trim()) {
+       setExternalError(t('calendar.errors.email_cannot_be_empty'));
+       return;
+     }
+ 
+     const enteredEmails = externalInput
+       .split(",")
+       .map((e) => e.trim().toLowerCase())
+       .filter((e) => e !== "");
+ 
+     if (enteredEmails.length === 0) {
+       setExternalError(t('calendar.errors.email_cannot_be_empty'));
+       return;
+     }
+ 
+     const invalidEmails = enteredEmails.filter((e) => !isValidEmail(e));
+     if (invalidEmails.length > 0) {
+       setExternalError(`${t('calendar.errors.invalid_emails')} ${invalidEmails.join(", ")}`);
+       return;
+     }
+ 
+     const newEmails = enteredEmails.filter(
+       (email) => !externalGuests.includes(email)
+     );
+ 
+     setExternalGuests((prev) => [...prev, ...newEmails]);
+ 
+     setExternalInput("");
+     setExternalError("");
+     setOpenExternalDialog(false);
+   };*/
 
   useEffect(() => {
     if (!contactId) return;
 
     getContactById(Number(contactId)).then((res) => {
       const c = res?.data?.data ?? res?.data ?? res;
-      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
-      const profile = c.profile;
-      setContacts([{ id: contactId, email, profile }]);
+      // Strict check: if no email, do NOT set as a contact
+      if (c && c.email && c.email.trim() !== "") {
+        const email = c.email.trim();
+        const profile = c.profile;
+        setContacts([{ id: contactId, email, profile }]);
+      } else {
+        // If the contact does not have a valid email, ensure we clear any pre-set contact
+        setContacts([]);
+      }
     });
-  }, [contactId, editData]);
+  }, [contactId, editData, open]);
 
   useEffect(() => {
     if (contactId) {
@@ -704,7 +746,7 @@ export default function AddScheduleModal({
             </div>
           </div>
 
-          {/* Guests Section */}
+          {/* Guests Section 
           <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
             <div className="flex items-center gap-2 pt-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
@@ -716,7 +758,7 @@ export default function AddScheduleModal({
             </div>
 
             <div className="flex items-start gap-2 w-full">
-              {contactId ? (
+              {contactId && 2==1 ? (
                 <div className="w-full">
                   <Select value={contactId} disabled>
                     <SelectTrigger className="h-10 w-full bg-gray-100 cursor-not-allowed">
@@ -844,6 +886,25 @@ export default function AddScheduleModal({
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
+            </div>
+          </div>
+*/}
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2 pt-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">
+                {t('calendar.guests')} <span className="text-red-600">*</span>
+              </label>
+            </div>
+
+            <div className="flex items-start gap-2 w-full">
+              <GuestSelect
+                contacts={contacts}
+                setContacts={setContacts}
+                error={errors.contact}
+              />
             </div>
           </div>
 
@@ -1222,7 +1283,7 @@ export default function AddScheduleModal({
       }}
     >
       <DialogContent
-        className="p-0 rounded-2xl bg-white w-[95vw] max-w-[500px] max-h-[95vh] min-w-[540px]"
+        className="w-[95vw] bg-white rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px]"
       >
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">

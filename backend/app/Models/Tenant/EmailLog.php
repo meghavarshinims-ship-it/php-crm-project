@@ -63,6 +63,11 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         return $this->hasMany(EmailLog::class, 'parent_id')->orderBy('received_at', 'asc');
     }
 
+    public function parent()
+    {
+        return $this->belongsTo(EmailLog::class, 'parent_id');
+    }
+
     public function agent()
     {
         return $this->belongsTo(Employee::class, "agent_id");
@@ -142,10 +147,17 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
         
         if(isset($form_email)&&(!empty($form_email))){
-            $checkIntegration = Integration::where('account_identifier', 'email')
+            $checkIntegration = Integration::whereIn('account_identifier', ['email'])
                     ->where('master_id', $user?->id)
                     ->where('connected_account', $form_email)
                     ->first();
+
+            if (!$checkIntegration && $form_email) {
+                $checkIntegration = Integration::where('account_identifier', 'imap_smtp')
+                    ->where('master_id', 0)
+                    ->where('connected_account', $form_email)
+                    ->first();
+            }
                    
             if($checkIntegration){ 
                 if (preg_match('/^outlook(?:-\d+)?$/', $checkIntegration->provider)) {
@@ -182,6 +194,17 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                             'message_id' => $result['message_id'] ?? null,
                             'thread_id'  => $result['thread_id'] ?? null,
                             'connected_email'=>$form_email ?? null,
+                        ]);
+                        self::enableAuditing();
+                    }
+                } else if ($checkIntegration->provider === 'imap_smtp') {
+                    $result = self::sendViaCustomSmtp($emailLog, $replyToEmail, $checkIntegration);
+                    if ($result['success']) {
+                        $mailSent     = true;
+                        $providerUsed = 'imap_smtp';
+                        self::disableAuditing();
+                        $emailLog->update([
+                            'connected_email' => $form_email,
                         ]);
                         self::enableAuditing();
                     }
@@ -259,7 +282,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             if (!$mailSent) {
                 $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
     $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
-    dd($bcc);
+   // dd($bcc);
 
                 Mail::to($emailLog->to_email)
         ->cc($cc ?? [])
@@ -319,6 +342,148 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         } catch (\Throwable $e) {
             logger()->error("SendGrid sendViaSendGrid exception: " . $e->getMessage());
             return ['success' => false];
+        }
+    }
+
+    private static function sendViaCustomSmtp($emailLog, $replyToEmail, $integration)
+    {
+        try {
+            $config = json_decode($integration->value, true);
+
+            // Dynamically configure SMTP transport based on integration value
+            \Config::set([
+                'mail.mailers.smtp.host' => $config['mail_host'],
+                'mail.mailers.smtp.port' => $config['mail_port'],
+                'mail.mailers.smtp.username' => $config['mail_username'],
+                'mail.mailers.smtp.password' => $config['mail_password'],
+                'mail.mailers.smtp.encryption' => ($config['mail_encryption'] === 'none') ? null : $config['mail_encryption'],
+                'mail.from.address' => $config['mail_from_address'],
+                'mail.from.name' => $config['mail_from_name'] ?? config('app.name'),
+            ]);
+
+            // Clear mailer instance to pick up new config
+            \Mail::purge('smtp');
+
+            $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
+            $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
+
+            $sentMessage = Mail::to($emailLog->to_email)
+                ->cc($cc ?? [])
+                ->bcc($bcc ?? [])
+                ->send(new EmailMailable($emailLog, $config['mail_from_address']));
+
+            $messageId = null;
+            if ($sentMessage) {
+                $messageId = $sentMessage->getMessageId();
+            }
+            
+            // Sync with IMAP Sent folder
+            self::appendSentEmailToImap($emailLog, $config);
+
+            // Update local DB with the generated Message-ID if available
+            if ($messageId) {
+                 // Ensure format is <id> if not already (Symfony Mailer usually provides it with brackets or without, standardizing on what we get)
+                 // But typically storing whatever the server gave us is best for matching In-Reply-To.
+                 $emailLog->update(['message_id' => $messageId]);
+            }
+
+            return [
+                'success' => true,
+                'message_id' => $messageId
+            ];
+        } catch (\Throwable $e) {
+            logger()->error("Custom SMTP sendViaCustomSmtp exception: " . $e->getMessage());
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Append the sent email to the IMAP Sent folder.
+     */
+    private static function appendSentEmailToImap($emailLog, array $config)
+    {
+        try {
+            $encryption = $config['imap_encryption'] === 'ssl' ? '/ssl/novalidate-cert' : '/novalidate-cert';
+            $host = $config['imap_host'];
+            $port = $config['imap_port'];
+            
+            $server = "{" . $host . ":" . $port . "/imap" . $encryption . "}";
+            $mbox = @imap_open($server, $config['imap_username'], $config['imap_password'], OP_HALFOPEN, 1);
+            
+            if (!$mbox) {
+                logger()->error("IMAP Open for Sent Sync Failed: " . imap_last_error());
+                return false;
+            }
+
+            // List folders to find "Sent"
+            $list = imap_getmailboxes($mbox, $server, "*");
+            $sentFolder = null;
+            $patterns = ['/sent/i', '/sent items/i', '/sent messages/i', '/outbox/i'];
+
+            if ($list) {
+                foreach ($list as $val) {
+                    $name = str_replace($server, '', $val->name);
+                    foreach ($patterns as $pattern) {
+                        if (preg_match($pattern, $name)) {
+                            $sentFolder = $val->name;
+                            break 2;
+                        }
+                    }
+                }
+            }
+
+            // Fallback if no Sent folder found
+            if (!$sentFolder) {
+                $sentFolder = $server . "INBOX"; // Better than nothing
+            }
+
+            // Close connection
+            imap_close($mbox);
+
+            // Re-open specifically for the Sent folder
+            $mbox = @imap_open($sentFolder, $config['imap_username'], $config['imap_password'], 0, 1);
+            
+            if (!$mbox) {
+                logger()->error("IMAP Open Sent Folder Failed: " . imap_last_error());
+                return false;
+            }
+
+            // Build RFC822 message
+            $mailable = new EmailMailable($emailLog, $config['mail_from_address']);
+            $rawMessage = $mailable->render(); // This might only be the body, usually we need full headers
+            
+            // Generate full raw email message
+            $boundary = uniqid('np');
+            $headers  = "MIME-Version: 1.0\r\n";
+            $headers .= "From: " . $config['mail_from_name'] . " <" . $config['mail_from_address'] . ">\r\n";
+            $headers .= "To: " . $emailLog->to_email . "\r\n";
+            
+            if (!empty($emailLog->cc)) {
+                $cc = is_string($emailLog->cc) ? json_decode($emailLog->cc, true) : $emailLog->cc;
+                if (!empty($cc)) {
+                    $headers .= "Cc: " . implode(', ', (array)$cc) . "\r\n";
+                }
+            }
+            
+            $headers .= "Subject: " . $emailLog->subject . "\r\n";
+            $headers .= "Date: " . date("r") . "\r\n";
+            $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
+            $headers .= "\r\n"; // End of headers
+            
+            $msg = $headers . $rawMessage;
+
+            $result = imap_append($mbox, $sentFolder, $msg);
+            
+            if (!$result) {
+                logger()->error("IMAP Append Failed: " . imap_last_error());
+            }
+
+            imap_close($mbox);
+            return $result;
+
+        } catch (\Throwable $e) {
+            logger()->error("IMAP Sent Sync Exception: " . $e->getMessage());
+            return false;
         }
     }
 
@@ -1070,6 +1235,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $form_email = $request->from_email;
         }
         $from_email_address = $form_email;
+
+
+        
         if(empty($from_email_address)){
             $integration = Integration::where("master_id", $user->id)
             ->where("provider", Integration::PROVIDER_OUTLOOK)
@@ -1087,10 +1255,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             }
             return Integration::PROVIDER_OUTLOOK;
         }else{
-            $integration = Integration::where("master_id", $user->id)
-            ->where("connected_account", $from_email_address)
+            $integration = Integration::where("connected_account", $from_email_address)
+            ->where(function($q) use ($user) {
+                $q->where("master_id", $user->id)
+                  ->orWhere("master_id", 0); // Company-wide integrations (IMAP/SMTP)
+            })
             ->first();
             
+            if (!$integration) {
+                return "system";
+            }
            
             return $integration->provider;
         }

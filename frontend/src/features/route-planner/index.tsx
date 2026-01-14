@@ -125,7 +125,7 @@ export default function RoutePlanner() {
 
     } catch (error) {
       console.error('Error creating route:', error)
-      setAiInsight('Error creating route. Please try again.')
+      setAiInsight(t('route_planner.error_creating_route_message'))
     } finally {
       setIsCalculating(false)
     }
@@ -145,7 +145,7 @@ export default function RoutePlanner() {
       setAiInsight(insight)
     } catch (error) {
       console.error('Error re-optimizing route:', error)
-      setAiInsight('Error re-optimizing route. Please try again.')
+      setAiInsight(t('route_planner.error_re_optimizing_route_message'))
     } finally {
       setIsCalculating(false)
     }
@@ -164,7 +164,7 @@ export default function RoutePlanner() {
     if (!refLead.lat || !refLead.lng || refLead.lat === 0 || refLead.lng === 0) {
       console.log('Lead has no valid coordinates:', refLead.lat, refLead.lng)
       // Import toast at top of file if not already
-      toast.error('This appointment has no location coordinates. Please ensure the contact has a valid address.')
+      toast.error(t('route_planner.appointment_no_location_coordinates'))
       return
     }
 
@@ -221,7 +221,7 @@ export default function RoutePlanner() {
 
     } catch (error) {
       console.error('Error finding nearby:', error)
-      toast.error('Failed to load nearby contacts')
+      toast.error(t('route_planner.error_loading_nearby_contacts'))
       // Fallback to just appointments if API fails
       const nearby = findNearbyLeads(leadId, filteredLeads, 10)
       setNearbyLeads(nearby)
@@ -292,51 +292,56 @@ export default function RoutePlanner() {
     <>
       <PageHeader>{t("menu.route_planner")}</PageHeader>
       <Main className='h-[calc(100vh-4rem)] overflow-hidden p-0'>
-        <div className='flex flex-col lg:flex-row h-full w-full'>
-          <LeadListPanel
-            leads={filteredLeads}
-            selectedLeads={selectedLeads}
-            currentRoute={currentRoute}
-            aiInsight={aiInsight}
-            onLeadSelect={toggleLeadSelection}
-            onFindNearby={handleFindNearby}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onPlanRoute={handlePlanRoute}
-            onReOptimize={handleReOptimize}
-            onReset={handleReset}
-            onRouteReorder={handleRouteReorder}
-            isCalculating={isCalculating}
-            hoveredLeadId={hoveredLeadId}
-            setHoveredLeadId={setHoveredLeadId}
-            userLocation={userLocation} // Pass dynamic location
-            locationError={locationError} // Pass location error
-            timeFilter={timeFilter}
-            sortBy={sortBy}
-            onTimeFilterChange={setTimeFilter}
-            onSortChange={setSortBy}
-            targetDate={targetDate}
-            onDateChange={setTargetDate}
-            isLoading={isLoading}
-            onLoadRoute={loadSavedRoute}
-            // Nearby props
-            referenceLeadId={referenceLeadId}
-            nearbyLeads={nearbyLeads}
-            showNearbyPanel={showNearbyPanel}
-            isSearchingNearby={isSearchingNearby}
-            onCloseNearbyPanel={handleCloseNearbyPanel}
-            onAddNearbyToRoute={handleAddNearbyToRoute}
-          />
-          <div className='flex-1 min-h-[400px] lg:min-h-0'>
+        <div className="flex flex-col lg:flex-row h-full w-full">
+          {/* Map – TOP on sm, RIGHT on lg */}
+          <div className="order-1 lg:order-2 flex-1 min-h-[400px] lg:min-h-0">
             <MapView
               leads={showNearbyPanel ? nearbyLeads : filteredLeads}
               selectedLeads={selectedLeads}
               currentRoute={currentRoute}
-              userLocation={userLocation} // Pass dynamic location
+              userLocation={userLocation}
               onMarkerClick={handleMarkerClick}
               hoveredLeadId={hoveredLeadId}
               mapType={mapType}
               onMapTypeChange={setMapType}
+            />
+          </div>
+
+          {/* List – BOTTOM on sm, LEFT on lg */}
+          <div className="order-2 lg:order-1">
+            <LeadListPanel
+              leads={filteredLeads}
+              selectedLeads={selectedLeads}
+              currentRoute={currentRoute}
+              aiInsight={aiInsight}
+              onLeadSelect={toggleLeadSelection}
+              onFindNearby={handleFindNearby}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onPlanRoute={handlePlanRoute}
+              onReOptimize={handleReOptimize}
+              onReset={handleReset}
+              onRouteReorder={handleRouteReorder}
+              isCalculating={isCalculating}
+              hoveredLeadId={hoveredLeadId}
+              setHoveredLeadId={setHoveredLeadId}
+            userLocation={userLocation} // Pass dynamic location
+            locationError={locationError} // Pass location error
+              timeFilter={timeFilter}
+              sortBy={sortBy}
+              onTimeFilterChange={setTimeFilter}
+              onSortChange={setSortBy}
+              targetDate={targetDate}
+              onDateChange={setTargetDate}
+              isLoading={isLoading}
+              onLoadRoute={loadSavedRoute}
+            // Nearby props
+              referenceLeadId={referenceLeadId}
+              nearbyLeads={nearbyLeads}
+              showNearbyPanel={showNearbyPanel}
+              isSearchingNearby={isSearchingNearby}
+              onCloseNearbyPanel={handleCloseNearbyPanel}
+              onAddNearbyToRoute={handleAddNearbyToRoute}
             />
           </div>
         </div>

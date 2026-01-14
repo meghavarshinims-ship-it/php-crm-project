@@ -312,8 +312,8 @@ export const getNotes = async (id: number, id_type: string, params?: any) => {
   return data
 }
 
-export const getNotesList = async (id: number, id_type: string, params?: any) => {
-  const { data } = await axios.get(`/notes?${id_type}=${id}`, { params })
+export const getNotesList = async (id: number, id_type: string, lang?: string) => {
+  const { data } = await axios.get(`/notes?${id_type}=${id}`, { params: { lang } })
   return data.data
 }
 

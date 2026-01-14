@@ -151,14 +151,14 @@ export default function UpdateCalendar() {
     <div>
       <Form {...form}>
         <div>
-          <h1 className='text-2xl font-semibold text-gray-900'>
+          <h1 className='text-xl sm:text-2xl font-semibold text-gray-900'>
             {calendarName}
           </h1>
         </div>
         <div className='my-4 w-full border-b border-gray-200' />
 
         <div>
-          <Tabs defaultValue='meeting-details'>
+          <Tabs defaultValue='meeting-details' className='gap-4'>
             <div className='w-full border-b border-gray-200'>
               <TabsList className='flex p-0'>
                 <TabsTrigger
@@ -177,7 +177,7 @@ export default function UpdateCalendar() {
             </div>
             <TabsContent value='meeting-details'>
               <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className='grid grid-cols-2 gap-4'>
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 pr-2'>
                   <div className='relative space-y-2'>
                     <div className='flex gap-2'>
                       <div>
@@ -185,7 +185,7 @@ export default function UpdateCalendar() {
                           <img
                             src={logo}
                             alt='Calendar Logo'
-                            className='h-12 w-12 object-contain'
+                            className='h-17 w-17 object-contain'
                           />
                         )}
                       </div>
@@ -247,7 +247,7 @@ export default function UpdateCalendar() {
                     </div>
                   </div>
 
-                  <div className='col-span-2 space-y-2'>
+                  <div className='sm:col-span-2 space-y-2'>
                     <FormField
                       control={form.control}
                       name='description'
@@ -266,7 +266,7 @@ export default function UpdateCalendar() {
                     />
                   </div>
 
-                  <div className='col-span-2 my-4 border-b border-gray-200' />
+                  <div className='sm:col-span-2 my-4 border-b border-gray-200' />
 
                   <div className='relative space-y-2'>
                     <FormField
@@ -282,7 +282,7 @@ export default function UpdateCalendar() {
                               placeholder={t('calendar.select_team_member')}
                               searchPlaceholder={t('calendar.search_team_members')}
                               emptyMessage={t('calendar.no_team_member_found')}
-                              className='w-full'
+                              className='w-full h-[42px]'
                               onSearch={async (value) => {
                                 setSearchValue(value)
                                 return []
@@ -317,7 +317,7 @@ export default function UpdateCalendar() {
                               </div>
                               <Input
                                 {...field}
-                                className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0'
+                                className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0 h-auto'
                                 disabled
                               />
                             </div>
@@ -327,7 +327,7 @@ export default function UpdateCalendar() {
                       )}
                     />
                   </div>
-                  <div className='col-span-2 mt-4'>
+                  <div className='sm:col-span-2 mt-4'>
                     <FormField
                       control={form.control}
                       name='meeting_colour'
@@ -351,7 +351,7 @@ export default function UpdateCalendar() {
                                   size='icon'
                                   onClick={() => field.onChange(color)}
                                   className={cn(
-                                    'rounded-md transition-all',
+                                    'rounded-md transition-all w-6 sm:w-8 h-6 sm:h-8',
                                     field.value === color
                                       ? 'ring-2 ring-black'
                                       : 'ring-0'
@@ -366,10 +366,9 @@ export default function UpdateCalendar() {
                       )}
                     />
                   </div>
-                  <div className='col-span-2 mt-4 text-right'>
+                  <div className='sm:col-span-2 mt-4 text-right'>
                     <Button
-                      size={'lg'}
-                      className='w-[150px]'
+                      className=''
                       disabled={isUpdating}
                       type='submit'
                     >

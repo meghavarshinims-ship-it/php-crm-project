@@ -7,10 +7,10 @@ export const useListAppointments = (params: {
   start_date?: string
   end_date?: string
 },
-lang?: string) => {
-  console.log(`@appointment-params`, params)
+  lang?: string) => {
   return useQuery({
     queryKey: ['list-appointments', params, lang],
     queryFn: () => listRawAppointments(params, lang),
+    enabled: !!(params.start_date && params.end_date)
   })
 }

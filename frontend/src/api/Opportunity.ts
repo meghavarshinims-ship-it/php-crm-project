@@ -45,7 +45,7 @@ export const updateOpportunity = async (id: number | string, payload: any) => {
 };
 
 export const getContact = async (lang?: string) => {
-  const { data } = await axios.get(`/contacts`, {params: { lang }});
+  const { data } = await axios.get(`/contacts`, { params: { lang } });
   return data.data;
 };
 export const getContactById = async (id: number) => {
@@ -74,22 +74,21 @@ export const searchopportunityEmployees = async (params?: { q?: string, pipeline
   const { data } = await axios.get('/employee-pipeline', { params });
   return data.data;
 };
-export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all" , lang?: string) => {
+export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all", lang?: string) => {
   const { data } = await axios.get(`/opportunity-stages`, {
     params: { pipline_id: pipelineId, limit, lang },
   });
   return data.data;
 };
 
-export const getPipelines = async (params?: any, lang?: string,sort_by = "asc",) => {
+export const getPipelines = async (params?: any, lang?: string) => {
   const { data } = await axios.get(`/piplines`, {
     headers: {
       'Content-Type': 'application/json',
     },
-     params: {
+    params: {
       ...params,
-      lang, 
-      sort_by,
+      lang,
     },
   })
   return data.data
@@ -209,22 +208,21 @@ export const getSources = async (lang?: string) => {
   return data.data;
 }
 
-export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "", }, lang?: string, sort_by = "asc",) => {
+export const getSourcesBySearch = async ({ page = 1, limit = 20, search = "" }, lang?: string) => {
   const { data } = await axios.get(`/lead-sources`, {
     params: {
       page,
       limit,
       name: search,
-      lang,
-      sort_by, 
+      lang
     },
   });
   return data.data;
 };
 
 
-export const getSourcesById = async (id: number) => {
-  const { data } = await axios.get(`/lead-sources/${id}`);
+export const getSourcesById = async (id: number, lang?: string) => {
+  const { data } = await axios.get(`/lead-sources/${id}`, { params: { lang } });
   return data.data;
 }
 

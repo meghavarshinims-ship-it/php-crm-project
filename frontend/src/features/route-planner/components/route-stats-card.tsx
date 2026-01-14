@@ -4,6 +4,7 @@ import { RoutePlan, UserLocation, Lead } from '../types'
 import { useState } from 'react'
 import { exportRouteToPDF, exportToGoogleMaps, exportToAppleMaps } from '../utils/route-export'
 import { calculateEuclideanDistance } from '../utils/distance-calculator'
+import { useTranslation } from 'react-i18next'
 
 interface RouteStatsCardProps {
   route: RoutePlan
@@ -25,7 +26,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
   const hours = Math.floor(estimatedTimeHours)
   const minutes = Math.round((estimatedTimeHours - hours) * 60)
   const timeDisplay = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
-
+  const { t } = useTranslation()
   // Number of stops
   const numberOfStops = route.order.length
 
@@ -102,7 +103,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
             <div className='h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center'>
               <Users className='h-3.5 w-3.5 text-primary' />
             </div>
-            Route Statistics
+            {t("route_planner.route_statistics")}
           </h3>
           <div className='flex items-center gap-2'>
             <button
@@ -137,7 +138,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
             <div className='flex items-center justify-between mb-2'>
               <div className='flex items-center gap-2'>
                 <MapPin className='h-4 w-4 text-primary' />
-                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Distance</span>
+                <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t("route_planner.distance")}</span>
               </div>
               <button
                 onClick={() => setDistanceUnit(distanceUnit === 'km' ? 'miles' : 'km')}
@@ -155,7 +156,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
           <div className='bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Travel Time</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t("route_planner.travel_time")}</span>
             </div>
             <p className='text-2xl font-bold text-slate-900 dark:text-slate-100'>{timeDisplay}</p>
           </div>
@@ -164,7 +165,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
           <div className='bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Users className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Stops</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t("route_planner.stops")}</span>
             </div>
             <p className='text-2xl font-bold text-slate-900 dark:text-slate-100'>{numberOfStops}</p>
           </div>
@@ -173,7 +174,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
           <div className='bg-white dark:bg-slate-800 rounded-lg p-4 border border-slate-200 dark:border-slate-700 shadow-sm'>
             <div className='flex items-center gap-2 mb-2'>
               <Clock className='h-4 w-4 text-primary' />
-              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>Avg/Stop</span>
+              <span className='text-xs font-medium text-slate-600 dark:text-slate-400'>{t("route_planner.avg_per_stop")}</span>
             </div>
             <p className='text-2xl font-bold text-slate-900 dark:text-slate-100'>{avgTimePerStop}m</p>
           </div>
@@ -184,7 +185,7 @@ export function RouteStatsCard({ route, userLocation, leads }: RouteStatsCardPro
           <div className='flex items-center justify-between mb-2'>
             <div className='flex items-center gap-2'>
               <TrendingUp className='h-4 w-4 text-primary' />
-              <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>Efficiency Score</span>
+              <span className='text-sm font-medium text-slate-700 dark:text-slate-300'>{t("route_planner.efficiency_score")}</span>
             </div>
             <span className={`text-2xl font-bold ${getEfficiencyColor(efficiencyScore)}`}>
               {efficiencyScore}%

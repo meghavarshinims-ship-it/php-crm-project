@@ -88,11 +88,11 @@ export function DataTableCursorPagination<TData = any>({
   const isFetching = pageQuery.isFetching || isLoading;
   const page = currentIndex + 1;
   const totalResults = pageQuery.data?.meta.total ?? 0;
-      const { t } = useTranslation()
-  
+  const { t } = useTranslation()
+
 
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between px-2 md:px-4 py-3 text-sm gap-2">
+    <div className="flex flex-col md:flex-row items-center justify-between pr-2 md:pr-4 py-3 text-sm gap-2">
       <div className="flex items-center space-x-2">
         {/* Previous */}
         <Button
@@ -121,11 +121,11 @@ export function DataTableCursorPagination<TData = any>({
           {isFetching ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-           {t('common.loading')}
+              {t('common.loading')}
             </>
           ) : (
             <>
-                {t('common.next')} <ChevronRight className="text-[var(--crm-btn-color)]" />
+              {t('common.next')} <ChevronRight className="text-[var(--crm-btn-color)]" />
             </>
           )}
         </Button>
@@ -134,7 +134,7 @@ export function DataTableCursorPagination<TData = any>({
       {/* Right: showing count or loading */}
       <div className="text-[#64748B] font-semibold">
         {pageQuery.isLoading ? (
-            t('common.loading')
+          t('common.loading')
         ) : pageQuery.data ? (
           <>
             {t('common.showing')} {(page - 1) * 10 + 1} -{" "}

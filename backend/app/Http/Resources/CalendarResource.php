@@ -23,6 +23,43 @@ class CalendarResource extends JsonResource
     {
         $translate = $request->get('translation', false);
         $lang = $request->get('lang', 'en');
+        $view = $request->get('view', 'detail');
+
+        if ($view === 'dropdown') {
+            return [
+                'id' => $this->id,
+                'name' => $translate
+                    ? DynamicTranslator::auto_translate($this->name, $lang)
+                    : $this->name,
+            ];
+        }
+
+        if ($view === 'list') {
+            return [
+                'id' => $this->id,
+                'name' => $translate
+                    ? DynamicTranslator::auto_translate($this->name, $lang)
+                    : $this->name,
+                
+                'duration' => !empty($this->meeting_duration)
+                    ? ($translate 
+                        ? DynamicTranslator::auto_translate($this->formatMeetingDuration($this->meeting_duration)['display_value'], $lang) 
+                        : $this->formatMeetingDuration($this->meeting_duration)['display_value'])
+                    : null,
+
+                'type' => $translate
+                    ? DynamicTranslator::auto_translate($this->type, $lang)
+                    : $this->type,
+
+                'status' => $this->status,
+
+                'date_updated' => $this->updated_at
+                    ? Carbon::parse($this->updated_at)
+                        ->locale($lang)
+                        ->translatedFormat('F d, Y')
+                    : null,
+            ];
+        }
 
         // Timezone logic (unchanged)
         $timezone = null;

@@ -1,4 +1,4 @@
-import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { CirclePlus, MoreVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -141,7 +141,7 @@ export function NumbersTable() {
         {Number(data[0]?.code) !== 400 ? (
         <BuyNumberDialog onSuccess={handleReload}>
           <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
-            <span className="text-xl"><Plus /></span> {t('phone.buy_phone_number')}
+            <span className="text-xl"><CirclePlus /></span> {t('phone.buy_phone_number')}
           </Button>
         </BuyNumberDialog>
         ) : ''
@@ -207,7 +207,7 @@ export function NumbersTable() {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon">
-                        <MoreHorizontal className="h-4 w-4" />
+                        <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-40">
@@ -217,10 +217,10 @@ export function NumbersTable() {
                           setSelectedNumber(item.phoneNumber);
                           setOpenDelete(true);
                         }}
-                        className="text-destructive"
+                        className="text-muted-foreground"
                       >
-                        <Trash2 className="w-5 h-5" />
-                        <span className="text-md font-bold ml-2">{t('phone.delete')}</span>
+                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-md font-bold">{t('phone.delete')}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -162,7 +162,7 @@ export const getEmployeeColumns = ({
                         onStatusChangeSuccess?.(emp.id, newStatus);
                         toast.success(
                             newStatus === "Inactive"
-                                ? "Employee inactivated successfully"
+                                ? "Employee deactivated successfully"
                                 : "Employee activated successfully",
                             { duration: 3000 }
                         );
@@ -223,7 +223,7 @@ export const getEmployeeColumns = ({
                                                 ) : (
                                                     <Check className="w-5 h-5 text-muted-foreground" />
                                                 )}
-                                                {status === "active" ? t("common.inactivate") : t("common.activate")}
+                                                {status === "active" ? t("phone.deactivate") : t("common.activate")}
                                             </button>
                                         )}
 
@@ -231,11 +231,11 @@ export const getEmployeeColumns = ({
                                             <DialogContent className="sm:max-w-[425px]">
                                                 <DialogHeader>
                                                     <DialogTitle>
-                                                        {status === "active" ? t("common.inactivate") : t("common.activate")} {t("common.employee")}
+                                                        {status === "active" ? t("phone.deactivate") : t("common.activate")} {t("common.employee")}
                                                     </DialogTitle>
                                                     <DialogDescription>
                                                         {t("common.are_you_sure_u_want_to")}{" "}
-                                                        {status === "active" ? t("common.inactivate") : t("common.activate")}{" "}
+                                                        {status === "active" ? t("phone.deactivate") : t("common.activate")}{" "}
                                                         {emp.first_name} {emp.last_name}?
                                                     </DialogDescription>
                                                 </DialogHeader>
@@ -253,10 +253,10 @@ export const getEmployeeColumns = ({
                                                         {loading ? (
                                                             <>
                                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                {status === "active" ? t("common.inactivating") : t("common.activating")}
+                                                                {status === "active" ? t("reseller.deactivate.loading") : t("common.activating")}
                                                             </>
                                                         ) : (
-                                                            status === "active" ? t("common.inactivate") : t("common.activate")
+                                                            status === "active" ? t("phone.deactivate") : t("common.activate")
                                                         )}
                                                     </Button>
                                                 </DialogFooter>

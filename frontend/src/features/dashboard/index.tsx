@@ -279,37 +279,37 @@ export default function Dashboard() {
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
   const [selectedPipeline, setSelectedPipeline] = useState<string>("all");
 
-    // Async pipeline search state
-    const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
-    const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
+  // Async pipeline search state
+  const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
+  const [isSearchingPipelines, setIsSearchingPipelines] = useState(false);
 
-    // Initialize search results
-    useEffect(() => {
-      if (pipelineData) {
-        const options = pipelineData.map((p) => ({ label: truncate(p.name), value: p.id.toString() }));
-        // Add "All" option if getting data from this source, but specific options are handled in render
-         setPipelineSearchResults([
-           { label: t('common.all'), value: "all" },
-           ...options
-         ]);
-      }
-    }, [pipelineData, t]);
+  // Initialize search results
+  useEffect(() => {
+    if (pipelineData) {
+      const options = pipelineData.map((p) => ({ label: truncate(p.name), value: p.id.toString() }));
+      // Add "All" option if getting data from this source, but specific options are handled in render
+      setPipelineSearchResults([
+        { label: t('common.all'), value: "all" },
+        ...options
+      ]);
+    }
+  }, [pipelineData, t]);
 
-    const handlePipelineSearch = useCallback(async (query: string) => {
-      setIsSearchingPipelines(true);
-      try {
-        const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
-        const options = res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
-        setPipelineSearchResults([
-           { label: t('common.all'), value: "all" },
-           ...options
-        ]);
-      } catch (error) {
-        console.error("Failed to search pipelines", error);
-      } finally {
-        setIsSearchingPipelines(false);
-      }
-    }, [i18n.language, t]);
+  const handlePipelineSearch = useCallback(async (query: string) => {
+    setIsSearchingPipelines(true);
+    try {
+      const res = await getPipelines({ name: query, limit: 10 }, i18n.language);
+      const options = res.map((p: any) => ({ label: truncate(p.name), value: p.id.toString() }));
+      setPipelineSearchResults([
+        { label: t('common.all'), value: "all" },
+        ...options
+      ]);
+    } catch (error) {
+      console.error("Failed to search pipelines", error);
+    } finally {
+      setIsSearchingPipelines(false);
+    }
+  }, [i18n.language, t]);
 
   const [salesPipeline, setSalesPipeline] = useState<SalesPipelineData>({
     data: [],
@@ -383,6 +383,28 @@ export default function Dashboard() {
 
   const handleSelectFromTR = (date: Date | undefined) => {
     if (!date) return;
+
+    const startYear = date.getFullYear();
+    const currentYear = new Date().getFullYear();
+
+    // Check if existing End Date is valid for this Start Date
+    // logic: if existing End Date is in the SAME year as new Start Date AND >= new Start Date, keep it.
+    let shouldUpdateEndDate = true;
+    if (toDateTR) {
+      const endYear = toDateTR.getFullYear();
+      if (endYear === startYear && toDateTR >= date) {
+        shouldUpdateEndDate = false;
+      }
+    }
+
+    if (shouldUpdateEndDate) {
+      if (startYear < currentYear) {
+        setTRToDate(new Date(startYear, 11, 31));
+      } else {
+        setTRToDate(new Date());
+      }
+    }
+
     setTRFromDate(date);
     setfromDateTROpen(false);
   };
@@ -1060,27 +1082,27 @@ export default function Dashboard() {
                             name="type"
                             render={({ field }) => (
                               <FormItem>
-                                
-                                 <SearchableSelect
-                                    value={field.value}
-                                    onValueChange={(val) => {
-                                      const newValue = val === '' ? 'all' : val;
-                                      field.onChange(newValue);
-                                      setSelectedPipeline(newValue);
-                                    }}
-                                    onSearch={handlePipelineSearch}
-                                    searchResults={pipelineSearchResults}
-                                    isLoading={isSearchingPipelines}
-                                    options={[
-                                        { label: t('common.all'), value: "all" },
-                                        ...pipelineData.map((p:any) => ({
-                                            label: truncate(p.name),
-                                            value: p.id.toString(),
-                                        }))
-                                    ]}
-                                    placeholder={t("common.all")}
-                                    searchPlaceholder={t("common.search_pipeline")}
-                                    className="w-[150px] lg:w-[130px] bg-white"
+
+                                <SearchableSelect
+                                  value={field.value}
+                                  onValueChange={(val) => {
+                                    const newValue = val === '' ? 'all' : val;
+                                    field.onChange(newValue);
+                                    setSelectedPipeline(newValue);
+                                  }}
+                                  onSearch={handlePipelineSearch}
+                                  searchResults={pipelineSearchResults}
+                                  isLoading={isSearchingPipelines}
+                                  options={[
+                                    { label: t('common.all'), value: "all" },
+                                    ...pipelineData.map((p: any) => ({
+                                      label: truncate(p.name),
+                                      value: p.id.toString(),
+                                    }))
+                                  ]}
+                                  placeholder={t("common.all")}
+                                  searchPlaceholder={t("common.search_pipeline")}
+                                  className="w-[150px] lg:w-[130px] 2xl:w-[240px] bg-white"
                                 />
 
                                 <FormMessage />

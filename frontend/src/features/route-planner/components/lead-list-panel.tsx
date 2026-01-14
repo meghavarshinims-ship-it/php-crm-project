@@ -7,7 +7,7 @@ import { RouteSummaryCard } from './route-summary-card'
 import { RotateCcw, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
-import { format, addDays, subDays } from 'date-fns'
+import { format, addDays, subDays, Locale } from 'date-fns'
 import ViewScheduleModal from '@/features/calendar-event-v2/components/ViewScheduleModal'
 import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -30,6 +30,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useTranslation } from 'react-i18next'
+import { enUS, es, fr, ptBR, hi, arSA } from 'date-fns/locale'
 
 interface LeadListPanelProps {
   leads: Lead[]
@@ -148,6 +150,7 @@ export function LeadListPanel({
   const referenceLead = referenceLeadId ? leads.find(l => l.id === referenceLeadId) || null : null
   const [viewAppointmentId, setViewAppointmentId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { t, i18n} = useTranslation()
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -155,6 +158,9 @@ export function LeadListPanel({
     })
   )
 
+ const DATE_LOCALES: Record<string, Locale> = {en: enUS, es: es, fr: fr, pt: ptBR, hi: hi, ar: arSA}
+
+  const currentLocale = DATE_LOCALES[i18n.language] || enUS
   // Filter and sort leads
   let filteredLeads = leads
 
@@ -227,24 +233,24 @@ export function LeadListPanel({
                   onClick={onCloseNearbyPanel}
                 >
                   <ChevronLeft className="h-4 w-4 mr-1" />
-                  Back to Appointments
+                  {t("route_planner.back_to_appointments")}
                 </Button>
                 <div>
                   <h1 className='text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2'>
-                    Nearby Results
+                    {t("route_planner.nearby_results")}
                     <span className="text-sm font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
                       {nearbyLeads.length}
                     </span>
                   </h1>
                   <p className='text-xs text-slate-500 mt-1'>
-                    Near {referenceLead?.name || 'Selected Location'}
+                    {t("route_planner.near")} {referenceLead?.name || 'Selected Location'}
                   </p>
                 </div>
               </div>
             ) : (
               <div className='mb-2'>
-                <h1 className='text-xl sm:text-[18px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3'>
-                  {format(targetDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') ? "Today's Appointments" : "Scheduled Appointments"}
+                <h1 className='text-xl sm:text-[18px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-3 mt-4 md:mt-0 [@media(min-width:768px)_and_(max-width:1024px)]:mt-4'>
+                  {format(targetDate, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') ? t("route_planner.today_appointments") : t("route_planner.scheduled_appointments")}
                 </h1>
 
                 {/* Date Selector */}
@@ -265,7 +271,9 @@ export function LeadListPanel({
                         className='h-8 px-3 flex items-center gap-2 border-slate-200 dark:border-slate-700 font-medium text-xs rounded-lg'
                       >
                         <CalendarIcon className='h-3.5 w-3.5 text-primary' />
-                        {format(targetDate, 'MMM dd, yyyy')}
+                        {format(targetDate, 'MMM dd, yyyy', {
+                          locale: currentLocale,
+                        })}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className='w-auto p-0' align='start'>
@@ -288,15 +296,15 @@ export function LeadListPanel({
                   </Button>
                 </div>
                 <p className='text-xs text-slate-500 dark:text-slate-400 mt-3 font-medium'>
-                  Organize your route effectively
+                  {t("route_planner.organize_your_route_effectively")}
                 </p>
               </div>
             )}
           </div>
 
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="appointments">Appointments</TabsTrigger>
-            <TabsTrigger value="saved">Planned Routes</TabsTrigger>
+            <TabsTrigger value="appointments">{t("common.appointments")}</TabsTrigger>
+            <TabsTrigger value="saved">{t("route_planner.planned_routes")}</TabsTrigger>
           </TabsList>
         </div>
 
@@ -306,7 +314,7 @@ export function LeadListPanel({
             <SearchBar
               value={searchQuery}
               onChange={onSearchChange}
-              placeholder="Search contacts or addresses..."
+              placeholder={t("route_planner.search_contacts_or_addresses")}
             />
           </div>
 
@@ -331,11 +339,11 @@ export function LeadListPanel({
                   {isCalculating || isSubmitting ? (
                     <span className='flex items-center gap-2.5'>
                       <span className='h-5 w-5 border-2.5 border-white border-t-transparent rounded-full animate-spin'></span>
-                      <span>{isSubmitting ? 'Starting...' : 'Calculating route...'}</span>
+                      <span>{isSubmitting ? t("route_planner.starting") : t("route_planner.calculating_route")}</span>
                     </span>
                   ) : (
                     <span className='flex items-center justify-center gap-2.5'>
-                      <span>Plan Route</span>
+                      <span>{t("route_planner.plan_route")}</span>
                       {selectedLeads.length > 0 && (
                         <span className='px-2.5 py-0.5 bg-white/20 rounded-full text-sm font-bold'>
                           {selectedLeads.length}
@@ -347,7 +355,7 @@ export function LeadListPanel({
                 {/* Error Tooltip */}
                 {!!locationError && (
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-destructive text-destructive-foreground text-xs rounded-md shadow-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                    Location access required: {locationError}
+                    {t("route_planner.location_access_required")} {locationError}
                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-destructive"></div>
                   </div>
                 )}
@@ -357,7 +365,7 @@ export function LeadListPanel({
                 <div className='flex items-center justify-center gap-2 pt-1'>
                   <div className='h-1 w-1 rounded-full bg-slate-400'></div>
                   <p className='text-xs text-slate-500 dark:text-slate-400 font-medium'>
-                    Select leads to generate optimized path
+                    {t("route_planner.select_leads_to_generate_optimized_path")}
                   </p>
                   <div className='h-1 w-1 rounded-full bg-slate-400'></div>
                 </div>
@@ -367,7 +375,7 @@ export function LeadListPanel({
                   <div className='flex items-center justify-center gap-1.5 pt-1'>
                     <div className='h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse'></div>
                     <p className='text-xs text-emerald-600 dark:text-emerald-400 font-medium'>
-                      {selectedLeads.length} {selectedLeads.length === 1 ? 'lead' : 'leads'} selected
+                      {selectedLeads.length} {selectedLeads.length === 1 ? t("route_planner.lead") : t("route_planner.leads")} {t("common.selected")}
                     </p>
                   </div>
                 )}
@@ -380,7 +388,7 @@ export function LeadListPanel({
                     className='w-fit text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                   >
                     <RotateCcw className='h-4 w-4 mr-1' />
-                    Reset
+                    {t("common.reset")}
                   </Button>
                 )}
               </div>
@@ -401,9 +409,9 @@ export function LeadListPanel({
                     onChange={(e) => onTimeFilterChange(e.target.value as 'all' | 'morning' | 'afternoon')}
                     className='w-full appearance-none bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-lg px-3 py-2 pr-8 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none'
                   >
-                    <option value='all'>All Times</option>
-                    <option value='morning'>Morning</option>
-                    <option value='afternoon'>Afternoon</option>
+                    <option value='all'>{t("route_planner.all_times")}</option>
+                    <option value='morning'>{t("route_planner.morning")}</option>
+                    <option value='afternoon'>{t("route_planner.afternoon")}</option>
                   </select>
                   <div className='absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none'>
                     <svg className='h-4 w-4 text-slate-400' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -424,9 +432,9 @@ export function LeadListPanel({
                     onChange={(e) => onSortChange(e.target.value as 'default' | 'time' | 'name')}
                     className='w-full appearance-none bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 hover:border-primary/50 dark:hover:border-primary/50 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-lg px-3 py-2 pr-8 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none'
                   >
-                    <option value='default'>Default</option>
-                    <option value='time'>Sort by Time</option>
-                    <option value='name'>Sort by Name</option>
+                    <option value='default'>{t("route_planner.default")}</option>
+                    <option value='time'>{t("route_planner.sort_by_time")}</option>
+                    <option value='name'>{t("route_planner.sort_by_name")}</option>
                   </select>
                   <div className='absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none'>
                     <svg className='h-4 w-4 text-slate-400' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
@@ -456,16 +464,16 @@ export function LeadListPanel({
               {isLoading ? (
                 <div className='py-20 flex flex-col items-center justify-center text-slate-400'>
                   <Loader2 className='h-8 w-8 animate-spin mb-3 text-primary/60' />
-                  <p className='text-sm font-medium'>Fetching appointments...</p>
+                  <p className='text-sm font-medium'>{t("route_planner.fetching_appointments")}</p>
                 </div>
               ) : displayLeads.length === 0 ? (
                 <div className='py-3 flex flex-col items-center justify-center text-center'>
                   <div className='h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4'>
                     <CalendarIcon className='h-8 w-8 text-slate-300 dark:text-slate-600' />
                   </div>
-                  <h3 className='text-slate-900 dark:text-slate-100 font-semibold mb-1'>No appointments found</h3>
+                  <h3 className='text-slate-900 dark:text-slate-100 font-semibold mb-1'>{t("route_planner.no_appointments_found")}</h3>
                   <p className='text-sm text-slate-500 dark:text-slate-400 max-w-[200px]'>
-                    There are no scheduled appointments for this date.
+                    {t("route_planner.no_appointments_found_message")}
                   </p>
                 </div>
               ) : currentRoute ? (

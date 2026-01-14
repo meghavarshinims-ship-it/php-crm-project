@@ -1,6 +1,7 @@
 import { Lead, UserLocation, RoutePlan } from '../types'
 import { optimizeRoute } from '../utils/route-optimizer'
 import { optimizeRouteWithAI } from '../utils/ai-optimizer'
+import { t } from 'i18next';
 
 /**
  * Hook for route optimization
@@ -23,7 +24,7 @@ export function useRouteOptimization() {
         const route = optimizeRoute(userLocation, leads, selectedLeadIds)
         return {
           route,
-          insight: 'Optimization service unavailable. Using standard order.',
+          insight: t("route_planner.optimization_service_unavailable"),
         }
       }
     } else {
@@ -31,7 +32,7 @@ export function useRouteOptimization() {
       const route = optimizeRoute(userLocation, leads, selectedLeadIds)
       return {
         route,
-        insight: 'Optimization service unavailable. Using standard order.',
+        insight: t("route_planner.optimization_service_unavailable"),
       }
     }
   }

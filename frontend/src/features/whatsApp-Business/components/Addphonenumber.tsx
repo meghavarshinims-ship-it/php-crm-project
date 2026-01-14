@@ -171,7 +171,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                 setOpen(isOpen);
             }}
         >
-            <DialogContent className="max-w-[400px]  rounded-xl">
+            <DialogContent className="w-[95vw] max-w-[400px]  rounded-xl bg-white p-3 sm:p-6">
                 {loading ? <AddPhoneNumberSkeleton /> :
                     (<>
                         <DialogHeader>
@@ -209,7 +209,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                     className="w-full border rounded-lg px-3 py-2 text-sm font-semibold"
                     maxLength={40}
                 /> */}
-                        <label className="text-gray-700 text-sm font-semibold border border-gray-300 rounded-lg px-3 py-2 block">
+                        <label className="text-gray-700 text-sm font-semibold border border-gray-300 rounded-md px-3 py-2 block">
                             SkAD IT SOLUTIONS LLC
                         </label>
 
@@ -222,7 +222,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                                 value={phoneNumber}
                                 onChange={setPhoneNumber}
                                 // inputClass={`w-full border ${error ? "border-red-500" : "border-gray-300"} rounded-lg pl-10 pr-3 py-2 text-base`}
-                                inputClass="flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90"
+                                inputClass="flex items-center border border-gray-300 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90"
                                 buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
                                 dropdownClass="overflow-auto top-8"
                                 // dropdownClass="z-50"
@@ -242,7 +242,7 @@ const AddPhoneNumberDialog: React.FC<any> = ({ open, setOpen, onSuccess }: any) 
                                 </Button>
                             </DialogClose>
                             <Button
-                                className="bg-[#2970FF] text-white px-6 py-2 rounded-lg font-semibold"
+                                className="bg-[var(--crm-btn-color)] text-white px-6 py-2 rounded-md font-semibold"
                                 onClick={handleVerify}
                             >
                                 {t('whatsapp.proceed_to_verify')}

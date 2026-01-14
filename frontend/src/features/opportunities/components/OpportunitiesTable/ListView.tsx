@@ -5,10 +5,10 @@ import TableToolbar from './TableToolbar'
 import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
-import { getCurrentEmployee, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData } from '@/api/Opportunity'
+import { getCurrentEmployee, getOpportunityByPage, getPipelineByPage } from '@/api/Opportunity'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
-import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
-import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 import { useQueryClient } from '@tanstack/react-query';
@@ -19,16 +19,16 @@ export function ListViewSkeleton() {
     return (
         <div className="space-y-4 animate-pulse">
             {/* Toolbar */}
-            <div className="flex justify-between items-center">
+            {/* <div className="flex justify-between items-center">
                 <div className="h-6 w-40 bg-gray-200 rounded" />
                 <div className="h-6 w-20 bg-gray-200 rounded" />
-            </div>
+            </div> */}
 
             {/* Table */}
             <div className="border rounded-lg overflow-hidden">
                 {/* Table Header */}
                 <div className="flex justify-between bg-gray-50 p-3">
-                    {Array.from({ length: 4 }).map((_, i) => (
+                    {Array.from({ length: 5 }).map((_, i) => (
                         <div
                             key={i}
                             className="h-4 w-24 bg-gray-200 rounded"
@@ -37,12 +37,12 @@ export function ListViewSkeleton() {
                 </div>
 
                 {/* Table Rows */}
-                {Array.from({ length: 6 }).map((_, rowIdx) => (
+                {Array.from({ length: 12 }).map((_, rowIdx) => (
                     <div
                         key={rowIdx}
-                        className="flex justify-between items-center p-3 border-t"
+                        className="flex justify-between items-center p-4 border-t"
                     >
-                        {Array.from({ length: 4 }).map((_, colIdx) => (
+                        {Array.from({ length: 5 }).map((_, colIdx) => (
                             <div
                                 key={colIdx}
                                 className="h-4 w-24 bg-gray-200 rounded"
@@ -53,7 +53,7 @@ export function ListViewSkeleton() {
             </div>
 
             {/* Pagination */}
-            <div className="flex justify-between items-center mt-3">
+            {/* <div className="flex justify-between items-center mt-3">
                 <div className="h-4 w-32 bg-gray-200 rounded" />
                 <div className="flex gap-2">
                     {Array.from({ length: 3 }).map((_, i) => (
@@ -63,7 +63,7 @@ export function ListViewSkeleton() {
                         />
                     ))}
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 }
@@ -96,13 +96,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
-    const { i18n , t} = useTranslation();
+    const { i18n, t } = useTranslation();
     // Page and metadata state
     const [page, setPage] = useState(1);
-    const [metaData, setMetaData] = useState<{
-        meta: any;
-        links: any;
-    } | null>(null);
+
+    const [isPaginationLoading, setIsPaginationLoading] = useState(false);
 
     const queryClient = useQueryClient();
 
@@ -161,6 +159,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
             }
         }
 
+        // Handle limit
+        if (currentFilters?.limit) {
+            params.limit = currentFilters.limit;
+        }
+
         return params;
     }, []);
 
@@ -216,6 +219,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
             }
         }
 
+        // Handle limit
+        if (currentFilters?.limit) {
+            params.limit = currentFilters.limit;
+        }
+
         return params;
     }, []);
 
@@ -233,6 +241,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
 
     // ✅ Only fetch on initial load
     useEffect(() => {
+        // ✅ Only fetch on initial load
         const initializeData = async () => {
             setLoading(true);
             try {
@@ -300,7 +309,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         columns: opportunitiesColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+        manualPagination: true,
     })
 
     const pipTable = useReactTable({
@@ -308,7 +317,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         columns: pipelineColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+        manualPagination: true,
     })
 
     if (loading) {
@@ -321,8 +330,9 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                         <CardContent className="p-0">
-
-                            {opportunitiesData.length === 0 ? (
+                            {isPaginationLoading ? (
+                                <ListViewSkeleton />
+                            ) : opportunitiesData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                     <p className="text-sm mt-2">{t("opportunity.add_opportunity.no_opportunities_found")}</p>
                                 </div>
@@ -334,41 +344,18 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                     <DataTableNewPagination
                         table={oppTable}
                         page={page}
-                        setPage={(p) => {
-                            setPage(p);
-                            // ✅ Invalidate current page query
-                            queryClient.invalidateQueries({
-                                queryKey: ["opportunities", "page", p, oppFilters , i18n.language],
-                            });
-                            // ✅ Prefetch next page
-                            const lastPage = metaData?.meta?.last_page ?? 1;
-                            if (p < lastPage) {
-                                queryClient.prefetchQuery({
-                                    queryKey: ["opportunities", "page", p + 1, oppFilters, i18n.language],
-                                    queryFn: () => {
-                                        const params = buildOpportunityParams(oppFilters);
-                                        return getOpportunityByPage(p + 1, params, i18n.language);
-                                    },
-                                });
-                            }
-                        }}
-                        fetchMeta={async (currentFilters) => {
-                            const params = buildOpportunityParams(currentFilters);
-                            const res = await getOpportunityMetaData(params, i18n.language);
-                            if (res?.meta) {
-                                setMetaData({ meta: res.meta, links: res.links });
-                            }
-                            return res as MetaShape;
-                        }}
+                        setPage={setPage}
+                        onLoadingChange={setIsPaginationLoading}
+                        usePageMeta={true}
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
-                                const res = await getOpportunityByPage(p, params, i18n.language);
-                                setOpportunities(res);
+                                const res: any = await getOpportunityByPage(p, params, i18n.language);
+                                setOpportunities(res.data);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching opportunities page:', error);
-                                return [];
+                                return { data: [], meta: null, links: null };
                             }
                         }}
                         moduleKey="opportunities"
@@ -379,7 +366,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 <>
                     <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
+                            <TableToolbar type="pipeline" setViewValue={setViewValue} />
                             {pipelineData.length === 0 ? (
                                 <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     <EmptyCardState
@@ -407,41 +394,18 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                     <DataTableNewPagination
                         table={pipTable}
                         page={page}
-                        setPage={(p) => {
-                            setPage(p);
-                            // ✅ Invalidate current page query
-                            queryClient.invalidateQueries({
-                                queryKey: ["pipeline", "page", p, pipFilters, i18n.language],
-                            });
-                            // ✅ Prefetch next page
-                            const lastPage = metaData?.meta?.last_page ?? 1;
-                            if (p < lastPage) {
-                                queryClient.prefetchQuery({
-                                    queryKey: ["pipeline", "page", p + 1, pipFilters, i18n.language],
-                                    queryFn: () => {
-                                        const params = buildPipelineParams(pipFilters);
-                                        return getPipelineByPage(p + 1, params, i18n.language);
-                                    },
-                                });
-                            }
-                        }}
-                        fetchMeta={async (currentFilters) => {
-                            const params = buildPipelineParams(currentFilters);
-                            const res = await getPipelineMetaData(params, i18n.language);
-                            if (res?.meta) {
-                                setMetaData({ meta: res.meta, links: res.links });
-                            }
-                            return res as MetaShape;
-                        }}
+                        setPage={setPage}
+                        onLoadingChange={setIsPaginationLoading}
+                        usePageMeta={true}
                         fetchPage={async (p: number, currentFilters) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);
-                                const res = await getPipelineByPage(p, params);
-                                setPipelineData(res);
+                                const res: any = await getPipelineByPage(p, params);
+                                setPipelineData(res.data);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching pipeline page:', error);
-                                return [];
+                                return { data: [], meta: null, links: null };
                             }
                         }}
                         moduleKey="pipeline"

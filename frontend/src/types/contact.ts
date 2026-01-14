@@ -49,6 +49,7 @@ export interface Contact {
   dob: string | null
   source: string
   source_url: string
+  custom_fields?: Record<string, any>
 }
 export interface FormattedContact {
   id: number
@@ -117,7 +118,7 @@ export interface RawContact {
   formatted_agent_assign_date: string | null
   agent: any
   pipline: any
-  dob:string | null
+  dob: string | null
 
   socialReference: {
     id: number
@@ -199,30 +200,7 @@ export type PaginationLink = {
   active: boolean
 }
 
-
 export type PaginatedResponseMeta = {
   meta: PaginationMeta
   links: PaginationLink[]
-}
-
-export interface ContactList {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string | null;
-  phone_no: string | null;
-  home_phone_no: string | null;
-  office_no: string | null;
-  status: string | null;
-  priority: string;
-  profile: string | null;
-  formatted_created_at: string;
-  formatted_last_contacted_at: string | null;
-  agent: {
-    id: number;
-    first_name: string;
-    last_name: string | null;
-    profile_picture: string | null;
-  } | null;
-  tags: any[];
 }

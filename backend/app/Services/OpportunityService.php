@@ -297,17 +297,20 @@ class OpportunityService
                 'value' => $revenueByMonth->get($month, 0),
             ]);
 
-             $currentMonthNum = Carbon::now()->month;
+            $currentDate = Carbon::now();
+            $currentMonthNum = $currentDate->month;
+            $currentYear = $currentDate->year;
+            $queriedYear = $startDate->year;
     
-            $chartData = $chartData->map(function ($item, $index) use ($currentMonthNum) {
-            $monthPosition = $index + 1; // 1 = Jan, 12 = Dec
+            $chartData = $chartData->map(function ($item, $index) use ($currentMonthNum, $currentYear, $queriedYear) {
+                $monthPosition = $index + 1; // 1 = Jan, 12 = Dec
 
-          
-            if ($monthPosition > $currentMonthNum) {
-                $item['value'] = null; // 🚀 stop line after current month
-            }
-            return $item;
-        });
+                // Only stop line after current month if we are in the Current Year
+                if ($queriedYear == $currentYear && $monthPosition > $currentMonthNum) {
+                    $item['value'] = null; 
+                }
+                return $item;
+            });
 
             return response()->json([
                 'data' => $chartData,

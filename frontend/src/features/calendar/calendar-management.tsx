@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from '@tanstack/react-router'
 import { Archive, ArchiveRestore, Check, Copy, LoaderCircle, MoreVertical, Search, Share2, Trash2, X } from 'lucide-react'
 import showEmptyIconCalender from '@/assets/calender_management.svg'
@@ -28,11 +27,10 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
-import { listCalendar } from './api/list-calendar'
 import { useTranslation } from 'react-i18next'
 
 export default function CalendarManagement() {
-  const { t , i18n} = useTranslation()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
   const { identifier } = useParams({
     from: '/$identifier/_authenticated/calendar/',
@@ -45,8 +43,8 @@ export default function CalendarManagement() {
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
+  const [currentPageSize, setCurrentPageSize] = useState(10)
   const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
-  const queryClient = useQueryClient()
 
   const handleSelectCalendar = (id: number, checked: boolean) => {
     if (checked) {
@@ -58,9 +56,10 @@ export default function CalendarManagement() {
 
   const minimalTable = {
     getState: () => ({
-      pagination: { pageIndex: currentPage - 1, pageSize: 10 },
+      pagination: { pageIndex: currentPage - 1, pageSize: currentPageSize },
     }),
     setPageIndex: (index: number) => setCurrentPage(index + 1),
+    setPageSize: (size: number) => setCurrentPageSize(size),
     getCanPreviousPage: () => currentPage > 1,
     getCanNextPage: () =>
       currentPage < (listCalenderResponse?.meta?.last_page ?? 1),
@@ -93,7 +92,7 @@ export default function CalendarManagement() {
   const { data: listCalenderResponse, isLoading: loadingCalendars, isFetching: isFetchingCalendars } =
     useListCalendars({
       page: currentPage,
-      limit: 10,
+      limit: currentPageSize,
       team_member_id: ownedByFilter === 'All' ? undefined : ownedByFilter,
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
@@ -141,11 +140,11 @@ export default function CalendarManagement() {
   // const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className='min-h-screen bg-gray-50 p-2'>
+    <div className='min-h-screen  p-2'>
       <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
-          <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:gap-4'>
+          <div className='flex flex-row flex-wrap gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:gap-4'>
             {/* Search */}
             <div className='relative w-full sm:w-80'>
               <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
@@ -161,6 +160,7 @@ export default function CalendarManagement() {
             <FilterDropdown
               label={t('calendar.status')}
               value={statusFilter}
+              className='w-full sm:w-auto'
               onValueChange={setStatusFilter}
               options={[
                 { value: 'All', label: t('calendar.all') },
@@ -173,13 +173,13 @@ export default function CalendarManagement() {
             <FilterDropdown
               label={t('calendar.type')}
               value={typeFilter}
+              className='w-full sm:w-auto'
               onValueChange={setTypeFilter}
               options={[
                 { value: 'All', label: t('calendar.all') },
                 { value: 'Personal', label: t('calendar.personal') },
                 { value: 'Event', label: t('calendar.event') },
               ]}
-              className='w-full sm:w-44'
             />
 
             {/* Owned By Filter */}
@@ -189,7 +189,7 @@ export default function CalendarManagement() {
               placeholder={t('calendar.select_team_member')}
               searchPlaceholder={t('calendar.search_team_members')}
               emptyMessage={t('calendar.no_team_member_found')}
-              className='w-60'
+              className='w-full sm:w-60'
               onSearch={async (value) => {
                 setSearchValue(value)
                 return []
@@ -210,7 +210,7 @@ export default function CalendarManagement() {
                 variant='ghost'
                 size='sm'
                 onClick={clearFilters}
-                className='w-full text-gray-600 hover:text-gray-900 sm:w-auto'
+                className='w-full text-gray-600 hover:text-gray-900 sm:w-auto justify-end sm:justify-center'
               >
                 <X className='mr-1 h-4 w-4' />
                 {t('calendar.clear_filter')}
@@ -230,7 +230,7 @@ export default function CalendarManagement() {
         <div className='rounded-lg bg-white shadow'>
           <div className='overflow-x-auto'>
             <table className='w-full'>
-              <thead className='border-b bg-gray-50'>
+              <thead className='border-b hover:bg-[#E7EBF5] bg-[#F3F4F8]'>
                 <tr>
                   <th className='w-12 px-4 py-3'>
                     <Checkbox
@@ -381,50 +381,20 @@ export default function CalendarManagement() {
             <DataTableNewPagination
               table={minimalTable as any}
               page={currentPage}
-              setPage={(p) => {
-                setCurrentPage(p)
-                const lastPage = listCalenderResponse?.meta?.last_page ?? 1
-                if (p < lastPage) {
-                  queryClient.prefetchQuery({
-                    queryKey: ['calendars', 'page', p + 1, filters], // ✅ Add filters
-                    queryFn: async () => {
-                      // If you have an API function for calendars, use it here
-                      // return await getCalendarsByPage(p + 1, filters);
-                      return []
-                    },
-                  })
-                }
-              }}
-              fetchMeta={async (filters) => {
-                return listCalendar({
-                  page: 1,
-                  limit: 10,
-                  status: filters?.status,
-                  type: filters?.type,
-                  team_member: filters?.ownedBy,
-                  custom_url: filters?.search,
-                })
-              }}
-              fetchPage={async (p, filters) => {
-                return listCalendar({
-                  page: p,
-                  limit: 10,
-                  status: filters?.status,
-                  type: filters?.type,
-                  team_member: filters?.ownedBy,
-                  custom_url: filters?.search,
-                }).then((res) => res.data)
-              }}
+              setPage={(p) => setCurrentPage(p)}
               moduleKey='calendars'
-              filters={filters} // ✅ Pass filters prop
+              filters={filters}
+              fetchPage={async () => Promise.resolve([])}
+              fetchMeta={async () => Promise.resolve(null)}
+              manualPagination={listCalenderResponse as any}
             />
           )}
           {/* Show loading state for pagination */}
-          {(loadingCalendars || isFetchingCalendars) && (
+          {/* {(loadingCalendars || isFetchingCalendars) && (
             <div className='flex items-center justify-center border-t px-4 py-3'>
               <LoaderCircle className='h-4 w-4 animate-spin text-gray-400' />
             </div>
-          )}
+          )} */}
         </div>
       </div>
     </div>
@@ -453,7 +423,7 @@ const TableRow = ({
   return (
     <tr
       key={calendar.id}
-      className='cursor-pointer hover:bg-gray-50'
+      className='cursor-pointer hover:bg-[#E7EBF5]'
       onClick={() =>
         router.navigate({
           to: '/$identifier/calendar/$id',
@@ -586,7 +556,7 @@ const TableRow = ({
             {permission.includes('settings.calendar_master.delete') && (
               <Button
                 variant='ghost'
-                className='w-full justify-start text-red-600 hover:text-red-600 hover:bg-red-100'
+                className='w-full justify-start hover:bg-[#F3F4F8] text-sm text-muted-foreground font-medium'
                 size='sm'
                 onClick={() =>
                   handleDeleteCalendar(calendar.id?.toString()).finally(() =>
