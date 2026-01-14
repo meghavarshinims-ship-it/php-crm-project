@@ -5,8 +5,10 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useCalendarContext } from '../context/calendar-context'
-import { useListAppointments } from '../hooks/useListAppointments'
+
 import MiniCalendar from './mini-calendar'
+import { useQuery } from '@tanstack/react-query'
+import { getAllCalendarsList } from '../api/get-calendar'
 import { ScrollableUserList } from './users-list'
 import { useTranslation } from 'react-i18next'
 
@@ -27,11 +29,12 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
   const [searchQuery] = useState('')
 
-  const { data: appointments, isLoading: isLoadingAppointments } =
-    useListAppointments({
-      calendar_id: '',
-      team_member: '',
-    }, i18n.language)
+
+
+  const { data: calendars, isLoading: isLoadingCalendars } = useQuery({
+    queryKey: ['calendars-list', i18n.language],
+    queryFn: () => getAllCalendarsList(i18n.language),
+  })
 
   const handleUserToggle = (user: string) => {
     const newSelection = selectedUsers.includes(user)
@@ -101,54 +104,37 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
             </>
           ) : (
             <div className='space-y-3 max-h-[calc(100vh-470px)] overflow-y-auto'>
-              {isLoadingAppointments && (
+              {isLoadingCalendars && (
                 <div className='flex justify-center'>
                   <Loader2 className='h-6 w-6 animate-spin' />
                 </div>
               )}
 
-              {Object.values(appointments || {})
-                ?.flat()
-                // @ts-ignore
-                ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
-                ?.length === 0 &&
-                !isLoadingAppointments && (
-                  <div className='text-muted-foreground py-12 text-center'>
-                    {t('calendar.no_calendar_appointments_found')}
-                  </div>
-                )}
+              {calendars?.length === 0 && !isLoadingCalendars && (
+                <div className='text-muted-foreground py-12 text-center'>
+                  {t('calendar.no_calendars_found')}
+                </div>
+              )}
 
-              {Array.from(
-                new Map(
-                  (Object.values(appointments || {}) as any[])
-                    .flat()
-                    .filter((appointment: any) =>
-                      Boolean(appointment?.meta?.calendar)
-                    )
-                    .map((appointment: any) => [
-                      appointment?.meta?.calendar?.id?.toString(),
-                      appointment,
-                    ])
-                ).values()
-              ).map((appointment: any) => (
+              {calendars?.map((calendar) => (
                 <div
-                  key={appointment.id}
+                  key={calendar.id}
                   className='flex items-center space-x-3 mt-2 mb-5'
                 >
                   <Checkbox
-                    id={appointment.id?.toString()}
-                    checked={selectedCalendars.includes(appointment.meta?.calendar?.id?.toString())}
-                    onCheckedChange={() => handleCalendarToggle(appointment.meta?.calendar?.id?.toString())}
+                    id={calendar.id?.toString()}
+                    checked={selectedCalendars.includes(calendar.id?.toString())}
+                    onCheckedChange={() => handleCalendarToggle(calendar.id?.toString())}
                     style={{
-                      "--calendar-color": appointment?.meta?.calendar?.meeting_colour || "#4DB251",
+                      "--calendar-color": "#4DB251", // Default color as API response doesn't provide color yet
                     } as React.CSSProperties}
                     className="border-2 border-gray-400 data-[state=checked]:bg-[var(--calendar-color)] data-[state=checked]:border-[var(--calendar-color)]"
                   />
                   <label
-                    htmlFor={appointment.id?.toString()}
+                    htmlFor={calendar.id?.toString()}
                     className='font-regular flex-1 cursor-pointer text-sm leading-none text-[#111322]'
                   >
-                    {appointment?.meta?.calendar?.name}
+                    {calendar.name}
                   </label>
                 </div>
               ))}

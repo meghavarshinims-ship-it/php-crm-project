@@ -2,7 +2,7 @@ import axios from 'axios'
 import { format, isValid } from 'date-fns'
 
 export const listRawAppointments = async (params: any, lang?: string) => {
-  const { data = [] } = await axios.get(`/calendar-appointment`, {
+  const { data = [] } = await axios.get(`/calendar-appointment-list`, {
     params: { ...params, lang },
   })
 
@@ -33,7 +33,7 @@ export const listRawAppointments = async (params: any, lang?: string) => {
         date: isValidDate ? date : new Date(), // Fallback to now or handle error
         start_time: isValidDate ? format(date, 'HH:mm') : '00:00',
         end_time: isValidEndDate ? format(endDate, 'HH:mm') : '00:00',
-        color: el.calendar.meeting_colour ?? '#3E8E41',
+        color: el.appointment_color ?? '#3E8E41',
         meta: el,
       }
     })
