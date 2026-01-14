@@ -101,8 +101,9 @@ export function DataTableNewPagination<TRow = any>({
 
     useEffect(() => {
         if (pageQuery.data && onPageData) {
-            // Extract the data array from the response
-            onPageData(pageQuery.data.data);
+            // Extract the data array from the response - handle both array direct return and object with data property
+            const rowData = Array.isArray(pageQuery.data) ? pageQuery.data : (pageQuery.data.data || []);
+            onPageData(rowData);
         }
         // move table's internal page index in sync (ensure 0-based)
         table.setPageIndex(page - 1);

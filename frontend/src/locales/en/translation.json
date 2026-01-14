@@ -3923,7 +3923,8 @@
       "mandatory": {
         "title": "Mandatory fields to map",
         "first_name": "First Name",
-        "email": "Email"
+        "email": "Email",
+        "phone": "Primary Phone Number"
       },
       "table": {
         "column_header": "Column header in file",
