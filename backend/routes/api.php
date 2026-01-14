@@ -205,6 +205,8 @@ Route::prefix('v1')->group(function () {
     Route::get('calendars/details', [CalendarController::class, 'getCalendarsDetails']);
 
     Route::get('/invoice/list', [InvoiceController::class, 'index']);
+    Route::get('/invoice/getlist', [InvoiceController::class, 'getlist']);
+
     Route::post('/invoice/create', [InvoiceController::class, 'store']);
     Route::get('/invoice/{id}', [InvoiceController::class, 'show']);
     Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']);
@@ -459,7 +461,7 @@ Route::prefix('v1')->group(function () {
             Route::get('roles_list', [RolePermissionController::class, 'rolesList']);
 
             Route::post('roles', [RolePermissionController::class, 'createRole']);
-            Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
+            // Route::post('roles/{role}/permissions', [RolePermissionController::class, 'assignPermissions']);
             Route::get('permissions', [RolePermissionController::class, 'listPermissions']);
             Route::get('roles/{role}/permissions', [RolePermissionController::class, 'getRolePermissions']);
             Route::patch('update-status', [RolePermissionController::class, 'updateRoleStatus']);
@@ -961,6 +963,8 @@ Route::prefix('v1')->group(function () {
         // Get Business Profile
         //----------------------------------
         Route::get("business-profile", [BusinessProfileController::class, "getBusinessProfile"]);
+        Route::get("business-profile-list", [BusinessProfileController::class, "getBusinessProfileList"]);
+
         Route::get("get-company-name/{lang}", [BusinessProfileController::class, "getCompanyName"]);
 
         // Get Business Logo
