@@ -297,8 +297,8 @@ class EmailLogController extends Controller
             // OPTION A: Trust Thread ID
             $allMessages = EmailLog::where('thread_id', $thread->thread_id)
                 ->where('id', '!=', $thread->id)
-                ->orderByRaw('COALESCE(sent_at, received_at, created_at) ASC')
-                ->orderBy('id', 'asc')
+                ->orderByRaw('COALESCE(sent_at, received_at, created_at) DESC')
+                ->orderBy('id', 'desc')
                 ->get();
         } else {
             // OPTION B: Recursively find replies (Strict Logic)
@@ -331,7 +331,7 @@ class EmailLogController extends Controller
             $descendants = $descendants->merge($this->getFlatDescendants($child));
         }
 
-        return $descendants->sortBy(function ($log) {
+        return $descendants->sortByDesc(function ($log) {
             return $log->sent_at ?? $log->received_at ?? $log->created_at;
         });
     }
