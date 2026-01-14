@@ -56,6 +56,7 @@ class CalendarAppointmentResource extends JsonResource
                 'user_timezone'           => $this->user_timezone,
                 'meeting_location'        => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
                 'appointment_title'       => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
+                'calendar'          => new CalendarResource($this->whenLoaded('calendar')),
             ];
         }
         
