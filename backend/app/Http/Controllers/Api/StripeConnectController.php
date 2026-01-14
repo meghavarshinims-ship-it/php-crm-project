@@ -47,13 +47,30 @@ class StripeConnectController extends Controller
                 ], 404);
             }
 
+            // Get tenant identifier
             // Generate state token for security
-            // Generate state token for security
-            $state = Str::random(40);
+            $tenantIdentifier = $request->attributes->get('requestIdentifier');
+            $state = $tenantIdentifier . '___' . Str::random(40);
             
-            // Store state in cache for 10 minutes (stateless API friendly)
-            Cache::put('stripe_state_' . $user->id, $state, 600);
-            Cache::put('stripe_company_' . $user->id, $company->id, 600);
+            // NOTE: We must ensure we don't accidentally undefined variable if identifier is null
+            if (!$tenantIdentifier) {
+                // Should we fail? Or fallback? 
+                // For now, let's just log a warning, but if we are here, middleware should have run.
+                Log::warning('Stripe Connect: No tenant identifier found in request attributes');
+            }
+
+            $cacheKey = 'stripe_state_' . $tenantIdentifier . '_' . $user->id;
+            
+            Log::info('Stripe Connect Debug', [
+                'tenant' => $tenantIdentifier,
+                'user_id' => $user->id,
+                'generated_state' => $state,
+                'cache_key' => $cacheKey
+            ]);
+            
+            // Store state and return_url in cache for 10 minutes
+            // We do this LATER in the function usually, but let's make sure variables match
+            // Actually the Cache::put is further down. I'll just log here.
 
             // Build Stripe OAuth URL
             $clientId = config('services.stripe.connect_client_id');
@@ -62,10 +79,41 @@ class StripeConnectController extends Controller
             // Allow dynamic redirect URI from request or fallback to config
             $redirectUri = $request->input('redirect_url') ?? $redirectUriConfig;
             
+            // Checks for return_url (where to send user after success)
+            $returnUrl = $request->input('return_url'); 
+
             // Check if configured URI is already absolute (starts with http)
             if (!str_starts_with($redirectUri, 'http')) {
                 $redirectUri = config('app.url') . $redirectUri;
             }
+            
+            // Store state and return_url in cache for 10 minutes
+            // Note: Keys are now tenant-scoped in previous block (lines 50-56)
+            // But we missed return_url there effectively ? No, we need to update this block to use the scoped keys if not removed.
+            // Actually, I should have removed the previous block lines 50-56 in my head? 
+            // Wait, in my previous edit I removed lines 50-56 but in the file content it might still be there or I am editing a different block?
+            
+            // Let's look at lines 68-74 in current file.
+            // It has the Cache::put calls I added earlier. I need to update them to use tenant identifier too.
+            
+            if ($returnUrl) {
+                Cache::put('stripe_return_' . $tenantIdentifier . '_' . $user->id, $returnUrl, 600);
+            }
+            
+            // Explicitly put state here if not done already? 
+            // In previous code I removed the first Cache::put block?
+            // Let me check... 
+            // The file currently has:
+            // if ($returnUrl) { Cache::put(...) }
+            // $params = ...
+            // BUT WHERE IS Cache::put for the STATE?
+            
+            // OH NO! In my previous edits, I might have accidentally removed the Cache::put(state) line! 
+            // I was focused on adding $tenantIdentifier to $state generation.
+            
+            Log::info('Stripe Connect: Putting state to cache', ['key' => 'stripe_state_' . $tenantIdentifier . '_' . $user->id]);
+            Cache::put('stripe_state_' . $tenantIdentifier . '_' . $user->id, $state, 600);
+            Cache::put('stripe_company_' . $tenantIdentifier . '_' . $user->id, $company->id, 600); // Make sure company is cached too!
             
             $params = [
                 'response_type' => 'code',
@@ -122,7 +170,36 @@ class StripeConnectController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
             
-            $sessionState = Cache::get('stripe_state_' . $user->id);
+            // Verify state token from cache
+            $user = $request->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+            
+            // Extract tenant identifier from state (format: identifier___random)
+            $parts = explode('___', $state);
+            $imgTenantIdentifier = $parts[0] ?? null; // "img" prefix just to differentiate variable name if needed, but lets stick to logic
+            
+            // If we cant parse identifier, we might default to request attribute or fail
+            if (count($parts) < 2) {
+                 // Fallback for old states or direct access? 
+                 $tenantIdentifier = $request->attributes->get('requestIdentifier');
+            } else {
+                 $tenantIdentifier = $parts[0];
+            }
+
+            $cacheKey = 'stripe_state_' . $tenantIdentifier . '_' . $user->id;
+            $sessionState = Cache::get($cacheKey);
+            
+            Log::info('Stripe Callback Debug', [
+                'received_state' => $state,
+                'extracted_tenant' => $tenantIdentifier,
+                'user_id' => $user->id,
+                'cache_key' => $cacheKey,
+                'cached_state' => $sessionState,
+                'match' => ($state === $sessionState)
+            ]);
+
             if (!$state || $state !== $sessionState) {
                 return response()->json([
                     'success' => false,
@@ -178,7 +255,7 @@ class StripeConnectController extends Controller
             $data = $response->json();
             
             // Get company ID from cache
-            $companyId = Cache::get('stripe_company_' . $user->id);
+            $companyId = Cache::get('stripe_company_' . $tenantIdentifier . '_' . $user->id);
             $company = Company::find($companyId);
 
             if (!$company) {
@@ -199,8 +276,10 @@ class StripeConnectController extends Controller
             ]);
 
             // Clear cache
-            Cache::forget('stripe_state_' . $user->id);
-            Cache::forget('stripe_company_' . $user->id);
+            Cache::forget('stripe_state_' . $tenantIdentifier . '_' . $user->id);
+            Cache::forget('stripe_company_' . $tenantIdentifier . '_' . $user->id);
+            $returnUrl = Cache::get('stripe_return_' . $tenantIdentifier . '_' . $user->id);
+            Cache::forget('stripe_return_' . $tenantIdentifier . '_' . $user->id);
 
             Log::info('Stripe account connected', [
                 'company_id' => $company->id,
@@ -212,7 +291,8 @@ class StripeConnectController extends Controller
                 'message' => 'Stripe account connected successfully',
                 'data' => [
                     'stripe_account_id' => $data['stripe_user_id'],
-                    'connected' => true
+                    'connected' => true,
+                    'return_url' => $returnUrl
                 ]
             ]);
 

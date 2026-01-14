@@ -32,10 +32,21 @@ const StripeConnect: React.FC = () => {
     const onConnect = async () => {
         try {
             setConnecting(true);
-            const redirectUrl = window.location.origin + window.location.pathname.split("/").slice(0, 2).join("/") + '/stripe/connect_response';
+            // Dynamic redirect URL for the centralized callback page
+            const redirectUrl = window.location.origin + '/stripe/connect_response';
+
+            // Extract tenant identifier from path: /identifier/something...
+            const pathParts = window.location.pathname.split("/");
+            const identifier = pathParts[1]; // path starts with /, so index 1 is identifier
+
+            // Return URL to send the user back to their tenant dashboard
+            const returnUrl = window.location.origin + window.location.pathname.split("/").slice(0, 2).join("/") + '/integrations';
+
             const res = await axios.get("/stripe/connect", {
                 params: {
-                    redirect_url: redirectUrl
+                    redirect_url: redirectUrl,
+                    return_url: returnUrl,
+                    tenantname: identifier, // explicit tenant selection
                 }
             });
             const url = res?.data?.data?.auth_url;
@@ -78,8 +89,8 @@ const StripeConnect: React.FC = () => {
                     <hr />
                     <Button
                         className={`w-fit font-medium py-2 rounded-md ${connected
-                                ? "bg-red-600 hover:bg-red-700 text-white"
-                                : "bg-background hover:bg-blue-700 text-black hover:text-white"
+                            ? "bg-red-600 hover:bg-red-700 text-white"
+                            : "bg-background hover:bg-blue-700 text-black hover:text-white"
                             }`}
                         onClick={connected ? onDisconnect : onConnect}
                         disabled={loading || connecting || disconnecting}
