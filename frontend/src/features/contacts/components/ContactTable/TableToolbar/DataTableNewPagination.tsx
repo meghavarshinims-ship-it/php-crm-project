@@ -128,9 +128,21 @@ export function DataTableNewPagination({
                                 }`}
                             disabled={isLoading}
                             onClick={() => {
-                                const newOffset = (page - 1) * perPage;
+                                const targetPage = page;
+                                if (targetPage === currentPage) return;
+
+                                const newOffset = (targetPage - 1) * perPage;
                                 setOffset(newOffset);
-                                if (page === 1) setCursor(null);
+
+                                if (targetPage === 1) {
+                                    setCursor(null);
+                                } else if (targetPage === currentPage + 1 && nextCursor) {
+                                    setCursor(nextCursor);
+                                } else if (targetPage === currentPage - 1 && prevCursor) {
+                                    setCursor(prevCursor);
+                                } else {
+                                    setCursor(null);
+                                }
                             }}
                         >
                             {page}
@@ -145,7 +157,11 @@ export function DataTableNewPagination({
                     className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
                     disabled={(!nextCursor && currentPage >= (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage)) || isLoading}
                     onClick={() => {
-                        if (nextCursor) setCursor(nextCursor);
+                        if (nextCursor) {
+                            setCursor(nextCursor);
+                        } else {
+                            setCursor(null);
+                        }
                         setOffset(prev => prev + perPage);
                     }}
                 >
