@@ -278,6 +278,7 @@ class EmployeeService
                 'is_sales_agent',
                 'timezone_id',
                 'phone_no',
+                'opportunity_listing_settings',
             ])
             ->with([
                 'role:id,name',

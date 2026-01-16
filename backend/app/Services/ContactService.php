@@ -21,9 +21,11 @@ class ContactService
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $query = Contact::with(['tags', 'employees', 'secondaryContacts', 'notes'])
+            ->applyFilters($request->all()) // Ensure filters are applied
             ->orderBy('id', 'desc');
 
-        return $query->paginateData($limit);
+        // Always use standard pagination to support random page jumps (page=X) as well as sequential nav
+        return $query->paginate($limit);
     }
 
     /**

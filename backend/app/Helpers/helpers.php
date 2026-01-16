@@ -729,25 +729,33 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-function refactorDateTimezone($date, $format,$translation = true)
+function refactorDateTimezone($date, $format, $translation = true, $timezone = null)
 {
     $request = request();
     $lang = $request->get('lang', 'en');
     $translate = $request->get('translation', false);
-    $timezone = getUserOrCompanyTimezone();
+    
+    // Use provided timezone, or getUserOrCompanyTimezone() as fallback
+    $timezone = $timezone ?? getUserOrCompanyTimezone();
+    
     if(!$translation){
         $translate = false;
     }
+    
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();
+
+        if ($timezone && $carbon->getTimezone() != $timezone) {
+            $carbon->setTimezone($timezone);
+        }
     } elseif ($date instanceof \DateTimeInterface) {
         $carbon = Carbon::instance($date);
+        $carbon->setTimezone($timezone);
     } else {
-        $carbon = Carbon::parse($date);
+        $carbon = Carbon::parse($date, 'UTC');
+        $carbon->setTimezone($timezone);
     }
-
-    $carbon->setTimezone($timezone);
     
     if (!$translate || $lang === 'en') {
         return $carbon->format($format);
@@ -765,14 +773,15 @@ function refactorDateTimezone($date, $format,$translation = true)
         }
     }
     
-    // Translate AM/PM
-    if (strpos($formatted, 'AM') !== false) {
-        $formatted = str_replace('AM', DynamicTranslator::auto_translate('am', $lang), $formatted);
+    
+    if (strpos($formatted, 'am') !== false) {
+        $formatted = str_replace('am', DynamicTranslator::auto_translate('am', $lang), $formatted);
     }
-    if (strpos($formatted, 'PM') !== false) {
-        $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
+    if (strpos($formatted, 'pm') !== false) {
+        $formatted = str_replace('pm', DynamicTranslator::auto_translate('pm', $lang), $formatted);
     }
-  return $formatted;
+    
+    return $formatted;
 }
 function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {

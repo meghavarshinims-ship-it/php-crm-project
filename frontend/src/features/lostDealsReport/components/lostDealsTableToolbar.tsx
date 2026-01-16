@@ -200,7 +200,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     return (
         <div className="flex flex-col lg:flex-row justify-between w-full gap-4 bg-white mb-3">
 
-            <div className="flex flex-wrap gap-[12px] max-sm:flex-col w-full items-center">
+            <div className="flex flex-wrap gap-[12px] max-sm:flex-col w-full items-start">
 
                 {/* DATE RANGE */}
                 <Popover>
@@ -225,11 +225,15 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                     </PopoverContent>
                 </Popover>
-
-                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
-                <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
+                <div className="w-full sm:w-[240px]">
+                   <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder={t("common.placeholder_employee")} />
+                </div>
+                <div className="w-full sm:w-[240px]">
+                  <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
+                </div>
 
                 {/* SEARCH */}
+                <div className="flex justify-between gap-2">
                 <Button
                     className=" h-[36px]"
                     onClick={handleSearch}
@@ -245,6 +249,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                           {t("common.clear")}
                     </Button>
                 )}
+                </div>
                  {/* EXPORT */}
                 <div className="relative ml-auto" ref={menuRef}>
                     <Button

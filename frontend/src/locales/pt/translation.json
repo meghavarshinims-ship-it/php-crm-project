@@ -532,6 +532,7 @@
     "clear_filter": "Limpar Filtro",
     "search": "Pesquisar",
     "add_contact": "Adicionar Contacto",
+    "add_buyer": "Adicionar Comprador",
     "add_tags": "Adicionar Etiquetas",
     "remove_tags": "Remover Etiquetas",
     "import": "Importar Contactos",
@@ -4261,5 +4262,15 @@
       "smtp_host_required": "O host SMTP é obrigatório",
       "smtp_port_required": "A porta SMTP é obrigatória"
     }
+  },
+  "pagination": {
+    "go_to_first": "Ir para o início",
+    "go_to_last": "Ir para o fim",
+    "rows_per_page": "Linhas por página",
+    "go_back": "Voltar",
+    "next": "Próximo",
+    "showing": "Mostrando",
+    "results": "resultados",
+    "no_results": "Nenhum resultado"
   }
 }

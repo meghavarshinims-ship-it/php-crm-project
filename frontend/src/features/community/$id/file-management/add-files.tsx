@@ -16,6 +16,7 @@ import {
 import { FileItem } from '../../types'
 import { useAddFile } from '../hooks/useAddFile'
 import useListCategories from '../hooks/useListCategory'
+import { useTranslation } from 'react-i18next'
 
 type Errors = {
   title?: string
@@ -54,7 +55,7 @@ export function AddFileForm({
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
    const [fileUploadError, setFileUploadError] = useState('') // NEW
-
+  const {t} = useTranslation()
 
 
   useEffect(() => {
@@ -203,10 +204,10 @@ export function AddFileForm({
 
   return (
     <div className='w-full space-y-4'>
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <div className='space-y-2'>
           <Label htmlFor='title' className='gap-1'>
-            Title <span className='text-destructive'>*</span>
+            {t('community.fileManagement.title')} <span className='text-destructive'>*</span>
           </Label>
           <Input
             id='title'
@@ -229,7 +230,7 @@ export function AddFileForm({
 
         <div className='space-y-2'>
           <Label htmlFor='category' className='gap-1'>
-            Category <span className='text-destructive'>*</span>
+           {t('community.fileManagement.category')} <span className='text-destructive'>*</span>
           </Label>
           <Select
             value={formData.category}
@@ -254,7 +255,7 @@ export function AddFileForm({
 
         {mode === 'edit' && (
           <div className='space-y-2'>
-            <Label htmlFor='sortOrder'>Sort Order</Label>
+            <Label htmlFor='sortOrder'>{t('community.fileManagement.sortOrder')}</Label>
             <Input
               id='sortOrder'
               type='text' // Use text to prevent decimal input
@@ -284,7 +285,7 @@ export function AddFileForm({
             handleChange('is_online', Boolean(checked))
           }
         />
-        <Label htmlFor='is_online'>Online</Label>
+        <Label htmlFor='is_online'>{t('community.fileManagement.online')}</Label>
       </div>
 
       <div className='space-y-2'>
@@ -308,7 +309,7 @@ export function AddFileForm({
 
       {mode === 'edit' && editData && (
         <div className='rounded border bg-gray-50 p-3 w-fit'>
-          <Label className='text-sm font-medium'>Current File:</Label>
+          <Label className='text-sm font-medium'>{t('community.fileManagement.currentFile')}</Label>
           <div className='mt-2 flex items-center gap-3'>
             <img
               src={editData.file_url}
@@ -318,7 +319,7 @@ export function AddFileForm({
             <div>
               <p className='text-sm font-medium'>{editData.file_name}</p>
               <p className='text-xs text-gray-500'>
-                Upload new file to replace this
+                {t('community.fileManagement.uploadNewFile')}
               </p>
             </div>
           </div>
@@ -332,11 +333,11 @@ export function AddFileForm({
           ) : (
             <CirclePlus className='h-4 w-4' />
           )} */}
-          {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Save File'}
+          {loading ? 'Saving...' : mode === 'edit' ? t('community.fileManagement.updateFile') : t('community.fileManagement.saveFile')}
         </Button>
 
         <Button variant='outline' onClick={onCancelEdit} disabled={loading}>
-          Cancel
+          {t('common.cancel')}
         </Button>
       </div>
     </div>

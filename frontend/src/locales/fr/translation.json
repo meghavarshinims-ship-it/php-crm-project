@@ -530,6 +530,7 @@
     "clear_filter": "Effacer le filtre",
     "search": "Rechercher",
     "add_contact": "Ajouter un contact",
+    "add_buyer": "Ajouter un Acheteur",
     "add_tags": "Ajouter des étiquettes",
     "remove_tags": "Supprimer des étiquettes",
     "import": "Importer des contacts",
@@ -4287,5 +4288,15 @@
       "smtp_host_required": "L’hôte SMTP est requis",
       "smtp_port_required": "Le port SMTP est requis"
     }
+  },
+  "pagination": {
+    "go_to_first": "Aller au début",
+    "go_to_last": "Aller à la fin",
+    "rows_per_page": "Lignes par page",
+    "go_back": "Retour",
+    "next": "Suivant",
+    "showing": "Affichage",
+    "results": "résultats",
+    "no_results": "Aucun résultat"
   }
 }

@@ -111,7 +111,7 @@ class ContactsController extends Controller
     {
         $user  = $request->user();
         $data  = $request->all();
-        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); 
+        $limit = (int) $request->input('limit', config('crm.limit', 10)); 
         $lang  = $request->get('lang', 'en');
         $translate = $lang !== 'en';
 
@@ -173,30 +173,37 @@ class ContactsController extends Controller
             ->orderBy('contacts.id', 'desc');
 
         // 3. Execute Data Query
-        $contacts = $dataQuery->cursorPaginate($limit);
-
-        // 4. Execute Count Strategy
-        // Define trigger keys
-        $filterKeys = ['search', 'name', 'sell_through', 'lease_through', 'priorites', 'realtor', 'first_name', 'last_name', 'email', 'phone_no', 'tags'];
-        $hasFilters = collect($data)->only($filterKeys)->filter()->isNotEmpty();
-        $isRestrictedUser = ($roleSlug === 'general_user');
-        
-        $totalContacts = 0;
-
-        if ($hasFilters || $isRestrictedUser) {
-             // Smart Counting
-             $isFirstPage = empty($request->cursor);
-             
-             if ($isFirstPage && !$contacts->hasMorePages()) {
-                 // Optimization: If results fit on one page, just count the array
-                 $totalContacts = $contacts->count();
-             } else {
-                 // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
-                 $totalContacts = $baseQuery->toBase()->count();
-             }
+        if ($request->has('page')) {
+            // Standard Pagination for random page access
+            $contacts = $dataQuery->paginate($limit);
+            $totalContacts = $contacts->total();
         } else {
-             // FAST PATH: Global cached count
-             $totalContacts = SystemCount::where('type', 'contact')->value('count') ?? 0;
+            // Cursor Pagination for sequential navigation (Default/Performance)
+            $contacts = $dataQuery->cursorPaginate($limit);
+
+            // 4. Execute Count Strategy (Only needed for cursor pagination)
+            // Define trigger keys
+            $filterKeys = ['search', 'name', 'sell_through', 'lease_through', 'priorites', 'realtor', 'first_name', 'last_name', 'email', 'phone_no', 'tags'];
+            $hasFilters = collect($data)->only($filterKeys)->filter()->isNotEmpty();
+            $isRestrictedUser = ($roleSlug === 'general_user');
+            
+            $totalContacts = 0;
+
+            if ($hasFilters || $isRestrictedUser) {
+                // Smart Counting
+                $isFirstPage = empty($request->cursor);
+                
+                if ($isFirstPage && !$contacts->hasMorePages()) {
+                    // Optimization: If results fit on one page, just count the array
+                    $totalContacts = $contacts->count();
+                } else {
+                    // Optimization: Use the BASE query (no eager loads/sorts) for pure counting
+                    $totalContacts = $baseQuery->toBase()->count();
+                }
+            } else {
+                // FAST PATH: Global cached count
+                $totalContacts = SystemCount::where('type', 'contact')->value('count') ?? 0;
+            }
         }
 
         // Transform response manually to avoid Resource overhead
@@ -253,10 +260,13 @@ class ContactsController extends Controller
             'data'    => $items,
             'meta'    => [
                 'per_page'    => $contacts->perPage(),
-                'next_cursor' => $contacts->nextCursor()?->encode(),
-                'prev_cursor' => $contacts->previousCursor()?->encode(),
-                'has_more'    => $contacts->hasMorePages(),
+                'next_cursor' => method_exists($contacts, 'nextCursor') ? $contacts->nextCursor()?->encode() : null,
+                'prev_cursor' => method_exists($contacts, 'previousCursor') ? $contacts->previousCursor()?->encode() : null,
+                'has_more'    => method_exists($contacts, 'hasMorePages') ? $contacts->hasMorePages() : ($contacts->currentPage() < $contacts->lastPage()),
                 'total_contacts' => (int) $totalContacts,
+                'total' => (int) $totalContacts,
+                'current_page' => method_exists($contacts, 'currentPage') ? $contacts->currentPage() : null,
+                'last_page' => method_exists($contacts, 'lastPage') ? $contacts->lastPage() : null,
             ],
             'links'   => [
                 'next' => $contacts->nextPageUrl(),

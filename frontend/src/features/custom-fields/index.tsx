@@ -26,9 +26,6 @@ const index = () => {
         <>
             <PageHeader>
                 {t("custom_fields.title")}
-                <p className="text-gray-500 text-xs mt-1">
-                    {t("custom_fields.description")}
-                </p>
             </PageHeader>
             <Main className={`pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-0`}>
                 <CustomFieldsList />

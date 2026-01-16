@@ -95,7 +95,7 @@ const LotTableToolbar = React.memo(
       <div className='mb-3 flex w-full flex-row flex-wrap items-end justify-between gap-4 bg-white px-0'>
         <div className='flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-start lg:w-auto'>
           <div className='flex w-full flex-col gap-1 sm:w-auto'>
-            <div className='relative w-72'>
+            <div className='relative w-full sm:w-72'>
               <span className='absolute top-1/2 left-3 -translate-y-1/2 text-gray-400'>
                 {/* Search Icon */}
                 <Search className='h-4 w-4' />

@@ -42,9 +42,10 @@ export const handleSearchContact = async (value: any) => {
     }
 
 }
-export default function TableToolbar({ selectedRowsData, setSelectedRows , searchValue, setSearchValue }: TableToolbarProps) {
+export default function TableToolbar({ selectedRowsData, setSelectedRows, searchValue, setSearchValue }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
+    const advancedFilter = useContactStore((state) => state.advancedFilters)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -70,7 +71,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
     // }
     // type Priority = string
 
-     const { t, i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const changeStatusOptions = [
         { label: t("contact.protect"), value: 'protect' },
         { label: t("contact.unprotect"), value: 'unprotect' },
@@ -200,7 +201,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
         handleSearchContact('')
     }, [clearAllFilters])
 
-   
+
     return (
         <div className='pt-1'>
 
@@ -226,18 +227,21 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                         <div className="flex justify-start items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder = {t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                            <MultiSelectDropdown label={t("contact.tags")} placeholder = {t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder={t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
+                            <MultiSelectDropdown label={t("contact.tags")} placeholder={t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                             {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                             {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            <Button
-                                variant="ghost"
-                                className={`text-sm text-black flex items-center gap-0`}
-                                onClick={() => { setClearAllFilters(true) }}
-                            >
-                                <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
-                                {t("contact.clear_filter")}
-                            </Button>
+
+                            {(searchValue.length > 0 || Object.values(advancedFilter).some(value => value.length > 0)) && (
+                                <Button
+                                    variant="ghost"
+                                    className="text-sm text-black flex items-center gap-1"
+                                    onClick={() => setClearAllFilters(true)}
+                                >
+                                    <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
+                                    {t("contact.clear_filter")}
+                                </Button>
+                            )}
 
                         </div>
                     </div>
@@ -272,7 +276,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{t("contact.add_contact")}</p>
+                                        <p>{industryType === 'homeBuilder' ? t("contact.add_buyer", "Add Buyer") : t("contact.add_contact")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -373,7 +377,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows , searc
                                     <p>{t("contact.bulk_actions")}</p>
                                 </TooltipContent>
                             </Tooltip>
-                          <FilterBlock />
+                            <FilterBlock />
                         </div>
                     </TooltipProvider>
 
