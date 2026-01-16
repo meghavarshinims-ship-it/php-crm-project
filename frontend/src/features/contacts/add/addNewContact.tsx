@@ -197,7 +197,7 @@ function AddContact(): React.ReactElement {
     const fetchCustomFields = async () => {
       setIsLoadingFields(true)
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language })
+        const response: any = await getCustomFieldsMeta({ type: 'contact', lang: i18n.language, limit: 'all' })
         if (response?.data) {
           setCustomFields(response.data)
         }
