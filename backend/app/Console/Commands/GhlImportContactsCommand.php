@@ -14,10 +14,10 @@ class GhlImportContactsCommand extends Command
     {
         $this->info('Starting GHL Contact Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenent_skad';
         $this->info("Connecting to tenant database: {$tenantDb}");
 
-        \Config::set('database.connections.tenant.database', 'archesconscrm_tenant_data_migration');
+        \Config::set('database.connections.tenant.database', 'archescrm_tenent_skad');
         DB::purge('tenant');
         DB::reconnect('tenant');
 
@@ -123,6 +123,16 @@ class GhlImportContactsCommand extends Command
                 $contact = \App\Models\Tenant\Contact::where('upload_contact_id', $contactId)->first();
             }
             
+            // Check by Email if not found
+            if (!$contact && !empty($email)) {
+                $contact = \App\Models\Tenant\Contact::where('email', $email)->first();
+            }
+
+            // Check by Phone if not found
+            if (!$contact && !empty($phone)) {
+                $contact = \App\Models\Tenant\Contact::where('phone_no', $phone)->first();
+            }
+            
             // Fallback to email/phone? User said "don't check email /phone" for Generic. Assuming same for Hexagon?
             // "this contacts\ this contacts"
             // I will default to STRICT ID Match if ID exists, else create. 
@@ -186,7 +196,7 @@ class GhlImportContactsCommand extends Command
 
             if ($contact) {
                 if ($contact->trashed()) $contact->restore();
-                $contact->update($contactData);
+                // $contact->update($contactData); // We DO NOT update existing contacts, only tag them.
                 $duplicateCount++;
                 // $this->info("Updated: " . ($email ?: $phone));
             } else {

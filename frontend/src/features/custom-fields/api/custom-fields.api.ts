@@ -64,6 +64,7 @@ export const getCustomFieldsMeta = async (
     const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
+    if (filters?.limit) params.append('limit', filters.limit);
     if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
