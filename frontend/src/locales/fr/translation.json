@@ -4291,6 +4291,11 @@
   "pagination": {
     "go_to_first": "Aller au début",
     "go_to_last": "Aller à la fin",
-    "rows_per_page": "Lignes par page"
+    "rows_per_page": "Lignes par page",
+    "go_back": "Retour",
+    "next": "Suivant",
+    "showing": "Affichage",
+    "results": "résultats",
+    "no_results": "Aucun résultat"
   }
 }

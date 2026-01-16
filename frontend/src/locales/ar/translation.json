@@ -4491,6 +4491,11 @@
   "pagination": {
     "go_to_first": "الذهاب إلى البداية",
     "go_to_last": "الذهاب إلى النهاية",
-    "rows_per_page": "صفوف لكل صفحة"
+    "rows_per_page": "صفوف لكل صفحة",
+    "go_back": "رجوع",
+    "next": "التالي",
+    "showing": "عرض",
+    "results": "نتائج",
+    "no_results": "لا توجد نتائج"
   }
 }
