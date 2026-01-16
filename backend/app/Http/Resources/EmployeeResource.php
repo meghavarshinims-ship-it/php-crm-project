@@ -97,6 +97,7 @@ class EmployeeResource extends JsonResource
                 // Add is_sales_agent and is_supervisor if they exist
                 "is_sales_agent" => property_exists($this, 'is_sales_agent') ? $this->is_sales_agent : null,
                 "is_supervisor" => property_exists($this, 'is_supervisor') ? $this->is_supervisor : null,
+                "opportunity_listing_settings" => $this->opportunity_listing_settings,
             ];
         } 
         elseif($this->view == 'bussinessprofilelist'){
