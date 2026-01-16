@@ -22,6 +22,8 @@ interface Props {
         next_cursor: string | null;
         prev_cursor: string | null;
         total_contacts?: number;
+        total?: number;
+        last_page?: number;
     };
     isLoading: boolean;
     limit?: number;
@@ -44,7 +46,8 @@ export function DataTableNewPagination({
     const perPage = meta?.per_page ?? limit ?? 25;
     const nextCursor = meta?.next_cursor ?? null;
     const prevCursor = meta?.prev_cursor ?? null;
-    const totalContacts = meta?.total_contacts;
+    const totalContacts = meta?.total_contacts ?? meta?.total;
+    const lastPage = meta?.last_page;
 
     // Calculate current page based on offset and perPage
     const currentPage = Math.floor(offset / perPage) + 1;
@@ -101,13 +104,13 @@ export function DataTableNewPagination({
 
                 {/* Page Numbers */}
                 {(() => {
-                    const totalPages = totalContacts ? Math.ceil(totalContacts / perPage) : (nextCursor ? currentPage + 2 : currentPage);
+                    const totalPages = lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : (nextCursor ? currentPage + 2 : currentPage));
 
                     // Logic to show 5 pages:
                     let startPage = Math.max(1, currentPage - 2);
                     let endPage = startPage + 4;
 
-                    if (totalContacts && endPage > totalPages) {
+                    if (totalPages && endPage > totalPages) {
                         endPage = totalPages;
                         startPage = Math.max(1, endPage - 4);
                     }
@@ -155,7 +158,7 @@ export function DataTableNewPagination({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
-                    disabled={(!nextCursor && currentPage >= (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage)) || isLoading}
+                    disabled={(!nextCursor && currentPage >= (lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage))) || isLoading}
                     onClick={() => {
                         if (nextCursor) {
                             setCursor(nextCursor);
@@ -174,15 +177,15 @@ export function DataTableNewPagination({
                 </Button>
 
                 {/* Go To Last */}
-                {(totalContacts && Math.ceil(totalContacts / perPage) > 1) && (
+                {((lastPage && lastPage > 1) || (totalContacts && Math.ceil(totalContacts / perPage) > 1)) && (
                     <Button
                         variant="ghost"
                         size="sm"
                         className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
-                        disabled={currentPage >= Math.ceil(totalContacts / perPage) || isLoading}
+                        disabled={currentPage >= (lastPage ?? Math.ceil(totalContacts! / perPage)) || isLoading}
                         onClick={() => {
-                            const lastPage = Math.ceil(totalContacts / perPage);
-                            setOffset((lastPage - 1) * perPage);
+                            const finalPage = lastPage ?? Math.ceil(totalContacts! / perPage);
+                            setOffset((finalPage - 1) * perPage);
                             setCursor(null); // Reset cursor to force page param usage if supported
                         }}
                     >
