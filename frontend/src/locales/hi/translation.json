@@ -4224,5 +4224,10 @@
       "smtp_host_required": "SMTP होस्ट आवश्यक है",
       "smtp_port_required": "SMTP पोर्ट आवश्यक है"
     }
+  },
+  "pagination": {
+    "go_to_first": "पहले पेज पर जाएं",
+    "go_to_last": "अंतिम पेज पर जाएं",
+    "rows_per_page": "पंक्तियाँ प्रति पृष्ठ"
   }
 }

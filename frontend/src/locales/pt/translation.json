@@ -4261,5 +4261,10 @@
       "smtp_host_required": "O host SMTP é obrigatório",
       "smtp_port_required": "A porta SMTP é obrigatória"
     }
+  },
+  "pagination": {
+    "go_to_first": "Ir para o início",
+    "go_to_last": "Ir para o fim",
+    "rows_per_page": "Linhas por página"
   }
 }

@@ -4287,5 +4287,10 @@
       "smtp_host_required": "L’hôte SMTP est requis",
       "smtp_port_required": "Le port SMTP est requis"
     }
+  },
+  "pagination": {
+    "go_to_first": "Aller au début",
+    "go_to_last": "Aller à la fin",
+    "rows_per_page": "Lignes par page"
   }
 }

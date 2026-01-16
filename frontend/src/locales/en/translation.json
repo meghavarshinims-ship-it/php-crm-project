@@ -4290,5 +4290,10 @@
       "opportunity": "Opportunity",
       "account": "Account"
     }
+  },
+  "pagination": {
+    "go_to_first": "Go To First",
+    "go_to_last": "Go To Last",
+    "rows_per_page": "Rows per page"
   }
 }

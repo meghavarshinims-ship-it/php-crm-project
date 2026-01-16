@@ -138,7 +138,7 @@ export default function ContactTable() {
     ]);
 
     // ✅ Memoize buildParams
-    const buildParams = useCallback((currentFilters: any, cursorValue?: string | null) => {
+    const buildParams = useCallback((currentFilters: any, cursorValue?: string | null, pageValue?: number) => {
         let params: any = {};
 
         if (currentFilters?.search) {
@@ -163,6 +163,8 @@ export default function ContactTable() {
 
         if (cursorValue) {
             params.cursor = cursorValue;
+        } else if (pageValue && pageValue > 1) {
+            params.page = pageValue;
         }
 
         if (currentFilters?.limit) {
@@ -172,14 +174,18 @@ export default function ContactTable() {
         return params;
     }, []);
 
+    // Calculate page from offset
+    const currentPage = Math.floor(offset / limit) + 1;
+
     const {
         data,
         isLoading,
         isFetching,
     } = useQuery<ContactsApiResponse>({
-        queryKey: ["contacts", cursor, filters, sorting, i18n.language],
+        // Include currentPage in queryKey so it refetches when offset changes even if cursor is null
+        queryKey: ["contacts", cursor, filters, sorting, i18n.language, currentPage],
         queryFn: async () => {
-            const params = buildParams(filters, cursor);
+            const params = buildParams(filters, cursor, currentPage);
             params.lang = i18n.language;
             params.order_by_field = sorting.sortBy;
             params.order_by = sorting.sortOrder;
