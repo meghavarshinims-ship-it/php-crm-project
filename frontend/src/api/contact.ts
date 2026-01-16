@@ -14,6 +14,9 @@ export interface ContactsApiResponse {
     next_cursor: string | null;
     prev_cursor: string | null;
     total_contacts?: number;
+    total?: number;
+    current_page?: number;
+    last_page?: number;
   };
 }
 

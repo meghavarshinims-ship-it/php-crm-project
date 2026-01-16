@@ -537,6 +537,7 @@
     "clear_filter": "Clear Filter",
     "search": "Search",
     "add_contact": "Add Contact",
+    "add_buyer": "Add Buyer",
     "add_tags": "Add Tags",
     "remove_tags": "Remove Tags",
     "import": "Import Contacts",
@@ -4290,5 +4291,15 @@
       "opportunity": "Opportunity",
       "account": "Account"
     }
+  },
+  "pagination": {
+    "go_to_first": "Go To First",
+    "go_to_last": "Go To Last",
+    "rows_per_page": "Rows per page",
+    "go_back": "Go Back",
+    "next": "Next",
+    "showing": "Showing",
+    "results": "results",
+    "no_results": "No results"
   }
 }

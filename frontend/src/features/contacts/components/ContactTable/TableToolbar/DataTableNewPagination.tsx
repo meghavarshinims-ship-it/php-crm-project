@@ -22,6 +22,8 @@ interface Props {
         next_cursor: string | null;
         prev_cursor: string | null;
         total_contacts?: number;
+        total?: number;
+        last_page?: number;
     };
     isLoading: boolean;
     limit?: number;
@@ -41,12 +43,13 @@ export function DataTableNewPagination({
 }: Props) {
     const { t } = useTranslation();
 
-    const perPage = meta?.per_page ?? limit ?? 10;
+    const perPage = meta?.per_page ?? limit ?? 25;
     const nextCursor = meta?.next_cursor ?? null;
     const prevCursor = meta?.prev_cursor ?? null;
-    const totalContacts = meta?.total_contacts;
+    const totalContacts = meta?.total_contacts ?? meta?.total;
+    const lastPage = meta?.last_page;
 
-    // ✅ DERIVED page number (fix)
+    // Calculate current page based on offset and perPage
     const currentPage = Math.floor(offset / perPage) + 1;
 
     // Keep react-table single page
@@ -60,49 +63,135 @@ export function DataTableNewPagination({
     return (
         <div className="flex flex-col md:flex-row items-center justify-between pr-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
-            <div className="flex items-center gap-2">
-                {/* Previous */}
+            {/* LEFT */}
+            <div className="flex items-center gap-1">
+                {/* Go To First */}
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-0"
-                    disabled={!prevCursor || isLoading}
+                    className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 pr-1 mr-0"
+                    disabled={currentPage === 1 || isLoading}
                     onClick={() => {
-                        setCursor(prevCursor);
+                        setCursor(null);
+                        setOffset(0);
+                    }}
+                >
+                    {t("pagination.go_to_first") || "Go To First"}
+                </Button>
+
+                {/* Previous Icon */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    disabled={currentPage === 1 || isLoading}
+                    onClick={() => {
+                        if (prevCursor) {
+                            setCursor(prevCursor);
+                        } else {
+                            setCursor(null);
+                        }
                         setOffset(prev => Math.max(prev - perPage, 0));
                     }}
                 >
                     {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                        <ChevronLeft className="h-4 w-4 mr-2" />
+                        <ChevronLeft className="h-5 w-5" />
                     )}
-                    {t("common.previous")}
+                    <span className="sr-only">{t("common.previous")}</span>
                 </Button>
 
-                {/* Page Indicator */}
-                <div className="min-w-[36px] text-center font-semibold bg-[#444ce7] text-white rounded-md py-1">
-                    {currentPage}
-                </div>
+                {/* Page Numbers */}
+                {(() => {
+                    const totalPages = lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : (nextCursor ? currentPage + 2 : currentPage));
 
-                {/* Next */}
+                    // Logic to show 5 pages:
+                    let startPage = Math.max(1, currentPage - 2);
+                    let endPage = startPage + 4;
+
+                    if (totalPages && endPage > totalPages) {
+                        endPage = totalPages;
+                        startPage = Math.max(1, endPage - 4);
+                    }
+
+                    const pages = [];
+                    for (let i = startPage; i <= endPage; i++) {
+                        if (i > 0) pages.push(i);
+                    }
+
+                    return pages.map(page => (
+                        <Button
+                            key={page}
+                            variant={page === currentPage ? "default" : "ghost"}
+                            size="icon"
+                            className={`h-8 w-8 text-sm ${page === currentPage
+                                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white"
+                                : "text-[#3B82F6] hover:bg-blue-50"
+                                }`}
+                            disabled={isLoading}
+                            onClick={() => {
+                                const targetPage = page;
+                                if (targetPage === currentPage) return;
+
+                                const newOffset = (targetPage - 1) * perPage;
+                                setOffset(newOffset);
+
+                                if (targetPage === 1) {
+                                    setCursor(null);
+                                } else if (targetPage === currentPage + 1 && nextCursor) {
+                                    setCursor(nextCursor);
+                                } else if (targetPage === currentPage - 1 && prevCursor) {
+                                    setCursor(prevCursor);
+                                } else {
+                                    setCursor(null);
+                                }
+                            }}
+                        >
+                            {page}
+                        </Button>
+                    ));
+                })()}
+
+                {/* Next Icon */}
                 <Button
                     variant="ghost"
-                    size="sm"
-                    className="gap-0"
-                    disabled={!nextCursor || isLoading}
+                    size="icon"
+                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    disabled={(!nextCursor && currentPage >= (lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage))) || isLoading}
                     onClick={() => {
-                        setCursor(nextCursor);
+                        if (nextCursor) {
+                            setCursor(nextCursor);
+                        } else {
+                            setCursor(null);
+                        }
                         setOffset(prev => prev + perPage);
                     }}
                 >
-                    {t("common.next")}
                     {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin ml-2" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                        <ChevronRight className="h-4 w-4 ml-2" />
+                        <ChevronRight className="h-5 w-5" />
                     )}
+                    <span className="sr-only">{t("common.next")}</span>
                 </Button>
+
+                {/* Go To Last */}
+                {((lastPage && lastPage > 1) || (totalContacts && Math.ceil(totalContacts / perPage) > 1)) && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
+                        disabled={currentPage >= (lastPage ?? Math.ceil(totalContacts! / perPage)) || isLoading}
+                        onClick={() => {
+                            const finalPage = lastPage ?? Math.ceil(totalContacts! / perPage);
+                            setOffset((finalPage - 1) * perPage);
+                            setCursor(null); // Reset cursor to force page param usage if supported
+                        }}
+                    >
+                        {t("pagination.go_to_last") || "Go To Last"}
+                    </Button>
+                )}
             </div>
 
             <div className="flex items-center gap-3">
@@ -122,8 +211,8 @@ export function DataTableNewPagination({
                                 <SelectValue placeholder={String(perPage)} />
                             </SelectTrigger>
                             <SelectContent side="top">
-                                {[10, 25, 50, 100].map((size) => (
-                                    <SelectItem key={size} value={String(size)}>
+                                {[25, 50, 100, 200].map((size) => (
+                                    <SelectItem className="cursor-pointer" key={size} value={String(size)}>
                                         {size}
                                     </SelectItem>
                                 ))}

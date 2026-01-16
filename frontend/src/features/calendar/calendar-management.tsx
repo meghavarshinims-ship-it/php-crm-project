@@ -43,7 +43,7 @@ export default function CalendarManagement() {
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
-  const [currentPageSize, setCurrentPageSize] = useState(10)
+  const [currentPageSize, setCurrentPageSize] = useState(25)
   const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
 
   const handleSelectCalendar = (id: number, checked: boolean) => {

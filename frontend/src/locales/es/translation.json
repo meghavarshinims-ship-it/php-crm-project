@@ -491,6 +491,7 @@
     "clear_filter": "Borrar filtro",
     "search": "Buscar",
     "add_contact": "Agregar contacto",
+    "add_buyer": "Agregar Comprador",
     "add_tags": "Agregar etiquetas",
     "tags_max_length": "Se permiten un máximo de 25 caracteres",
     "remove_tags": "Eliminar etiquetas",
@@ -4210,5 +4211,15 @@
       "smtp_host_required": "El host SMTP es obligatorio",
       "smtp_port_required": "El puerto SMTP es obligatorio"
     }
+  },
+  "pagination": {
+    "go_to_first": "Ir al principio",
+    "go_to_last": "Ir al final",
+    "rows_per_page": "Filas por página",
+    "go_back": "Volver",
+    "next": "Siguiente",
+    "showing": "Mostrando",
+    "results": "resultados",
+    "no_results": "Sin resultados"
   }
 }

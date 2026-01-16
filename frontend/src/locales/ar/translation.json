@@ -544,6 +544,7 @@
     "clear_filter": "مسح الفلتر",
     "search": "بحث",
     "add_contact": "إضافة جهة اتصال",
+    "add_buyer": "إضافة مشتري",
     "add_tags": "إضافة وسوم",
     "remove_tags": "إزالة الوسوم",
     "import": "استيراد جهات الاتصال",
@@ -4487,5 +4488,15 @@
       "smtp_host_required": "مضيف SMTP مطلوب",
       "smtp_port_required": "منفذ SMTP مطلوب"
     }
+  },
+  "pagination": {
+    "go_to_first": "الذهاب إلى البداية",
+    "go_to_last": "الذهاب إلى النهاية",
+    "rows_per_page": "صفوف لكل صفحة",
+    "go_back": "رجوع",
+    "next": "التالي",
+    "showing": "عرض",
+    "results": "نتائج",
+    "no_results": "لا توجد نتائج"
   }
 }

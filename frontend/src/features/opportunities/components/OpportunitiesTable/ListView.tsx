@@ -351,7 +351,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             try {
                                 const params = buildOpportunityParams(currentFilters);
                                 const res: any = await getOpportunityByPage(p, params, i18n.language);
-                                setOpportunities(res.data);
+                                setOpportunities(res);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching opportunities page:', error);
@@ -401,7 +401,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             try {
                                 const params = buildPipelineParams(currentFilters);
                                 const res: any = await getPipelineByPage(p, params);
-                                setPipelineData(res.data);
+                                setPipelineData(res);
                                 return res;
                             } catch (error) {
                                 console.error('Error fetching pipeline page:', error);
