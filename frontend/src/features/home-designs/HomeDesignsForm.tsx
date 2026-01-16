@@ -686,7 +686,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <InputWithLabel
           label={`${I18N_NAMESPACE}.labels.home_design_name`}
           name='name'
@@ -720,7 +720,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <InputWithLabel
           label={`${I18N_NAMESPACE}.labels.square_footage`}
           name='square_footage'
@@ -768,7 +768,7 @@ export function HomeDesignsFormInternal({
       </h3>
       <Separator className='mb-5' />
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <Controller
           control={form.control}
           name='communities'
