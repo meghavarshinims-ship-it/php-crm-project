@@ -308,17 +308,20 @@ public function getUserUploads(Request $request)
         // FIX: Use the same pattern as CalendarAppointmentResource
         // Parse as UTC first, then convert to user timezone
         if ($upload->created_at) {
-            $createdAt = Carbon::parse($upload->created_at, 'UTC')
-                ->setTimezone($userTimezone);
-            $upload->formatted_created_at = refactorDateTimezone($createdAt, 'M d, Y h:i a', false, $userTimezone);
+     
+            $upload->formatted_created_at 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($upload->formatted_created_at, 'M d, Y h:i a') , $lang)    
+                : null;
+                
         } else {
             $upload->formatted_created_at = null;
         }
         
         if ($upload->completed_at) {
-            $completedAt = Carbon::parse($upload->completed_at, 'UTC')
-                ->setTimezone($userTimezone);
-            $upload->formatted_completed_at = refactorDateTimezone($completedAt, 'M d, Y h:i a', false, $userTimezone);
+            $upload->formatted_completed_at 
+                ? DynamicTranslator::auto_translate(refactorDateTimezone($upload->formatted_completed_at, 'M d, Y h:i a') , $lang)    
+                : null;
+                
         } else {
             $upload->formatted_completed_at = null;
         }
