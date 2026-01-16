@@ -66,7 +66,7 @@ export function DataTableNewPagination({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 mr-2"
+                    className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 pr-1 mr-0"
                     disabled={currentPage === 1 || isLoading}
                     onClick={() => {
                         setCursor(null);
@@ -178,7 +178,7 @@ export function DataTableNewPagination({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 ml-2"
+                        className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
                         disabled={currentPage >= Math.ceil(totalContacts / perPage) || isLoading}
                         onClick={() => {
                             const lastPage = Math.ceil(totalContacts / perPage);
