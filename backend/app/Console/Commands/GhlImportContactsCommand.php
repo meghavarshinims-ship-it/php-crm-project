@@ -136,18 +136,35 @@ class GhlImportContactsCommand extends Command
             
             $parseDate = function($raw) {
                 if (empty($raw)) return null;
+                $raw = trim(preg_replace('/\s+/', ' ', $raw)); // Normalize spaces
+                
+                // Try Custom Formats first if known
+                $formats = [
+                    'M d Y h:i A', // Aug 21 2025 01:00 PM
+                    'M d, Y h:i A', // Aug 21, 2025 01:00 PM
+                    'Y-m-d H:i:s',
+                    'm/d/Y h:i A',
+                ];
+                
+                foreach ($formats as $fmt) {
+                    try {
+                        return \Carbon\Carbon::createFromFormat($fmt, $raw);
+                    } catch (\Exception $e) {
+                         continue;
+                    }
+                }
+                
+                // Fallback to generic parse
                 try {
                     return \Carbon\Carbon::parse($raw);
                 } catch (\Exception $e) {
-                    try {
-                        return \Carbon\Carbon::createFromFormat('M d Y h:i A', $raw);
-                    } catch (\Exception $e2) {
-                        return null;
-                    }
+                    return null;
                 }
             };
 
             $createdAt = $parseDate($createdAtRaw) ?? now();
+            // Removed debug log
+            
             $lastContacted = $parseDate($lastContactedRaw);
 
             $contactData = [
