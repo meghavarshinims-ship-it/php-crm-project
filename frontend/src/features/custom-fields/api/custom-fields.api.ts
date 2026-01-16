@@ -27,7 +27,7 @@ export const getCustomFields = async (
 ): Promise<CustomField[]> => {
     const params = getParams();
     params.append('page', page.toString());
-    params.append('per_page', '100');
+    // params.append('per_page', '100');
     if (filters?.label) params.append('label', filters.label);
     if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
@@ -64,12 +64,13 @@ export const getCustomFieldsMeta = async (
     const params = getParams();
 
     if (filters?.label) params.append('label', filters.label);
+    if (filters?.limit) params.append('limit', filters.limit);
     if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
-    params.append('per_page', '100');
+    // params.append('per_page', '100');
 
     const response = await axios.get(`${BASE_URL}?${params.toString()}`);
     return response.data;

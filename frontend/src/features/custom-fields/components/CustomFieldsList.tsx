@@ -299,7 +299,7 @@ export function CustomFieldsList() {
     };
 
     return (
-        <div className="space-y-4 p-6">
+        <div className="px-6 pl-1 md:pl-3 pr-0">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <Tabs value={activeTab} onValueChange={(v) => {

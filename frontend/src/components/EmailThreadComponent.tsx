@@ -569,8 +569,16 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
   autoExpandFirst = true,
   level = 0,
 }) => {
+  // Calculate the ID of the last email (newest) to expand by default
+  const lastEmailId = (email: any) => {
+    if (email.replies && email.replies.length > 0) {
+      return email.replies[email.replies.length - 1].id;
+    }
+    return email.id;
+  };
+
   const [expandedEmails, setExpandedEmails] = useState<Set<string | number>>(
-    new Set(autoExpandFirst ? [email.id] : [])
+    new Set(autoExpandFirst ? [lastEmailId(email)] : [])
   );
   const [replyingTo, setReplyingTo] = useState<string | number | null>(null);
 

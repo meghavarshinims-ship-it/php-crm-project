@@ -729,15 +729,19 @@ function isMediaMessage($message, $audit)
     
     return false;
 }
-function refactorDateTimezone($date, $format,$translation = true)
+function refactorDateTimezone($date, $format, $translation = true, $timezone = null)
 {
     $request = request();
     $lang = $request->get('lang', 'en');
     $translate = $request->get('translation', false);
-    $timezone = getUserOrCompanyTimezone();
+    
+    // Use provided timezone, or getUserOrCompanyTimezone() as fallback
+    $timezone = $timezone ?? getUserOrCompanyTimezone();
+    
     if(!$translation){
         $translate = false;
     }
+    
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();
@@ -772,7 +776,8 @@ function refactorDateTimezone($date, $format,$translation = true)
     if (strpos($formatted, 'PM') !== false) {
         $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
     }
-  return $formatted;
+    
+    return $formatted;
 }
 function refactorDateTimezoneHuman($date, $format = 'human', $lang = null)
 {

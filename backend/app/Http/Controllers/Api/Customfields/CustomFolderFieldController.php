@@ -23,6 +23,9 @@ class CustomFolderFieldController extends Controller
 
     public function index(Request $request)
     {
+
+         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+         
         $query = CustomFolderField::select(
             'id',
             'custom_folder_id',
@@ -37,12 +40,18 @@ class CustomFolderFieldController extends Controller
 
         $query->applyFilters($request->all());
 
-        $perPage = min((int) $request->get('per_page', 10), 100);
-
-        $data = $query
-            // ->orderBy('sort_order')
-            ->orderBy('id')
-            ->paginate($perPage);
+        if ($limit === 'all') {
+            $data = $query
+                ->orderBy('sort_order', 'ASC') // Added explicit sort direction
+                ->orderBy('id', 'ASC')
+                ->get();
+        } else {
+            $perPage = $limit ? (int) $limit : min((int) $request->get('per_page', 10), 100);
+            $data = $query
+                ->orderBy('sort_order', 'ASC')
+                ->orderBy('id', 'ASC')
+                ->paginate($perPage);
+        }
 
         return $this->customFieldsService->jsonResponse(
             \App\Http\Resources\CustomFolderFieldResource::collection($data),

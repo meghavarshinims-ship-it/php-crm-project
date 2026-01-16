@@ -12,9 +12,6 @@ const Index = () => {
     <>
       <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
         <p>{t("bulk_actions.header.title")}</p>
-        <p className="text-xs text-gray-600">
-          {t("bulk_actions.header.subtitle")}
-        </p>
       </PageHeader>
       <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-screen'>
         <BulkActionsPage />

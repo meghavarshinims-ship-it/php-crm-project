@@ -229,7 +229,7 @@ const BulkActionsPage: React.FC = () => {
             .map((n) => n[0])
             .join('')
             .toUpperCase()
-            .substring(0, 2);
+            .substring(0, 1);
     };
 
     const getAvatarColor = (name: string): string => {
@@ -264,7 +264,7 @@ const BulkActionsPage: React.FC = () => {
     const columns: ColumnDef<any>[] = [
         {
             accessorKey: 'action_label',
-            header: t('bulk_actions.table.columns.action_label'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.action_label')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900 font-medium">
                     {row.original.file_name}
@@ -273,7 +273,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'type',
-            header: t('bulk_actions.table.columns.type'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.type')}</p>,
             cell: ({ row }) => (
                 <span className="font-medium text-xs text-[#64676E]">
                     {getTypeLabel(row.original.type)}
@@ -282,7 +282,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'status',
-            header: t('bulk_actions.table.columns.status'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.status')}</p>,
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-medium text-xs text-[#64676E] ${row.original.status === 'completed'
@@ -300,7 +300,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'user',
-            header: t('bulk_actions.table.columns.user'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.user')}</p>,
             cell: ({ row }) => {
                 const user = row.original.employee;
                 const initials = getUserInitials(user.name);
@@ -320,7 +320,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'created_at',
-            header: t('bulk_actions.table.columns.created_at'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.created_at')}</p>,
             cell: ({ row }) => {
                 const date = new Date(row.original.created_at);
                 return (
@@ -335,7 +335,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             accessorKey: 'completed_at',
-            header: t('bulk_actions.table.columns.completed_at'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.completed_at')}</p>,
             cell: ({ row }) => {
                 if (!row.original.completed_at) {
                     return <span className="text-sm text-gray-400">-</span>;
@@ -353,7 +353,7 @@ const BulkActionsPage: React.FC = () => {
         },
         {
             id: 'statistics',
-            header: t('bulk_actions.table.columns.statistics'),
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.statistics')}</p>,
             cell: ({ row }) => {
                 const isQueued = row.original.status === 'Queued' || row.original.status === 'queued';
                 return (
@@ -361,7 +361,7 @@ const BulkActionsPage: React.FC = () => {
                         onClick={() =>
                             handleStatsClick(row.original.id, row.original.action_label)
                         }
-                        className={`text-blue-600 hover:text-blue-800 transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`text-black/60 hover:text-black transition-colors ${isQueued ? 'opacity-50 cursor-not-allowed' : ''}`}
                         disabled={isQueued}
                     >
                         <TooltipProvider>
@@ -391,7 +391,7 @@ const BulkActionsPage: React.FC = () => {
         <div className="min-h-screen bg-white">
             <div className="px-4 sm:px-6 lg:px-8 py-4">
                 {/* Filters */}
-                <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+                <div className="bg-white rounded-lg mb-3">
                     <div className="flex flex-wrap gap-4">
                         <div className="flex items-center gap-2">
                             <Popover>
