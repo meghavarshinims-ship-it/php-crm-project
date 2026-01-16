@@ -16,7 +16,7 @@ const EmailTemplateCard = ({ template, onUseTemplate }: any) => {
 
             {/* Footer */}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 bg-white">
-                <h3 className="text-sm sm:text-base font-semibold text-gray-800">
+                <h3 className="text-sm lg:text-base font-semibold text-gray-800">
                     {footerTitle || title}
                 </h3>
                 <button
