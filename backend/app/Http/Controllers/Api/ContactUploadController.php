@@ -408,7 +408,7 @@ public function getUploadLogs(Request $request, $upload_id)
             'last_name' => $lastName,
             'email' => $data['email'] ?? '',
             'message' => $message,
-            'created_at' => $log->created_at,
+            'created_at' => $log->created_at ? ($forceTranslate ? DynamicTranslator::auto_translate(refactorDateTimezone($log->created_at, 'M d, Y h:i a', false), $lang) : refactorDateTimezone($log->created_at, 'M d, Y h:i a', false)) : null,
         ];
     })->filter(); // Remove null entries
 
