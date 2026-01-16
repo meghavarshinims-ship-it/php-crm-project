@@ -217,7 +217,7 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
         <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
             <Button
                 onClick={() => setTriggerModalOpen(true)}
-                className="flex items-center justify-start gap-2 w-full pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
+                className="flex items-center justify-start gap-2 w-full pr-12 sm:pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
             >
                 <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
                 {t("sequence.add_new_trigger")}
@@ -1426,9 +1426,12 @@ export default function SwitchTabs() {
 
 
 
-        <div className="space-y-6 rounded-md bg-white">
+        <div className="space-y-3 rounded-md bg-white">
+            <div className='px-0 pb-0 block sm:hidden'>
+                <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t("sequence.sequence_header")} </h1>
+            </div>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-3">
-                <TabsList className="grid w-full h-[49px] grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
+                <TabsList className="grid w-full h-[49px] grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-5 shadow-none py-0 rounded-none px-0">
                     <TabsTrigger
                         value="overview"
                         className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
@@ -1445,7 +1448,7 @@ export default function SwitchTabs() {
                 </TabsList>
 
                 {/* -------- OVERVIEW TAB -------- */}
-                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3 p-5 sm:p-0">
+                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3 p-3 sm:p-5">
                     <div>
 
 
@@ -1462,7 +1465,7 @@ export default function SwitchTabs() {
 
                     {/* -------- TRIGGER AND SEQUENCES -------- */}
                     <div className="flex justify-center mt-5 mb-10">
-                        <div className="w-[575px] relative flex flex-col items-center">
+                        <div className="w-full sm:w-[575px] relative flex flex-col items-center">
                             <SequenceTitleComponent
                                 titleError={titleError}
                                 sequenceTitle={sequenceTitle}
@@ -1475,7 +1478,7 @@ export default function SwitchTabs() {
                                 triggers.map((trigger, index) => (
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
-                                        <div className="border rounded-lg px-5 py-4 bg-white shadow-sm flex justify-between">
+                                        <div className="border rounded-lg px-3 sm:px-5 py-4 bg-white shadow-sm flex justify-between">
                                             <h3 className="w-[90%] flex items-center justify-center text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
@@ -1518,7 +1521,7 @@ export default function SwitchTabs() {
                                             {trigger.sequences.map((seq, index) => (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
-                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
+                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-2 sm:px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <WaitDurationSelector
                                                             triggerId={trigger.id}

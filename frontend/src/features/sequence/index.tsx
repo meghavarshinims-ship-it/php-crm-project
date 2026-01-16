@@ -38,7 +38,7 @@ export default function SequenceList() {
           </Button>
         </div>
 
-        <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+        <div className="flex-1 lg:flex-row lg:space-y-0 lg:space-x-12">
           <SequenceTableList
           // setSelectedSequence={() =>
           //   navigate({

@@ -99,7 +99,7 @@ export default function TableToolbar({ search, onSearch, folderId }: TableToolba
                     </div>
 
                     <div className="relative ml-auto">
-                        <div className='flex flex-wrap  gap-2'>
+                        <div className='flex flex-wrap gap-2 justify-end'>
                             {/* <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
