@@ -26,6 +26,21 @@ class GhlImportContactsCommand extends Command
         $migrationPath = public_path('migration/hexagon_contacts');
         $migrationFiles = glob($migrationPath . '/*.csv');
 
+        // Sort files by priority: Hexagon > Skad > Edifice > Linqhive
+        usort($migrationFiles, function($a, $b) {
+            $priorities = ['Hexagon' => 1, 'skad' => 2, 'Edifice' => 3, 'Linqhive' => 4];
+            
+            $getPriority = function($path) use ($priorities) {
+                $name = basename($path);
+                foreach ($priorities as $key => $val) {
+                    if (stripos($name, $key) !== false) return $val;
+                }
+                return 999;
+            };
+            
+            return $getPriority($a) <=> $getPriority($b);
+        });
+
         foreach ($migrationFiles as $filePath) {
             $file = basename($filePath);
             $this->info("Processing Migration file: {$file}");
@@ -33,9 +48,9 @@ class GhlImportContactsCommand extends Command
             // Custom Tag Logic based on filename prefixes
             $extraTags = ['GHL'];
             if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'Hexagon';
+            if (stripos($file, 'skad') !== false) $extraTags[] = 'Skad';
             if (stripos($file, 'Edifice') !== false) $extraTags[] = 'Edifice';
             if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'Linqhive';
-            if (stripos($file, 'skad') !== false) $extraTags[] = 'Skad';
 
             $this->importHexagonContacts($filePath, $file, $extraTags);
         }
