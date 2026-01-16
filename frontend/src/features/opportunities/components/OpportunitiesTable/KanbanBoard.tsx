@@ -137,7 +137,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
             });
         }
     };
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div
@@ -176,7 +176,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                     </TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
-                            
+
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -192,7 +192,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                               {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
+                                {t("opportunity.list_opportunity.opportunity_source")}: <span className="text-black font-semibold">{deal.source || t("common.na")}</span>
                             </p>
                         </div>
 
@@ -383,7 +383,7 @@ function Column({
             }
         };
     }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
-     const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <Card
@@ -429,7 +429,7 @@ function Column({
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                 {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
-                      {t("opportunity.list_opportunity.drop_here")}
+                        {t("opportunity.list_opportunity.drop_here")}
                     </div>
                 ) : (
                     <>
@@ -535,8 +535,8 @@ export default function KanbanBoard() {
                 i18n.language
             );
 
-             // Add search value
-             if (searchedValue) {
+            // Add search value
+            if (searchedValue) {
                 if (typeof searchedValue === 'string') {
                     params.opportunity_name = searchedValue;
                 } else {
@@ -547,7 +547,7 @@ export default function KanbanBoard() {
                         params.name = searchedValue.name;
                     }
                 }
-             }
+            }
 
             const response = await getOpportunitiesByStage(params as any);
             return response;
@@ -634,10 +634,10 @@ export default function KanbanBoard() {
                 nextPage,
                 i18n.language
             );
-            params.stage_id = column.id; // Pass stage_id to trigger specific stage pagination
+            params.opportunity_stage_id = Number(column.id); // Pass opportunity_stage_id to trigger specific stage pagination
 
             // Add search value
-             if (searchedValue) {
+            if (searchedValue) {
                 if (typeof searchedValue === 'string') {
                     params.opportunity_name = searchedValue;
                 } else {
@@ -648,7 +648,7 @@ export default function KanbanBoard() {
                         params.name = searchedValue.name;
                     }
                 }
-             }
+            }
 
             const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
@@ -663,9 +663,9 @@ export default function KanbanBoard() {
 
                 setColumns(prev => prev.map(col => {
                     if (col.title === stageName) {
-                         // Deduplicate
-                         const existingIds = new Set(col.deals.map(d => d.id));
-                         const uniqueNewDeals = newDeals.filter(d => !existingIds.has(d.id));
+                        // Deduplicate
+                        const existingIds = new Set(col.deals.map(d => d.id));
+                        const uniqueNewDeals = newDeals.filter(d => !existingIds.has(d.id));
 
                         const updatedDeals = [...col.deals, ...uniqueNewDeals];
                         return {
