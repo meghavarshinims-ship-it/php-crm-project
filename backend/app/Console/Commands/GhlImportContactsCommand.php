@@ -162,9 +162,18 @@ class GhlImportContactsCommand extends Command
             $parseDate = function($raw) {
                 if (empty($raw)) return null;
                 $raw = trim(preg_replace('/\s+/', ' ', $raw)); // Normalize spaces
+
+                // 1. Try generic Carbon parse first (Handles ISO 8601 natively)
+                try {
+                    return \Carbon\Carbon::parse($raw);
+                } catch (\Exception $e) {
+                   // Continue to custom formats
+                }
                 
                 // Try Custom Formats first if known
                 $formats = [
+                    'Y-m-d\TH:i:sP', // ISO 8601 with offset
+                    'c', // ISO 8601 constant
                     'M d Y h:i A', // Aug 21 2025 01:00 PM
                     'M d, Y h:i A', // Aug 21, 2025 01:00 PM
                     'Y-m-d H:i:s',
@@ -179,15 +188,17 @@ class GhlImportContactsCommand extends Command
                     }
                 }
                 
-                // Fallback to generic parse
-                try {
-                    return \Carbon\Carbon::parse($raw);
-                } catch (\Exception $e) {
-                    return null;
-                }
+                return null;
             };
 
-            $createdAt = $parseDate($createdAtRaw) ?? now();
+            $createdAt = $parseDate($createdAtRaw);
+
+            if (!$createdAt) {
+                 $this->warn("Date Parse Failed: '{$createdAtRaw}'");
+                 $createdAt = now();
+            } else {
+                 $this->info("Date Parsed: '{$createdAtRaw}' -> '{$createdAt}'");
+            }
             // Removed debug log
             
             $lastContacted = $parseDate($lastContactedRaw);
@@ -199,7 +210,7 @@ class GhlImportContactsCommand extends Command
                 'email' => $email,
                 'phone_no' => $phone,
                 'upload_contact_id' => $contactId,
-                'created_at' => $createdAt,
+                'created_at' => $createdAt, // Use the parsed or defaulted date
                 'updated_at' => now(), 
                 'owner_id' => 1,
                 'agent_id' => 1,
@@ -213,11 +224,20 @@ class GhlImportContactsCommand extends Command
                 if ($contact->trashed()) $contact->restore();
                 // $contact->update($contactData); // We DO NOT update existing contacts, only tag them.
                 $duplicateCount++;
-                // $this->info("Updated: " . ($email ?: $phone));
             } else {
-                $contact = \App\Models\Tenant\Contact::create($contactData);
+                // Disable auditing to prevent automatic timestamp override by AuditableFieldsTrait
+                \App\Models\Tenant\Contact::disableAuditing();
+                
+                // Use explicit instantiation to ensure timestamps are set correctly
+                $contact = new \App\Models\Tenant\Contact();
+                $contact->fill($contactData);
+                $contact->created_at = $createdAt; // Explicitly set created_at
+                $contact->updated_at = now();
+                $contact->save();
+                
+                \App\Models\Tenant\Contact::enableAuditing();
+
                 $createdCount++;
-                // $this->info("Created: " . ($email ?: $phone));
             }
             
             $this->processTags($row, $headerMap, $contact, $extraTags);
