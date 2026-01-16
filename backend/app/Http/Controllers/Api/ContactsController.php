@@ -111,7 +111,7 @@ class ContactsController extends Controller
     {
         $user  = $request->user();
         $data  = $request->all();
-        $limit = min((int) $request->input('limit', config('crm.limit', 10)), 100); 
+        $limit = (int) $request->input('limit', config('crm.limit', 10)); 
         $lang  = $request->get('lang', 'en');
         $translate = $lang !== 'en';
 
