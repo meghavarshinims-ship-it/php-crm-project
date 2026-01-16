@@ -130,8 +130,25 @@ class GhlImportContactsCommand extends Command
             
             // If contact not found by ID, create new.
 
-            $createdAt = $idxCreated !== null ? ($row[$idxCreated] ?? null) : now();
-            $lastContacted = $idxLastActivity !== null ? ($row[$idxLastActivity] ?? null) : null;
+            // Date Parsing with Carbon
+            $createdAtRaw = $idxCreated !== null ? ($row[$idxCreated] ?? '') : '';
+            $lastContactedRaw = $idxLastActivity !== null ? ($row[$idxLastActivity] ?? '') : '';
+            
+            $parseDate = function($raw) {
+                if (empty($raw)) return null;
+                try {
+                    return \Carbon\Carbon::parse($raw);
+                } catch (\Exception $e) {
+                    try {
+                        return \Carbon\Carbon::createFromFormat('M d Y h:i A', $raw);
+                    } catch (\Exception $e2) {
+                        return null;
+                    }
+                }
+            };
+
+            $createdAt = $parseDate($createdAtRaw) ?? now();
+            $lastContacted = $parseDate($lastContactedRaw);
 
             $contactData = [
                 'first_name' => $firstName,
@@ -140,17 +157,14 @@ class GhlImportContactsCommand extends Command
                 'email' => $email,
                 'phone_no' => $phone,
                 'upload_contact_id' => $contactId,
-                'created_at' => $createdAt ? date('Y-m-d H:i:s', strtotime($createdAt)) : now(),
-                'updated_at' => now(),
-                 // Default Owner to Company (1)
+                'created_at' => $createdAt,
+                'updated_at' => now(), 
                 'owner_id' => 1,
                 'agent_id' => 1,
             ];
 
              if ($lastContacted) {
-                try {
-                    $contactData['last_contacted_at'] = date('Y-m-d H:i:s', strtotime($lastContacted));
-                } catch (\Exception $e) {}
+                 $contactData['last_contacted_at'] = $lastContacted;
             }
 
             if ($contact) {
