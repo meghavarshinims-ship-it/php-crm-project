@@ -21,44 +21,49 @@ class CustomFolderFieldController extends Controller
         $this->customFieldsService = $customFieldsService;
     }
 
-    public function index(Request $request)
-    {
+public function index(Request $request)
+{
+    $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+    
+    $query = CustomFolderField::select(
+        'id',
+        'custom_folder_id',
+        'key',
+        'label',
+        'fields',
+        'sort_order',
+        'deletable',
+        'created_at',
+        'updated_at'
+    )->with('customFolder');
 
-         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-         
-        $query = CustomFolderField::select(
-            'id',
-            'custom_folder_id',
-            'key',
-            'label',
-            'fields',
-            'sort_order',
-            'deletable',
-            'created_at',
-            'updated_at'
-        )->with('customFolder');
+    $query->applyFilters($request->all());
 
-        $query->applyFilters($request->all());
-
-        if ($limit === 'all') {
-            $data = $query
-                ->orderBy('sort_order', 'ASC') // Added explicit sort direction
-                ->orderBy('id', 'ASC')
-                ->get();
-        } else {
-            $perPage = $limit ? (int) $limit : min((int) $request->get('per_page', 10), 100);
-            $data = $query
-                ->orderBy('sort_order', 'ASC')
-                ->orderBy('id', 'ASC')
-                ->paginate($perPage);
-        }
-
-        return $this->customFieldsService->jsonResponse(
-            \App\Http\Resources\CustomFolderFieldResource::collection($data),
-            'Custom folder fields fetched successfully.',
-            'No custom folder fields found.'
-        );
+    if ($limit === 'all') {
+        $data = $query
+            ->orderBy('sort_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
+    } else {
+        $perPage = $limit ? (int) $limit : min((int) $request->get('per_page', 10), 100);
+        $data = $query
+            ->orderBy('sort_order', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->paginate($perPage);
     }
+
+    // Create the resource collection
+    $resourceCollection = \App\Http\Resources\CustomFolderFieldResource::collection($data);
+    
+    // Pass the request to the Resource collection
+    $resourceCollection->additional(['request' => $request->all()]);
+
+    return $this->customFieldsService->jsonResponse(
+        $resourceCollection,
+        'Custom folder fields fetched successfully.',
+        'No custom folder fields found.'
+    );
+}
 
 
     public function store(Request $request)

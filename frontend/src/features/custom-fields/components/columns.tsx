@@ -131,16 +131,20 @@ export const getCustomFieldsColumns = (
                 </div>
             ),
         },
-        {
-            accessorKey: 'created_at',
-            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
-            cell: ({ row }) => (
-                <div className="text-xs text-gray-500">
-                    {format(new Date(row.original.created_at), 'M/d/yyyy')} {t('common.at')} {' '}
-                    {format(new Date(row.original.created_at), 'h:mm a')}
-                </div>
-            ),
-        },
+       {
+    accessorKey: 'created_at',
+    header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
+    cell: ({ row }) => {
+        const date = new Date(row.original.created_at);
+        const formatted = format(date, 'MMM d yyyy h:mma').toLowerCase();
+        
+        return (
+            <div className="text-xs text-gray-500">
+                {formatted}
+            </div>
+        );
+    },
+},
     ];
 
 export const getFoldersColumns = (
