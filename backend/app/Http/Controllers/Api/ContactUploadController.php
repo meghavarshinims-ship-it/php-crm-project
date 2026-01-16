@@ -15,6 +15,8 @@ use App\Constants\ContactMapping;
 use App\Jobs\ProcessContactUpload;
 use App\Models\Tenant\Employee;
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
+
 
 
 
@@ -210,7 +212,7 @@ public function getUserUploads(Request $request)
         $uploads->whereNotIn('status', ['uploaded']);
     }
 
-     if ($request->filled('date_from')) {
+    if ($request->filled('date_from')) {
         $uploads->whereDate('created_at', '>=', $request->date_from);
     }
 
@@ -231,8 +233,7 @@ public function getUserUploads(Request $request)
                 'type',
                 'status',
                 'created_at',
-                 'completed_at', // ADD THIS
-
+                'completed_at',
             ]
         );
 
@@ -240,47 +241,51 @@ public function getUserUploads(Request $request)
         ->orderBy('created_at', 'asc')
         ->get(['id', 'file_name', 'created_at']);
 
-    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $request) { 
-        // ADD THESE LINES - Remove timestamp and handle duplicates
-    if ($upload->file_name) {
-        $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
-        
-        $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
-        $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
-        
-        $duplicateCount = 0;
-        foreach ($allUserUploads as $otherUpload) {
-            if ($otherUpload->id === $upload->id) {
-                break;
-            }
-            
-            $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
-            $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
-            $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
-            
-            if ($otherBaseName === $baseName && $otherExtension === $extension) {
-                $duplicateCount++;
-            }
-        }
-        
-        if ($duplicateCount > 0) {
-            $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
-        }
-        
-        $lang = $request->get('lang', 'en');
-        $translate = $request->get('translation', false);
-        
-        // FORCE TRANSLATION FOR TESTING
-        $forceTranslate = true;
-        
-        if ($forceTranslate) {
-            $upload->file_name = DynamicTranslator::auto_translate($cleanName, $lang);
-        } else {
-            $upload->file_name = $cleanName;
-        }
-    }
+    // Get language and translation settings
+    $lang = $request->get('lang', 'en');
+    $translate = $request->get('translation', false);
 
-   if ($upload->status === 'completed' && $upload->file_path) {
+    // FIX: Get the timezone to use - either from user or default to Asia/Kolkata
+    $userTimezone = auth()->user()->timezone ?? 'Asia/Kolkata';
+
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $lang, $translate, $userTimezone) { 
+        // Process file name
+        if ($upload->file_name) {
+            $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
+            
+            $extension = pathinfo($cleanName, PATHINFO_EXTENSION);
+            $baseName = pathinfo($cleanName, PATHINFO_FILENAME);
+            
+            $duplicateCount = 0;
+            foreach ($allUserUploads as $otherUpload) {
+                if ($otherUpload->id === $upload->id) {
+                    break;
+                }
+                
+                $otherCleanName = preg_replace('/^[0-9]+_/', '', $otherUpload->file_name);
+                $otherExtension = pathinfo($otherCleanName, PATHINFO_EXTENSION);
+                $otherBaseName = pathinfo($otherCleanName, PATHINFO_FILENAME);
+                
+                if ($otherBaseName === $baseName && $otherExtension === $extension) {
+                    $duplicateCount++;
+                }
+            }
+            
+            if ($duplicateCount > 0) {
+                $cleanName = $baseName . '(' . $duplicateCount . ').' . $extension;
+            }
+            
+            // FORCE TRANSLATION FOR TESTING
+            $forceTranslate = true;
+            
+            if ($forceTranslate) {
+                $upload->file_name = DynamicTranslator::auto_translate($cleanName, $lang);
+            } else {
+                $upload->file_name = $cleanName;
+            }
+        }
+
+        if ($upload->status === 'completed' && $upload->file_path) {
             $actualFileName = $upload->getRawOriginal('file_name');
             $paths = ["contacts_uploads/{$actualFileName}", storage_path("app/contacts_uploads/{$actualFileName}"), $upload->file_path];
             
@@ -298,6 +303,34 @@ public function getUserUploads(Request $request)
         if ($upload->employee) {
             $upload->employee->setAttribute('name', trim(($upload->employee->first_name ?? '') . ' ' . ($upload->employee->last_name ?? '')));
             $upload->employee->setAttribute('email', $upload->employee->work_email);
+        }
+
+        // FIX: Use the same pattern as CalendarAppointmentResource
+        // Parse as UTC first, then convert to user timezone
+        if ($upload->created_at) {
+            $createdAt = Carbon::parse($upload->created_at, 'UTC')
+                ->setTimezone($userTimezone);
+            $upload->formatted_created_at = refactorDateTimezone($createdAt, 'M d, Y h:i a', false, $userTimezone);
+        } else {
+            $upload->formatted_created_at = null;
+        }
+        
+        if ($upload->completed_at) {
+            $completedAt = Carbon::parse($upload->completed_at, 'UTC')
+                ->setTimezone($userTimezone);
+            $upload->formatted_completed_at = refactorDateTimezone($completedAt, 'M d, Y h:i a', false, $userTimezone);
+        } else {
+            $upload->formatted_completed_at = null;
+        }
+
+        // Apply translation if needed
+        if ($translate && $lang !== 'en') {
+            if ($upload->formatted_created_at) {
+                $upload->formatted_created_at = DynamicTranslator::auto_translate($upload->formatted_created_at, $lang);
+            }
+            if ($upload->formatted_completed_at) {
+                $upload->formatted_completed_at = DynamicTranslator::auto_translate($upload->formatted_completed_at, $lang);
+            }
         }
 
         return $upload;

@@ -745,13 +745,17 @@ function refactorDateTimezone($date, $format, $translation = true, $timezone = n
     // If already Carbon instance, clone to avoid mutating original
     if ($date instanceof Carbon) {
         $carbon = $date->copy();
+
+        if ($timezone && $carbon->getTimezone() != $timezone) {
+            $carbon->setTimezone($timezone);
+        }
     } elseif ($date instanceof \DateTimeInterface) {
         $carbon = Carbon::instance($date);
+        $carbon->setTimezone($timezone);
     } else {
-        $carbon = Carbon::parse($date);
+        $carbon = Carbon::parse($date, 'UTC');
+        $carbon->setTimezone($timezone);
     }
-
-    $carbon->setTimezone($timezone);
     
     if (!$translate || $lang === 'en') {
         return $carbon->format($format);
@@ -769,12 +773,12 @@ function refactorDateTimezone($date, $format, $translation = true, $timezone = n
         }
     }
     
-    // Translate AM/PM
-    if (strpos($formatted, 'AM') !== false) {
-        $formatted = str_replace('AM', DynamicTranslator::auto_translate('am', $lang), $formatted);
+    
+    if (strpos($formatted, 'am') !== false) {
+        $formatted = str_replace('am', DynamicTranslator::auto_translate('am', $lang), $formatted);
     }
-    if (strpos($formatted, 'PM') !== false) {
-        $formatted = str_replace('PM', DynamicTranslator::auto_translate('pm', $lang), $formatted);
+    if (strpos($formatted, 'pm') !== false) {
+        $formatted = str_replace('pm', DynamicTranslator::auto_translate('pm', $lang), $formatted);
     }
     
     return $formatted;

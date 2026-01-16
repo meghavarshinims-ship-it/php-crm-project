@@ -318,39 +318,37 @@ const BulkActionsPage: React.FC = () => {
                 );
             },
         },
-        {
-            accessorKey: 'created_at',
-            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.created_at')}</p>,
-            cell: ({ row }) => {
-                const date = new Date(row.original.created_at);
-                return (
-                    <div className="flex flex-col text-sm">
-                        <span className="text-gray-900">
-                           {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
-                        </span>
-                        <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
-                    </div>
-                );
-            },
-        },
-        {
-            accessorKey: 'completed_at',
-            header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.completed_at')}</p>,
-            cell: ({ row }) => {
-                if (!row.original.completed_at) {
-                    return <span className="text-sm text-gray-400">-</span>;
-                }
-                const date = new Date(row.original.completed_at);
-                return (
-                    <div className="flex flex-col text-sm">
-                        <span className="text-gray-900">
-                              {t(`months.${format(date, "MMM").toLowerCase()}`)} {format(date, "yyyy")}
-                        </span>
-                        <span className="font-medium text-xs text-[#64676E]">{format(date, 'hh:mm a')}</span>
-                    </div>
-                );
-            },
-        },
+{
+    accessorKey: 'created_at',
+    header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.created_at')}</p>,
+    cell: ({ row }) => {
+        // Use the formatted date directly from backend
+        return (
+            <div className="flex flex-col text-sm">
+                <span className="text-gray-900">
+                    {row.original.formatted_created_at || '-'}
+                </span>
+            </div>
+        );
+    },
+},
+{
+    accessorKey: 'completed_at',
+    header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.completed_at')}</p>,
+    cell: ({ row }) => {
+        if (!row.original.completed_at) {
+            return <span className="text-sm text-gray-400">-</span>;
+        }
+        // Use the formatted date directly from backend
+        return (
+            <div className="flex flex-col text-sm">
+                <span className="text-gray-900">
+                    {row.original.formatted_completed_at || '-'}
+                </span>
+            </div>
+        );
+    },
+},
         {
             id: 'statistics',
             header: () => <p className='font-bold text-black'>{t('bulk_actions.table.columns.statistics')}</p>,
