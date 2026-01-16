@@ -840,7 +840,7 @@ function AddContact(): React.ReactElement {
               <Skeleton className="h-7 w-48 mb-2" />
               <Separator className="mb-4" />
             </div>
-            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
               {[1, 2, 3, 4, 5, 6].map((j) => (
                 <div key={j} className="space-y-2">
                   <Skeleton className="h-4 w-24" />
@@ -951,7 +951,7 @@ function AddContact(): React.ReactElement {
                         <div className="space-y-6">
                           {/* Regular fields rendering */}
                           {nonDNDFieldsInFolder.length > 0 && (
-                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-3 lg:grid-cols-3 items-start'>
+                            <div className='grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2 lg:grid-cols-3 items-start'>
                               {nonDNDFieldsInFolder
                                 .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
                                 .map((field) => renderDynamicField(field))}
