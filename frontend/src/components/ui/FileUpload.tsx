@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import ReactCrop, { type Crop as CropType, centerCrop, makeAspectCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
+import { useTranslation } from 'react-i18next'
 
 export interface UploadedFile extends File {
   preview: string
@@ -75,7 +76,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null)
   const imageRef = useRef<HTMLImageElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-
+  const { t } = useTranslation()
   // Determine the actual accept value based on allowNonImages
   const actualAccept = allowNonImages ? '*' : accept
 
@@ -376,11 +377,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     if (multiple) {
       return allowNonImages
         ? 'Click to upload or drag & drop files'
-        : 'Click to upload or drag & drop images'
+        : t('upload.file_upload.drag_drop_title')
     } else {
       return allowNonImages
         ? 'Click to upload or drag & drop a file'
-        : 'Click to upload or drag & drop an image'
+        : t('upload.file_upload.drag_drop_title')
     }
   }
 
@@ -388,7 +389,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     if (allowNonImages) {
       return 'All file types allowed'
     } else {
-      return 'Only image files allowed'
+      return t('whatsapp_business.only_image_files_allowed')
     }
   }
 
@@ -462,7 +463,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
               />
             </svg>
             <span className='text-sm font-semibold text-gray-700'>
-              <span className='text-blue-600'>Click </span> to {getUploadText()}
+              {/* <span className='text-blue-600'>Click </span> to  */}
+              {getUploadText()}
             </span>
           </div>
           <span className='text-xs text-gray-500'>

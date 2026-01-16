@@ -699,7 +699,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           </h3>
           <Separator className='mb-5' />
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
             <div className='space-y-2'>
               <Label className='gap-1'>
                 {t('community.form.communityName')}<span className='text-destructive'>*</span>
@@ -866,7 +866,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           </h3>
           <Separator className='mb-5' />
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
 
 
             <div className='space-y-2'>
@@ -1083,7 +1083,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               {t('community.form.communityNeighborhoods')}
             </h3>
             <Separator />
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>{t('community.form.amenities')}</Label>
                 <Input
@@ -1140,7 +1140,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           </h3>
           <Separator />
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
+          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
 
 
 

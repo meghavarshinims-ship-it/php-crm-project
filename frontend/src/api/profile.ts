@@ -35,6 +35,7 @@ export const deleteProfilePictureApi = async (employeeId?: number) => {
 };
 
 export const getCompanyName = async (lang: string) => {
+    debugger;
     const { data } = await axios.get<{ data: any }>(`/get-company-name/${lang}`);
 
     return data.data;
