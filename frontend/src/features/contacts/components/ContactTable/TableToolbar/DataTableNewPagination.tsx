@@ -41,7 +41,7 @@ export function DataTableNewPagination({
 }: Props) {
     const { t } = useTranslation();
 
-    const perPage = meta?.per_page ?? limit ?? 10;
+    const perPage = meta?.per_page ?? limit ?? 25;
     const nextCursor = meta?.next_cursor ?? null;
     const prevCursor = meta?.prev_cursor ?? null;
     const totalContacts = meta?.total_contacts;
@@ -122,8 +122,8 @@ export function DataTableNewPagination({
                                 <SelectValue placeholder={String(perPage)} />
                             </SelectTrigger>
                             <SelectContent side="top">
-                                {[10, 25, 50, 100].map((size) => (
-                                    <SelectItem key={size} value={String(size)}>
+                                {[25, 50, 100, 200].map((size) => (
+                                    <SelectItem className="cursor-pointer" key={size} value={String(size)}>
                                         {size}
                                     </SelectItem>
                                 ))}

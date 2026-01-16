@@ -68,7 +68,7 @@ export function DataTableNewPagination<TRow = any>({
     manualPagination,
 }: Props<TRow>) {
     const { t } = useTranslation();
-    const [pageSize, setPageSize] = useState<number | null>(null);
+    const [pageSize, setPageSize] = useState<number | null>(25);
 
     // ✅ Reset page to 1 when filters change
     useEffect(() => {
@@ -124,7 +124,7 @@ export function DataTableNewPagination<TRow = any>({
     const meta: MetaShape | null = manualPagination ? manualPagination : (usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null));
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
-    const currentPerPage = meta?.meta?.per_page ?? 10;
+    const currentPerPage = meta?.meta?.per_page ?? 25;
 
     // Track initial per page from API to include in dropdown options
     const initialPerPage = useRef<number | null>(null);
@@ -133,7 +133,7 @@ export function DataTableNewPagination<TRow = any>({
     }
 
     const availablePageSizes = useMemo(() => {
-        const defaults = [10, 25, 50, 100];
+        const defaults = [25, 50, 100, 200];
         const initial = initialPerPage.current;
         if (initial && !defaults.includes(initial)) {
             return [initial, ...defaults].sort((a, b) => a - b);
@@ -203,7 +203,7 @@ export function DataTableNewPagination<TRow = any>({
                         </SelectTrigger>
                         <SelectContent side="top">
                             {availablePageSizes.map(size => (
-                                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+                                <SelectItem key={size} className="cursor-pointer" value={String(size)}>{size}</SelectItem>
                             ))}
                         </SelectContent>
                     </Select>

@@ -112,7 +112,7 @@ export default function ContactTable() {
     const [searchInput, setSearchInput] = useState('')
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
-    const [limit, setLimit] = useState<number>(10);
+    const [limit, setLimit] = useState<number>(25);
 
     // ✅ Create a stable serialized version of advanced filters
     const advancedFiltersKey = useMemo(() =>
