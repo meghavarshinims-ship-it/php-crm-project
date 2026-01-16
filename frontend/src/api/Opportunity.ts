@@ -334,7 +334,7 @@ interface GetOpportunitiesParams {
   page: number;
   view: string;
   pipeline_id: number;
-  stage_id: number;
+  opportunity_stage_id: number;
   lang?: string;
 }
 
