@@ -235,7 +235,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     const fetchCustomFieldsData = async () => {
       setIsLoadingFields(true)
       try {
-        const response: any = await getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language })
+        const response: any = await getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language, limit: 'all' })
         if (response?.data) {
           setCustomFields(response.data)
         }

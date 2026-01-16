@@ -19,12 +19,11 @@ export const getCustomFieldsColumns = (
             accessorKey: 'field_name',
             header: () => {
                 const allSelected = allIds.length > 0 && allIds.every(id => selectedIds.includes(id));
-                const someSelected = !allSelected && allIds.some(id => selectedIds.includes(id));
 
                 return (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 pl-2">
                         <Checkbox
-                            checked={allSelected || (someSelected && "indeterminate")}
+                            checked={allSelected}
                             onCheckedChange={(value) => {
                                 if (value) {
                                     setSelectedIds(allIds);
@@ -35,7 +34,7 @@ export const getCustomFieldsColumns = (
                             aria-label={t('custom_fields.table.select_all')}
                             className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
-                        <span className='font-medium'>{t('custom_fields.table.field_name')}</span>
+                        <span className='font-bold text-black'>{t('custom_fields.table.field_name')}</span>
                     </div>
                 );
             },
@@ -45,7 +44,7 @@ export const getCustomFieldsColumns = (
                 const isDeletable = row.original?.deletable !== false;
 
                 return (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 pl-2">
                         <Checkbox
                             checked={isSelected}
                             onCheckedChange={(value) => {
@@ -71,7 +70,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'object',
-            header: () => <span className='font-medium'>{t('custom_fields.table.object')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>,
             cell: ({ row }) => {
                 const objectKey = row.original?.custom_folder?.type;
                 return (
@@ -81,7 +80,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'folder',
-            header: () => <span className='font-medium'>{t('custom_fields.table.folder')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.folder')}</span>,
             cell: ({ row }) => {
                 let label: any = "";
                 const folder = row?.original?.custom_folder;
@@ -111,7 +110,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'unique_key',
-            header: () => <span className='font-medium'>{t('custom_fields.table.unique_key')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.unique_key')}</span>,
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <code className="text-xs bg-gray-100 px-2 py-1 rounded">
@@ -134,7 +133,7 @@ export const getCustomFieldsColumns = (
         },
         {
             accessorKey: 'created_at',
-            header: () => <span className='font-medium'>{t('custom_fields.table.created_on')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs text-gray-500">
                     {format(new Date(row.original.created_at), 'M/d/yyyy')} {t('common.at')} {' '}
@@ -151,7 +150,7 @@ export const getFoldersColumns = (
 ): ColumnDef<Folder>[] => [
         {
             accessorKey: 'fields.label',
-            header: () => <span className='font-medium'>{t('custom_fields.form.folder_name')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.form.folder_name')}</span>,
             cell: ({ row }) => {
                 let label: any = "";
                 const folder = row?.original;
@@ -181,7 +180,7 @@ export const getFoldersColumns = (
         },
         {
             accessorKey: 'type',
-            header: () => <span className='font-medium'>{t('custom_fields.table.object')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>,
             cell: ({ row }) => {
                 const objectKey = row.original.type;
                 return (
@@ -191,14 +190,14 @@ export const getFoldersColumns = (
         },
         {
             accessorKey: 'fields_count',
-            header: () => <span className='font-medium'>{t('custom_fields.table.fields_count')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.fields_count')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs">{row.original.custom_folder_fields_count || 0}</div>
             ),
         },
         {
             accessorKey: 'created_at',
-            header: () => <span className='font-medium'>{t('custom_fields.table.created_on')}</span>,
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
             cell: ({ row }) => (
                 <div className="text-xs text-gray-500">
                     {format(new Date(row.original.created_at), 'M/d/yyyy')}

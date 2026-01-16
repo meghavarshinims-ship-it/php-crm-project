@@ -36,16 +36,16 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const [currentLogs, setCurrentLogs] = useState<LogEntry[]>([]);
     const [paginationKey, setPaginationKey] = useState(0); // Force refresh key
 
-    const { data: statsResponse, isLoading } = useBulkActionStats(actionId, {lang: i18n.language});
+    const { data: statsResponse, isLoading } = useBulkActionStats(actionId, { lang: i18n.language });
     const downloadReport = useDownloadBulkActionReport();
 
-      const getTypeLabel = (type: string) => {
+    const getTypeLabel = (type: string) => {
         if (type === 'create') return t('bulk_actions.table.type.create');
         if (type === 'update') return t('bulk_actions.table.type.update');
         if (type === 'create-or-update') return t('bulk_actions.table.type.create_or_update');
         return type;
     };
-        const getStatusLabel = (status: string) => {
+    const getStatusLabel = (status: string) => {
         if (status === 'completed') return t('bulk_actions.table.status.completed');
         if (status === 'uploaded') return t('bulk_actions.table.status.uploaded');
         if (status === 'failed') return t('bulk_actions.table.status.failed');
@@ -112,35 +112,35 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const columns: ColumnDef<LogEntry>[] = [
         {
             accessorKey: 'row_number',
-            header: t('bulk_actions.stats.table.columns.row'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.row')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.row_number}</span>
             ),
         },
         {
             accessorKey: 'first_name',
-            header: t('bulk_actions.stats.table.columns.first_name'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.first_name')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.first_name}</span>
             ),
         },
         {
             accessorKey: 'last_name',
-            header: t('bulk_actions.stats.table.columns.last_name'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.last_name')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.last_name}</span>
             ),
         },
         {
             accessorKey: 'email',
-            header: t('bulk_actions.stats.table.columns.email'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.email')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.email}</span>
             ),
         },
         {
             accessorKey: 'status',
-            header: t('bulk_actions.stats.table.columns.status'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.status')}</p>,
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'success'
@@ -156,7 +156,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'message',
-            header: t('bulk_actions.stats.table.columns.message'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.message')}</p>,
             cell: ({ row }) => (
                 <span
                     className="text-sm text-gray-900 truncate block max-w-xs"
@@ -168,7 +168,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'created_at',
-            header: t('bulk_actions.stats.table.columns.created_at'),
+            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.created_at')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{new Date(row.original.created_at).toLocaleString()}</span>
             ),
@@ -190,71 +190,74 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                     </div>
                 ) : statsResponse ? (
                     <div className="flex-1 overflow-auto">
-                        {/* Upload Info */}
-                        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                            <h3 className="text-lg font-semibold mb-2">
-                                {t('bulk_actions.stats.upload_details.title')}
-                            </h3>
-                            <p className='text-xs'>
-                                <strong className='text-gray-400 text-sm'>
-                                    {t('bulk_actions.stats.upload_details.file')}:
-                                </strong>{' '}
-                                {statsResponse.upload.file_name}
-                            </p>
-                            <p className='text-xs'>
-                                <strong className='text-gray-400 text-sm'>
-                                    {t('bulk_actions.stats.upload_details.type')}:
-                                </strong>{' '}
-                                {getTypeLabel(statsResponse.upload.type)}
-                            </p>
-                            <p className='text-xs'>
-                                <strong className='text-gray-400 text-sm'>
-                                    {t('bulk_actions.stats.upload_details.status')}:
-                                </strong>{' '}
-                                {getStatusLabel(statsResponse.totals.processing_status)}
-                            </p>
-                        </div>
+                        <div className='flex items-center gap-8 justify-start'>
+                            {/* Upload Info */}
 
-                        {/* Statistics Cards */}
-                        <div className="grid grid-cols-4 gap-4 mb-6">
-                            <div className="bg-white border rounded-lg p-4">
-                                <p className="text-sm text-gray-600 mb-1">
-                                    {t('bulk_actions.stats.cards.total_rows')}
+                            <div className="mb-6 p-4 bg-gray-50 rounded-lg min-h-[128px]">
+                                <h3 className="text-lg font-semibold mb-2">
+                                    {t('bulk_actions.stats.upload_details.title')}
+                                </h3>
+                                <p className='text-xs'>
+                                    <strong className='text-gray-400 text-sm'>
+                                        {t('bulk_actions.stats.upload_details.file')}:
+                                    </strong>{' '}
+                                    {statsResponse.upload.file_name}
                                 </p>
-                                <p className="text-3xl font-bold text-gray-900">{statsResponse.totals.total_rows}</p>
+                                <p className='text-xs'>
+                                    <strong className='text-gray-400 text-sm'>
+                                        {t('bulk_actions.stats.upload_details.type')}:
+                                    </strong>{' '}
+                                    {getTypeLabel(statsResponse.upload.type)}
+                                </p>
+                                <p className='text-xs'>
+                                    <strong className='text-gray-400 text-sm'>
+                                        {t('bulk_actions.stats.upload_details.status')}:
+                                    </strong>{' '}
+                                    {getStatusLabel(statsResponse.totals.processing_status)}
+                                </p>
                             </div>
-                            <div className="bg-white border rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">
-                                        {t('bulk_actions.stats.cards.success')}
+
+                            {/* Statistics Cards */}
+                            <div className="grid grid-cols-4 gap-4 mb-6 min-h-[128px]">
+                                <div className="bg-white border rounded-lg p-4">
+                                    <p className="text-sm text-gray-600 mb-1">
+                                        {t('bulk_actions.stats.cards.total_rows')}
                                     </p>
-                                    <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded">
-                                        {statsResponse.totals.success_percentage}%
-                                    </span>
+                                    <p className="text-3xl font-bold text-gray-900">{statsResponse.totals.total_rows}</p>
                                 </div>
-                                <p className="text-3xl font-bold text-green-600">{statsResponse.totals.success_count}</p>
-                            </div>
-                            <div className="bg-white border rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">
-                                        {t('bulk_actions.stats.cards.warning')}
-                                    </p>
-                                    <span className="text-xs font-semibold text-yellow-600 bg-yellow-50 px-2 py-1 rounded">
-                                        {statsResponse.totals.warning_percentage}%
-                                    </span>
+                                <div className="bg-white border rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <p className="text-sm text-gray-600">
+                                            {t('bulk_actions.stats.cards.success')}
+                                        </p>
+                                        <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded">
+                                            {statsResponse.totals.success_percentage}%
+                                        </span>
+                                    </div>
+                                    <p className="text-3xl font-bold text-green-600">{statsResponse.totals.success_count}</p>
                                 </div>
-                                <p className="text-3xl font-bold text-yellow-600">{statsResponse.totals.warning_count}</p>
-                            </div>
-                            <div className="bg-white border rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-1">
-                                    <p className="text-sm text-gray-600">
-                                        {t('bulk_actions.stats.cards.error')}
-                                    </p>
-                                    <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded">
-                                        {statsResponse.totals.error_percentage}%
-                                    </span>
+                                <div className="bg-white border rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <p className="text-sm text-gray-600">
+                                            {t('bulk_actions.stats.cards.warning')}
+                                        </p>
+                                        <span className="text-xs font-semibold text-yellow-600 bg-yellow-50 px-2 py-1 rounded">
+                                            {statsResponse.totals.warning_percentage}%
+                                        </span>
+                                    </div>
+                                    <p className="text-3xl font-bold text-yellow-600">{statsResponse.totals.warning_count}</p>
                                 </div>
-                                <p className="text-3xl font-bold text-red-600">{statsResponse.totals.error_count}</p>
+                                <div className="bg-white border rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <p className="text-sm text-gray-600">
+                                            {t('bulk_actions.stats.cards.error')}
+                                        </p>
+                                        <span className="text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded">
+                                            {statsResponse.totals.error_percentage}%
+                                        </span>
+                                    </div>
+                                    <p className="text-3xl font-bold text-red-600">{statsResponse.totals.error_count}</p>
+                                </div>
                             </div>
                         </div>
 
