@@ -828,7 +828,7 @@ export default function AddSequence({
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
           <Dialog.Content
-            className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200
+            className="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white shadow-xl border-l border-gray-200
                      p-4 animate-slideIn z-[100] overflow-y-auto"
           >
             {/* Header */}

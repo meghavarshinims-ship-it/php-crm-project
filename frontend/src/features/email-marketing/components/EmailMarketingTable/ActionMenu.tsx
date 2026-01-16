@@ -134,11 +134,11 @@ export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
 
             {/* ===== Delete ===== */}
             <button
-              className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4 text-red-500"
+              className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4"
               onClick={handleDeleteClick}
             >
-              <Trash2 className="w-5 h-5" />
-              <span className="text-sm font-medium">{t("common.delete")}</span>
+              <Trash2 className="w-5 h-5 text-muted-foreground" />
+              <span className="text-sm font-medium text-muted-foreground">{t("common.delete")}</span>
             </button>
           </div>
         </PopoverContent>

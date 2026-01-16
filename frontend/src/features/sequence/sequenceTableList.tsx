@@ -270,8 +270,8 @@ export default function SequenceTableList() {
             <MoreVertical className="w-4 h-4 ml-4" />
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent>
-            <DropdownMenuItem className="cursor-pointer"
+          <DropdownMenuContent side="left" align="start" sideOffset={0}>
+            <DropdownMenuItem className="cursor-pointer text-muted-foreground font-medium"
               data-no-nav
               onClick={() =>
                 navigate({
@@ -281,15 +281,15 @@ export default function SequenceTableList() {
                 })
               }
             >
-              <Pencil className="mr-2" /> {t("sequence.button_edit")}
+              <Pencil className="w-5 h-5 text-muted-foreground" /> {t("sequence.button_edit")}
             </DropdownMenuItem>
 
             <DropdownMenuItem
               data-no-nav
-              className="text-red-600 cursor-pointer"
+              className="text-muted-foreground cursor-pointer font-medium"
               onClick={() => setDeleteTarget(row.original)}
             >
-              <Trash2 className="mr-2" />{t("sequence.button_delete")}
+              <Trash2 className="w-5 h-5 text-muted-foreground" />{t("sequence.button_delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
