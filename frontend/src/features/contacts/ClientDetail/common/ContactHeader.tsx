@@ -36,9 +36,9 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                         {contact?.first_name ? contact?.first_name.charAt(0).toUpperCase() : 'U'}
                     </AvatarFallback>
                 </Avatar>
-                <div className="absolute bottom-[-5px] right-[-5px] p-[4px] shadow-md bg-white rounded-md flex items-center justify-center">
+                <div className="absolute bottom-[-5px] right-[-5px] p-[6px] shadow-md bg-white rounded-xl flex items-center justify-center">
                     <label htmlFor="profile-upload" className="cursor-pointer text-sm">
-                        <Pencil className='w-5 h-5 bg-transparent' />
+                        <Pencil className='w-[18px] h-[18px] bg-transparent' />
                     </label>
                 </div>
                 <input
