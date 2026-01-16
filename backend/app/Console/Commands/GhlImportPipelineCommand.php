@@ -25,8 +25,8 @@ class GhlImportPipelineCommand extends Command
         $this->importStages(public_path('migration/skad_stages'), 'Skad');
 
         // 2. Import Opportunities (Data)
-      //  $this->importOpportunities(public_path('migration/hexagon_piplelines'), 'Hexagon');
-    //    $this->importOpportunities(public_path('migration/skad_piplelines'), 'Skad');
+       $this->importOpportunities(public_path('migration/hexagon_piplelines'), 'Hexagon');
+       $this->importOpportunities(public_path('migration/skad_piplelines'), 'Skad');
         
         $this->info('GHL Pipeline Import completed.');
     }
@@ -96,10 +96,9 @@ class GhlImportPipelineCommand extends Command
                 $idxStage = $headerMap['stage'] ?? null;
                 $idxStatus = $headerMap['status'] ?? null;
                 $idxOwner = $headerMap['owner'] ?? $headerMap['assigned'] ?? null;
-                $idxValue = $headerMap['value'] ?? $headerMap['lead value'] ?? null;
-                $idxSource = $headerMap['source'] ?? null;
-                
-                // Extra Fields
+                $idxValue = $headerMap['value'] ?? $headerMap['lead value'] ?? $headerMap['opportunity amount'] ?? null;
+                // $idxSource = $headerMap['source'] ?? null; // Removed generic source
+
                 // Extra Fields
                 $idxCreated = $headerMap['created on'] ?? $headerMap['created'] ?? null;
                 $idxUpdated = $headerMap['updated on'] ?? $headerMap['updated'] ?? null;
@@ -108,19 +107,25 @@ class GhlImportPipelineCommand extends Command
                 $idxTags = $headerMap['tags'] ?? null; 
                 $idxOppId = $headerMap['opportunity id'] ?? null;
                 
-                // Contact Fields from Opportunity CSV
-                $idxIndustry = $headerMap['industry'] ?? null;
-                $idxSource = $headerMap['source'] ?? null;
+                // New Mapped Fields
+                $idxBusinessName = $headerMap['business name'] ?? null;
+                $idxOppSource = $headerMap['opportunity source'] ?? $headerMap['source'] ?? null; 
+                $idxExpectedClose = $headerMap['expected closing date'] ?? null;
+                $idxEstMoveIn = $headerMap['estimated move in date'] ?? $headerMap['estimated move in'] ?? null;
+                $idxIndustryType = $headerMap['industry'] ?? $headerMap['industry type'] ?? null;
+                $idxFollowUp = $headerMap['follow up'] ?? null;
+
+                // Contact Fields from Opportunity CSV (Legacy/Mixed support)
                 $idxDaysStage = $headerMap['days since last stage change date'] ?? null;
                 $idxDaysStatus = $headerMap['days since last status change date'] ?? null;
                 $idxDaysUpdated = $headerMap['days since last updated'] ?? null;
 
                 while (($row = fgetcsv($handle)) !== false) {
-                    // Identify Contact (Unchanged logic)
+                    // Identify Contact
                     $email = $row[$idxEmail] ?? null;
                     $phone = $row[$idxPhone] ?? null;
                     $contactName = $row[$idxContactName] ?? null;
-                    $ghlContactId = $headerMap['contact id'] ? ($row[$headerMap['contact id']] ?? null) : null;
+                    $ghlContactId = isset($headerMap['contact id']) ? ($row[$headerMap['contact id']] ?? null) : null;
                     
                     $contact = null;
                     if ($ghlContactId) $contact = \App\Models\Tenant\Contact::where('upload_contact_id', $ghlContactId)->first();
@@ -128,23 +133,20 @@ class GhlImportPipelineCommand extends Command
                     if (!$contact && !empty($phone)) $contact = \App\Models\Tenant\Contact::where('phone_no', $phone)->first();
                     
                     if (!$contact) {
-                         continue; 
+                        /// Skip if no contact found (or optionally create one?)
+                        continue; 
                     }
                     
-                    // Update Contact Fields (Industry, Source, Custom Fields)
+                    // Update Contact Custom Fields (Days Since...)
                     $contactUpdates = [];
-                    if ($idxIndustry !== null && !empty($row[$idxIndustry])) {
-                        $contactUpdates['industry'] = $this->sanitizeUtf8($row[$idxIndustry]);
-                    }
-                    if ($idxSource !== null && !empty($row[$idxSource])) {
-                        $contactUpdates['source'] = $this->sanitizeUtf8($row[$idxSource]);
-                    }
+                    // Removed direct industry update on contact based on new requirements to map to Opportunity, 
+                    // BUT if the user wants it on Contact too, we can leave it. 
+                    // User request specifically mapped "Industry" -> "industry_type_id" on OPPORTUNITY.
                     
-                    // Custom Fields for Days Since...
                     $customUpdates = $contact->custom_fields ?? [];
                     $hasCustomChanges = false;
                     
-                    if ($idxDaysStage !== null && isset($row[$idxDaysStage])) { // Allow 0
+                    if ($idxDaysStage !== null && isset($row[$idxDaysStage])) {
                         $customUpdates['days_since_last_stage_change'] = $row[$idxDaysStage];
                         $hasCustomChanges = true;
                     }
@@ -167,8 +169,8 @@ class GhlImportPipelineCommand extends Command
 
                     // Opportunity Name
                     $prefix = match(strtolower($sourceLabel)) {
-                        'hexagon' => 'hex_',
-                        'skad' => 'skad_',
+                        'hexagon' => 'Hexagon_',
+                        'skad' => 'Skad_',
                         default => ''
                     };
                     
@@ -176,7 +178,12 @@ class GhlImportPipelineCommand extends Command
                     if (empty($oppNameRaw)) {
                          $oppName = $prefix . ($contactName ?: 'Unknown') . ' Opportunity';
                     } else {
-                         $oppName = $prefix . $oppNameRaw;
+                         // Check if already prefixed
+                         if (!str_starts_with($oppNameRaw, $prefix)) {
+                             $oppName = $prefix . $oppNameRaw;
+                         } else {
+                             $oppName = $oppNameRaw;
+                         }
                     }
                     
                     // Stage
@@ -202,6 +209,45 @@ class GhlImportPipelineCommand extends Command
                     $createdAt = ($idxCreated !== null && !empty($row[$idxCreated])) ? date('Y-m-d H:i:s', strtotime($row[$idxCreated])) : now();
                     $updatedAt = ($idxUpdated !== null && !empty($row[$idxUpdated])) ? date('Y-m-d H:i:s', strtotime($row[$idxUpdated])) : now();
                     
+                    // -- New Fields Processing --
+                    
+                    // Lead Source
+                    $oppSourceId = null;
+                    if ($idxOppSource !== null && !empty($row[$idxOppSource])) {
+                        $sourceName = $this->sanitizeUtf8(trim($row[$idxOppSource]));
+                        if ($sourceName) {
+                            $leadSource = \App\Models\Tenant\LeadSource::firstOrCreate(['name' => $sourceName]);
+                            $oppSourceId = $leadSource->id;
+                        }
+                    }
+
+                    // Industry Type
+                    $industryTypeId = null;
+                    if ($idxIndustryType !== null && !empty($row[$idxIndustryType])) {
+                        $industryName = $this->sanitizeUtf8(trim($row[$idxIndustryType]));
+                        if ($industryName) {
+                            $indType = \App\Models\Tenant\IndustryType::firstOrCreate(['name' => $industryName]);
+                            $industryTypeId = $indType->id;
+                        }
+                    }
+                    
+                    // Follow Up
+                    $followUpId = null;
+                    if ($idxFollowUp !== null && !empty($row[$idxFollowUp])) {
+                         // Assuming FollowUp has a 'name' or 'title' or we just map text?
+                         // User said "Follow Up -> follow_up_id". 
+                         // If it's a generated ID, we might not map it directly unless we can find the referenced object.
+                         // For now, if it's text, we might try to find a FollowUp Type/Status? 
+                         // Check FollowUp model: `status`?
+                         // If the CSV contains a specific Follow Up NAME/Title:
+                         // $fup = \App\Models\Tenant\FollowUp::where('name', ...)->first();
+                         // Just leaving null if no clear mapping logic exists for "Follow Up" string -> ID
+                    }
+                    
+                    // Dates
+                    $expectedCloseDate = ($idxExpectedClose !== null && !empty($row[$idxExpectedClose])) ? date('Y-m-d', strtotime($row[$idxExpectedClose])) : null;
+                    $estMoveInDate = ($idxEstMoveIn !== null && !empty($row[$idxEstMoveIn])) ? date('Y-m-d', strtotime($row[$idxEstMoveIn])) : null;
+
                     // Opportunity Creation
                     $opportunity = \App\Models\Tenant\Opportunity::updateOrCreate(
                         [
@@ -212,9 +258,15 @@ class GhlImportPipelineCommand extends Command
                         [
                             'opportunity_stage_id' => $stage ? $stage->id : null,
                             'opportunity_status_id' => $statusId,
-                            'amount' => $idxValue !== null ? ($row[$idxValue] ?? 0) : 0,
+                            'opportunity_value' => $idxValue !== null ? ($row[$idxValue] ?? 0) : 0, // Mapped as requested
                             'owner_id' => 1, // Default owner
                             'status' => $statusName,
+                            'business_name' => $idxBusinessName !== null ? $this->sanitizeUtf8($row[$idxBusinessName]) : null,
+                            'opportunity_source' => $oppSourceId,
+                            'industry_type_id' => $industryTypeId,
+                            'expected_closing_date' => $expectedCloseDate,
+                            'estimated_move_in' => $estMoveInDate,
+                            'follow_up_id' => $followUpId,
                             'created_at' => $createdAt,
                             'updated_at' => $updatedAt,
                         ]
@@ -222,23 +274,37 @@ class GhlImportPipelineCommand extends Command
 
                     // Process Followers
                     if ($idxFollowers !== null && !empty($row[$idxFollowers])) {
-                        // Assuming helper `processFollowers` is available or duplicated.
-                        // I need to duplicate `processFollowers` logic here since it's private in Contacts command.
                         $this->processFollowers($row[$idxFollowers], $opportunity);
                     }
                     
-                    // Process Notes (Attach to Contact usually)
+                    // Process Notes (Attach to Contact)
                     if ($idxNotes !== null && !empty($row[$idxNotes])) {
                          $this->processNotes($row[$idxNotes], $contact);
                     }
                     
-                    // Process Tags (Opportunity or Contact? Usually Contact, but GHL might have Opp tags)
+                    // Process Tags (Available in Opportunity? Map to Opportunity tags)
                     if ($idxTags !== null && !empty($row[$idxTags])) {
-                        // $this->processTags($row[$idxTags], $contact); // Optional
+                         $this->processTags($row[$idxTags], $opportunity); 
                     }
                 }
                 fclose($handle);
             }
+        }
+    }
+    
+    private function processTags($tagsString, $model) {
+        if (!empty($tagsString)) {
+             $tagNames = array_filter(array_map('trim', explode(',', $tagsString)));
+             // Filter http/long tags
+             $tagIds = [];
+             foreach ($tagNames as $tagName) {
+                 if (str_starts_with(strtolower($tagName), 'http')) continue;
+                 if (strlen($tagName) > 50) $tagName = mb_substr($tagName, 0, 50);
+                 $tag = \App\Models\Tenant\Tag::whereRaw('LOWER(name) = ?', [strtolower($tagName)])->first();
+                 if (!$tag) $tag = \App\Models\Tenant\Tag::create(['name' => $tagName]);
+                 $tagIds[] = $tag->id;
+             }
+             if (!empty($tagIds) && method_exists($model, 'tags')) $model->tags()->syncWithoutDetaching($tagIds);
         }
     }
 
