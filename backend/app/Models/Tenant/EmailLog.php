@@ -367,29 +367,34 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             $cc  = is_string($emailLog->cc)  ? json_decode($emailLog->cc, true)  : $emailLog->cc;
             $bcc = is_string($emailLog->bcc) ? json_decode($emailLog->bcc, true) : $emailLog->bcc;
 
+            // Generate Custom Message-ID (<uniqueid@domain>)
+            $domain = substr(strrchr($config['mail_from_address'], "@"), 1);
+            if (!$domain) $domain = 'crm.com';
+            $customMessageId = \Illuminate\Support\Str::random(32) . '@' . $domain;
+
             $sentMessage = Mail::to($emailLog->to_email)
                 ->cc($cc ?? [])
                 ->bcc($bcc ?? [])
-                ->send(new EmailMailable($emailLog, $config['mail_from_address']));
+                ->send(new EmailMailable($emailLog, $config['mail_from_address'], $customMessageId));
 
-            $messageId = null;
-            if ($sentMessage) {
-                $messageId = $sentMessage->getMessageId();
-            }
-            
             // Sync with IMAP Sent folder
             self::appendSentEmailToImap($emailLog, $config);
 
-            // Update local DB with the generated Message-ID if available
-            if ($messageId) {
-                 // Ensure format is <id> if not already (Symfony Mailer usually provides it with brackets or without, standardizing on what we get)
-                 // But typically storing whatever the server gave us is best for matching In-Reply-To.
-                 $emailLog->update(['message_id' => $messageId]);
+            // Update local DB with the CUSTOM Message-ID & Thread ID
+            // Standardize format to <id>
+            $finalMessageId = '<' . $customMessageId . '>';
+            $updateData = ['message_id' => $finalMessageId];
+            
+            // If thread_id is missing (New Email), use the MessageID as the thread start
+            if (empty($emailLog->thread_id)) {
+                $updateData['thread_id'] = $customMessageId;
             }
+            
+            $emailLog->update($updateData);
 
             return [
                 'success' => true,
-                'message_id' => $messageId
+                'message_id' => $finalMessageId
             ];
         } catch (\Throwable $e) {
             logger()->error("Custom SMTP sendViaCustomSmtp exception: " . $e->getMessage());

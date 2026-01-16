@@ -75,9 +75,6 @@ import {
   UserRoleIcon,
   WhatsAppBusinessIcon,
 } from '@/components/icons/custom-icons'
-import { getPermissionsList } from '@/api/permissionsList'
-import { usePermissionStore } from '@/stores/permissionStore'
-import { useAuth } from '@/context/AuthContext'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 import { Separator } from "@radix-ui/react-separator"
@@ -239,11 +236,9 @@ export default function UserRole() {
   const [selectedRole, setSelectedRole] = useState("")
   const [permissionList, setPermissionList] = useState<PermissionGroup[]>([])
   const [permissions, setPermissions] = useState<Record<string, PermissionActionMap>>({})
-  const setModulePermissions = usePermissionStore((state) => state.setPermissions);
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
 
-  const { updateUserPermissions } = useAuth()
 
   const fetchRolesData = async () => {
     try {
@@ -365,14 +360,10 @@ export default function UserRole() {
   useEffect(() => {
     const delay = setTimeout(() => {
       if (searchInput.trim()) handleSearch()
-      else fetchRolesData()
     }, 500)
     return () => clearTimeout(delay)
   }, [searchInput])
 
-  useEffect(() => {
-    fetchRolesData()
-  }, [])
 
   const handleTogglePermission = (key: string, action: keyof PermissionActionMap) => {
     setPermissions((prev) => {
@@ -406,7 +397,7 @@ export default function UserRole() {
 
   const handleSaveRole = async () => {
     if (!selectedRole) return toast.error(t('user_role.role_name_validation'))
-   
+    
     const permissionsArray = Object.entries(permissions)
       .flatMap(([key, actions]) =>
         Object.entries(actions)
@@ -427,12 +418,6 @@ export default function UserRole() {
       if (update_id) await addNewRoles(update_id, editObj)
       else await addRole(obj)
 
-     const resp = await getPermissionsList()
-    setModulePermissions(resp)
-
-    updateUserPermissions(resp)
- 
-      await fetchRolesData()
       toast.success(update_id ? t('user_role.role_updated') : t('user_role.role_added'), {duration: 3000})
       setOpenDialog(false)
       setSelectedRole('')

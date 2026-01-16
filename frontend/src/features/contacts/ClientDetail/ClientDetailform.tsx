@@ -131,7 +131,7 @@ interface ClientDetailFormProps {
 function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDetailFormProps) {
     // ==================== STATE ====================
     const [collapsedAll, setCollapsedAll] = useState(true);
-    const [activeSection, setActiveSection] = useState<string | null>('contactOverview');
+    const [activeSection, setActiveSection] = useState<string | null>('1');
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
     const [contactTags, setContactTags] = useState<Tag[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
@@ -986,7 +986,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         }
 
         // Checkbox
-        if (inputType === 'checkbox') {
+        if (inputType === 'checkbox' && !(field.key.startsWith('dnd'))) {
             return (
                 <div key={field.id} className="flex items-center pt-2">
                     <CheckboxField

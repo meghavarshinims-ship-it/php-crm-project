@@ -29,7 +29,8 @@ import { getActiveEmployees } from '@/api/Employee'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 import { SearchableSingleSelect } from '@/components/SearchableSingleSelect'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Employee, Product } from '../types/product'
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -150,81 +151,119 @@ export default function EditProduct() {
         setErrors(prev => ({ ...prev, product_name: "" }))
     }
 
-    const [employees, setEmployees] = useState<any[]>([])
+    // const [employees, setEmployees] = useState<any[]>([])
     const [taxable, setTaxable] = useState(false)
     const [productImagePreview, setProductImagePreview] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
-    const [fetching, setFetching] = useState(true)
+    // const [fetching, setFetching] = useState(true)
 
     // Fetch Employees
-    useEffect(() => {
-        const fetchEmployees = async () => {
-            try {
-                const data = await getActiveEmployees(i18n.language)
-                if (Array.isArray(data)) {
-                    setEmployees(data)
-                }
-            } catch (error) {
-                console.error("Failed to fetch employees", error)
-            }
-        }
-        fetchEmployees()
-    }, [i18n.language])
+    const { data: employees = [] } = useQuery<Employee[]>({
+        queryKey: ['active-employees', i18n.language],
+        queryFn: () => getActiveEmployees(i18n.language),
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+    })
+
+    const { data: product, isLoading: fetching } = useQuery<Product>({
+        queryKey: ['product', id, i18n.language],
+        queryFn: () => getProduct(Number(id), i18n.language),
+        enabled: !!id,
+        staleTime: 5 * 60 * 1000,
+        refetchOnWindowFocus: false,
+    })
 
     // Fetch Product Data
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //         if (!id) return
+    //         setFetching(true)
+    //         try {
+    //             const product: any = await getProduct(parseInt(id),i18n.language)
+
+    //             // Populate state
+    //             setSelects({
+    //                 product_active: product.is_active ? 'yes' : 'no',
+    //                 manufacturer: product.manufacturer || '',
+    //                 // Ensure category is string
+    //                 category: product.category_id ? String(product.category_id) : '',
+    //                 tax: product.tax || '',
+    //                 charge_unit: product.charge_unit || 'box',
+    //                 handler: product.handler_id ? String(product.handler_id) : '',
+    //                 product_owner: product.owner_id ? String(product.owner_id) : ''
+    //             })
+
+    //             setValues({
+    //                 product_code: product.product_code || '',
+    //                 product_name: product.product_name || '',
+    //                 vendor_name: product.vendor_name || '',
+    //                 unit_price: product.unit_price || '',
+    //                 commission_rate: product.commission_rate || '',
+    //                 quantity_in_stock: product.quantity_in_stock || '',
+    //                 qty_ordered: product.qty_ordered || '',
+    //                 reorder_level: product.reorder_level || '',
+    //                 quantity_in_demand: product.quantity_in_demand || '',
+    //                 description: product.description || ''
+    //             })
+
+    //             setDates({
+    //                 sales_start_date: product.sales_start_date ? new Date(product.sales_start_date) : undefined,
+    //                 sales_end_date: product.sales_end_date ? new Date(product.sales_end_date) : undefined,
+    //                 support_start_date: product.support_start_date ? new Date(product.support_start_date) : undefined,
+    //                 support_end_date: product.support_end_date ? new Date(product.support_end_date) : undefined,
+    //             })
+
+    //             setTaxable(!!product.taxable)
+    //             if (product.image_url) {
+    //                 setProductImagePreview(product.image_url)
+    //             }
+
+    //         } catch (error) {
+    //             console.error("Failed to fetch product", error)
+    //             toast.error("Failed to load product details")
+    //         } finally {
+    //             setFetching(false)
+    //         }
+    //     }
+    //     fetchData()
+    // }, [id, i18n.language])
+    
     useEffect(() => {
-        const fetchData = async () => {
-            if (!id) return
-            setFetching(true)
-            try {
-                const product: any = await getProduct(parseInt(id),i18n.language)
+        if (!product) return
 
-                // Populate state
-                setSelects({
-                    product_active: product.is_active ? 'yes' : 'no',
-                    manufacturer: product.manufacturer || '',
-                    // Ensure category is string
-                    category: product.category_id ? String(product.category_id) : '',
-                    tax: product.tax || '',
-                    charge_unit: product.charge_unit || 'box',
-                    handler: product.handler_id ? String(product.handler_id) : '',
-                    product_owner: product.owner_id ? String(product.owner_id) : ''
-                })
+        setSelects(prev => ({
+            ...prev,
+            product_active: product.is_active ? 'yes' : 'no',
+            manufacturer: product.manufacturer ?? '',
+            category: product.category_id ? String(product.category_id) : '',
+            tax: product.tax ?? '',
+            charge_unit: product.charge_unit ?? 'box',
+            handler: product.handler_id ? String(product.handler_id) : '',
+            product_owner: product.owner_id ? String(product.owner_id) : '',
+        }))
 
-                setValues({
-                    product_code: product.product_code || '',
-                    product_name: product.product_name || '',
-                    vendor_name: product.vendor_name || '',
-                    unit_price: product.unit_price || '',
-                    commission_rate: product.commission_rate || '',
-                    quantity_in_stock: product.quantity_in_stock || '',
-                    qty_ordered: product.qty_ordered || '',
-                    reorder_level: product.reorder_level || '',
-                    quantity_in_demand: product.quantity_in_demand || '',
-                    description: product.description || ''
-                })
-
-                setDates({
-                    sales_start_date: product.sales_start_date ? new Date(product.sales_start_date) : undefined,
-                    sales_end_date: product.sales_end_date ? new Date(product.sales_end_date) : undefined,
-                    support_start_date: product.support_start_date ? new Date(product.support_start_date) : undefined,
-                    support_end_date: product.support_end_date ? new Date(product.support_end_date) : undefined,
-                })
-
-                setTaxable(!!product.taxable)
-                if (product.image_url) {
-                    setProductImagePreview(product.image_url)
-                }
-
-            } catch (error) {
-                console.error("Failed to fetch product", error)
-                toast.error("Failed to load product details")
-            } finally {
-                setFetching(false)
-            }
-        }
-        fetchData()
-    }, [id, i18n.language])
+        setValues(prev => ({
+            ...prev,
+            product_code: product.product_code ?? '',
+            product_name: product.product_name ?? '',
+            vendor_name: product.vendor_name ?? '',
+            unit_price: product.unit_price ?? '',
+            commission_rate: product.commission_rate ?? '',
+            quantity_in_stock: product.quantity_in_stock ?? '',
+            qty_ordered: product.qty_ordered ?? '',
+            reorder_level: product.reorder_level ?? '',
+            quantity_in_demand: product.quantity_in_demand ?? '',
+            description: product.description ?? '',
+        }))
+        setDates({
+            sales_start_date: product.sales_start_date ? new Date(product.sales_start_date) : undefined,
+            sales_end_date: product.sales_end_date ? new Date(product.sales_end_date) : undefined,
+            support_start_date: product.support_start_date ? new Date(product.support_start_date) : undefined,
+            support_end_date: product.support_end_date ? new Date(product.support_end_date) : undefined,
+        })
+        setTaxable(Boolean(product.taxable))
+        setProductImagePreview(product.image_url ?? null)
+    }, [product])
 
 
     const MAX_IMAGE_SIZE = 2 * 1024 * 1024
