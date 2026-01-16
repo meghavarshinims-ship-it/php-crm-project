@@ -245,10 +245,7 @@ public function getUserUploads(Request $request)
     $lang = $request->get('lang', 'en');
     $translate = $request->get('translation', false);
 
-    // FIX: Get the timezone to use - either from user or default to Asia/Kolkata
-    $userTimezone = auth()->user()->timezone ?? 'Asia/Kolkata';
-
-    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $lang, $translate, $userTimezone) { 
+    $uploads->getCollection()->transform(function ($upload) use ($allUserUploads, $lang, $translate) { 
         // Process file name
         if ($upload->file_name) {
             $cleanName = preg_replace('/^[0-9]+_/', '', $upload->file_name);
@@ -305,23 +302,17 @@ public function getUserUploads(Request $request)
             $upload->employee->setAttribute('email', $upload->employee->work_email);
         }
 
-        // FIX: Use the same pattern as CalendarAppointmentResource
-        // Parse as UTC first, then convert to user timezone
+        // FIX: Use refactorDateTimezone with default timezone handling
         if ($upload->created_at) {
-     
-            $upload->formatted_created_at 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($upload->formatted_created_at, 'M d, Y h:i a') , $lang)    
-                : null;
-                
+            $formattedCreated = refactorDateTimezone($upload->created_at, 'M d, Y h:i a', false);
+            $upload->formatted_created_at = $translate ? DynamicTranslator::auto_translate($formattedCreated, $lang) : $formattedCreated;
         } else {
             $upload->formatted_created_at = null;
         }
         
         if ($upload->completed_at) {
-            $upload->formatted_completed_at 
-                ? DynamicTranslator::auto_translate(refactorDateTimezone($upload->formatted_completed_at, 'M d, Y h:i a') , $lang)    
-                : null;
-                
+            $formattedCompleted = refactorDateTimezone($upload->completed_at, 'M d, Y h:i a', false);
+            $upload->formatted_completed_at = $translate ? DynamicTranslator::auto_translate($formattedCompleted, $lang) : $formattedCompleted;
         } else {
             $upload->formatted_completed_at = null;
         }
