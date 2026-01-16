@@ -238,7 +238,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                                     className="text-sm text-black flex items-center gap-1"
                                     onClick={() => setClearAllFilters(true)}
                                 >
-                                    <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />                                    
+                                    <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
                                     {t("contact.clear_filter")}
                                 </Button>
                             )}
@@ -276,7 +276,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>{t("contact.add_contact")}</p>
+                                        <p>{industryType === 'homeBuilder' ? t("contact.add_buyer", "Add Buyer") : t("contact.add_contact")}</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }

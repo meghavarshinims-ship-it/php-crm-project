@@ -21,12 +21,12 @@ import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useTranslation } from 'react-i18next'
-import { getCompanyName } from '@/api/profile'
+import { getLoginEmployee } from '@/api/profile'
 
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
 
 
@@ -76,7 +76,7 @@ export function ProfileDropdown() {
   });
   const ismobile = useIsMobile();
   const [companyName, setCompanyName] = useState<string | null>(() => {
-    const stored = localStorage.getItem("company_name");
+    const stored = localStorage.getItem("user_display_name");
     if (stored && stored !== 'undefined' && stored !== 'null') {
       return stored;
     }
@@ -175,28 +175,45 @@ export function ProfileDropdown() {
 
 
   useEffect(() => {
-    if (!companyName) {
-      getCompanyName(i18n.language)
-        .then((data) => {
-          const name = data?.name || '';
-          setCompanyName(name);
-          localStorage.setItem("company_name", name);
-        })
-        .catch((_) => {
+    // If the user changes (e.g. re-login with different account), ensure we don't show stale data
+    const storedName = localStorage.getItem("user_display_name");
+    const storedProfile = localStorage.getItem("profile_picture");
 
+    console.log('ProfileDropdown: user changed', { id: user?.id, storedName, companyName });
+
+    setCompanyName(storedName ?? null);
+    setProfile(storedProfile ?? null);
+  }, [user?.id]);
+
+  useEffect(() => {
+    console.log('ProfileDropdown: Name Effect Running. Current companyName:', companyName);
+    if (!companyName) {
+      console.log('ProfileDropdown: fetching employee profile for name');
+      getLoginEmployee()
+        .then((data) => {
+          console.log('ProfileDropdown: FULL API DATA', data);
+          // User requested to use 'first_name' from employee profile
+          const name = data?.first_name || data?.username || '';
+          console.log('ProfileDropdown: extracted name', name);
+
+          setCompanyName(name);
+          localStorage.setItem("user_display_name", name);
+        })
+        .catch((error) => {
+          console.error('ProfileDropdown: fetch error', error);
         });
     }
 
-  }, [i18n.language, companyName]);
+  }, [companyName, user?.id]);
 
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' className='flex items-center gap-2 px-0 py-2 h-auto has-[>svg]:px-0 lg:has-[>svg]:px-3'>
           <Avatar className="h-8 w-8">
-            <AvatarImage src={profile} alt={companyName || 'User'} />
+            <AvatarImage src={profile} alt={companyName || t('common.user', 'User')} />
             <AvatarFallback>
-              {company?.name ? company?.name.charAt(0).toUpperCase() : 'U'}
+              {companyName ? companyName.charAt(0).toUpperCase() : (company?.name ? company.name.charAt(0).toUpperCase() : 'U')}
             </AvatarFallback>
           </Avatar>
           {!ismobile && (
