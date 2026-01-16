@@ -131,7 +131,7 @@ interface ClientDetailFormProps {
 function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDetailFormProps) {
     // ==================== STATE ====================
     const [collapsedAll, setCollapsedAll] = useState(true);
-    const [activeSection, setActiveSection] = useState<string | null>('contactOverview');
+    const [activeSection, setActiveSection] = useState<string | null>('1');
     const [openShowAllTags, setOpenShowAllTags] = useState(false);
     const [contactTags, setContactTags] = useState<Tag[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
