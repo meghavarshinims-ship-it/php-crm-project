@@ -210,7 +210,7 @@ export const getFoldersColumns = (
         },
         {
             id: 'actions',
-            header: t('custom_fields.bulk_actions.bulk_actions'),
+            header: () => <span className='font-bold text-black'>{t('custom_fields.bulk_actions.bulk_actions')}</span>,
             cell: ({ row }) => {
                 const folder = row.original;
                 const canEdit = folder.deletable;

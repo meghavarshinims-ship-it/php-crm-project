@@ -96,18 +96,7 @@ const TableToolbar = ({ type, hasData = true, setViewValue }: TableToolbarProps)
             }
         }
 
-        // 2. Add initial pipeline data
-        (pipelineData || []).forEach((p: any) => {
-            const id = p.id.toString();
-            if (!optionsMap.has(id)) {
-                optionsMap.set(id, {
-                    label: truncate(p.name),
-                    value: id,
-                });
-            }
-        });
-
-        // 3. Add search results
+        // 2. Add search results (which already contains initial data via useEffect)
         (pipelineSearchResults || []).forEach((opt) => {
             if (!optionsMap.has(opt.value)) {
                 optionsMap.set(opt.value, opt);

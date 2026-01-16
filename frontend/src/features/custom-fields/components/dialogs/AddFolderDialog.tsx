@@ -88,14 +88,14 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
           {/* Folder Key */}
           <div className="space-y-2">
             <Label htmlFor="key">
-              {t('custom_fields.table.unique_key')} *
+              {t('custom_fields.table.unique_key')} <span className='text-destructive -ml-1.5'>*</span>
               <span className="text-xs text-gray-500 ml-2">
                 (e.g., "general_information")
               </span>
             </Label>
             <Input
               id="key"
-              placeholder="general_information"
+              placeholder="Enter unique key"
               {...register('key', {
                 required: t('custom_fields.dialog.unique_key_required', { defaultValue: 'Unique key is required' }),
                 pattern: {
@@ -105,17 +105,17 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               })}
             />
             {errors.key && (
-              <p className="text-sm text-red-500">{errors.key.message}</p>
+              <p className="text-xs text-red-500">{errors.key.message}</p>
             )}
           </div>
 
           {/* Folder Label */}
           <div className="space-y-2">
             <Label htmlFor="label">
-              {t('custom_fields.form.folder_name')} *
-              <span className="text-xs text-gray-500 ml-2">
-                ({t('custom_fields.form.placeholder')})
-              </span>
+              {t('custom_fields.form.folder_name')} <span className='text-destructive -ml-1.5'>*</span>
+              {/* <span className="text-xs text-gray-500 ml-2">
+                ({t('custom_fields.form.folder_name_placeholder')})
+              </span> */}
             </Label>
             <Input
               id="label"
@@ -123,13 +123,13 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               {...register('label', { required: t('custom_fields.dialog.folder_name_required') })}
             />
             {errors.label && (
-              <p className="text-sm text-red-500">{errors.label.message}</p>
+              <p className="text-xs text-red-500">{errors.label.message}</p>
             )}
           </div>
 
           {/* Object Type Selection */}
           <div className="space-y-2">
-            <Label htmlFor="type">{t('custom_fields.form.object')} *</Label>
+            <Label htmlFor="type">{t('custom_fields.form.object')} <span className='text-destructive -ml-1.5'>*</span></Label>
             <Select onValueChange={(v) => setValue('type', v)}>
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
@@ -143,7 +143,7 @@ export function AddFolderDialog({ open, onOpenChange }: AddFolderDialogProps) {
               </SelectContent>
             </Select>
             {errors.type && (
-              <p className="text-sm text-red-500">{t('custom_fields.dialog.object_required')}</p>
+              <p className="text-xs text-red-500">{t('custom_fields.dialog.object_required')}</p>
             )}
           </div>
 

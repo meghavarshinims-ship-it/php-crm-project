@@ -409,7 +409,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 {/* Template Name */}
                 <div className="pb-3">
                   <Label htmlFor="templateName" className="pb-2">
-                   {t("email_template.template_name")}<span className="text-red-500 -ml-2">*</span>
+                   {t("email_template.template_name")}<span className="text-red-500 -ml-1.5">*</span>
                   </Label>
                   <Input
                     id="templateName"
@@ -427,7 +427,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
 
                 <div className="pb-3">
                   <Label htmlFor="folder" className="pb-2">
-                  {t("email_template.folder")}<span className="text-red-500 -ml-2">*</span>
+                  {t("email_template.folder")}<span className="text-red-500 -ml-1.5">*</span>
                   </Label>
                   <Select
                     value={folder}
@@ -469,7 +469,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
                   <Label htmlFor="subject" className="pb-2">
-                      {t("email_template.subject")}<span className="text-red-500 -ml-2">*</span>
+                      {t("email_template.subject")}<span className="text-red-500 -ml-1.5">*</span>
                   </Label>
                   <div className="flex gap-2">
                     <Input
@@ -562,7 +562,7 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
               {/* Editor */}
               <div>
                 <Label htmlFor="editor" className="pb-2">
-                {t("email_template.main_content")}<span className="text-red-500 -ml-2">*</span>
+                {t("email_template.main_content")}<span className="text-red-500 -ml-1.5">*</span>
                 </Label>
                 {/* <FroalaEditorWrapper
                           value={htmlCode}
@@ -620,13 +620,13 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
 
             {/* Scrollable Template Section */}
             <div className="flex-1 overflow-y-auto min-h-0">
-              <div className="flex-1 overflow-y-auto px-6 py-5 min-h-0">
+              <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-5 min-h-0">
                 {loading ? (
                   <div className="text-center py-10 text-gray-500"> {t("email_template.loading_templates")}</div>
                 ) : templates.length === 0 ? (
                   <div className="text-center py-10 text-gray-400">{t("email_template.loading_templates_available")}</div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {templates.map((template) => (
                       <EmailTemplateCard
                         key={template.id}

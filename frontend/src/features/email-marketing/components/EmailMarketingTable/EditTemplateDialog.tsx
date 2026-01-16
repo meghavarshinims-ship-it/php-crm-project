@@ -230,7 +230,7 @@ export default function EditTemplateDialog({
             <div className="pt-4 pb-0 overflow-y-auto px-2 md:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
-                  <Label htmlFor="templateName" className="pb-2">{t("email_template.template_name")}<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="templateName" className="pb-2">{t("email_template.template_name")}<span className="text-red-500 -ml-1.5">*</span></Label>
                   <Input
                     id="templateName"
                     placeholder={t("email_template.placeholder_template_name")}
@@ -245,7 +245,7 @@ export default function EditTemplateDialog({
                 </div>
 
                 <div className="pb-3">
-                  <Label htmlFor="folder" className="pb-2">{t("email_template.folder")}<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="folder" className="pb-2">{t("email_template.folder")}<span className="text-red-500 -ml-1.5">*</span></Label>
                   <Select
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
@@ -275,7 +275,7 @@ export default function EditTemplateDialog({
 
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
-                  <Label htmlFor="subject" className="pb-2">{t("email_template.subject")}<span className="text-red-500 -ml-2">*</span></Label>
+                  <Label htmlFor="subject" className="pb-2">{t("email_template.subject")}<span className="text-red-500 -ml-1.5">*</span></Label>
                   <Input
                     id="subject"
                     ref={subjectRef}
@@ -343,7 +343,7 @@ export default function EditTemplateDialog({
               </div>
 
               <div>
-                <Label htmlFor="editor" className="pb-2">{t("email_template.main_content")}<span className="text-red-500 -ml-2">*</span></Label>
+                <Label htmlFor="editor" className="pb-2">{t("email_template.main_content")}<span className="text-red-500 -ml-1.5">*</span></Label>
                 {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
