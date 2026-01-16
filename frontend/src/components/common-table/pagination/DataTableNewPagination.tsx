@@ -169,7 +169,7 @@ export function DataTableNewPagination<TRow = any>({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
                     disabled={page === 1 || metaQuery.isFetching}
                     onClick={() => setPage(1)}
                 >
@@ -180,7 +180,7 @@ export function DataTableNewPagination<TRow = any>({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={!canPrev || metaQuery.isFetching}
                     onClick={() => {
                         if (canPrev) setPage(page - 1);
@@ -197,8 +197,8 @@ export function DataTableNewPagination<TRow = any>({
                         variant={p === page ? "default" : "ghost"}
                         size="icon"
                         className={`h-8 w-8 text-sm ${p === page
-                                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white"
-                                : "text-[#3B82F6] hover:bg-blue-50"
+                                ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
+                                : "text-[#444ce7] hover:bg-blue-50"
                             }`}
                         disabled={metaQuery.isFetching}
                         onClick={() => setPage(p)}
@@ -211,7 +211,7 @@ export function DataTableNewPagination<TRow = any>({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={!canNext || metaQuery.isFetching}
                     onClick={() => {
                         if (canNext) setPage(page + 1);
@@ -226,7 +226,7 @@ export function DataTableNewPagination<TRow = any>({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
+                        className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
                         disabled={page >= lastPage || metaQuery.isFetching}
                         onClick={() => setPage(lastPage)}
                     >

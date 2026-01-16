@@ -299,9 +299,9 @@ export function CustomFieldsList() {
     };
 
     return (
-        <div className="px-6 pl-1 md:pl-3 pr-0">
+        <div className="md:pl-3 pl-1 pr-0 px-6 sm:pr-3">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-2">
                 <Tabs value={activeTab} onValueChange={(v) => {
                     setActiveTab(v as any);
                     setSearch('');
