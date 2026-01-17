@@ -83,7 +83,7 @@ type HomeModel = {
 
 
 const WaveBar = (props: any) => {
-  const { x, y, width, height, fill } = props;
+  const { x, y, width, height, fill, index } = props;
   const waveHeight = 8;
 
   // Path for the full bar (fill only, no stroke)
@@ -103,6 +103,12 @@ const WaveBar = (props: any) => {
     Q${x + (3 * width) / 4},${y + waveHeight} ${x + width},${y}
   `;
 
+  // Calculate the baseline (bottom of the chart area for this bar)
+  const baseline = y + height;
+
+  // Fixed height for the separator lines to span the full chart height (400 - 10 top margin - 10 bottom margin)
+  const separatorsHeight = 390;
+
   return (
     <g>
       {/* Filled bar */}
@@ -115,7 +121,43 @@ const WaveBar = (props: any) => {
         stroke="#FDF0F1"
         strokeWidth={6}
       />
+      {/* Vertical separator line at the LEFT edge - only for the first item */}
+      {index === 0 && (
+        <line
+          x1={x}
+          y1={baseline}
+          x2={x}
+          y2={baseline - separatorsHeight}
+          stroke="#CBD5E1"
+          strokeWidth={1}
+          strokeDasharray="3 3"
+        />
+      )}
+      {/* Vertical separator line at the RIGHT edge - full height column effect */}
+      <line
+        x1={x + width}
+        y1={baseline}
+        x2={x + width}
+        y2={baseline - separatorsHeight}
+        stroke="#CBD5E1"
+        strokeWidth={1}
+        strokeDasharray="3 3"
+      />
     </g>
+  );
+};
+
+const CustomCursor = (props: any) => {
+  const { x, width } = props;
+  const height = 400; // Full container height
+  return (
+    <rect
+      x={x}
+      y={0}
+      width={width}
+      height={height}
+      fill="rgba(79, 70, 229, 0.05)"
+    />
   );
 };
 
@@ -134,7 +176,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
           color: "#000",
         }}
       >
-        {payload?.[0]?.value?.toLocaleString() ?? "0"}
+        ${payload?.[0]?.value?.toLocaleString() ?? "0"}
       </div>
     );
   }
@@ -278,6 +320,11 @@ export default function Dashboard() {
 
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
   const [selectedPipeline, setSelectedPipeline] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [meta, setMeta] = useState<any>(null);
+  const [offset, setOffset] = useState(0);
+  const [cursor, setCursor] = useState<string | null>(null);
 
   // Async pipeline search state
   const [pipelineSearchResults, setPipelineSearchResults] = useState<{ label: string; value: string }[]>([]);
@@ -372,7 +419,9 @@ export default function Dashboard() {
   ];
   const handleFilterChange = async (val: string) => {
     setFilterType(val);
-    await fetchLeadReports();     // 🔥 force-refetch immediately
+    setPage(1);
+    setOffset(0);
+    setCursor(null);
   };
 
   const handleSelectToTR = (date: Date | undefined) => {
@@ -445,6 +494,7 @@ export default function Dashboard() {
   };
   const [pipelineLoading, setPipelineLoading] = useState(false);
   const [revenueLoading, setRevenueLoading] = useState(false);
+  const [isLeadReportLoading, setIsLeadReportLoading] = useState(false);
 
   const fetchRevenueTask = async (from?: Date, to?: Date) => {
     try {
@@ -495,8 +545,13 @@ export default function Dashboard() {
 
   const fetchLeadReports = async () => {
     try {
+      setIsLeadReportLoading(true);
 
-      const res = await getLeadReports(filterType, i18n.language);
+      const res = await getLeadReports(filterType, i18n.language, page, limit);
+
+      if (res.meta) {
+        setMeta(res.meta);
+      }
 
       const formatted = res.lead_source_report.map((item: any, index: number) => ({
         id: String(index + 1),
@@ -512,15 +567,32 @@ export default function Dashboard() {
 
       setLeadData(formatted);
 
+    } catch (error: any) {
+      handleApiError(error, "Failed to fetch lead reports");
+    } finally {
+      setIsLeadReportLoading(false);
+    }
+  };
 
-      const wonItems = formatted.filter((item: any) => item.won === '1');
-      const count = wonItems.length;
+  // Separate function to fetch chart data (all records, not paginated)
+  const fetchWonChartData = async () => {
+    try {
+      // Fetch all data with a high limit to get complete chart data
+      const res = await getLeadReports(filterType, i18n.language, 1, 1000);
 
+      const formatted = res.lead_source_report.map((item: any) => ({
+        source: item.source || "Unknown",
+        won: item.won ?? 0,
+      }));
+
+      const wonItems = formatted.filter((item: any) => Number(item.won) > 0);
       setLeadChart(
-        wonItems.map((item: any) => ({
-          name: item.source,
-          value: count > 0 ? Number((100 / count).toFixed(2)) : 0,
-        }))
+        wonItems.length > 0
+          ? wonItems.map((item: any) => ({
+            name: item.source,
+            value: Number(item.won),
+          }))
+          : []
       );
 
 
@@ -529,7 +601,7 @@ export default function Dashboard() {
       handleApiError(error, "Failed to fetch lead report source");
     } finally {
       // ✅ Stop loader
-
+      setIsLeadReportLoading(false);
     }
   };
 
@@ -538,6 +610,13 @@ export default function Dashboard() {
     return new Intl.DateTimeFormat(i18n.language, {
       month: "short",
     }).format(date);
+  };
+
+  const formatCompactNumber = (number: number) => {
+    return new Intl.NumberFormat("en-US", {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(number);
   };
 
 
@@ -580,9 +659,14 @@ export default function Dashboard() {
   }, [fromDateSales, toDateSales, selectedPipeline, i18n.language]);
 
 
-  // Fetch lead reports on filter change
+  // Fetch lead reports on filter change or pagination change
   useEffect(() => {
     fetchLeadReports();
+  }, [filterType, i18n.language, page, limit, offset, cursor]);
+
+  // Fetch chart data only on filter change (not pagination)
+  useEffect(() => {
+    fetchWonChartData();
   }, [filterType, i18n.language]);
 
   // Filter functions
@@ -677,7 +761,7 @@ export default function Dashboard() {
           </div>
 
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>{t("dashboard.pipelineValue")}</CardTitle>
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#D3FDD6]">
@@ -713,17 +797,17 @@ export default function Dashboard() {
                     </div>
                   </div>
 
-                  <p className="text-[#64748B] text-xs">
+                  {/* <p className="text-[#64748B] text-xs">
                     {dashMetrics?.metrics?.pipeline_status?.trend === 'increase' && `+${dashMetrics?.metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.pipeline_status?.trend === 'decrease' && `${dashMetrics?.metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.pipeline_status?.trend === 'no change' && `0% ${t("dashboard.piplinepercentage")}`}
-                  </p></>) : <div className='pb-1 text-[24px]'>$0</div>}
+                  </p> */}</>) : <div className='pb-1 text-[24px]'>$0</div>}
 
               </CardContent>
             </Card>
 
 
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.conversionRate")}
@@ -740,16 +824,16 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="px-3 xl:px-6">
                 {!loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{dashMetrics?.metrics?.conversion_rate?.this_month_conversion_rate}%</div>
-                  <p className="text-[#64748B] text-xs">
+                  {/* <p className="text-[#64748B] text-xs">
 
                     {dashMetrics?.metrics?.conversion_rate?.trend === 'increase' && `+${dashMetrics?.metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.conversion_rate?.trend === 'decrease' && `${dashMetrics?.metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.conversion_rate?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
-                  </p> </>) : <div className='pb-1 text-[24px]'>0%</div>}
+                  </p> */} </>) : <div className='pb-1 text-[24px]'>0%</div>}
               </CardContent>
             </Card>
 
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.revenvueClosed")}
@@ -781,18 +865,18 @@ export default function Dashboard() {
                       ${dashMetrics?.metrics?.revenue_closed?.this_month_revenue}
                     </div>
                   </div>
-                  <p className="text-[#64748B] text-xs">
+                  {/* <p className="text-[#64748B] text-xs">
                     {dashMetrics?.metrics?.revenue_closed?.trend === 'increase' && `+${dashMetrics?.metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.revenue_closed?.trend === 'decrease' && `${dashMetrics?.metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
-                  </p></>) : <div className='pb-1 text-[24px]'>$0</div>}
+                  </p> */}</>) : <div className='pb-1 text-[24px]'>$0</div>}
               </CardContent>
             </Card>
 
 
 
 
-            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
+            <Card className='py-2 gap-0 lg:gap-3 xl:gap-0 h-[90px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1 px-3 xl:px-6'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
                   {t("dashboard.newLeads")}
@@ -813,13 +897,13 @@ export default function Dashboard() {
               <CardContent className="px-3 xl:px-6">
                 {!loading ? (<> <div className='pb-1 text-[24px] lg:text-[18px] xl:text-[24px] truncate'>{dashMetrics?.metrics?.new_leads?.this_month_count}</div>
 
-                  <p className="text-[#64748B] text-xs">
+                  {/* <p className="text-[#64748B] text-xs">
 
                     {dashMetrics?.metrics?.new_leads?.status === 'increase' && `+${dashMetrics?.metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.new_leads?.status === 'decrease' && `${dashMetrics?.metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
                     {dashMetrics?.metrics?.new_leads?.status === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
 
-                  </p></>) : <div className='pb-1 text-[24px]'>0</div>}
+                  </p> */}</>) : <div className='pb-1 text-[24px]'>0</div>}
               </CardContent>
             </Card>
 
@@ -929,9 +1013,9 @@ export default function Dashboard() {
               </CardHeader>
 
               <CardContent className='p-0 m-0 mt-5 mr-0 md:mr-3'>
-                <ResponsiveContainer width="100%" height={300}>
+                <ResponsiveContainer width="100%" height={400}>
                   {revenueLoading ? (
-                    <div className="flex justify-center items-center h-[300px]">
+                    <div className="flex justify-center items-center h-[400px]">
                       <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
                     </div>
                   ) :
@@ -950,8 +1034,8 @@ export default function Dashboard() {
                       <YAxis
                         axisLine={false}
                         tickLine={false}
-                        domain={[0, 100]}
                         tick={{ fill: "#64748B", fontSize: 11 }}
+                        tickFormatter={formatCompactNumber}
                       />
                       <Tooltip
                         content={<CustomTooltip />}
@@ -1120,62 +1204,76 @@ export default function Dashboard() {
 
 
                 {pipelineLoading ? (
-                  <div className="flex justify-center items-center h-[300px]">
+                  <div className="flex justify-center items-center h-[400px]">
                     <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
                   </div>
                 ) : salesPipeline.data.length > 0 ?
-                  <div style={{ width: "100%", height: 400, marginTop: 5, overflow: "auto" }}>
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: `repeat(${salesPipeline.data.length}, 1fr)`,
-                        textAlign: "left",
-                        marginBottom: "10px",
-                        alignItems: "end",
-                        justifyItems: "start",
-                        gap: '15px',
-                      }}
-                    >
-                      {salesPipeline.data.map((item, i) => (
-                        <div
-                          key={i}
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            alignItems: "start",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B", wordBreak: "break-all" }}>
-                            {item?.stage}
-                          </div>
-                          <div style={{ fontSize: "15px", fontWeight: "600", color: "#111322" }}>
-                            ${item?.value.toLocaleString()}
-                          </div>
-                        </div>
-                      ))}
+                  <div className="w-full overflow-x-auto pb-4">
+                    <div style={{ minWidth: Math.max(100, salesPipeline.data.length * 150) + "px", height: 400, marginTop: 20 }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0} margin={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                          <CartesianGrid horizontal={false} vertical={false} />
+                          <YAxis hide domain={[0, (dataMax: number) => (dataMax === 0 ? 1 : dataMax * 1.2)]} />
+                          <XAxis
+                            dataKey="value"
+                            orientation="top"
+                            axisLine={false}
+                            tickLine={false}
+                            interval={0}
+                            height={40}
+                            tick={(props: any) => {
+                              const { x, y, index } = props;
+                              const item = salesPipeline.data[index];
+                              return (
+                                <g>
+                                  <title>{item?.stage}</title>
+                                  <text
+                                    x={x}
+                                    y={y - 8}
+                                    fill="#64748B"
+                                    textAnchor="middle"
+                                    dominantBaseline="auto"
+                                    style={{ fontSize: "11px", fontWeight: "400" }}
+                                  >
+                                    {truncate(item?.stage || '', 20)}
+                                  </text>
+                                  <text
+                                    x={x}
+                                    y={y + 22}
+                                    fill="#111322"
+                                    textAnchor="middle"
+                                    dominantBaseline="auto"
+                                    style={{ fontSize: "15px", fontWeight: "600" }}
+                                  >
+                                    ${formatCompactNumber(item?.value || 0)}
+                                  </text>
+                                </g>
+                              );
+                            }}
+                          />
+                          <YAxis hide />
+                          <Bar dataKey="value" shape={<WaveBar />}>
+                            {salesPipeline.data.map((_, index) => (
+                              <Cell key={`cell-${index}`} fill={COLORSV[index % COLORSV.length]} />
+                            ))}
+                          </Bar>
+                          <Tooltip
+                            cursor={<CustomCursor />}
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="bg-white p-2 border rounded shadow-sm text-sm">
+                                    <p className="font-semibold">{payload[0].payload.stage}</p>
+                                    <p className="text-[#4F46E5]">${payload[0].value?.toLocaleString()}</p>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
                     </div>
-
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0} >
-                        <CartesianGrid horizontal={false} stroke="#E9EAEB" />
-                        <XAxis
-                          dataKey="stage"
-                          type="category"
-                          interval={0}
-                          axisLine={false}
-                          tickLine={false}
-                          scale="band"
-                          hide
-                        />
-                        <YAxis hide />
-                        <Bar dataKey="value" shape={<WaveBar />}>
-                          {salesPipeline.data.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORSV[index % COLORSV.length]} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
                   </div>
 
                   :
@@ -1245,7 +1343,7 @@ export default function Dashboard() {
                             borderRadius: '8px',
                             border: '1px solid #eee',
                           }}
-                          formatter={(value, name) => [`${value}%`, name]}
+                          formatter={(value, name) => [`${value} leads`, name]}
                         />
 
                         <Legend
@@ -1255,9 +1353,13 @@ export default function Dashboard() {
                           iconType="circle"
                           formatter={(value) => {
                             const item = leadChart.find((d) => d.name === value)
+                            const truncatedName = value.length > 25 ? value.substring(0, 25) + '...' : value;
                             return (
-                              <span style={{ color: '#000', fontSize: '11px' }}>
-                                {value} {item?.value}%
+                              <span 
+                                style={{ color: '#000', fontSize: '11px' }}
+                                title={value} // Native browser tooltip shows full name
+                              >
+                                {truncatedName} ({item?.value})
                               </span>
                             )
                           }}
@@ -1289,7 +1391,20 @@ export default function Dashboard() {
 
           <div className="grid gap-4 sm:grid-cols-12">
             <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
-              <LeadSourceReportView columns={columns} data={leadData} onFilterChange={handleFilterChange} setLeadData={setLeadData} />
+              <LeadSourceReportView
+                columns={columns}
+                data={leadData}
+                onFilterChange={handleFilterChange}
+                setLeadData={setLeadData}
+                loading={isLeadReportLoading}
+                meta={meta}
+                offset={offset}
+                setOffset={setOffset}
+                cursor={cursor}
+                setCursor={setCursor}
+                limit={limit}
+                setLimit={setLimit}
+              />
             </Card>
           </div>
         </Main>
