@@ -421,6 +421,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
             Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
             Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
+            Route::post('/test-connection', [ImapSmtpIntegrationController::class, 'testConnection']);
         });
 
         Route::post("share-pipeline", [PiplineController::class, "share"]);

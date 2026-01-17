@@ -110,7 +110,9 @@ export const useEmailLogs = (contactId: number, lang?: string, enabled = true) =
     return useQuery({
         queryKey: contactKeys.emailLogs(contactId, lang),
         queryFn: () => getMailLogs(contactId, lang),
-        staleTime: 2 * 60 * 1000,
+        staleTime: 0, // Always stale to ensure interval triggers
+        refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
+        refetchIntervalInBackground: false, // Only poll when window is active
         enabled: !!contactId && enabled,
     });
 };
