@@ -126,8 +126,8 @@ export const useMessageLogs = (
     return useQuery({
         queryKey: contactKeys.messageLogs(contactId, type, lang),
         queryFn: () => getMessagesLogs(contactId, type, lang),
-        staleTime: 30 * 1000, // 30 seconds (for real-time messaging)
-        refetchInterval: 30 * 1000, // Poll every 30 seconds
+        staleTime: 20 * 1000, 
+        refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });
 };
@@ -150,7 +150,8 @@ export const useInfiniteMessageLogs = (
             return undefined;
         },
         initialPageParam: 1,
-        staleTime: 30 * 1000,
+        staleTime: 20 * 1000,
+        refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });
 };
@@ -195,7 +196,7 @@ export const useCanSendCustomMessage = (contactId: number, enabled = true) => {
     return useQuery({
         queryKey: contactKeys.canSendCustom(contactId),
         queryFn: () => checkCanSendCustomMessage(contactId),
-        staleTime: 5 * 60 * 1000,
+        staleTime: 0, // Always check fresh status
         enabled: !!contactId && enabled,
     });
 };
