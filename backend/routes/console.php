@@ -11,4 +11,4 @@ Schedule::command('process-import-employee-jobs')->withoutOverlapping()->everyFi
 Schedule::command('process-import-opportunity-jobs')->withoutOverlapping()->everyFiveMinutes(); //Comment 
 Schedule::command('process:ai-mail-summary')->withoutOverlapping()->everyMinute();
 Schedule::command('process-contact-upload-jobs')->withoutOverlapping()->everyFiveMinutes();
-Schedule::command('imap:sync-communications')->withoutOverlapping()->everyFiveMinutes();
+Schedule::command('imap:sync-communications')->withoutOverlapping()->everyTwoMinutes();

@@ -4119,7 +4119,11 @@
     "toast_connect_success": "Email account connected successfully",
     "toast_save_failed": "Failed to save email settings",
     "toast_delete_success": "Email account disconnected successfully",
-    "toast_delete_failed": "Failed to disconnect email account"
+    "toast_delete_failed": "Failed to disconnect email account",
+    "send_test_mail": "Send Test Mail",
+    "sending_test_email": "Sending test email...",
+    "test_email_success": "Test email sent successfully",
+    "test_email_failed": "Test email failed"
   },
   "custom_fields": {
     "title": "Custom Fields",

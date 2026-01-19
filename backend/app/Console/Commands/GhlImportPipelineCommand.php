@@ -14,7 +14,7 @@ class GhlImportPipelineCommand extends Command
     {
         $this->info('Starting GHL Pipeline Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenent_skad';
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
@@ -206,8 +206,23 @@ class GhlImportPipelineCommand extends Command
                     }
 
                     // Timestamps
-                    $createdAt = ($idxCreated !== null && !empty($row[$idxCreated])) ? date('Y-m-d H:i:s', strtotime($row[$idxCreated])) : now();
-                    $updatedAt = ($idxUpdated !== null && !empty($row[$idxUpdated])) ? date('Y-m-d H:i:s', strtotime($row[$idxUpdated])) : now();
+                    $createdAt = now();
+                    if ($idxCreated !== null && !empty($row[$idxCreated])) {
+                        try {
+                            $createdAt = \Carbon\Carbon::parse($row[$idxCreated])->toDateTimeString();
+                        } catch (\Exception $e) {
+                             $this->warn("Failed to parse created_at: " . $row[$idxCreated]);
+                        }
+                    }
+
+                    $updatedAt = now();
+                    if ($idxUpdated !== null && !empty($row[$idxUpdated])) {
+                        try {
+                             $updatedAt = \Carbon\Carbon::parse($row[$idxUpdated])->toDateTimeString();
+                        } catch (\Exception $e) {
+                             $this->warn("Failed to parse updated_at: " . $row[$idxUpdated]);
+                        }
+                    }
                     
                     // -- New Fields Processing --
                     
@@ -245,8 +260,19 @@ class GhlImportPipelineCommand extends Command
                     }
                     
                     // Dates
-                    $expectedCloseDate = ($idxExpectedClose !== null && !empty($row[$idxExpectedClose])) ? date('Y-m-d', strtotime($row[$idxExpectedClose])) : null;
-                    $estMoveInDate = ($idxEstMoveIn !== null && !empty($row[$idxEstMoveIn])) ? date('Y-m-d', strtotime($row[$idxEstMoveIn])) : null;
+                    $expectedCloseDate = null;
+                    if($idxExpectedClose !== null && !empty($row[$idxExpectedClose])) {
+                         try {
+                              $expectedCloseDate = \Carbon\Carbon::parse($row[$idxExpectedClose])->format('Y-m-d');
+                         } catch(\Exception $e) {}
+                    }
+                    
+                    $estMoveInDate = null;
+                    if ($idxEstMoveIn !== null && !empty($row[$idxEstMoveIn])) {
+                         try {
+                              $estMoveInDate = \Carbon\Carbon::parse($row[$idxEstMoveIn])->format('Y-m-d');
+                         } catch (\Exception $e) {}
+                    }
 
                     // Opportunity Creation
                     $opportunity = \App\Models\Tenant\Opportunity::updateOrCreate(
