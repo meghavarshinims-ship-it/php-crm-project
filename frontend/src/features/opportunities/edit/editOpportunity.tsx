@@ -2041,7 +2041,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
   }
 }
 
-const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files }: { field: any, attachments: any, setFiles: any, setRemovedFileData: any, files: any }) => {
+export const DocumentModel = ({ field, attachments, setFiles, setRemovedFileData, files }: { field: any, attachments: any, setFiles: any, setRemovedFileData: any, files: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   // const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)

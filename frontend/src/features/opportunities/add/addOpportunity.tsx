@@ -33,6 +33,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import axios from 'axios'
 import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 
 export type Pipeline = {
@@ -169,7 +170,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       pipline_id: '',
       opportunity_stage_id: '',
       opportunity_status_id: '',
-      opportunity_value: '',
+      opportunity_value: 0,
       owner_id: '',
       follower_id: '',
       followers: [] as number[],
@@ -332,7 +333,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       }
 
       await createOpportunity(payload)
-      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"),  { duration: 3000 })
+      toast.success(t("opportunity.add_opportunity.opportunity_added_successfully"), { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
       navigate({ to: `/${identifier}/opportunities` })
@@ -537,6 +538,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       )
     }
 
+    if (field.key === 'opportunity_value') {
+      return (
+        <InputField
+          name="opportunity_value"
+          label={fieldLabel}
+          placeholder={fieldPlaceholder || t("opportunity.add_opportunity.placeholder_opportunity_amount")}
+          type="number"
+          form={form}
+        />
+      )
+    }
+
     if (field.key === 'tags') {
       return (
         <Controller
@@ -671,7 +684,38 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       )
     }
 
-    if (inputType === 'date') {
+    if (inputType === 'radio') {
+      const options = getFieldOptions(field)
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+              <RadioGroup
+                onValueChange={controllerField.onChange}
+                value={controllerField.value}
+                className="flex flex-col space-y-1"
+              >
+                {options.map((option) => (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                    <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                      {option.label}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        />
+      )
+    }
+
+    if (inputType === 'date' || inputType === 'date_picker') {
       return (
         <DatePickerDOBForm
           key={field.id}
