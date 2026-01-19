@@ -14,7 +14,7 @@ class GhlImportPipelineCommand extends Command
     {
         $this->info('Starting GHL Pipeline Import...');
 
-        $tenantDb = 'archescrm_tenent_skad';
+        $tenantDb = 'archesconscrm_tenant_data_migration';
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
@@ -22,11 +22,11 @@ class GhlImportPipelineCommand extends Command
 
         // 1. Import Stages (Structure)
         $this->importStages(public_path('migration/hexagon_stages'), 'Hexagon');
-         $this->importStages(public_path('migration/skad_stages'), 'Skad');
+         $this->importStages(public_path('migration/skad_stages'), 'SKAD');
 
         // 2. Import Opportunities (Data)
        $this->importOpportunities(public_path('migration/hexagon_piplelines'), 'Hexagon');
-       $this->importOpportunities(public_path('migration/skad_piplelines'), 'Skad');
+       $this->importOpportunities(public_path('migration/skad_piplelines'), 'SKAD');
         
         $this->info('GHL Pipeline Import completed.');
     }
@@ -387,12 +387,17 @@ class GhlImportPipelineCommand extends Command
                     }
                     
                     if ($opportunity) {
-                        $opportunity->update($oppData);
-                        $stats['updated']++;
+                         $opportunity->fill($oppData);
+                         $opportunity->saveQuietly();
+                         $stats['updated']++;
                     } else {
                         // For Create, we ensure created_at is set from CSV if available
                         $oppData['created_at'] = $createdAt;
-                        $opportunity = \App\Models\Tenant\Opportunity::create($oppData);
+                        // Manually set created_by since we are skipping events
+                        $oppData['created_by'] = 1; 
+                        
+                        $opportunity = new \App\Models\Tenant\Opportunity($oppData);
+                        $opportunity->saveQuietly();
                         $stats['created']++;
                     }
 

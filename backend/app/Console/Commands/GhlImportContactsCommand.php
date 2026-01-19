@@ -48,7 +48,7 @@ class GhlImportContactsCommand extends Command
             // Custom Tag Logic based on filename prefixes
             $extraTags = ['GHL'];
             if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'Hexagon';
-            if (stripos($file, 'skad') !== false) $extraTags[] = 'Skad';
+            if (stripos($file, 'skad') !== false) $extraTags[] = 'SKAD';
             if (stripos($file, 'Edifice') !== false) $extraTags[] = 'Edifice';
             if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'Linqhive';
 
