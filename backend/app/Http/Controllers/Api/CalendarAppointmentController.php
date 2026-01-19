@@ -157,11 +157,8 @@ class CalendarAppointmentController extends Controller
 
             $data = $appointments->map(function ($item) use ($translate, $lang) {
 
-                $start = \Carbon\Carbon::parse($item->start_time, 'UTC')
-                    ->setTimezone($item->user_timezone);
+               $userTimezone = $item->user_timezone ?? 'UTC';
 
-                $end = \Carbon\Carbon::parse($item->end_time, 'UTC')
-                    ->setTimezone($item->user_timezone);
 
                 return [
                     'id' => $item->id,
@@ -169,8 +166,9 @@ class CalendarAppointmentController extends Controller
                     $translate && $item->appointment_title
                         ? DynamicTranslator::auto_translate($item->appointment_title, $lang)
                         : $item->appointment_title,
-                    'start_time' => refactorDateTimezone($start, 'M d, Y h:i A'),
-                    'end_time'   => refactorDateTimezone($end, 'M d, Y h:i A'),
+                     'start_time' => refactorDateTimezone($item->start_time, 'M d, Y h:i A', false, $userTimezone),
+                     'end_time' => refactorDateTimezone($item->end_time, 'M d, Y h:i A', false, $userTimezone),
+
                     'additional_info' => $translate && $item->additional_info
                         ? DynamicTranslator::auto_translate($item->additional_info, $lang)
                         : $item->additional_info,

@@ -90,11 +90,11 @@ export default function CommunityListHeader({
 
   return (
     <div className='flex w-full flex-col gap-4 rounded-xl bg-white py-4'>
-      <div className='flex items-center gap-3 flex-wrap'>
+      <div className='flex w-full flex-col gap-4 sm:flex-row sm:items-center lg:w-auto'>
         {/* Left Controls */}
         <div className='flex flex-1 items-center gap-3 flex-wrap'>
           {/* Search Input */}
-          <div className='relative w-72'>
+          <div className='relative w-full sm:w-72'>
             <span className='absolute top-1/2 left-3 -translate-y-1/2 text-gray-400'>
               {/* Search Icon */}
               <Search className='h-4 w-4' />

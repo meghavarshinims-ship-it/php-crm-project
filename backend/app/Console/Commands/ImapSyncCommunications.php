@@ -7,366 +7,382 @@ use App\Models\Tenant\Integration;
 use App\Models\Tenant\EmailLog;
 use App\Models\Company;
 use App\Models\Tenant\Contact;
-use App\Models\Tenant\Employee;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\Log;
-use Webklex\PHPIMAP\ClientManager;
-use Webklex\PHPIMAP\Client;
 
 class ImapSyncCommunications extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'imap:sync-communications 
                             {--tenant= : Specific tenant ID}
                             {--limit=50 : Limit emails to fetch}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Sync IMAP emails and map replies to existing email logs';
+    protected $description = 'Universal IMAP sync (Gmail, Zoho, Outlook, Yahoo, cPanel, Custom IMAP)';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
         $tenantService = app(TenantService::class);
         $tenantId = $this->option('tenant');
-        $limit = $this->option('limit');
+        $limit = (int)$this->option('limit');
 
-        $tenants = $tenantId 
-            ? Company::where('id', $tenantId)->get() 
+        $tenants = $tenantId
+            ? Company::where('id', $tenantId)->get()
             : Company::all();
 
         foreach ($tenants as $company) {
-            $this->info("Processing Tenant: {$company->name} ({$company->id})");
-            
             try {
-                // Switch database connection
                 \DB::purge('tenant');
                 $tenantService->switchToTenantDatabase($company);
                 \DB::reconnect('tenant');
 
                 $this->processTenant($limit);
 
-            } catch (\Exception $e) {
-                $this->error("Failed to process tenant {$company->id}: " . $e->getMessage());
-                Log::error("IMAP Sync Failed for Tenant {$company->id}", ['error' => $e->getMessage()]);
+            } catch (\Throwable $e) {
+                Log::error('IMAP tenant failed', [
+                    'tenant_id' => $company->id,
+                    'error' => $e->getMessage()
+                ]);
             }
         }
 
         return 0;
     }
 
-    private function processTenant($limit)
+    private function processTenant(int $limit)
     {
-        // Check if account_identifier column exists to avoid errors
-        $hasAccountIdentifier = \Schema::connection('tenant')->hasColumn('integrations', 'account_identifier');
-
-        $query = Integration::query();
-        
-        if ($hasAccountIdentifier) {
-            $query->where(function($q) {
-                $q->whereIn('account_identifier', ['imap', 'imap_smtp'])
-                  ->orWhereIn('provider', ['imap', 'imap_smtp']);
-            });
-        } else {
-             $query->whereIn('provider', ['imap', 'imap_smtp']);
-        }
-
-        $integrations = $query->get();
-
-        if ($integrations->isEmpty()) {
-            $this->info("No IMAP integrations found for this tenant.");
-            return;
-        }
+        // 1. Get custom IMAP integrations (unique by email to prevent double-processing)
+        $integrations = Integration::where('provider', 'imap_smtp')
+            ->get()
+            ->unique('connected_account'); // <--- Prevent Duplicates
 
         foreach ($integrations as $integration) {
-            $this->info("Syncing integration ID: {$integration->id} ({$integration->connected_account})");
+            $config = json_decode($integration->value, true);
+            $status = $config['status'] ?? 'active';
+
+            if (strtolower($status) !== 'active') {
+                // $this->info("Skipping inactive integration: {$integration->connected_account}");
+                continue;
+            }
+            $this->info("Syncing: {$integration->connected_account}");
             $this->syncIntegration($integration, $limit);
         }
     }
 
-    private function syncIntegration($integration, $limit)
+    private function syncIntegration($integration, int $limit)
     {
-        // ... (configuration loading usually same, but let's recap briefly if needed or just replace the loop content)
-        // To be safe, I'm replacing the whole method to inject logs deeply.
-        
         $config = json_decode($integration->value, true);
-        
-        if (!$config || !isset($config['imap_host'])) {
-            $this->error("Invalid configuration for integration {$integration->id}");
+        if (!$config) {
+            $this->error("Invalid config for {$integration->connected_account}");
             return;
         }
 
-        $host = $config['imap_host'];
-        $port = $config['imap_port'];
-        $user = $config['imap_username'];
-        $pass = $config['imap_password'];
-        $encryption = $config['imap_encryption'] ?? 'ssl'; 
-
-        $ssl = '/novalidate-cert';
-        if ($encryption === 'ssl') {
-            $ssl = '/ssl/novalidate-cert';
-        } else if ($encryption === 'tls') {
-            $ssl = '/tls/novalidate-cert';
-        }
-
-        $serverString = "{" . $host . ":" . $port . "/imap" . $ssl . "}INBOX";
+        $mailbox = $this->connectImap($config, $integration->connected_account);
+        if (!$mailbox) return;
 
         try {
-            $mbox = @imap_open($serverString, $user, $pass);
-        } catch (\Exception $e) {
-            $this->error("IMAP Connection failed: " . $e->getMessage());
-            return;
-        }
+            $uids = imap_search($mailbox, 'ALL', SE_UID);
+            if (!$uids) {
+                $this->info("No messages found via imap_search.");
+                if ($err = imap_last_error()) $this->error("IMAP Search Error: $err");
+                return;
+            }
 
-        if (!$mbox) {
-            $this->error("Could not connect to IMAP: " . imap_last_error());
-            return;
-        }
+            rsort($uids);
+            $uids = array_slice($uids, 0, $limit);
 
-        $this->info("Connected to IMAP: $user");
+            $this->info("Processing " . count($uids) . " recent messages...");
 
-        $numMessages = imap_num_msg($mbox);
-        $start = max(1, $numMessages - $limit + 1);
+            foreach ($uids as $uid) {
+                $header = imap_rfc822_parse_headers(
+                    imap_fetchheader($mailbox, $uid, FT_UID)
+                );
+
+                $messageId = $this->normalizeMessageId($header->message_id ?? null);
+                if (!$messageId) continue;
+
+                $cleanMessageId = trim($messageId, '<> ');
+                
+                // Robust Duplicate Check (Wrapped & Unwrapped)
+                $exists = EmailLog::withTrashed()->where(function($q) use ($messageId, $cleanMessageId) {
+                    $q->where('message_id', $messageId)
+                      ->orWhere('message_id', $cleanMessageId)
+                      ->orWhere('message_id', '<' . $cleanMessageId . '>');
+                })->exists();
+
+                if ($exists) {
+                     $this->info("Skipping existing: $messageId");
+                    continue;
+                }
+
+                if (!$this->isAddressedToUs($header, $integration->connected_account)) {
+                    $this->info("Skipping: Not addressed to us ($messageId)");
+                    continue;
+                }
+
+                $inReplyTo = $this->normalizeMessageId($header->in_reply_to ?? null);
+                $parentLog = $this->findParent($inReplyTo, $header->references ?? null, $header);
+
+                if (!$parentLog || $parentLog->trashed()) {
+                     $this->info("Skipping: No valid parent found (Strict Reply-Only) - MsgID: $messageId");
+                     $this->info("   -> Subject: " . ($this->decodeSubject($header->subject ?? 'NULL')));
+                     $this->info("   -> In-Reply-To: " . ($inReplyTo ?? 'NULL'));
+                     $this->info("   -> References: " . ($header->references ?? 'NULL'));
+                    continue; // strict reply-only
+                }
+                
+                $this->info("MATCH: ParentID: {$parentLog->id}");
+
+                $body = $this->getBody($mailbox, $uid);
+
+                $log = new EmailLog();
+                $log->contact_id = $parentLog->contact_id;
+                $log->agent_id = $parentLog->agent_id;
+                $log->connected_email = $integration->connected_account;
+                
+                // User Request: Save SENDER email in to_email column
+                $log->to_email = $integration->connected_account; // fallback
+                if (isset($header->from[0])) {
+                    $log->to_email = strtolower($header->from[0]->mailbox . '@' . $header->from[0]->host);
+                }
+                
         
-        $this->info("Fetching messages from $start to $numMessages");
+                $log->subject = $this->decodeSubject($header->subject ?? '');
+                $log->body = $body ?: '(No Content)';
+                $log->message_id = $messageId;
+                $log->received_at = now();
+                $log->status = EmailLog::STATUS_RECEIVED;
+                $log->provider = 'imap_smtp';
+                $log->in_reply_to = $parentLog->message_id;
+                $log->parent_id = $parentLog->id;
+                $log->thread_id = $parentLog->thread_id;
 
-        for ($i = $numMessages; $i >= $start; $i--) {
-            $header = imap_headerinfo($mbox, $i);
-            
-            if (!$header) continue;
-
-            $messageId = $header->message_id ?? null;
-            $inReplyTo = $header->in_reply_to ?? null;
-            $references = $header->references ?? null;
-            $subject = $header->subject ?? '(No Subject)';
-            $fromEmail = $header->from[0]->mailbox . "@" . $header->from[0]->host;
-            $date = date('Y-m-d H:i:s', $header->udate);
-
-            // Clean IDs
-            $messageId = trim($messageId, '<>');
-            $inReplyTo = trim($inReplyTo, '<>');
-            $references = trim($references ?? '');
-
-            // Decode Subject
-            $elements = imap_mime_header_decode($subject);
-            $decodedSubject = '';
-            foreach ($elements as $element) {
-                $decodedSubject .= $element->text;
-            }
-
-            // Remove [Bracketed Text] prefix if present (common in automated mails)
-            $decodedSubject = preg_replace('/^\[.*?\]\s*/', '', $decodedSubject);
-
-            // Filter: Block System/Automated Emails
-            $systemSenders = ['cpanel', 'no-reply', 'noreply', 'mailer-daemon', 'postmaster'];
-            $fromUser = strtolower($header->from[0]->mailbox);
-            if (in_array($fromUser, $systemSenders) || stripos($decodedSubject, 'Client configuration settings') !== false) {
-                 $logMsg = "Processing: $decodedSubject | MsgID: $messageId";
-                 $this->info($logMsg);
-                 file_put_contents('imap_debug.log', $logMsg . " -> SKIPPED (System/Automated Email from $fromEmail)" . PHP_EOL, FILE_APPEND);
-                 continue;
-            }
-
-            // Filter: Ensure the email is actually TO the connected account
-            // This prevents importing spam or irrelevant mails if using a catch-all or alias
-            $connectedEmail = strtolower(trim($integration->connected_account));
-            $isRelevant = false;
-            
-            // Check TO addresses
-            if (isset($header->to)) {
-                foreach ($header->to as $toObj) {
-                    $addr = strtolower($toObj->mailbox . '@' . $toObj->host);
-                    if ($addr === $connectedEmail) {
-                        $isRelevant = true;
-                        break;
+                if (!$log->contact_id && isset($header->from[0])) {
+                    $from = strtolower($header->from[0]->mailbox . '@' . $header->from[0]->host);
+                    if ($contact = Contact::where('email', $from)->first()) {
+                        $log->contact_id = $contact->id;
                     }
                 }
+
+                $log->save();
+                $this->info("Saved ID: {$log->id}");
             }
             
-            // Check CC addresses (optional, but good practice if cc'd)
-            if (!$isRelevant && isset($header->cc)) {
-                foreach ($header->cc as $ccObj) {
-                    $addr = strtolower($ccObj->mailbox . '@' . $ccObj->host);
-                    if ($addr === $connectedEmail) {
-                        $isRelevant = true;
-                        break;
-                    }
+            // Check for general IMAP errors
+            if ($errors = imap_errors()) {
+                foreach ($errors as $error) {
+                    $this->error("IMAP Error: $error");
                 }
             }
 
-            if (!$isRelevant) {
-                 $logMsg = "Processing: $decodedSubject | MsgID: $messageId"; 
-                 $this->info($logMsg);
-                 file_put_contents('imap_debug.log', $logMsg . " -> SKIPPED (Not addressed to $connectedEmail)" . PHP_EOL, FILE_APPEND);
-                 continue;
-            }
-
-            $logMsg = "Processing: $decodedSubject | MsgID: $messageId | InReplyTo: $inReplyTo | Refs: $references";
-            $this->info($logMsg);
-            file_put_contents('imap_debug.log', $logMsg . PHP_EOL, FILE_APPEND);
-            
-            // Check if existing (including deleted)
-            $existingLog = EmailLog::withTrashed()->where(function($q) use ($messageId) {
-                $q->where('message_id', $messageId)
-                  ->orWhere('message_id', "<$messageId>");
-            })->first();
-
-            if ($existingLog) {
-                file_put_contents('imap_debug.log', "  -> Already exists (ID: {$existingLog->id}). Skipping." . PHP_EOL, FILE_APPEND);
-                continue; 
-            }
-
-            // Match Parent
-            $parentLog = null;
-            
-            if ($inReplyTo) {
-                $parentLog = EmailLog::withTrashed()->where(function($q) use ($inReplyTo) {
-                    $q->where('message_id', $inReplyTo)
-                      ->orWhere('message_id', "<$inReplyTo>");
-                })->first();
-                
-                if ($parentLog) file_put_contents('imap_debug.log', "  -> Matched via In-Reply-To ($inReplyTo)" . PHP_EOL, FILE_APPEND);
-            }
-
-            if (!$parentLog && $references) {
-                $refIds = preg_split('/\s+/', $references);
-                foreach ($refIds as $refId) {
-                    $cleanRefId = trim($refId, '<>');
-                    if (empty($cleanRefId)) continue;
-                    
-                    $parentLog = EmailLog::withTrashed()->where(function($q) use ($cleanRefId) {
-                        $q->where('message_id', $cleanRefId)
-                          ->orWhere('message_id', "<$cleanRefId>");
-                    })->first();
-                    
-                    if ($parentLog) {
-                        file_put_contents('imap_debug.log', "  -> Matched via References: $cleanRefId" . PHP_EOL, FILE_APPEND);
-                        break;
-                    }
-                }
-            }
-
-            // Fallback to Subject Match
-            if (!$parentLog) {
-                 $cleanSubject = preg_replace('/^(Re|Fwd|Fw):\s*/i', '', trim($decodedSubject));
-                 $parentLog = EmailLog::withTrashed()
-                    ->where(function($q) use ($cleanSubject) {
-                        $q->where('subject', $cleanSubject)
-                          ->orWhere('subject', 'Re: ' . $cleanSubject);
-                    })
-                    ->orderBy('id', 'desc')
-                    ->first();
-                 if ($parentLog) file_put_contents('imap_debug.log', "  -> Matched via Subject: $cleanSubject" . PHP_EOL, FILE_APPEND);
-            }
-
-            // Check if parent is deleted
-            if ($parentLog && $parentLog->trashed()) {
-                $logMsg = "  -> Parent matched but DELETED (ID: {$parentLog->id}). Skipping.";
-                $this->info($logMsg);
-                file_put_contents('imap_debug.log', $logMsg . PHP_EOL, FILE_APPEND);
-                continue; 
-            }
-
-            // Create Log regardless of match (orphaned if no parent)
-            $this->info(($parentLog ? "FOUND REPLY" : "NEW UNMATCHED") . ": $decodedSubject");
-            file_put_contents('imap_debug.log', ($parentLog ? "FOUND REPLY" : "NEW UNMATCHED") . ": Identifier" . PHP_EOL, FILE_APPEND);
-                
-            $body = $this->getBody($mbox, $i);
-
-            $newLog = new EmailLog();
-            // If parent found, inherit; else try to guess or defaults
-            // $newLog->company_id = $parentLog ? $parentLog->company_id : $company->id;
-            $newLog->contact_id = $parentLog ? $parentLog->contact_id : null;
-            $newLog->agent_id = $parentLog ? $parentLog->agent_id : null;
-            
-            // $newLog->from_email = $fromEmail;
-            $newLog->connected_email = $integration->connected_account; 
-
-            $newLog->to_email = $integration->connected_account; 
-            $newLog->subject = $decodedSubject; // Use decoded!
-            $newLog->body = $body ?: '(No Content)';
-            $newLog->message_id = "<$messageId>"; 
-            $newLog->received_at = $date;
-            $newLog->status = EmailLog::STATUS_RECEIVED;
-            $newLog->provider = 'imap_smtp';
-            $newLog->is_read = false;
-
-            if ($parentLog) {
-                $newLog->in_reply_to = $parentLog->message_id;
-                $newLog->parent_id = $parentLog->id;
-                $newLog->thread_id = $parentLog->thread_id;
-            } else {
-                 // Start new thread
-                 $newLog->thread_id = (string) \Illuminate\Support\Str::uuid();
-            }
-            
-            if (!$newLog->contact_id) {
-                    $contact = Contact::where('email', $fromEmail)->first();
-                    if ($contact) $newLog->contact_id = $contact->id;
-            }
-
-            $newLog->save();
-            $this->info("Saved ID: {$newLog->id}");
-            file_put_contents('imap_debug.log', "Saved ID: {$newLog->id}" . PHP_EOL, FILE_APPEND);
-            
-            /*
-            if ($parentLog) {
-                 // ... (Previous logic merged above)
-            } else {
-                 file_put_contents('imap_debug.log', "  -> No parent match found." . PHP_EOL, FILE_APPEND);
-            }
-            */
+        } finally {
+            imap_close($mailbox);
         }
-
-        imap_close($mbox);
     }
     
-    private function getBody($mbox, $msgNumber)
+    /* ===================== HELPERS ===================== */
+
+    private function connectImap(array $config, string $email)
     {
-        $structure = imap_fetchstructure($mbox, $msgNumber);
+        $host = $config['imap_host'];
+        $port = $config['imap_port'] ?? 993;
+        $user = $config['imap_username'];
         
-        if (isset($structure->parts) && count($structure->parts)) {
-            // Multipart
-            // Try to find HTML part
-            foreach ($structure->parts as $i => $part) {
-                if ($part->subtype == 'HTML') {
-                    return $this->getPart($mbox, $msgNumber, $part, $i + 1);
+        try {
+            $pass = decrypt($config['imap_password']);
+        } catch (\Exception $e) {
+            $pass = $config['imap_password']; // Fallback to plain text
+        }
+
+        $enc  = strtolower($config['imap_encryption'] ?? 'ssl');
+
+        $flags = '/imap/' . ($enc === 'tls' ? 'tls' : 'ssl') . '/novalidate-cert';
+        $mailbox = sprintf('{%s:%d%s}INBOX', $host, $port, $flags);
+
+        $mbox = @imap_open($mailbox, $user, $pass);
+        if (!$mbox) {
+            $error = imap_last_error();
+            $this->error("IMAP Connect Failed for $email: $error");
+            Log::error('IMAP connect failed', [
+                'email' => $email,
+                'error' => $error
+            ]);
+        }
+        return $mbox;
+    }
+
+    private function normalizeMessageId(?string $id): ?string
+    {
+        if (!$id) return null;
+        return '<' . trim($id, '<> ') . '>';
+    }
+
+    private function decodeSubject(string $subject): string
+    {
+        $out = '';
+        foreach (imap_mime_header_decode($subject) as $el) {
+            $out .= $el->text;
+        }
+        return trim(preg_replace('/^\[.*?\]\s*/', '', $out));
+    }
+
+    private function isAddressedToUs($header, string $email): bool
+    {
+        $email = strtolower($email);
+        [$local, $domain] = explode('@', $email);
+
+        foreach (array_merge($header->to ?? [], $header->cc ?? []) as $addr) {
+            $target = strtolower($addr->mailbox . '@' . $addr->host);
+
+            if ($target === $email) return true;
+
+            if (
+                strpos($target, '+') !== false &&
+                preg_replace('/\+.*/', '', $target) === "$local@$domain"
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function findParent(?string $inReplyTo, ?string $references, $header)
+    {
+        if ($inReplyTo) {
+            // 1. Exact Match (Wrapped: <id@domain>)
+            if ($log = EmailLog::withTrashed()->where('message_id', $inReplyTo)->first()) {
+                $this->info("  -> Match via In-Reply-To (Exact Wrapped): $inReplyTo");
+                return $log;
+            }
+            
+            $cleanInReplyTo = trim($inReplyTo, '<> ');
+            
+            // 2. Exact Match (Unwrapped: id@domain)
+             if ($log = EmailLog::withTrashed()->where('message_id', $cleanInReplyTo)->first()) {
+                $this->info("  -> Match via In-Reply-To (Exact Unwrapped): $cleanInReplyTo");
+                return $log;
+            }
+            
+            // 3. Fuzzy Match (Prefix: id / <id>)
+            $idPart = explode('@', $cleanInReplyTo)[0];
+            if ($idPart && $idPart !== $cleanInReplyTo) {
+                 $fuzzyLog = EmailLog::withTrashed()->where(function($q) use ($idPart) {
+                    $q->where('message_id', $idPart)
+                      ->orWhere('message_id', '<' . $idPart . '>');
+                 })->first();
+                 if ($fuzzyLog) {
+                     $this->info("  -> Match via In-Reply-To (Fuzzy Prefix): " . $idPart);
+                     return $fuzzyLog;
+                 }
+            }
+        }
+
+        if ($references) {
+            foreach (preg_split('/\s+/', $references) as $ref) {
+                $ref = $this->normalizeMessageId($ref);
+                
+                // 1. Exact Match (Wrapped)
+                if ($log = EmailLog::withTrashed()->where('message_id', $ref)->first()) {
+                    $this->info("  -> Match via References (Exact Wrapped): $ref");
+                    return $log; 
+                }
+                
+                $cleanRef = trim($ref, '<> ');
+                
+                // 2. Exact Match (Unwrapped)
+                if ($log = EmailLog::withTrashed()->where('message_id', $cleanRef)->first()) {
+                    $this->info("  -> Match via References (Exact Unwrapped): $cleanRef");
+                    return $log; 
+                }
+                
+                // 3. Fuzzy Match (Prefix)
+                $idPart = explode('@', $cleanRef)[0];
+                 if ($idPart && $idPart !== $cleanRef) {
+                     $fuzzyLog = EmailLog::withTrashed()->where(function($q) use ($idPart) {
+                        $q->where('message_id', $idPart)
+                          ->orWhere('message_id', '<' . $idPart . '>');
+                     })->first();
+                     if ($fuzzyLog) {
+                         $this->info("  -> Match via References (Fuzzy Prefix): " . $idPart);
+                         return $fuzzyLog;
+                     }
                 }
             }
-            // Fallback to PLAIN
-             foreach ($structure->parts as $i => $part) {
-                if ($part->subtype == 'PLAIN') {
-                    return $this->getPart($mbox, $msgNumber, $part, $i + 1);
-                }
+        }
+
+        // Gmail fallback
+        if (isset($header->x_gm_thrid)) {
+            $log = EmailLog::where('thread_id', $header->x_gm_thrid)->first();
+            if ($log) {
+                 $this->info("  -> Match via Gmail Thread ID");
+                 return $log;
             }
-        } else {
-            // Single part
-            return $this->getPart($mbox, $msgNumber, $structure, 1);
         }
         
+        // 4. Strict Subject Fallback
+        if (!empty($header->subject)) {
+            $subject = $this->decodeSubject($header->subject);
+            $baseSubject = trim(preg_replace('/^((Re|Fwd|Aw|Antwort):\s*)+/i', '', $subject));
+            
+            // Extract sender email to ensure we match the correct contact's thread
+            $fromEmail = null;
+            if (isset($header->from[0])) {
+                $fromEmail = strtolower($header->from[0]->mailbox . '@' . $header->from[0]->host);
+            }
+
+            if ($baseSubject && $fromEmail) {
+                // Find LAST email with this subject sent TO this person
+                $log = EmailLog::where(function($q) use ($baseSubject) {
+                        $q->where('subject', $baseSubject)
+                          ->orWhere('subject', 'Re: ' . $baseSubject)
+                          ->orWhere('subject', 'LIKE', $baseSubject);
+                    })
+                    ->where('status', EmailLog::STATUS_SENT)
+                    ->where('to_email', $fromEmail) // <--- CRITICAL FIX: Match the contact
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                if ($log) {
+                    $this->info("  -> Match via STRICT Subject Fallback: $baseSubject (ID: {$log->id})");
+                    return $log;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function getBody($mbox, int $uid): string
+    {
+        $structure = imap_fetchstructure($mbox, $uid, FT_UID);
+
+        if (!isset($structure->parts)) {
+            return $this->decodePart($mbox, $uid, 1, $structure);
+        }
+
+        foreach ($structure->parts as $i => $part) {
+            if (strtoupper($part->subtype ?? '') === 'HTML') {
+                return $this->decodePart($mbox, $uid, $i + 1, $part);
+            }
+        }
+
+        foreach ($structure->parts as $i => $part) {
+            if (strtoupper($part->subtype ?? '') === 'PLAIN') {
+                return $this->decodePart($mbox, $uid, $i + 1, $part);
+            }
+        }
+
         return '';
     }
 
-    private function getPart($mbox, $msgNumber, $partStructure, $partNumber)
+    private function decodePart($mbox, int $uid, int $partNo, $part): string
     {
-        $data = ($partNumber) ? imap_fetchbody($mbox, $msgNumber, $partNumber) : imap_body($mbox, $msgNumber);
+        $data = imap_fetchbody($mbox, $uid, $partNo, FT_UID);
 
-        if ($partStructure->encoding == 4) {
-            $data = quoted_printable_decode($data);
-        } elseif ($partStructure->encoding == 3) {
+        if ($part->encoding == 3) {
             $data = base64_decode($data);
+        } elseif ($part->encoding == 4) {
+            $data = quoted_printable_decode($data);
         }
 
-        // Convert to UTF-8 if needed
         return mb_convert_encoding($data, 'UTF-8', 'auto');
     }
 }

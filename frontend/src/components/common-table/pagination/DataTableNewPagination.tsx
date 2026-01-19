@@ -68,7 +68,7 @@ export function DataTableNewPagination<TRow = any>({
     manualPagination,
 }: Props<TRow>) {
     const { t } = useTranslation();
-    const [pageSize, setPageSize] = useState<number | null>(null);
+    const [pageSize, setPageSize] = useState<number | null>(25);
 
     // ✅ Reset page to 1 when filters change
     useEffect(() => {
@@ -124,7 +124,7 @@ export function DataTableNewPagination<TRow = any>({
     const meta: MetaShape | null = manualPagination ? manualPagination : (usePageMeta ? (pageQuery.data as unknown as MetaShape) : (metaQuery.data ?? null));
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
-    const currentPerPage = meta?.meta?.per_page ?? 10;
+    const currentPerPage = meta?.meta?.per_page ?? 25;
 
     // Track initial per page from API to include in dropdown options
     const initialPerPage = useRef<number | null>(null);
@@ -133,7 +133,7 @@ export function DataTableNewPagination<TRow = any>({
     }
 
     const availablePageSizes = useMemo(() => {
-        const defaults = [10, 25, 50, 100];
+        const defaults = [25, 50, 100, 200];
         const initial = initialPerPage.current;
         if (initial && !defaults.includes(initial)) {
             return [initial, ...defaults].sort((a, b) => a - b);
@@ -145,50 +145,104 @@ export function DataTableNewPagination<TRow = any>({
     const canPrev = page > 1;
     const canNext = page < lastPage;
 
+    // Page number calculation logic
+    const pages = useMemo(() => {
+        let startPage = Math.max(1, page - 2);
+        let endPage = startPage + 4;
+
+        if (endPage > lastPage) {
+            endPage = lastPage;
+            startPage = Math.max(1, endPage - 4);
+        }
+
+        const p = [];
+        for (let i = startPage; i <= endPage; i++) {
+            if (i > 0) p.push(i);
+        }
+        return p;
+    }, [page, lastPage]);
+
     return (
         <div className="flex flex-col md:flex-row items-center justify-between py-3 text-sm gap-2">
-            <div className="flex items-center space-x-2">
-                {/* Previous */}
+            <div className="flex items-center space-x-1">
+                {/* Go To First */}
                 <Button
                     variant="ghost"
                     size="sm"
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
+                    disabled={page === 1 || metaQuery.isFetching}
+                    onClick={() => setPage(1)}
+                >
+                    {t("pagination.go_to_first") || "Go To First"}
+                </Button>
+
+                {/* Previous */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={!canPrev || metaQuery.isFetching}
                     onClick={() => {
                         if (canPrev) setPage(page - 1);
                     }}
-                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    <ChevronLeft className="text-[var(--crm-btn-color)]" />  {t("pagination.go_back")}
+                    <ChevronLeft className="h-5 w-5" />
+                    <span className="sr-only">{t("common.previous")}</span>
                 </Button>
 
-                {/* Current Page Number */}
-                <div className="flex items-center gap-2">
-                    <div className="bg-[var(--crm-btn-color)] text-white px-4 py-2 rounded-md min-w-[40px] h-[36px] flex items-center justify-center font-medium">
-                        {page}
-                    </div>
-                </div>
+                {/* Page Numbers */}
+                {pages.map((p) => (
+                    <Button
+                        key={p}
+                        variant={p === page ? "default" : "ghost"}
+                        size="icon"
+                        className={`h-8 w-8 text-sm ${p === page
+                                ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
+                                : "text-[#444ce7] hover:bg-blue-50"
+                            }`}
+                        disabled={metaQuery.isFetching}
+                        onClick={() => setPage(p)}
+                    >
+                        {p}
+                    </Button>
+                ))}
 
                 {/* Next */}
                 <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={!canNext || metaQuery.isFetching}
                     onClick={() => {
                         if (canNext) setPage(page + 1);
                     }}
-                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
-                    {t("pagination.next")} <ChevronRight className="text-[var(--crm-btn-color)]" />
+                    <ChevronRight className="h-5 w-5" />
+                    <span className="sr-only">{t("common.next")}</span>
                 </Button>
 
-                {/* optional slot */}
+                {/* Go To Last */}
+                {lastPage > 1 && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 hidden sm:flex"
+                        disabled={page >= lastPage || metaQuery.isFetching}
+                        onClick={() => setPage(lastPage)}
+                    >
+                        {t("pagination.go_to_last") || "Go To Last"}
+                    </Button>
+                )}
+
                 {children}
             </div>
 
             <div className="flex items-center gap-3">
                 {/* Page Size Selector */}
                 <div className="flex items-center gap-2 mr-2">
-                    <span className="text-gray-500 whitespace-nowrap text-xs hidden sm:inline-block">{t("pagination.rows_per_page") ?? "Rows per page"}</span>
+                    <span className="text-gray-500 whitespace-nowrap text-xs hidden sm:inline-block">
+                        {t("pagination.rows_per_page") ?? "Rows per page"}
+                    </span>
                     <Select
                         value={String(pageSize ?? currentPerPage)}
                         onValueChange={(val) => {
@@ -198,12 +252,14 @@ export function DataTableNewPagination<TRow = any>({
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="h-[32px] w-[80px]">
+                        <SelectTrigger className="h-[32px] w-[70px]">
                             <SelectValue placeholder={String(currentPerPage)} />
                         </SelectTrigger>
                         <SelectContent side="top">
-                            {availablePageSizes.map(size => (
-                                <SelectItem key={size} value={String(size)}>{size}</SelectItem>
+                            {availablePageSizes.map((size) => (
+                                <SelectItem key={size} className="cursor-pointer" value={String(size)}>
+                                    {size}
+                                </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
@@ -211,11 +267,20 @@ export function DataTableNewPagination<TRow = any>({
                 {/* Right: showing count or loading */}
                 <div className="text-[#64748B] font-semibold">
                     {metaQuery.isLoading ? (
-                        "Loading..."
+                        <div className="flex items-center gap-2">
+                            {/* Assuming Loader2 is available if not I will replace with text "Loading..." */}
+                            {/* Based on previous steps, I should ensure imports. I'll stick to text if I can't guarantee import or check imports first. 
+                                Actually, I can replicate the import if needed. But for now I will use text or simple loader.
+                                The original code used "Loading..." text. The ContactTable used Loader2.
+                                I'll use "Loading..." to be safe or add import.
+                             */}
+                            {t("common.loading")}
+                        </div>
                     ) : totalResults > 0 ? (
                         <>
                             {t("pagination.showing")} {(page - 1) * currentPerPage + 1} -{" "}
-                            {Math.min(page * currentPerPage, totalResults)} of {totalResults}  {t("pagination.results")}
+                            {Math.min(page * currentPerPage, totalResults)} {t("common.of")} {totalResults}{" "}
+                            {t("pagination.results")}
                         </>
                     ) : (
                         t("pagination.no_results")

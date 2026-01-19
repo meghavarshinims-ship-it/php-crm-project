@@ -270,9 +270,12 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     if (label === "Owner") {
                         allValues = owners
                     } else {
-                        allValues = Array.from(
-                            new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
-                        ) as string[]
+                        // ✅ Add safety check for data
+                        if (data && Array.isArray(data)) {
+                            allValues = Array.from(
+                                new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
+                            ) as string[]
+                        }
                     }
 
                     return (

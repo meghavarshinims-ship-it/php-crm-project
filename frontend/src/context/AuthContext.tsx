@@ -37,6 +37,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('user_data')
     localStorage.removeItem('company_data')
     localStorage.removeItem('tenant_identifier')
+    localStorage.removeItem('user_display_name')
+    localStorage.removeItem('profile_picture')
+    localStorage.removeItem('companyLogo')
     setUser(null)
     setCompany(null)
     setTenantIdentifier(null)
@@ -104,20 +107,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const response = await api.auth.login({ email, password })
       const logo = response?.data?.data?.company?.logo
       if (logo && typeof logo === 'string') {
-          localStorage.setItem('companyLogo', logo);
-      }  else{
+        localStorage.setItem('companyLogo', logo);
+      } else {
         localStorage.removeItem('companyLogo')
       }
       if (!response.data.success) {
         throw new Error(response.data.message || 'Login failed')
       }
       const { token, user: userData, company: companyData } = response.data.data
-      
+
       // Company data from API should contain the identifier
       if (!companyData.identifier) {
         throw new Error('Company identifier not found in response')
       }
-      
+
       setAuthData(token, userData, companyData)
     } catch (error: any) {
       clearAuthData()
@@ -133,12 +136,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(response.data.message || 'Registration failed')
       }
       const { token, user: userData, company: companyData } = response.data.data
-      
+
       // Company data from API should contain the identifier
       if (!companyData.identifier) {
         throw new Error('Company identifier not found in response')
       }
-      
+
       setAuthData(token, userData, companyData)
     } catch (error: any) {
       clearAuthData()

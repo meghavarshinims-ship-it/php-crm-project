@@ -32,7 +32,7 @@ class GhlImportCommand extends Command
 
         // Connect to specific tenant database
        // $tenantDb = 'archescrm_tenent_ghl';
-       $tenantDb = 'archesconscrm_tenant_ghl_test';
+       $tenantDb = 'archesconscrm_tenant_topple';
         $this->info("Connecting to tenant database: {$tenantDb}");
 
         Config::set('database.connections.tenant.database', $tenantDb);
@@ -42,6 +42,7 @@ class GhlImportCommand extends Command
         $this->info("✅ Connected to tenant DB: {$tenantDb}");
 
         $this->importStages();
+         /* 'Hexagon_Export_Contacts_All_Jan_2026_9_29_AM.csv',*/
 
         $files = [
             '3D MODELING.csv',
@@ -53,7 +54,6 @@ class GhlImportCommand extends Command
             'City Logan.csv',
             'Cold Calls.csv',
             'Hexagon Solutions.csv',
-            'Hexagon_Export_Contacts_All_Jan_2026_9_29_AM.csv',
             'Instantly BIM and Revit campaigns.csv',
             'Leads from Pipedrive.csv',
             'Leads.csv',
@@ -62,7 +62,7 @@ class GhlImportCommand extends Command
             'Snitcher.csv',
             'Tyfoom.csv',
              'UK Leads.csv',
-           'Vinit.csv',
+            'Vinit.csv',
             'Website Lead.csv'
         ];
 
@@ -111,22 +111,28 @@ class GhlImportCommand extends Command
             }
 
             $rowLimit = 0; // limit for testing if needed
-            $missingEmailCount = 0;
+            $missingContactInfoCount = 0;
+            $totalRows = 0;
+
+            $duplicateCount = 0; // Initialize duplicate count
+
             while (($row = fgetcsv($handle)) !== false) {
+                $totalRows++;
                // sleep(2);
                 // Map data using found indices
                  $name = $row[$idxName] ?? null;
                  $phone = $row[$idxPhone] ?? null;
                  $email = $row[$idxEmail] ?? null;
 
-                 if (!$email) {
-                     // Skip if no email
-                     $missingEmailCount++;
+                 // Skip if BOTH email and phone are missing
+                 if (empty($email) && empty($phone)) {
+                     $missingContactInfoCount++;
                      continue; 
                  }
 
                  // Split name based on user request: last space is the separator for last name
-                 $name = trim($name);
+                 $name = $this->sanitizeUtf8(trim($name));
+                 
                  $lastSpacePos = strrpos($name, ' ');
 
                  if ($lastSpacePos === false) {
@@ -138,15 +144,15 @@ class GhlImportCommand extends Command
                  }
 
                  try {
-                     // Check for duplicate email (including soft deleted)
-                     $contact = \App\Models\Tenant\Contact::withTrashed()->where('email', $email)->first();
-
-                     if ($contact) {
-                         // Clean up related opportunities to prevent orphans (since we force delete contact)
-                         $contact->opportunities()->forceDelete(); 
-                         
-                         $contact->forceDelete();
-                         $this->info("Deleted existing contact: {$email}");
+                     // Check for duplicate (by email if present, or phone if present)
+                     $contact = null;
+                     
+                     if (!empty($email)) {
+                        $contact = \App\Models\Tenant\Contact::withTrashed()->where('email', $email)->first();
+                     }
+                     
+                     if (!$contact && !empty($phone)) {
+                        $contact = \App\Models\Tenant\Contact::withTrashed()->where('phone_no', $phone)->first();
                      }
 
                      // Handle Source
@@ -160,8 +166,7 @@ class GhlImportCommand extends Command
                          $sourceId = $sourceModel->id;
                      }
 
-                     // Create new
-                     $contact = \App\Models\Tenant\Contact::create([
+                     $contactData = [
                          'first_name' => $firstName,
                          'last_name' => $lastName,
                          'full_name' => $name,
@@ -169,10 +174,22 @@ class GhlImportCommand extends Command
                          'phone_no' => $phone,
                          'source_id' => $sourceId,
                          'home_budget' => $row[$idxLeadValue] ?? null,
-                         'created_at' => now(),
                          'updated_at' => now(),
-                     ]);
-                     $this->info("Created contact: {$email}");
+                     ];
+
+                     if ($contact) {
+                         if ($contact->trashed()) {
+                             $contact->restore();
+                         }
+                         $contact->update($contactData);
+                         $duplicateCount++; // Count as "updated/duplicate handled"
+                         $this->info("Updated existing contact: " . ($email ?: $phone));
+                     } else {
+                         // Create new
+                         $contactData['created_at'] = now();
+                         $contact = \App\Models\Tenant\Contact::create($contactData);
+                         $this->info("Created contact: " . ($email ?: $phone));
+                     }
 
                      // Handle Tags
                      $tagsString = $row[$idxTags] ?? '';
@@ -201,7 +218,8 @@ class GhlImportCommand extends Command
                              }
                          }
                          if (!empty($tagIds)) {
-                             $contact->tags()->sync($tagIds);
+                             // Use syncWithoutDetaching to merge tags instead of replacing
+                             $contact->tags()->syncWithoutDetaching($tagIds);
                              $this->info("Attached " . count($tagIds) . " tags.");
                          }
                      }
@@ -226,7 +244,8 @@ class GhlImportCommand extends Command
                              }
                          }
                          if (!empty($followerIds)) {
-                             $contact->followers()->sync($followerIds);
+                             // Sync without detaching
+                             $contact->followers()->syncWithoutDetaching($followerIds);
                              $this->info("Attached " . count($followerIds) . " followers.");
                          }
                      }
@@ -265,7 +284,7 @@ class GhlImportCommand extends Command
 
                      // Handle Pipeline & Stage
                      $pipelineName = $row[$headerMap['pipeline'] ?? $headerMap['pipeline name'] ?? -1] ?? null;
-                     $stageName = $row[$headerMap['stage'] ?? $headerMap['stage name'] ?? -1] ?? null;
+                     $stageName = $this->sanitizeUtf8($row[$headerMap['stage'] ?? $headerMap['stage name'] ?? -1] ?? null);
 
                      // Strict check: Only create if Pipeline AND Stage are present and not empty
                      if (!empty($pipelineName) && !empty($stageName)) {
@@ -280,7 +299,7 @@ class GhlImportCommand extends Command
 
                          // Helper to handle empty strings as null
                          $rawOppName = $row[$headerMap['opportunity name'] ?? $headerMap['opportunity'] ?? -1] ?? null;
-                         $opportunityName = (!empty($rawOppName)) ? $rawOppName : ($name . ' Opportunity');
+                         $opportunityName = (!empty($rawOppName)) ? $rawOppName : 'hex_' . $name . ' Opportunity';
 
                          $statusName = $row[$headerMap['status'] ?? $headerMap['opportunity status'] ?? -1] ?? null;
 
@@ -298,22 +317,29 @@ class GhlImportCommand extends Command
                          $contactData = ['pipline_id' => $pipeline->id];
                          $contact->update($contactData);
 
-                         // Create Opportunity
-                         $opportunity = \App\Models\Tenant\Opportunity::create([
-                             'contact_id' => $contact->id,
-                             'opportunity_name' => $opportunityName, 
-                             'pipline_id' => $pipeline->id,
-                             'opportunity_stage_id' => $stage->id,
-                             'opportunity_status_id' => $statusId,
-                             'owner_id' => $ownerId, // Set owner
-                             'status' => 'Open',
-                             'created_at' => now(),
-                             'updated_at' => now(),
-                         ]);
-                         $this->info("Created Opportunity '{$opportunityName}' for: {$email} with Status ID: {$statusId}" . ($ownerId ? " Assigned to: " . ($assignedName ?: "Company (Default)") : ""));
+                         // Create or Update Opportunity
+                         // Uniqueness criteria: contact_id + opportunity_name (since pipeline/stage can change)
+                         $opportunity = \App\Models\Tenant\Opportunity::updateOrCreate(
+                             [
+                                 'contact_id' => $contact->id,
+                                 'opportunity_name' => $opportunityName,
+                             ],
+                             [
+                                 'pipline_id' => $pipeline->id,
+                                 'opportunity_stage_id' => $stage->id,
+                                 'opportunity_status_id' => $statusId,
+                                 'owner_id' => $ownerId, // Set owner
+                                 'status' => 'Open',
+                                 'updated_at' => now(),
+                                 // 'created_at' is handled by Eloquent on create
+                             ]
+                         );
+                         
+                         $this->info(($opportunity->wasRecentlyCreated ? "Created" : "Updated") . " Opportunity '{$opportunityName}' for: " . ($email ?: $phone) . " with Status ID: {$statusId}" . ($ownerId ? " Assigned to: " . ($assignedName ?: "Company (Default)") : ""));
 
                          if (!empty($followerIds)) {
-                             $opportunity->followers()->sync($followerIds);
+                             // Sync without detaching
+                             $opportunity->followers()->syncWithoutDetaching($followerIds);
                              $this->info("Attached " . count($followerIds) . " followers to Opportunity.");
                          }
                      }
@@ -322,26 +348,42 @@ class GhlImportCommand extends Command
                      $noteContent = $row[$idxNotes] ?? null;
                      if (!empty($noteContent)) {
                         try {
-                            \App\Models\Tenant\Note::create([
-                                'contact_id' => $contact->id,
-                                'opportunity_id' => isset($opportunity) ? $opportunity->id : null, 
-                                'note' => $noteContent,
-                                'agent_id' => $ownerId ?? null, // Assign to owner if exists
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ]);
-                            $this->info("Added Note to contact: {$email}");
+                            // Prevent duplicate notes: check if note exists for this contact with same content
+                            $note = \App\Models\Tenant\Note::where('contact_id', $contact->id)
+                                ->where('note', $noteContent)
+                                ->first();
+
+                            if (!$note) {
+                                \App\Models\Tenant\Note::create([
+                                    'contact_id' => $contact->id,
+                                    'opportunity_id' => isset($opportunity) ? $opportunity->id : null, 
+                                    'note' => $noteContent,
+                                    'agent_id' => $ownerId ?? null, // Assign to owner if exists
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]);
+                                $this->info("Added Note to contact: " . ($email ?: $phone));
+                            }
                         } catch (\Exception $e) {
-                             $this->warn("⚠️ Failed to add note for '{$email}': " . $e->getMessage());
+                             $this->warn("⚠️ Failed to add note for '" . ($email ?: $phone) . "': " . $e->getMessage());
                         }
                      }
 
                  } catch (\Exception $e) {
-                     $this->error("Error importing {$email}: " . $e->getMessage());
+                     $this->error("Error importing " . ($email ?: $phone) . ": " . $e->getMessage());
                  }
             }
-            if ($missingEmailCount > 0) {
-                $this->error("⚠️ Skipped {$missingEmailCount} rows due to missing email address in file: {$file}");
+            
+            $logMessage = "File: {$file} | Total Rows: {$totalRows} | Skipped (No Email/Phone): {$missingContactInfoCount} | Duplicates Replaced: {$duplicateCount}" . PHP_EOL;
+            file_put_contents(public_path('ghl/ghl_import_summary.txt'), $logMessage, FILE_APPEND);
+
+            $this->info("📊 Summary for {$file}:");
+            $this->info("   Total Rows: {$totalRows}");
+            $this->info("   Skipped (No Email/Phone): {$missingContactInfoCount}");
+            $this->info("   Duplicates Replaced: {$duplicateCount}");
+
+            if ($missingContactInfoCount > 0) {
+                $this->error("⚠️ Skipped {$missingContactInfoCount} rows due to (both) missing email and phone in file: {$file}");
             }
             fclose($handle);
         }
@@ -377,7 +419,7 @@ class GhlImportCommand extends Command
                 $header = fgetcsv($handle); // Skip Header (Stage)
                 
                 while (($row = fgetcsv($handle)) !== false) {
-                    $stageName = trim($row[0] ?? '');
+                    $stageName = $this->sanitizeUtf8(trim($row[0] ?? ''));
                     if (empty($stageName)) continue;
 
                     // Create Stage
@@ -392,5 +434,22 @@ class GhlImportCommand extends Command
             }
         }
         $this->info('Stage Import Completed.');
+    }
+
+    private function sanitizeUtf8($string)
+    {
+        if (is_null($string) || $string === '') {
+            return $string;
+        }
+        // Detect encoding or default to common ones if 'auto' is insufficient
+        // 'auto' usually covers ASCII, UTF-8, etc. For Windows-1252, sometimes specific detection is needed.
+        // We can force convert from common non-utf8 encodings if detection fails, 
+        // but mb_convert_encoding with 'UTF-8', 'auto' is a good start.
+        // Also checking for invalid utf8 sequences.
+        
+        if (!mb_check_encoding($string, 'UTF-8')) {
+            return mb_convert_encoding($string, 'UTF-8', 'Windows-1252, ISO-8859-1, AUTO');
+        }
+        return $string;
     }
 }

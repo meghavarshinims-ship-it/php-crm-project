@@ -1,5 +1,5 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { getInboxEmail } from "@/api/emailApi";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { getInboxEmail, ThreadEmail, sentEmail } from "@/api/emailApi";
 
 export const emailKeys = {
   all: ["emails"] as const,
@@ -29,7 +29,40 @@ export const useInfiniteEmails = (
       return undefined;
     },
     initialPageParam: undefined, // Cursor starts undefined/null
-    staleTime: 30 * 1000, // 30 seconds
+    staleTime: 0, // Always stale to ensure interval triggers
+    refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
+    refetchIntervalInBackground: false, // Only poll when window is active
+    enabled: enabled,
+  });
+};
+
+export const useEmailThread = (
+  emailId: number | null,
+  lang?: string,
+  fromEmail?: string,
+  enabled = true
+) => {
+  return useQuery({
+    queryKey: [...emailKeys.all, "thread", emailId, lang, fromEmail] as const,
+    queryFn: () => ThreadEmail(emailId!, lang, fromEmail),
+    staleTime: 0, // Always stale
+    refetchInterval: 30 * 1000, // Auto-refresh every 30 seconds
+    refetchIntervalInBackground: false,
+    enabled: !!emailId && enabled,
+  });
+};
+
+export const useSentEmails = (
+  fromEmail?: string,
+  lang?: string,
+  enabled = true
+) => {
+  return useQuery({
+    queryKey: emailKeys.sent(fromEmail, lang),
+    queryFn: () => sentEmail(fromEmail, lang),
+    staleTime: 0,
+    refetchInterval: 30 * 1000,
+    refetchIntervalInBackground: false,
     enabled: enabled,
   });
 };

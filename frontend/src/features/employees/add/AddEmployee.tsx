@@ -101,7 +101,6 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
   const [allocatedphone, setAllocatePhone] = useState<{ label: string; value: string }[]>([])
   const [selectedCountryId, setSelectedCountryId] = useState<string>('')
   const [selectedStateId, setSelectedStateId] = useState<string>('')
-  const [, setSelectedCitiesId] = useState<string>('')
   const [profileFile, setProfileFile] = useState<File | null>(null)
   const [removeProfile, setRemoveProfile] = useState(false)
 
@@ -173,148 +172,142 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
 
   const { data: employee, isLoading, } = useEmployee(employeeId!);
 
+  const isEditPrefillRef = useRef(false)
+ 
   useEffect(() => {
-    if (!employee) return;
-
-    const empObj = {
-      username: employee.username || "",
-      first_name: employee.first_name || "",
-      last_name: employee.last_name || "",
-      work_email: employee.work_email || "",
-      personal_email: employee.personal_email || "",
-      mobile_no: employee.mobile_no || "",
-      work_phone_no: employee.work_phone_no || "",
-      employee_id: employee.employee_id || "",
-      country: employee.country_id ? String(employee.country_id) : "",
-      state: employee.state_id ? String(employee.state_id) : "",
-      city: employee.city_id ? String(employee.city_id) : "",
-      address: employee.address || "",
-      timezone_id: employee.timezone_id || "",
-      role_id: employee.role_id ? String(employee.role_id) : "",
-      dob: employee.date_of_birth ? employee.date_of_birth.split("T")[0] : "",
-      job_title: employee.job_title || "",
-      employee_role: employee.employee_role || "",
-      salary_type: employee.salary_type || "",
-      current_pay: employee.current_pay || "",
-      salary_effective_date: employee.salary_effective_date
-        ? employee.salary_effective_date.split("T")[0]
-        : "",
-      emergency_first_name: employee.emergency_first_name || "",
-      emergency_last_name: employee.emergency_last_name || "",
-      emergency_email: employee.emergency_email || "",
-      emergency_mobile_no: employee.emergency_mobile_no || "",
-      emergency_relationship: employee.emergency_relationship || "",
-      profile_picture: employee.profile_picture || "",
-      language_id: employee.language_id || "",
-      signature_description: employee.signature_description || "",
-      is_sales_agent: employee.is_sales_agent === 1 ? "1" : "0",
-      phone_no: employee.phone_no || "",
-    };
-
-    setFormData(empObj);
-    setSelectedStateId(empObj.state || "");
-    setSelectedCitiesId(empObj.city || "");
-
-    // Load cascading selects
-    const loadCascade = async () => {
-      try {
-        if (empObj.country) {
-          const st = await getStatesByCountry(Number(empObj.country), i18n.language);
-          setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })));
-        }
-        if (empObj.state) {
-          const ct = await getCitiesByState(Number(empObj.state), i18n.language);
-          setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })));
-        }
-      } catch (err) {
-        toast.error(t('common.failed_to_load_countries'), { duration: 3000 });
-      }
-    };
-    loadCascade();
-  }, [employee]);
+    if (!employee) return
+  
+    isEditPrefillRef.current = true
+  
+    setFormData({
+      username: employee.username || '',
+      first_name: employee.first_name || '',
+      last_name: employee.last_name || '',
+      work_email: employee.work_email || '',
+      personal_email: employee.personal_email || '',
+      mobile_no: employee.mobile_no || '',
+      work_phone_no: employee.work_phone_no || '',
+      employee_id: employee.employee_id || '',
+      country: employee.country_id ? String(employee.country_id) : '',
+      state: employee.state_id ? String(employee.state_id) : '',
+      city: employee.city_id ? String(employee.city_id) : '',
+      address: employee.address || '',
+      timezone_id: employee.timezone_id ? employee.timezone_id.toString() : '',
+      role_id: employee.role_id ? String(employee.role_id) : '',
+      dob: employee.date_of_birth?.split('T')[0] || '',
+      job_title: employee.job_title || '',
+      employee_role: employee.employee_role || '',
+      salary_type: employee.salary_type || '',
+      current_pay: employee.current_pay || '',
+      salary_effective_date: employee.salary_effective_date?.split('T')[0] || '',
+      emergency_first_name: employee.emergency_first_name || '',
+      emergency_last_name: employee.emergency_last_name || '',
+      emergency_email: employee.emergency_email || '',
+      emergency_mobile_no: employee.emergency_mobile_no || '',
+      emergency_relationship: employee.emergency_relationship || '',
+      profile_picture: employee.profile_picture || '',
+      language_id: employee.language_id || '',
+      signature_description: employee.signature_description || '',
+      is_sales_agent: employee.is_sales_agent === 1 ? '1' : '0',
+      phone_no: employee.phone_no || '',
+    })
+  
+    setSelectedCountryId(employee.country_id ? String(employee.country_id) : '')
+    setSelectedStateId(employee.state_id ? String(employee.state_id) : '')
+  }, [employee])
 
   // When selectedCountryId changes (user or auto set), fetch states
-  useEffect(() => {
+   useEffect(() => {
     if (!selectedCountryId) {
       setStates([])
       setCities([])
       return
-    };
-
-    (async () => {
+    }
+  
+    ;(async () => {
       try {
-        const st = await getStatesByCountry(Number(selectedCountryId), i18n.language)
-        setStates(st.map((s: any) => ({ label: s.name, value: String(s.id) })))
-        // If formData.country differs (manual selection vs auto) keep formData in sync:
-        if (formData.country !== selectedCountryId) {
-          setFormData((prev: any) => ({ ...prev, country: selectedCountryId, state: '', city: '' }))
+        const st = await getStatesByCountry(
+          Number(selectedCountryId),
+          i18n.language
+        )
+  
+        setStates(st.map((s: any) => ({
+          label: s.name,
+          value: String(s.id),
+        })))
+  
+        // ❗ clear only if NOT edit preload
+        if (!isEditPrefillRef.current) {
+          setFormData((prev: any) => ({
+            ...prev,
+            country: selectedCountryId,
+            state: '',
+            city: '',
+          }))
         }
-      } catch (err) {
-        toast.error(t('common.failed_to_load_states'), { duration: 3000 })
+      } catch {
+        toast.error(t('common.failed_to_load_states'))
       }
     })()
-  }, [selectedCountryId])
+  }, [selectedCountryId, i18n.language])
 
   // When selectedStateId changes, fetch cities
   useEffect(() => {
     if (!selectedStateId) {
       setCities([])
       return
-    };
-
-    (async () => {
+    }
+  
+    ;(async () => {
       try {
-        const ct = await getCitiesByState(Number(selectedStateId))
-        setCities(ct.map((c: any) => ({ label: c.name, value: String(c.id) })))
-        if (formData.state !== selectedStateId) {
-          setFormData((prev: any) => ({ ...prev, state: selectedStateId, city: '' }))
+        const ct = await getCitiesByState(
+          Number(selectedStateId),
+          i18n.language
+        )
+  
+        setCities(ct.map((c: any) => ({
+          label: c.name,
+          value: String(c.id),
+        })))
+  
+        // ❗ clear only if NOT edit preload
+        if (!isEditPrefillRef.current) {
+          setFormData((prev: any) => ({
+            ...prev,
+            state: selectedStateId,
+            city: '',
+          }))
         }
       } catch {
-        toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
+        toast.error(t('common.failed_to_load_cities'))
       }
     })()
-  }, [selectedStateId])
+  }, [selectedStateId, i18n.language])
 
+  // useEffect(() => {
   useEffect(() => {
-    if (cities.length && formData.city) {
-      const exists = cities.some((c) => c.value === formData.city)
-      if (!exists) setFormData((prev: any) => ({ ...prev, city: '' }))
+    if (cities.length && isEditPrefillRef.current) {
+      // Edit preload finished
+      isEditPrefillRef.current = false
     }
-  }, [cities, formData.city])
+  }, [cities])
 
-  // ---------- Handlers ----------
   const handleCountrySelect = (val: string) => {
-    // update formData + selectedCountryId
-    setFormData((prev: any) => ({ ...prev, country: val, state: '', city: '' }))
+    isEditPrefillRef.current = false
     setSelectedCountryId(val)
     setSelectedStateId('')
-    // clear searches
-    setCountrySearchTerm('')
+    setFormData((prev: any) => ({ ...prev, country: val, state: '', city: '' }))
   }
-
+  
   const handleStateSelect = (val: string) => {
-    setFormData((prev: any) => ({ ...prev, state: val, city: '' }))
+    isEditPrefillRef.current = false
     setSelectedStateId(val)
-    setCitySearchTerm('')
+    setFormData((prev: any) => ({ ...prev, state: val, city: '' }))
   }
-
+  
   const handleCitySelect = (val: string) => {
     setFormData((prev: any) => ({ ...prev, city: val }))
-    setCitySearchTerm('')
   }
-
-  // const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = e.target.files?.[0]
-  //   if (!file) return
-  //   if (!['image/jpeg', 'image/png'].includes(file.type)) {
-  //     toast.error(t('common:invalid_image'), { duration: 3000 })
-  //     return
-  //   }
-  //   setRemoveProfile(false)
-  //   setProfileFile(file)
-  //   const previewUrl = URL.createObjectURL(file)
-  //   setFormData((prev: any) => ({ ...prev, profile_picture: previewUrl }))
-  // }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -366,38 +359,55 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
     }
   }
 
-  // ---------- Data fetchers ----------
+  const staticLoadedRef = useRef(false)
+ 
   useEffect(() => {
-    // Countries
-    const fetchCountries = async () => {
+    if (staticLoadedRef.current) return
+    staticLoadedRef.current = true
+  
+    const loadStaticData = async () => {
       try {
-        const res = await getCountries(i18n.language)
-        setCountries(res.map((c: any) => ({ label: c.name ?? c.label ?? c.country_name, value: String(c.id ?? c.value) })))
-      } catch (e) {
-        toast.error('Failed to load countries.', { duration: 3000 })
+        setLoadingStatic(true)
+  
+        const [countriesRes, timezonesRes, rolesRes, phonesRes] =
+          await Promise.all([
+            getCountries(i18n.language),
+            getAllTime(),
+            getAllRoleId(i18n.language),
+            getAllocatedPhones(), // ✅ SINGLE CALL
+          ])
+  
+        setCountries(countriesRes.map((c: any) => ({
+          label: c.name ?? c.country_name,
+          value: String(c.id),
+        })))
+  
+        setSelectedTimeZone(timezonesRes)
+        setSelectedRoleId(rolesRes)
+  
+        setAllocatePhone(
+          phonesRes.map((p: any) => ({
+            label: p.friendly_name,
+            value: String(p.friendly_name),
+          }))
+        )
+      } catch {
+        toast.error('Failed to load static data')
       } finally {
         setLoadingStatic(false)
       }
     }
-    fetchCountries()
-
-    // timezones + roles
-    getAllTime().then((tz: any) => setSelectedTimeZone(tz)).catch(() => {/* ignore */ })
-    getAllRoleId(i18n.language).then((r: any) => setSelectedRoleId(r)).catch(() => {/* ignore */ });
-
-    // allocated phones
-    (async () => {
-      try {
-        const phones = await getAllocatedPhones()
-        setAllocatePhone(phones.map((p: any) => ({ label: p.friendly_name, value: String(p.friendly_name) })))
-      } catch {
-        toast.error('Failed to load phone numbers.', { duration: 3000 })
-      }
-    })()
+  
+    loadStaticData()
   }, [i18n.language])
+
+  const isEditMode = Boolean(employeeId)
 
   // Detect user's country from IP first
   useEffect(() => {
+    if (isEditMode) return // ✅ STOP auto-detection on edit
+
+    // ✅ If country already selected, skip IP detection
     const detectUserCountry = async () => {
       try {
         const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
@@ -411,10 +421,13 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
       }
     }
     detectUserCountry()
-  }, [])
+  }, [isEditMode])
 
   // Fallback: getUserLocation from backend if available
   useEffect(() => {
+    if (isEditMode) return // ✅ STOP auto-detection on edit
+
+    // ✅ If country already selected, skip backend location
     getUserLocation().then((res: any) => {
       if (!res) return
       setUserCountry(res?.country?.name || '')
@@ -425,7 +438,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
         setPhoneCountryCodeEmergency(String(res.country.phone_code))
       }
     }).catch(() => { })
-  }, [])
+  }, [isEditMode])
 
   const resetForm = () => {
     navigate({ to: `/${identifier}/employees` })
@@ -653,7 +666,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
               {t('employee.personal_details')}
             </h2>
-            <div className='grid gap-0 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
                 <div className='relative h-16 w-16'>
                   <Avatar
@@ -667,27 +680,30 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                       className='object-contain'
                     />
                   </Avatar>
-                  <button
-                    type='button'
-                    onClick={() => fileInputRef.current?.click()}
-                    className='absolute right-0 bottom-0 rounded-full bg-white p-1 shadow'
-                  >
-                    <Pencil className='h-4 w-4 text-gray-600' />
+                  <div className="absolute right-0 bottom-0">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="rounded-full bg-white p-1 shadow"
+                    >
+                      <Pencil className="h-4 w-4 text-gray-600" />
+                    </button>
+
                     {formData.profile_picture && !removeProfile && (
                       <button
-                        type='button'
+                        type="button"
                         onClick={() => {
                           setRemoveProfile(true)
                           setProfileFile(null)
                           setFormData((prev: any) => ({ ...prev, profile_picture: '' }))
                           if (fileInputRef.current) fileInputRef.current.value = ''
                         }}
-                        className='absolute top-0 right-0 rounded-full bg-white p-1 shadow'
+                        className="absolute top-0 right-0 rounded-full bg-white p-1 shadow"
                       >
-                        <X className='h-4 w-4 text-red-600' />
+                        <X className="h-4 w-4 text-red-600" />
                       </button>
                     )}
-                  </button>
+                  </div>
                 </div>
 
                 <div className='text-center md:text-left overflow-hidden'>
@@ -1070,7 +1086,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                 </div>
               </div>
               {companyData?.crm_type === "homeBuilder" &&
-                <div className='space-y-2'>
+                <div className='space-y-2 hidden'>
                   <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>{t('employee.sales_agent')}</Label>
                   <Checkbox
                     id="salesAgentCheckbox"
@@ -1089,7 +1105,7 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
             <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
               {t('employee.work_details')}
             </h2>
-            <div className='grid gap-0 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+            <div className='grid gap-0 md:gap-6 lg:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
               <div className='space-y-2'>
                 <Label>
                   {t('employee.job_title')}<span className='text-destructive'></span>
@@ -1210,10 +1226,10 @@ export default function AddEmployee({ type = 'add' }: { type?: string }) {
                   </SelectContent>
                 </Select>
                 <div className="h-[24px]">
-                  {errors.phoneNo && (
+                  {errors.phone_no && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
-                      {errors.phoneNo}
+                      {errors.phone_no}
                     </p>
                   )}
                 </div>
