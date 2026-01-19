@@ -7,6 +7,7 @@ import {
 import { useState, useEffect } from "react";
 import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg";
 import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg";
+import SmtpIcon from "@/assets/softwareIntegration/SmtpIcon.svg";
 import { useTranslation } from "react-i18next";
 import { Mail, MailOpen } from 'lucide-react';
 import { markAsReadEmail, markAsUnReadEmail } from '@/api/emailApi';
@@ -37,6 +38,14 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpd
     outlook: {
       label: t("inbox.outlook"), // ✅ Correct: Now t() can be used
       icon: OutlookIcon,
+    },
+    smtp: {
+      label: "SMTP",
+      icon: SmtpIcon,
+    },
+    imap_smtp: {
+      label: "SMTP",
+      icon: SmtpIcon,
     },
   };
 
@@ -197,8 +206,8 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpd
               <span
                 onClick={handleToggleFavorite}
                 className={`cursor-pointer text-lg ${email.is_favorite
-                    ? "text-yellow-500 hover:text-yellow-600"
-                    : "text-gray-400 hover:text-yellow-500"
+                  ? "text-yellow-500 hover:text-yellow-600"
+                  : "text-gray-400 hover:text-yellow-500"
                   }`}
                 title={email.is_favorite ? "Remove from favorites" : "Add to favorites"}
               >

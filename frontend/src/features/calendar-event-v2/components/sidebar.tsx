@@ -106,7 +106,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
               </div>
             </>
           ) : (
-            <div className='space-y-3 max-h-[calc(100vh-470px)] overflow-y-auto'>
+            <div className='space-y-3 md:max-h-[calc(100vh-470px)] max-h-[calc(100vh-400px)] overflow-y-auto'>
               {isLoadingCalendars && (
                 <div className='flex justify-center'>
                   <Loader2 className='h-6 w-6 animate-spin' />

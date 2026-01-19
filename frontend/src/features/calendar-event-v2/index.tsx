@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import DayView from './components/day-view'
@@ -14,9 +14,10 @@ import {
   CalendarProvider,
   useCalendarContext,
 } from './context/calendar-context'
+import { useSidebar } from '@/components/ui/sidebar'
 
 export default function Root() {
-  
+
   return (
     <CalendarProvider>
       <CalendarHome />
@@ -27,9 +28,25 @@ export default function Root() {
 function CalendarHome() {
   const { currentDate, setCurrentDate, calendarType, setCalendarType } =
     useCalendarContext()
-  const { t } = useTranslation() 
+  const { t } = useTranslation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openModal, setOpenModal] = useState(false)
+  const { setOpen } = useSidebar()
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1280) {
+        setOpen(false) // Collapse App Sidebar
+        setSidebarOpen(true) // Collapse Internal Sidebar (true = hidden)
+      }
+    }
+
+    // Run on mount
+    handleResize()
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [setOpen])
 
   return (
     <>
@@ -52,13 +69,13 @@ function CalendarHome() {
             <Sidebar
               currentDate={currentDate}
               setCurrentDate={setCurrentDate}
-              onClose={() => setSidebarOpen(false)}
+              onClose={() => setSidebarOpen(true)}
             />
           </div>
-          {sidebarOpen && (
+          {!sidebarOpen && (
             <div
               className='fixed inset-0 z-30 bg-black/50 md:hidden'
-              onClick={() => setSidebarOpen(false)}
+              onClick={() => setSidebarOpen(true)}
             />
           )}
 
@@ -68,7 +85,7 @@ function CalendarHome() {
             {calendarType === 'week' && <WeekView date={currentDate} />}
             {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => {}} />
+          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} onReset={() => { }} />
         </div>
       </Main>
     </>

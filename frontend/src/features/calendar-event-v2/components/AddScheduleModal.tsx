@@ -787,7 +787,7 @@ export default function AddScheduleModal({
         <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-1 py-2">
 
           {/* Calendar selector */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={calendarSvg} className="w-3 h-3" />
@@ -832,7 +832,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Title Name */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3 pt-0">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
@@ -852,8 +852,8 @@ export default function AddScheduleModal({
           </div>
 
           {/* Guests Section 
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
@@ -994,8 +994,8 @@ export default function AddScheduleModal({
             </div>
           </div>
 */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
@@ -1014,7 +1014,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Location Type */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LocationIconScheduleIcon} className="w-3 h-3" />
@@ -1039,7 +1039,7 @@ export default function AddScheduleModal({
 
           {/* Meeting URL for Online */}
           {locationType === 'Online' && (
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
@@ -1067,8 +1067,8 @@ export default function AddScheduleModal({
 
           {/* Address for In Person */}
           {locationType === 'In Person' && (
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Map className="w-3 h-3 text-muted-foreground" />
                 </div>
@@ -1092,8 +1092,8 @@ export default function AddScheduleModal({
           )}
 
           {/* Description */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <NotebookText className="w-3 h-3 text-muted-foreground" />
               </div>
@@ -1112,7 +1112,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Date and Time */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
@@ -1306,7 +1306,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Reminder Time */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <Timer className="w-3 h-3 text-muted-foreground" />
@@ -1336,7 +1336,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Color Picker */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={ColorIconSvg} className="w-3 h-3" />
@@ -1400,7 +1400,7 @@ export default function AddScheduleModal({
           <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-5 pt-1">
 
             {/* Calendar selector */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={calendarSvg} className="w-3 h-3" />
@@ -1445,7 +1445,7 @@ export default function AddScheduleModal({
             </div>
 
             {/* Title Name */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3 pt-0">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
@@ -1454,7 +1454,7 @@ export default function AddScheduleModal({
               </div>
               <div className="min-w-0 w-full">
                 <Input
-                  className="h-10 w-full"
+                  className="h-[36px] w-full"
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
@@ -1465,8 +1465,8 @@ export default function AddScheduleModal({
             </div>
 
             {/* Guests Section */}
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
                 </div>
@@ -1485,7 +1485,7 @@ export default function AddScheduleModal({
             </div>
 
             {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LocationIconScheduleIcon} className="w-3 h-3" />
@@ -1510,7 +1510,7 @@ export default function AddScheduleModal({
 
             {/* Meeting URL for Online */}
             {locationType === 'Online' && (
-              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
@@ -1538,8 +1538,8 @@ export default function AddScheduleModal({
 
             {/* Address for In Person */}
             {locationType === 'In Person' && (
-              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-                <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2 pt-0">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <Map className="w-3 h-3 text-muted-foreground" />
                   </div>
@@ -1563,8 +1563,8 @@ export default function AddScheduleModal({
             )}
 
             {/* Description */}
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <NotebookText className="w-3 h-3 text-muted-foreground" />
                 </div>
@@ -1600,14 +1600,14 @@ export default function AddScheduleModal({
             </div> */}
 
             {/* Date and Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
                 </div>
                 <label className="text-sm font-medium">{t('calendar.date_time')} <span className="text-red-600">*</span></label>
               </div>
-              <div className="space-y-2 min-w-0 w-full flex items-center gap-4">
+              <div className="space-y-2 min-w-0 w-full flex items-center gap-4 mt-1">
                 <div className="text-sm text-muted-foreground flex mb-0">
                   {startDate && endDate ? (
                     <>
@@ -1839,7 +1839,7 @@ export default function AddScheduleModal({
             </div> */}
 
             {/* Reminder Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Timer className="w-3 h-3 text-muted-foreground" />
@@ -1869,14 +1869,14 @@ export default function AddScheduleModal({
             </div>
 
             {/* Color Picker */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={ColorIconSvg} className="w-3 h-3" alt="Close" />
                 </div>
                 <label className="text-sm font-medium">{t('calendar.color')}</label>
               </div>
-              <div className="min-w-0 w-full">
+              <div className="min-w-0 w-full md:mt-0 mt-2">
                 <div className="flex items-center justify-left">
                   <ColorPickerPopover
                     colors={colors}
