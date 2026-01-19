@@ -264,6 +264,7 @@ class DashboardController extends Controller
 
             $response = [
                'lead_source_report' => $sourceStats['data'] ?? [],
+               'meta' => $sourceStats['meta'] ?? null,
             ];
 
             return response()->json([

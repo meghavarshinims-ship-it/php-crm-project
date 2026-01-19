@@ -44,3 +44,8 @@ export const deleteEmailSettings = async (id: number) => {
     const { data } = await axios.delete(`/imap-smtp/delete/${id}`)
     return data
 }
+
+export const testEmailConnection = async (payload: EmailSettingsPayload | { id: number }) => {
+    const { data } = await axios.post('/imap-smtp/test-connection', payload)
+    return data
+}

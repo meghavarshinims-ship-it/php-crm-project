@@ -398,6 +398,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
                 open={open}
                 setOpen={setOpen}
                 originalEmail={selectedEmail}
+                onRefresh={onRefresh}
               />
             )) : undefined} // Disable Reply Component if Disconnected
             fallBackColorClasses={fallBackColorClasses}
@@ -417,6 +418,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
         open={showReply}
         setOpen={setShowReply}
         originalEmail={selectedEmail}
+        onRefresh={onRefresh}
       />
       )}
     </div>

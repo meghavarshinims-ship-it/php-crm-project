@@ -51,6 +51,7 @@ interface ReplyEmailProps {
   replyType?: 'reply' | 'replyAll';
   open?: boolean
   setOpen?: (open: boolean) => void
+  onRefresh?: () => void
 }
 
 export const ReplyEmail: React.FC<ReplyEmailProps> = ({
@@ -58,7 +59,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   onClose,
   replyType = 'reply',
   open = false,
-  setOpen
+  setOpen,
+  onRefresh
 }) => {
   if (!open) {
     return null
@@ -226,7 +228,9 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       if (textRef.current) textRef.current.innerHTML = "";
       setAttachedFiles([]);
       setShowCcBcc(false);
+      setOpen?.(false);
       onClose?.();
+      onRefresh?.();
     } catch (err) {
       console.error(t("inbox.ai_message"), err);
       toast.error(t("inbox.ai_message"), { duration: 3000 });

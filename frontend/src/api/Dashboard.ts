@@ -22,9 +22,9 @@ export const getTasks = async (lang?: string) => {
 };
 
 
-export const getLeadReports= async (filterType: string = "", lang?: string) => {
+export const getLeadReports= async (filterType: string = "", lang?: string, page: number = 1, limit: number = 10) => {
 
- const params = filterType && filterType !== "all" ? `?pipeline_id=${filterType}&lang=${lang}` : `?lang=${lang}`
+ const params = filterType && filterType !== "all" ? `?pipeline_id=${filterType}&lang=${lang}&page=${page}&limit=${limit}` : `?lang=${lang}&page=${page}&limit=${limit}`
     const { data } = await axios.get(`/dashboard-lead-report${params}`);
   return data.data;
 };

@@ -122,4 +122,10 @@ return [
         'scope' => env('FACEBOOK_SCOPE', 'email,pages_manage_metadata,pages_messaging,pages_read_engagement,leads_retrieval,pages_show_list'),
         'webhook_url' => env('FACEBOOK_WEBHOOK_URL'),
     ],
+    
+    'google_calendar' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+    ],
 ];
