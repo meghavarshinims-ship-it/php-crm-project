@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { CustomField, Folder } from '../types/custom-fields.types';
 import { Button } from '@/components/ui/button';
-import { Folder as FolderIcon, FolderOpen, LayoutGridIcon, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
+import { Folder as FolderIcon, FolderOpen, LayoutGridIcon, MoreVertical, PencilLine, Trash2, RotateCcw } from 'lucide-react';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissionStore } from '@/stores/permissionStore';
@@ -12,7 +12,8 @@ export const getCustomFieldsColumns = (
     selectedIds: string[],
     setSelectedIds: (ids: string[]) => void,
     allIds: string[],
-    t: TFunction
+    t: TFunction,
+    onRestore?: (field: CustomField) => void
 ): ColumnDef<CustomField>[] => [
         {
             accessorKey: 'object',
@@ -145,7 +146,38 @@ export const getCustomFieldsColumns = (
                 );
             },
         },
+        {
+            id: 'actions',
+            header: () => onRestore ? <span className='font-bold text-black'>{t('custom_fields.bulk_actions.bulk_actions')}</span> : null,
+            cell: ({ row }) => {
+                if (!onRestore) return null;
+                return (
+                    <Popover>
+                        <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button size="icon" variant="ghost">
+                                <MoreVertical className="w-4 h-4" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                            <div className="flex flex-col">
+                                <Button
+                                    className="flex gap-2 justify-start cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 bg-accent shadow-none border-none outline-none focus-visible:ring-0 active:scale-95 transition-transform"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onRestore(row.original);
+                                    }}
+                                >
+                                    <RotateCcw className="w-5 h-5 text-muted-foreground" />
+                                    <span className="text-sm text-muted-foreground font-medium text-start">{t('custom_fields.restore_field')}</span>
+                                </Button>
+                            </div>
+                        </PopoverContent>
+                    </Popover>
+                );
+            },
+        },
     ];
+
 
 export const getFoldersColumns = (
     onEdit: (folder: Folder) => void,
