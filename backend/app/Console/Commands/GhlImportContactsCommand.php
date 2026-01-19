@@ -71,6 +71,12 @@ class GhlImportContactsCommand extends Command
         $handle = fopen($filePath, 'r');
         $header = fgetcsv($handle);
         
+        // Remove BOM from the first element if present
+        if (isset($header[0])) {
+            $bom = pack('H*','EFBBBF');
+            $header[0] = preg_replace("/^$bom/", '', $header[0]);
+        }
+        
         $normalizedHeader = array_map(function($h) { return strtolower(trim($h)); }, $header);
         $headerMap = array_flip($normalizedHeader);
         
@@ -261,6 +267,11 @@ class GhlImportContactsCommand extends Command
 
     
     private function processTags($row, $headerMap, $model, $extraTags = []) {
+        // Ensure we have a fresh instance from DB to avoid any state issues
+        if ($model && $model->exists) {
+            $model = $model->fresh();
+        }
+
         $idxTags = $headerMap['tags'] ?? $headerMap['tag'] ?? -1;
         $tagsString = ($idxTags !== -1) ? ($row[$idxTags] ?? '') : '';
         $tagNames = [];
