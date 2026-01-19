@@ -201,12 +201,12 @@ class ContactBuilder extends Builder
         }
         
 
-        if ($filters->get('order_by_field')) {
-            $orderBy = $filters->get('order_by') ?? 'desc';
-            $this->whereOrder($filters->get('order_by_field'), $orderBy);
-        } else {
-             $this->whereOrder('id', 'desc');
-        }
+        // if ($filters->get('order_by_field')) {
+        //     $orderBy = $filters->get('order_by') ?? 'desc';
+        //     $this->whereOrder($filters->get('order_by_field'), $orderBy);
+        // } else {
+        //      $this->whereOrder('id', 'desc');
+        // }
 
         if ($filters->has('sell_through')) {
             $this->whereSellThrough($filters->get('sell_through'));
@@ -245,4 +245,5 @@ class ContactBuilder extends Builder
         }
         return $this;
     }
+    
 }

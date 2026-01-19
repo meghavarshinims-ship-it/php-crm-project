@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
+use Carbon\Carbon;
 
 class OutlookCalendarController extends Controller
 {
@@ -16,27 +17,30 @@ class OutlookCalendarController extends Controller
      */
     public function redirect(Request $request)
     {
-        $tenantIdentifier = $request->header('x-tenant') ?? $request->query('tenantname');
-        
-        $clientId = config('services.outlook_calendar.client_id');
+        $clientId    = config('services.outlook_calendar.client_id');
         $redirectUri = config('services.outlook_calendar.redirect_uri');
-        $scope = config('services.outlook_calendar.scope');
-        $authority = config('services.outlook_calendar.authority');
+        $scope       = config('services.outlook_calendar.scope');
+        $authority   = config('services.outlook_calendar.authority');
 
-        // State to prevent CSRF and pass context
+        // Get tenant identifier from request
+        $tenantIdentifier = $request->attributes->get('requestIdentifier') 
+                         ?? $request->header('x-tenant') 
+                         ?? $request->query('tenantname');
+
+        // Include tenant identifier in state for callback
         $state = base64_encode(json_encode([
             'user_id' => auth()->id(),
             'tenant'  => $tenantIdentifier,
-            'nonce'   => bin2hex(random_bytes(16))
+            'nonce'   => bin2hex(random_bytes(16)),
         ]));
 
-        $authUrl = "{$authority}/oauth2/v2.0/authorize" .
-            "?client_id={$clientId}" .
-            "&response_type=code" .
-            "&redirect_uri=" . urlencode($redirectUri) .
-            "&response_mode=query" .
-            "&scope=" . urlencode($scope) .
-            "&state={$state}";
+        $authUrl = "{$authority}/oauth2/v2.0/authorize"
+            . "?client_id={$clientId}"
+            . "&response_type=code"
+            . "&redirect_uri=" . urlencode($redirectUri)
+            . "&response_mode=query"
+            . "&scope=" . urlencode($scope)
+            . "&state={$state}";
 
         return response()->json(['url' => $authUrl]);
     }
@@ -47,72 +51,106 @@ class OutlookCalendarController extends Controller
     public function callback(Request $request)
     {
         try {
-            $code = $request->input('code');
+            $code  = $request->input('code');
             $state = $request->input('state');
 
-            if (!$code) {
-                return response()->json(['error' => 'Authorization code missing'], 400);
+            if (!$code || !$state) {
+                return response()->json(['error' => 'Authorization data missing'], 400);
             }
 
-            // Decode state
+            // Decode state to get user_id and tenant
             $stateData = json_decode(base64_decode($state), true);
-            $userId = $stateData['user_id'] ?? null;
-            
+            $userId    = $stateData['user_id'] ?? null;
+            $tenantIdentifier = $stateData['tenant'] ?? null;
+
             if (!$userId) {
-                // Determine user logic if state is lost (fallback)
-                 return response()->json(['error' => 'User context missing'], 400); 
+                return response()->json(['error' => 'User context missing'], 400);
             }
 
-            // Exchange Code for Token
-            $response = Http::asForm()->post(config('services.outlook_calendar.authority') . '/oauth2/v2.0/token', [
-                'client_id' => config('services.outlook_calendar.client_id'),
-                'client_secret' => config('services.outlook_calendar.client_secret'),
-                'scope' => config('services.outlook_calendar.scope'),
-                'code' => $code,
-                'redirect_uri' => config('services.outlook_calendar.redirect_uri'),
-                'grant_type' => 'authorization_code',
-            ]);
+            // Set up tenant database connection before any queries
+            if ($tenantIdentifier) {
+                $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
+                if ($company) {
+                    \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                    \Illuminate\Support\Facades\DB::purge('tenant');
+                    \Illuminate\Support\Facades\DB::reconnect('tenant');
+                    Log::info('Outlook Callback: Tenant database connected', [
+                        'tenant' => $tenantIdentifier,
+                        'database' => $company->database_name
+                    ]);
+                } else {
+                    Log::error('Outlook Callback: Tenant not found', ['tenant' => $tenantIdentifier]);
+                    return response()->json(['error' => 'Tenant not found'], 404);
+                }
+            } else {
+                Log::warning('Outlook Callback: No tenant identifier in state');
+            }
 
-            if ($response->failed()) {
-                Log::error('Outlook Auth Error: ' . $response->body());
+            /**
+             * Exchange Code for Token
+             */
+            $tokenResponse = Http::asForm()->post(
+                config('services.outlook_calendar.authority') . '/oauth2/v2.0/token',
+                [
+                    'client_id'     => config('services.outlook_calendar.client_id'),
+                    'client_secret' => config('services.outlook_calendar.client_secret'),
+                    'scope'         => config('services.outlook_calendar.scope'),
+                    'code'          => $code,
+                    'redirect_uri'  => config('services.outlook_calendar.redirect_uri'),
+                    'grant_type'    => 'authorization_code',
+                ]
+            );
+
+            if ($tokenResponse->failed()) {
+                Log::error('Outlook Auth Error', ['response' => $tokenResponse->json()]);
                 return response()->json(['error' => 'Failed to retrieve access token'], 400);
             }
 
-            $tokenData = $response->json();
-            $accessToken = $tokenData['access_token'];
-            $refreshToken = $tokenData['refresh_token'] ?? null;
-            $expiresIn = $tokenData['expires_in'];
+            $tokenData = $tokenResponse->json();
 
-            // Get User Info (Email)
-            $userResponse = Http::withToken($accessToken)
+            /**
+             * Get Connected Account Email
+             */
+            $userResponse = Http::withToken($tokenData['access_token'])
                 ->get('https://graph.microsoft.com/v1.0/me');
 
-            $email = $userResponse->successful() 
-                ? $userResponse->json()['mail'] ?? $userResponse->json()['userPrincipalName'] 
+            $email = $userResponse->successful()
+                ? ($userResponse->json()['mail']
+                    ?? $userResponse->json()['userPrincipalName']
+                    ?? 'Unknown')
                 : 'Unknown';
 
-            // Prepare Payload
+            /**
+             * Token Payload (same structure as Google)
+             */
             $payload = [
-                'access_token'  => $accessToken,
-                'refresh_token' => $refreshToken, 
-                'expires_in'    => $expiresIn,
+                'access_token'  => $tokenData['access_token'],
+                'refresh_token' => $tokenData['refresh_token'] ?? null,
+                'expires_in'    => $tokenData['expires_in'],
                 'created'       => time(),
             ];
 
-             // If we didn't get a refresh token, try to find an existing one to preserve it
-             if (empty($payload['refresh_token'])) {
+            /**
+             * Preserve Refresh Token if missing
+             */
+            if (empty($payload['refresh_token'])) {
                 $existing = Integration::where('provider', 'outlook_calendar')
                     ->where('master_id', $userId)
                     ->where('key', 'credentials')
                     ->first();
-                
+
                 if ($existing) {
-                    $existingDecrypted = json_decode(Crypt::decryptString($existing->value), true);
-                    $payload['refresh_token'] = $existingDecrypted['refresh_token'] ?? null;
+                    $existingPayload = json_decode(
+                        Crypt::decryptString($existing->value),
+                        true
+                    );
+                    $payload['refresh_token'] = $existingPayload['refresh_token'] ?? null;
                 }
             }
 
-            // Save to DB
+            /**
+             * Save / Update Integration
+             */
             Integration::updateOrCreate(
                 [
                     'provider'  => 'outlook_calendar',
@@ -131,15 +169,15 @@ class OutlookCalendarController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'message' => 'Outlook Calendar connected successfully',
-                    'email' => $email
+                    'email'   => $email,
                 ]);
             }
 
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("$frontendUrl/details/params?integration=outlook_calendar&status=success");
+            return redirect("{$frontendUrl}/details/params?integration=outlook_calendar&status=success");
 
         } catch (\Exception $e) {
-            Log::error('Outlook Callback Exception: ' . $e->getMessage());
+            Log::error('Outlook Callback Exception', ['message' => $e->getMessage()]);
             return response()->json(['error' => 'Internal Server Error'], 500);
         }
     }
@@ -150,9 +188,9 @@ class OutlookCalendarController extends Controller
     public function createMeeting(Request $request)
     {
         $request->validate([
-            'summary' => 'required|string',
+            'summary'    => 'required|string',
             'start_time' => 'required|date',
-            'end_time' => 'required|date|after:start_time',
+            'end_time'   => 'required|date|after:start_time',
         ]);
 
         $integration = Integration::where('provider', 'outlook_calendar')
@@ -165,99 +203,90 @@ class OutlookCalendarController extends Controller
         }
 
         try {
-            // Decrypt token
             $data = json_decode(Crypt::decryptString($integration->value), true);
-            $accessToken = $data['access_token'];
+
+            $accessToken  = $data['access_token'];
             $refreshToken = $data['refresh_token'] ?? null;
-            $created = $data['created'] ?? 0;
-            $expiresIn = $data['expires_in'] ?? 3599;
+            $created      = $data['created'];
+            $expiresIn    = $data['expires_in'];
 
-            // Check Expiry & Refresh
+            /**
+             * Refresh Token if Expired (same idea as Google)
+             */
             if (time() >= ($created + $expiresIn - 60)) {
-                if ($refreshToken) {
-                     $response = Http::asForm()->post(config('services.outlook_calendar.authority') . '/oauth2/v2.0/token', [
-                        'client_id' => config('services.outlook_calendar.client_id'),
-                        'client_secret' => config('services.outlook_calendar.client_secret'),
-                        'scope' => config('services.outlook_calendar.scope'),
-                        'refresh_token' => $refreshToken,
-                        'grant_type' => 'refresh_token',
-                    ]);
-
-                    if ($response->failed()) {
-                        return response()->json(['error' => 'Token expired and refresh failed'], 401);
-                    }
-
-                    $newTokenData = $response->json();
-                    $accessToken = $newTokenData['access_token'];
-                    $data['access_token'] = $accessToken;
-                    $data['expires_in'] = $newTokenData['expires_in'];
-                    $data['created'] = time();
-                    if(isset($newTokenData['refresh_token'])) {
-                        $data['refresh_token'] = $newTokenData['refresh_token'];
-                    }
-
-                    $integration->value = Crypt::encryptString(json_encode($data));
-                    $integration->save();
-
-                } else {
-                     return response()->json(['error' => 'Token expired and no refresh token available'], 401);
+                if (!$refreshToken) {
+                    return response()->json(['error' => 'Token expired'], 401);
                 }
+
+                $refreshResponse = Http::asForm()->post(
+                    config('services.outlook_calendar.authority') . '/oauth2/v2.0/token',
+                    [
+                        'client_id'     => config('services.outlook_calendar.client_id'),
+                        'client_secret' => config('services.outlook_calendar.client_secret'),
+                        'scope'         => config('services.outlook_calendar.scope'),
+                        'refresh_token' => $refreshToken,
+                        'grant_type'    => 'refresh_token',
+                    ]
+                );
+
+                if ($refreshResponse->failed()) {
+                    return response()->json(['error' => 'Token refresh failed'], 401);
+                }
+
+                $newToken = $refreshResponse->json();
+                $data['access_token'] = $newToken['access_token'];
+                $data['expires_in']   = $newToken['expires_in'];
+                $data['created']      = time();
+                $data['refresh_token'] = $newToken['refresh_token'] ?? $refreshToken;
+
+                $integration->update([
+                    'value' => Crypt::encryptString(json_encode($data))
+                ]);
+
+                $accessToken = $data['access_token'];
             }
 
-            // Create Online Meeting
-            $startTime = \Carbon\Carbon::parse($request->start_time)->toIso8601String();
-            $endTime = \Carbon\Carbon::parse($request->end_time)->toIso8601String();
+            /**
+             * Create Outlook Event with Teams Link
+             */
+            $eventResponse = Http::withToken($accessToken)->post(
+                'https://graph.microsoft.com/v1.0/me/events',
+                [
+                    'subject' => $request->summary,
+                    'start' => [
+                        'dateTime' => Carbon::parse($request->start_time)->toIso8601String(),
+                        'timeZone' => 'UTC',
+                    ],
+                    'end' => [
+                        'dateTime' => Carbon::parse($request->end_time)->toIso8601String(),
+                        'timeZone' => 'UTC',
+                    ],
+                    'isOnlineMeeting' => true,
+                    'onlineMeetingProvider' => 'teamsForBusiness',
+                ]
+            );
 
-            // https://graph.microsoft.com/v1.0/me/onlineMeetings  (Standalone/Business)
-            // Or create a Calendar Event with isOnlineMeeting=true
-            
-            $graphUrl = 'https://graph.microsoft.com/v1.0/me/events';
-            
-            $eventPayload = [
-                'subject' => $request->summary,
-                'body' => [
-                    'contentType' => 'HTML',
-                    'content' => $request->description ?? ''
-                ],
-                'start' => [
-                    'dateTime' => $startTime,
-                    'timeZone' => 'UTC'
-                ],
-                'end' => [
-                    'dateTime' => $endTime,
-                    'timeZone' => 'UTC'
-                ],
-                'isOnlineMeeting' => true,
-                'onlineMeetingProvider' => 'teamsForBusiness' // or 'skypeForBusiness', 'teamsForBusiness' is standard for O365
-            ];
-
-            $response = Http::withToken($accessToken)
-                ->post($graphUrl, $eventPayload);
-            
-            if ($response->failed()) {
-                 // Fallback if 'teamsForBusiness' is not enabled/supported for this account type (e.g. personal)
-                 // Personal accounts often need 'onlineMeetingProvider' => 'skypeForConsumer' or just cannot create Teams meetings via Graph easily without specific business license.
-                 Log::error("Graph Create Event Error: " .$response->body());
-                 return response()->json(['error' => 'Failed to create meeting on Microsoft Graph'], 500);
+            if ($eventResponse->failed()) {
+                Log::error('Graph Create Event Error', ['body' => $eventResponse->body()]);
+                return response()->json(['error' => 'Failed to create meeting'], 500);
             }
 
-            $eventData = $response->json();
+            $event = $eventResponse->json();
 
             return response()->json([
-                'message' => 'Meeting created successfully',
-                'meet_link' => $eventData['onlineMeeting']['joinUrl'] ?? null, // Teams Link
-                'html_link' => $eventData['webLink'] ?? null,    // Outlook Web Link
-                'event_id' => $eventData['id']
+                'message'   => 'Meeting created successfully',
+                'meet_link' => $event['onlineMeeting']['joinUrl'] ?? null,
+                'event_id'  => $event['id'],
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Create Outlook Meeting Failed: ' . $e->getMessage());
-            return response()->json(['error' => 'Failed to create meeting: ' . $e->getMessage()], 500);
+            Log::error('Create Outlook Meeting Failed', ['message' => $e->getMessage()]);
+            return response()->json(['error' => $e->getMessage()], 500);
         }
     }
 
     /**
-     * Check Status
+     * Get Outlook Calendar Connection Status
      */
     public function status()
     {
@@ -267,18 +296,23 @@ class OutlookCalendarController extends Controller
             ->first();
 
         if (!$integration) {
-            return response()->json(['connected' => false]);
+            return response()->json([
+                'connected' => false,
+                'message' => 'Outlook Calendar not connected'
+            ]);
         }
 
         return response()->json([
             'connected' => true,
-            'account'   => $integration->connected_account,
-            'synced_at' => $integration->last_sync_at
+            'status' => $integration->status,
+            'connected_account' => $integration->connected_account,
+            'connected_at' => $integration->connected_at,
+            'last_sync_at' => $integration->last_sync_at,
         ]);
     }
 
     /**
-     * Disconnect
+     * Disconnect Outlook Calendar
      */
     public function disconnect()
     {
@@ -287,10 +321,14 @@ class OutlookCalendarController extends Controller
             ->where('key', 'credentials')
             ->first();
 
-        if ($integration) {
-            $integration->delete();
+        if (!$integration) {
+            return response()->json(['error' => 'Outlook Calendar not connected'], 400);
         }
 
-        return response()->json(['message' => 'Disconnected successfully']);
+        $integration->delete();
+
+        return response()->json([
+            'message' => 'Outlook Calendar disconnected successfully'
+        ]);
     }
 }
