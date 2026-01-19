@@ -272,7 +272,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           From:
         </span> */}
 
-      <div className="flex items-center gap-3 px-4 py-2">
+      <div className="flex items-center gap-1 py-2 mx-3 border-b">
         <span className="text-sm text-gray-500 whitespace-nowrap">
           {t("inbox.from")}:
         </span>
@@ -307,7 +307,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       </div>
       {/* </div> */}
 
-      <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+      <div className="py-2 border-b-2 pb-2 mx-3 border-gray-100">
         <div className="flex items-center gap-3">
           {/* Label */}
           <span className="font-medium whitespace-nowrap text-sm text-gray-500">{t("inbox.to")}:</span>
@@ -347,7 +347,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       {/* --- CC Field --- */}
       {showCcBcc.cc && (
-        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+        <div className="py-2 border-b-2 pb-2 mx-3 border-gray-100">
           <div className="flex items-center gap-3">
             <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.cc")}:</span>
             <div className="flex-1">
@@ -374,7 +374,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       {/* --- BCC Field --- */}
       {showCcBcc.bcc && (
-        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+        <div className="py-2 border-b-2 pb-2 mx-3 border-gray-100">
           <div className=" flex items-center gap-3">
             <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.bcc")}:</span>
             <div className="flex-1">
@@ -401,7 +401,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
 
       {/* --- Subject --- */}
-      <div className="px-4 py-3 border-b-2 pb-2 mx-4 border-gray-100">
+      <div className="py-3 border-b-2 pb-2 mx-3 border-gray-100">
         <input
           type="text"
           placeholder={t("inbox.placeholder_subject")}
@@ -416,7 +416,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       <div
         ref={textRef}
         contentEditable={!isSending}
-        className="mx-4 mt-4 px-2 py-2 border rounded-md outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none whitespace-pre-wrap break-words"
+        className="mx-3 mt-4 px-2 py-2 border rounded-md outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none whitespace-pre-wrap break-words"
         suppressContentEditableWarning
         data-placeholder={t("contact.details.email_box.body_text")}
       ></div>
