@@ -188,7 +188,7 @@ class CustomFolderSeeder extends Seeder
             // Followers
             [
                 'custom_folder_key' => 'overview',
-                'key' => 'owner_id',
+                'key' => 'agent_id',
                 'label' => 'Owner',
                 'fields' => ["label" => "Owner (Assigned To)", "input_type" => "select", "selection_type" => "single", "placeholder" => "Select owner", "options" => [], "api_url" => "/employees", "required" => true, "value" => "", "industry_type" => []],
                 'sort_order' => 10,
