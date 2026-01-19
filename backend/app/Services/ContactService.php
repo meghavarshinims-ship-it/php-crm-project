@@ -220,44 +220,68 @@ class ContactService
     /**
      * Get contact emails for dropdown with search and pagination
      */
-    public function getContactEmailsForDropdown(Request $request)
-    {
-        $limit = $request->get('limit', 20); // Default 20 contacts
-        $search = $request->get('search');
-        $page = $request->get('page', 1);
-        
-        $query = Contact::query()
-            ->whereNotNull('email')
-            ->where('email', '!=', '')
-            ->orderBy('first_name', 'asc')
-            ->orderBy('last_name', 'asc');
-        
-        // Apply search filters if search query is provided
-        if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('email', 'like', '%' . $search . '%')
-                ->orWhere('first_name', 'like', '%' . $search . '%')
-                ->orWhere('last_name', 'like', '%' . $search . '%')
-                ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
-            });
-        }
-        
-        // Get paginated results
-        $contacts = $query->cursorPaginate($limit, ['id', 'first_name', 'last_name', 'email'], 'page', $page);
-        // Transform the data for dropdown
-        $contacts->getCollection()->transform(function ($contact) {
-            $displayName = trim($contact->first_name . ' ' . $contact->last_name);
-            
-            return [
-                'id' => $contact->id,
-                'email' => $contact->email,
-                'name' => $displayName ?: 'Unknown',
-                'display_text' => $displayName ? "{$displayName} ({$contact->email})" : $contact->email,
-                'first_name' => $contact->first_name,
-                'last_name' => $contact->last_name,
-            ];
+public function getContactEmailsForDropdown(Request $request)
+{
+    $limit  = $request->get('limit', 20);
+    $search = $request->get('search');
+
+    $query = Contact::query()
+        ->whereNotNull('email')
+        ->where('email', '!=', '')
+        ->orderBy('first_name', 'asc')
+        ->orderBy('last_name', 'asc')
+        ->orderBy('id', 'asc'); 
+
+    if (!empty($search)) {
+        $query->where(function ($q) use ($search) {
+            $q->where('email', 'like', "%{$search}%")
+              ->orWhere('first_name', 'like', "%{$search}%")
+              ->orWhere('last_name', 'like', "%{$search}%")
+              ->orWhereRaw(
+                  "CONCAT(first_name, ' ', last_name) LIKE ?",
+                  ["%{$search}%"]
+              );
         });
-        
-        return $contacts;
     }
+
+    $contacts = $query->cursorPaginate(
+        $limit,
+        ['id', 'first_name', 'last_name', 'email'],
+        'cursor'
+    );
+
+    $contacts->getCollection()->transform(function ($contact) {
+        $displayName = trim($contact->first_name . ' ' . $contact->last_name);
+
+        return [
+            'id'           => $contact->id,
+            'email'        => $contact->email,
+            'name'         => $displayName ?: 'Unknown',
+            'display_text' => $displayName
+                ? "{$displayName} ({$contact->email})"
+                : $contact->email,
+            'first_name'   => $contact->first_name,
+            'last_name'    => $contact->last_name,
+        ];
+    });
+
+    $totalContacts = Contact::whereNotNull('email')
+        ->where('email', '!=', '')
+        ->count();
+
+    return response()->json([
+        'data' => $contacts->items(),
+        'meta' => [
+            'per_page'        => $contacts->perPage(),
+            'next_cursor'     => optional($contacts->nextCursor())->encode(),
+            'prev_cursor'     => optional($contacts->previousCursor())->encode(),
+            'has_more'        => $contacts->hasMorePages(),
+            'total_contacts' => $totalContacts,
+            'total'           => $totalContacts,
+            'current_page'    => null,
+            'last_page'       => null,
+        ],
+    ]);
+}
+
 }
