@@ -55,11 +55,13 @@ export function AddOpportunityDialog({
   stageId,
   open,
   onOpenChange,
+  isFromContact = false,
 }: {
   pipeline?: Pipeline
   stageId?: string | number
   open: boolean
   onOpenChange: (open: boolean) => void
+  isFromContact?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -681,7 +683,7 @@ export function AddOpportunityDialog({
                   className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
                 >
                   <CirclePlus className='h-4 w-4' />
-                  {t("opportunity.add_opportunity.add")}
+                  {isFromContact ? '' : t("opportunity.add_opportunity.add")}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
