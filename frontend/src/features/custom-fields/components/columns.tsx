@@ -131,20 +131,20 @@ export const getCustomFieldsColumns = (
                 </div>
             ),
         },
-    {
-    accessorKey: 'created_at',
-    header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
-    cell: ({ row }) => {
-        const date = new Date(row.original.created_at);
-        const formatted = format(date, 'MMM d, yyyy hh:mm a');
-        
-        return (
-            <div className="text-xs text-gray-500">
-                {formatted.replace('AM', 'am').replace('PM', 'pm')}
-            </div>
-        );
-    },
-},
+        {
+            accessorKey: 'created_at',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
+            cell: ({ row }) => {
+                const date = new Date(row.original.created_at);
+                const formatted = format(date, 'MMM d, yyyy hh:mm a');
+
+                return (
+                    <div className="text-xs text-gray-500">
+                        {formatted.replace('AM', 'am').replace('PM', 'pm')}
+                    </div>
+                );
+            },
+        },
     ];
 
 export const getFoldersColumns = (
@@ -199,20 +199,20 @@ export const getFoldersColumns = (
                 <div className="text-xs">{row.original.custom_folder_fields_count || 0}</div>
             ),
         },
-      {
-    accessorKey: 'created_at',
-    header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
-    cell: ({ row }) => {
-        const date = new Date(row.original.created_at);
-        const formatted = format(date, 'MMM d, yyyy hh:mm a');
-        
-        return (
-            <div className="text-xs text-gray-500">
-                {formatted.replace('AM', 'am').replace('PM', 'pm')}
-            </div>
-        );
-    },
-},
+        {
+            accessorKey: 'created_at',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
+            cell: ({ row }) => {
+                const date = new Date(row.original.created_at);
+                const formatted = format(date, 'MMM d, yyyy hh:mm a');
+
+                return (
+                    <div className="text-xs text-gray-500">
+                        {formatted.replace('AM', 'am').replace('PM', 'pm')}
+                    </div>
+                );
+            },
+        },
         {
             id: 'actions',
             header: () => <span className='font-bold text-black'>{t('custom_fields.bulk_actions.bulk_actions')}</span>,

@@ -33,6 +33,7 @@ import { FieldPreview } from '../field-types/FieldPreview';
 interface AddFieldDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  selectedFolder?: Folder;
 }
 
 // Extended CreateFieldDto to include deletable property
