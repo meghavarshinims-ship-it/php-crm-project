@@ -199,23 +199,23 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit md:max-w-[33vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
+            <DialogContent className="w-fit md:max-w-[33vw] max-w-[95vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
                 {/* Header with Edit button */}
                 <DialogHeader className="p-5 border-b flex justify-end items-center border-0 pb-2">
-                    <div className="grid grid-cols-2 items-center justify-end gap-3 w-full">
+                    <div className="flex items-center justify-between gap-3 w-full">
                         {!isLoading && data && (
                             <>
                                 {(data.start_time || data.end_time) && (
-                                    <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-1">
-                                        <div className="w-[14px] h-[14px] rounded-[4px] mt-[7px]" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
+                                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                                        <div className="w-[14px] h-[14px] rounded-[4px] shrink-0" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
                                         {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
                                         {/* <div className="font-medium mb-0 text-sm">Time</div> */}
-                                        <div className="text-lg font-medium truncate block w-full">{data?.appointment_title || t("calendar.meeting_details")}</div>
+                                        <div className="text-lg font-medium truncate">{data?.appointment_title || t("calendar.meeting_details")}</div>
                                     </div>
                                 )}
                             </>
                         )}
-                        <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 w-[100px] ml-auto">
+                        <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 shrink-0">
                             {data && (
                                 <>
                                     <div className="flex items-center gap-[6px]">
@@ -328,7 +328,7 @@ export default function ViewScheduleModal({
 
 
                             {(data.start_time || data.end_time) && (
-                                <div className="flex flex-col items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <Clock className="!h-3 !w-3 text-muted-foreground mt-0" />
@@ -345,7 +345,7 @@ export default function ViewScheduleModal({
 
                             {(data.guest_list && data.guest_list?.length > 0 ||
                                 data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
-                                    <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                    <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                 <img src={UsersIcon} className="w-3 h-3" alt="Close" />
@@ -378,7 +378,7 @@ export default function ViewScheduleModal({
                                 )}
 
                             {data.meeting_url && (
-                                <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                <div className="flex items-start md:items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
@@ -425,7 +425,7 @@ export default function ViewScheduleModal({
 
                             {data.meeting_location === "In Person" &&
                                 data.person_address && (
-                                    <div className="flex flex-col items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                    <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                 <img src={LoactionIcon} className="w-3 h-3" alt="Close" />
@@ -444,7 +444,7 @@ export default function ViewScheduleModal({
 
 
                             {data.reminder_before_minutes && (
-                                <div className="flex flex-col items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                <div className="flex items-center md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <img src={BellIcon} className="w-3 h-3" alt="Close" />
@@ -460,7 +460,7 @@ export default function ViewScheduleModal({
                             )}
 
                             {data.additional_info && (
-                                <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                                <div className="flex items-start md:grid grid-cols-[160px_1fr] gap-3 md:gap-4">
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <NotebookText className="w-3 h-3 text-muted-foreground" />
