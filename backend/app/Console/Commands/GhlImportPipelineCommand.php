@@ -389,6 +389,7 @@ class GhlImportPipelineCommand extends Command
                     
                     if ($opportunity) {
                          $opportunity->fill($oppData);
+                         $opportunity->timestamps = false; // Prevent Laravel from touching updated_at
                          $opportunity->saveQuietly();
                          $stats['updated']++;
                     } else {
@@ -396,6 +397,7 @@ class GhlImportPipelineCommand extends Command
                         $oppData['created_by'] = 1; 
                         
                         $opportunity = new \App\Models\Tenant\Opportunity($oppData);
+                        $opportunity->timestamps = false; // Prevent Laravel from touching updated_at/created_at
                         $opportunity->saveQuietly();
                         $stats['created']++;
                     }
