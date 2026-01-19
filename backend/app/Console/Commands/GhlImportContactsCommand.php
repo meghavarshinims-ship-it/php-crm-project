@@ -14,10 +14,10 @@ class GhlImportContactsCommand extends Command
     {
         $this->info('Starting GHL Contact Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenant_hexagonitsolutions';
         $this->info("Connecting to tenant database: {$tenantDb}");
 
-        \Config::set('database.connections.tenant.database', 'archesconscrm_tenant_data_migration');
+        \Config::set('database.connections.tenant.database', 'archescrm_tenant_hexagonitsolutions');
         DB::purge('tenant');
         DB::reconnect('tenant');
 

@@ -26,7 +26,7 @@ class GhlCleanupOpportunityIdsCommand extends Command
      */
     public function handle()
     {
-        $tenantDb = 'archesconscrm_tenant_data_migration'; // Default or make argument
+        $tenantDb = 'archescrm_tenant_hexagonitsolutions'; // Default or make argument
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
