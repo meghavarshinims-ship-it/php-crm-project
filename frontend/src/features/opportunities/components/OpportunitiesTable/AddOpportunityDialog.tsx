@@ -48,17 +48,20 @@ import { DatePickerDOBForm } from '@/components/DatePickerDOBForm'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 export function AddOpportunityDialog({
   pipeline,
   stageId,
   open,
   onOpenChange,
+  isFromContact = false,
 }: {
   pipeline?: Pipeline
   stageId?: string | number
   open: boolean
   onOpenChange: (open: boolean) => void
+  isFromContact?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -89,7 +92,7 @@ export function AddOpportunityDialog({
       pipline_id: '',
       opportunity_stage_id: '',
       opportunity_status_id: '1',
-      opportunity_value: '',
+      opportunity_value: 0,
       owner_id: '',
       followers: [] as number[],
       business_name: '',
@@ -109,7 +112,7 @@ export function AddOpportunityDialog({
       try {
         setIsLoadingFields(true)
         const [fieldsRes, pipelinesRes, statusesRes, industriesRes] = await Promise.all([
-          getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language }),
+          getCustomFieldsMeta({ type: 'opportunity', lang: i18n.language, limit: 'all' }),
           getPipelines({}, i18n.language),
           getStatuses(i18n.language),
           getIndustryTypes(i18n.language),
@@ -471,6 +474,7 @@ export function AddOpportunityDialog({
               onValueChange={onChange}
               errorMessage={error?.message}
               required={isRequired}
+              placeholder={placeholder || t("opportunity.add_opportunity.placeholder_owner")}
             />
           )}
         />
@@ -574,6 +578,7 @@ export function AddOpportunityDialog({
             rules={isRequired ? { required: { value: true, message: `${label} is required` } } : {}}
           />
         )
+      case 'date_picker':
       case 'date':
         return (
           <DatePickerDOBForm
@@ -618,6 +623,36 @@ export function AddOpportunityDialog({
             form={form}
           />
         )
+
+      case 'radio':
+        const options = getFieldOptions(field)
+        return (
+          <Controller
+            key={field.id}
+            control={form.control}
+            name={name as any}
+            rules={isRequired ? { required: { value: true, message: `${label} is required` } } : {}}
+            render={({ field: controllerField }) => (
+              <div className="space-y-2">
+                <Label className='font-semibold mb-2'>{label}</Label>
+                <RadioGroup
+                  onValueChange={controllerField.onChange}
+                  value={controllerField.value}
+                  className="flex flex-col space-y-1"
+                >
+                  {options.map((option) => (
+                    <div key={option.value} className="flex items-center space-x-2">
+                      <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                      <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                        {option.label}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+            )}
+          />
+        )
       default:
         // Try to render as text if unknown but not hidden
         if (!field.fields?.input_type && !field.field_type) return null
@@ -648,7 +683,7 @@ export function AddOpportunityDialog({
                   className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
                 >
                   <CirclePlus className='h-4 w-4' />
-                  {t("opportunity.add_opportunity.add")}
+                  {isFromContact ? '' : t("opportunity.add_opportunity.add")}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>

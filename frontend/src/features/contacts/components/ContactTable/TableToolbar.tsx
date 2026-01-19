@@ -2,7 +2,7 @@ import { MultiSelectDropdown } from './TableToolbar/MultiSelectDropdown'
 // import { SingleSelectDropdown } from './TableToolbar/SingleSelectDropdown'
 import { Button } from '@/components/ui/button'
 // import MultiSelect from './TableToolbar/HomeFilter'
-import { FilterBlock } from './TableToolbar/ContactFilter'
+import { FilterBlock, handleResetFilter } from './TableToolbar/ContactFilter'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
@@ -46,6 +46,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
     const advancedFilter = useContactStore((state) => state.advancedFilters)
+    const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -199,6 +200,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     useEffect(() => {
         setSearchValue('')
         handleSearchContact('')
+        handleResetFilter(setAdvancedFilters)
     }, [clearAllFilters])
 
 

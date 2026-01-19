@@ -650,78 +650,111 @@ class EmailLogController extends Controller
         }
     }
 
-    public function getConnectedAccount(Request $request)
-    {
-        $lang = !empty($request->lang)?$request->lang:auth()->user()->preferred_language;
-        $lang = !empty($lang)?$lang:'en';
-        try {
-            $master_id = auth()->user()->id;
-            $provider = isset($request->provider)? $request->provider:'';
-           
-            $integration = Integration::on('tenant')
+ public function getConnectedAccount(Request $request)
+{
+    $lang = !empty($request->lang) ? $request->lang : auth()->user()->preferred_language;
+    $lang = !empty($lang) ? $lang : 'en';
+
+    try {
+        $master_id = auth()->user()->id;
+        $provider  = $request->provider ?? '';
+        $limit     = $request->get('limit', 20);
+
+        $integrationQuery = Integration::on('tenant')
             ->whereIn('account_identifier', ['email', 'imap_smtp'])
-            ->where(function($q) use ($master_id) {
+            ->where(function ($q) use ($master_id) {
                 $q->where('master_id', $master_id)
                   ->orWhere('master_id', 0);
             })
             ->when($provider, function ($query) use ($provider) {
-                $query->where("provider", "like",$provider."%");
+                $query->where('provider', 'like', $provider . '%');
             })
+            // ✅ REQUIRED for cursor pagination
             ->orderBy('connection_order', 'asc')
-            ->get();
-            
-            $employee = Employee::select(DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),"profile_picture","active_gmail")->where('id', $master_id)->first();
-            $email_account = [];
-            foreach ($integration as $key => $value) {
-                $active_email = '';
-                if(empty($employee->active_gmail)){
-                    $connected_integration = Integration::on('tenant')
-                      ->whereIn('account_identifier', ['email', 'imap_smtp'])
-                    ->where(function($q) use ($master_id) {
+            ->orderBy('id', 'asc');
+
+        // ✅ Cursor pagination
+        $integrations = $integrationQuery->cursorPaginate(
+            $limit,
+            ['*'],
+            'cursor'
+        );
+
+        $employee = Employee::select(
+                DB::raw("TRIM(CONCAT(first_name, ' ', COALESCE(last_name, ''))) AS full_name"),
+                'profile_picture',
+                'active_gmail'
+            )
+            ->where('id', $master_id)
+            ->first();
+
+        $email_account = [];
+
+        foreach ($integrations as $value) {
+            $active_email = '';
+
+            if (empty($employee->active_gmail)) {
+                $connected_integration = Integration::on('tenant')
+                    ->whereIn('account_identifier', ['email', 'imap_smtp'])
+                    ->where(function ($q) use ($master_id) {
                         $q->where('master_id', $master_id)
                           ->orWhere('master_id', 0);
                     })
                     ->whereNotNull('connected_account')
                     ->orderBy('id', 'asc')
                     ->first();
-                    $active_email = $connected_integration->connected_account;
-                }else{
-                    $active_email = $employee->active_gmail;
-                }
 
-                $config = json_decode($value->value, true);
-                $displayName = $employee->full_name;
-                if (!empty($value->email_name)) {
-                    $displayName = $value->email_name;
-                } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
-                    $displayName = $config['mail_from_name'];
-                }
-
-                $email_account[] = [
-                    'id' => $value->id,
-                    'name' => DynamicTranslator::auto_translate($displayName, $lang),
-                    "image"=> '',
-                    'provider' => $value->provider,
-                    'connection_order' => $value->connection_order,
-                    'connected_at' => $value->connected_at,
-                    'connected_account' => $value->connected_account,
-                    'account_identifier' => $value->account_identifier,
-                    "isActive" => $value->connected_account == $active_email ? 1 : 0
-                ];
+                $active_email = $connected_integration->connected_account ?? '';
+            } else {
+                $active_email = $employee->active_gmail;
             }
-            return response()->json([
-                'code'    => 200,
-                'message' => DynamicTranslator::auto_translate("Email Lists retrieved successfully",$lang),
-                'data' => $email_account          
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-            'code'    => 500,
-            'message' => "Failed to retrieve email lists: " . $e->getMessage(),
-            'data' => null           
-        ]);
+
+            $config = json_decode($value->value, true);
+            $displayName = $employee->full_name;
+
+            if (!empty($value->email_name)) {
+                $displayName = $value->email_name;
+            } elseif ($value->provider === 'imap_smtp' && !empty($config['mail_from_name'])) {
+                $displayName = $config['mail_from_name'];
+            }
+
+            $email_account[] = [
+                'id'                 => $value->id,
+                'name'               => DynamicTranslator::auto_translate($displayName, $lang),
+                'image'              => '',
+                'provider'           => $value->provider,
+                'connection_order'   => $value->connection_order,
+                'connected_at'       => $value->connected_at,
+                'connected_account'  => $value->connected_account,
+                'account_identifier' => $value->account_identifier,
+                'isActive'           => $value->connected_account == $active_email ? 1 : 0,
+            ];
         }
+
+        return response()->json([
+            'code'    => 200,
+            'message' => DynamicTranslator::auto_translate(
+                'Email Lists retrieved successfully',
+                $lang
+            ),
+            'data' => $email_account,
+            'meta' => [
+                'per_page'    => $integrations->perPage(),
+                'next_cursor' => optional($integrations->nextCursor())->encode(),
+                'prev_cursor' => optional($integrations->previousCursor())->encode(),
+                'has_more'    => $integrations->hasMorePages(),
+            ],
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'code'    => 500,
+            'message' => 'Failed to retrieve email lists: ' . $e->getMessage(),
+            'data'    => null,
+        ]);
     }
+}
+
 
     public function disconnectSelectedAcc(Request $request){
         try {

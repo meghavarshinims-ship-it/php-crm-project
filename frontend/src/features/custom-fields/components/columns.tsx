@@ -1,8 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { CustomField, Folder } from '../types/custom-fields.types';
 import { Button } from '@/components/ui/button';
-import { Copy, FolderOpen, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { Folder as FolderIcon, FolderOpen, LayoutGridIcon, MoreVertical, PencilLine, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { usePermissionStore } from '@/stores/permissionStore';
@@ -16,10 +15,9 @@ export const getCustomFieldsColumns = (
     t: TFunction
 ): ColumnDef<CustomField>[] => [
         {
-            accessorKey: 'field_name',
+            accessorKey: 'object',
             header: () => {
                 const allSelected = allIds.length > 0 && allIds.every(id => selectedIds.includes(id));
-
                 return (
                     <div className="flex items-center gap-3 pl-2">
                         <Checkbox
@@ -34,15 +32,13 @@ export const getCustomFieldsColumns = (
                             aria-label={t('custom_fields.table.select_all')}
                             className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
-                        <span className='font-bold text-black'>{t('custom_fields.table.field_name')}</span>
+                        <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>
                     </div>
                 );
             },
             cell: ({ row }) => {
+                const objectKey = row.original?.custom_folder?.type;
                 const isSelected = selectedIds.includes(row.original.id);
-                // Check if field is deletable - use custom_folder.deletable as indicator
-                const isDeletable = row.original?.deletable !== false;
-
                 return (
                     <div className="flex items-center gap-3 pl-2">
                         <Checkbox
@@ -58,6 +54,20 @@ export const getCustomFieldsColumns = (
                             onClick={(e) => e.stopPropagation()}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                         />
+                        <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
+                    </div>
+                );
+            },
+        },
+        {
+            accessorKey: 'field_name',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.field_name')}</span>,
+            cell: ({ row }) => {
+                // Check if field is deletable - use custom_folder.deletable as indicator
+                const isDeletable = row.original?.deletable !== false;
+
+                return (
+                    <div className="flex items-center gap-3">
                         <div className="font-medium text-xs">{row.original.fields.label}</div>
                         {!isDeletable && (
                             <span className="text-xs text-gray-400 ml-2" title={t('custom_fields.messages.protected_fields_error', { count: 1 })}>
@@ -65,16 +75,6 @@ export const getCustomFieldsColumns = (
                             </span>
                         )}
                     </div>
-                );
-            },
-        },
-        {
-            accessorKey: 'object',
-            header: () => <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>,
-            cell: ({ row }) => {
-                const objectKey = row.original?.custom_folder?.type;
-                return (
-                    <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
                 );
             },
         },
@@ -108,43 +108,43 @@ export const getCustomFieldsColumns = (
                 )
             },
         },
+        // {
+        //     accessorKey: 'unique_key',
+        //     header: () => <span className='font-bold text-black'>{t('custom_fields.table.unique_key')}</span>,
+        //     cell: ({ row }) => (
+        //         <div className="flex items-center gap-2">
+        //             <code className="text-xs bg-gray-100 px-2 py-1 rounded">
+        //                 {row.original.key}
+        //             </code>
+        //             <Button
+        //                 variant="ghost"
+        //                 size="sm"
+        //                 data-no-rowclick
+        //                 onClick={(e) => {
+        //                     e.stopPropagation();
+        //                     navigator.clipboard.writeText(row.original.key);
+        //                     toast.success(t('custom_fields.messages.unique_key_copied'));
+        //                 }}
+        //             >
+        //                 <Copy className="h-4 w-4" />
+        //             </Button>
+        //         </div>
+        //     ),
+        // },
         {
-            accessorKey: 'unique_key',
-            header: () => <span className='font-bold text-black'>{t('custom_fields.table.unique_key')}</span>,
-            cell: ({ row }) => (
-                <div className="flex items-center gap-2">
-                    <code className="text-xs bg-gray-100 px-2 py-1 rounded">
-                        {row.original.key}
-                    </code>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        data-no-rowclick
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            navigator.clipboard.writeText(row.original.key);
-                            toast.success(t('custom_fields.messages.unique_key_copied'));
-                        }}
-                    >
-                        <Copy className="h-4 w-4" />
-                    </Button>
-                </div>
-            ),
+            accessorKey: 'created_at',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
+            cell: ({ row }) => {
+                const date = new Date(row.original.created_at);
+                const formatted = format(date, 'MMM d, yyyy hh:mm a');
+
+                return (
+                    <div className="text-xs text-gray-500">
+                        {formatted.replace('AM', 'am').replace('PM', 'pm')}
+                    </div>
+                );
+            },
         },
-       {
-    accessorKey: 'created_at',
-    header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
-    cell: ({ row }) => {
-        const date = new Date(row.original.created_at);
-        const formatted = format(date, 'MMM d yyyy h:mma').toLowerCase();
-        
-        return (
-            <div className="text-xs text-gray-500">
-                {formatted}
-            </div>
-        );
-    },
-},
     ];
 
 export const getFoldersColumns = (
@@ -152,6 +152,19 @@ export const getFoldersColumns = (
     onDelete: (folder: Folder) => void,
     t: TFunction
 ): ColumnDef<Folder>[] => [
+        {
+            accessorKey: 'type',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>,
+            cell: ({ row }) => {
+                const objectKey = row.original.type;
+                return (
+                    <div className='flex items-center gap-2'>
+                        <span className="text-gray-600"><LayoutGridIcon className="h-4 w-4" /></span>
+                        <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
+                    </div>
+                );
+            },
+        },
         {
             accessorKey: 'fields.label',
             header: () => <span className='font-bold text-black'>{t('custom_fields.form.folder_name')}</span>,
@@ -172,7 +185,7 @@ export const getFoldersColumns = (
                     <div className="flex items-center gap-2">
                         {folder ? (
                             <>
-                                <span className="text-gray-600"><FolderOpen className="h-4 w-4" /></span>
+                                <span className="text-gray-600"><FolderIcon className="h-4 w-4" /></span>
                                 <span className='text-xs'>{label}</span>
                             </>
                         ) : (
@@ -180,16 +193,6 @@ export const getFoldersColumns = (
                         )}
                     </div>
                 )
-            },
-        },
-        {
-            accessorKey: 'type',
-            header: () => <span className='font-bold text-black'>{t('custom_fields.table.object')}</span>,
-            cell: ({ row }) => {
-                const objectKey = row.original.type;
-                return (
-                    <div className="capitalize text-xs">{t(`custom_fields.objects.${objectKey}`, { defaultValue: objectKey })}</div>
-                );
             },
         },
         {
@@ -202,11 +205,16 @@ export const getFoldersColumns = (
         {
             accessorKey: 'created_at',
             header: () => <span className='font-bold text-black'>{t('custom_fields.table.created_on')}</span>,
-            cell: ({ row }) => (
-                <div className="text-xs text-gray-500">
-                    {format(new Date(row.original.created_at), 'M/d/yyyy')}
-                </div>
-            ),
+            cell: ({ row }) => {
+                const date = new Date(row.original.created_at);
+                const formatted = format(date, 'MMM d, yyyy hh:mm a');
+
+                return (
+                    <div className="text-xs text-gray-500">
+                        {formatted.replace('AM', 'am').replace('PM', 'pm')}
+                    </div>
+                );
+            },
         },
         {
             id: 'actions',
