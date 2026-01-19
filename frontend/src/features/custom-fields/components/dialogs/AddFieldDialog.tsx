@@ -148,12 +148,12 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
       { key: 'text_input', label: t('custom_fields.field_types.text_input') },
       { key: 'values', label: t('custom_fields.field_types.values') },
       { key: 'choosing_options', label: t('custom_fields.field_types.choosing_options') },
-      { key: 'others', label: t('custom_fields.field_types.others') },
+      // { key: 'others', label: t('custom_fields.field_types.others') },
     ];
 
     return (
       <Tabs value={activeAddFieldTab} onValueChange={setActiveAddFieldTab} className="w-full">
-        <TabsList className="flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none">
+        <TabsList className="flex justify-center gap-6 bg-transparent p-0 rounded-r-none rounded-l-none w-full">
           {categories.map((cat) => (
             <TabsTrigger key={cat.key} value={cat.key}
               className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
