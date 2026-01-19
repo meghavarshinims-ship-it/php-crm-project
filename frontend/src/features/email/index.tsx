@@ -26,7 +26,6 @@ import MessageIcon from '@/assets/messageicon.png'
 import { updateEmailLog } from '@/api/contact'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import EmptyNoEmail from "@/assets/Contact/1email.png"
-import EmptyNoText from "@/assets/Contact/6notext.svg" // 👈 Add this import
 import { useNotifications } from '@/hooks/use-notifications'
 import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
 import { useTranslation } from "react-i18next"
@@ -36,7 +35,6 @@ import { useCanSendCustomMessage, useInfiniteMessageLogs } from '@/hooks/queries
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
 
-import { useConnectionStatusStore } from '@/stores/connectionStatus'
 
 type Email = {
   id: number
@@ -131,8 +129,6 @@ const Email: FC = () => {
   };
 
 
-  const { twilioConnectionStatus, whatsAppConnectionStatus } = useConnectionStatusStore()
-  const hasChatConnections = twilioConnectionStatus || whatsAppConnectionStatus
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
