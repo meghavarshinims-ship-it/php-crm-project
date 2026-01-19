@@ -4143,11 +4143,11 @@
       "deleted_fields": "Deleted Fields"
     },
     "table": {
-      "field_name": "Field Name",
-      "object": "Object",
-      "folder": "Folder",
-      "unique_key": "Unique Key",
-      "created_on": "Created On",
+      "field_name": "Attribute Name",
+      "object": "Module",
+      "folder": "Category",
+      "unique_key": "Identifier",
+      "created_on": "Created Date",
       "fields_count": "Fields",
       "select_all": "Select all",
       "select_row": "Select row"

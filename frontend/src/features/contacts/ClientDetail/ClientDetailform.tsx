@@ -51,6 +51,7 @@ import { DatePickerDOBForm } from '@/components/DatePickerDOBForm';
 import { TagMultiSelect } from '@/components/searchable-dropdowns/tag-search';
 import { getCustomFieldsMeta } from '@/features/custom-fields/api/custom-fields.api';
 import { CustomField } from '@/features/custom-fields/types/custom-fields.types';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -931,7 +932,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         }
 
         // Date inputs
-        if (inputType === 'date') {
+        if (inputType === 'date' || inputType === 'date_picker') {
             return (
                 <DatePickerDOBForm
                     key={field.id}
@@ -997,6 +998,37 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     />
                 </div>
             );
+        }
+
+        if (inputType === 'radio') {
+          const options = getFieldOptions(field)
+          return (
+            <Controller
+              key={field.id}
+              control={form.control}
+              name={fieldName as any}
+              rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+              render={({ field: controllerField }) => (
+                <div className="space-y-2">
+                  <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+                  <RadioGroup
+                    onValueChange={controllerField.onChange}
+                    value={controllerField.value}
+                    className="flex flex-col space-y-1"
+                  >
+                    {options.map((option) => (
+                      <div key={option.value} className="flex items-center space-x-2">
+                        <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                        <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                          {option.label}
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                </div>
+              )}
+            />
+          )
         }
 
         // Text, number, email inputs (default)

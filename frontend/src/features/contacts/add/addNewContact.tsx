@@ -44,6 +44,7 @@ import { CheckboxField } from '../form/CheckboxField'
 import { MultiSelectField } from '../form/Multiselect'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SearchableSelectField } from '@/components/searchable-dropdowns/SearchableSelectField'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 interface PhoneInputFieldProps {
   name: string
@@ -217,7 +218,7 @@ function AddContact(): React.ReactElement {
         if (data && data.length > 0 && !form.getValues('custom_fields.owner_id')) {
           form.setValue(
             'custom_fields.owner_id',
-            permission !== 'homeBuilder' ? String(user?.id) : data[0].id.toString(),
+            permission !== 'homeBuilder' ? String(user?.id) : '00',
             { shouldValidate: true }
           )
         }
@@ -758,7 +759,7 @@ function AddContact(): React.ReactElement {
       )
     }
 
-    if (inputType === 'date') {
+    if (inputType === 'date' || inputType === 'date_picker') {
       return (
         <DatePickerDOBForm
           key={field.id}
@@ -813,6 +814,37 @@ function AddContact(): React.ReactElement {
             required={isRequired}
           />
         </div>
+      )
+    }
+
+    if (inputType === 'radio') {
+      const options = getFieldOptions(field)
+      return (
+        <Controller
+          key={field.id}
+          control={form.control}
+          name={fieldName as any}
+          rules={isRequired ? { required: { value: true, message: `${fieldLabel} is required` } } : {}}
+          render={({ field: controllerField }) => (
+            <div className="space-y-2">
+              <Label className='font-semibold mb-2'>{fieldLabel}</Label>
+              <RadioGroup
+                onValueChange={controllerField.onChange}
+                value={controllerField.value}
+                className="flex flex-col space-y-1"
+              >
+                {options.map((option) => (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <RadioGroupItem value={option.value} id={`radio-${field.id}-${option.value}`} />
+                    <Label htmlFor={`radio-${field.id}-${option.value}`}>
+                      {option.label}
+                    </Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+          )}
+        />
       )
     }
 
