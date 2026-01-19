@@ -14,7 +14,7 @@ class GhlImportPipelineCommand extends Command
     {
         $this->info('Starting GHL Pipeline Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenant_hexagonitsolutions';
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
