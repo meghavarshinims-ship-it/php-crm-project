@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next"
 import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg"
 import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg"
+import SmtpIcon from "@/assets/softwareIntegration/SmtpIcon.svg"
 
 import {
   FileText,
@@ -43,6 +44,10 @@ export const getProviderIcon = (provider?: string) => {
 
   if (normalized.includes("outlook")) {
     return <img src={OutlookIcon} alt="Outlook" className="w-4 h-4" />
+  }
+
+  if (normalized.includes("smtp") || normalized.includes("imap_smtp")) {
+    return <img src={SmtpIcon} alt="SMTP" className="w-4 h-4" />
   }
 
   return null
