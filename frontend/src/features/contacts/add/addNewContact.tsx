@@ -61,7 +61,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
 }) => {
-  const { control } = useFormContext()
+  const { control, getValues } = useFormContext()
   const defaultCountry = 'in'
   const { t } = useTranslation()
 
@@ -72,22 +72,34 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 
   return (
     <div className='relative w-full gap-2'>
-      <div className='flex items-center'>
-        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
-        {required && <span className='text-destructive'> *</span>}
+      <div className='flex items-center gap-0.5 mb-2'>
+        <label className='text-sm font-semibold text-black'>
+          {label.replace(/\*/g, "").trim()}
+          {required && <span className='text-destructive whitespace-nowrap ml-0.5'>*</span>}
+        </label>
       </div>
       <Controller
         control={control}
         name={name}
         rules={{
-          required: required ? t('common.phone_no_required') : false,
           validate: (value) => {
-            if (!value) return true
-            const phoneRegex = /^[0-9]{7,15}$/
+            // Handle conditional requirement (required_without)
+            if (typeof required === 'object' && (required as any).required_without) {
+              const otherFieldKey = (required as any).required_without;
+              const otherValue = getValues(`custom_fields.${otherFieldKey}` as any);
+              if (!value && !otherValue) {
+                return t('common.phone_no_required');
+              }
+            } else if (required === true && !value) {
+              return t('common.phone_no_required');
+            }
+
+            if (!value) return true;
+            const phoneRegex = /^[0-9]{7,15}$/;
             return (
               phoneRegex.test(value.replace(/\D/g, '')) ||
               t('common.invalid_phone_number')
-            )
+            );
           },
         }}
         render={({ field, fieldState }) => (
@@ -449,6 +461,16 @@ function AddContact(): React.ReactElement {
     }
   }, [i18n.language, form])
 
+  // Trigger re-validation for phone/email when either changes
+  useEffect(() => {
+    const subscription = form.watch((_value, { name }) => {
+      if (name === 'custom_fields.phone_no' || name === 'custom_fields.email') {
+        form.trigger(['custom_fields.phone_no', 'custom_fields.email']);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
   const CustomFormMessage = ({ error, isFileUpload = false }: { error: FieldError | undefined, isFileUpload?: boolean }) => {
     if (!error) return null
     return (
@@ -689,7 +711,8 @@ function AddContact(): React.ReactElement {
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          label={fieldLabel}
+          showAsterisk={isRequired as any}
           placeholder={fieldPlaceholder}
           type="text"
           form={form}
@@ -715,17 +738,32 @@ function AddContact(): React.ReactElement {
     }
 
     if (inputType === 'email') {
+      const emailRules: any = {};
+      if (typeof isRequired === 'object' && (isRequired as any).required_without) {
+        emailRules.validate = {
+          requiredWithout: (value: string) => {
+            const otherFieldKey = (isRequired as any).required_without;
+            const otherValue = form.getValues(`custom_fields.${otherFieldKey}` as any);
+            if (!value && !otherValue) {
+              return t('contact.email_required') || t('common.something_went_wrong_submit');
+            }
+            return true;
+          }
+        };
+      } else if (isRequired === true) {
+        emailRules.required = { value: true, message: t('contact.email_required') };
+      }
+
       return (
         <InputField
           key={field.id}
           name={fieldName as any}
-          label={isRequired ? fieldLabel + ' *' : fieldLabel}
+          label={fieldLabel}
+          showAsterisk={!!(isRequired === true || (typeof isRequired === 'object' && (isRequired as any).required_without))}
           placeholder={fieldPlaceholder}
           type="email"
           form={form}
-          rules={isRequired ? {
-            required: { value: true, message: `${fieldLabel} is required` },
-          } : {}}
+          rules={emailRules}
           handleInputTrim={handleInputTrim}
         />
       )
@@ -738,7 +776,7 @@ function AddContact(): React.ReactElement {
           name={fieldName as any}
           label={fieldLabel}
           placeholder={fieldPlaceholder}
-          required={true}
+          required={isRequired as any}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
         />
       )
