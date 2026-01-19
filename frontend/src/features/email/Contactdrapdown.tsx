@@ -57,13 +57,11 @@ export function SearchableDropdown({
 
   // Pagination state
   // const [page, setPage] = React.useState<number | string>(1);
-  const [cursor, setCursor] = React.useState<string | null>(null);
-  const [hasMore, setHasMore] = React.useState(false);
-  const observerTarget = React.useRef(null);
 
-  const hasValue = multiple
-    ? Array.isArray(value) && value.length > 0
-    : !!value;
+
+  const observerTarget = React.useRef<HTMLDivElement>(null);
+
+
 
   const debouncedSearch = useDebounce(searchQuery, debounceMs);
 
@@ -183,21 +181,19 @@ export function SearchableDropdown({
           if (newItems.length === 0 && formattedData.length > 0) {
             shouldLoadMore = false;
             hasMoreRef.current = false; // Update ref immediately
-            setHasMore(false);
+
           }
 
           return [...prev, ...newItems];
         });
       }
 
-      setHasMore(shouldLoadMore);
+
       hasMoreRef.current = shouldLoadMore;
 
       if (nextCursorVal) {
-        setCursor(nextCursorVal);
         cursorRef.current = nextCursorVal;
       } else {
-        setCursor(null);
         cursorRef.current = null;
       }
 
@@ -216,9 +212,8 @@ export function SearchableDropdown({
     // Reset Everything
     // setPage(1);
     // pageRef.current = 1;
-    setHasMore(true);
+
     hasMoreRef.current = true;
-    setCursor(null);
     cursorRef.current = null;
 
     loadData(debouncedSearch, null, true);
@@ -356,7 +351,7 @@ export function SearchableDropdown({
       <PopoverTrigger asChild>
         <div
           tabIndex={0}
-          className="flex w-full items-center justify-between rounded-md bg-white px-3 py-1 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer min-h-[32px]"
+          className="flex w-full items-center justify-between rounded-md bg-white px-3 py-1 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer min-h-[32px]"
           onClick={() => setOpen(true)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
