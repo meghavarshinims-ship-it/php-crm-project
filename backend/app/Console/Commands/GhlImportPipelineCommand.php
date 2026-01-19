@@ -375,6 +375,7 @@ class GhlImportPipelineCommand extends Command
                         'estimated_move_in' => $estMoveInDate,
                         'follow_up_id' => $followUpId,
                         'updated_at' => $updatedAt,
+                        'created_at' => $createdAt, // User requested to update created_at also
                         'last_stage_changed_at' => $lastStageChangedAt,
                         'last_status_changed_at' => $lastStatusChangedAt,
                     ];
@@ -391,8 +392,6 @@ class GhlImportPipelineCommand extends Command
                          $opportunity->saveQuietly();
                          $stats['updated']++;
                     } else {
-                        // For Create, we ensure created_at is set from CSV if available
-                        $oppData['created_at'] = $createdAt;
                         // Manually set created_by since we are skipping events
                         $oppData['created_by'] = 1; 
                         
