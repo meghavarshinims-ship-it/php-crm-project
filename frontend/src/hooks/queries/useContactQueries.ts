@@ -150,7 +150,7 @@ export const useInfiniteMessageLogs = (
             return undefined;
         },
         initialPageParam: 1,
-        staleTime: 20 * 1000,
+        staleTime: 0,
         refetchInterval: 20 * 1000, // Poll every 20 seconds
         enabled: !!contactId && enabled,
     });

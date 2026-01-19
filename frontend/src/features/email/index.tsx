@@ -32,7 +32,7 @@ import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './Emai
 import { useTranslation } from "react-i18next"
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 import ConfirmDeleteMailLog from '../contacts/ClientDetail/dialogs/ConfirmDeleteMailLog'
-import { useCanSendCustomMessage, useMessageLogs } from '@/hooks/queries/useContactQueries'
+import { useCanSendCustomMessage, useInfiniteMessageLogs } from '@/hooks/queries/useContactQueries'
 import { ChatSection, formateMessageLog } from '../contacts/ClientDetail/ClientAdditionalInfo'
 import { useContactStore } from '@/stores/contactStore'
 
@@ -104,8 +104,31 @@ const Email: FC = () => {
 
   const isWhatsApp = activeChat?.type === 'WHATSAPP'
   const { data: canSendCustomMessage } = useCanSendCustomMessage(contactId);
-  const { data: smsMessages, isLoading: smsLoading } = useMessageLogs(contactId, 'SMS', !isWhatsApp,i18n.language);
-  const { data: whatsappMessages, isLoading: whatsappLoading } = useMessageLogs(contactId, 'WHATSAPP', isWhatsApp,i18n.language);
+  // Use Infinite Query for SMS
+  const { 
+    data: smsData, 
+    fetchNextPage: fetchNextSms, 
+    hasNextPage: hasNextSms, 
+    isFetchingNextPage: isFetchingNextSms, 
+    isLoading: smsLoading 
+  } = useInfiniteMessageLogs(contactId, 'SMS', !isWhatsApp, i18n.language);
+
+  // Use Infinite Query for WhatsApp
+  const { 
+    data: whatsappData, 
+    fetchNextPage: fetchNextWhatsapp, 
+    hasNextPage: hasNextWhatsapp, 
+    isFetchingNextPage: isFetchingNextWhatsapp, 
+    isLoading: whatsappLoading 
+  } = useInfiniteMessageLogs(contactId, 'WHATSAPP', isWhatsApp, i18n.language);
+
+  const handleFetchMoreMessages = () => {
+    if (isWhatsApp) {
+      if (hasNextWhatsapp && !isFetchingNextWhatsapp) fetchNextWhatsapp();
+    } else {
+      if (hasNextSms && !isFetchingNextSms) fetchNextSms();
+    }
+  };
 
 
   const { twilioConnectionStatus, whatsAppConnectionStatus } = useConnectionStatusStore()
@@ -236,10 +259,10 @@ const Email: FC = () => {
   }, [chatDetails, activeTab]);
 
   const messageLogsData = useMemo(() => {
-    const messages = isWhatsApp ? whatsappMessages : smsMessages;
-    if (!messages) return [];
-    return formateMessageLog(messages);
-  }, [isWhatsApp, smsMessages, whatsappMessages]);
+    const data = isWhatsApp ? whatsappData : smsData;
+    if (!data) return [];
+    return formateMessageLog(data.pages.flatMap((page: any) => page.data || page));
+  }, [isWhatsApp, smsData, whatsappData]);
 
   // Removed explicit language refresh effect as hook handles it
   // useEffect(() => {
@@ -637,7 +660,7 @@ const Email: FC = () => {
                                 deleteMailId={deleteEmailId}
                                 refreshData={async () => {
                                   await refetchEmails();
-                                  setSelectedEmail(null);
+                                  setSelectedEmailId(null);
                                   setDeleteEmailId(null);
                                 }}
                               />
@@ -709,7 +732,6 @@ const Email: FC = () => {
                       </TabsList>
                     </div>
                     {/* Header - Fixed */}
-                    {hasChatConnections && (
                     <div className="shrink-0 border-b border-gray-200 px-3 pb-4">
                       <div className="relative"> {/* <-- make parent relative */}
                         <input
@@ -720,16 +742,13 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
-                    )}
                     <div className='max-h-[calc(100vh-230px)] w-[452px] flex-1 overflow-y-auto'>
-                      {hasChatConnections && (
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">{t("inbox.all_chats")}</h4>
                       </div>
-                      )}
                       {isLoadingChats ? (
                         <ChatListSkeleton />
-                      ) : !hasChatConnections ? (
+                      ) : chatDetails.length === 0 ? (
                         <div className="mt-40">
                              <EmptyCardState
                                 
@@ -800,30 +819,16 @@ const Email: FC = () => {
                     </div>
                   </div>
                   <div className='flex-col w-full max-h-[calc(100vh-210px)]'>
-                    {!hasChatConnections ? (
-                      <div className='h-full flex items-center justify-center'>
-                         <EmptyCardState
-                            imageSrc={EmptyNoText}
-                            title={t("inbox.chat_not_configured") || "Chat Account not Configured"}
-                            description={t("inbox.connect_chat_desc") || "Please connect your chat account to view and send messages."}
-                            primaryButton={{
-                              label: t('inbox.go_to_integration') || "Go to Integration",
-                              onClick: () => navigate({ to: '/$identifier/integrations', params: { identifier } })
-                            }}
-                          />
-                      </div>
-                    ) : (
                     <ChatSection
                       isWhatsApp={isWhatsApp}
                       initialMessages={messageLogsData || []}
                       contactId={contactId}
                       canSendCustomMessage={canSendCustomMessage}
                       contactData={contactData}
-                      onFetchMore={() => { }}
-                      hasNextPage={false}
-                      isFetchingNextPage={false}
+                      onFetchMore={handleFetchMoreMessages}
+                      hasNextPage={isWhatsApp ? hasNextWhatsapp : hasNextSms}
+                      isFetchingNextPage={isWhatsApp ? isFetchingNextWhatsapp : isFetchingNextSms}
                     />
-                    )}
                   </div>
                 </div>
               </TabsContent>
