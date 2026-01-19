@@ -64,7 +64,17 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     protected static function booted()
     {
+        static::creating(function ($contact) {
+            $contact->created_by = auth()->id();
+            $contact->created_ip = request()->ip();
+            $contact->updated_by = auth()->id();
+            $contact->updated_ip = request()->ip();
+        });
+
         static::updating(function ($contact) {
+            $contact->updated_by = auth()->id();
+            $contact->updated_ip = request()->ip();
+
             $dirty = $contact->getDirty();
             $addressFields = ['address', 'city_id', 'state_id', 'zip_code', 'country_id'];
 
@@ -77,6 +87,10 @@ class Contact extends Model implements HasMedia, AuditableContract
         });
 
         static::deleting(function ($contact) {
+            $contact->deleted_by = auth()->id();
+            $contact->deleted_ip = request()->ip();
+            $contact->save();
+            
             if ($contact->isForceDeleting()) {
                 $contact->tags()->detach();
                 $contact->communities()->detach();
