@@ -535,14 +535,14 @@ class CustomFolderSeeder extends Seeder
             //     'sort_order' => 1,
             //     'deletable' => false,
             // ],
-            [
-                'custom_folder_key' => 'additional_information',
-                'key' => 'no_of_children',
-                'label' => 'How Many Children?',
-                'fields' => ["label" => "How Many Children?", "input_type" => "text", "placeholder" => "Enter number of children", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
-                'sort_order' => 2,
-                'deletable' => false,
-            ],
+            // [
+            //     'custom_folder_key' => 'additional_information',
+            //     'key' => 'no_of_children',
+            //     'label' => 'How Many Children?',
+            //     'fields' => ["label" => "How Many Children?", "input_type" => "text", "placeholder" => "Enter number of children", "required" => false, "value" => "", "industry_type" => ['homeBuilder']],
+            //     'sort_order' => 2,
+            //     'deletable' => false,
+            // ],
             [
                 'custom_folder_key' => 'opportunity_buyer_details',
                 'key' => 'primaryContactName',
