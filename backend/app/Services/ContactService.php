@@ -228,9 +228,7 @@ public function getContactEmailsForDropdown(Request $request)
     $query = Contact::query()
         ->whereNotNull('email')
         ->where('email', '!=', '')
-        ->orderBy('first_name', 'asc')
-        ->orderBy('last_name', 'asc')
-        ->orderBy('id', 'asc'); 
+        ->orderBy('id', 'asc'); // ✅ UNIQUE & REQUIRED for cursor pagination
 
     if (!empty($search)) {
         $query->where(function ($q) use ($search) {
@@ -250,7 +248,7 @@ public function getContactEmailsForDropdown(Request $request)
         'cursor'
     );
 
-    $contacts->getCollection()->transform(function ($contact) {
+    $data = collect($contacts->items())->map(function ($contact) {
         $displayName = trim($contact->first_name . ' ' . $contact->last_name);
 
         return [
@@ -265,23 +263,25 @@ public function getContactEmailsForDropdown(Request $request)
         ];
     });
 
-    $totalContacts = Contact::whereNotNull('email')
-        ->where('email', '!=', '')
-        ->count();
+    // ✅ Total should respect search filters
+    $totalContacts = (clone $query)->count();
 
     return response()->json([
-        'data' => $contacts->items(),
+        'data' => $data,
         'meta' => [
-            'per_page'        => $contacts->perPage(),
-            'next_cursor'     => optional($contacts->nextCursor())->encode(),
-            'prev_cursor'     => optional($contacts->previousCursor())->encode(),
-            'has_more'        => $contacts->hasMorePages(),
-            'total_contacts' => $totalContacts,
-            'total'           => $totalContacts,
-            'current_page'    => null,
-            'last_page'       => null,
+            'per_page'    => $contacts->perPage(),
+            'next_cursor' => optional($contacts->nextCursor())->encode(),
+            'prev_cursor' => optional($contacts->previousCursor())->encode(),
+            'has_more'    => $contacts->hasMorePages(),
+            'total'       => $totalContacts,
+
+            // Cursor pagination does NOT support these
+            'current_page' => null,
+            'last_page'    => null,
         ],
     ]);
 }
+
+
 
 }

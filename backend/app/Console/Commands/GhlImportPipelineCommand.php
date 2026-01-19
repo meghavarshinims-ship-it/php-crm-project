@@ -423,10 +423,10 @@ class GhlImportPipelineCommand extends Command
                          }
                     }
 
-                    // Process Tags (Optional)
-                     if ($idxTags !== null && !empty($row[$idxTags])) {
-                         $this->processTags($row[$idxTags], $opportunity);
-                     }
+                    // Process Tags (Always run to add Source Tag)
+                     $extraTags = ['GHL_' . $sourceLabel];
+                     $csvTags = ($idxTags !== null && !empty($row[$idxTags])) ? $row[$idxTags] : '';
+                     $this->processTags($csvTags, $opportunity, $extraTags);
 
                     } catch (\Exception $e) {
                         $stats['errors'][] = "File: " . basename($filePath) . " | Row: {$rowNumber} | Error: " . $e->getMessage();
@@ -493,9 +493,19 @@ class GhlImportPipelineCommand extends Command
         $this->info("Report saved to: {$logPath}");
     }
     
-    private function processTags($tagsString, $model) {
+    private function processTags($tagsString, $model, $extraTags = []) {
+        $tagNames = [];
         if (!empty($tagsString)) {
-             $tagNames = array_filter(array_map('trim', explode(',', $tagsString)));
+             $tagNames = array_merge($tagNames, array_filter(array_map('trim', explode(',', $tagsString))));
+        }
+        
+        if (!empty($extraTags)) {
+            $tagNames = array_merge($tagNames, $extraTags);
+        }
+        
+        $tagNames = array_unique($tagNames);
+
+        if (!empty($tagNames)) {
              // Filter http/long tags
              $tagIds = [];
              foreach ($tagNames as $tagName) {
