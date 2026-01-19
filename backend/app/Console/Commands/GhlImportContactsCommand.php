@@ -45,12 +45,11 @@ class GhlImportContactsCommand extends Command
             $file = basename($filePath);
             $this->info("Processing Migration file: {$file}");
             
-            // Custom Tag Logic based on filename prefixes
-            $extraTags = ['GHL'];
-            if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'Hexagon';
-            if (stripos($file, 'skad') !== false) $extraTags[] = 'SKAD';
-            if (stripos($file, 'Edifice') !== false) $extraTags[] = 'Edifice';
-            if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'Linqhive';
+            $extraTags = [];
+            if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'GHL_Hexagon';
+            if (stripos($file, 'skad') !== false) $extraTags[] = 'GHL_SKAD';
+            if (stripos($file, 'Edifice') !== false) $extraTags[] = 'GHL_Edifice';
+            if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'GHL_Linqhive';
 
             $this->importHexagonContacts($filePath, $file, $extraTags);
         }
