@@ -409,6 +409,8 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
+        $sequence->load('sequencesstep.tags');
+        
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
             ->map(function ($step) {
@@ -432,6 +434,7 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
+                    'tags' => $step->tags,
                 ];
             })
             ->values();
