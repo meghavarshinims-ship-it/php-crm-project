@@ -388,7 +388,7 @@
     "add_user_role": "Add User Role",
     "role_name": "Role Name",
     "enter_role_name": "Enter role name",
-    "protected_role_renamed": "This is a protected role and cannot be renamed.",
+    "protected_role_renamed": "This is a default role and cannot be renamed.",
     "module_permission": "Module Permissions",
     "add": "Add",
     "view": "View",
@@ -4205,7 +4205,7 @@
       "placeholder_placeholder": "Enter placeholder text",
       "group": "Group",
       "group_placeholder": "Enter group name",
-      "folder_name": "Folder Name",
+      "folder_name": "Category Name",
       "folder_name_placeholder": "Enter folder name",
       "options": "Options",
       "add_option": "Add Option",
@@ -4215,7 +4215,8 @@
       "target_folder_placeholder": "Select a folder",
       "required_field": "Required Field",
       "allow_deletion": "Allow deletion (custom folder)",
-      "protected": "Protected"
+      "protected": "Default",
+      "field_type": "Field Type"
     },
     "empty_state": {
       "no_fields": "No Custom Fields Found",
