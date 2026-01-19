@@ -132,7 +132,7 @@ return [
     'outlook_calendar' => [
         'client_id' => env('OUTLOOK_CLIENT_ID'),
         'client_secret' => env('OUTLOOK_CLIENT_SECRET'),
-        'redirect_uri' => env('OUTLOOK_REDIRECT_URI', 'http://localhost:8000/api/v1/outlook/callback'),
+        'redirect_uri' => env('OUTLOOK_REDIRECT_URI', 'http://localhost:8000/api/v1/outlook-calendar/callback'),
         'authority' => 'https://login.microsoftonline.com/' . env('OUTLOOK_TENANT_ID', 'common'),
         'scope' => 'openid profile offline_access User.Read Calendars.ReadWrite OnlineMeetings.ReadWrite',
     ],
