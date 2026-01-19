@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from "@/components/ui/command";
-import { Check, X, Loader2 } from "lucide-react";
+import { Check, X, Loader2, Plus } from "lucide-react";
 import './ContactDropDown.css'
 
 export type EmailOption = {
@@ -19,6 +19,7 @@ export interface SearchableDropdownProps {
   multiple?: boolean;
   onSearch?: (query: string, cursor: string | null) => Promise<any>;
   debounceMs?: number;
+  allowExternal?: boolean;
 }
 
 // Debounce hook
@@ -46,6 +47,7 @@ export function SearchableDropdown({
   multiple = false,
   onSearch,
   debounceMs = 300,
+  allowExternal = false,
 }: SearchableDropdownProps) {
   const [open, setOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -345,6 +347,10 @@ export function SearchableDropdown({
     return <span className="text-gray-500">{placeholder}</span>;
   };
 
+  const isSearchEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(searchQuery);
+  const isAlreadyInResults = searchResults.some(opt => opt.value.toLowerCase() === searchQuery.toLowerCase());
+  const showAddExternalOption = allowExternal && isSearchEmail && !isAlreadyInResults;
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -388,43 +394,58 @@ export function SearchableDropdown({
             placeholder={placeholder || "Search..."}
           />
           <CommandList className="max-h-[300px] overflow-y-auto">
-            {searchResults.length === 0 && !isLoading ? (
-              <CommandEmpty>No results found.</CommandEmpty>
-            ) : (
-              <>
-                {searchResults.map((opt, index) => (
-                  <CommandItem
-                    key={`${opt.id}-${opt.value}`}
-                    value={opt.value + " " + opt.label}
-                    onSelect={() => handleSelect(opt)}
-                    className="flex items-center gap-3 cursor-pointer"
-                  >
-                    {opt.icon ? (
-                      <div className="w-8 h-8 flex items-center justify-center shrink-0">
-                        {opt.icon}
-                      </div>
-                    ) : (
-                      <div className={`w-8 h-8 rounded-full ${getAvatarColor(index)} flex items-center justify-center text-white text-sm font-semibold flex-shrink-0`}>
-                        {getInitials(opt.value)}
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-gray-900">{opt.label}</div>
-                      <div className="text-sm text-gray-500 truncate">{opt.value}</div>
-                    </div>
-                    {isSelected(opt) && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
-                  </CommandItem>
-                ))}
-
-                {isLoading && (
-                  <div className="flex items-center justify-center py-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+            {searchResults.map((opt, index) => (
+              <CommandItem
+                key={`${opt.id}-${opt.value}`}
+                value={opt.value + " " + opt.label}
+                onSelect={() => handleSelect(opt)}
+                className="flex items-center gap-3 cursor-pointer"
+              >
+                {opt.icon ? (
+                  <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                    {opt.icon}
+                  </div>
+                ) : (
+                  <div className={`w-8 h-8 rounded-full ${getAvatarColor(index)} flex items-center justify-center text-white text-sm font-semibold flex-shrink-0`}>
+                    {getInitials(opt.value)}
                   </div>
                 )}
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-gray-900">{opt.label}</div>
+                  <div className="text-sm text-gray-500 truncate">{opt.value}</div>
+                </div>
+                {isSelected(opt) && <Check className="w-4 h-4 text-blue-600 flex-shrink-0" />}
+              </CommandItem>
+            ))}
 
-                <div ref={observerTarget} style={{ height: "1px" }} />
-              </>
+            {showAddExternalOption && (
+              <CommandItem
+                key={`add-${searchQuery}`}
+                value={searchQuery}
+                onSelect={() => handleSelect({ id: 0, value: searchQuery, label: searchQuery })}
+                className="flex items-center gap-3 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
+                  <Plus className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-gray-900">Add "{searchQuery}"</div>
+                  <div className="text-sm text-gray-500 truncate">External Email</div>
+                </div>
+              </CommandItem>
             )}
+
+            {searchResults.length === 0 && !showAddExternalOption && !isLoading && (
+              <CommandEmpty>No results found.</CommandEmpty>
+            )}
+
+            {isLoading && (
+              <div className="flex items-center justify-center py-2">
+                <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+              </div>
+            )}
+
+            <div ref={observerTarget} style={{ height: "1px" }} />
           </CommandList>
         </Command>
       </PopoverContent>

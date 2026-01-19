@@ -175,11 +175,14 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       value: any | any[]
     ) => {
       const items = Array.isArray(value) ? value : value ? [value] : [];
-      const emails = items.map((i) => i.value).filter(Boolean);
-      const ids = items.map((i) => i.id).filter(Boolean);
 
-      emails.forEach((email) => formData.append(keyEmail, email));
-      ids.forEach((id) => formData.append(keyId, id.toString()));
+      items.forEach((item) => {
+        if (item.value) {
+          formData.append(keyEmail, item.value);
+          // Append ID if present, otherwise empty string to maintain array index alignment
+          formData.append(keyId, item.id ? item.id.toString() : "");
+        }
+      });
     };
 
     // --- Add recipients ---
@@ -377,6 +380,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               onChange={(val) => setSelectedCc(val as EmailOption[])}
               placeholder={t("common.cc")}
               multiple={true}
+              allowExternal={true}
               onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
             />
           </div>
@@ -386,6 +390,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
               placeholder={t("common.bcc")}
               multiple={true}
+              allowExternal={true}
               onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
             />
           </div>
