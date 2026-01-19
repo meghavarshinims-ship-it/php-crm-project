@@ -14,7 +14,7 @@ class GhlImportPipelineCommand extends Command
     {
         $this->info('Starting GHL Pipeline Import...');
 
-        $tenantDb = 'archescrm_tenent_skad';
+        $tenantDb = 'archesconscrm_tenant_data_migration';
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
@@ -22,11 +22,11 @@ class GhlImportPipelineCommand extends Command
 
         // 1. Import Stages (Structure)
         $this->importStages(public_path('migration/hexagon_stages'), 'Hexagon');
-         $this->importStages(public_path('migration/skad_stages'), 'Skad');
+         $this->importStages(public_path('migration/skad_stages'), 'SKAD');
 
         // 2. Import Opportunities (Data)
        $this->importOpportunities(public_path('migration/hexagon_piplelines'), 'Hexagon');
-       $this->importOpportunities(public_path('migration/skad_piplelines'), 'Skad');
+       $this->importOpportunities(public_path('migration/skad_piplelines'), 'SKAD');
         
         $this->info('GHL Pipeline Import completed.');
     }
@@ -375,6 +375,7 @@ class GhlImportPipelineCommand extends Command
                         'estimated_move_in' => $estMoveInDate,
                         'follow_up_id' => $followUpId,
                         'updated_at' => $updatedAt,
+                        'created_at' => $createdAt, // User requested to update created_at also
                         'last_stage_changed_at' => $lastStageChangedAt,
                         'last_status_changed_at' => $lastStatusChangedAt,
                     ];
@@ -387,12 +388,17 @@ class GhlImportPipelineCommand extends Command
                     }
                     
                     if ($opportunity) {
-                        $opportunity->update($oppData);
-                        $stats['updated']++;
+                         $opportunity->fill($oppData);
+                         $opportunity->timestamps = false; // Prevent Laravel from touching updated_at
+                         $opportunity->saveQuietly();
+                         $stats['updated']++;
                     } else {
-                        // For Create, we ensure created_at is set from CSV if available
-                        $oppData['created_at'] = $createdAt;
-                        $opportunity = \App\Models\Tenant\Opportunity::create($oppData);
+                        // Manually set created_by since we are skipping events
+                        $oppData['created_by'] = 1; 
+                        
+                        $opportunity = new \App\Models\Tenant\Opportunity($oppData);
+                        $opportunity->timestamps = false; // Prevent Laravel from touching updated_at/created_at
+                        $opportunity->saveQuietly();
                         $stats['created']++;
                     }
 
@@ -417,10 +423,10 @@ class GhlImportPipelineCommand extends Command
                          }
                     }
 
-                    // Process Tags (Optional)
-                     if ($idxTags !== null && !empty($row[$idxTags])) {
-                         $this->processTags($row[$idxTags], $opportunity);
-                     }
+                    // Process Tags (Always run to add Source Tag)
+                     $extraTags = ['GHL_' . $sourceLabel];
+                     $csvTags = ($idxTags !== null && !empty($row[$idxTags])) ? $row[$idxTags] : '';
+                     $this->processTags($csvTags, $opportunity, $extraTags);
 
                     } catch (\Exception $e) {
                         $stats['errors'][] = "File: " . basename($filePath) . " | Row: {$rowNumber} | Error: " . $e->getMessage();
@@ -487,9 +493,19 @@ class GhlImportPipelineCommand extends Command
         $this->info("Report saved to: {$logPath}");
     }
     
-    private function processTags($tagsString, $model) {
+    private function processTags($tagsString, $model, $extraTags = []) {
+        $tagNames = [];
         if (!empty($tagsString)) {
-             $tagNames = array_filter(array_map('trim', explode(',', $tagsString)));
+             $tagNames = array_merge($tagNames, array_filter(array_map('trim', explode(',', $tagsString))));
+        }
+        
+        if (!empty($extraTags)) {
+            $tagNames = array_merge($tagNames, $extraTags);
+        }
+        
+        $tagNames = array_unique($tagNames);
+
+        if (!empty($tagNames)) {
              // Filter http/long tags
              $tagIds = [];
              foreach ($tagNames as $tagName) {

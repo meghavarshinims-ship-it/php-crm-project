@@ -135,20 +135,41 @@ class EmailSequencesStepController extends Controller
                         continue;
                     }
                     $data = $validator->validated();
+                    
+                    // Extract tag_ids and remove from data to avoid column error
+                    $tagIds = $data['tag_id'] ?? [];
+                    unset($data['tag_id']);
+
                     $data['created_by']    = $userId;
                     $data['created_ip']    = $ip;
                     $data['record_status'] = 1;
                     $data['created_at']    = $now;
                     $data['updated_at']    = $now;
                     $data['step_order']    = $data['step_order'] ?? $counter++;
-                    $insertData[] = $data;
+                    
+                    // We need to create one by one to get ID for relationship, 
+                    // or insert all then fetch and sync (complex with bulk). 
+                    // For safety and relation handling, let's create individually inside transaction 
+                    // OR use insertGetId logic if supported, but bulk::insert doesn't return IDs easily.
+                    // Given the loop, create() is safer for relations though slightly slower.
+                    // But if efficiency is key, we can keep the logic but we need to handle tags.
+                    // Compromise: Use create() to get ID immediately for tagging.
+                    
+                    $step = EmailSequencesStep::create($data);
+                    
+                    if (!empty($tagIds)) {
+                        $step->tags()->sync($tagIds);
+                    }
+                    
+                    $insertData[] = $step->load('tags'); // Return with tags
+                    // $insertData[] = $data; // Old way just array
                 }
             }
             if (!empty($allErrors)) {
                 DB::rollBack();
                 return $this->emailSequenceService->jsonError($allErrors, 'Validation failed for one or more steps.');
             }
-            EmailSequencesStep::insert($insertData);
+            // EmailSequencesStep::insert($insertData); // Already created in loop
             DB::commit();
             $affectedSequences = collect($insertData)->pluck('sequences_id')->unique();
             foreach ($affectedSequences as $sequenceId) {
@@ -211,6 +232,10 @@ class EmailSequencesStepController extends Controller
 
                 $data = $validator->validated();
 
+                // Extract tag_ids and remove from data to avoid column error
+                $tagIds = $data['tag_id'] ?? null;
+                unset($data['tag_id']);
+
                 // 🔹 Compare old vs new timing fields
                 $oldValues = [
                     'wait_for'          => $step->wait_for,
@@ -230,7 +255,17 @@ class EmailSequencesStepController extends Controller
                 $shouldRecalculate = $oldValues !== $newValues;
                 $data['updated_at'] = now('UTC');
                 $step->update($data);
-                $updatedSteps[] = $step;
+
+                // Sync tags if present in request (if not present, do we assume no change? Usually PUT means replace, but sometimes it's partial. 
+                // However, request validation 'nullable' means it can be sent as null.
+                // If the key exists in data, we should sync. If it doesn't exist, we might skip.
+                // But validated() returns null if nullable field is missing or null? 
+                // Let's assume if it is set (array or null), we sync.
+                if (isset($tagIds)) {
+                     $step->tags()->sync($tagIds);
+                }
+
+                $updatedSteps[] = $step->load('tags');
 
                 // 🔹 Collect sequence for recalculation if timing changed
                 if ($shouldRecalculate) {

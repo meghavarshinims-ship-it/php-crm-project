@@ -33,6 +33,7 @@ class EmailSequencesStep extends Model
         'created_by',
         'created_ip',
         'record_status',
+        'tag_id'
     ];   
     public function template()
     {
@@ -46,5 +47,11 @@ class EmailSequencesStep extends Model
     public function sequence()
     {
         return $this->belongsTo(EmailSequence::class, 'sequences_id');
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class, 'email_sequence_step_tags', 'email_sequences_step_id', 'tag_id')
+                    ->withTimestamps();
     }
 }
