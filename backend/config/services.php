@@ -122,4 +122,18 @@ return [
         'scope' => env('FACEBOOK_SCOPE', 'email,pages_manage_metadata,pages_messaging,pages_read_engagement,leads_retrieval,pages_show_list'),
         'webhook_url' => env('FACEBOOK_WEBHOOK_URL'),
     ],
+    
+    'google_calendar' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    'outlook_calendar' => [
+        'client_id' => env('OUTLOOK_CLIENT_ID'),
+        'client_secret' => env('OUTLOOK_CLIENT_SECRET'),
+        'redirect_uri' => env('OUTLOOK_REDIRECT_URI', 'http://localhost:8000/api/v1/outlook/callback'),
+        'authority' => 'https://login.microsoftonline.com/' . env('OUTLOOK_TENANT_ID', 'common'),
+        'scope' => 'openid profile offline_access User.Read Calendars.ReadWrite OnlineMeetings.ReadWrite',
+    ],
 ];
