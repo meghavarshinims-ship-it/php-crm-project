@@ -2,45 +2,15 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from '@/stores/contactStore'
-import { getContacts } from '@/api/contact'
-import { FormattedContact } from '@/types/contact'
-import { transformContactData } from '../table'
+
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePermissionStore } from '@/stores/permissionStore'
-import { handleSearchContact } from '../TableToolbar'
+
 import { Input } from "@/components/ui/input"
 import { useTranslation } from "react-i18next";
-const getFilledFields = (obj: Record<string, any>) => {
-  return Object.fromEntries(
-    Object.entries(obj).filter(
-      ([_, value]) =>
-        value !== "" &&
-        !(typeof value === "string" && value.trim() === "")
-    )
-  )
-}
 
-const prepareRequestParams = (obj: Record<string, any>) => {
-  const params = new URLSearchParams()
-  Object.entries(obj).forEach(([key, value]) => {
-    params.append(key, value)
-  })
-  return params
-}
 
-const handleApplyFilter = async (advancedFilter: any, lang: string) => {
-  const obj = getFilledFields(advancedFilter)
-  const params = prepareRequestParams(obj)
-  params.append("lang", lang);
-  try {
-    const response = await getContacts(params)
-    const data: FormattedContact[] = transformContactData(response.data);
-    useContactStore.setState({ contacts: data })
-  } catch (_) {
 
-  }
-
-}
 
 export const handleResetFilter = (setAdvancedFilters: any) => {
   setAdvancedFilters({
@@ -51,7 +21,6 @@ export const handleResetFilter = (setAdvancedFilters: any) => {
     logNotes: '',
     realtor: '',
   })
-  handleSearchContact('')
 }
 
 // const checkAnyFieldFilled = (obj: Record<string, any>) => {
@@ -63,7 +32,7 @@ export function FilterBlock() {
   const advancedFilter = useContactStore((state) => state.advancedFilters)
   const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
   const industryType = usePermissionStore((state) => state.industryType)
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
     <>
       {/* Filter Toggle Button */}
@@ -139,13 +108,13 @@ export function FilterBlock() {
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder={t("contact.placeholder_phone_no")}
               value={advancedFilter.phone_no}
-              onChange={(e) => { 
+              onChange={(e) => {
                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, '').slice(0, 15);
-                setAdvancedFilters({ ...advancedFilter, phone_no: onlyNumbers}) 
+                setAdvancedFilters({ ...advancedFilter, phone_no: onlyNumbers })
               }}
             />
           </div>
-          
+
           <div>
             <label className="text-sm font-medium">{t("contact.logs")}</label>
             <Input
@@ -170,7 +139,7 @@ export function FilterBlock() {
         </div>
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter, i18n.language) }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
+          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
           {/* <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[36px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button> */}
         </div>
       </div>
