@@ -190,6 +190,15 @@ class EmailSequenceService
             if (!$step || !$step->sequenceStep) {
                 continue;
             }
+
+            // --- Sent Limit Check ---
+            if ($this->isDailyLimitReached($data, $step)) {
+                // Reschedule current step for tomorrow
+                $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                continue;
+            }
+
             if ($step->sequenceStep->template) {
                 $sequenceStep = $step->sequenceStep;
                 $template = $sequenceStep->template;
@@ -317,6 +326,15 @@ class EmailSequenceService
                 if (!$step || !$sequenceStep) {
                     continue;
                 }
+
+                // --- Sent Limit Check ---
+                if ($this->isDailyLimitReached($data, $step)) {
+                    // Reschedule current step for tomorrow
+                    $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                    $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                    continue;
+                }
+
                 if ($step->sequenceStep && $step->sequenceStep->template) {
                     $template = $sequenceStep->template;
                     $emailData = (object)[
@@ -363,6 +381,25 @@ class EmailSequenceService
             $this->updateSequences($data->sequences_id);
         }
     }
+
+    private function isDailyLimitReached($schedule, $step)
+    {
+        // Determine the limit: prioritize schedule-level, then step-level (EmailSequencesStep)
+        $limit = $schedule->sent_limit ?? $step->sequenceStep->sent_limit ?? 0;
+
+        if ($limit <= 0) {
+            return false; // Unlimited
+        }
+
+        // Count how many messages (Email or WhatsApp) were sent today for this specific schedule
+        $sentToday = EmailSequencesScheduledStep::where('scheduled_id', $schedule->id)
+            ->where('email_sent', 1)
+            ->whereDate('updated_at', Carbon::today('UTC'))
+            ->count();
+
+        return $sentToday >= $limit;
+    }
+
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
         $contact = $this->getEmployeeDatas($trigger_for, $module_id);
