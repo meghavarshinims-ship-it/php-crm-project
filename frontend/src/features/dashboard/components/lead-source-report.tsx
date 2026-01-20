@@ -12,6 +12,8 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { DataTableNewPagination } from '@/features/contacts/components/ContactTable/TableToolbar/DataTableNewPagination';
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 
 import { getPipelines } from "@/api/Opportunity";
 import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
@@ -29,6 +31,14 @@ interface LeadSourceReportViewProps {
   data: any[]
   onFilterChange?: (value: string) => void;
   setLeadData?: any
+  loading?: boolean
+  meta?: any
+  offset?: number
+  setOffset?: React.Dispatch<React.SetStateAction<number>>
+  cursor?: string | null
+  setCursor?: (v: string | null) => void
+  limit?: number
+  setLimit?: (limit: number) => void
 }
 
 type PipelineOption = {
@@ -36,7 +46,7 @@ type PipelineOption = {
   name: string;
 };
 
-export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
+export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData, loading, meta, offset = 0, setOffset, cursor = null, setCursor, limit = 25, setLimit }: LeadSourceReportViewProps) {
   const { t, i18n } = useTranslation();
   const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
@@ -110,6 +120,14 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
  const truncate = (text: string, max = 50) =>
   text.length > max ? text.slice(0, max) + "…" : text;
+  
+  // Initialize table for pagination
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+  });
  
   return (
     <>
@@ -119,7 +137,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       <p className='text-[#111322]'>{t("dashboard.leadSourceReport")}</p>
       {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
     </div>
-    <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
+    <h1 className='text-2xl font-bold tracking-tight'>{meta?.total ?? data.length}</h1>
   </div>
 
   <div className='flex items-center flex-wrap'>
@@ -166,7 +184,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       </div>
 
       {/* Table or No Data Message */}
-      {leadsourceLoading ? (
+      {leadsourceLoading || loading ? (
         <div className="flex justify-center items-center py-8">
           {/* 🌀 Spinner */}
           <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
@@ -182,6 +200,20 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
         </div>
       ) : (
         <CommonTable columns={columns} data={data} disableRowClick={true}  />
+      )}
+      
+      {!loading && !leadsourceLoading && data.length > 0 && setOffset && setCursor && setLimit && (
+        <DataTableNewPagination
+          table={table}
+          cursor={cursor}
+          setCursor={setCursor}
+          offset={offset}
+          setOffset={setOffset}
+          meta={meta}
+          isLoading={loading || leadsourceLoading}
+          limit={limit}
+          setLimit={setLimit}
+        />
       )}
     </>
   );

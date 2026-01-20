@@ -1,6 +1,6 @@
 // src/features/upload/components/BulkActionStatsDialog.tsx
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import {
     Dialog,
@@ -17,12 +17,57 @@ import { CommonTable } from '@/components/common-table/CommonTable';
 import { api } from '@/lib/api';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 interface BulkActionStatsDialogProps {
     open: boolean;
     onClose: () => void;
     actionId: number | null;
     actionLabel: string;
+}
+
+const FileNameWithTooltip = ({ fileName, label }: { fileName: string, label: string }) => {
+    const textRef = useRef<HTMLParagraphElement>(null)
+    const [isTruncated, setIsTruncated] = useState(false)
+
+    useEffect(() => {
+        const element = textRef.current
+        if (element) {
+            setIsTruncated(element.scrollWidth > element.clientWidth)
+        }
+    }, [fileName])
+
+    const content = (
+        <p ref={textRef} className='text-xs truncate'>
+            <strong className='text-gray-400 text-sm'>
+                {label}
+            </strong>{' '}
+            {fileName}
+        </p>
+    )
+
+    if (isTruncated) {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <div className="cursor-help">
+                        {content}
+                    </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p className="max-w-xs break-words">
+                        {fileName}
+                    </p>
+                </TooltipContent>
+            </Tooltip>
+        )
+    }
+
+    return content
 }
 
 const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
@@ -112,35 +157,35 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
     const columns: ColumnDef<LogEntry>[] = [
         {
             accessorKey: 'row_number',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.row')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.row')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.row_number}</span>
             ),
         },
         {
             accessorKey: 'first_name',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.first_name')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.first_name')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.first_name}</span>
             ),
         },
         {
             accessorKey: 'last_name',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.last_name')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.last_name')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.last_name}</span>
             ),
         },
         {
             accessorKey: 'email',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.email')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.email')}</p>,
             cell: ({ row }) => (
                 <span className="text-sm text-gray-900">{row.original.email}</span>
             ),
         },
         {
             accessorKey: 'status',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.status')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.status')}</p>,
             cell: ({ row }) => (
                 <span
                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.original.status === 'success'
@@ -156,7 +201,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'message',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.message')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.message')}</p>,
             cell: ({ row }) => (
                 <span
                     className="text-sm text-gray-900 truncate block max-w-xs"
@@ -168,9 +213,9 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
         },
         {
             accessorKey: 'created_at',
-            header: ()=> <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.created_at')}</p>,
+            header: () => <p className='font-bold text-black'>{t('bulk_actions.stats.table.columns.created_at')}</p>,
             cell: ({ row }) => (
-                <span className="text-sm text-gray-900">{new Date(row.original.created_at).toLocaleString()}</span>
+                <span className="text-sm text-gray-900">{row.original.created_at}</span>
             ),
         },
     ];
@@ -191,34 +236,29 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                 ) : statsResponse ? (
                     <div className="flex-1 overflow-auto">
                         <div className='flex items-center gap-8 justify-start'>
-                            {/* Upload Info */}
-
-                            <div className="mb-6 p-4 bg-gray-50 rounded-lg min-h-[128px]">
-                                <h3 className="text-lg font-semibold mb-2">
-                                    {t('bulk_actions.stats.upload_details.title')}
-                                </h3>
-                                <p className='text-xs'>
-                                    <strong className='text-gray-400 text-sm'>
-                                        {t('bulk_actions.stats.upload_details.file')}:
-                                    </strong>{' '}
-                                    {statsResponse.upload.file_name}
-                                </p>
-                                <p className='text-xs'>
-                                    <strong className='text-gray-400 text-sm'>
-                                        {t('bulk_actions.stats.upload_details.type')}:
-                                    </strong>{' '}
-                                    {getTypeLabel(statsResponse.upload.type)}
-                                </p>
-                                <p className='text-xs'>
-                                    <strong className='text-gray-400 text-sm'>
-                                        {t('bulk_actions.stats.upload_details.status')}:
-                                    </strong>{' '}
-                                    {getStatusLabel(statsResponse.totals.processing_status)}
-                                </p>
-                            </div>
-
                             {/* Statistics Cards */}
-                            <div className="grid grid-cols-4 gap-4 mb-6 min-h-[128px]">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 w-full gap-4 mb-6 min-h-[128px]">
+                                <div className="p-4 bg-gray-50 rounded-lg">
+                                    <h3 className="text-lg font-semibold mb-2">
+                                        {t('bulk_actions.stats.upload_details.title')}
+                                    </h3>
+                                    <FileNameWithTooltip
+                                        fileName={statsResponse.upload.file_name}
+                                        label={t('bulk_actions.stats.upload_details.file')}
+                                    />
+                                    <p className='text-xs'>
+                                        <strong className='text-gray-400 text-sm'>
+                                            {t('bulk_actions.stats.upload_details.type')}:
+                                        </strong>{' '}
+                                        {getTypeLabel(statsResponse.upload.type)}
+                                    </p>
+                                    <p className='text-xs'>
+                                        <strong className='text-gray-400 text-sm'>
+                                            {t('bulk_actions.stats.upload_details.status')}:
+                                        </strong>{' '}
+                                        {getStatusLabel(statsResponse.totals.processing_status)}
+                                    </p>
+                                </div>
                                 <div className="bg-white border rounded-lg p-4">
                                     <p className="text-sm text-gray-600 mb-1">
                                         {t('bulk_actions.stats.cards.total_rows')}
@@ -330,7 +370,7 @@ const BulkActionStatsDialog: React.FC<BulkActionStatsDialogProps> = ({
                             <Button
                                 onClick={handleDownload}
                                 disabled={downloadReport.isPending}
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             >
                                 {downloadReport.isPending ? (
                                     <>

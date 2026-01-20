@@ -179,7 +179,12 @@ class OpportunityRequest extends FormRequest
             "expected_closing_date", "estimated_move_in", "order"
         ];
 
-        $payload = $validated->only($nativeFields)->toArray();
+        
+        // Map validated data and convert empty strings to null for nullable fields
+        $payload = $validated->only($nativeFields)->map(function ($value) {
+            return $value === "" ? null : $value;
+        })->toArray();
+
 
         // Query which fields are actually defined in the custom folder fields table
         $definedFields = CustomFolderField::whereHas('customFolder', function($q) {
@@ -191,7 +196,8 @@ class OpportunityRequest extends FormRequest
         // 1. Check top-level request for defined keys
         foreach ($definedFields as $key) {
             if ($this->has($key)) {
-                $customFieldsPayload[$key] = $this->input($key);
+                $val = $this->input($key);
+                $customFieldsPayload[$key] = ($val === "") ? null : $val;
             }
         }
 
@@ -199,7 +205,7 @@ class OpportunityRequest extends FormRequest
         if ($this->has('custom_fields') && is_array($this->custom_fields)) {
             foreach ($this->custom_fields as $key => $value) {
                 if (in_array($key, $definedFields)) {
-                    $customFieldsPayload[$key] = $value;
+                    $customFieldsPayload[$key] = ($value === "") ? null : $value;
                 }
             }
         }

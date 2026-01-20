@@ -19,6 +19,8 @@ use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
+use App\Http\Resources\TagResource;
+
 
 use Exception;
 class EmailSequenceService
@@ -61,7 +63,7 @@ class EmailSequenceService
             if (in_array($model, ['Birthday Reminder'])) {
                 $this->scheduleEmailStepReverse($seq->id, $schedule->id, $seq, $baseDate);
             } else {
-                $this->scheduleEmailStep($seq->id, $schedule->id, $seq);
+                $this->scheduleEmailStep($seq->id, $schedule->id, $seq,$model, $model_type, $model_id);
             }
 
             $this->updateSequences($seq->id);
@@ -70,15 +72,32 @@ class EmailSequenceService
             $this->taskReminderEmailSequnce('Task Reminder', $model_type, $model_id);
         }
     }
-    private function scheduleEmailStep($seq_id, $schedule_id, $seq)
+    private function scheduleEmailStep($seq_id, $schedule_id, $seq,$model, $model_type, $model_id)
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
+            ->with([
+                'tags'               
+            ])
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
+        // Fetch contact data to check tags
+        $contactModel = $this->getEmployeeDatas($model_type, $model_id);
+        $contactTagIds = [];
+        if ($contactModel) {
+            $contactTagIds = $contactModel->tags->pluck('id')->toArray();
+        }
+
         $send_at = Carbon::now('UTC');
         foreach ($sequence_steps as $stp) {
+            // Check if step has tags and if contact matches
+            if ($model =='Contact Created' && $stp->tags->isNotEmpty()) {
+                $stepTagIds = $stp->tags->pluck('id')->toArray();
+                if (empty(array_intersect($stepTagIds, $contactTagIds))) {
+                    continue;
+                }
+            }
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
@@ -409,6 +428,8 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
+        $sequence->load('sequencesstep.tags');
+        
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
             ->map(function ($step) {
@@ -432,13 +453,16 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
+                    'tags' => TagResource::collection($step->tags),
                 ];
             })
             ->values();
+            // dd($formattedSteps);
         $treeData = [
             'id' => $sequence->id,
             'name' => $sequence->name ?? 'Default Trigger',
             'title' => $sequence->trigger_event ?? 'Default Trigger',
+            'trigger_model' => $sequence->trigger_model,
             'sequences' => $formattedSteps,
         ];
         return $treeData;

@@ -14,7 +14,7 @@ class GhlImportPipelineCommand extends Command
     {
         $this->info('Starting GHL Pipeline Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenant_hexagonitsolutions';
         \Config::set('database.connections.tenant.database', $tenantDb);
         DB::purge('tenant');
         DB::reconnect('tenant');
@@ -22,11 +22,11 @@ class GhlImportPipelineCommand extends Command
 
         // 1. Import Stages (Structure)
         $this->importStages(public_path('migration/hexagon_stages'), 'Hexagon');
-        $this->importStages(public_path('migration/skad_stages'), 'Skad');
+         $this->importStages(public_path('migration/skad_stages'), 'SKAD');
 
         // 2. Import Opportunities (Data)
        $this->importOpportunities(public_path('migration/hexagon_piplelines'), 'Hexagon');
-       $this->importOpportunities(public_path('migration/skad_piplelines'), 'Skad');
+       $this->importOpportunities(public_path('migration/skad_piplelines'), 'SKAD');
         
         $this->info('GHL Pipeline Import completed.');
     }
@@ -43,8 +43,31 @@ class GhlImportPipelineCommand extends Command
         $files = glob($path . '/*.csv');
 
         foreach ($files as $filePath) {
-            $pipelineName = basename($filePath, '.csv');
-            $pipeline = \App\Models\Tenant\Pipline::firstOrCreate(['name' => $pipelineName]);
+            $pipelineNameRaw = basename($filePath, '.csv');
+            $prefix = match(strtolower($sourceLabel)) {
+                'hexagon' => 'Hexagon_',
+                'skad' => 'Skad_',
+                default => ''
+            };
+            
+            $targetName = str_starts_with($pipelineNameRaw, $prefix) ? $pipelineNameRaw : $prefix . $pipelineNameRaw;
+            
+            // 1. Check for Target Name
+            $pipeline = \App\Models\Tenant\Pipline::where('name', $targetName)->first();
+            
+            if (!$pipeline) {
+                // 2. Check for Raw Name
+                $pipeline = \App\Models\Tenant\Pipline::where('name', $pipelineNameRaw)->first();
+                
+                if ($pipeline) {
+                    // Rename existing
+                    $pipeline->update(['name' => $targetName]);
+                    $this->info("Renamed Pipeline '{$pipelineNameRaw}' to '{$targetName}'");
+                } else {
+                    // 3. Create New
+                    $pipeline = \App\Models\Tenant\Pipline::create(['name' => $targetName]);
+                }
+            }
 
             if (($handle = fopen($filePath, 'r')) !== false) {
                 // Skip header "Stage"
@@ -75,16 +98,52 @@ class GhlImportPipelineCommand extends Command
             return;
         }
 
+        $stats = [
+            'total' => 0,
+            'created' => 0,
+            'updated' => 0,
+            'stages_not_matched' => [],
+            'statuses_not_matched' => [],
+            'followers_not_matched' => [],
+            'follow_ups_not_matched' => [],
+            'owners_not_matched' => [],
+            'notes_started' => 0,
+            'notes_added' => 0,
+            'errors' => [],
+        ];
+
         $files = glob($path . '/*.csv');
         
         foreach ($files as $filePath) {
-            $pipelineName = basename($filePath, '.csv');
-            $this->info("Processing Opportunities for Pipeline: {$pipelineName}");
-            
             // Determine Pipeline ID
-            $pipeline = \App\Models\Tenant\Pipline::firstOrCreate(['name' => $pipelineName]);
+            $pipelineNameRaw = basename($filePath, '.csv');
+             $prefix = match(strtolower($sourceLabel)) {
+                'hexagon' => 'Hexagon_',
+                'skad' => 'Skad_',
+                default => ''
+            };
+            
+            $targetName = str_starts_with($pipelineNameRaw, $prefix) ? $pipelineNameRaw : $prefix . $pipelineNameRaw;
+
+            // 1. Check for Target Name
+            $pipeline = \App\Models\Tenant\Pipline::where('name', $targetName)->first();
+            
+            if (!$pipeline) {
+                // 2. Check for Raw Name
+                $pipeline = \App\Models\Tenant\Pipline::where('name', $pipelineNameRaw)->first();
+                
+                if ($pipeline) {
+                     // Rename existing
+                     $pipeline->update(['name' => $targetName]);
+                     $this->info("Renamed Pipeline '{$pipelineNameRaw}' to '{$targetName}'");
+                } else {
+                     // 3. Create New
+                     $pipeline = \App\Models\Tenant\Pipline::create(['name' => $targetName]);
+                }
+            }
 
             if (($handle = fopen($filePath, 'r')) !== false) {
+                // Get header, trim elements, and lowercase them
                 $header = fgetcsv($handle);
                 $normalizedHeader = array_map(function($h) { return strtolower(trim($h)); }, $header);
                 $headerMap = array_flip($normalizedHeader);
@@ -120,8 +179,11 @@ class GhlImportPipelineCommand extends Command
                 $idxDaysStatus = $headerMap['days since last status change date'] ?? null;
                 $idxDaysUpdated = $headerMap['days since last updated'] ?? null;
 
+                $rowNumber = 1;
                 while (($row = fgetcsv($handle)) !== false) {
-                    // Identify Contact
+                    $rowNumber++;
+                    try {
+                        // Identify Contact
                     $email = $row[$idxEmail] ?? null;
                     $phone = $row[$idxPhone] ?? null;
                     $contactName = $row[$idxContactName] ?? null;
@@ -138,54 +200,16 @@ class GhlImportPipelineCommand extends Command
                     }
                     
                     // Update Contact Custom Fields (Days Since...)
-                    $contactUpdates = [];
-                    // Removed direct industry update on contact based on new requirements to map to Opportunity, 
-                    // BUT if the user wants it on Contact too, we can leave it. 
-                    // User request specifically mapped "Industry" -> "industry_type_id" on OPPORTUNITY.
-                    
-                    $customUpdates = $contact->custom_fields ?? [];
-                    $hasCustomChanges = false;
-                    
-                    if ($idxDaysStage !== null && isset($row[$idxDaysStage])) {
-                        $customUpdates['days_since_last_stage_change'] = $row[$idxDaysStage];
-                        $hasCustomChanges = true;
-                    }
-                    if ($idxDaysStatus !== null && isset($row[$idxDaysStatus])) {
-                        $customUpdates['days_since_last_status_change'] = $row[$idxDaysStatus];
-                        $hasCustomChanges = true;
-                    }
-                    if ($idxDaysUpdated !== null && isset($row[$idxDaysUpdated])) {
-                        $customUpdates['days_since_last_updated'] = $row[$idxDaysUpdated];
-                        $hasCustomChanges = true;
-                    }
-                    
-                    if ($hasCustomChanges) {
-                        $contactUpdates['custom_fields'] = $customUpdates;
-                    }
-                    
-                    if (!empty($contactUpdates)) {
-                        $contact->update($contactUpdates);
-                    }
+
 
                     // Opportunity Name
-                    $prefix = match(strtolower($sourceLabel)) {
-                        'hexagon' => 'Hexagon_',
-                        'skad' => 'Skad_',
-                        default => ''
-                    };
-                    
-                    $oppNameRaw = $idxOppName !== null ? ($row[$idxOppName] ?? '') : '';
-                    if (empty($oppNameRaw)) {
-                         $oppName = $prefix . ($contactName ?: 'Unknown') . ' Opportunity';
-                    } else {
-                         // Check if already prefixed
-                         if (!str_starts_with($oppNameRaw, $prefix)) {
-                             $oppName = $prefix . $oppNameRaw;
-                         } else {
-                             $oppName = $oppNameRaw;
-                         }
+                    $oppName = $idxOppName !== null ? ($row[$idxOppName] ?? '') : '';
+                    if (empty($oppName)) {
+                         $oppName = ($contactName ?: 'Unknown') . ' Opportunity';
                     }
                     
+                    $stats['total']++;
+
                     // Stage
                     $stageName = $idxStage !== null ? $this->sanitizeUtf8($row[$idxStage] ?? '') : '';
                     $stage = null;
@@ -193,6 +217,8 @@ class GhlImportPipelineCommand extends Command
                         $stage = \App\Models\Tenant\OpportunityStage::where('pipline_id', $pipeline->id)
                                     ->where('name', $stageName)->first();
                         if (!$stage) {
+                             // Track not matched before creating
+                             $stats['stages_not_matched'][] = $stageName;
                              $stage = \App\Models\Tenant\OpportunityStage::create(['name' => $stageName, 'pipline_id' => $pipeline->id]);
                         }
                     }
@@ -202,12 +228,31 @@ class GhlImportPipelineCommand extends Command
                     $statusId = 1; 
                     if ($statusName) {
                         $opStatus = \App\Models\Tenant\OpportunityStatus::where('status', $statusName)->first();
-                        if ($opStatus) $statusId = $opStatus->id;
+                        if ($opStatus) {
+                            $statusId = $opStatus->id;
+                        } else {
+                            $stats['statuses_not_matched'][] = $statusName;
+                        }
                     }
 
                     // Timestamps
-                    $createdAt = ($idxCreated !== null && !empty($row[$idxCreated])) ? date('Y-m-d H:i:s', strtotime($row[$idxCreated])) : now();
-                    $updatedAt = ($idxUpdated !== null && !empty($row[$idxUpdated])) ? date('Y-m-d H:i:s', strtotime($row[$idxUpdated])) : now();
+                    $createdAt = now();
+                    if ($idxCreated !== null && !empty($row[$idxCreated])) {
+                        try {
+                            $createdAt = \Carbon\Carbon::parse($row[$idxCreated])->toDateTimeString();
+                        } catch (\Exception $e) {
+                             $this->warn("Failed to parse created_at: " . $row[$idxCreated]);
+                        }
+                    }
+
+                    $updatedAt = now();
+                    if ($idxUpdated !== null && !empty($row[$idxUpdated])) {
+                        try {
+                             $updatedAt = \Carbon\Carbon::parse($row[$idxUpdated])->toDateTimeString();
+                        } catch (\Exception $e) {
+                             $this->warn("Failed to parse updated_at: " . $row[$idxUpdated]);
+                        }
+                    }
                     
                     // -- New Fields Processing --
                     
@@ -234,67 +279,233 @@ class GhlImportPipelineCommand extends Command
                     // Follow Up
                     $followUpId = null;
                     if ($idxFollowUp !== null && !empty($row[$idxFollowUp])) {
-                         // Assuming FollowUp has a 'name' or 'title' or we just map text?
-                         // User said "Follow Up -> follow_up_id". 
-                         // If it's a generated ID, we might not map it directly unless we can find the referenced object.
-                         // For now, if it's text, we might try to find a FollowUp Type/Status? 
-                         // Check FollowUp model: `status`?
-                         // If the CSV contains a specific Follow Up NAME/Title:
-                         // $fup = \App\Models\Tenant\FollowUp::where('name', ...)->first();
-                         // Just leaving null if no clear mapping logic exists for "Follow Up" string -> ID
+                         $fupName = trim($row[$idxFollowUp]);
+                         $fup = \App\Models\Tenant\FollowUp::where('name', $fupName)->first();
+                         if ($fup) {
+                             $followUpId = $fup->id;
+                         } else {
+                             $stats['follow_ups_not_matched'][] = $fupName;
+                         }
                     }
                     
                     // Dates
-                    $expectedCloseDate = ($idxExpectedClose !== null && !empty($row[$idxExpectedClose])) ? date('Y-m-d', strtotime($row[$idxExpectedClose])) : null;
-                    $estMoveInDate = ($idxEstMoveIn !== null && !empty($row[$idxEstMoveIn])) ? date('Y-m-d', strtotime($row[$idxEstMoveIn])) : null;
+                    $expectedCloseDate = null;
+                    if($idxExpectedClose !== null && !empty($row[$idxExpectedClose])) {
+                         try {
+                              $expectedCloseDate = \Carbon\Carbon::parse($row[$idxExpectedClose])->format('Y-m-d');
+                         } catch(\Exception $e) {}
+                    }
+                    
+                    $estMoveInDate = null;
+                    if ($idxEstMoveIn !== null && !empty($row[$idxEstMoveIn])) {
+                         try {
+                              $estMoveInDate = \Carbon\Carbon::parse($row[$idxEstMoveIn])->format('Y-m-d');
+                         } catch (\Exception $e) {}
+                    }
+                    
+                    // Calculated Timestamps (from Days Since)
+                    $lastStageChangedAt = null;
+                    if ($idxDaysStage !== null && isset($row[$idxDaysStage])) {
+                        $daysStr = str_ireplace([' days', ' day'], '', trim($row[$idxDaysStage]));
+                        if (is_numeric($daysStr)) {
+                             $lastStageChangedAt = now()->subDays((int)$daysStr)->toDateTimeString();
+                        }
+                    }
 
-                    // Opportunity Creation
-                    $opportunity = \App\Models\Tenant\Opportunity::updateOrCreate(
-                        [
-                            'contact_id' => $contact->id,
-                            'pipline_id' => $pipeline->id,
-                            'opportunity_name' => $oppName 
-                        ],
-                        [
-                            'opportunity_stage_id' => $stage ? $stage->id : null,
-                            'opportunity_status_id' => $statusId,
-                            'opportunity_value' => $idxValue !== null ? ($row[$idxValue] ?? 0) : 0, // Mapped as requested
-                            'owner_id' => 1, // Default owner
-                            'status' => $statusName,
-                            'business_name' => $idxBusinessName !== null ? $this->sanitizeUtf8($row[$idxBusinessName]) : null,
-                            'opportunity_source' => $oppSourceId,
-                            'industry_type_id' => $industryTypeId,
-                            'expected_closing_date' => $expectedCloseDate,
-                            'estimated_move_in' => $estMoveInDate,
-                            'follow_up_id' => $followUpId,
-                            'created_at' => $createdAt,
-                            'updated_at' => $updatedAt,
-                        ]
-                    );
+                    $lastStatusChangedAt = null;
+                    if ($idxDaysStatus !== null && isset($row[$idxDaysStatus])) {
+                        $daysStr = str_ireplace([' days', ' day'], '', trim($row[$idxDaysStatus]));
+                         if (is_numeric($daysStr)) {
+                             $lastStatusChangedAt = now()->subDays((int)$daysStr)->toDateTimeString();
+                        }
+                    }
+
+                    // Opportunity Creation / Update Logic
+                    // User requested to remove GHL ID logic and allow duplicates.
+                    // This means we DO NOT lookup by ID or Name. We strictly CREATE new records.
+                    
+                    $ghlOppId = $idxOppId !== null ? ($row[$idxOppId] ?? null) : null;
+                    $opportunity = null;
+
+                    // 1. Try finding by GHL ID first (Priority)
+                    if ($ghlOppId) {
+                        $opportunity = \App\Models\Tenant\Opportunity::whereJsonContains('custom_fields->ghl_opportunity_id', $ghlOppId)->first();
+                    }
+
+                    // 2. If not found, create new (allows duplicates)
+                    // We DO NOT look up by name anymore to allow duplicate names.
+                    
+                    // Owner Lookup
+                    $ownerId = 1; // Default
+                    if ($idxOwner !== null && !empty($row[$idxOwner])) {
+                        $ownerIdentifier = trim($row[$idxOwner]);
+                        
+                        // Apply specific name fix if needed
+                        if (strtolower($ownerIdentifier) === 'j daks') {
+                             $ownerIdentifier = 'Daks J';
+                        }
+
+                        $emp = \App\Models\Tenant\Employee::where('id', $ownerIdentifier)
+                             ->orWhere('work_email', $ownerIdentifier)
+                             ->orWhere('personal_email', $ownerIdentifier)
+                             ->orWhereRaw("LOWER(CONCAT(first_name,' ',last_name)) = ?", [strtolower($ownerIdentifier)])->first();
+                        
+                        if ($emp) {
+                            $ownerId = $emp->id;
+                        } else {
+                            if (!in_array($ownerIdentifier, $stats['owners_not_matched'])) {
+                                $stats['owners_not_matched'][] = $ownerIdentifier;
+                            }
+                        }
+                    }
+
+                    $oppData = [
+                        'contact_id' => $contact->id,
+                        'pipline_id' => $pipeline->id,
+                        'opportunity_name' => $oppName,
+                        'opportunity_stage_id' => $stage ? $stage->id : null,
+                        'opportunity_status_id' => $statusId,
+                        'opportunity_value' => $idxValue !== null ? ($row[$idxValue] ?? 0) : 0, // Mapped as requested
+                        'owner_id' => $ownerId,
+                        'status' => $statusName,
+                        'business_name' => $idxBusinessName !== null ? $this->sanitizeUtf8($row[$idxBusinessName]) : null,
+                        'opportunity_source' => $oppSourceId,
+                        'industry_type_id' => $industryTypeId,
+                        'expected_closing_date' => $expectedCloseDate,
+                        'estimated_move_in' => $estMoveInDate,
+                        'follow_up_id' => $followUpId,
+                        'updated_at' => $updatedAt,
+                        'created_at' => $createdAt, // User requested to update created_at also
+                        'last_stage_changed_at' => $lastStageChangedAt,
+                        'last_status_changed_at' => $lastStatusChangedAt,
+                    ];
+                    
+                    // Maintain GHL ID in custom fields
+                    if ($ghlOppId) {
+                        $existingCustom = $opportunity ? ($opportunity->custom_fields ?? []) : [];
+                        $existingCustom['ghl_opportunity_id'] = $ghlOppId;
+                        $oppData['custom_fields'] = $existingCustom;
+                    }
+                    
+                    if ($opportunity) {
+                         $opportunity->fill($oppData);
+                         $opportunity->timestamps = false; // Prevent Laravel from touching updated_at
+                         $opportunity->saveQuietly();
+                         $stats['updated']++;
+                    } else {
+                        // Manually set created_by since we are skipping events
+                        $oppData['created_by'] = 1; 
+                        
+                        $opportunity = new \App\Models\Tenant\Opportunity($oppData);
+                        $opportunity->timestamps = false; // Prevent Laravel from touching updated_at/created_at
+                        $opportunity->saveQuietly();
+                        $stats['created']++;
+                    }
 
                     // Process Followers
                     if ($idxFollowers !== null && !empty($row[$idxFollowers])) {
-                        $this->processFollowers($row[$idxFollowers], $opportunity);
+                        $missingFollowers = $this->processFollowers($row[$idxFollowers], $opportunity);
+                         if (!empty($missingFollowers)) {
+                             foreach($missingFollowers as $mf) {
+                                 // Track unique missing followers for summary
+                                 if (!in_array($mf, $stats['followers_not_matched'])) {
+                                     $stats['followers_not_matched'][] = $mf;
+                                 }
+                             }
+                         }
                     }
-                    
-                    // Process Notes (Attach to Contact)
+
+                     // Process Notes
                     if ($idxNotes !== null && !empty($row[$idxNotes])) {
-                         $this->processNotes($row[$idxNotes], $contact);
+                        $stats['notes_started']++;
+                         if ($this->processNotes($row[$idxNotes], $contact)) {
+                             $stats['notes_added']++;
+                         }
                     }
-                    
-                    // Process Tags (Available in Opportunity? Map to Opportunity tags)
-                    if ($idxTags !== null && !empty($row[$idxTags])) {
-                         $this->processTags($row[$idxTags], $opportunity); 
+
+                    // Process Tags (Always run to add Source Tag)
+                     $extraTags = ['GHL_' . $sourceLabel];
+                     $csvTags = ($idxTags !== null && !empty($row[$idxTags])) ? $row[$idxTags] : '';
+                     $this->processTags($csvTags, $opportunity, $extraTags);
+
+                    } catch (\Exception $e) {
+                        $stats['errors'][] = "File: " . basename($filePath) . " | Row: {$rowNumber} | Error: " . $e->getMessage();
+                        $this->error("Error on Row {$rowNumber}: " . $e->getMessage());
                     }
                 }
                 fclose($handle);
             }
         }
+        
+        $report = [];
+        $report[] = "--------------------------------------------------";
+        $report[] = "Import Report for {$sourceLabel} (" . now()->toDateTimeString() . ")";
+        $report[] = "--------------------------------------------------";
+        $report[] = "Total Processed: " . $stats['total'];
+        $report[] = "Created: " . $stats['created'];
+        $report[] = "Updated: " . $stats['updated'];
+        $report[] = "Notes Added: " . $stats['notes_added'];
+        
+        if (!empty($stats['stages_not_matched'])) {
+            $report[] = "Stages Not Matched (Created New): " . count($stats['stages_not_matched']);
+            $report[] = implode(', ', array_unique($stats['stages_not_matched']));
+        }
+        
+        if (!empty($stats['statuses_not_matched'])) {
+            $report[] = "Statuses Not Matched (Defaulted to Open/1): " . count($stats['statuses_not_matched']);
+            $report[] = implode(', ', array_unique($stats['statuses_not_matched']));
+        }
+
+        if (!empty($stats['followers_not_matched'])) {
+            $report[] = "Followers Not Matched: " . count($stats['followers_not_matched']);
+            $report[] = implode(', ', array_unique($stats['followers_not_matched']));
+        }
+
+        if (!empty($stats['follow_ups_not_matched'])) {
+            $report[] = "Follow Ups Not Matched: " . count($stats['follow_ups_not_matched']);
+            $report[] = implode(', ', array_unique($stats['follow_ups_not_matched']));
+        }
+
+        if (!empty($stats['owners_not_matched'])) {
+            $report[] = "Owners Not Matched: " . count($stats['owners_not_matched']);
+            $report[] = implode(', ', array_unique($stats['owners_not_matched']));
+        }
+
+        if (!empty($stats['errors'])) {
+            $report[] = "--------------------------------------------------";
+            $report[] = "ERRORS ENCOUNTERED: " . count($stats['errors']);
+            foreach ($stats['errors'] as $error) {
+                $report[] = $error;
+            }
+        }
+
+        $report[] = "--------------------------------------------------";
+        
+        // Output to Console and File
+        $outputString = implode("\n", $report) . "\n\n";
+        
+        foreach ($report as $line) {
+            $this->info($line);
+        }
+        
+        $logPath = public_path('ghl_import_pipeline_report.txt');
+        file_put_contents($logPath, $outputString, FILE_APPEND);
+        $this->info("Report saved to: {$logPath}");
     }
     
-    private function processTags($tagsString, $model) {
+    private function processTags($tagsString, $model, $extraTags = []) {
+        $tagNames = [];
         if (!empty($tagsString)) {
-             $tagNames = array_filter(array_map('trim', explode(',', $tagsString)));
+             $tagNames = array_merge($tagNames, array_filter(array_map('trim', explode(',', $tagsString))));
+        }
+        
+        if (!empty($extraTags)) {
+            $tagNames = array_merge($tagNames, $extraTags);
+        }
+        
+        $tagNames = array_unique($tagNames);
+
+        if (!empty($tagNames)) {
              // Filter http/long tags
              $tagIds = [];
              foreach ($tagNames as $tagName) {
@@ -309,18 +520,28 @@ class GhlImportPipelineCommand extends Command
     }
 
     private function processFollowers($followersString, $model) {
+        $missing = [];
         if (!empty($followersString)) {
              $followerNames = array_filter(array_map('trim', explode(',', $followersString)));
              $followerIds = [];
              foreach ($followerNames as $identifier) {
+                 if (strtolower($identifier) === 'j daks') {
+                     $identifier = 'Daks J';
+                 }
+                 
                  $emp = \App\Models\Tenant\Employee::where('id', $identifier)
                      ->orWhere('work_email', $identifier)
                      ->orWhere('personal_email', $identifier)
                      ->orWhereRaw("LOWER(CONCAT(first_name,' ',last_name)) = ?", [strtolower($identifier)])->first();
-                 if ($emp) $followerIds[] = $emp->id;
+                 if ($emp) {
+                     $followerIds[] = $emp->id;
+                 } else {
+                     $missing[] = $identifier;
+                 }
              }
              if (!empty($followerIds) && method_exists($model, 'followers')) $model->followers()->syncWithoutDetaching($followerIds);
         }
+        return $missing;
     }
 
     private function processNotes($noteContent, $contact) {
@@ -333,8 +554,10 @@ class GhlImportPipelineCommand extends Command
                     'agent_id' => 1, // Default owner
                     'created_at' => now(), 'updated_at' => now()
                  ]);
+                 return true;
             }
         }
+        return false;
     }
 
     private function sanitizeUtf8($string)

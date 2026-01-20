@@ -43,7 +43,7 @@ export interface Account {
     name: string;
     email: string;
     image?: string | null;
-    provider: "gmail" | "outlook";
+    provider: "gmail" | "outlook" | "imap_smtp";
     isActive?: number;
 }
 
@@ -96,7 +96,9 @@ export default function AccountSwitcherEnhanced({
                     image: acc.image,
                     provider: acc.provider.includes("gmail")
                         ? "gmail"
-                        : "outlook", // normalize "outlook-1", "outlook-2"
+                        : acc.provider.includes("outlook")
+                            ? "outlook"
+                            : "imap_smtp",
                     isActive: acc.isActive
                 }));
 

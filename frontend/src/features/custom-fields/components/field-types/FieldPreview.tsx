@@ -100,7 +100,7 @@ export function FieldPreview({
             case 'dropdown_single':
                 return (
                     <Select disabled>
-                        <SelectTrigger className="bg-gray-50">
+                        <SelectTrigger className="bg-gray-50 w-full">
                             <SelectValue placeholder={displayPlaceholder || t('custom_fields.preview.select_option')} />
                         </SelectTrigger>
                         <SelectContent>

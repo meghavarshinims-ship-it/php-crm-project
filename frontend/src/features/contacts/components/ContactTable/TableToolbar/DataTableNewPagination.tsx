@@ -61,7 +61,7 @@ export function DataTableNewPagination({
     const showingTo = offset + table.getRowModel().rows.length;
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between pr-2 md:pr-4 py-3 text-sm gap-2">
+        <div className="flex flex-col md:flex-row items-center justify-between px-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
             {/* LEFT */}
             <div className="flex items-center gap-1">
@@ -69,7 +69,7 @@ export function DataTableNewPagination({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal px-2 pr-1 mr-0"
+                    className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal px-2 pr-1 mr-0"
                     disabled={currentPage === 1 || isLoading}
                     onClick={() => {
                         setCursor(null);
@@ -83,7 +83,7 @@ export function DataTableNewPagination({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={currentPage === 1 || isLoading}
                     onClick={() => {
                         if (prevCursor) {
@@ -125,9 +125,9 @@ export function DataTableNewPagination({
                             key={page}
                             variant={page === currentPage ? "default" : "ghost"}
                             size="icon"
-                            className={`h-8 w-8 text-sm ${page === currentPage
-                                ? "bg-[#3B82F6] hover:bg-[#3B82F6]/90 text-white"
-                                : "text-[#3B82F6] hover:bg-blue-50"
+                            className={`h-8 w-fit text-sm min-w-[2rem] mx-1 px-2 ${page === currentPage
+                                ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
+                                : "text-[#444ce7] hover:bg-blue-50"
                                 }`}
                             disabled={isLoading}
                             onClick={() => {
@@ -157,7 +157,7 @@ export function DataTableNewPagination({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50"
+                    className="h-8 w-8 text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50"
                     disabled={(!nextCursor && currentPage >= (lastPage ?? (totalContacts ? Math.ceil(totalContacts / perPage) : currentPage))) || isLoading}
                     onClick={() => {
                         if (nextCursor) {
@@ -181,7 +181,7 @@ export function DataTableNewPagination({
                     <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[#3B82F6] hover:text-[#3B82F6] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
+                        className="text-[#444ce7] hover:text-[#444ce7] hover:bg-blue-50 font-normal pr-2 pl-1 ml-0"
                         disabled={currentPage >= (lastPage ?? Math.ceil(totalContacts! / perPage)) || isLoading}
                         onClick={() => {
                             const finalPage = lastPage ?? Math.ceil(totalContacts! / perPage);

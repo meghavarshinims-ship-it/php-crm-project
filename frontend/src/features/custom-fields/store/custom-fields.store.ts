@@ -15,7 +15,7 @@ interface CustomFieldsState {
 }
 
 const initialState = {
-    activeListTab: 'all' as const,
+    activeListTab: 'folders' as const,
     activeAddFieldTab: 'text_input',
 };
 

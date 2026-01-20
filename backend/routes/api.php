@@ -62,6 +62,8 @@ use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\GoogleCalendarController;
+use App\Http\Controllers\Api\OutlookCalendarController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
@@ -151,6 +153,9 @@ Route::prefix('v1')->group(function () {
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 
     Route::post("employee-set-password", [EmployeePasswordController::class, 'reset']);
+
+    Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
+    Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -312,7 +317,20 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('workspace')->group(function () {
             Route::get('/connect/{type}', [MailController::class, 'redirect']);
-            
+        });
+
+        Route::prefix('google-calendar')->group(function () {
+            Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
+            Route::get('status', [GoogleCalendarController::class, 'status']);
+            Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
+            Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+        });
+
+        Route::prefix('outlook-calendar')->group(function () {
+            Route::get('redirect', [OutlookCalendarController::class, 'redirect']);
+            Route::get('status', [OutlookCalendarController::class, 'status']);
+            Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
+            Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
         });
        
 
@@ -421,6 +439,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/save', [ImapSmtpIntegrationController::class, 'store']);
             Route::put('/update/{id}', [ImapSmtpIntegrationController::class, 'update']);
             Route::delete('/delete/{id}', [ImapSmtpIntegrationController::class, 'destroy']);
+            Route::post('/test-connection', [ImapSmtpIntegrationController::class, 'testConnection']);
         });
 
         Route::post("share-pipeline", [PiplineController::class, "share"]);

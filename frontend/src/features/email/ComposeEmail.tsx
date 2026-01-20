@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next"
 import GmailIcon from "@/assets/softwareIntegration/GmailIcon.svg"
 import OutlookIcon from "@/assets/softwareIntegration/OutlookIcon.svg"
+import SmtpIcon from "@/assets/softwareIntegration/SmtpIcon.svg"
 
 import {
   FileText,
@@ -20,7 +21,7 @@ import {
   X,
 } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -45,6 +46,10 @@ export const getProviderIcon = (provider?: string) => {
     return <img src={OutlookIcon} alt="Outlook" className="w-4 h-4" />
   }
 
+  if (normalized.includes("smtp") || normalized.includes("imap_smtp")) {
+    return <img src={SmtpIcon} alt="SMTP" className="w-4 h-4" />
+  }
+
   return null
 }
 
@@ -65,28 +70,12 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     bcc: false,
   });
 
-  const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
+
   const [isSending, setIsSending] = useState(false);
   const [fromEmailLoading, setFromEmailLoading] = useState(true);
   const textRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const loadContacts = async () => {
-      try {
-        const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
-        const contactsArray = res.contacts?.data ?? [];
-        const opts: EmailOption[] = contactsArray.map((c: any) => ({
-          id: c.id,
-          value: c.email,
-          label: c.display_text || `${c.name}`,
-        }));
-        setDropdownOptions(opts);
-      } catch (err) {
-        console.error("Failed to load contact options:", err);
-      }
-    };
-    loadContacts();
-  }, []);
+
 
   useEffect(() => {
     const loadFromEmail = async () => {
@@ -148,11 +137,14 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       value: any | any[]
     ) => {
       const items = Array.isArray(value) ? value : value ? [value] : [];
-      const emails = items.map((i) => i.value).filter(Boolean);
-      const ids = items.map((i) => i.id).filter(Boolean);
 
-      emails.forEach((email) => formData.append(keyEmail, email));
-      ids.forEach((id) => formData.append(keyId, id.toString()));
+      items.forEach((item) => {
+        if (item.value) {
+          formData.append(keyEmail, item.value);
+          // Append ID if present, otherwise empty string to maintain array index alignment
+          formData.append(keyId, item.id ? item.id.toString() : "");
+        }
+      });
     };
 
     appendRecipients("to_email", "contact_id", selectedTo);
@@ -283,7 +275,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           From:
         </span> */}
 
-      <div className="flex items-center gap-3 px-4 py-2">
+      <div className="flex items-center gap-1 py-2 mx-3 border-b">
         <span className="text-sm text-gray-500 whitespace-nowrap">
           {t("inbox.from")}:
         </span>
@@ -291,46 +283,34 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
         {fromEmailLoading ? (
           <Skeleton className="h-8 w-full rounded-md" />
         ) : (
-          <Select
-            value={fromEmail}
-            onValueChange={(value) => setFromEmail(value)}
-          >
-            <SelectTrigger className="w-full !h-[32px] border-[#e2e8f0] text-sm">
-              <SelectValue placeholder={t('contact.details.sms.select_from_email')}>
-                <div className="flex items-center gap-2">
-                  {getProviderIcon(
-                    fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider
-                  )}
-                  <span>{fromEmail}</span>
-                </div>
-              </SelectValue>
-            </SelectTrigger>
-
-            <SelectContent>
-              {fromEmailAccounts.map((acc: any) => (
-                <SelectItem
-                  key={acc.id}
-                  value={acc.connected_account}
-                  className="cursor-pointer text-md"
-                >
-                  <div className="flex items-center gap-2">
-                    {getProviderIcon(acc.provider)}
-
-                    <span
-                      className={acc.isActive === 1 ? "font-semibold" : "font-normal"}
-                    >
-                      {acc.connected_account}
-                    </span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="w-full">
+            <SearchableDropdown
+              value={fromEmail ? {
+                id: fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.id || 0,
+                value: fromEmail,
+                label: fromEmail,
+                icon: getProviderIcon(fromEmailAccounts.find(acc => acc.connected_account === fromEmail)?.provider)
+              } : null}
+              onChange={(val) => {
+                if (val && !Array.isArray(val)) {
+                  setFromEmail(val.value);
+                }
+              }}
+              options={fromEmailAccounts.map((acc: any) => ({
+                id: acc.id,
+                value: acc.connected_account,
+                label: acc.connected_account,
+                icon: getProviderIcon(acc.provider)
+              }))}
+              placeholder={t('contact.details.sms.select_from_email')}
+              multiple={false}
+            />
+          </div>
         )}
       </div>
       {/* </div> */}
 
-      <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+      <div className="py-2 border-b-2 pb-2 mx-3">
         <div className="flex items-center gap-3">
           {/* Label */}
           <span className="font-medium whitespace-nowrap text-sm text-gray-500">{t("inbox.to")}:</span>
@@ -338,13 +318,13 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           {/* Dropdown */}
           <div className="flex-1">
             <SearchableDropdown
-              options={dropdownOptions}
               value={selectedTo}
               onChange={(val) => setSelectedTo(val as EmailOption | null)}
               placeholder=""
               multiple={true}
               debounceMs={300}
-              onSearch={(query) => fetchContactEmails({ search: query })}
+              allowExternal={true}
+              onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
             />
           </div>
 
@@ -371,17 +351,17 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       {/* --- CC Field --- */}
       {showCcBcc.cc && (
-        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+        <div className="py-2 border-b-2 pb-2 mx-3">
           <div className="flex items-center gap-3">
             <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.cc")}:</span>
             <div className="flex-1">
               <SearchableDropdown
-                options={dropdownOptions}
                 value={selectedCc}
                 onChange={(val) => setSelectedCc(val as EmailOption[])}
                 placeholder=""
                 multiple={true}
-                onSearch={(query) => fetchContactEmails({ search: query })}
+                allowExternal={true}
+                onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
               />
             </div>
             <button
@@ -399,17 +379,17 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       {/* --- BCC Field --- */}
       {showCcBcc.bcc && (
-        <div className="px-4 py-2 border-b-2 pb-2 mx-4 border-gray-100">
+        <div className="py-2 border-b-2 pb-2 mx-3">
           <div className=" flex items-center gap-3">
             <span className="font-medium text-sm text-gray-500 w-[30px]"> {t("inbox.bcc")}:</span>
             <div className="flex-1">
               <SearchableDropdown
-                options={dropdownOptions}
                 value={selectedBcc}
                 onChange={(val) => setSelectedBcc(val as EmailOption[])}
                 placeholder=""
                 multiple={true}
-                onSearch={(query) => fetchContactEmails({ search: query })}
+                allowExternal={true}
+                onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
               />
             </div>
             <button
@@ -427,7 +407,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
 
       {/* --- Subject --- */}
-      <div className="px-4 py-3 border-b-2 pb-2 mx-4 border-gray-100">
+      <div className="py-3 border-b-2 pb-2 mx-3">
         <input
           type="text"
           placeholder={t("inbox.placeholder_subject")}
@@ -442,7 +422,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       <div
         ref={textRef}
         contentEditable={!isSending}
-        className="mx-4 mt-4 px-2 py-2 border rounded-md outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none whitespace-pre-wrap break-words"
+        className="mx-3 mt-4 px-2 py-2 border rounded-md outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none whitespace-pre-wrap break-words"
         suppressContentEditableWarning
         data-placeholder={t("contact.details.email_box.body_text")}
       ></div>

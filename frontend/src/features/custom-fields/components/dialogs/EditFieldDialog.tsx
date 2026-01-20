@@ -142,13 +142,13 @@ export function EditFieldDialog() {
 
                     {/* Field Label */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')}</Label>
+                        <Label htmlFor="edit-label">{t('custom_fields.form.field_label')} <span className='text-destructive -ml-1.5'>*</span></Label>
                         <Input
                             id="edit-label"
                             {...register('label', { required: t('custom_fields.dialog.label_required') })}
                         />
                         {errors.label && (
-                            <p className="text-sm text-red-500">{errors.label.message as string}</p>
+                            <p className="text-xm text-red-500">{errors.label.message as string}</p>
                         )}
                     </div>
 
@@ -165,7 +165,7 @@ export function EditFieldDialog() {
 
                     {/* Placeholder */}
                     <div className="space-y-2">
-                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}</Label>
+                        <Label htmlFor="edit-placeholder">{t('custom_fields.form.placeholder')}  <span className='text-destructive -ml-1.5'>*</span></Label>
                         <Input
                             id="edit-placeholder"
                             {...register('placeholder')}

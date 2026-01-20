@@ -42,7 +42,7 @@ const handleApplyFilter = async (advancedFilter: any, lang: string) => {
 
 }
 
-const handleResetFilter = (setAdvancedFilters: any) => {
+export const handleResetFilter = (setAdvancedFilters: any) => {
   setAdvancedFilters({
     first_name: '',
     last_name: '',

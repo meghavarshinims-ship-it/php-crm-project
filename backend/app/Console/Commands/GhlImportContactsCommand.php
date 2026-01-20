@@ -14,10 +14,10 @@ class GhlImportContactsCommand extends Command
     {
         $this->info('Starting GHL Contact Import...');
 
-        $tenantDb = 'archesconscrm_tenant_data_migration';
+        $tenantDb = 'archescrm_tenant_hexagonitsolutions';
         $this->info("Connecting to tenant database: {$tenantDb}");
 
-        \Config::set('database.connections.tenant.database', 'archesconscrm_tenant_data_migration');
+        \Config::set('database.connections.tenant.database', 'archescrm_tenant_hexagonitsolutions');
         DB::purge('tenant');
         DB::reconnect('tenant');
 
@@ -45,12 +45,11 @@ class GhlImportContactsCommand extends Command
             $file = basename($filePath);
             $this->info("Processing Migration file: {$file}");
             
-            // Custom Tag Logic based on filename prefixes
-            $extraTags = ['GHL'];
-            if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'Hexagon';
-            if (stripos($file, 'skad') !== false) $extraTags[] = 'Skad';
-            if (stripos($file, 'Edifice') !== false) $extraTags[] = 'Edifice';
-            if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'Linqhive';
+            $extraTags = [];
+            if (stripos($file, 'Hexagon') !== false) $extraTags[] = 'GHL_Hexagon';
+            if (stripos($file, 'skad') !== false) $extraTags[] = 'GHL_SKAD';
+            if (stripos($file, 'Edifice') !== false) $extraTags[] = 'GHL_Edifice';
+            if (stripos($file, 'Linqhive') !== false) $extraTags[] = 'GHL_Linqhive';
 
             $this->importHexagonContacts($filePath, $file, $extraTags);
         }
@@ -71,6 +70,12 @@ class GhlImportContactsCommand extends Command
 
         $handle = fopen($filePath, 'r');
         $header = fgetcsv($handle);
+        
+        // Remove BOM from the first element if present
+        if (isset($header[0])) {
+            $bom = pack('H*','EFBBBF');
+            $header[0] = preg_replace("/^$bom/", '', $header[0]);
+        }
         
         $normalizedHeader = array_map(function($h) { return strtolower(trim($h)); }, $header);
         $headerMap = array_flip($normalizedHeader);
@@ -262,6 +267,11 @@ class GhlImportContactsCommand extends Command
 
     
     private function processTags($row, $headerMap, $model, $extraTags = []) {
+        // Ensure we have a fresh instance from DB to avoid any state issues
+        if ($model && $model->exists) {
+            $model = $model->fresh();
+        }
+
         $idxTags = $headerMap['tags'] ?? $headerMap['tag'] ?? -1;
         $tagsString = ($idxTags !== -1) ? ($row[$idxTags] ?? '') : '';
         $tagNames = [];

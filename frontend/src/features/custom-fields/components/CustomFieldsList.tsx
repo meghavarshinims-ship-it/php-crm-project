@@ -2,9 +2,10 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Search, Plus, FolderPlus, ArrowLeft, FolderInput, Trash2, RotateCcw, FolderOpen } from 'lucide-react';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { Search, Plus, FolderPlus, FolderInput, Trash2, RotateCcw, FolderOpen, LayoutGridIcon, History, Folder as FolderIcon } from 'lucide-react';
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
+import { cn } from '@/lib/utils';
 import {
     Tooltip,
     TooltipContent,
@@ -30,6 +31,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
+import {
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { getCustomFieldsColumns, getFoldersColumns } from './columns';
 import { AddFieldDialog } from './dialogs/AddFieldDialog';
 import { AddFolderDialog } from './dialogs/AddFolderDialog';
@@ -50,6 +58,13 @@ import { useCustomFieldMutations } from '../hooks/useCustomFieldMutations';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import i18n from '@/i18n';
+
+const getLabel = (folder: Folder) => {
+    return folder.fields.label ||
+        folder.fields.labels?.homeBuilder ||
+        folder.fields.labels?.default ||
+        folder.key;
+};
 
 export function CustomFieldsList() {
     const { t } = useTranslation();
@@ -80,6 +95,7 @@ export function CustomFieldsList() {
     const [selectedFolder, setSelectedFolder] = useState<Folder | null>(null);
     const [folderFieldsData, setFolderFieldsData] = useState<CustomField[]>([]);
     const [folderFieldsPage, setFolderFieldsPage] = useState(1);
+    const [restoringField, setRestoringField] = useState<CustomField | null>(null);
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -115,6 +131,10 @@ export function CustomFieldsList() {
     const handleBackToFolders = () => {
         setSelectedFolder(null);
         setFolderFieldsData([]);
+        if (activeTab !== 'folders') {
+            setActiveTab('folders');
+            handlePageChange(1);
+        }
     };
 
     const confirmDeleteFolder = async () => {
@@ -122,6 +142,21 @@ export function CustomFieldsList() {
         try {
             await removeFolder.mutateAsync(deletingFolder.id);
             setDeletingFolder(null);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
+    const handleSingleRestore = (field: CustomField) => {
+        setRestoringField(field);
+    };
+
+    const confirmSingleRestore = async () => {
+        if (!restoringField) return;
+        try {
+            await bulkRestore.mutateAsync([restoringField.id]);
+            setRestoringField(null);
+            setSelectedFieldIds(prev => prev.filter(id => id !== restoringField.id));
         } catch (error) {
             // handled by mutation
         }
@@ -262,9 +297,10 @@ export function CustomFieldsList() {
             selectedFieldIds,
             setSelectedFieldIds,
             fieldsData.map(f => f.id),
-            t
+            t,
+            activeTab === 'deleted' ? handleSingleRestore : undefined
         ),
-        [selectedFieldIds, fieldsData, t]
+        [selectedFieldIds, fieldsData, t, activeTab]
     );
 
     const foldersColumns = useMemo(
@@ -299,58 +335,47 @@ export function CustomFieldsList() {
     };
 
     return (
-        <div className="px-6 pl-1 md:pl-3 pr-0">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <Tabs value={activeTab} onValueChange={(v) => {
-                    setActiveTab(v as any);
-                    setSearch('');
-                    setSearchInput('');
-                    handlePageChange(1);
-                    setSelectedFieldIds([]);
-                    setSelectedFolder(null);
-                }}>
-                    <TabsList className='flex gap-6 bg-transparent p-0 rounded-r-none rounded-l-none'>
-                        <TabsTrigger value="all"
-                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
-                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
-                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+        <div className="md:pl-3 pl-1 pr-0 px-6 sm:pr-3">
+            {/* Breadcrumbs */}
+            <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] mb-4 h-12">
+                <BreadcrumbList className="flex-wrap">
+                    <BreadcrumbItem>
+                        <BreadcrumbLink
+                            onClick={handleBackToFolders}
+                            className="cursor-pointer hover:text-(--crm-btn-color)"
                         >
-                            {t('custom_fields.tabs.all_fields')}
-                        </TabsTrigger>
-                        <TabsTrigger value="folders"
-                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
-                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
-                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
-                        >
-                            {t('custom_fields.tabs.folders')}
-                        </TabsTrigger>
-                        <TabsTrigger value="deleted"
-                            className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-4 text-gray-600 
-                        after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
-                        data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
-                        >
-                            {t('custom_fields.tabs.deleted_fields')}
-                        </TabsTrigger>
-                    </TabsList>
-                </Tabs>
+                            <div className="flex gap-2 items-center flex-shrink-0">
+                                <LayoutGridIcon className="h-4 w-4" />
+                                {t('custom_fields.table.object')}
+                            </div>
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    {selectedFolder && (
+                        <>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <div className="flex gap-2 items-center text-(--crm-btn-color)">
+                                    <FolderIcon className="h-4 w-4" />
+                                    {getLabel(selectedFolder) || selectedFolder.key}
+                                </div>
+                            </BreadcrumbItem>
+                        </>
+                    )}
+                    {activeTab === 'deleted' && (
+                        <>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <div className="flex gap-2 items-center text-(--crm-btn-color)">
+                                    <Trash2 className="h-4 w-4" />
+                                    {t('custom_fields.tabs.deleted_fields')}
+                                </div>
+                            </BreadcrumbItem>
+                        </>
+                    )}
+                </BreadcrumbList>
+            </Breadcrumb>
 
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={() => setShowAddFolderDialog(true)}
-                    >
-                        <FolderPlus className="h-4 w-4 mr-2" />
-                        {t('custom_fields.add_folder')}
-                    </Button>
-                    <Button onClick={() => setShowAddFieldDialog(true)}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('custom_fields.add_field')}
-                    </Button>
-                </div>
-            </div>
-
-            {/* Tabs */}
+            {/* Header / Tabs / Search Row */}
             <Tabs value={activeTab} onValueChange={(v) => {
                 setActiveTab(v as any);
                 setSearch('');
@@ -358,10 +383,35 @@ export function CustomFieldsList() {
                 handlePageChange(1);
                 setSelectedFieldIds([]);
                 setSelectedFolder(null);
-            }}>
-                <div className="flex items-center justify-between">
-                    {/* Search and Action Toolbar */}
-                    <div className="flex items-center gap-2">
+            }} className="w-full">
+                <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-4">
+                        {/* <TabsList className='flex gap-6 bg-transparent p-0 rounded-none shadow-none border-none'>
+                            <TabsTrigger value="folders"
+                                className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-2 text-gray-600 
+                                after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                                data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                            >
+                                {t('custom_fields.tabs.folders')}
+                            </TabsTrigger>
+                            <TabsTrigger value="all"
+                                className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-2 text-gray-600 
+                                after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                                data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                            >
+                                {t('custom_fields.tabs.all_fields')}
+                            </TabsTrigger>
+                            <TabsTrigger value="deleted"
+                                className="relative pb-2 text-base font-medium data-[state=active]:text-(--crm-btn-color) px-2 text-gray-600 
+                            after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-[#5D5BD4] after:scale-x-0 
+                            data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-white py-3"
+                            >
+                                {t('custom_fields.tabs.deleted_fields')}
+                            </TabsTrigger>
+                        </TabsList> */}
+
+                        {/* <div className="h-6 w-[1px] bg-gray-200 mx-1" /> */}
+
                         {/* Search */}
                         <div className="relative w-64">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -373,6 +423,32 @@ export function CustomFieldsList() {
                             />
                         </div>
 
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        className={cn(
+                                            'hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9 flex-shrink-0',
+                                            activeTab === 'deleted' && 'bg-[#EEF0FE] border-[var(--crm-btn-color)] shadow-sm'
+                                        )}
+                                        onClick={() => {
+                                            setActiveTab(activeTab === 'deleted' ? 'folders' : 'deleted');
+                                            setSelectedFolder(null);
+                                        }}
+                                    >
+                                        <History className={cn("h-4 w-4", activeTab === 'deleted' ? "text-(--crm-btn-color)" : "text-gray-500")} />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{activeTab === 'deleted' ? t('custom_fields.back_to_folders') : t('custom_fields.tabs.deleted_fields')}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+
+                        <div className="h-6 w-[1px] bg-gray-200" />
+
                         {/* Action Toolbar */}
                         <div className="flex items-center gap-2">
                             <TooltipProvider>
@@ -383,7 +459,7 @@ export function CustomFieldsList() {
                                                 <Button
                                                     variant="secondary"
                                                     size="icon"
-                                                    className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
+                                                    className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
                                                     disabled={selectedFieldIds.length === 0}
                                                     onClick={handleBulkMoveClick}
                                                 >
@@ -400,7 +476,7 @@ export function CustomFieldsList() {
                                                 <Button
                                                     variant="secondary"
                                                     size="icon"
-                                                    className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
+                                                    className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
                                                     disabled={selectedFieldIds.length === 0}
                                                     onClick={handleBulkDeleteClick}
                                                 >
@@ -420,7 +496,7 @@ export function CustomFieldsList() {
                                             <Button
                                                 variant="secondary"
                                                 size="icon"
-                                                className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300'
+                                                className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9'
                                                 disabled={selectedFieldIds.length === 0}
                                                 onClick={handleBulkRestoreClick}
                                             >
@@ -435,7 +511,26 @@ export function CustomFieldsList() {
                             </TooltipProvider>
                         </div>
                     </div>
+
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => setShowAddFolderDialog(true)}
+                            className="h-9"
+                        >
+                            <FolderPlus className="h-4 w-4 mr-2" />
+                            {t('custom_fields.add_folder')}
+                        </Button>
+                        <Button
+                            onClick={() => setShowAddFieldDialog(true)}
+                            className="h-9 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)"
+                        >
+                            <Plus className="h-4 w-4 mr-2" />
+                            {t('custom_fields.add_field')}
+                        </Button>
+                    </div>
                 </div>
+
 
                 {/* All Fields Tab */}
                 <TabsContent value="all" className="space-y-4">
@@ -478,16 +573,6 @@ export function CustomFieldsList() {
                 <TabsContent value="folders" className="space-y-4">
                     {selectedFolder ? (
                         <>
-                            <div className="flex items-center gap-2 mb-4">
-                                <Button variant="ghost" size="sm" onClick={handleBackToFolders}>
-                                    <ArrowLeft className="h-4 w-4 mr-2" />
-                                    {t('custom_fields.back_to_folders')}
-                                </Button>
-                                <h2 className="text-lg font-semibold border-l pl-4 border-gray-300">
-                                    {selectedFolder.fields.label || selectedFolder.key}
-                                </h2>
-                            </div>
-
                             {isLoading ? (
                                 <TableLoadingSkeleton />
                             ) : (
@@ -518,8 +603,8 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFolderFieldsData)}
-                                moduleKey={`custom-fields-folder-${selectedFolder.id}`}
-                                filters={folderFieldsFilters}
+                                moduleKey="custom-fields"
+                                filters={{ ...folderFieldsFilters, custom_folder_id: selectedFolder.id }}
                             />
                         </>
                     ) : (
@@ -554,7 +639,7 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFoldersData)}
-                                moduleKey="custom-fields-folders"
+                                moduleKey="custom-fields"
                                 filters={filters}
                             />
                         </>
@@ -588,7 +673,7 @@ export function CustomFieldsList() {
                             }
                         }}
                         onPageData={handleDataLoad(setFieldsData)}
-                        moduleKey="custom-fields-deleted"
+                        moduleKey="custom-fields"
                         filters={filters}
                     />
                 </TabsContent>
@@ -602,6 +687,7 @@ export function CustomFieldsList() {
             <AddFieldDialog
                 open={showAddFieldDialog}
                 onOpenChange={setShowAddFieldDialog}
+                selectedFolder={selectedFolder || undefined}
             />
 
             {/* Add Folder Dialog */}
@@ -715,6 +801,35 @@ export function CustomFieldsList() {
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmBulkRestore}
+                            disabled={bulkRestore.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                        >
+                            {bulkRestore.isPending ? t('custom_fields.dialog.restoring') : t('custom_fields.dialog.restore')}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* ✅ NEW: Single Restore Confirmation Dialog */}
+            <AlertDialog open={!!restoringField} onOpenChange={(open) => !open && setRestoringField(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>{t('custom_fields.bulk_actions.restore_confirm_title', { count: 1 })}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {t('custom_fields.bulk_actions.restore_confirm_description', { count: 1 })}
+                            {restoringField && (
+                                <span className="block mt-2 font-medium text-black italic">
+                                    "{restoringField.fields?.label || restoringField.key}"
+                                </span>
+                            )}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setRestoringField(null)}>
+                            {t('custom_fields.dialog.cancel')}
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={confirmSingleRestore}
                             disabled={bulkRestore.isPending}
                             className="bg-green-600 hover:bg-green-700"
                         >
