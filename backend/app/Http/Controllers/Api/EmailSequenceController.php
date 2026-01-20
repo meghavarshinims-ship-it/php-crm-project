@@ -132,17 +132,25 @@ class EmailSequenceController extends Controller
     public function show($id, $type = 'full')
     {
         $sequence = EmailSequence::showType($type)->findOrFail($id);
+        // dd($sequence->sequencesstep);
         $responseData = [
             'type' => strtolower($type),
             'data' => new EmailSequenceResource($sequence),
             'success' => true,
         ];
+        
         if (strtolower($type) === 'sequencestep') {
             $responseData['tree_data'] = $this->emailSequenceService->formatSequenceSteps($sequence);
         } elseif (strtolower($type) === 'sequencetabel') {
             $responseData['data'] = $this->emailSequenceService->formatSequencetable($responseData);
         }
-        return $this->emailSequenceService->jsonResponse($responseData, 'Email sequence retrieved successfully.', 'No email sequence data found.');
+        // dd($responseData);
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence updated successfully.',
+            'data' => $responseData
+        ]);
+        // return $this->emailSequenceService->jsonResponse($responseData, 'Email sequence retrieved successfully.', 'No email sequence data found.');
     }
 
     public function update(EmailSequenceRequest $request, $id)
