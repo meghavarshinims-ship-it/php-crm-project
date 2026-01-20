@@ -54,8 +54,7 @@ export const useFolderMutations = () => {
     const { t } = useTranslation();
 
     const invalidateFolders = () => {
-        queryClient.invalidateQueries({ queryKey: ['custom-fields', 'folders'] });
-        queryClient.invalidateQueries({ queryKey: ['custom-fields-folders'] });
+        queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
     };
 
     const create = useMutation({

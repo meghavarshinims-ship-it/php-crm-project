@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { usePermissionStore } from '@/stores/permissionStore';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TFunction } from 'i18next';
+import { Badge } from '@/components/ui/badge';
 
 export const getCustomFieldsColumns = (
     selectedIds: string[],
@@ -107,6 +108,20 @@ export const getCustomFieldsColumns = (
                         )}
                     </div>
                 )
+            },
+        },
+        {
+            accessorKey: 'is_required',
+            header: () => <span className='font-bold text-black'>{t('custom_fields.table.mandatory')}</span>,
+            cell: ({ row }) => {
+                const isRequired = row.original.fields?.required || row.original.is_required;
+                return (
+                    isRequired && (
+                        <Badge className="bg-yellow-100/50 text-yellow-700 border-yellow-200 hover:bg-yellow-100/50 shadow-none">
+                            {t('common.yes', { defaultValue: 'Yes' })}
+                        </Badge>
+                    )
+                );
             },
         },
         // {

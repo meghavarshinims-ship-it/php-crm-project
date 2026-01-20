@@ -4295,7 +4295,8 @@
       "created_on": "أنشئ في",
       "fields_count": "الحقول",
       "select_all": "اختيار الكل",
-      "select_row": "اختيار الصف"
+      "select_row": "اختيار الصف",
+      "mandatory": "مطلوب"
     },
     "dialog": {
       "new_field": "حقل مخصص جديد",

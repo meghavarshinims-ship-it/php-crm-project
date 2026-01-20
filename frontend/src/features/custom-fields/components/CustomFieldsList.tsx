@@ -603,8 +603,8 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFolderFieldsData)}
-                                moduleKey={`custom-fields-folder-${selectedFolder.id}`}
-                                filters={folderFieldsFilters}
+                                moduleKey="custom-fields"
+                                filters={{ ...folderFieldsFilters, custom_folder_id: selectedFolder.id }}
                             />
                         </>
                     ) : (
@@ -639,7 +639,7 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFoldersData)}
-                                moduleKey="custom-fields-folders"
+                                moduleKey="custom-fields"
                                 filters={filters}
                             />
                         </>
@@ -673,7 +673,7 @@ export function CustomFieldsList() {
                             }
                         }}
                         onPageData={handleDataLoad(setFieldsData)}
-                        moduleKey="custom-fields-deleted"
+                        moduleKey="custom-fields"
                         filters={filters}
                     />
                 </TabsContent>
@@ -687,6 +687,7 @@ export function CustomFieldsList() {
             <AddFieldDialog
                 open={showAddFieldDialog}
                 onOpenChange={setShowAddFieldDialog}
+                selectedFolder={selectedFolder || undefined}
             />
 
             {/* Add Folder Dialog */}
