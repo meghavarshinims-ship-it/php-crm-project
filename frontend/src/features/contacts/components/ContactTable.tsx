@@ -103,7 +103,7 @@ export default function ContactTable() {
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [sorting, setSorting] = useState({
         sortBy: 'created_at',
-        sortOrder: 'asc',
+        sortOrder: 'desc',
     });
     const searchedValue = useContactStore(state => state.searchedValue)
     const industryType = usePermissionStore((state) => state.industryType)

@@ -323,7 +323,8 @@ class EmployeeResource extends JsonResource
         return [
             'id' => $this->id,
             'first_name' => $fullName,
-            // 'email' => $this->work_email,
+            "profile_picture" => $this->profile_picture,
+             // 'email' => $this->work_email,
         ];
     }
 }
