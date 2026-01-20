@@ -17,9 +17,12 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/SequenceRichTextEditor";
-import { createEditedtemplate, getEmailTemplates, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
+import { createEditedtemplate, fetchTags, getEmailTemplates, getTempletById, getWhatsupTemplates, updateExistingtemplate } from "@/api/sequenceApi";
 import RichTextEditor from "@/components/commonTextEditorToolbar/editTemplateEditor"
 import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
+import { MultiSelect } from "../../sequenceMultiSelect";
+
+
 
 
 
@@ -54,6 +57,7 @@ export interface SequenceFormData {
   id?: number;
   templates: string;
   whatsapp_template_id: number | null
+  tag_id: string[]
 }
 
 
@@ -126,6 +130,7 @@ interface AddSequenceProps {
   onSave?: (data: FullSequenceData) => void;
   editData?: Partial<SequenceFormData> | null;
   index?: number;
+  selectedTrigger?: any
 }
 
 
@@ -212,6 +217,7 @@ function EditTemplateDialog({
       email_template_folder_id: template.email_template_folder_id || 1,
       use_default_header: template.use_default_header ?? true,
       use_default_footer: template.use_default_footer ?? true,
+      // tag_id:template.tag_id ||[]
     };
 
 
@@ -246,6 +252,9 @@ function EditTemplateDialog({
   };
   const { t } = useTranslation();
 
+
+
+
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
@@ -272,7 +281,7 @@ function EditTemplateDialog({
                   <RichTextEditor
                     value={html}
                     onChange={(val) => setHtml(val)}
-                    placeholder=  {t("placeholders.plan_description")}
+                    placeholder={t("placeholders.plan_description")}
                     error={false}
                   />
                 </div>
@@ -300,7 +309,9 @@ export default function AddSequence({
   onSave,
   editData,
   index,
+  selectedTrigger
 }: AddSequenceProps) {
+  console.log("editData========", selectedTrigger[0].name)
   const [errors, setErrors] = useState<Record<string, string>>({});
   const textRef = useRef<HTMLDivElement | null>(null);
   const [attachedFileData, setAttachedFileData] = useState<File[]>([]);
@@ -319,9 +330,17 @@ export default function AddSequence({
   const [whatsappTemplates, setWhatsappTemplates] = useState<WhatsAppTemplate[]>([]);
   const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
   const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
+  const [tags, setTags] = useState<any[]>([]);
 
 
- 
+
+
+
+
+
+
+
+
 
 
 
@@ -343,7 +362,8 @@ export default function AddSequence({
     step_type: "",
     step_order: 1,
     templates: "",
-    whatsapp_template_id: null
+    whatsapp_template_id: null,
+    tag_id: []
   });
   const isEmailStep = formData.step_type === "sendEmail";
 
@@ -483,42 +503,47 @@ export default function AddSequence({
 
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
-    fetchTemplates();
-    // const fetchTemplate = async (templateId: number) => {
-    //   try {
-    //     const data = await getTempletById(templateId);
-    //     if (data) {
-    //       setTemplateData(data);
-    //       setFormData((prev) => ({ ...prev }));
-    //     }
-    //   } catch (err) {
-    //     console.error("❌ Error fetching template by ID:", err);
-    //     setTemplateData(null);
-    //   }
-    // };
+    const controller = new AbortController();
 
+    // 1️⃣ Fetch templates (runs when modal opens)
+    if (open) {
+      fetchTemplates();
+    }
 
+    // 2️⃣ Fetch tags (only once or when open)
+    fetchTags(1, "", "en").then((response) => {
+      const mapped: any[] = response.data.map((tag: any) => ({
+        label: tag.name,
+        value: String(tag.id),
+      }));
+      setTags(mapped);
+    });
 
-
-  //  console.log("editData=======",editData)
-
+    // 3️⃣ Handle EDIT mode
     if (editData && open) {
+      const templateValue = editData.template_id
+        ? String(editData.template_id)
+        : String(editData.whatsapp_template_id);
+
       setFormData((prev) => ({
         ...prev,
         ...editData,
-        template: editData.template_id ? String(editData.template_id) : String(editData.whatsapp_template_id)
+        template: templateValue,
+
+        // ✅ IMPORTANT FIX
+        tag_id: Array.isArray(editData.tag_id)
+          ? editData.tag_id.map(String)
+          : [],
       }));
-      console.log("formData===",formData)
 
+      // ⚠️ Don't rely on formData immediately after setFormData
+      if (templateValue) {
+        setPreviewtext("template", templateValue);
+      }
+    }
 
-      if (formData.template) {
-        
-      setPreviewtext("template",formData.template)
-      } 
-      // else {
-      //   setTemplateData(null);
-      // }
-    } else if (!editData && open) {
+    // 4️⃣ Handle ADD mode (reset form)
+    if (!editData && open) {
       setFormData({
         actionName: "",
         fromName: "",
@@ -534,14 +559,21 @@ export default function AddSequence({
         step_type: "",
         step_order: (index ?? 0) + 1,
         templates: "",
-        whatsapp_template_id: null
+        whatsapp_template_id: null,
+        tag_id: []
+
       });
+
       setShowCc(null);
       setShowBcc(null);
       setErrors({});
       setTemplateData(null);
     }
-  }, [open]);
+
+    return () => controller.abort();
+  }, [open, editData]);
+
+
 
 
   const handleEmailListChange = (key: "cc" | "bcc", value: string) => {
@@ -569,14 +601,14 @@ export default function AddSequence({
 
 
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
-    console.log("field========", field,value)
+    console.log("field========", field, value)
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
-    setPreviewtext(field,value)
-    
+    setPreviewtext(field, value)
+
   };
 
-  function setPreviewtext(field:any,value:any){
+  function setPreviewtext(field: any, value: any) {
     switch (formData.step_type) {
       case 'sendEmail':
         setSelectedTemplateType('email');
@@ -773,9 +805,10 @@ export default function AddSequence({
         id: formData.id ?? Date.now(),
         finalText: finalContent,
         customContent: formData.customContent,
+        tag_id: formData.tag_id
       };
 
-      console.log("finalContent=======", finalContent)
+      console.log("finalContent=======", fullData)
 
 
       if (onSave) onSave(fullData);
@@ -821,6 +854,10 @@ export default function AddSequence({
           : "&nbsp;";
     }
   }, [templateData]);
+
+
+
+
 
   return (
     <>
@@ -885,6 +922,31 @@ export default function AddSequence({
                   />
                   {errors.actionName && <p className="text-red-500 text-xs mt-1">{errors.actionName}</p>}
                 </div>
+
+                {selectedTrigger?.[0]?.name === "Add Contact Tag" && (
+                  <div>
+                    {/* show this content only */}
+                    <label className="text-sm font-medium mb-1 block">
+                      Tags <span className="text-red-500">*</span>
+                    </label>
+
+                    <MultiSelect
+                      options={tags}
+                      value={formData.tag_id}
+                      onChange={(values) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          tag_id: values,
+                        }))
+                      }
+                      placeholder="Select tags"
+                    />
+                  </div>
+                )}
+
+
+
+
 
 
                 {/* From Name */}
@@ -1180,7 +1242,7 @@ export default function AddSequence({
 
                     <div className="text-xs text-gray-600">
                       <p>
-                      {t("sequence.label_created_on")}:{" "}
+                        {t("sequence.label_created_on")}:{" "}
                         <span className="font-medium">
                           {templateData?.created_at
                             ? templateData.created_at.split("T")[0]

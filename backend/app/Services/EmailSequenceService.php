@@ -19,6 +19,8 @@ use App\Helpers\DynamicTranslator;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Employee;
 use OwenIt\Auditing\Models\Audit;
+use App\Http\Resources\TagResource;
+
 
 use Exception;
 class EmailSequenceService
@@ -74,6 +76,9 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
+            ->with([
+                'tags'                
+            ])
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
@@ -434,10 +439,11 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
-                    'tags' => $step->tags,
+                    'tags' => TagResource::collection($step->tags),
                 ];
             })
             ->values();
+            // dd($formattedSteps);
         $treeData = [
             'id' => $sequence->id,
             'name' => $sequence->name ?? 'Default Trigger',

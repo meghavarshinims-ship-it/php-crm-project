@@ -132,13 +132,14 @@ class EmailSequenceController extends Controller
     public function show($id, $type = 'full')
     {
         $sequence = EmailSequence::showType($type)->findOrFail($id);
+        // dd($sequence->sequencesstep);
         $responseData = [
             'type' => strtolower($type),
             'data' => new EmailSequenceResource($sequence),
             'success' => true,
-        ];
+        ];        
         if (strtolower($type) === 'sequencestep') {
-            $responseData['tree_data'] = $this->emailSequenceService->formatSequenceSteps($sequence);
+            $responseData['data'] = $this->emailSequenceService->formatSequenceSteps($sequence);
         } elseif (strtolower($type) === 'sequencetabel') {
             $responseData['data'] = $this->emailSequenceService->formatSequencetable($responseData);
         }
