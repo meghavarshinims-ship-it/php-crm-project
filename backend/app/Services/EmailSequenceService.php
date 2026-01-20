@@ -194,8 +194,8 @@ class EmailSequenceService
             // --- Sent Limit Check ---
             if ($this->isDailyLimitReached($data, $step)) {
                 // Reschedule current step for tomorrow
-                $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
-                $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
                 continue;
             }
 
@@ -330,8 +330,8 @@ class EmailSequenceService
                 // --- Sent Limit Check ---
                 if ($this->isDailyLimitReached($data, $step)) {
                     // Reschedule current step for tomorrow
-                    $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
-                    $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                    // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                    // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
                     continue;
                 }
 
