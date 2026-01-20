@@ -428,7 +428,8 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
-        $sequence->load('sequencesstep.tags');
+        
+        $sequence->load(['sequencesstep.tags', 'sequencesstep.whatsappTemplate']);
         
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
@@ -453,6 +454,7 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
+                    'whatsapp_template' => $step->whatsappTemplate,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })
