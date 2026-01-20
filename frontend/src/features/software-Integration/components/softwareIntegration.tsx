@@ -26,6 +26,16 @@ import { WabaSelectionModal } from "../components/WabaSelectionModal"
 import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
 import { getSendGridDetails } from "@/api/sendgrid"
 import { useTranslation } from "react-i18next"
+import { SiGooglemeet } from "react-icons/si"
+import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { ChevronDown, Link2 } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
+import AccountList, { Account } from "@/features/email/AccountList"
+import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
+import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -59,7 +69,7 @@ export default function WhatsAppConnect() {
     const [connecting, setConnecting] = useState(false)
     const [disconnecting, setDisconnecting] = useState(false)
     const [credentials, setCredentials] = useState<WhatsAppCredentials | null>(null)
-    
+
     const [availableWabaAccounts, setAvailableWabaAccounts] = useState<WhatsAppWabaAccount[]>([])
     const [showWabaSelection, setShowWabaSelection] = useState(false)
     const [facebookResponse, setFacebookResponse] = useState<any>(null)
@@ -96,7 +106,7 @@ export default function WhatsAppConnect() {
     const checkConnectionStatus = async () => {
         try {
             setLoading(true)
-            
+
             const statusData = await getWhatsAppStatus()
             setIsConnected(statusData.connected)
             if (statusData.credentials) {
@@ -107,7 +117,7 @@ export default function WhatsAppConnect() {
                 try {
                     const wabaData = await getStoredWabaAccounts()
                     console.log('WABA Data:', wabaData)
-                    
+
                     if (wabaData.data?.selected_waba) {
                         setSelectedWaba(wabaData.data.selected_waba)
                     }
@@ -185,7 +195,7 @@ export default function WhatsAppConnect() {
         try {
             setConnecting(true)
             setShowWabaSelection(false)
-            
+
             await selectWabaWithCredentials(facebookResponse, selectedWaba)
         } catch (error: any) {
             console.error('Error selecting WABA:', error)
@@ -205,7 +215,7 @@ export default function WhatsAppConnect() {
     const handleSwitchWaba = async () => {
         try {
             setConnecting(true)
-            
+
             const wabaResponse = await getAvailableWabaAccounts({
                 access_token: credentials?.access_token || '',
                 user_id: credentials?.facebook_user_id || ''
@@ -251,20 +261,20 @@ export default function WhatsAppConnect() {
             const result = await selectWabaAccount(payload)
 
             if (result.code === 200) {
-                toast.success(t('integrations.whatsapp.messages.connected_successfully'), { 
+                toast.success(t('integrations.whatsapp.messages.connected_successfully'), {
                     description: t('integrations.whatsapp.messages.connected_to', { businessName: wabaAccount.business_name }),
-                    duration: 3000 
+                    duration: 3000
                 })
-                
+
                 useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
                 setIsConnected(true)
                 setSelectedWaba(wabaAccount)
                 setConnecting(false)
-                
+
                 setTimeout(() => {
                     checkConnectionStatus()
                 }, 1000)
-                
+
             } else {
                 throw new Error(result.message || t('integrations.whatsapp.errors.failed_to_connect'))
             }
@@ -363,7 +373,7 @@ export function TwilioConnect() {
     const handleConnect = (value: boolean) => {
         setOpen(value)
     }
-    
+
     const fetchTwilioDetails = async () => {
         try {
             const twilioDetails = await getTwilioDetails()
@@ -422,14 +432,14 @@ export function TwilioConnect() {
                 isDisconnecting={isDisconnecting}
                 expiryDate={''}
             />
-            <ConnectTwilio 
-                configData={config} 
-                open={open} 
-                setOpen={handleConnect} 
-                setViewOpen={setViewOpen} 
-                openView={viewOpen} 
-                setConnecting={setConnecting} 
-                setDisconnecting={setDisconnecting} 
+            <ConnectTwilio
+                configData={config}
+                open={open}
+                setOpen={handleConnect}
+                setViewOpen={setViewOpen}
+                openView={viewOpen}
+                setConnecting={setConnecting}
+                setDisconnecting={setDisconnecting}
             />
         </>
     )
@@ -667,5 +677,206 @@ export function SendGridConnect() {
                 setDisconnecting={setDisconnecting}
             />
         </>
+    )
+}
+
+export function GoogleMeetConnect() {
+    const { t } = useTranslation()
+    const [accounts, setAccounts] = useState<Account[]>([])
+    const [loading, setLoading] = useState(true)
+    const [connecting, setConnecting] = useState(false)
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+    const [disconnectLoading, setDisconnectLoading] = useState(false)
+    const [signOutAllOpen, setSignOutAllOpen] = useState(false)
+    const [signOutAllLoading, setSignOutAllLoading] = useState(false)
+    const [switching, _setSwitching] = useState(false)
+
+    const hasAccounts = accounts.length > 0
+    const activeAccount = accounts.find(acc => acc.isActive === 1)
+
+    const fetchAccounts = async () => {
+        try {
+            const data = await getGoogleCalendarAccounts()
+            // Map GoogleCalendarAccount to Account interface
+            const formatted: Account[] = data.map((acc: GoogleCalendarAccount) => ({
+                id: acc.id,
+                name: acc.name || acc.email, // Fallback to email if name is null
+                email: acc.email,
+                image: acc.image,
+                isActive: acc.isActive,
+            }))
+            setAccounts(formatted)
+        } catch (error) {
+            console.error("Failed to fetch Google Meet accounts", error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        fetchAccounts()
+
+        const handleMessage = (event: MessageEvent) => {
+            if (event.data === 'google_calendar_connected') {
+                // Refresh accounts on success message
+                fetchAccounts()
+            }
+        }
+
+        window.addEventListener('message', handleMessage)
+
+        return () => {
+            window.removeEventListener('message', handleMessage)
+        }
+    }, [])
+
+    const handleConnect = async () => {
+        setConnecting(true)
+        try {
+            const response = await createGoogleCalendarIntegration()
+            if (response) {
+                const url = response.url || response
+                window.open(url, '_blank')
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.connection_failed') || 'Connection failed')
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    const handleDisconnect = async () => {
+        if (!selectedAccount) return
+
+        try {
+            setDisconnectLoading(true)
+            await disconnectGoogleCalendarAccount(selectedAccount.id)
+            toast.success(t('integrations.disconnected_successfully') || 'Account disconnected')
+            setConfirmOpen(false)
+            setSelectedAccount(null)
+            await fetchAccounts()
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.disconnection_failed') || 'Disconnection failed')
+        } finally {
+            setDisconnectLoading(false)
+        }
+    }
+
+    const handleSignOutAll = async () => {
+        try {
+            setSignOutAllLoading(true)
+            await disconnectAllGoogleCalendarAccounts()
+            setAccounts([])
+            setSignOutAllOpen(false)
+            toast.success(t('integrations.disconnected_all_successfully') || 'Signed out from all accounts')
+        } catch (error) {
+            console.error(error)
+            toast.error(t('integrations.disconnection_failed') || 'Failed to sign out all')
+        } finally {
+            setSignOutAllLoading(false)
+        }
+    }
+
+    return (
+        <div className="flex items-left justify-left">
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
+                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
+                    <div className="relative mb-4">
+                        <div className="text-blue-500 p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center bg-white border border-blue-100">
+                            <SiGooglemeet size={40} />
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl font-semibold ">Google Meet</h2>
+                        <p className="text-gray-600 text-sm leading-relaxed mt-1">
+                            {activeAccount
+                                ? t('software_integration.connected_to', { account: activeAccount.email })
+                                : "Connect your Google Meet account to schedule meetings seamlessly."}
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <div className="flex items-center justify-between gap-3">
+                        {/* CONNECT BUTTON (when no accounts) */}
+                        {!hasAccounts && (
+                            <Button
+                                onClick={handleConnect}
+                                disabled={loading || connecting}
+                                className="font-medium py-2 rounded-md bg-background hover:bg-blue-700 text-black hover:text-white"
+                            >
+                                <Link2 className="w-5 h-5 mr-2" />
+                                {loading
+                                    ? t("software_integration.checking")
+                                    : connecting
+                                        ? t("software_integration.connecting")
+                                        : t("software_integration.connect")}
+                            </Button>
+                        )}
+
+                        {/* MANAGE ACCOUNTS (when has accounts) */}
+                        {hasAccounts && (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        disabled={switching}
+                                        className="flex items-center gap-2"
+                                    >
+                                        {switching
+                                            ? t("software_integration.gmail_outlook.switching")
+                                            : t("software_integration.gmail_outlook.manage_account") || "Manage Accounts"}
+                                        <ChevronDown className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
+
+                                <PopoverContent align="start" className="p-0 w-[400px] rounded-xl">
+                                    {loading ? (
+                                        <AccountListSkeleton />
+                                    ) : (
+                                        <AccountList
+                                            accounts={accounts}
+                                            // No activate logic specified for GMeet, keeping empty or toast
+                                            onActivate={async (acc) => {
+                                                toast.success(`Account ${acc.email} is active`)
+                                            }}
+                                            onDisconnect={(acc) => {
+                                                setSelectedAccount(acc)
+                                                setConfirmOpen(true)
+                                            }}
+                                            onAddAccount={handleConnect}
+                                            onSignOutAll={() => setSignOutAllOpen(true)}
+                                        />
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                        )}
+                    </div>
+
+                    <DisconnectConfirmDialog
+                        open={confirmOpen}
+                        email={selectedAccount?.email ?? null}
+                        loading={disconnectLoading}
+                        onCancel={() => {
+                            setConfirmOpen(false)
+                            setSelectedAccount(null)
+                        }}
+                        onConfirm={handleDisconnect}
+                    />
+
+                    <SignOutAllConfirmDialog
+                        open={signOutAllOpen}
+                        loading={signOutAllLoading}
+                        onCancel={() => setSignOutAllOpen(false)}
+                        onConfirm={handleSignOutAll}
+                    />
+
+                </CardContent>
+            </Card>
+        </div>
     )
 }
