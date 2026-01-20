@@ -248,7 +248,16 @@ class GoogleCalendarController extends Controller
 
             // Create Event
             $service = new \Google\Service\Calendar($client);
-            $event = new \Google\Service\Calendar\Event([
+            
+            // Prepare attendees if provided
+            $attendees = [];
+            if ($request->has('attendees') && is_array($request->attendees)) {
+                foreach ($request->attendees as $attendee) {
+                    $attendees[] = ['email' => $attendee];
+                }
+            }
+            
+            $eventData = [
                 'summary' => $request->summary,
                 'description' => $request->description ?? '',
                 'start' => ['dateTime' => \Carbon\Carbon::parse($request->start_time)->toIso8601String()],
@@ -259,7 +268,14 @@ class GoogleCalendarController extends Controller
                         'conferenceSolutionKey' => ['type' => 'hangoutsMeet']
                     ]
                 ]
-            ]);
+            ];
+            
+            // Add attendees if provided
+            if (!empty($attendees)) {
+                $eventData['attendees'] = $attendees;
+            }
+            
+            $event = new \Google\Service\Calendar\Event($eventData);
 
             $calendarId = 'primary';
             $event = $service->events->insert($calendarId, $event, ['conferenceDataVersion' => 1]);
@@ -331,5 +347,176 @@ class GoogleCalendarController extends Controller
         $integration->delete();
 
         return response()->json(['message' => 'Disconnected successfully']);
+    }
+
+    /**
+     * List User's Calendars
+     */
+    public function listCalendars()
+    {
+        $integration = Integration::where('provider', 'google_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->first();
+
+        if (!$integration) {
+            return response()->json(['error' => 'Google Calendar not connected'], 400);
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $client = $this->getClient();
+            $client->setAccessToken($data);
+
+            // Refresh if expired
+            if ($client->isAccessTokenExpired()) {
+                $refreshToken = $data['refresh_token'] ?? null;
+                if ($refreshToken) {
+                    $newToken = $client->fetchAccessTokenWithRefreshToken($refreshToken);
+                    if (isset($newToken['error'])) {
+                        return response()->json(['error' => 'Token expired and refresh failed'], 401);
+                    }
+                    $data['access_token'] = $newToken['access_token'];
+                    $data['expires_in'] = $newToken['expires_in'];
+                    $data['created'] = time();
+                    $integration->value = Crypt::encryptString(json_encode($data));
+                    $integration->save();
+                } else {
+                    return response()->json(['error' => 'Token expired'], 401);
+                }
+            }
+
+            $service = new \Google\Service\Calendar($client);
+            $calendarList = $service->calendarList->listCalendarList();
+
+            $calendars = [];
+            foreach ($calendarList->getItems() as $calendar) {
+                $calendars[] = [
+                    'id' => $calendar->getId(),
+                    'summary' => $calendar->getSummary(),
+                    'description' => $calendar->getDescription(),
+                    'time_zone' => $calendar->getTimeZone(),
+                    'primary' => $calendar->getPrimary() ?? false,
+                    'access_role' => $calendar->getAccessRole(),
+                ];
+            }
+
+            return response()->json([
+                'calendars' => $calendars,
+                'count' => count($calendars)
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('List Calendars Failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to list calendars: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * List Upcoming Events/Meetings
+     */
+    public function listEvents(Request $request)
+    {
+        $integration = Integration::where('provider', 'google_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->first();
+
+        if (!$integration) {
+            return response()->json(['error' => 'Google Calendar not connected'], 400);
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $client = $this->getClient();
+            $client->setAccessToken($data);
+
+            // Refresh if expired
+            if ($client->isAccessTokenExpired()) {
+                $refreshToken = $data['refresh_token'] ?? null;
+                if ($refreshToken) {
+                    $newToken = $client->fetchAccessTokenWithRefreshToken($refreshToken);
+                    if (isset($newToken['error'])) {
+                        return response()->json(['error' => 'Token expired and refresh failed'], 401);
+                    }
+                    $data['access_token'] = $newToken['access_token'];
+                    $data['expires_in'] = $newToken['expires_in'];
+                    $data['created'] = time();
+                    $integration->value = Crypt::encryptString(json_encode($data));
+                    $integration->save();
+                } else {
+                    return response()->json(['error' => 'Token expired'], 401);
+                }
+            }
+
+            $service = new \Google\Service\Calendar($client);
+            
+            // Get parameters
+            $calendarId = $request->input('calendar_id', 'primary');
+            $maxResults = $request->input('max_results', 10);
+            $timeMin = $request->input('time_min', now()->toIso8601String());
+            $timeMax = $request->input('time_max');
+
+            $optParams = [
+                'maxResults' => $maxResults,
+                'orderBy' => 'startTime',
+                'singleEvents' => true,
+                'timeMin' => $timeMin,
+            ];
+
+            if ($timeMax) {
+                $optParams['timeMax'] = \Carbon\Carbon::parse($timeMax)->toIso8601String();
+            }
+
+            $events = $service->events->listEvents($calendarId, $optParams);
+
+            $eventList = [];
+            foreach ($events->getItems() as $event) {
+                $start = $event->start->dateTime ?: $event->start->date;
+                $end = $event->end->dateTime ?: $event->end->date;
+                
+                $attendees = [];
+                if ($event->getAttendees()) {
+                    foreach ($event->getAttendees() as $attendee) {
+                        $attendees[] = [
+                            'email' => $attendee->getEmail(),
+                            'display_name' => $attendee->getDisplayName(),
+                            'response_status' => $attendee->getResponseStatus(),
+                        ];
+                    }
+                }
+
+                $eventList[] = [
+                    'id' => $event->getId(),
+                    'summary' => $event->getSummary(),
+                    'description' => $event->getDescription(),
+                    'start' => $start,
+                    'end' => $end,
+                    'status' => $event->getStatus(),
+                    'html_link' => $event->getHtmlLink(),
+                    'hangout_link' => $event->getHangoutLink(),
+                    'meet_link' => $event->getHangoutLink(), // Alias for consistency
+                    'attendees' => $attendees,
+                    'creator' => [
+                        'email' => $event->getCreator()->getEmail(),
+                        'display_name' => $event->getCreator()->getDisplayName(),
+                    ],
+                    'organizer' => [
+                        'email' => $event->getOrganizer()->getEmail(),
+                        'display_name' => $event->getOrganizer()->getDisplayName(),
+                    ],
+                ];
+            }
+
+            return response()->json([
+                'events' => $eventList,
+                'count' => count($eventList),
+                'calendar_id' => $calendarId
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('List Events Failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to list events: ' . $e->getMessage()], 500);
+        }
     }
 }
