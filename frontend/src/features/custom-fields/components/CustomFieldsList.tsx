@@ -687,6 +687,7 @@ export function CustomFieldsList() {
             <AddFieldDialog
                 open={showAddFieldDialog}
                 onOpenChange={setShowAddFieldDialog}
+                selectedFolder={selectedFolder || undefined}
             />
 
             {/* Add Folder Dialog */}

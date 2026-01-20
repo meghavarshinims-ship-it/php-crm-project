@@ -1,5 +1,5 @@
 // src/features/custom-fields/components/dialogs/AddFieldDialog.tsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -24,6 +24,7 @@ import { CreateFieldDto, FieldType, FieldOption, CreateFolderFieldDto, Folder } 
 import { useCustomFieldMutations } from '../../hooks/useCustomFieldMutations';
 import { useFolders } from '../../hooks/useFolders';
 import { Plus, GripVertical, Trash2 } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface AddFieldDialogProps {
   open: boolean;
@@ -35,7 +36,7 @@ interface ExtendedCreateFieldDto extends CreateFieldDto {
   deletable?: boolean;
 }
 
-export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
+export function AddFieldDialog({ open, onOpenChange, selectedFolder }: AddFieldDialogProps) {
   const { t } = useTranslation();
   const { create } = useCustomFieldMutations();
   const [isAddFolderOpen, setAddFolderOpen] = useState(false);
@@ -53,6 +54,13 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
       field_type: 'single_line'
     }
   });
+
+  useEffect(() => {
+    if (open && selectedFolder) {
+      setValue('object', selectedFolder.type);
+      setValue('folder_id', String(selectedFolder.id));
+    }
+  }, [open, selectedFolder, setValue]);
 
   const selectedType = watch('field_type');
   const selectedObject = watch('object');
@@ -174,7 +182,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
           {/* Object Selection */}
           <div className="space-y-2">
             <Label htmlFor="object">{t('custom_fields.form.object')} <span className='text-destructive'>*</span></Label>
-            <Select onValueChange={(v) => setValue('object', v)}>
+            <Select value={selectedObject} onValueChange={(v) => setValue('object', v)}>
               <SelectTrigger id="object" className='w-full'>
                 <SelectValue placeholder={t('custom_fields.form.object_placeholder')} />
               </SelectTrigger>
@@ -205,6 +213,7 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
               </Button>
             </div>
             <Select
+              value={watch('folder_id')}
               disabled={!selectedObject}
               onValueChange={(v) => setValue('folder_id', v)}
             >
@@ -232,6 +241,21 @@ export function AddFieldDialog({ open, onOpenChange }: AddFieldDialogProps) {
               placeholder={t('custom_fields.form.placeholder_placeholder')}
               {...register('placeholder')}
             />
+          </div>
+
+          {/* Mandatory Checkbox */}
+          <div className="flex items-center space-x-2 py-2">
+            <Checkbox
+              id="is_required"
+              checked={watch('is_required')}
+              onCheckedChange={(checked) => setValue('is_required', !!checked)}
+            />
+            <Label
+              htmlFor="is_required"
+              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+            >
+              {t('custom_fields.form.is_required', { defaultValue: 'Mandatory Field' })}
+            </Label>
           </div>
 
           {/* Options (for dropdown, radio, etc.) */}

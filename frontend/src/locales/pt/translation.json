@@ -4068,7 +4068,8 @@
       "created_on": "Criado em",
       "fields_count": "Campos",
       "select_all": "Selecionar tudo",
-      "select_row": "Selecionar linha"
+      "select_row": "Selecionar linha",
+      "mandatory": "Obrigatório"
     },
     "dialog": {
       "new_field": "Novo Campo Personalizado",
