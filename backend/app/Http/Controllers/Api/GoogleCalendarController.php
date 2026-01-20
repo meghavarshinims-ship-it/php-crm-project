@@ -31,13 +31,19 @@ class GoogleCalendarController extends Controller
     /**
      * Step 4: OAuth Redirect Endpoint
      */
-    public function redirect()
+    public function redirect(Request $request)
     {
         $client = $this->getClient();
         
-        // State to prevent CSRF and pass context
+        // Extract tenant identifier from request
+        $tenantIdentifier = $request->attributes->get('requestIdentifier') 
+                         ?? $request->header('x-tenant') 
+                         ?? $request->query('tenantname');
+        
+        // State to prevent CSRF and pass context (including tenant for callback)
         $state = base64_encode(json_encode([
             'user_id' => auth()->id(),
+            'tenant'  => $tenantIdentifier,
             'nonce'   => bin2hex(random_bytes(16))
         ]));
 
@@ -62,6 +68,52 @@ class GoogleCalendarController extends Controller
 
             // Decode state (In production, verify nonce from session/cache)
             $stateData = json_decode(base64_decode($state), true);
+            $userId = $stateData['user_id'];
+            $tenantIdentifier = $stateData['tenant'] ?? null;
+            
+            // CRITICAL: Reconnect to the correct tenant database before any Integration queries
+            if ($tenantIdentifier) {
+                Log::info('Google Calendar Callback: Reconnecting to tenant', ['tenant' => $tenantIdentifier]);
+                
+                $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
+                
+                if ($company) {
+                    \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                    \Illuminate\Support\Facades\DB::purge('tenant');
+                    \Illuminate\Support\Facades\DB::reconnect('tenant');
+                    Log::info('Google Calendar Callback: Successfully reconnected to tenant database', ['database' => $company->database_name]);
+                } else {
+                    Log::error('Google Calendar Callback: Tenant not found', ['tenant' => $tenantIdentifier]);
+                    return response()->json(['error' => 'Tenant not found'], 400);
+                }
+            } else {
+                Log::warning('Google Calendar Callback: No tenant identifier in state, attempting fallback');
+                
+                // Fallback 1: Try default tenant from env
+                $defaultTenant = env('DEFAULT_TENANT');
+                if ($defaultTenant) {
+                    $company = \App\Models\Company::where('identifier', $defaultTenant)->first();
+                    if ($company) {
+                        \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                        \Illuminate\Support\Facades\DB::purge('tenant');
+                        \Illuminate\Support\Facades\DB::reconnect('tenant');
+                        Log::info('Google Calendar Callback: Using default tenant', ['tenant' => $defaultTenant, 'database' => $company->database_name]);
+                    }
+                } else {
+                    // Fallback 2: Use first available company
+                    $company = \App\Models\Company::first();
+                    if ($company) {
+                        \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                        \Illuminate\Support\Facades\DB::purge('tenant');
+                        \Illuminate\Support\Facades\DB::reconnect('tenant');
+                        Log::info('Google Calendar Callback: Using first available tenant', ['tenant' => $company->identifier, 'database' => $company->database_name]);
+                    } else {
+                        Log::error('Google Calendar Callback: No tenant available');
+                        return response()->json(['error' => 'No tenant configuration found'], 500);
+                    }
+                }
+            }
+            
             
             // Initialize Client
             $client = $this->getClient();
@@ -77,8 +129,6 @@ class GoogleCalendarController extends Controller
             $oauth2 = new \Google\Service\Oauth2($client);
             $userInfo = $oauth2->userinfo->get();
             $email = $userInfo->email;
-            
-            $userId = $stateData['user_id'];
 
             // Step 6: Token Encryption & Database Storage
             // We store the Refresh Token securely. Access tokens can be regenerated.
