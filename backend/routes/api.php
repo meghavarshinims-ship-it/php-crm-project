@@ -326,6 +326,8 @@ Route::prefix('v1')->group(function () {
             Route::get('status', [GoogleCalendarController::class, 'status']);
             Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
             Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+            Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
+            Route::get('events', [GoogleCalendarController::class, 'listEvents']);
         });
 
         Route::prefix('outlook-calendar')->group(function () {
