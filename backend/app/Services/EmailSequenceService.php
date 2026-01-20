@@ -76,6 +76,9 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
+            ->with([
+                'tags'                
+            ])
             ->orderByRaw('step_order ASC')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
