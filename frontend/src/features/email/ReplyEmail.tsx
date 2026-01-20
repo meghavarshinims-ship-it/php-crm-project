@@ -75,15 +75,15 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   const [subject, setSubject] = useState("");
   const [showCcBcc, setShowCcBcc] = useState(false);
 
-  const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
+
 
   const textRef = useRef<HTMLDivElement>(null);
   const [isSending, setIsSending] = useState(false);
   // const [fromEmailLoading, setFromEmailLoading] = useState(true);
   // const [fromEmailAccounts, setFromEmailAccounts] = useState<any[]>([])
   const [fromEmail, setFromEmail] = useState<string>("");
-                      const { t } = useTranslation();
-  
+  const { t } = useTranslation();
+
 
   // Initialize reply data
   useEffect(() => {
@@ -121,24 +121,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       const quotedContent = formatQuotedEmail(originalEmail);
       textRef.current.innerHTML = `<br><br>${quotedContent}`;
     }
-    const loadContacts = async () => {
-      // setFromEmailLoading(true)         
-      try {
-        const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
-        const contactsArray = res.contacts?.data ?? [];
-        const opts: EmailOption[] = contactsArray.map((c: any) => ({
-          id: c.id,
-          value: c.email,
-          label: c.display_text || `${c.name}`,
-        }));
-        setDropdownOptions(opts);
-      } catch (err) {
-        console.error("Failed to load contact options:", err);
-      } finally {
-        // setFromEmailLoading(false)   
-      }
-    };
-    loadContacts();
+
   }, [originalEmail, replyType]);
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
@@ -192,11 +175,14 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       value: any | any[]
     ) => {
       const items = Array.isArray(value) ? value : value ? [value] : [];
-      const emails = items.map((i) => i.value).filter(Boolean);
-      const ids = items.map((i) => i.id).filter(Boolean);
 
-      emails.forEach((email) => formData.append(keyEmail, email));
-      ids.forEach((id) => formData.append(keyId, id.toString()));
+      items.forEach((item) => {
+        if (item.value) {
+          formData.append(keyEmail, item.value);
+          // Append ID if present, otherwise empty string to maintain array index alignment
+          formData.append(keyId, item.id ? item.id.toString() : "");
+        }
+      });
     };
 
     // --- Add recipients ---
@@ -353,15 +339,15 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         {/* {fromEmailLoading ? (
           <Skeleton className="h-8 w-full rounded-md" />
         ) : ( */}
-          <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
-            <span className="text-md font-medium text-gray-500 whitespace-nowrap">
-             {t("common.from")}
-            </span>
+        <div className="flex items-center gap-2 px-4 py-2 border-b w-full">
+          <span className="text-md font-medium text-gray-500 whitespace-nowrap">
+            {t("common.from")}
+          </span>
 
-            <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
-              {fromEmail}
-            </span>
-          </div>
+          <span className="bg-gray-100 px-2 py-1 rounded text-gray-800 text-sm">
+            {fromEmail}
+          </span>
+        </div>
         {/* )} */}
       </div>
 
@@ -390,22 +376,22 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
         <>
           <div className="px-4 py-2">
             <SearchableDropdown
-              options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
               placeholder={t("common.cc")}
               multiple={true}
-              onSearch={(query) => fetchContactEmails({ search: query })}
+              allowExternal={true}
+              onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
             />
           </div>
           <div className="px-4 py-2">
             <SearchableDropdown
-              options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
               placeholder={t("common.bcc")}
               multiple={true}
-              onSearch={(query) => fetchContactEmails({ search: query })}
+              allowExternal={true}
+              onSearch={(query, cursor) => fetchContactEmails({ search: query, cursor })}
             />
           </div>
         </>

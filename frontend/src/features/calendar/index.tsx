@@ -1,10 +1,26 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import CalendarManagement from './calendar-management'
+import { useSidebar } from '@/components/ui/sidebar'
 
 export default function CalendarPage() {
   const { t } = useTranslation()
+  const { setOpen } = useSidebar()
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1280) {
+        setOpen(false)
+      }
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [setOpen])
+
   return (
     <>
       <PageHeader>{t('calendar.title')}</PageHeader>
