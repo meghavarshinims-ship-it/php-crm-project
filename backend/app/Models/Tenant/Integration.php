@@ -39,6 +39,8 @@ class Integration extends Model
     const PROVIDER_TWILIO = 'twilio';
     const PROVIDER_SENDGRID = 'sendgrid';
     const PROVIDER_IMAP_SMTP = 'imap_smtp';
+    const STATUS_CONNECTED = 'connected';
+    const STATUS_DISCONNECTED = 'disconnected';
 
     /**
      * Get value by provider and key

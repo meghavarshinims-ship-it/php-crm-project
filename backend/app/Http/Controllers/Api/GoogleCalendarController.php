@@ -322,39 +322,83 @@ class GoogleCalendarController extends Controller
         ]);
     }
 
+    public function getConnectedAccounts()
+    {
+        $integrations = Integration::where('provider', 'google_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials')
+            ->orderBy('connection_order', 'asc')
+            ->get();
+
+        $accounts = $integrations->map(function ($integration) {
+            return [
+                'id' => $integration->id,
+                'email' => $integration->connected_account,
+                'name' => $integration->email_name,
+                'connected_at' => $integration->connected_at,
+                'last_sync_at' => $integration->last_sync_at,
+            ];
+        });
+
+        return response()->json([
+            'accounts' => $accounts,
+            'count' => $accounts->count()
+        ]);
+    }
+
     /**
      * Step 8: Disconnect & Revoke Logic
      */
-    public function disconnect()
+    public function disconnect(Request $request)
     {
-        $integration = Integration::where('provider', 'google_calendar')
-            ->where('master_id', auth()->id())
-            ->where('key', 'credentials')
-            ->first();
+        $integrationId = $request->query('integration_id');
 
-        if (!$integration) {
-            return response()->json(['message' => 'Not connected'], 400);
+        $query = Integration::where('provider', 'google_calendar')
+            ->where('master_id', auth()->id())
+            ->where('key', 'credentials');
+
+        // If integration_id is provided → single account
+        if ($integrationId) {
+            $query->where('id', $integrationId);
         }
 
-        // Try to revoke the token on Google side
-        try {
-            $data = json_decode(Crypt::decryptString($integration->value), true);
-            $token = $data['access_token'] ?? null;
-            
-            if ($token) {
-                Http::post('https://oauth2.googleapis.com/revoke', [
-                    'token' => $token
+        $integrations = $query->get();
+
+        if ($integrations->isEmpty()) {
+            return response()->json([
+                'message' => $integrationId
+                    ? 'Google account not found'
+                    : 'No Google accounts connected'
+            ], 404);
+        }
+
+        foreach ($integrations as $integration) {
+            try {
+                $data = json_decode(Crypt::decryptString($integration->value), true);
+
+                if (!empty($data['access_token'])) {
+                    Http::asForm()->post(
+                        'https://oauth2.googleapis.com/revoke',
+                        ['token' => $data['access_token']]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::warning('Google token revoke failed', [
+                    'integration_id' => $integration->id,
+                    'error' => $e->getMessage()
                 ]);
             }
-        } catch (\Exception $e) {
-            // Ignore revocation errors (token might be invalid already)
-            Log::warning('Google Token Revocation Failed: ' . $e->getMessage());
+
+            $integration->delete();
         }
 
-        // Delete from DB
-        $integration->delete();
-
-        return response()->json(['message' => 'Disconnected successfully']);
+        return response()->json([
+            'message' => $integrationId
+                ? 'Google account disconnected successfully'
+                : 'All Google accounts disconnected successfully',
+            'disconnected_count' => $integrations->count(),
+            'accounts' => $integrations->pluck('connected_account')
+        ]);
     }
 
     /**
