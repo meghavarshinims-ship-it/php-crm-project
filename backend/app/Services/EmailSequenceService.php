@@ -462,6 +462,7 @@ class EmailSequenceService
             'id' => $sequence->id,
             'name' => $sequence->name ?? 'Default Trigger',
             'title' => $sequence->trigger_event ?? 'Default Trigger',
+            'trigger_model' => $sequence->trigger_model,
             'sequences' => $formattedSteps,
         ];
         return $treeData;
