@@ -16,7 +16,7 @@ interface Props {
     cursor: string | null;
     setCursor: (v: string | null) => void;
     offset: number;
-    setOffset: React.Dispatch<React.SetStateAction<number>>;
+    setOffset: (offset: number | ((prev: number) => number)) => void;
     meta?: {
         per_page: number;
         next_cursor: string | null;
@@ -125,7 +125,7 @@ export function DataTableNewPagination({
                             key={page}
                             variant={page === currentPage ? "default" : "ghost"}
                             size="icon"
-                            className={`h-8 w-8 text-sm min-w-[2rem] max-w-fit mx-1 px-1 ${page === currentPage
+                            className={`h-8 w-fit text-sm min-w-[2rem] mx-1 px-2 ${page === currentPage
                                 ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
                                 : "text-[#444ce7] hover:bg-blue-50"
                                 }`}

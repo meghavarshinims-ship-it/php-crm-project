@@ -4017,7 +4017,8 @@
       "created_on": "Creado el",
       "fields_count": "Campos",
       "select_all": "Seleccionar todo",
-      "select_row": "Seleccionar fila"
+      "select_row": "Seleccionar fila",
+      "mandatory": "Obligatorio"
     },
     "dialog": {
       "new_field": "Nuevo Campo Personalizado",

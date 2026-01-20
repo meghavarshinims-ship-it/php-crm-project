@@ -11,12 +11,11 @@ import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
 import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
-import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
+import { createTag, /*getContacts, getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
-import { transformContactData } from './table'
-import { FormattedContact } from '@/types/contact'
+
 import { useTranslation } from "react-i18next";
 import {
     Tooltip,
@@ -27,21 +26,7 @@ import {
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Input } from "@/components/ui/input"
 
-export const handleSearchContact = async (value: any) => {
-    const { i18n } = useTranslation();
-    const params = new URLSearchParams()
-    params.append("search", value)
-    params.append("lang", i18n.language);
 
-    try {
-        const response = await getContacts(params)
-        const data: FormattedContact[] = transformContactData(response.data);
-        useContactStore.setState({ contacts: data })
-    } catch (error) {
-
-    }
-
-}
 export default function TableToolbar({ selectedRowsData, setSelectedRows, searchValue, setSearchValue }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
@@ -198,10 +183,12 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
     }, [tag, lastCreatedTag, t])
 
     useEffect(() => {
-        setSearchValue('')
-        handleSearchContact('')
-        handleResetFilter(setAdvancedFilters)
-    }, [clearAllFilters])
+        if (clearAllFilters === true) {
+            setSearchValue('')
+            // handleSearchContact('') // Removed redundant/illegal call
+            handleResetFilter(setAdvancedFilters)
+        }
+    }, [clearAllFilters, setSearchValue, setAdvancedFilters])
 
 
     return (
@@ -229,8 +216,8 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows, search
                         <div className="flex justify-start items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                             {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder={t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                            <MultiSelectDropdown label={t("contact.tags")} placeholder={t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                            {industryType === 'homeBuilder' && <MultiSelectDropdown label={t("contact.change_status")} placeholder={t("common.all")} options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} filterKey="Change Status" />}
+                            <MultiSelectDropdown label={t("contact.tags")} placeholder={t("common.all")} options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} filterKey="Tags" />
                             {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                             {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
 

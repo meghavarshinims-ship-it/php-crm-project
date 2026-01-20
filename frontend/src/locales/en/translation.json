@@ -4150,7 +4150,8 @@
       "created_on": "Created Date",
       "fields_count": "Fields",
       "select_all": "Select all",
-      "select_row": "Select row"
+      "select_row": "Select row",
+      "mandatory": "Mandatory"
     },
     "dialog": {
       "new_field": "New Custom Field",

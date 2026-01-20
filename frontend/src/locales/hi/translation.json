@@ -4031,7 +4031,8 @@
       "created_on": "बनाया गया",
       "fields_count": "फ़ील्ड्स",
       "select_all": "सभी चुनें",
-      "select_row": "पंक्ति चुनें"
+      "select_row": "पंक्ति चुनें",
+      "mandatory": "आवश्यक"
     },
     "dialog": {
       "new_field": "नया कस्टम फ़ील्ड",

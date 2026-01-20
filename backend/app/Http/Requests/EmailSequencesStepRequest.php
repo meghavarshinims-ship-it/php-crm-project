@@ -49,6 +49,7 @@ class EmailSequencesStepRequest extends FormRequest
             'wait_for_duration' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'execution_time' => 'nullable|date_format:H:i',
             'step_order' => 'nullable|integer|min:1',
+            'sent_limit' => 'nullable|integer|min:0',
         ];
 
         // ✅ If updating, make required fields optional

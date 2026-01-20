@@ -378,16 +378,18 @@ export default function CalendarManagement() {
           </div> */}
           {/* Only render pagination when data is loaded */}
           {!loadingCalendars && !isFetchingCalendars && listCalenderResponse?.data && (
-            <DataTableNewPagination
-              table={minimalTable as any}
-              page={currentPage}
-              setPage={(p) => setCurrentPage(p)}
-              moduleKey='calendars'
-              filters={filters}
-              fetchPage={async () => Promise.resolve([])}
-              fetchMeta={async () => Promise.resolve(null)}
-              manualPagination={listCalenderResponse as any}
-            />
+            <div className="px-3">
+              <DataTableNewPagination
+                table={minimalTable as any}
+                page={currentPage}
+                setPage={(p) => setCurrentPage(p)}
+                moduleKey='calendars'
+                filters={filters}
+                fetchPage={async () => Promise.resolve([])}
+                fetchMeta={async () => Promise.resolve(null)}
+                manualPagination={listCalenderResponse as any}
+              />
+            </div>
           )}
           {/* Show loading state for pagination */}
           {/* {(loadingCalendars || isFetchingCalendars) && (

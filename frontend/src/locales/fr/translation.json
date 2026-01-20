@@ -4094,7 +4094,8 @@
       "created_on": "Créé le",
       "fields_count": "Champs",
       "select_all": "Tout sélectionner",
-      "select_row": "Sélectionner la ligne"
+      "select_row": "Sélectionner la ligne",
+      "mandatory": "Obligatoire"
     },
     "dialog": {
       "new_field": "Nouveau Champ Personnalisé",

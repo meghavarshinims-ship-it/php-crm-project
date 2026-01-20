@@ -615,9 +615,9 @@ function UserRoleTableContentSkeleton() {
                             {role.is_protected !== 1 && (
                               <DropdownMenuItem
                                 onClick={() => handleDelete(role)}
-                                className='text-red-600 cursor-pointer font-medium data-[highlighted]:bg-red-200 data-[highlighted]:text-red-600'
+                                className='text-muted-foreground cursor-pointer font-medium data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-muted-foreground'
                               >
-                                <Trash2 className="w-5 h-5 text-red-600" />
+                                <Trash2 className="w-5 h-5 text-muted-foreground" />
                                 {t('user_role.delete')}
                               </DropdownMenuItem>
                             )}
