@@ -16,7 +16,7 @@ interface Props {
     cursor: string | null;
     setCursor: (v: string | null) => void;
     offset: number;
-    setOffset: React.Dispatch<React.SetStateAction<number>>;
+    setOffset: (offset: number | ((prev: number) => number)) => void;
     meta?: {
         per_page: number;
         next_cursor: string | null;
