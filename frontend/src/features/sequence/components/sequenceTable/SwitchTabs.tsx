@@ -74,6 +74,7 @@ interface Sequence {
     test_email?: string | null;
     step_order?: number;
     whatsapp_template_id?:any
+    tag_id?:string[]
 
 
 }
@@ -1040,7 +1041,9 @@ export default function SwitchTabs() {
                 mark_as_read: sequenceData?.mark_as_read ?? false,
                 publish_at: sequenceData?.publish_at ?? publish_at,
                 record_status: sequenceData?.record_status ?? record_status,
-                trigger_model: sequenceData?.trigger_model ?? "Contacts"
+                trigger_model: sequenceData?.trigger_model ?? "Contacts",
+                
+                
             };
 
             const finalData = {
@@ -1083,7 +1086,8 @@ export default function SwitchTabs() {
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
                 templates: seq?.template,
-                whatsapp_template_id:seq?.whatsapp_template_id
+                whatsapp_template_id:seq?.whatsapp_template_id,
+                 tag_id:seq?.tag_id
             }));
 
             // ✅ Enrich sequences with templates
@@ -1248,7 +1252,8 @@ export default function SwitchTabs() {
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
                                     publish_at: step.publish_at || false,
-                                    whatsapp_template_id:step.whatsapp_template_id||null
+                                    whatsapp_template_id:step.whatsapp_template_id||null,
+                                    tag_id:step.tag_id
 
                                 };
                             }),
@@ -1664,6 +1669,7 @@ export default function SwitchTabs() {
                             open={drawerOpen}
                             onClose={setDrawerOpen}
                             index={insertPosition ?? activeIndex}
+                           selectedTrigger={triggers} 
                             onSave={(data) =>
                                 handleSaveSequence(
                                     activeTriggerId,

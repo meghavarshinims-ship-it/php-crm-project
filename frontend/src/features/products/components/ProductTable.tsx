@@ -74,7 +74,7 @@ export default function ProductTable() {
           />
           <div className="pr-3">
             {products.length > 0 ? (
-              <CommonTable columns={columns} data={products} />
+              <CommonTable columns={columns} data={products} disableRowClick/>
             ) : (
               <Card className="text-center py-8 text-gray-500">
                 {search ? t("common.no_data_found") || "No data found" : t("common.no_data_found") || "No data found"}
