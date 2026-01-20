@@ -23,6 +23,9 @@ function AddEditEmployee({ type = 'add' }: AddEditEmployeeProps): React.ReactEle
         </p>
       </PageHeader>
       <Main className="px-4 py-4 bg-white">
+        <div className='pl-2 pr-4 pb-2 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold">{type === 'edit' ? t('employee.edit_employee') : t('employee.add_employee')} </h1>
+        </div>
         <AddNewEmployee type={type} />
       </Main>
     </EmployeesProvider>

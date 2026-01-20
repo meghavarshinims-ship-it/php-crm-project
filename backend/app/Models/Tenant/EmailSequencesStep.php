@@ -33,7 +33,8 @@ class EmailSequencesStep extends Model
         'created_by',
         'created_ip',
         'record_status',
-        'tag_id'
+        'tag_id',
+        'sent_limit'
     ];   
     public function template()
     {

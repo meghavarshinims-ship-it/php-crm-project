@@ -189,7 +189,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white">
+      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white w-[95vw]">
         <DialogClose asChild>
           <Button
             onClick={() => {
@@ -238,7 +238,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                     } ${file ? 'hidden' : ''}`}
                 >
                   <UploadCloud className="w-6 h-6 text-gray-400" />
-                  <div className="flex items-center gap-1">
+                  <div className="flex flex-wrap justify-center items-center gap-1">
                     <p className="font-medium">{t("import_export.click_upload")}</p>
                     <p className="text-gray-500">{t("import_export.drag_drop")}</p>
                   </div>
