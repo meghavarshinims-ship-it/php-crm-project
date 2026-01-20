@@ -21,8 +21,8 @@ class GoogleCalendarController extends Controller
         $client->setAccessType('offline'); // Critical for refresh token
         $client->setPrompt('consent');     // Force approval to ensure refresh token is returned
         $client->setScopes([
-            'https://www.googleapis.com/auth/calendar.events', 
-            'https://www.googleapis.com/auth/userinfo.email' // To get the connected email
+            'https://www.googleapis.com/auth/calendar.events',
+            'https://www.googleapis.com/auth/userinfo.email'
         ]);
 
         return $client;
@@ -34,22 +34,22 @@ class GoogleCalendarController extends Controller
     public function redirect(Request $request)
     {
         $client = $this->getClient();
-        
-        // Extract tenant identifier from request
-        $tenantIdentifier = $request->attributes->get('requestIdentifier') 
-                         ?? $request->header('x-tenant') 
-                         ?? $request->query('tenantname');
-        
-        // State to prevent CSRF and pass context (including tenant for callback)
-        $state = base64_encode(json_encode([
+
+        $tenantIdentifier =
+            $request->attributes->get('requestIdentifier')
+            ?? $request->header('x-tenant')
+            ?? $request->query('tenantname');
+
+        $stateData = [
             'user_id' => auth()->id(),
             'tenant'  => $tenantIdentifier,
-            'nonce'   => bin2hex(random_bytes(16))
-        ]));
+            'redirect_url' => config('app.frontend_url') . '/integrations/google/success'
+        ];
 
-        $client->setState($state);
+        // ✅ Encrypt state (Laravel-safe)
+        $client->setState(encrypt(json_encode($stateData)));
+
         $authUrl = $client->createAuthUrl();
-
         return response()->json(['url' => $authUrl]);
     }
 
@@ -67,16 +67,16 @@ class GoogleCalendarController extends Controller
             }
 
             // Decode state (In production, verify nonce from session/cache)
-            $stateData = json_decode(base64_decode($state), true);
+            $stateData = json_decode(decrypt($state), true);
             $userId = $stateData['user_id'];
             $tenantIdentifier = $stateData['tenant'] ?? null;
-            
+
             // CRITICAL: Reconnect to the correct tenant database before any Integration queries
             if ($tenantIdentifier) {
                 Log::info('Google Calendar Callback: Reconnecting to tenant', ['tenant' => $tenantIdentifier]);
-                
+
                 $company = \App\Models\Company::where('identifier', $tenantIdentifier)->first();
-                
+
                 if ($company) {
                     \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
                     \Illuminate\Support\Facades\DB::purge('tenant');
@@ -88,7 +88,7 @@ class GoogleCalendarController extends Controller
                 }
             } else {
                 Log::warning('Google Calendar Callback: No tenant identifier in state, attempting fallback');
-                
+
                 // Fallback 1: Try default tenant from env
                 $defaultTenant = env('DEFAULT_TENANT');
                 if ($defaultTenant) {
@@ -113,8 +113,8 @@ class GoogleCalendarController extends Controller
                     }
                 }
             }
-            
-            
+
+
             // Initialize Client
             $client = $this->getClient();
             $token = $client->fetchAccessTokenWithAuthCode($code);
@@ -129,12 +129,13 @@ class GoogleCalendarController extends Controller
             $oauth2 = new \Google\Service\Oauth2($client);
             $userInfo = $oauth2->userinfo->get();
             $email = $userInfo->email;
+            $userName = $userInfo->name;
 
             // Step 6: Token Encryption & Database Storage
             // We store the Refresh Token securely. Access tokens can be regenerated.
             // If the response doesn't have a refresh token (re-auth without prompt), we might miss it. 
             // That's why we use prompt='consent'.
-            
+
             $payload = [
                 'access_token'  => $token['access_token'],
                 'refresh_token' => $token['refresh_token'] ?? null, // Might be null if not returned
@@ -148,12 +149,17 @@ class GoogleCalendarController extends Controller
                     ->where('master_id', $userId)
                     ->where('key', 'credentials')
                     ->first();
-                
+
                 if ($existing) {
                     $existingDecrypted = json_decode(Crypt::decryptString($existing->value), true);
                     $payload['refresh_token'] = $existingDecrypted['refresh_token'] ?? null;
                 }
             }
+
+            $lastConnectionOrder = Integration::where('master_id', $userId)
+                ->max('connection_order');
+
+            $nextConnectionOrder = $lastConnectionOrder ? $lastConnectionOrder + 1 : 1;
 
             // Save/Update in Integration Table
             // We use 'credentials' as the key to store the full token blob
@@ -162,10 +168,13 @@ class GoogleCalendarController extends Controller
                     'provider'  => 'google_calendar',
                     'key'       => 'credentials',
                     'master_id' => $userId,
+                    'connected_account' => $email
                 ],
                 [
                     'value'             => Crypt::encryptString(json_encode($payload)),
                     'connected_account' => $email,
+                    'email_name'        => $userName,
+                    'connection_order'  => $nextConnectionOrder,
                     'status'            => 'connected',
                     'last_sync_at'      => now(),
                     'connected_at'      => now(),
@@ -178,7 +187,7 @@ class GoogleCalendarController extends Controller
             // We'll return a JSON response if this is an API-only flow, or a redirect.
             // The prompt implies a "web application", so a redirect to the UI is standard.
             // I'll grab the frontend URL from config or fallback.
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'message' => 'Google Calendar connected successfully',
@@ -187,8 +196,7 @@ class GoogleCalendarController extends Controller
             }
 
             $frontendUrl = config('app.frontend_url', 'http://localhost:3000');
-            return redirect("$frontendUrl/details/params?integration=google_calendar&status=success");
-
+            return redirect("$frontendUrl/$tenantIdentifier/integrations");
         } catch (\Exception $e) {
             Log::error('Google Calendar Callback Exception: ' . $e->getMessage());
             return response()->json(['error' => 'Internal Server Error'], 500);
@@ -242,7 +250,7 @@ class GoogleCalendarController extends Controller
                     $integration->value = Crypt::encryptString(json_encode($data));
                     $integration->save();
                 } else {
-                     return response()->json(['error' => 'Token expired and no refresh token available'], 401);
+                    return response()->json(['error' => 'Token expired and no refresh token available'], 401);
                 }
             }
 
