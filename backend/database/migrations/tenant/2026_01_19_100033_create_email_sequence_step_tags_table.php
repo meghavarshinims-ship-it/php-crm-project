@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('email_sequences_step_id');
             $table->unsignedBigInteger('tag_id');
-            // $table->timestamps();
+            $table->timestamps();
 
             $table->foreign('email_sequences_step_id', 'seq_step_fk')->references('id')->on('email_sequences_steps')->onDelete('cascade');
             $table->foreign('tag_id', 'tag_fk')->references('id')->on('tags')->onDelete('cascade');
