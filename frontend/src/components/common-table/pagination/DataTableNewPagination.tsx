@@ -51,6 +51,9 @@ export interface Props<TRow = any> {
 
     // ✅ NEW: Option to provide manual pagination data directly
     manualPagination?: MetaShape;
+
+    // ✅ NEW: Option to disable fetching
+    enabled?: boolean;
 }
 
 export function DataTableNewPagination<TRow = any>({
@@ -66,6 +69,7 @@ export function DataTableNewPagination<TRow = any>({
     filters,
     usePageMeta = false,
     manualPagination,
+    enabled = true,
 }: Props<TRow>) {
     const { t } = useTranslation();
     const [pageSize, setPageSize] = useState<number | null>(25);
@@ -75,7 +79,7 @@ export function DataTableNewPagination<TRow = any>({
         if (filters !== undefined && page !== 1) {
             setPage(1);
         }
-    }, [filters]); // Only depend on filters, not page or setPage
+    }, [JSON.stringify(filters)]); // Use stringify to compare values instead of reference
 
     // Combine filters with pageSize
     const combinedFilters = useMemo(() => {
@@ -91,7 +95,7 @@ export function DataTableNewPagination<TRow = any>({
         queryFn: () => fetchMeta ? fetchMeta(combinedFilters) : Promise.resolve(null), // ✅ Pass combinedFilters
         staleTime: 1000 * 60 * 2,
         refetchOnWindowFocus: false,
-        enabled: !!fetchMeta && !usePageMeta && !manualPagination, // ✅ Disable if using page meta or manual pagination
+        enabled: enabled && !!fetchMeta && !usePageMeta && !manualPagination, // ✅ Disable if using page meta or manual pagination
     });
 
     // fetch current page rows - ✅ Add filters and pageSize to query key
@@ -100,7 +104,7 @@ export function DataTableNewPagination<TRow = any>({
         queryFn: () => fetchPage(page, combinedFilters), // ✅ Pass combinedFilters
         staleTime: 0, // Always fetch fresh data on page change
         refetchOnWindowFocus: false,
-        enabled: !manualPagination, // Disable if manual pagination is provided
+        enabled: enabled && !manualPagination, // Disable if manual pagination is provided
     });
 
     useEffect(() => {
@@ -197,8 +201,8 @@ export function DataTableNewPagination<TRow = any>({
                         variant={p === page ? "default" : "ghost"}
                         size="icon"
                         className={`h-8 w-8 text-sm ${p === page
-                                ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
-                                : "text-[#444ce7] hover:bg-blue-50"
+                            ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
+                            : "text-[#444ce7] hover:bg-blue-50"
                             }`}
                         disabled={metaQuery.isFetching}
                         onClick={() => setPage(p)}
