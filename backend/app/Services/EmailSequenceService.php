@@ -454,7 +454,7 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
-                    'whatsapp_template' => $step->whatsappTemplate,
+                    'whatsapp_template_id' => $step->whatsapp_template_id,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })
