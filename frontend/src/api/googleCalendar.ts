@@ -39,7 +39,8 @@ export const createGoogleCalendarMeeting = async (payload: {
     summary: string,
     start_time: string,
     end_time: string,
-    description: string
+    description: string,
+    attendees?: string[]
 }, integrationId?: number) => {
     const url = integrationId 
         ? `/google-calendar/create-meeting?integration_id=${integrationId}` 

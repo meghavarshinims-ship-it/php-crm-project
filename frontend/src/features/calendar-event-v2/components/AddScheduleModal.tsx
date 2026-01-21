@@ -191,7 +191,11 @@ export default function AddScheduleModal({
         summary: title,
         start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
         end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-        description: description || ""
+        description: description || "",
+        attendees: [
+          ...externalGuests,
+          ...contacts.map((c: any) => c.email)
+        ]
       }
 
       console.log("Generating Meet Link with payload:", payload, "Account ID:", selectedGoogleAccountId)
