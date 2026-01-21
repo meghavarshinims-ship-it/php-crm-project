@@ -22,7 +22,8 @@ class Integration extends Model
         'connection_order',
         'connected_account',
         'account_identifier',
-        'email_name'
+        'email_name',
+        'is_default'
     ];
 
     protected $casts = [
@@ -39,6 +40,7 @@ class Integration extends Model
     const PROVIDER_TWILIO = 'twilio';
     const PROVIDER_SENDGRID = 'sendgrid';
     const PROVIDER_IMAP_SMTP = 'imap_smtp';
+    const PROVIDER_GOOGLE_CALENDAR = 'google_calendar';
     const STATUS_CONNECTED = 'connected';
     const STATUS_DISCONNECTED = 'disconnected';
 
@@ -294,5 +296,67 @@ class Integration extends Model
         foreach ($credentials as $key => $value) {
             self::setValueForUser(self::PROVIDER_LINKHIVE, $key, $value, $userId);
         }
+    }
+
+    /**
+     * Set an integration as default for a provider and user
+     * Automatically unsets other defaults for the same provider/user
+     */
+    public static function setAsDefault(int $integrationId, string $provider, int $userId): bool
+    {
+        try {
+            // Start transaction
+            \DB::connection('tenant')->beginTransaction();
+
+            // Unset all other defaults for this provider and user
+            self::where('provider', $provider)
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->update(['is_default' => false]);
+
+            // Set the specified integration as default
+            $updated = self::where('id', $integrationId)
+                ->where('provider', $provider)
+                ->where('master_id', $userId)
+                ->where('key', 'credentials')
+                ->update(['is_default' => true]);
+
+            \DB::connection('tenant')->commit();
+
+            return $updated > 0;
+        } catch (\Exception $e) {
+            \DB::connection('tenant')->rollBack();
+            \Log::error('Failed to set default integration', [
+                'integration_id' => $integrationId,
+                'provider' => $provider,
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+            return false;
+        }
+    }
+
+    /**
+     * Get the default integration for a provider and user
+     */
+    public static function getDefault(string $provider, int $userId)
+    {
+        return self::where('provider', $provider)
+            ->where('master_id', $userId)
+            ->where('key', 'credentials')
+            ->where('is_default', true)
+            ->first();
+    }
+
+    /**
+     * Get all connected accounts for a provider and user
+     */
+    public static function getConnectedAccounts(string $provider, int $userId)
+    {
+        return self::where('provider', $provider)
+            ->where('master_id', $userId)
+            ->where('key', 'credentials')
+            ->orderBy('connection_order', 'asc')
+            ->get();
     }
 }
