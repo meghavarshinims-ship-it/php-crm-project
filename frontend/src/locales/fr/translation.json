@@ -1617,6 +1617,21 @@
       "image_size": "La taille de l'image doit être inférieure à 2 Mo"
     }
   },
+  "schedule": {
+    "Profile": "Profil",
+    "profilePlaceholder": "Sélectionner un profil",
+    "selectTimeZone": "Sélectionner le fuseau horaire",
+    "chooseDays": "Choisir les jours",
+    "Timezone": "Fuseau horaire",
+    "Dailystarttime": "Heure de début quotidienne",
+    "Dailyendtime": "Heure de fin quotidienne",
+    "startDate": "Date de début de la campagne",
+    "endDate": "Date de fin de la campagne",
+    "selectStartDate": "Sélectionner la date de début",
+    "selectendDate": "Sélectionner la date de fin",
+    "maxEmails": "Nombre maximum d’e-mails par jour",
+    "maxLeads": "Nombre maximum de prospects par jour"
+  },
   "sequence": {
     "limit": "Limite",
     "Limitplaceholder": "Entrez la limite (1–500)",

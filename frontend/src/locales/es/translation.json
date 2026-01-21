@@ -1488,6 +1488,21 @@
       "image_size": "El tamaño de la imagen debe ser inferior a 2 MB"
     }
   },
+  "schedule": {
+    "Profile": "Perfil",
+    "profilePlaceholder": "Seleccionar perfil",
+    "selectTimeZone": "Seleccionar zona horaria",
+    "chooseDays": "Elegir días",
+    "Timezone": "Zona horaria",
+    "Dailystarttime": "Hora de inicio diaria",
+    "Dailyendtime": "Hora de finalización diaria",
+    "startDate": "Fecha de inicio de la campaña",
+    "endDate": "Fecha de finalización de la campaña",
+    "selectStartDate": "Seleccionar fecha de inicio",
+    "selectendDate": "Seleccionar fecha de finalización",
+    "maxEmails": "Correos electrónicos máximos por día",
+    "maxLeads": "Máximo de leads por día"
+  },
   "sequence": {
     "limit": "Límite",
     "Limitplaceholder": "Ingrese el límite (1–500)",

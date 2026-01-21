@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Models\Tenant\EmailMarketing;
+use App\Http\Requests\EmailMarketingRequest;
 
 class EmailMarketingController extends Controller
 {
@@ -142,6 +144,62 @@ class EmailMarketingController extends Controller
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to fetch statistics", null, $e->getMessage());
         }
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $limit = $request->get('limit', 20);
+        $campaigns = EmailMarketing::with(['timezone'])
+            ->where('record_status', 1)
+            ->when($request->search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->when($request->status, function ($query, $status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('id', 'desc')
+            ->paginate($limit);
+
+        return apiResponse(200, "Campaign schedules retrieved successfully", $campaigns);
+    }
+
+    public function store(EmailMarketingRequest $request): JsonResponse
+    {
+        try {
+            $campaign = EmailMarketing::create($request->validated());
+            return apiResponse(200, "Campaign schedule created successfully", $campaign->load('timezone'));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to create campaign schedule", null, $e->getMessage());
+        }
+    }
+
+    public function show(EmailMarketing $email_marketing): JsonResponse
+    {
+        return apiResponse(200, "Campaign schedule retrieved successfully", $email_marketing->load('timezone'));
+    }
+
+    public function update(EmailMarketingRequest $request, EmailMarketing $email_marketing): JsonResponse
+    {
+        try {
+            $email_marketing->update($request->validated());
+            return apiResponse(200, "Campaign schedule updated successfully", $email_marketing->load('timezone'));
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to update campaign schedule", null, $e->getMessage());
+        }
+    }
+
+    public function destroy(EmailMarketing $email_marketing): JsonResponse
+    {
+        $email_marketing->update(['record_status' => 0]); 
+        return apiResponse(200, "Campaign schedule deleted successfully");
+    }
+
+    public function toggleStatus(Request $request, EmailMarketing $email_marketing): JsonResponse
+    {
+        $email_marketing->update(['is_active' => $request->get('is_active', !$email_marketing->is_active)]);
+        
+        $status = $email_marketing->is_active ? 'activated' : 'deactivated';
+        return apiResponse(200, "Campaign schedule {$status} successfully", $email_marketing);
     }
     protected function getTemplateStatistics($campaigns): array
     {
