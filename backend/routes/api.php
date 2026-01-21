@@ -838,6 +838,7 @@ Route::prefix('v1')->group(function () {
 
         // Contacts Routes
         //----------------------------------
+         Route::get('/contacts/email-campaign', [ContactsController::class, 'getContactsForEmailCampaign']);
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
         Route::get('/contacts_list', [ContactsController::class, 'listContacts']);
         Route::get('/edit_contact_details/{contact}', [ContactsController::class, 'showForEdit']);
@@ -853,6 +854,7 @@ Route::prefix('v1')->group(function () {
 
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);
+       
 
         // Add Contact Documents
         //----------------------------------
@@ -1054,8 +1056,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::delete("opportunity-attachments/{opportunity}", [OpportunityAttachmentsController::class, "removeAttachments"]);
 
-        // Email Marketing Statistics
-        Route::get('/email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+        // Email Marketing
+        Route::get('email-marketing/statistics', [EmailMarketingController::class, 'getStatistics']);
+        Route::match(['post', 'put'], 'email-marketing/{email_marketing}/toggle-status', [EmailMarketingController::class, 'toggleStatus']);
+        Route::apiResource('email-marketing', EmailMarketingController::class);
 
         // Email Campaigns
         Route::apiResource('email-campaigns', EmailCampaignController::class);
@@ -1365,7 +1369,7 @@ Route::prefix('facebook')->group(function () {
     // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
     // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
+// Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);

@@ -25,7 +25,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation()
   return (
-    <div className="flex w-full items-center justify-between bg-white px-0 py-4">
+    <div className="flex w-full items-center justify-between bg-white px-0 py-4 gap-2 sm:gap-0">
       {/* Search Field */}
       <div className="relative w-full sm:w-[300px]">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
@@ -34,7 +34,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
           placeholder={t("common.search_placeholder", { defaultValue: "Search..." })}
           value={searchQuery}
           onChange={onSearch}
-          className="pl-8"
+          className="pl-8 w-[240px] sm:w-full"
         />
       </div>
 
