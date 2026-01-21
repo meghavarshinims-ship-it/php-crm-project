@@ -337,12 +337,14 @@ class GoogleCalendarController extends Controller
                 'name' => $integration->email_name,
                 'connected_at' => $integration->connected_at,
                 'last_sync_at' => $integration->last_sync_at,
+                'is_default' => (bool)$integration->is_default,
             ];
         });
 
         return response()->json([
             'accounts' => $accounts,
-            'count' => $accounts->count()
+            'count' => $accounts->count(),
+            'default_account' => $accounts->firstWhere('is_default', true)
         ]);
     }
 
@@ -570,5 +572,219 @@ class GoogleCalendarController extends Controller
             Log::error('List Events Failed: ' . $e->getMessage());
             return response()->json(['error' => 'Failed to list events: ' . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Set a Google account as default
+     */
+    public function setDefaultAccount(Request $request)
+    {
+        $request->validate([
+            'integration_id' => 'required|integer|exists:tenant.integrations,id'
+        ]);
+
+        // dd('dede');
+
+        $integrationId = $request->integration_id;
+        $userId = auth()->id();
+
+        // Verify the integration belongs to the user
+        $integration = Integration::where('id', $integrationId)
+            ->where('provider', 'google_calendar')
+            ->where('master_id', $userId)
+            ->where('key', 'credentials')
+            ->first();
+
+        // dd($integration);
+
+        if (!$integration) {
+            return response()->json([
+                'error' => 'Google account not found or does not belong to you'
+            ], 404);
+        }
+
+        $success = Integration::setAsDefault($integrationId, 'google_calendar', $userId);
+
+        if ($success) {
+            return response()->json([
+                'message' => 'Default Google account set successfully',
+                'account' => [
+                    'id' => $integration->id,
+                    'email' => $integration->connected_account,
+                    'name' => $integration->email_name,
+                    'is_default' => true
+                ]
+            ]);
+        }
+
+        return response()->json([
+            'error' => 'Failed to set default account'
+        ], 500);
+    }
+
+    /**
+     * Create meeting with advanced options using default account
+     */
+    public function createMeetingAdvanced(Request $request)
+    {
+        $request->validate([
+            'summary' => 'required|string',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
+            'description' => 'nullable|string',
+            'attendees' => 'nullable|array',
+            'attendees.*' => 'email',
+            'timezone' => 'nullable|string',
+            'color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
+            'reminders' => 'nullable|array',
+            'reminders.*.method' => 'in:email,popup',
+            'reminders.*.minutes' => 'integer|min:0'
+        ]);
+
+        $userId = auth()->id();
+
+        // Get default Google account
+        $integration = Integration::getDefault('google_calendar', $userId);
+
+        if (!$integration) {
+            return response()->json([
+                'error' => 'No default Google account selected. Please set a default account first.'
+            ], 400);
+        }
+
+        try {
+            // Decrypt token
+            $data = json_decode(Crypt::decryptString($integration->value), true);
+            $client = $this->getClient();
+            $client->setAccessToken($data);
+
+            // Refresh if expired
+            if ($client->isAccessTokenExpired()) {
+                $refreshToken = $data['refresh_token'] ?? null;
+                if ($refreshToken) {
+                    $newToken = $client->fetchAccessTokenWithRefreshToken($refreshToken);
+                    
+                    if (isset($newToken['error'])) {
+                        return response()->json(['error' => 'Token expired and refresh failed'], 401);
+                    }
+
+                    $data['access_token'] = $newToken['access_token'];
+                    $data['expires_in'] = $newToken['expires_in'];
+                    $data['created'] = time();
+                    $integration->value = Crypt::encryptString(json_encode($data));
+                    $integration->save();
+                } else {
+                    return response()->json(['error' => 'Token expired and no refresh token available'], 401);
+                }
+            }
+
+            // Create Event
+            $service = new \Google\Service\Calendar($client);
+            
+            // Prepare attendees if provided
+            $attendees = [];
+            if ($request->has('attendees') && is_array($request->attendees)) {
+                foreach ($request->attendees as $attendee) {
+                    $attendees[] = ['email' => $attendee];
+                }
+            }
+            
+            // Prepare timezone
+            $timezone = $request->timezone ?? 'UTC';
+            
+            $eventData = [
+                'summary' => $request->summary,
+                'description' => $request->description ?? '',
+                'start' => [
+                    'dateTime' => \Carbon\Carbon::parse($request->start_time, $timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'end' => [
+                    'dateTime' => \Carbon\Carbon::parse($request->end_time, $timezone)->toIso8601String(),
+                    'timeZone' => $timezone
+                ],
+                'conferenceData' => [
+                    'createRequest' => [
+                        'requestId' => uniqid(),
+                        'conferenceSolutionKey' => ['type' => 'hangoutsMeet']
+                    ]
+                ]
+            ];
+            
+            // Add attendees if provided
+            if (!empty($attendees)) {
+                $eventData['attendees'] = $attendees;
+            }
+            
+            // Add color if provided (convert hex to Google color ID)
+            if ($request->has('color')) {
+                $colorId = $this->hexToGoogleColorId($request->color);
+                if ($colorId) {
+                    $eventData['colorId'] = (string)$colorId;
+                }
+            }
+            
+            // Add reminders if provided
+            if ($request->has('reminders') && is_array($request->reminders)) {
+                $reminderOverrides = [];
+                foreach ($request->reminders as $reminder) {
+                    $reminderOverrides[] = [
+                        'method' => $reminder['method'] ?? 'popup',
+                        'minutes' => $reminder['minutes'] ?? 10
+                    ];
+                }
+                
+                $eventData['reminders'] = [
+                    'useDefault' => false,
+                    'overrides' => $reminderOverrides
+                ];
+            }
+            
+            $event = new \Google\Service\Calendar\Event($eventData);
+
+            $calendarId = 'primary';
+            $event = $service->events->insert($calendarId, $event, ['conferenceDataVersion' => 1]);
+
+            return response()->json([
+                'message' => 'Meeting created successfully',
+                'meet_link' => $event->hangoutLink,
+                'html_link' => $event->htmlLink,
+                'event_id' => $event->id,
+                'timezone' => $timezone,
+                'color' => $request->color,
+                'account_used' => [
+                    'email' => $integration->connected_account,
+                    'name' => $integration->email_name
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Create Advanced Meeting Failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Failed to create meeting: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Convert hex color to Google Calendar color ID
+     */
+    private function hexToGoogleColorId(string $hexColor): ?int
+    {
+        // Google Calendar color mapping
+        $colorMap = [
+            '#a4bdfc' => 1,  // Lavender
+            '#7ae7bf' => 2,  // Sage
+            '#dbadff' => 3,  // Grape
+            '#ff887c' => 4,  // Flamingo
+            '#fbd75b' => 5,  // Banana
+            '#ffb878' => 6,  // Tangerine
+            '#46d6db' => 7,  // Peacock
+            '#e1e1e1' => 8,  // Graphite
+            '#5484ed' => 9,  // Blueberry
+            '#51b749' => 10, // Basil
+            '#dc2127' => 11, // Tomato
+        ];
+
+        $hexColor = strtolower($hexColor);
+        return $colorMap[$hexColor] ?? null;
     }
 }

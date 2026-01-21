@@ -325,8 +325,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
             Route::get('status', [GoogleCalendarController::class, 'status']);
             Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
+            
             Route::get('connected-accounts', [GoogleCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [GoogleCalendarController::class, 'setDefaultAccount']);
+            
             Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+            Route::post('create-meeting-advanced', [GoogleCalendarController::class, 'createMeetingAdvanced']);
+            
             Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
             Route::get('events', [GoogleCalendarController::class, 'listEvents']);
         });
