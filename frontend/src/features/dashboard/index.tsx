@@ -1200,9 +1200,7 @@ export default function Dashboard() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent>
-
-
+              <CardContent className="px-4 sm:px-6">
                 {pipelineLoading ? (
                   <div className="flex justify-center items-center h-[400px]">
                     <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
@@ -1293,21 +1291,21 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-4">
             {/* Card 1 */}
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader>
+              <CardHeader className="px-4 sm:px-6">
                 <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
 
               </CardHeader>
-              <CardContent className="max-h-[350px] overflow-y-auto" >
+              <CardContent className="max-h-[350px] overflow-y-auto px-4 sm:px-6" >
                 <OpenTasks />
               </CardContent>
             </Card>
 
             {/* Card 2 */}
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader>
+              <CardHeader className="px-4 sm:px-6">
                 <CardTitle className='text-slate-500'>{t("dashboard.leadSource")}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-4 sm:px-6">
                 {leadChart.length === 0 ? (
                   <EmptyCardState
                     imageSrc={showEmptyIconLeadSource}
@@ -1376,10 +1374,10 @@ export default function Dashboard() {
             </Card>
 
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
-              <CardHeader>
+              <CardHeader className="px-4 sm:px-6">
                 <CardTitle className='text-slate-500'>{t("dashboard.recentActivity")}</CardTitle>
               </CardHeader>
-              <CardContent className="max-h-[350px] overflow-y-auto" >
+              <CardContent className="max-h-[350px] overflow-y-auto px-4 sm:px-6" >
                 <RecentActivity />
               </CardContent>
             </Card>
@@ -1390,7 +1388,7 @@ export default function Dashboard() {
 
 
           <div className="grid gap-4 sm:grid-cols-12">
-            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
+            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-4 sm:px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)] gap-3 lg:gap-4">
               <LeadSourceReportView
                 columns={columns}
                 data={leadData}

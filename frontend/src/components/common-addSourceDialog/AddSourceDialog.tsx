@@ -89,7 +89,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                     </DialogHeader>
 
                     <div className="flex flex-col space-y-0">
-                        <Label htmlFor="newSource" className="mb-2">{t("dashboard.table.source")}<span className='text-destructive'>*</span></Label>
+                        <Label htmlFor="newSource" className="mb-2">{t("dashboard.table.source")}<span className='text-destructive -ml-1.5'>*</span></Label>
                         <Input
                             id="newSource"
                             placeholder={t("dashboard.enterSource")}
@@ -101,7 +101,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                             className={error ? "border-red-500 focus-visible:ring-red-500" : ""}
                         />
                         {error && (
-                            <p className="text-red-500 text-sm mt-1">{error}</p>
+                            <p className="text-red-500 text-xs mt-1">{error}</p>
                         )}
                     </div>
 

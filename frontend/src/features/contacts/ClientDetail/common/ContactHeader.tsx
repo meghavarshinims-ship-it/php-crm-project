@@ -28,7 +28,7 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
 }) => {
     const [showTagModal, setShowTagModal] = useState(false);
     return (
-        <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
+        <div className="flex items-center gap-4 px-2 sm:px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
             <div className="relative w-12 h-12 group">
                 <Avatar className='w-12 h-12'>
                     <AvatarImage src={contact?.profile} alt={'User'} className="object-cover" />

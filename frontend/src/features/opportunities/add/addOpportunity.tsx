@@ -85,7 +85,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
 
   return (
     <div className='relative w-full gap-2'>
-      <div className='flex items-center'>
+      <div className='flex items-center pb-1'>
         <label className='mb-0.7 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'>*</span>}
       </div>
@@ -116,7 +116,7 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                   }
                 }}
                 placeholder={placeholder}
-                inputClass='flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full !h-10'
+                inputClass='flex h-[37px] min-h-[36px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 !w-full'
                 containerClass='!w-full'
                 disabled={disabled}
               />
@@ -748,13 +748,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   return (
     <FormProvider {...form}>
       <div className='flex h-full flex-col overflow-hidden bg-white'>
-        <div className='flex-1 overflow-y-auto p-6 bg-white'>
+        <div className='flex-1 overflow-y-auto px-4 sm:px-6 pb-6 bg-white'>
           {isLoadingFields ? (
             <OpportunityFormSkeleton />
           ) : (
             <div className="space-y-6">
               {Object.values(groupedFields).map((folder, index) => (
-                <Card key={index} className="p-6">
+                <Card key={index} className="p-4 sm:p-6">
                   <div className="space-y-4">
                     <div className="flex items-center gap-4">
                       <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
@@ -762,7 +762,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       </h3>
                       <Separator className="flex-1" />
                     </div>
-                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-3 lg:grid-cols-2 items-start'>
+                    <div className='grid grid-cols-1 gap-4 lg:gap-8 md:grid-cols-2 lg:grid-cols-2 items-start'>
                       {folder.fields.map((field) => renderDynamicField(field))}
                     </div>
                   </div>
