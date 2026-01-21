@@ -11,6 +11,7 @@ export const FIELD_TYPES: FieldTypeOption[] = [
     // Text Input
     { value: 'single_line', label: 'Single Line', category: 'text_input' },
     { value: 'multi_line', label: 'Multi Line', category: 'text_input' },
+    
     // { value: 'text_box_list', label: 'Text Box List', category: 'text_input' },
 
     // Values

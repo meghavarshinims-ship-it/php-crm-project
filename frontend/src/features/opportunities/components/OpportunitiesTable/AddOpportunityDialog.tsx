@@ -680,7 +680,7 @@ export function AddOpportunityDialog({
                   variant='default'
                   size='icon'
                   onClick={() => onOpenChange(true)}
-                  className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
+                  className={`${isFromContact ? 'w-6 h-6 flex items-center justify-center rounded-full bg-white hover:bg-white text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:shadow' : 'bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4'} `}
                 >
                   <CirclePlus className='h-4 w-4' />
                   {isFromContact ? '' : t("opportunity.add_opportunity.add")}

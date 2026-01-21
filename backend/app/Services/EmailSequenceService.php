@@ -190,6 +190,16 @@ class EmailSequenceService
             if (!$step || !$step->sequenceStep) {
                 continue;
             }
+            
+
+            // --- Sent Limit Check ---
+            if ($this->isDailyLimitReached($data, $step)) {
+                // Reschedule current step for tomorrow
+                // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                continue;
+            }
+
             if ($step->sequenceStep->template) {
                 $sequenceStep = $step->sequenceStep;
                 $template = $sequenceStep->template;
@@ -317,6 +327,15 @@ class EmailSequenceService
                 if (!$step || !$sequenceStep) {
                     continue;
                 }
+
+                // --- Sent Limit Check ---
+                if ($this->isDailyLimitReached($data, $step)) {
+                    // Reschedule current step for tomorrow
+                    // $newTime = Carbon::parse($step->execution_datetime, 'UTC')->addDay();
+                    // $step->update(['execution_datetime' => $newTime->toDateTimeString(), 'updated_at' => Carbon::now('UTC')]);
+                    continue;
+                }
+
                 if ($step->sequenceStep && $step->sequenceStep->template) {
                     $template = $sequenceStep->template;
                     $emailData = (object)[
@@ -363,6 +382,26 @@ class EmailSequenceService
             $this->updateSequences($data->sequences_id);
         }
     }
+
+    private function isDailyLimitReached($schedule, $step)
+    {
+        // Determine the limit: prioritize schedule-level, then step-level (EmailSequencesStep)
+        $limit = $step->sequenceStep->sent_limit ?? 0;
+        // dd($limit);
+
+        if ($limit <= 0) {
+            return false; // Unlimited
+        }
+
+        // Count how many messages (Email or WhatsApp) were sent today for this specific schedule
+        $sentToday = EmailSequencesScheduledStep::where('sequences_steps_id', $step->sequenceStep->id)
+            ->where('email_sent', 1)
+            ->whereDate('updated_at', Carbon::today('UTC'))
+            ->count();  
+
+        return $sentToday >= $limit;
+    }
+
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
         $contact = $this->getEmployeeDatas($trigger_for, $module_id);
@@ -428,7 +467,8 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
-        $sequence->load('sequencesstep.tags');
+        
+        $sequence->load(['sequencesstep.tags', 'sequencesstep.whatsappTemplate']);
         
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
@@ -453,6 +493,8 @@ class EmailSequenceService
                     'wait_for_duration' => $step->wait_for_duration,
                     'execution_time' => $step->execution_time,
                     'template' => $step->template,
+                    'whatsapp_template_id' => $step->whatsapp_template_id,
+                    'sent_limit' => $step->sent_limit,
                     'tags' => TagResource::collection($step->tags),
                 ];
             })

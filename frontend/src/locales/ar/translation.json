@@ -1578,6 +1578,10 @@
     }
   },
   "sequence": {
+    "limit": "الحد",
+    "Limitplaceholder": "أدخل الحد (1–500)",
+    "sent_limit": "يجب أن يكون الحد بين 1 و500",
+    "limitRequired": "الحد مطلوب",
     "sequence_header": "التسلسلات",
     "sequence_list": "قائمة التسلسلات",
     "sequence_create": "إنشاء تسلسل",

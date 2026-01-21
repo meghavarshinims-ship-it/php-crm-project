@@ -1587,6 +1587,10 @@
     }
   },
   "sequence": {
+    "limit": "सीमा",
+    "Limitplaceholder": "सीमा दर्ज करें (1–500)",
+    "sent_limit": "सीमा 1 से 500 के बीच होनी चाहिए",
+    "limitRequired": "सीमा आवश्यक है",
     "sequence_header": "सीक्वेंस",
     "sequence_list": "सीक्वेंस सूची",
     "sequence_create": "सीक्वेंस बनाएँ",

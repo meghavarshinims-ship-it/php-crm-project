@@ -383,6 +383,10 @@ export function CustomFieldsList() {
                 handlePageChange(1);
                 setSelectedFieldIds([]);
                 setSelectedFolder(null);
+                // Clear data to prevent flickering between tabs
+                setFieldsData([]);
+                setFolderFieldsData([]);
+                setFoldersData([]);
             }} className="w-full">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-4">
@@ -564,8 +568,9 @@ export function CustomFieldsList() {
                             }
                         }}
                         onPageData={handleDataLoad(setFieldsData)}
-                        moduleKey="custom-fields"
+                        moduleKey="custom-fields-all"
                         filters={filters}
+                        enabled={activeTab === 'all'}
                     />
                 </TabsContent>
 
@@ -603,8 +608,9 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFolderFieldsData)}
-                                moduleKey="custom-fields"
-                                filters={{ ...folderFieldsFilters, custom_folder_id: selectedFolder.id }}
+                                moduleKey={`custom-fields-folder-${selectedFolder.id}`}
+                                filters={folderFieldsFilters}
+                                enabled={activeTab === 'folders' && !!selectedFolder}
                             />
                         </>
                     ) : (
@@ -639,8 +645,9 @@ export function CustomFieldsList() {
                                     }
                                 }}
                                 onPageData={handleDataLoad(setFoldersData)}
-                                moduleKey="custom-fields"
+                                moduleKey="custom-fields-folders"
                                 filters={filters}
+                                enabled={activeTab === 'folders' && !selectedFolder}
                             />
                         </>
                     )}
@@ -673,8 +680,9 @@ export function CustomFieldsList() {
                             }
                         }}
                         onPageData={handleDataLoad(setFieldsData)}
-                        moduleKey="custom-fields"
+                        moduleKey="custom-fields-deleted"
                         filters={filters}
+                        enabled={activeTab === 'deleted'}
                     />
                 </TabsContent>
             </Tabs>

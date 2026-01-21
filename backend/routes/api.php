@@ -64,6 +64,7 @@ use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
 use App\Http\Controllers\Api\GoogleCalendarController;
 use App\Http\Controllers\Api\OutlookCalendarController;
+use App\Http\Controllers\Api\ZoomController;
 use App\Http\Controllers\Api\GoogleDriveController;
 use App\Http\Controllers\Api\UpdateEmployeeOpportunitySettingsController;
 use App\Http\Controllers\Api\EmployeesExportController;
@@ -156,6 +157,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('google-calendar/callback', [GoogleCalendarController::class, 'callback']);
     Route::get('outlook-calendar/callback', [OutlookCalendarController::class, 'callback']);
+    Route::get('zoom/callback', [ZoomController::class, 'callback']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -323,7 +325,10 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
             Route::get('status', [GoogleCalendarController::class, 'status']);
             Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
+            Route::get('connected-accounts', [GoogleCalendarController::class, 'getConnectedAccounts']);
             Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+            Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
+            Route::get('events', [GoogleCalendarController::class, 'listEvents']);
         });
 
         Route::prefix('outlook-calendar')->group(function () {
@@ -331,6 +336,13 @@ Route::prefix('v1')->group(function () {
             Route::get('status', [OutlookCalendarController::class, 'status']);
             Route::post('disconnect', [OutlookCalendarController::class, 'disconnect']);
             Route::post('create-meeting', [OutlookCalendarController::class, 'createMeeting']);
+        });
+
+        Route::prefix('zoom')->group(function () {
+            Route::get('redirect', [ZoomController::class, 'redirect']);
+            Route::get('status', [ZoomController::class, 'status']);
+            Route::post('disconnect', [ZoomController::class, 'disconnect']);
+            Route::post('create-meeting', [ZoomController::class, 'createMeeting']);
         });
        
 
