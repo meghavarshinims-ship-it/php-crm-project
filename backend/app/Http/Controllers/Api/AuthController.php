@@ -125,7 +125,18 @@ public function login(LoginRequest $request): JsonResponse
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
         // 6. Generate token for tenant user
-        $token = $tenantUser->createToken('auth-token')->plainTextToken;
+        $remember = $request->boolean('remember_me');
+        
+        \Log::info('Login Attempt', [
+            'email' => $request->email, 
+            'remember_me_input' => $request->all()['remember_me'] ?? 'null',
+            'remember_param_boolean' => $remember,
+            'expires_at_prediction' => $remember ? 'null (infinite)' : now()->addDay()
+        ]);
+
+        $expiresAt = $remember ? null : now()->addDay();
+        
+        $token = $tenantUser->createToken('auth-token', ['*'], $expiresAt)->plainTextToken;
         // Load role with permissions
         $tenantUser->load(['role.permissions']);
         // 7. Set the tenant database connection dynamically
@@ -133,8 +144,10 @@ public function login(LoginRequest $request): JsonResponse
         DB::purge('tenant');
         DB::reconnect('tenant');
         $tenantCompany = TenantCompany::first();
-        return response()->json([
+
+        $response = response()->json([
             'success' => true,
+            'message' => 'Login successful',
             'message' => 'Login successful',
             'data' => [
                 'is_master_admin'=>false,
@@ -167,7 +180,14 @@ public function login(LoginRequest $request): JsonResponse
                 ],
                 'token' => $token
             ]
-        ]); 
+        ]);
+
+        if ($remember) {
+             $cookie = cookie('auth_token', $token, 60 * 24 * 365, null, null, true, true); // 1 year, httpOnly
+             return $response->withCookie($cookie);
+        }
+
+        return $response;
     }
  
     public function check_masterAdminLogin(array $credentials): ?JsonResponse

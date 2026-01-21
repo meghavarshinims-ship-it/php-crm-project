@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -103,16 +103,21 @@ export default function ContactTable() {
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [sorting, setSorting] = useState({
         sortBy: 'created_at',
-        sortOrder: 'asc',
+        sortOrder: 'desc',
     });
     const searchedValue = useContactStore(state => state.searchedValue)
     const industryType = usePermissionStore((state) => state.industryType)
-    const [cursor, setCursor] = useState<string | null>(null);
-    const [offset, setOffset] = useState(0);
-    const [searchInput, setSearchInput] = useState('')
+    const cursor = useContactStore((state) => state.cursor)
+    const setCursor = useContactStore((state) => state.setCursor)
+    const offset = useContactStore((state) => state.offset)
+    const setOffset = useContactStore((state) => state.setOffset)
+    const [searchInput, setSearchInput] = useState(searchedValue)
+    const isFirstRender = useRef(true)
+    const lastFiltersRef = useRef<string | null>(null)
     const advancedFilter = useContactStore((state) => state.advancedFilters)
     const queryClient = useQueryClient();
-    const [limit, setLimit] = useState<number>(25);
+    const limit = useContactStore((state) => state.limit)
+    const setLimit = useContactStore((state) => state.setLimit)
 
     // ✅ Create a stable serialized version of advanced filters
     const advancedFiltersKey = useMemo(() =>
@@ -207,16 +212,36 @@ export default function ContactTable() {
         }
     }, [contactRows]);
 
-    // ✅ Reset pagination when filters change
+    // ✅ Robust Reset pagination when filters change
     useEffect(() => {
-        setCursor(null);
-        setOffset(0);
+        const currentFiltersKey = JSON.stringify({
+            search: searchedValue,
+            selectedFilters: selectedFilters?.value,
+            selectedStatus: selectedStatus,
+            filterLabel: selectedFilters?.label,
+            advancedFilters: advancedFiltersKey,
+        });
+
+        // Skip first render and initialize ref
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            lastFiltersRef.current = currentFiltersKey;
+            return;
+        }
+
+        // Only reset if filters actually changed
+        if (lastFiltersRef.current !== currentFiltersKey) {
+            setCursor(null);
+            setOffset(0);
+            lastFiltersRef.current = currentFiltersKey;
+        }
     }, [
         searchedValue,
-        selectedFilters?.value,
+        selectedFilters,
         selectedStatus,
-        selectedFilters?.label,
         advancedFiltersKey,
+        setCursor,
+        setOffset
     ]);
 
     // ✅ Invalidate when contact details change
@@ -225,6 +250,19 @@ export default function ContactTable() {
             queryClient.invalidateQueries({ queryKey: ["contacts"] });
         }
     }, [isAnyThingChangedInContactDetails, queryClient]);
+
+    // ✅ Reset store when navigating away from contacts module
+    const resetState = useContactStore(state => state.resetState)
+    useEffect(() => {
+        return () => {
+            // Check if we are navigating COMPLETELY away from the contacts module
+            // We ignore sub-pages like /contacts/edit/ or /contacts/clientDetail
+            const isLeavingModule = !window.location.pathname.includes('/contacts');
+            if (isLeavingModule) {
+                resetState();
+            }
+        };
+    }, [resetState]);
 
     const toggleSelectAll = () => {
         const newState = allSelected

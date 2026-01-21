@@ -9,7 +9,7 @@ interface AuthContextType {
   loading: boolean
   isAuthenticated: boolean
   tenantIdentifier: string | null
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string, remember_me?: boolean) => Promise<void>
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
   checkAuth: () => Promise<void>
@@ -102,9 +102,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   // Login without requiring identifier parameter
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, remember_me?: boolean) => {
     try {
-      const response = await api.auth.login({ email, password })
+      const response = await api.auth.login({ email, password, remember_me })
       const logo = response?.data?.data?.company?.logo
       if (logo && typeof logo === 'string') {
         localStorage.setItem('companyLogo', logo);
