@@ -1489,6 +1489,10 @@
     }
   },
   "sequence": {
+    "limit": "Límite",
+    "Limitplaceholder": "Ingrese el límite (1–500)",
+    "sent_limit": "El límite debe estar entre 1 y 500",
+    "limitRequired": "El límite es obligatorio",
     "sequence_header": "Secuencias",
     "sequence_list": "Lista de Secuencias",
     "sequence_create": "Crear Secuencia",
