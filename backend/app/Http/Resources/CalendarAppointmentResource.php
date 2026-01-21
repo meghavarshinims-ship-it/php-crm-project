@@ -83,6 +83,12 @@ class CalendarAppointmentResource extends JsonResource
                 'user_timezone'           => $this->user_timezone,
                 'meeting_location'        => !empty($this->meeting_location) ? DynamicTranslator::auto_translate($this->meeting_location, $lang) : '',
                 'appointment_title'       => !empty($this->appointment_title) ? DynamicTranslator::auto_translate($this->appointment_title, $lang) : '',
+                'meeting_url'             => $this->meeting_url,
+                'appointment_source'       => !empty($this->appointment_source) ? DynamicTranslator::auto_translate($this->appointment_source, $lang) : $this->appointment_source,
+                'person_address'         =>  !empty($this->person_address) ? DynamicTranslator::auto_translate($this->person_address,$lang) : $this->person_address,
+                'reminder_type'           => $this->reminder_type,
+                "reminder_enabled"        => $this->reminder_enabled,
+                
             ];
         }
         
