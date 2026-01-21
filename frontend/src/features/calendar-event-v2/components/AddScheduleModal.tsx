@@ -1465,7 +1465,7 @@ export default function AddScheduleModal({
           {/* Main Action Button */}
           {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
             <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving}>
-              {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4 mr-2" />}
+              {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
               Generate Meet Link
             </Button>
           ) : (
@@ -1624,75 +1624,78 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 w-full min-w-0">
-
-                      {/* Google Account Selector Avatar - "beside front" */}
+                    <div className="relative w-full">
                       {googleAccounts.length > 0 && (
-                        <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
-                          <PopoverTrigger asChild>
-                            <button
-                              type="button"
-                              className="flex items-center justify-center -ml-1 mr-1 rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                              {(() => {
-                                const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
-                                if (selectedAcc) {
-                                  return (
-                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
-                                      {selectedAcc.image ? (
-                                        <img src={selectedAcc.image} alt={selectedAcc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                        <div className="absolute left-[6px] top-1/2 -translate-y-1/2 z-10">
+                          <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                            <PopoverTrigger asChild>
+                              <button
+                                type="button"
+                                className="flex items-center justify-center rounded-[4px] hover:bg-gray-100 transition-colors"
+                              >
+                                {(() => {
+                                  const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                  if (selectedAcc) {
+                                    return (
+                                      <div className={`w-6 h-6 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                        {selectedAcc.image ? (
+                                          <img src={selectedAcc.image} alt={selectedAcc.name || "A"} className="w-full h-full rounded-[4px] object-cover" />
+                                        ) : (
+                                          (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()
+                                        )}
+                                      </div>
+                                    )
+                                  }
+                                  return <img src={GoogleMeetIcon} className="w-5 h-5" />
+                                })()}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                              <div className="p-3 border-b">
+                                <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                              </div>
+                              <div className="max-h-[200px] overflow-y-auto">
+                                {googleAccounts.map(acc => (
+                                  <div
+                                    key={acc.id}
+                                    className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                    onClick={() => {
+                                      setSelectedGoogleAccountId(acc.id.toString())
+                                      setIsAccountDropdownOpen(false)
+                                    }}
+                                  >
+                                    <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                      {acc.image ? (
+                                        <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
                                       ) : (
-                                        (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()
+                                        (acc.name || acc.email).charAt(0).toUpperCase()
                                       )}
                                     </div>
-                                  )
-                                }
-                                return <img src={GoogleMeetIcon} className="w-5 h-5" />
-                              })()}
-                            </button>
-                          </PopoverTrigger>
-                          <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
-                            <div className="p-3 border-b">
-                              <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
-                            </div>
-                            <div className="max-h-[200px] overflow-y-auto">
-                              {googleAccounts.map(acc => (
-                                <div
-                                  key={acc.id}
-                                  className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
-                                  onClick={() => {
-                                    setSelectedGoogleAccountId(acc.id.toString())
-                                    setIsAccountDropdownOpen(false)
-                                  }}
-                                >
-                                  <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
-                                    {acc.image ? (
-                                      <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
-                                    ) : (
-                                      (acc.name || acc.email).charAt(0).toUpperCase()
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-medium truncate">{acc.name || acc.email}</p>
+                                      {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                    </div>
+                                    {selectedGoogleAccountId === acc.id.toString() && (
+                                      <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
                                     )}
                                   </div>
-                                  <div className="min-w-0">
-                                    <p className="text-sm font-medium truncate">{acc.name || acc.email}</p>
-                                    {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
-                                  </div>
-                                  {selectedGoogleAccountId === acc.id.toString() && (
-                                    <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </div>
                       )}
 
-                      {/* Default Platform Icon if no Google Account or as fallback */}
                       {!googleAccounts.length && platformIcon && (
-                        <img src={platformIcon} className="w-5 h-4" />
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                          <img src={platformIcon} className="w-5 h-4" />
+                        </div>
                       )}
 
                       <Input
-                        placeholder={t('calendar.enter_meeting_link')}
+                        id="meeting-link-input"
+                        className={`w-full ${googleAccounts.length > 0 ? 'pl-10' : platformIcon ? 'pl-10' : ''}`}
+                        placeholder={selectedGoogleAccountId ? 'Google Meet' : t('calendar.enter_meeting_link')}
                         value={meetingLink}
                         onChange={handleLinkChange}
                       />
@@ -1746,27 +1749,6 @@ export default function AddScheduleModal({
                   className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
                 />
                 {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
-              </div>
-            </div>
-
-            {/* Title Name */}
-            {/* Title Name */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" alt="Title" />
-                </div>
-                <label className="text-sm font-medium">{t("calendar.title_label")} <span className="text-red-600">*</span></label>
-              </div>
-              <div className="min-w-0 w-full">
-                <Input
-                  className="w-full"
-                  placeholder={t("calendar.enter_title")}
-                  value={title}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-                  disabled={!selectedCalendarId}
-                />
-                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
               </div>
             </div>
 
@@ -2075,7 +2057,7 @@ export default function AddScheduleModal({
             {/* Main Action Button */}
             {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
               <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving} type="button">
-                {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4 mr-2" />}
+                {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
                 Generate Meet Link
               </Button>
             ) : (
