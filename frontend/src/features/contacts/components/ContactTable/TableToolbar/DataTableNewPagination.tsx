@@ -61,7 +61,7 @@ export function DataTableNewPagination({
     const showingTo = offset + table.getRowModel().rows.length;
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between px-2 md:pr-4 py-3 text-sm gap-2">
+        <div className="flex flex-col md:flex-row flex-wrap items-center justify-between px-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
             {/* LEFT */}
             <div className="flex items-center gap-1">
@@ -221,7 +221,7 @@ export function DataTableNewPagination({
                     </div>
                 )}
                 {/* RIGHT */}
-                <div className="text-[#64748B] font-semibold">
+                <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
                     {isLoading ? (
                         <div className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />

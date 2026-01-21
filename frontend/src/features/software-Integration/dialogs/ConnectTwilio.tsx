@@ -144,7 +144,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             {/* 🔹 Setup Dialog */}
             <Dialog open={open} onOpenChange={setOpen}>
                 {/* <DialogClose onClick={() => { setOpen(false); form.reset(configData) }} /> */}
-                <DialogContent className="sm:max-w-[600px]">
+                <DialogContent className="sm:max-w-[600px] p-4 sm:p-6">
                     <DialogHeader>
                         <DialogTitle>{t('software_integration.twilio.connect_title')}</DialogTitle>
                     </DialogHeader>
@@ -206,7 +206,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
 
             {/* 🔹 View/Edit/Delete Dialog */}
             <Dialog open={openView} onOpenChange={setViewOpen}>
-                <DialogContent className="sm:max-w-[600px]">
+                <DialogContent className="sm:max-w-[600px] p-4 sm:p-6">
                     <DialogHeader>
                         <DialogTitle>{t('software_integration.twilio.configuration_title')}</DialogTitle>
                     </DialogHeader>
@@ -221,7 +221,7 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
                                     >
                                         <div>
                                             <p className="text-sm font-medium">{fieldLabels[key]}</p>
-                                            <p className="text-xs text-gray-500 truncate max-w-[300px]">
+                                            <p className="text-xs text-gray-500 truncate max-w-[240px] sm:max-w-[300px]">
                                                 {maskValue(value)}
                                             </p>
                                         </div>

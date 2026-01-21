@@ -743,6 +743,7 @@ function UserRoleTableContentSkeleton() {
 
               <DialogFooter className="flex justify-end space-x-2 mt-3">
                 <Button
+                  className='mr-0'
                   variant="outline"
                   onClick={() => {
                     setOpenDialog(false)
