@@ -163,8 +163,10 @@ export default function AddScheduleModal({
       getGoogleCalendarAccounts().then(accounts => {
         setGoogleAccounts(accounts)
         if (accounts.length > 0) {
+          // Prioritize default account, then active, then first
+          const defaultAcc = accounts.find(a => a.is_default)
           const active = accounts.find(a => a.isActive === 1)
-          setSelectedGoogleAccountId(active ? active.id.toString() : accounts[0].id.toString())
+          setSelectedGoogleAccountId(defaultAcc ? defaultAcc.id.toString() : (active ? active.id.toString() : accounts[0].id.toString()))
         }
       }).catch(err => console.error("Failed to load google accounts", err))
     }
@@ -192,9 +194,15 @@ export default function AddScheduleModal({
         start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
         end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
         description: description || "",
+        timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        color: selectedColor || "#4DB251",
         attendees: [
           ...externalGuests,
           ...contacts.map((c: any) => c.email)
+        ],
+        reminders: [
+          { method: 'popup', minutes: reminderTime || 10 },
+          { method: 'email', minutes: 30 }
         ]
       }
 
@@ -1672,12 +1680,19 @@ export default function AddScheduleModal({
                                       )}
                                     </div>
                                     <div className="min-w-0">
-                                      <p className="text-sm font-medium truncate">{acc.name || acc.email}</p>
+                                      <div className="flex items-center gap-2">
+                                        <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                        {acc.is_default && (
+                                          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                            Default
+                                          </span>
+                                        )}
+                                      </div>
                                       {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
                                     </div>
-                                    {selectedGoogleAccountId === acc.id.toString() && (
+                                    {/* {selectedGoogleAccountId === acc.id.toString() && (
                                       <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
-                                    )}
+                                    )} */}
                                   </div>
                                 ))}
                               </div>

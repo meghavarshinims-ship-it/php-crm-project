@@ -27,7 +27,7 @@ import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
 import { getSendGridDetails } from "@/api/sendgrid"
 import { useTranslation } from "react-i18next"
 import { SiGooglemeet } from "react-icons/si"
-import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount, setDefaultGoogleCalendarAccount } from "@/api/googleCalendar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronDown, Link2 } from "lucide-react"
@@ -704,7 +704,7 @@ export function GoogleMeetConnect() {
                 name: acc.name || acc.email, // Fallback to email if name is null
                 email: acc.email,
                 image: acc.image,
-                isActive: acc.isActive,
+                isActive: acc.is_default ? 1 : 0,
             }))
             setAccounts(formatted)
         } catch (error) {
@@ -842,7 +842,18 @@ export function GoogleMeetConnect() {
                                             accounts={accounts}
                                             // No activate logic specified for GMeet, keeping empty or toast
                                             onActivate={async (acc) => {
-                                                toast.success(`Account ${acc.email} is active`)
+                                                _setSwitching(true)
+                                                toast.loading(t('software_integration.gmail_outlook.switch_account'), { id: "switch" })
+                                                try {
+                                                    await setDefaultGoogleCalendarAccount(acc.id)
+                                                    await fetchAccounts()
+                                                    toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                                } catch (error) {
+                                                    console.error(error)
+                                                    toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                                } finally {
+                                                    _setSwitching(false)
+                                                }
                                             }}
                                             onDisconnect={(acc) => {
                                                 setSelectedAccount(acc)
