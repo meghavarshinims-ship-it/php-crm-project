@@ -1577,6 +1577,22 @@
       "image_size": "يجب ألا يتجاوز حجم الصورة 2 ميجابايت"
     }
   },
+  "schedule": {
+  "Profile": "الملف الشخصي",
+  "profilePlaceholder": "اختر الملف الشخصي",
+  "selectTimeZone": "اختر المنطقة الزمنية",
+  "chooseDays": "اختر الأيام",
+  "Timezone": "المنطقة الزمنية",
+  "Dailystarttime": "وقت البدء اليومي",
+  "Dailyendtime": "وقت الانتهاء اليومي",
+  "startDate": "تاريخ بدء الحملة",
+  "endDate": "تاريخ انتهاء الحملة",
+  "selectStartDate": "اختر تاريخ البدء",
+  "selectendDate": "اختر تاريخ الانتهاء",
+  "maxEmails": "الحد الأقصى لعدد الرسائل يوميًا",
+  "maxLeads": "الحد الأقصى لعدد العملاء المحتملين يوميًا"
+},
+
   "sequence": {
     "limit": "الحد",
     "Limitplaceholder": "أدخل الحد (1–500)",

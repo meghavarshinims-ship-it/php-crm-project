@@ -3,6 +3,7 @@ import AnalyticsContent from "../AnalyticsContent";
 import { PageHeader } from "@/components/ui/page-header";
 import { Main } from "@/components/layout/main";
 import { useTranslation } from "react-i18next";
+import Schedule from "./schedule";
 
 export default function MarketingTopTabs() {
     const { t } = useTranslation();
@@ -38,7 +39,7 @@ export default function MarketingTopTabs() {
                     </TabsContent>
 
                     <TabsContent value="schedule">
-                        <div className="p-3">Schedule page</div>
+                        <div className="p-3"><Schedule/></div>
                     </TabsContent>
 
                     <TabsContent value="settings">

@@ -1586,6 +1586,21 @@
       "image_size": "छवि का आकार 2MB से कम होना चाहिए।"
     }
   },
+  "schedule": {
+    "Profile": "प्रोफ़ाइल",
+    "profilePlaceholder": "प्रोफ़ाइल चुनें",
+    "selectTimeZone": "समय क्षेत्र चुनें",
+    "chooseDays": "दिन चुनें",
+    "Timezone": "समय क्षेत्र",
+    "Dailystarttime": "दैनिक प्रारंभ समय",
+    "Dailyendtime": "दैनिक समाप्ति समय",
+    "startDate": "अभियान प्रारंभ तिथि",
+    "endDate": "अभियान समाप्ति तिथि",
+    "selectStartDate": "प्रारंभ तिथि चुनें",
+    "selectendDate": "समाप्ति तिथि चुनें",
+    "maxEmails": "प्रति दिन अधिकतम ईमेल",
+    "maxLeads": "प्रति दिन अधिकतम लीड्स"
+  },
   "sequence": {
     "limit": "सीमा",
     "Limitplaceholder": "सीमा दर्ज करें (1–500)",

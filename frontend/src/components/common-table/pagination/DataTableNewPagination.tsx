@@ -256,7 +256,7 @@ export function DataTableNewPagination<TRow = any>({
                             setPage(1);
                         }}
                     >
-                        <SelectTrigger className="h-[32px] w-[70px]">
+                        <SelectTrigger className="h-[32px] w-fit">
                             <SelectValue placeholder={String(currentPerPage)} />
                         </SelectTrigger>
                         <SelectContent side="top">
