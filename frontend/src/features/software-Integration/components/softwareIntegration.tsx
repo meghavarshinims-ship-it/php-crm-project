@@ -151,7 +151,7 @@ export default function WhatsAppConnect() {
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'), { duration: 3000 })
                 setConnecting(false)
                 return
             }
@@ -163,14 +163,14 @@ export default function WhatsAppConnect() {
 
         } catch (error: any) {
             console.error('Error getting WABA accounts:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_get_waba_info'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_get_waba_info'), { duration: 3000 })
             setConnecting(false)
         }
     }
 
     const handleFacebookLogin = () => {
         if (!window.FB) {
-            toast.error(t('integrations.whatsapp.errors.facebook_sdk_not_loaded'))
+            toast.error(t('integrations.whatsapp.errors.facebook_sdk_not_loaded'), { duration: 3000 })
             return
         }
 
@@ -183,7 +183,7 @@ export default function WhatsAppConnect() {
                 handleWabaAccountsFlow(response)
             } else {
                 console.error('Facebook login failed:', response)
-                toast.error(t('integrations.whatsapp.errors.facebook_login_failed'))
+                toast.error(t('integrations.whatsapp.errors.facebook_login_failed'), { duration: 3000 })
                 setConnecting(false)
             }
         }, {
@@ -199,7 +199,7 @@ export default function WhatsAppConnect() {
             await selectWabaWithCredentials(facebookResponse, selectedWaba)
         } catch (error: any) {
             console.error('Error selecting WABA:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_select_waba'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_select_waba'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -228,7 +228,7 @@ export default function WhatsAppConnect() {
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'), { duration: 3000 })
                 return
             }
 
@@ -243,7 +243,7 @@ export default function WhatsAppConnect() {
 
         } catch (error: any) {
             console.error('Error switching WABA:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_load_waba'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_load_waba'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -741,7 +741,7 @@ export function GoogleMeetConnect() {
             }
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.connection_failed') || 'Connection failed')
+            toast.error(t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -753,13 +753,13 @@ export function GoogleMeetConnect() {
         try {
             setDisconnectLoading(true)
             await disconnectGoogleCalendarAccount(selectedAccount.id)
-            toast.success(t('integrations.disconnected_successfully') || 'Account disconnected')
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             setConfirmOpen(false)
             setSelectedAccount(null)
             await fetchAccounts()
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.disconnection_failed') || 'Disconnection failed')
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnectLoading(false)
         }
@@ -771,10 +771,10 @@ export function GoogleMeetConnect() {
             await disconnectAllGoogleCalendarAccounts()
             setAccounts([])
             setSignOutAllOpen(false)
-            toast.success(t('integrations.disconnected_all_successfully') || 'Signed out from all accounts')
+            toast.success(t('integrations.common.disconnected_all_successfully'), { duration: 3000 })
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.disconnection_failed') || 'Failed to sign out all')
+            toast.error(t('integrations.common.failed_sign_out_all'), { duration: 3000 })
         } finally {
             setSignOutAllLoading(false)
         }
@@ -791,11 +791,11 @@ export function GoogleMeetConnect() {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-semibold ">Google Meet</h2>
+                        <h2 className="text-xl font-semibold ">{t('integrations.google_meet.name')}</h2>
                         <p className="text-gray-600 text-sm leading-relaxed mt-1">
                             {activeAccount
-                                ? t('software_integration.connected_to', { account: activeAccount.email })
-                                : "Connect your Google Meet account to schedule meetings seamlessly."}
+                                ? t('software_integration.connected_to_account', { account: activeAccount.email })
+                                : t('integrations.google_meet.description')}
                         </p>
                     </div>
 

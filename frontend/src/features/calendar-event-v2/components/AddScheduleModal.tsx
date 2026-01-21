@@ -174,16 +174,16 @@ export default function AddScheduleModal({
 
   const handleGenerateGoogleMeet = async () => {
     if (!title.trim()) {
-      toast.error(t('calendar.errors.title_required'))
+      toast.error(t('calendar.errors.title_required'), { duration: 3000 })
       return
     }
     if (!startDate || !endDate) {
-      toast.error(t('calendar.errors.date_required'))
+      toast.error(t('calendar.errors.date_required'), { duration: 3000 })
       return
     }
 
     if (!selectedGoogleAccountId) {
-      toast.error("Please select a Google Account")
+      toast.error(t('calendar.errors.google_account_required'), { duration: 3000 })
       return
     }
 
@@ -216,7 +216,7 @@ export default function AddScheduleModal({
         const link = res.meet_link || res.html_link
         setMeetingLink(link)
         setPlatformIcon(GoogleMeetIcon)
-        toast.success("Meeting link generated successfully")
+        toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
 
         // Ensure the input updates
         setTimeout(() => {
@@ -225,11 +225,11 @@ export default function AddScheduleModal({
         }, 100)
 
       } else {
-        toast.error("No meeting link returned from Google")
+        toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
       }
     } catch (error) {
       console.error("Generate Meet Error:", error)
-      toast.error("Failed to generate meeting link")
+      toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
     } finally {
       setIsGeneratingLink(false)
     }
@@ -1129,7 +1129,7 @@ export default function AddScheduleModal({
                 value={locationType}
                 onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
                 <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Choose Location" />
+                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Online">{t("calendar.online")}</SelectItem>
@@ -1474,7 +1474,7 @@ export default function AddScheduleModal({
           {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
             <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving}>
               {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
-              Generate Meet Link
+              {t('calendar.buttons.generate_meet_link')}
             </Button>
           ) : (
             <Button onClick={handleSave} disabled={isSaving}>

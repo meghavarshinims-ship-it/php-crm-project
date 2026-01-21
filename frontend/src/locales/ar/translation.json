@@ -1147,7 +1147,16 @@
       "invalid_slot": "اختيار فترة زمنية غير صالح",
       "meeting_link_required": "رابط الاجتماع مطلوب",
       "address_required": "العنوان مطلوب",
-      "required_all_fields": "يرجى تعبئة جميع الحقول المطلوبة"
+      "required_all_fields": "يرجى تعبئة جميع الحقول المطلوبة",
+      "contact_has_no_email": "Contact has no email",
+      "google_account_required": "Please select a Google Account",
+      "no_meeting_link": "No meeting link returned from Google",
+      "meeting_link_generation_failed": "Failed to generate meeting link",
+      "slot": "Slot is required",
+      "meetingUrl": "Meeting URL is required",
+      "person_address": "Address is required",
+      "description": "Description is required",
+      "teamMember": "Team member is required"
     },
     "failed_to_fetch_appointment_details": "فشل في جلب تفاصيل الموعد",
     "copy_link": "نسخ الرابط",
@@ -1270,6 +1279,15 @@
       "slot_interval_type_required": "حدد نوع الفاصل الزمني",
       "custom_url_required": "الرابط المخصص مطلوب",
       "meeting_color_required": "يرجى اختيار لون الاجتماع"
+    },
+    "buttons": {
+      "generate_meet_link": "Generate Meet Link"
+    },
+    "placeholders": {
+      "choose_location": "Choose Location"
+    },
+    "messages": {
+      "meeting_link_generated": "Meeting link generated successfully"
     }
   },
   "days": {
@@ -1578,21 +1596,20 @@
     }
   },
   "schedule": {
-  "Profile": "الملف الشخصي",
-  "profilePlaceholder": "اختر الملف الشخصي",
-  "selectTimeZone": "اختر المنطقة الزمنية",
-  "chooseDays": "اختر الأيام",
-  "Timezone": "المنطقة الزمنية",
-  "Dailystarttime": "وقت البدء اليومي",
-  "Dailyendtime": "وقت الانتهاء اليومي",
-  "startDate": "تاريخ بدء الحملة",
-  "endDate": "تاريخ انتهاء الحملة",
-  "selectStartDate": "اختر تاريخ البدء",
-  "selectendDate": "اختر تاريخ الانتهاء",
-  "maxEmails": "الحد الأقصى لعدد الرسائل يوميًا",
-  "maxLeads": "الحد الأقصى لعدد العملاء المحتملين يوميًا"
-},
-
+    "Profile": "الملف الشخصي",
+    "profilePlaceholder": "اختر الملف الشخصي",
+    "selectTimeZone": "اختر المنطقة الزمنية",
+    "chooseDays": "اختر الأيام",
+    "Timezone": "المنطقة الزمنية",
+    "Dailystarttime": "وقت البدء اليومي",
+    "Dailyendtime": "وقت الانتهاء اليومي",
+    "startDate": "تاريخ بدء الحملة",
+    "endDate": "تاريخ انتهاء الحملة",
+    "selectStartDate": "اختر تاريخ البدء",
+    "selectendDate": "اختر تاريخ الانتهاء",
+    "maxEmails": "الحد الأقصى لعدد الرسائل يوميًا",
+    "maxLeads": "الحد الأقصى لعدد العملاء المحتملين يوميًا"
+  },
   "sequence": {
     "limit": "الحد",
     "Limitplaceholder": "أدخل الحد (1–500)",
@@ -2031,6 +2048,7 @@
     "select_a_template": "اختر قالبًا"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "التكامل",
     "connect": "اتصال",
     "disconnect": "قطع الاتصال",
@@ -3953,7 +3971,9 @@
     "showing": "عرض",
     "results": "نتائج",
     "no_results": "لا توجد نتائج",
-    "rows_per_page": "الصفوف لكل صفحة"
+    "rows_per_page": "الصفوف لكل صفحة",
+    "go_to_first": "الذهاب إلى البداية",
+    "go_to_last": "الذهاب إلى النهاية"
   },
   "whatsapp_business": {
     "title": "واٹس ایپ کا کاروبار",
@@ -4032,6 +4052,18 @@
     "spam_complaints_tooltip": "عدد المستخدمين الذين وضعوا علامه على رسالتك كبريد مزعج."
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "common": {
+      "connection_failed": "Connection failed",
+      "disconnection_failed": "Disconnection failed",
+      "disconnected_successfully": "Account disconnected",
+      "disconnected_all_successfully": "Signed out from all accounts",
+      "failed_sign_out_all": "Failed to sign out all"
+    },
     "whatsapp": {
       "name": "واتساب",
       "description": {
@@ -4510,15 +4542,5 @@
       "smtp_host_required": "مضيف SMTP مطلوب",
       "smtp_port_required": "منفذ SMTP مطلوب"
     }
-  },
-  "pagination": {
-    "go_to_first": "الذهاب إلى البداية",
-    "go_to_last": "الذهاب إلى النهاية",
-    "rows_per_page": "صفوف لكل صفحة",
-    "go_back": "رجوع",
-    "next": "التالي",
-    "showing": "عرض",
-    "results": "نتائج",
-    "no_results": "لا توجد نتائج"
   }
 }
