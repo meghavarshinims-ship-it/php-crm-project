@@ -190,6 +190,7 @@ class EmailSequenceService
             if (!$step || !$step->sequenceStep) {
                 continue;
             }
+            
 
             // --- Sent Limit Check ---
             if ($this->isDailyLimitReached($data, $step)) {
@@ -385,17 +386,18 @@ class EmailSequenceService
     private function isDailyLimitReached($schedule, $step)
     {
         // Determine the limit: prioritize schedule-level, then step-level (EmailSequencesStep)
-        $limit = $schedule->sent_limit ?? $step->sequenceStep->sent_limit ?? 0;
+        $limit = $step->sequenceStep->sent_limit ?? 0;
+        // dd($limit);
 
         if ($limit <= 0) {
             return false; // Unlimited
         }
 
         // Count how many messages (Email or WhatsApp) were sent today for this specific schedule
-        $sentToday = EmailSequencesScheduledStep::where('scheduled_id', $schedule->id)
+        $sentToday = EmailSequencesScheduledStep::where('sequences_steps_id', $step->sequenceStep->id)
             ->where('email_sent', 1)
             ->whereDate('updated_at', Carbon::today('UTC'))
-            ->count();
+            ->count();  
 
         return $sentToday >= $limit;
     }
