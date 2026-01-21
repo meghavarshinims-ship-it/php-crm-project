@@ -40,6 +40,7 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
+import { getGoogleCalendarAccounts, createGoogleCalendarMeeting, GoogleCalendarAccount } from "@/api/googleCalendar"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -108,6 +109,21 @@ const setTimeOnDate = (base: Date, timeLabel: string): Date => {
   return d;
 };
 
+// Helper for consistent avatar colors
+function generateColor(str: string) {
+  const colors = [
+    "bg-red-500", "bg-blue-500", "bg-green-500",
+    "bg-purple-500", "bg-orange-500", "bg-teal-500",
+    "bg-pink-500", "bg-indigo-500", "bg-yellow-500",
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
+
 export default function AddScheduleModal({
   open,
   onClose,
@@ -126,11 +142,86 @@ export default function AddScheduleModal({
   const queryClient = useQueryClient()
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
-
   const { t, i18n } = useTranslation()
+
+
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
+
+  // For Google Meet dropdown
+  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false)
+
+  // Google Meet Integration Logic
+  const [googleAccounts, setGoogleAccounts] = useState<GoogleCalendarAccount[]>([])
+  const [selectedGoogleAccountId, setSelectedGoogleAccountId] = useState<string>('')
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false)
+
+  // Fetch Google Accounts
+  useEffect(() => {
+    if (open) {
+      getGoogleCalendarAccounts().then(accounts => {
+        setGoogleAccounts(accounts)
+        if (accounts.length > 0) {
+          const active = accounts.find(a => a.isActive === 1)
+          setSelectedGoogleAccountId(active ? active.id.toString() : accounts[0].id.toString())
+        }
+      }).catch(err => console.error("Failed to load google accounts", err))
+    }
+  }, [open])
+
+  const handleGenerateGoogleMeet = async () => {
+    if (!title.trim()) {
+      toast.error(t('calendar.errors.title_required'))
+      return
+    }
+    if (!startDate || !endDate) {
+      toast.error(t('calendar.errors.date_required'))
+      return
+    }
+
+    if (!selectedGoogleAccountId) {
+      toast.error("Please select a Google Account")
+      return
+    }
+
+    setIsGeneratingLink(true)
+    try {
+      const payload = {
+        summary: title,
+        start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+        end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
+        description: description || ""
+      }
+
+      console.log("Generating Meet Link with payload:", payload, "Account ID:", selectedGoogleAccountId)
+
+      const res = await createGoogleCalendarMeeting(payload, Number(selectedGoogleAccountId))
+      console.log("Generate Meet Response:", res)
+
+      if (res && (res.meet_link || res.html_link)) {
+        // Prefer meet_link, fallback to html_link or event link
+        const link = res.meet_link || res.html_link
+        setMeetingLink(link)
+        setPlatformIcon(GoogleMeetIcon)
+        toast.success("Meeting link generated successfully")
+
+        // Ensure the input updates
+        setTimeout(() => {
+          const input = document.getElementById("meeting-link-input") as HTMLInputElement
+          if (input) input.value = link
+        }, 100)
+
+      } else {
+        toast.error("No meeting link returned from Google")
+      }
+    } catch (error) {
+      console.error("Generate Meet Error:", error)
+      toast.error("Failed to generate meeting link")
+    } finally {
+      setIsGeneratingLink(false)
+    }
+  }
 
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
@@ -1366,10 +1457,20 @@ export default function AddScheduleModal({
           >
             {t('common.cancel')}
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {isEditMode ? t('common.update') : t('common.save')}
-          </Button>
+
+          {/* Main Action Button */}
+          {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
+            <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving}>
+              {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4 mr-2" />}
+              Generate Meet Link
+            </Button>
+          ) : (
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {isEditMode ? t('common.update') : t('common.save')}
+            </Button>
+          )}
+
         </div>
       </div>
     );
@@ -1492,7 +1593,7 @@ export default function AddScheduleModal({
                 </div>
                 <label className="text-sm font-medium">{t('calendar.location')}</label>
               </div>
-              <div className="min-w-0 w-full">
+              <div className="min-w-0 w-full space-y-2">
                 <Select
                   value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
@@ -1519,15 +1620,77 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
-                      {platformIcon && (
+                    <div className="flex items-center gap-2 w-full min-w-0">
+
+                      {/* Google Account Selector Avatar - "beside front" */}
+                      {googleAccounts.length > 0 && (
+                        <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                          <PopoverTrigger asChild>
+                            <button
+                              type="button"
+                              className="flex items-center justify-center -ml-1 mr-1 rounded-full hover:bg-gray-100 transition-colors"
+                            >
+                              {(() => {
+                                const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                if (selectedAcc) {
+                                  return (
+                                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                      {selectedAcc.image ? (
+                                        <img src={selectedAcc.image} alt={selectedAcc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                      ) : (
+                                        (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()
+                                      )}
+                                    </div>
+                                  )
+                                }
+                                return <img src={GoogleMeetIcon} className="w-5 h-5" />
+                              })()}
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                            <div className="p-3 border-b">
+                              <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                            </div>
+                            <div className="max-h-[200px] overflow-y-auto">
+                              {googleAccounts.map(acc => (
+                                <div
+                                  key={acc.id}
+                                  className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                  onClick={() => {
+                                    setSelectedGoogleAccountId(acc.id.toString())
+                                    setIsAccountDropdownOpen(false)
+                                  }}
+                                >
+                                  <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                    {acc.image ? (
+                                      <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                    ) : (
+                                      (acc.name || acc.email).charAt(0).toUpperCase()
+                                    )}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-medium truncate">{acc.name || acc.email}</p>
+                                    {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                  </div>
+                                  {selectedGoogleAccountId === acc.id.toString() && (
+                                    <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      )}
+
+                      {/* Default Platform Icon if no Google Account or as fallback */}
+                      {!googleAccounts.length && platformIcon && (
                         <img src={platformIcon} className="w-5 h-4" />
                       )}
+
                       <Input
                         placeholder={t('calendar.enter_meeting_link')}
                         value={meetingLink}
                         onChange={handleLinkChange}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                       />
                     </div>
                   </div>
@@ -1583,21 +1746,25 @@ export default function AddScheduleModal({
             </div>
 
             {/* Title Name */}
-            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
+            {/* Title Name */}
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
-                <img src={CalendarTitleIcon} className="w-[15px] h-[15px]" alt="Close" />
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" alt="Title" />
+                </div>
+                <label className="text-sm font-medium">{t("calendar.title_label")} <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Input
                   className="w-full"
-                  placeholder="Enter title"
+                  placeholder={t("calendar.enter_title")}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
                   disabled={!selectedCalendarId}
                 />
                 {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
               </div>
-            </div> */}
+            </div>
 
             {/* Date and Time */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
@@ -1896,20 +2063,30 @@ export default function AddScheduleModal({
                 clearForm()
                 onClose()
               }}
+              type="button"
             >
               {t('calendar.cancel')}
             </Button>
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
-              {isSaving
-                ? isEditMode
-                  ? t('common.updating', 'Updating...')
-                  : t('common.saving', 'Saving...')
-                : isEditMode
-                  ? t('common.update', 'Update')
-                  : t('common.save', 'Save')}
-            </Button>
+            {/* Main Action Button */}
+            {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
+              <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving} type="button">
+                {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4 mr-2" />}
+                Generate Meet Link
+              </Button>
+            ) : (
+              <Button onClick={handleSave} disabled={isSaving} type="button">
+                {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+
+                {isSaving
+                  ? isEditMode
+                    ? t('common.updating', 'Updating...')
+                    : t('common.saving', 'Saving...')
+                  : isEditMode
+                    ? t('common.update', 'Update')
+                    : t('common.save', 'Save')}
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>

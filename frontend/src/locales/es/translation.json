@@ -2734,7 +2734,8 @@
       "signout_all_account": "Eliminar todas las cuentas",
       "switching": "Cambiando...",
       "manage_account": "Gestionar cuentas",
-      "switch_account": "Cambiando cuenta..."
+      "switch_account": "Cambiando cuenta...",
+      "connected_accounts": "Cuentas conectadas"
     },
     "linqhive": {
       "name": "Linqhive",

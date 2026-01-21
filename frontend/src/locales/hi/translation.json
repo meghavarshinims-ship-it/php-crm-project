@@ -2194,7 +2194,8 @@
       "signout_all_account": "सभी खातों को हटाएँ",
       "switching": "स्विच कर रहे हैं...",
       "manage_account": "खाते प्रबंधित करें",
-      "switch_account": "खाता स्विच कर रहे हैं..."
+      "switch_account": "खाता स्विच कर रहे हैं...",
+      "connected_accounts": "कनेक्टेड खाते"
     },
     "linqhive": {
       "name": "लिंकहाइव",

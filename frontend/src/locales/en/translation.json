@@ -1834,10 +1834,10 @@
     "save_workflow_fail": "Failed to save workflow!",
     "invalid_email": "Invalid email",
     "workflow": "Workflow",
-    "limit":"Limit",
-    "Limitplaceholder":"Enter limit (1–500)",
-    "sent_limit":"Limit must be between 1 and 500",
-    "limitRequired":"Limit is required",
+    "limit": "Limit",
+    "Limitplaceholder": "Enter limit (1–500)",
+    "sent_limit": "Limit must be between 1 and 500",
+    "limitRequired": "Limit is required",
     "updated": "updated",
     "created": "created",
     "sucessfullly": "successfully",
@@ -2226,7 +2226,8 @@
       "signout_all_account": "Remove all account",
       "switching": "Switching...",
       "manage_account": "Manage accounts",
-      "switch_account": " Switching account..."
+      "switch_account": " Switching account...",
+      "connected_accounts": "Connected Accounts"
     },
     "linqhive": {
       "name": "Linqhive",

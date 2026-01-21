@@ -2211,7 +2211,8 @@
       "signout_all_account": "Remover todas as contas",
       "switching": "A mudar...",
       "manage_account": "Gerir contas",
-      "switch_account": "A mudar de conta..."
+      "switch_account": "A mudar de conta...",
+      "connected_accounts": "Contas conectadas"
     },
     "linqhive": {
       "name": "Linqhive",

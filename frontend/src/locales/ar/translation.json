@@ -2194,7 +2194,8 @@
       "signout_all_account": "تسجيل الخروج من جميع الحسابات",
       "switching": "جاري التبديل...",
       "manage_account": "إدارة الحسابات",
-      "switch_account": "جاري تبديل الحساب..."
+      "switch_account": "جاري تبديل الحساب...",
+      "connected_accounts": "الحسابات المتصلة"
     },
     "linqhive": {
       "name": "لينكهايف",

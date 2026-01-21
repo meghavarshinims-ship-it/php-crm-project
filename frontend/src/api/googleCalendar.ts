@@ -34,3 +34,17 @@ export const disconnectAllGoogleCalendarAccounts = async () => {
     const { data } = await axios.post('/google-calendar/disconnect')
     return data
 }
+
+export const createGoogleCalendarMeeting = async (payload: {
+    summary: string,
+    start_time: string,
+    end_time: string,
+    description: string
+}, integrationId?: number) => {
+    const url = integrationId 
+        ? `/google-calendar/create-meeting?integration_id=${integrationId}` 
+        : '/google-calendar/create-meeting'
+        
+    const { data } = await axios.post(url, payload)
+    return data
+}
