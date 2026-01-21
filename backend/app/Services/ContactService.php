@@ -284,4 +284,17 @@ public function getContactEmailsForDropdown(Request $request)
 
 
 
+    /**
+     * Get contacts for email campaign with last 7 days statistics.
+     */
+    public function getContactsForEmailCampaign(Request $request)
+    {
+        $limit = $request->get('limit', 20);
+        $query = Contact::query()->orderBy('id', 'desc');
+
+        // Apply filters
+        $query->applyFilters($request->all());
+
+        return $query->paginate($limit);
+    }
 }
