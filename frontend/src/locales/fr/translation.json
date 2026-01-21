@@ -1138,7 +1138,16 @@
       "invalid_slot": "Sélection de créneau invalide",
       "meeting_link_required": "Le lien de la réunion est obligatoire",
       "address_required": "L’adresse est obligatoire",
-      "required_all_fields": "Veuillez remplir tous les champs obligatoires"
+      "required_all_fields": "Veuillez remplir tous les champs obligatoires",
+      "contact_has_no_email": "Le contact n'a pas d'e-mail",
+      "google_account_required": "Veuillez sélectionner un compte Google",
+      "no_meeting_link": "Aucun lien de réunion retourné par Google",
+      "meeting_link_generation_failed": "Échec de la génération du lien de réunion",
+      "slot": "Le créneau est obligatoire",
+      "meetingUrl": "L'URL de la réunion est obligatoire",
+      "person_address": "L'adresse est obligatoire",
+      "description": "La description est obligatoire",
+      "teamMember": "Le membre de l'équipe est obligatoire"
     },
     "failed_to_fetch_appointment_details": "Échec de la récupération des détails du rendez-vous",
     "copy_link": "Copier le lien",
@@ -1261,6 +1270,15 @@
       "slot_interval_type_required": "Sélectionnez le type d’intervalle de créneaux",
       "custom_url_required": "L’URL personnalisée est obligatoire",
       "meeting_color_required": "Veuillez sélectionner la couleur de la réunion"
+    },
+    "buttons": {
+      "generate_meet_link": "Générer un lien Meet"
+    },
+    "placeholders": {
+      "choose_location": "Choisir le lieu"
+    },
+    "messages": {
+      "meeting_link_generated": "Lien de réunion généré avec succès"
     }
   },
   "days": {
@@ -2033,6 +2051,7 @@
     "select_a_template": "Sélectionnez un modèle"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "Intégration",
     "connect": "Connecter",
     "disconnect": "Déconnecter",
@@ -2212,7 +2231,8 @@
       "signout_all_account": "Supprimer tous les comptes",
       "switching": "Changement en cours...",
       "manage_account": "Gérer les comptes",
-      "switch_account": "Changement de compte..."
+      "switch_account": "Changement de compte...",
+      "connected_accounts": "Comptes connectés"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -3750,7 +3770,9 @@
     "showing": "Affichage",
     "results": "résultats",
     "no_results": "Aucun résultat",
-    "rows_per_page": "Lignes par page"
+    "rows_per_page": "Lignes par page",
+    "go_to_first": "Aller au début",
+    "go_to_last": "Aller à la fin"
   },
   "whatsapp_business": {
     "title": "Affaires WhatsApp",
@@ -3829,6 +3851,18 @@
     "spam_complaints_tooltip": "Nombre d’utilisateurs ayant signalé votre message comme spam."
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "common": {
+      "connection_failed": "Connection failed",
+      "disconnection_failed": "Disconnection failed",
+      "disconnected_successfully": "Account disconnected",
+      "disconnected_all_successfully": "Signed out from all accounts",
+      "failed_sign_out_all": "Failed to sign out all"
+    },
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
@@ -4308,15 +4342,5 @@
       "smtp_host_required": "L’hôte SMTP est requis",
       "smtp_port_required": "Le port SMTP est requis"
     }
-  },
-  "pagination": {
-    "go_to_first": "Aller au début",
-    "go_to_last": "Aller à la fin",
-    "rows_per_page": "Lignes par page",
-    "go_back": "Retour",
-    "next": "Suivant",
-    "showing": "Affichage",
-    "results": "résultats",
-    "no_results": "Aucun résultat"
   }
 }

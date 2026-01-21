@@ -8,6 +8,12 @@ export interface GoogleCalendarAccount {
     last_sync_at: string
     isActive?: number
     image?: string
+    is_default?: boolean
+}
+
+export const setDefaultGoogleCalendarAccount = async (integrationId: number) => {
+    const { data } = await axios.post('/google-calendar/set-default-account', { integration_id: integrationId })
+    return data
 }
 
 export const createGoogleCalendarIntegration = async () => {
@@ -32,5 +38,23 @@ export const disconnectGoogleCalendarAccount = async (id: number) => {
 
 export const disconnectAllGoogleCalendarAccounts = async () => {
     const { data } = await axios.post('/google-calendar/disconnect')
+    return data
+}
+
+export const createGoogleCalendarMeeting = async (payload: {
+    summary: string,
+    start_time: string,
+    end_time: string,
+    description: string,
+    timezone: string,
+    color: string,
+    attendees?: string[],
+    reminders?: { method: string, minutes: number }[]
+}, integrationId?: number) => {
+    const url = integrationId 
+        ? `/google-calendar/create-meeting-advanced?integration_id=${integrationId}` 
+        : '/google-calendar/create-meeting-advanced'
+        
+    const { data } = await axios.post(url, payload)
     return data
 }

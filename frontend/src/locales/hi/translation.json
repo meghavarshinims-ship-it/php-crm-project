@@ -1159,7 +1159,16 @@
       "invalid_slot": "अमान्य समय चयन",
       "meeting_link_required": "मीटिंग लिंक आवश्यक है",
       "address_required": "पता आवश्यक है",
-      "required_all_fields": "कृपया सभी आवश्यक फ़ील्ड भरें"
+      "required_all_fields": "कृपया सभी आवश्यक फ़ील्ड भरें",
+      "contact_has_no_email": "Contact has no email",
+      "google_account_required": "Please select a Google Account",
+      "no_meeting_link": "No meeting link returned from Google",
+      "meeting_link_generation_failed": "Failed to generate meeting link",
+      "slot": "Slot is required",
+      "meetingUrl": "Meeting URL is required",
+      "person_address": "Address is required",
+      "description": "Description is required",
+      "teamMember": "Team member is required"
     },
     "failed_to_fetch_appointment_details": "अपॉइंटमेंट विवरण प्राप्त करने में विफल",
     "copy_link": "लिंक कॉपी करें",
@@ -1282,6 +1291,15 @@
       "slot_interval_type_required": "स्लॉट अंतराल प्रकार चुनें",
       "custom_url_required": "कस्टम URL आवश्यक है",
       "meeting_color_required": "कृपया मीटिंग का रंग चुनें"
+    },
+    "buttons": {
+      "generate_meet_link": "Generate Meet Link"
+    },
+    "placeholders": {
+      "choose_location": "Choose Location"
+    },
+    "messages": {
+      "meeting_link_generated": "Meeting link generated successfully"
     }
   },
   "days": {
@@ -2030,6 +2048,7 @@
     "select_a_template": "एक टेम्पलेट चुनें"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "इंटीग्रेशन",
     "connect": "कनेक्ट करें",
     "disconnect": "डिसकनेक्ट करें",
@@ -2209,7 +2228,8 @@
       "signout_all_account": "सभी खातों को हटाएँ",
       "switching": "स्विच कर रहे हैं...",
       "manage_account": "खाते प्रबंधित करें",
-      "switch_account": "खाता स्विच कर रहे हैं..."
+      "switch_account": "खाता स्विच कर रहे हैं...",
+      "connected_accounts": "कनेक्टेड खाते"
     },
     "linqhive": {
       "name": "लिंकहाइव",
@@ -3615,645 +3635,649 @@
         "favicon_type": "फ़ेविकॉन पीएनजी या आईसीओ फाइल होना चाहिए",
         "favicon_size": "फ़ेविकॉन का आकार 512 केबी से अधिक नहीं होना चाहिए"
       }
-    }
-  },
-  "user_profile": {
-    "header_user_profile": "उपयोगकर्ता प्रोफ़ाइल",
-    "image_support": "हम 2MB से कम के PNG और JPEG फ़ाइलों का समर्थन करते हैं",
-    "first_name": "पहला नाम",
-    "placeholder_first_name": "पहला नाम दर्ज करें",
-    "last_name": "अंतिम नाम",
-    "placeholder_last_name": "अंतिम नाम दर्ज करें",
-    "account_detail": "खाता विवरण",
-    "label_email": "ईमेल",
-    "placeholder_email": "ईमेल दर्ज करें",
-    "label_mobile": "मोबाइल नंबर",
-    "placeholder_mobile": "फ़ोन नंबर दर्ज करें",
-    "placeholder_mobile_required": "मान्य 10-अंकीय मोबाइल नंबर दर्ज करें",
-    "label_phone": "टेलीफ़ोन नंबर",
-    "placeholder_phone": "फ़ोन नंबर दर्ज करें",
-    "language_and_event_detail": "भाषा और कार्यक्रम विवरण",
-    "calendar": "कैलेंडर",
-    "placeholder_calendar": "कैलेंडर खोजें या चुनें",
-    "label_platform": "प्लेटफ़ॉर्म भाषा",
-    "placeholder_language": "भाषा खोजें या चुनें",
-    "no_results": "कोई परिणाम नहीं मिला",
-    "time_zone": "समय क्षेत्र",
-    "placeholder_timezone": "समय क्षेत्र खोजें या चुनें",
-    "header_account": "खाता सुरक्षा",
-    "label_password": "वर्तमान पासवर्ड",
-    "placeholder_password": "वर्तमान पासवर्ड दर्ज करें",
-    "label_new_password": "नया पासवर्ड",
-    "placeholder_new_password": "नया पासवर्ड दर्ज करें",
-    "requirements": "8-15 अक्षर",
-    "requirements_char": "बड़े, छोटे और विशेष वर्ण",
-    "label_confirm": "पासवर्ड की पुष्टि करें",
-    "placeholder_confirm": "नए पासवर्ड की पुष्टि करें",
-    "label_signature": "हस्ताक्षर",
-    "enable_all": "सभी जाने वाले संदेशों में हस्ताक्षर सक्षम करें",
-    "include_before_quoted": "जवाबों में उद्धृत पाठ से पहले इस हस्ताक्षर को शामिल करें",
-    "updating": "अपडेट हो रहा है...",
-    "confirm_update": "अपडेट की पुष्टि करें",
-    "confirmation_message": "क्या आप वाकई अपने कंपनी खाते में परिवर्तन लागू करना चाहते हैं?",
-    "cancel": "रद्द करें",
-    "confirm_button": "हाँ, लागू करें",
-    "apply_changes": "परिवर्तन लागू करें",
-    "prompt_apply_changes": "क्या आप वाकई अपने कंपनी खाते में परिवर्तन लागू करना चाहते हैं?",
-    "email_required": "कृपया एक मान्य ईमेल पता दर्ज करें",
-    "body_text": "मुख्य पाठ",
-    "upload": "अपलोड करें",
-    "remove": "हटाएं",
-    "notification": "सूचना",
-    "mark_as_read": "सभी को पढ़ा हुआ चिह्नित करें",
-    "all": "सभी",
-    "unread": "अपठित",
-    "unread_notifcation": "कोई अपठित सूचनाएं नहीं",
-    "no_notification": "अभी तक कोई सूचना नहीं"
-  },
-  "pagination": {
-    "go_back": "वापस जाएं",
-    "next": "अगला",
-    "showing": "दिखा रहा है",
-    "results": "परिणाम",
-    "no_results": "कोई परिणाम नहीं",
-    "rows_per_page": "प्रति पृष्ठ पंक्तियाँ"
-  },
-  "filter": {
-    "owner": "स्वामी",
-    "followers": "अनुयायी",
-    "status": "स्थिति",
-    "opportunity_source": "अवसर स्रोत",
-    "no_results": "कोई परिणाम नहीं",
-    "opportunity_value": "अवसर मूल्य",
-    "filters": "फ़िल्टर्स",
-    "apply": "लागू करें",
-    "reset": "रीसेट करें"
-  },
-  "whatsapp_business": {
-    "title": "व्हाट्सएप बिजनेस",
-    "back": "वापस",
-    "add_heading": "टेम्पलेट बनाएँ",
-    "edit_heading": "टेम्पलेट संपादित करें",
-    "sub_heading": "अपने टेम्पलेट के हेडर, बॉडी और फ़ूटर सेक्शन भरें",
-    "show_header": "हेडर दिखाएँ",
-    "text": "पाठ",
-    "image": "छवि",
-    "video": "वीडियो",
-    "document": "दस्तावेज़",
-    "location": "स्थान",
-    "click_to_upload_option": "अपलोड करने के लिए क्लिक करें",
-    "drag_and_drop_option": "या खींचकर छोड़ें",
-    "upload_option": "अपलोड",
-    "location_latitude": "स्थान अक्षांश",
-    "location_longitude": "स्थान देशांतर",
-    "location_name": "स्थान का नाम",
-    "location_address": "स्थान का पता",
-    "label_title": "शीर्षक",
-    "label_title_placeholder": "शीर्षक दर्ज करें",
-    "label_title_header_text": "हेडर पाठ",
-    "label_title_header_text_placeholder": "हेडर पाठ दर्ज करें",
-    "label_title_body_text": "बॉडी पाठ",
-    "label_title_body_text_placeholder": "बॉडी पाठ दर्ज करें",
-    "label_title_footer_text": "फ़ूटर पाठ",
-    "label_title_footer_text_placeholder": "फ़ूटर पाठ दर्ज करें",
-    "label_title_button": "बटन",
-    "optional": "वैकल्पिक",
-    "create_buttons": "ऐसे बटन बनाएँ जिनसे ग्राहक आपके संदेश का जवाब दे सकें या कोई कार्रवाई कर सकें।",
-    "add_button": "बटन जोड़ें",
-    "button_text": "बटन पाठ",
-    "button_text_placeholder": "बटन का पाठ दर्ज करें",
-    "button_link": "बटन लिंक",
-    "discard": "रद्द करें",
-    "save": "सहेजें",
-    "updating": "अपडेट हो रहा है...",
-    "creating": "बनाया जा रहा है...",
-    "view": "देखें",
-    "pdf_preview": "PDF पूर्वावलोकन",
-    "existing_document": "मौजूदा दस्तावेज़",
-    "url_required": "URL आवश्यक है",
-    "url_invalid": "https:// से शुरू होने वाला मान्य URL दर्ज करें",
-    "please_fill_all_required_fields": "कृपया सभी आवश्यक फ़ील्ड भरें",
-    "template_updated_successfully": "टेम्पलेट सफलतापूर्वक अपडेट किया गया",
-    "template_created_successfully": "टेम्पलेट सफलतापूर्वक बनाया गया",
-    "failed_to_save_template": "टेम्पलेट सहेजने में विफल",
-    "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
-    "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
-    "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं",
-    "pending": "लंबित",
-    "verified": "सत्यापित",
-    "approved": "स्वीकृत",
-    "error": "त्रुटि",
-    "loading": "लोड हो रहा है...",
-    "meta_status_loading": "मेटा की स्थिति लोड हो रही है...",
-    "meta_status_active": "सक्रिय",
-    "meta_status_warning": "चेतावनी",
-    "meta_status_under_review": "समीक्षा में",
-    "meta_status_error": "त्रुटि",
-    "temp_status_pending": "लंबित",
-    "temp_status_rejected": "अस्वीकृत",
-    "temp_status_approved": "स्वीकृत"
-  },
-  "whatsapp_business_report": {
-    "back_to_template": "टेम्प्लेट पर वापस जाएँ",
-    "template_report": "टेम्प्लेट रिपोर्ट",
-    "deliverability": "संदेश पहुँचने की स्थिति",
-    "choose": "चुनें",
-    "message_sent": "भेजे गए संदेश",
-    "message_sent_tooltip": "भेजे गए संदेशों की कुल संख्या।",
-    "message_delivered": "संदेश वितरित",
-    "message_delivered_tooltip": "सफलतापूर्वक वितरित किए गए संदेश",
-    "spam_complaints": "स्पैम शिकायतें",
-    "spam_complaints_tooltip": "उपयोगकर्ताओं की संख्या जिन्होंने आपके संदेश को स्पैम के रूप में चिह्नित किया।"
-  },
-  "integrations": {
-    "whatsapp": {
-      "name": "व्हाट्सऐप",
-      "description": {
-        "part1": "व्हाट्सऐप को एकीकृत करें और जुड़ें",
-        "customers_count": "दो अरब ग्राहकों",
-        "part2": "से दुनिया भर में।"
+    },
+    "user_profile": {
+      "header_user_profile": "उपयोगकर्ता प्रोफ़ाइल",
+      "image_support": "हम 2MB से कम के PNG और JPEG फ़ाइलों का समर्थन करते हैं",
+      "first_name": "पहला नाम",
+      "placeholder_first_name": "पहला नाम दर्ज करें",
+      "last_name": "अंतिम नाम",
+      "placeholder_last_name": "अंतिम नाम दर्ज करें",
+      "account_detail": "खाता विवरण",
+      "label_email": "ईमेल",
+      "placeholder_email": "ईमेल दर्ज करें",
+      "label_mobile": "मोबाइल नंबर",
+      "placeholder_mobile": "फ़ोन नंबर दर्ज करें",
+      "placeholder_mobile_required": "मान्य 10-अंकीय मोबाइल नंबर दर्ज करें",
+      "label_phone": "टेलीफ़ोन नंबर",
+      "placeholder_phone": "फ़ोन नंबर दर्ज करें",
+      "language_and_event_detail": "भाषा और कार्यक्रम विवरण",
+      "calendar": "कैलेंडर",
+      "placeholder_calendar": "कैलेंडर खोजें या चुनें",
+      "label_platform": "प्लेटफ़ॉर्म भाषा",
+      "placeholder_language": "भाषा खोजें या चुनें",
+      "no_results": "कोई परिणाम नहीं मिला",
+      "time_zone": "समय क्षेत्र",
+      "placeholder_timezone": "समय क्षेत्र खोजें या चुनें",
+      "header_account": "खाता सुरक्षा",
+      "label_password": "वर्तमान पासवर्ड",
+      "placeholder_password": "वर्तमान पासवर्ड दर्ज करें",
+      "label_new_password": "नया पासवर्ड",
+      "placeholder_new_password": "नया पासवर्ड दर्ज करें",
+      "requirements": "8-15 अक्षर",
+      "requirements_char": "बड़े, छोटे और विशेष वर्ण",
+      "label_confirm": "पासवर्ड की पुष्टि करें",
+      "placeholder_confirm": "नए पासवर्ड की पुष्टि करें",
+      "label_signature": "हस्ताक्षर",
+      "enable_all": "सभी जाने वाले संदेशों में हस्ताक्षर सक्षम करें",
+      "include_before_quoted": "जवाबों में उद्धृत पाठ से पहले इस हस्ताक्षर को शामिल करें",
+      "updating": "अपडेट हो रहा है...",
+      "confirm_update": "अपडेट की पुष्टि करें",
+      "confirmation_message": "क्या आप वाकई अपने कंपनी खाते में परिवर्तन लागू करना चाहते हैं?",
+      "cancel": "रद्द करें",
+      "confirm_button": "हाँ, लागू करें",
+      "apply_changes": "परिवर्तन लागू करें",
+      "prompt_apply_changes": "क्या आप वाकई अपने कंपनी खाते में परिवर्तन लागू करना चाहते हैं?",
+      "email_required": "कृपया एक मान्य ईमेल पता दर्ज करें",
+      "body_text": "मुख्य पाठ",
+      "upload": "अपलोड करें",
+      "remove": "हटाएं",
+      "notification": "सूचना",
+      "mark_as_read": "सभी को पढ़ा हुआ चिह्नित करें",
+      "all": "सभी",
+      "unread": "अपठित",
+      "unread_notifcation": "कोई अपठित सूचनाएं नहीं",
+      "no_notification": "अभी तक कोई सूचना नहीं"
+    },
+    "pagination": {
+      "go_back": "वापस जाएं",
+      "next": "अगला",
+      "showing": "दिखा रहा है",
+      "results": "परिणाम",
+      "no_results": "कोई परिणाम नहीं",
+      "rows_per_page": "प्रति पृष्ठ पंक्तियाँ",
+      "go_to_first": "पहले वाले पर जाएं",
+      "go_to_last": "अंतिम वाले पर जाएं"
+    },
+    "filter": {
+      "owner": "स्वामी",
+      "followers": "अनुयायी",
+      "status": "स्थिति",
+      "opportunity_source": "अवसर स्रोत",
+      "no_results": "कोई परिणाम नहीं",
+      "opportunity_value": "अवसर मूल्य",
+      "filters": "फ़िल्टर्स",
+      "apply": "लागू करें",
+      "reset": "रीसेट करें"
+    },
+    "whatsapp_business": {
+      "title": "व्हाट्सएप बिजनेस",
+      "back": "वापस",
+      "add_heading": "टेम्पलेट बनाएँ",
+      "edit_heading": "टेम्पलेट संपादित करें",
+      "sub_heading": "अपने टेम्पलेट के हेडर, बॉडी और फ़ूटर सेक्शन भरें",
+      "show_header": "हेडर दिखाएँ",
+      "text": "पाठ",
+      "image": "छवि",
+      "video": "वीडियो",
+      "document": "दस्तावेज़",
+      "location": "स्थान",
+      "click_to_upload_option": "अपलोड करने के लिए क्लिक करें",
+      "drag_and_drop_option": "या खींचकर छोड़ें",
+      "upload_option": "अपलोड",
+      "location_latitude": "स्थान अक्षांश",
+      "location_longitude": "स्थान देशांतर",
+      "location_name": "स्थान का नाम",
+      "location_address": "स्थान का पता",
+      "label_title": "शीर्षक",
+      "label_title_placeholder": "शीर्षक दर्ज करें",
+      "label_title_header_text": "हेडर पाठ",
+      "label_title_header_text_placeholder": "हेडर पाठ दर्ज करें",
+      "label_title_body_text": "बॉडी पाठ",
+      "label_title_body_text_placeholder": "बॉडी पाठ दर्ज करें",
+      "label_title_footer_text": "फ़ूटर पाठ",
+      "label_title_footer_text_placeholder": "फ़ूटर पाठ दर्ज करें",
+      "label_title_button": "बटन",
+      "optional": "वैकल्पिक",
+      "create_buttons": "ऐसे बटन बनाएँ जिनसे ग्राहक आपके संदेश का जवाब दे सकें या कोई कार्रवाई कर सकें।",
+      "add_button": "बटन जोड़ें",
+      "button_text": "बटन पाठ",
+      "button_text_placeholder": "बटन का पाठ दर्ज करें",
+      "button_link": "बटन लिंक",
+      "discard": "रद्द करें",
+      "save": "सहेजें",
+      "updating": "अपडेट हो रहा है...",
+      "creating": "बनाया जा रहा है...",
+      "view": "देखें",
+      "pdf_preview": "PDF पूर्वावलोकन",
+      "existing_document": "मौजूदा दस्तावेज़",
+      "url_required": "URL आवश्यक है",
+      "url_invalid": "https:// से शुरू होने वाला मान्य URL दर्ज करें",
+      "please_fill_all_required_fields": "कृपया सभी आवश्यक फ़ील्ड भरें",
+      "template_updated_successfully": "टेम्पलेट सफलतापूर्वक अपडेट किया गया",
+      "template_created_successfully": "टेम्पलेट सफलतापूर्वक बनाया गया",
+      "failed_to_save_template": "टेम्पलेट सहेजने में विफल",
+      "only_image_files_allowed": "केवल छवि फ़ाइलें अनुमत हैं",
+      "only_video_files_allowed": "केवल वीडियो फ़ाइलें अनुमत हैं",
+      "only_document_files_allowed": "केवल दस्तावेज़ (PDF, DOCX आदि) अनुमत हैं",
+      "pending": "लंबित",
+      "verified": "सत्यापित",
+      "approved": "स्वीकृत",
+      "error": "त्रुटि",
+      "loading": "लोड हो रहा है...",
+      "meta_status_loading": "मेटा की स्थिति लोड हो रही है...",
+      "meta_status_active": "सक्रिय",
+      "meta_status_warning": "चेतावनी",
+      "meta_status_under_review": "समीक्षा में",
+      "meta_status_error": "त्रुटि",
+      "temp_status_pending": "लंबित",
+      "temp_status_rejected": "अस्वीकृत",
+      "temp_status_approved": "स्वीकृत"
+    },
+    "whatsapp_business_report": {
+      "back_to_template": "टेम्प्लेट पर वापस जाएँ",
+      "template_report": "टेम्प्लेट रिपोर्ट",
+      "deliverability": "संदेश पहुँचने की स्थिति",
+      "choose": "चुनें",
+      "message_sent": "भेजे गए संदेश",
+      "message_sent_tooltip": "भेजे गए संदेशों की कुल संख्या।",
+      "message_delivered": "संदेश वितरित",
+      "message_delivered_tooltip": "सफलतापूर्वक वितरित किए गए संदेश",
+      "spam_complaints": "स्पैम शिकायतें",
+      "spam_complaints_tooltip": "उपयोगकर्ताओं की संख्या जिन्होंने आपके संदेश को स्पैम के रूप में चिह्नित किया।"
+    },
+    "integrations": {
+      "google_meet": {
+        "name": "Google Meet",
+        "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+        "connected_to": "Connected to {{account}}"
       },
-      "connected_to": "से जुड़ा हुआ",
-      "switch_account": "खाता बदलें",
-      "messages": {
-        "connected_successfully": "व्हाट्सऐप सफलतापूर्वक जुड़ गया!",
-        "connected_to": "{{businessName}} से जुड़ा हुआ",
-        "disconnected_successfully": "व्हाट्सऐप सफलतापूर्वक अलग कर दिया गया!"
+      "common": {
+        "connection_failed": "Connection failed",
+        "disconnection_failed": "Disconnection failed",
+        "disconnected_successfully": "Account disconnected",
+        "disconnected_all_successfully": "Signed out from all accounts",
+        "failed_sign_out_all": "Failed to sign out all"
       },
-      "errors": {
-        "failed_to_get_waba": "व्यावसायिक खातों को प्राप्त करने में विफल",
-        "no_waba_found": "आपके खाते के लिए कोई व्यावसायिक खाता नहीं मिला",
-        "failed_to_get_waba_info": "व्यावसायिक खाते की जानकारी प्राप्त करने में विफल",
-        "facebook_sdk_not_loaded": "फेसबुक सेवा लोड नहीं हुई। कृपया पृष्ठ रीफ्रेश करें।",
-        "facebook_login_failed": "फेसबुक लॉगिन विफल हुआ। कृपया पुनः प्रयास करें।",
-        "failed_to_select_waba": "व्यावसायिक खाता चुनने में विफल",
-        "failed_to_load_waba": "व्यावसायिक खाते लोड करने में विफल",
-        "failed_to_connect": "व्हाट्सऐप से जुड़ने में विफल",
-        "failed_to_connect_retry": "व्हाट्सऐप से जुड़ने में विफल। पुनः प्रयास करें।",
-        "failed_to_disconnect": "व्हाट्सऐप को अलग करने में विफल"
-      }
-    },
-    "twilio": {
-      "name": "ट्विलियो",
-      "description": {
-        "part1": "ट्विलियो को एकीकृत करें और जुड़ें",
-        "customers_count": "दो अरब ग्राहकों",
-        "part2": "से दुनिया भर में।"
-      }
-    },
-    "openai": {
-      "name": "ओपनएआई",
-      "description": {
-        "part1": "ओपनएआई को एकीकृत करें और चलाएँ",
-        "ai_workflows": "कृत्रिम बुद्धिमत्ता आधारित प्रक्रियाएँ",
-        "part2": ", चैटबॉट और स्वचालन।"
-      }
-    },
-    "gemini": {
-      "name": "जेमिनी",
-      "description": {
-        "part1": "जेमिनी को एकीकृत करें और चलाएँ",
-        "ai_workflows": "कृत्रिम बुद्धिमत्ता आधारित प्रक्रियाएँ",
-        "part2": ", चैटबॉट और स्वचालन।"
-      }
-    },
-    "sendgrid": {
-      "name": "सेंडग्रिड",
-      "description": "अपने सिस्टम से सुरक्षित और प्रमाणित ईमेल भेजने के लिए सेंडग्रिड को जोड़ें।"
-    },
-    "status": {
-      "active": "सक्रिय",
-      "green": "हरा",
-      "yellow": "पीला",
-      "red": "लाल"
-    }
-  },
-  "upload": {
-    "page_title": "संपर्क अपलोड करें",
-    "wizard_title": "आयात",
-    "wizard_subtitle": "संपर्क आयात करें",
-    "steps": {
-      "start": "प्रारंभ",
-      "upload": "अपलोड",
-      "map": "मैप",
-      "done": "समाप्त"
-    },
-    "file_upload": {
-      "mode_label": "संपर्क आयात करने का तरीका चुनें",
-      "mode_placeholder": "आयात मोड चुनें",
-      "modes": {
-        "create_or_update_label": "संपर्क बनाएं और अपडेट करें",
-        "create_or_update_description": "नए संपर्क बनाए जाएंगे और मौजूदा संपर्क ईमेल या फोन नंबर के आधार पर अपडेट होंगे।",
-        "create_label": "संपर्क बनाएं",
-        "create_description": "केवल नए संपर्क बनाए जाएंगे। मौजूदा संपर्कों को छोड़ दिया जाएगा।",
-        "update_label": "संपर्क अपडेट करें",
-        "update_description": "केवल मौजूदा संपर्क अपडेट होंगे। नए संपर्कों को छोड़ दिया जाएगा।"
-      },
-      "errors": {
-        "file_size_exceeded": "फ़ाइल का आकार 1GB की सीमा से अधिक है। वर्तमान आकार: {{size}}GB",
-        "file_empty": "फ़ाइल खाली है। कृपया एक मान्य CSV फ़ाइल अपलोड करें।",
-        "invalid_type": "अमान्य फ़ाइल प्रकार। कृपया केवल CSV फ़ाइल (.csv) अपलोड करें।",
-        "upload_error_title": "अपलोड त्रुटि",
-        "upload_failed": "अपलोड असफल रहा। कृपया पुनः प्रयास करें।"
-      },
-      "progress": {
-        "uploading": "फ़ाइल अपलोड हो रही है..."
-      },
-      "drag_drop_title": "अपलोड करने के लिए क्लिक करें या फ़ाइल खींचकर छोड़ें",
-      "drag_drop_subtitle": "CSV (अधिकतम आकार 1GB)",
-      "select_file_button": "फ़ाइल चुनें",
-      "info": {
-        "title": "अपलोड करने से पहले:",
-        "points": {
-          "headers": "सुनिश्चित करें कि आपके CSV फ़ाइल की पहली पंक्ति में हेडर हों",
-          "no_special_chars": "कॉलम नामों से विशेष वर्ण हटा दें",
-          "proper_email_phone": "सुनिश्चित करें कि ईमेल पते और फ़ोन नंबर सही प्रारूप में हों",
-          "max_size": "फ़ाइल का अधिकतम आकार 1GB है",
-          "country_code": "फ़ोन नंबरों से पहले देश कोड शामिल करें (उदाहरण के लिए, +1, +91)"
+      "whatsapp": {
+        "name": "व्हाट्सऐप",
+        "description": {
+          "part1": "व्हाट्सऐप को एकीकृत करें और जुड़ें",
+          "customers_count": "दो अरब ग्राहकों",
+          "part2": "से दुनिया भर में।"
+        },
+        "connected_to": "से जुड़ा हुआ",
+        "switch_account": "खाता बदलें",
+        "messages": {
+          "connected_successfully": "व्हाट्सऐप सफलतापूर्वक जुड़ गया!",
+          "connected_to": "{{businessName}} से जुड़ा हुआ",
+          "disconnected_successfully": "व्हाट्सऐप सफलतापूर्वक अलग कर दिया गया!"
+        },
+        "errors": {
+          "failed_to_get_waba": "व्यावसायिक खातों को प्राप्त करने में विफल",
+          "no_waba_found": "आपके खाते के लिए कोई व्यावसायिक खाता नहीं मिला",
+          "failed_to_get_waba_info": "व्यावसायिक खाते की जानकारी प्राप्त करने में विफल",
+          "facebook_sdk_not_loaded": "फेसबुक सेवा लोड नहीं हुई। कृपया पृष्ठ रीफ्रेश करें।",
+          "facebook_login_failed": "फेसबुक लॉगिन विफल हुआ। कृपया पुनः प्रयास करें।",
+          "failed_to_select_waba": "व्यावसायिक खाता चुनने में विफल",
+          "failed_to_load_waba": "व्यावसायिक खाते लोड करने में विफल",
+          "failed_to_connect": "व्हाट्सऐप से जुड़ने में विफल",
+          "failed_to_connect_retry": "व्हाट्सऐप से जुड़ने में विफल। पुनः प्रयास करें।",
+          "failed_to_disconnect": "व्हाट्सऐप को अलग करने में विफल"
         }
-      }
-    },
-    "mapping": {
-      "title": "फ़ील्ड मैपिंग",
-      "file_label": "फ़ाइल:",
-      "guide": {
-        "title": "मैपिंग गाइड",
-        "description": "सुनिश्चित करें कि सभी आवश्यक फ़ील्ड सही तरीके से मैप हों ताकि आयात प्रक्रिया सुचारू रहे। आयात पूरा करने से पहले अपने डेटा की जाँच और अंतिम रूप दें।",
-        "note_title": "नोट:",
-        "note_body": "प्रत्येक फ़ील्ड को केवल एक बार ही मैप किया जा सकता है। पहले से मैप किए गए फ़ील्ड अन्य ड्रॉपडाउन में निष्क्रिय रहेंगे।"
       },
-      "mandatory": {
-        "title": "मैप करने के लिए अनिवार्य फ़ील्ड",
-        "first_name": "प्रथम नाम",
-        "email": "ईमेल",
-        "phone": "मुख्य फ़ोन नंबर"
+      "twilio": {
+        "name": "ट्विलियो",
+        "description": {
+          "part1": "ट्विलियो को एकीकृत करें और जुड़ें",
+          "customers_count": "दो अरब ग्राहकों",
+          "part2": "से दुनिया भर में।"
+        }
       },
-      "table": {
-        "column_header": "फ़ाइल में कॉलम हेडर",
-        "preview_information": "पूर्वावलोकन जानकारी",
-        "status": "स्थिति",
-        "fields": "फ़ील्ड"
+      "openai": {
+        "name": "ओपनएआई",
+        "description": {
+          "part1": "ओपनएआई को एकीकृत करें और चलाएँ",
+          "ai_workflows": "कृत्रिम बुद्धिमत्ता आधारित प्रक्रियाएँ",
+          "part2": ", चैटबॉट और स्वचालन।"
+        }
       },
-      "select": {
-        "placeholder": "कृपया चुनें",
-        "search_placeholder": "फ़ील्ड खोजें...",
-        "empty_message": "कोई फ़ील्ड नहीं मिला"
+      "gemini": {
+        "name": "जेमिनी",
+        "description": {
+          "part1": "जेमिनी को एकीकृत करें और चलाएँ",
+          "ai_workflows": "कृत्रिम बुद्धिमत्ता आधारित प्रक्रियाएँ",
+          "part2": ", चैटबॉट और स्वचालन।"
+        }
       },
-      "warnings": {
-        "mandatory_unmapped": "कृपया अनिवार्य फ़ील्ड: ईमेल और प्रथम नाम को मैप करने के बाद ही आगे बढ़ें।"
-      },
-      "success": {
-        "mandatory_mapped": "अनिवार्य फ़ील्ड सफलतापूर्वक मैप हो गए हैं! अब आप अगले चरण पर जा सकते हैं।"
-      },
-      "actions": {
-        "back": "वापस",
-        "continue": "जारी रखें",
-        "processing": "प्रक्रिया चल रही है..."
-      }
-    },
-    "progress": {
-      "complete_title": "आयात पूर्ण!",
-      "complete_message": "आपके संपर्क सहेज लिए गए हैं और आयात प्रक्रिया शीघ्र ही शुरू होगी।",
-      "processing_title": "आयात संसाधित हो रहा है",
-      "done_button": "समाप्त",
-      "initiated_message": "संपर्क आयात प्रक्रिया शुरू कर दी गई है।"
-    }
-  },
-  "bulk_actions": {
-    "header": {
-      "title": "थोक कार्रवाई",
-      "subtitle": "अपनी थोक कार्रवाई के लिए विस्तृत आँकड़े और प्रगति की जानकारी देखें"
-    },
-    "filters": {
-      "all_status": "सभी स्थिति"
-    },
-    "table": {
-      "columns": {
-        "action_label": "कार्रवाई लेबल",
-        "type": "प्रकार",
-        "status": "स्थिति",
-        "user": "उपयोगकर्ता",
-        "created_at": "बनाया गया",
-        "completed_at": "पूरा हुआ",
-        "statistics": "सांख्यिकी",
-        "statistics_queued_message": "आयात प्रक्रिया पूरी होने के बाद आंकड़े उपलब्ध हो जाएंगे।"
+      "sendgrid": {
+        "name": "सेंडग्रिड",
+        "description": "अपने सिस्टम से सुरक्षित और प्रमाणित ईमेल भेजने के लिए सेंडग्रिड को जोड़ें।"
       },
       "status": {
-        "completed": "पूर्ण",
-        "uploaded": "अपलोड किया गया",
-        "failed": "असफल",
-        "processing": "प्रसंस्करण",
-        "queued": "कतार में"
-      },
-      "type": {
-        "create": "बनाएँ",
-        "update": "अपडेट करें",
-        "create_or_update": "बनाएँ और अपडेट करें"
-      },
-      "empty": {
-        "title": "कोई थोक कार्रवाई नहीं मिली",
-        "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें"
+        "active": "सक्रिय",
+        "green": "हरा",
+        "yellow": "पीला",
+        "red": "लाल"
       }
     },
-    "stats": {
+    "upload": {
+      "page_title": "संपर्क अपलोड करें",
+      "wizard_title": "आयात",
+      "wizard_subtitle": "संपर्क आयात करें",
+      "steps": {
+        "start": "प्रारंभ",
+        "upload": "अपलोड",
+        "map": "मैप",
+        "done": "समाप्त"
+      },
+      "file_upload": {
+        "mode_label": "संपर्क आयात करने का तरीका चुनें",
+        "mode_placeholder": "आयात मोड चुनें",
+        "modes": {
+          "create_or_update_label": "संपर्क बनाएं और अपडेट करें",
+          "create_or_update_description": "नए संपर्क बनाए जाएंगे और मौजूदा संपर्क ईमेल या फोन नंबर के आधार पर अपडेट होंगे।",
+          "create_label": "संपर्क बनाएं",
+          "create_description": "केवल नए संपर्क बनाए जाएंगे। मौजूदा संपर्कों को छोड़ दिया जाएगा।",
+          "update_label": "संपर्क अपडेट करें",
+          "update_description": "केवल मौजूदा संपर्क अपडेट होंगे। नए संपर्कों को छोड़ दिया जाएगा।"
+        },
+        "errors": {
+          "file_size_exceeded": "फ़ाइल का आकार 1GB की सीमा से अधिक है। वर्तमान आकार: {{size}}GB",
+          "file_empty": "फ़ाइल खाली है। कृपया एक मान्य CSV फ़ाइल अपलोड करें।",
+          "invalid_type": "अमान्य फ़ाइल प्रकार। कृपया केवल CSV फ़ाइल (.csv) अपलोड करें।",
+          "upload_error_title": "अपलोड त्रुटि",
+          "upload_failed": "अपलोड असफल रहा। कृपया पुनः प्रयास करें।"
+        },
+        "progress": {
+          "uploading": "फ़ाइल अपलोड हो रही है..."
+        },
+        "drag_drop_title": "अपलोड करने के लिए क्लिक करें या फ़ाइल खींचकर छोड़ें",
+        "drag_drop_subtitle": "CSV (अधिकतम आकार 1GB)",
+        "select_file_button": "फ़ाइल चुनें",
+        "info": {
+          "title": "अपलोड करने से पहले:",
+          "points": {
+            "headers": "सुनिश्चित करें कि आपके CSV फ़ाइल की पहली पंक्ति में हेडर हों",
+            "no_special_chars": "कॉलम नामों से विशेष वर्ण हटा दें",
+            "proper_email_phone": "सुनिश्चित करें कि ईमेल पते और फ़ोन नंबर सही प्रारूप में हों",
+            "max_size": "फ़ाइल का अधिकतम आकार 1GB है",
+            "country_code": "फ़ोन नंबरों से पहले देश कोड शामिल करें (उदाहरण के लिए, +1, +91)"
+          }
+        }
+      },
+      "mapping": {
+        "title": "फ़ील्ड मैपिंग",
+        "file_label": "फ़ाइल:",
+        "guide": {
+          "title": "मैपिंग गाइड",
+          "description": "सुनिश्चित करें कि सभी आवश्यक फ़ील्ड सही तरीके से मैप हों ताकि आयात प्रक्रिया सुचारू रहे। आयात पूरा करने से पहले अपने डेटा की जाँच और अंतिम रूप दें।",
+          "note_title": "नोट:",
+          "note_body": "प्रत्येक फ़ील्ड को केवल एक बार ही मैप किया जा सकता है। पहले से मैप किए गए फ़ील्ड अन्य ड्रॉपडाउन में निष्क्रिय रहेंगे।"
+        },
+        "mandatory": {
+          "title": "मैप करने के लिए अनिवार्य फ़ील्ड",
+          "first_name": "प्रथम नाम",
+          "email": "ईमेल",
+          "phone": "मुख्य फ़ोन नंबर"
+        },
+        "table": {
+          "column_header": "फ़ाइल में कॉलम हेडर",
+          "preview_information": "पूर्वावलोकन जानकारी",
+          "status": "स्थिति",
+          "fields": "फ़ील्ड"
+        },
+        "select": {
+          "placeholder": "कृपया चुनें",
+          "search_placeholder": "फ़ील्ड खोजें...",
+          "empty_message": "कोई फ़ील्ड नहीं मिला"
+        },
+        "warnings": {
+          "mandatory_unmapped": "कृपया अनिवार्य फ़ील्ड: ईमेल और प्रथम नाम को मैप करने के बाद ही आगे बढ़ें।"
+        },
+        "success": {
+          "mandatory_mapped": "अनिवार्य फ़ील्ड सफलतापूर्वक मैप हो गए हैं! अब आप अगले चरण पर जा सकते हैं।"
+        },
+        "actions": {
+          "back": "वापस",
+          "continue": "जारी रखें",
+          "processing": "प्रक्रिया चल रही है..."
+        }
+      },
+      "progress": {
+        "complete_title": "आयात पूर्ण!",
+        "complete_message": "आपके संपर्क सहेज लिए गए हैं और आयात प्रक्रिया शीघ्र ही शुरू होगी।",
+        "processing_title": "आयात संसाधित हो रहा है",
+        "done_button": "समाप्त",
+        "initiated_message": "संपर्क आयात प्रक्रिया शुरू कर दी गई है।"
+      }
+    },
+    "bulk_actions": {
       "header": {
-        "title": "थोक आयात सांख्यिकी"
+        "title": "थोक कार्रवाई",
+        "subtitle": "अपनी थोक कार्रवाई के लिए विस्तृत आँकड़े और प्रगति की जानकारी देखें"
       },
-      "upload_details": {
-        "title": "अपलोड विवरण",
-        "file": "फ़ाइल",
-        "type": "प्रकार",
-        "status": "स्थिति"
-      },
-      "cards": {
-        "total_rows": "कुल पंक्तियाँ",
-        "success": "सफल",
-        "warning": "चेतावनी",
-        "error": "त्रुटि"
-      },
-      "tabs": {
-        "all": "सभी",
-        "success": "सफल",
-        "warning": "चेतावनियाँ",
-        "error": "त्रुटियाँ"
+      "filters": {
+        "all_status": "सभी स्थिति"
       },
       "table": {
         "columns": {
-          "row": "पंक्ति",
-          "first_name": "पहला नाम",
-          "last_name": "अंतिम नाम",
-          "email": "ईमेल",
+          "action_label": "कार्रवाई लेबल",
+          "type": "प्रकार",
           "status": "स्थिति",
-          "message": "संदेश",
-          "created_at": "बनाया गया"
+          "user": "उपयोगकर्ता",
+          "created_at": "बनाया गया",
+          "completed_at": "पूरा हुआ",
+          "statistics": "सांख्यिकी",
+          "statistics_queued_message": "आयात प्रक्रिया पूरी होने के बाद आंकड़े उपलब्ध हो जाएंगे।"
+        },
+        "status": {
+          "completed": "पूर्ण",
+          "uploaded": "अपलोड किया गया",
+          "failed": "असफल",
+          "processing": "प्रसंस्करण",
+          "queued": "कतार में"
+        },
+        "type": {
+          "create": "बनाएँ",
+          "update": "अपडेट करें",
+          "create_or_update": "बनाएँ और अपडेट करें"
+        },
+        "empty": {
+          "title": "कोई थोक कार्रवाई नहीं मिली",
+          "description": "संपर्कों को आयात या निर्यात करके प्रारंभ करें"
         }
       },
-      "download": {
-        "button": "डाउनलोड",
-        "downloading": "डाउनलोड हो रहा है..."
+      "stats": {
+        "header": {
+          "title": "थोक आयात सांख्यिकी"
+        },
+        "upload_details": {
+          "title": "अपलोड विवरण",
+          "file": "फ़ाइल",
+          "type": "प्रकार",
+          "status": "स्थिति"
+        },
+        "cards": {
+          "total_rows": "कुल पंक्तियाँ",
+          "success": "सफल",
+          "warning": "चेतावनी",
+          "error": "त्रुटि"
+        },
+        "tabs": {
+          "all": "सभी",
+          "success": "सफल",
+          "warning": "चेतावनियाँ",
+          "error": "त्रुटियाँ"
+        },
+        "table": {
+          "columns": {
+            "row": "पंक्ति",
+            "first_name": "पहला नाम",
+            "last_name": "अंतिम नाम",
+            "email": "ईमेल",
+            "status": "स्थिति",
+            "message": "संदेश",
+            "created_at": "बनाया गया"
+          }
+        },
+        "download": {
+          "button": "डाउनलोड",
+          "downloading": "डाउनलोड हो रहा है..."
+        },
+        "empty": "{{tab}} लॉग नहीं मिले",
+        "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
+      }
+    },
+    "notification": {
+      "label_notification": "सूचना",
+      "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
+      "all": "सभी",
+      "unread": "अनपढ़ा",
+      "no_notification": "अभी तक कोई सूचना नहीं",
+      "no_unread": "कोई अनपढ़ी सूचना नहीं"
+    },
+    "richTextEditor": {
+      "bold": "बोल्ड",
+      "italic": "इटैलिक",
+      "underline": "अंडरलाइन",
+      "strikethrough": "स्ट्राइकथ्रू",
+      "textColor": "टेक्स्ट का रंग",
+      "textAlignment": "टेक्स्ट एलाइनमेंट",
+      "alignLeft": "बायीं ओर",
+      "center": "केंद्र",
+      "alignRight": "दायीं ओर",
+      "insertLink": "लिंक डालें",
+      "insertImage": "छवि डालें",
+      "enterImageUrl": "छवि URL दर्ज करें",
+      "insert": "डालें",
+      "attachFile": "फाइल संलग्न करें",
+      "insertEmoji": "इमोजी डालें",
+      "clearAllContent": "सभी सामग्री साफ़ करें",
+      "displayAs": "इस रूप में दिखाएं",
+      "textToDisplay": "प्रदर्शित करने के लिए टेक्स्ट",
+      "webAddress": "वेब पता (URL)"
+    },
+    "custom_fields": {
+      "title": "कस्टम फ़ील्ड",
+      "description": "अपने ऑब्जेक्ट्स के लिए कस्टम फ़ील्ड और फोल्डर प्रबंधित करें",
+      "add_field": "फ़ील्ड जोड़ें",
+      "add_folder": "फोल्डर जोड़ें",
+      "edit_field": "फ़ील्ड संपादित करें",
+      "edit_folder": "फोल्डर संपादित करें",
+      "delete_field": "फ़ील्ड हटाएं",
+      "restore_field": "फ़ील्ड पुनर्स्थापित करें",
+      "export": "निर्यात करें",
+      "search_placeholder": "फ़ील्ड खोजें...",
+      "back_to_folders": "फोल्डर्स पर वापस जाएं",
+      "tabs": {
+        "all_fields": "सभी फ़ील्ड",
+        "folders": "फ़ोल्डर्स",
+        "deleted_fields": "हटाए गए फ़ील्ड"
       },
-      "empty": "{{tab}} लॉग नहीं मिले",
-      "no_data": "कोई सांख्यिकी उपलब्ध नहीं"
+      "table": {
+        "field_name": "फ़ील्ड का नाम",
+        "object": "ऑब्जेक्ट",
+        "folder": "फोल्डर",
+        "unique_key": "यूनिक की",
+        "created_on": "बनाया गया",
+        "fields_count": "फ़ील्ड्स",
+        "select_all": "सभी चुनें",
+        "select_row": "पंक्ति चुनें",
+        "mandatory": "आवश्यक"
+      },
+      "dialog": {
+        "new_field": "नया कस्टम फ़ील्ड",
+        "field_configuration": "फ़ील्ड कॉन्फ़िگرेशन",
+        "new_folder": "नया कस्टम फ़ील्ड फोल्डर",
+        "field_name_required": "फ़ील्ड का नाम आवश्यक है",
+        "label_required": "लेबल आवश्यक है",
+        "object_required": "ऑब्जेक्ट आवश्यक है",
+        "folder_name_required": "फोल्डर का नाम आवश्यक है",
+        "unique_key_required": "यूनिक की आवश्यक है",
+        "unique_key_pattern_error": "केवल छोटे अक्षर, संख्याएं और अंडरस्कोर की अनुमति है",
+        "save": "सहेजें",
+        "save_changes": "परिवर्तन सहेजें",
+        "cancel": "रद्द करें",
+        "back": "पीछे",
+        "next": "अगला",
+        "saving": "सहेज रहे हैं...",
+        "moving": "स्थानांतरित कर रहे हैं...",
+        "restoring": "पुنर्स्थापित कर रहे हैं...",
+        "deleting": "हटा रहे हैं...",
+        "move_fields": "फ़ील्ड्स स्थानांतरित करें",
+        "restore": "पुनर्स्थापित करें",
+        "delete": "हटाएं"
+      },
+      "field_types": {
+        "text_input": "टेक्स्ट इनपुट",
+        "single_line": "सिंगल लाइन",
+        "multi_line": "मल्टी लाइन",
+        "text_box_list": "टेक्स्ट बॉक्स सूची",
+        "values": "मान",
+        "number": "नंबर",
+        "phone": "फ़ोन",
+        "monetary": "मौद्रिक",
+        "choosing_options": "विकल्प चुनना",
+        "dropdown_single": "ड्रॉपडाउन (सिंगल)",
+        "dropdown_multiple": "ड्रॉपडाउन (मल्टीपल)",
+        "radio_select": "रेडियो चयन",
+        "checkbox": "चेकबॉक्स",
+        "date_picker": "डेट पिकर",
+        "others": "अन्य",
+        "file_upload": "फ़ाइल अपलोड",
+        "signature": "हस्ताक्षर"
+      },
+      "form": {
+        "field_name": "फ़ील्ड का नाम",
+        "field_name_placeholder": "फ़ील्ड का नाम दर्ज करें",
+        "field_label": "फ़ील्ड लेबल",
+        "field_key_readonly": "फ़ील्ड की (केवल पढ़ने के लिए)",
+        "object": "ऑब्जेक्ट",
+        "object_placeholder": "ऑब्जेक्ट चुनें",
+        "placeholder": "प्लेसहोल्डर",
+        "placeholder_placeholder": "प्लेसहोल्डर टेक्स्ट दर्ज करें",
+        "group": "ग्रुप",
+        "group_placeholder": "ग्रुप का नाम दर्ज करें",
+        "folder_name": "फोल्डर का नाम",
+        "folder_name_placeholder": "फोल्डर का नाम दर्ज करें",
+        "options": "विकल्प",
+        "add_option": "विकल्प जोड़ें",
+        "option_name": "विकल्प का नाम",
+        "allow_custom_values": "कस्टम मानों की अनुमति दें",
+        "target_folder": "लक्ष्य फोल्डर",
+        "target_folder_placeholder": "फोल्डर चुनें",
+        "required_field": "आवश्यक फ़ील्ड",
+        "proteted": "सुरक्षित",
+        "allow_deletion": "हटाने की अनुमति दें (कस्टम फोल्डर)"
+      },
+      "empty_state": {
+        "no_fields": "कोई कस्टम फ़ील्ड नहीं मिला",
+        "no_fields_description": "अपने संपर्कों, अवसरों और अन्य से अतिरिक्त जानकारी एकत्र करना शुरू करने के लिए अपना पहला कस्टम फ़ील्ड बनाएं।",
+        "no_folders": "कोई फोल्डर नहीं मिला",
+        "no_folders_description": "अपने कस्टम फ़ील्ड को तार्किक समूहों में व्यवस्थित करने के लिए फ़ोल्डर बनाएं।",
+        "no_deleted": "कोई हटाए गए फ़ील्ड नहीं",
+        "no_deleted_description": "जब आप कस्टम फ़ील्ड हटाते हैं, तो वे यहां दिखाई देंगे और पुनर्स्थापित किए जा सकते हैं।",
+        "create_field": "कस्टम फ़ील्ड बनाएं",
+        "create_folder": "फोल्डर बनाएं"
+      },
+      "bulk_actions": {
+        "selected": "{{count}} फ़ील्ड चयनित",
+        "selected_plural": "{{count}} फ़ील्ड्स चयनित",
+        "bulk_actions": "बल्क क्रियाएं",
+        "move_to_folder": "फोल्डर में स्थानांतरित करें",
+        "move_to_folder_title": "{{count}} फ़ील्ड(्स) को फोल्डर में स्थानांतरित करें",
+        "move_to_folder_description": "चयनित फ़ील्ड को स्थानांतरित करने के लिए एक फोल्डर चुनें।",
+        "export_selected": "चयनित निर्यात करें",
+        "delete_selected": "चयनित हटाएं",
+        "clear_selection": "चयन साफ़ करें",
+        "delete_confirm_title": "{{count}} फ़ील्ड(्स) हटाएं?",
+        "delete_confirm_description": "क्या आप वाकई {{count}} चयनित फ़ील्ड(्स) को हटाना चाहते हैं? यह क्रिया उन्हें हटाए गए फ़ील्ड टैब में ले जाएगी जहां उन्हें बाद में पुनर्स्थापित किया जा सकता है।",
+        "restore_confirm_title": "{{count}} फ़ील्ड(्स) पुनर्स्थापित करें?",
+        "restore_confirm_description": "क्या आप वाकई {{count}} चयनित फ़ील्ड(्स) को पुनर्स्थापित करना चाहते हैं? यह उन्हें वापस सभी फ़ील्ड टैब में ले जाएगा।"
+      },
+      "messages": {
+        "field_created": "फ़ील्ड सफलतापूर्वक बनाया गया",
+        "field_updated": "फ़ील्ड सफलतापूर्वक अपडेट किया गया",
+        "field_deleted": "फ़ील्ड सफलतापूर्वक हटा दिया गया",
+        "field_restored": "फ़ील्ड सफलतापूर्वक पुनर्स्थापित किया गया",
+        "folder_created": "फोल्डर सफलतापूर्वक बनाया गया",
+        "folder_updated": "फोल्डर सफलतापूर्वक अपडेट किया गया",
+        "folder_deleted": "फोल्डर सफलतापूर्वक हटा दिया गया",
+        "unique_key_copied": "यूनिक की क्लिपबोर्ड पर कॉपी की गई",
+        "create_failed": "फ़ील्ड बनाने में विफल",
+        "update_failed": "फ़ील्ड अपडेट करने में विफल",
+        "delete_failed": "फ़ील्ड हटाने में विफल",
+        "restore_failed": "फ़ील्ड पुनर्स्थापित करने में विफल",
+        "bulk_delete_success": "{{count}} फ़ील्ड सफलतापूर्वक हटा दिए गए",
+        "bulk_restore_success": "{{count}} फ़ील्ड सफलतापूर्वक बहाल कर दिए गए",
+        "bulk_move_success": "{{count}} फ़ील्ड सफलतापूर्वक स्थानांतरित कर दिए गए",
+        "bulk_delete_failed": "फ़ील्ड हटाने में विफल",
+        "bulk_restore_failed": "फ़ील्ड बहाल करने में विफल",
+        "bulk_move_failed": "फ़ील्ड स्थानांतरित करने में विफल",
+        "folder_created_failed": "फ़ोल्डर बनाने में विफल",
+        "folder_updated_failed": "फ़ोल्डर अपडेट करने में विफल",
+        "folder_deleted_failed": "फ़ोल्डर हटाने में विफल",
+        "folder_restored": "फ़ोल्डर सफलतापूर्वक बहाल कर दिया गया",
+        "folder_restored_failed": "फ़ोल्डर बहाल करने में विफल",
+        "load_folders_failed": "फोल्डर लोड करने में विफल",
+        "protected_fields_error": "{{count}} संरक्षित फ़ील्ड(्स) को हटाया नहीं जा सकता। कृपया पहले उन्हें अचयनित करें।"
+      },
+      "delete_confirm": {
+        "title": "क्या आप सुनिश्चित हैं?",
+        "description": "यह कस्टम फ़ील्ड \"{{fieldName}}\" को हटा देगा। आप इसे हटाए गए फ़ील्ड टैब से पुनर्स्थापित कर सकते हैं।",
+        "folder_title": "क्या आप पूरी तरह सुनिश्चित हैं?",
+        "folder_description": "इस क्रिया को पूर्ववत नहीं किया जा सकता। यह फोल्डर \"{{name}}\" को स्थायी रूप से हटा देगा और हमारे सर्वर से आपका डेटा हटा देगा।",
+        "cancel": "रद्द करें",
+        "delete": "हटाएं",
+        "restore": "पुनर्स्थापित करें"
+      },
+      "preview": {
+        "title": "पूर्वावलोकन",
+        "description": "इस प्रकार फ़ील्ड फ़ॉर्म में दिखाई देगा",
+        "label": "फ़ील्ड लेबल",
+        "select_option": "एक विकल्प चुनें",
+        "option": "विकल्प {{count}}",
+        "item": "आइटम {{count}}",
+        "checkbox_label": "इस बॉक्स को चेक करें",
+        "file_upload_help": "अपलोड करने के लिए क्लिक करें या ड्रैग एंड ड्रॉप करें",
+        "signature_help": "यहाँ हस्ताक्षर करें",
+        "no_preview": "कोई पूर्वावलोकन उपलब्ध नहीं है"
+      },
+      "objects": {
+        "contact": "संपर्क",
+        "opportunity": "अवसर",
+        "account": "खाता"
+      }
+    },
+    "email_account": {
+      "edit_account": "खाता संपादित करें",
+      "connect_new_account": "नया खाता कनेक्ट करें",
+      "imap_login_details": "IMAP लॉगिन विवरण (इनकमिंग मेल)",
+      "imap_username": "IMAP उपयोगकर्ता नाम",
+      "imap_password": "IMAP पासवर्ड",
+      "use_same_login": "SMTP के लिए वही लॉगिन उपयोग करें (अनुशंसित)",
+      "use_same_login_help": "यदि चयनित है, तो SMTP उपयोगकर्ता नाम और पासवर्ड IMAP के समान होंगे।",
+      "smtp_login_details": "SMTP लॉगिन विवरण (आउटगोइंग मेल)",
+      "smtp_username": "SMTP उपयोगकर्ता नाम",
+      "smtp_password": "SMTP पासवर्ड",
+      "connect_email": "IMAP और SMTP के माध्यम से अपना ईमेल कनेक्ट करें",
+      "sender_information": "प्रेषक जानकारी",
+      "first_name": "पहला नाम",
+      "last_name": "अंतिम नाम",
+      "sender_email": "प्रेषक ईमेल पता",
+      "incoming_server": "इनकमिंग सर्वर (IMAP सेटिंग्स)",
+      "imap_host": "IMAP होस्ट",
+      "imap_port": "IMAP पोर्ट",
+      "enable_tls": "TLS/SSL सक्षम करें",
+      "outgoing_server": "आउटगोइंग सर्वर (SMTP सेटिंग्स)",
+      "smtp_host": "SMTP होस्ट",
+      "smtp_port": "SMTP पोर्ट",
+      "enable_account": "खाता सक्षम करें",
+      "enable_account_help": "यदि अक्षम है, तो यह खाता ईमेल भेजने या प्राप्त करने के लिए उपयोग नहीं होगा।",
+      "update_account": "खाता अपडेट करें",
+      "connect_email_account": "ईमेल खाता कनेक्ट करें",
+      "connected_accounts": "कनेक्ट किए गए ईमेल खाते",
+      "add_new_account": "नया खाता जोड़ें",
+      "no_accounts": "अभी तक कोई खाता कनेक्ट नहीं है।",
+      "enabled": "सक्रिय",
+      "disabled": "निष्क्रिय",
+      "toast_connect_success": "खाता सफलतापूर्वक कनेक्ट किया गया",
+      "toast_update_success": "खाता सफलतापूर्वक अपडेट किया गया",
+      "toast_save_failed": "कॉन्फ़िगरेशन सहेजने में विफल",
+      "toast_delete_success": "खाता सफलतापूर्वक हटाया गया",
+      "toast_delete_failed": "खाता हटाने में विफल",
+      "validation": {
+        "imap_username_required": "IMAP उपयोगकर्ता नाम आवश्यक है",
+        "imap_password_required": "IMAP पासवर्ड आवश्यक है",
+        "first_name_required": "पहला नाम आवश्यक है",
+        "last_name_required": "अंतिम नाम आवश्यक है",
+        "invalid_email": "अमान्य ईमेल पता",
+        "imap_host_required": "IMAP होस्ट आवश्यक है",
+        "imap_port_required": "IMAP पोर्ट आवश्यक है",
+        "smtp_host_required": "SMTP होस्ट आवश्यक है",
+        "smtp_port_required": "SMTP पोर्ट आवश्यक है"
+      }
     }
-  },
-  "notification": {
-    "label_notification": "सूचना",
-    "mark_ad_read": "सभी पढ़े हुए के रूप में चिह्नित करें",
-    "all": "सभी",
-    "unread": "अनपढ़ा",
-    "no_notification": "अभी तक कोई सूचना नहीं",
-    "no_unread": "कोई अनपढ़ी सूचना नहीं"
-  },
-  "richTextEditor": {
-    "bold": "बोल्ड",
-    "italic": "इटैलिक",
-    "underline": "अंडरलाइन",
-    "strikethrough": "स्ट्राइकथ्रू",
-    "textColor": "टेक्स्ट का रंग",
-    "textAlignment": "टेक्स्ट एलाइनमेंट",
-    "alignLeft": "बायीं ओर",
-    "center": "केंद्र",
-    "alignRight": "दायीं ओर",
-    "insertLink": "लिंक डालें",
-    "insertImage": "छवि डालें",
-    "enterImageUrl": "छवि URL दर्ज करें",
-    "insert": "डालें",
-    "attachFile": "फाइल संलग्न करें",
-    "insertEmoji": "इमोजी डालें",
-    "clearAllContent": "सभी सामग्री साफ़ करें",
-    "displayAs": "इस रूप में दिखाएं",
-    "textToDisplay": "प्रदर्शित करने के लिए टेक्स्ट",
-    "webAddress": "वेब पता (URL)"
-  },
-  "custom_fields": {
-    "title": "कस्टम फ़ील्ड",
-    "description": "अपने ऑब्जेक्ट्स के लिए कस्टम फ़ील्ड और फोल्डर प्रबंधित करें",
-    "add_field": "फ़ील्ड जोड़ें",
-    "add_folder": "फोल्डर जोड़ें",
-    "edit_field": "फ़ील्ड संपादित करें",
-    "edit_folder": "फोल्डर संपादित करें",
-    "delete_field": "फ़ील्ड हटाएं",
-    "restore_field": "फ़ील्ड पुनर्स्थापित करें",
-    "export": "निर्यात करें",
-    "search_placeholder": "फ़ील्ड खोजें...",
-    "back_to_folders": "फोल्डर्स पर वापस जाएं",
-    "tabs": {
-      "all_fields": "सभी फ़ील्ड",
-      "folders": "फ़ोल्डर्स",
-      "deleted_fields": "हटाए गए फ़ील्ड"
-    },
-    "table": {
-      "field_name": "फ़ील्ड का नाम",
-      "object": "ऑब्जेक्ट",
-      "folder": "फोल्डर",
-      "unique_key": "यूनिक की",
-      "created_on": "बनाया गया",
-      "fields_count": "फ़ील्ड्स",
-      "select_all": "सभी चुनें",
-      "select_row": "पंक्ति चुनें",
-      "mandatory": "आवश्यक"
-    },
-    "dialog": {
-      "new_field": "नया कस्टम फ़ील्ड",
-      "field_configuration": "फ़ील्ड कॉन्फ़िگرेशन",
-      "new_folder": "नया कस्टम फ़ील्ड फोल्डर",
-      "field_name_required": "फ़ील्ड का नाम आवश्यक है",
-      "label_required": "लेबल आवश्यक है",
-      "object_required": "ऑब्जेक्ट आवश्यक है",
-      "folder_name_required": "फोल्डर का नाम आवश्यक है",
-      "unique_key_required": "यूनिक की आवश्यक है",
-      "unique_key_pattern_error": "केवल छोटे अक्षर, संख्याएं और अंडरस्कोर की अनुमति है",
-      "save": "सहेजें",
-      "save_changes": "परिवर्तन सहेजें",
-      "cancel": "रद्द करें",
-      "back": "पीछे",
-      "next": "अगला",
-      "saving": "सहेज रहे हैं...",
-      "moving": "स्थानांतरित कर रहे हैं...",
-      "restoring": "पुنर्स्थापित कर रहे हैं...",
-      "deleting": "हटा रहे हैं...",
-      "move_fields": "फ़ील्ड्स स्थानांतरित करें",
-      "restore": "पुनर्स्थापित करें",
-      "delete": "हटाएं"
-    },
-    "field_types": {
-      "text_input": "टेक्स्ट इनपुट",
-      "single_line": "सिंगल लाइन",
-      "multi_line": "मल्टी लाइन",
-      "text_box_list": "टेक्स्ट बॉक्स सूची",
-      "values": "मान",
-      "number": "नंबर",
-      "phone": "फ़ोन",
-      "monetary": "मौद्रिक",
-      "choosing_options": "विकल्प चुनना",
-      "dropdown_single": "ड्रॉपडाउन (सिंगल)",
-      "dropdown_multiple": "ड्रॉपडाउन (मल्टीपल)",
-      "radio_select": "रेडियो चयन",
-      "checkbox": "चेकबॉक्स",
-      "date_picker": "डेट पिकर",
-      "others": "अन्य",
-      "file_upload": "फ़ाइल अपलोड",
-      "signature": "हस्ताक्षर"
-    },
-    "form": {
-      "field_name": "फ़ील्ड का नाम",
-      "field_name_placeholder": "फ़ील्ड का नाम दर्ज करें",
-      "field_label": "फ़ील्ड लेबल",
-      "field_key_readonly": "फ़ील्ड की (केवल पढ़ने के लिए)",
-      "object": "ऑब्जेक्ट",
-      "object_placeholder": "ऑब्जेक्ट चुनें",
-      "placeholder": "प्लेसहोल्डर",
-      "placeholder_placeholder": "प्लेसहोल्डर टेक्स्ट दर्ज करें",
-      "group": "ग्रुप",
-      "group_placeholder": "ग्रुप का नाम दर्ज करें",
-      "folder_name": "फोल्डर का नाम",
-      "folder_name_placeholder": "फोल्डर का नाम दर्ज करें",
-      "options": "विकल्प",
-      "add_option": "विकल्प जोड़ें",
-      "option_name": "विकल्प का नाम",
-      "allow_custom_values": "कस्टम मानों की अनुमति दें",
-      "target_folder": "लक्ष्य फोल्डर",
-      "target_folder_placeholder": "फोल्डर चुनें",
-      "required_field": "आवश्यक फ़ील्ड",
-      "proteted": "सुरक्षित",
-      "allow_deletion": "हटाने की अनुमति दें (कस्टम फोल्डर)"
-    },
-    "empty_state": {
-      "no_fields": "कोई कस्टम फ़ील्ड नहीं मिला",
-      "no_fields_description": "अपने संपर्कों, अवसरों और अन्य से अतिरिक्त जानकारी एकत्र करना शुरू करने के लिए अपना पहला कस्टम फ़ील्ड बनाएं।",
-      "no_folders": "कोई फोल्डर नहीं मिला",
-      "no_folders_description": "अपने कस्टम फ़ील्ड को तार्किक समूहों में व्यवस्थित करने के लिए फ़ोल्डर बनाएं।",
-      "no_deleted": "कोई हटाए गए फ़ील्ड नहीं",
-      "no_deleted_description": "जब आप कस्टम फ़ील्ड हटाते हैं, तो वे यहां दिखाई देंगे और पुनर्स्थापित किए जा सकते हैं।",
-      "create_field": "कस्टम फ़ील्ड बनाएं",
-      "create_folder": "फोल्डर बनाएं"
-    },
-    "bulk_actions": {
-      "selected": "{{count}} फ़ील्ड चयनित",
-      "selected_plural": "{{count}} फ़ील्ड्स चयनित",
-      "bulk_actions": "बल्क क्रियाएं",
-      "move_to_folder": "फोल्डर में स्थानांतरित करें",
-      "move_to_folder_title": "{{count}} फ़ील्ड(्स) को फोल्डर में स्थानांतरित करें",
-      "move_to_folder_description": "चयनित फ़ील्ड को स्थानांतरित करने के लिए एक फोल्डर चुनें।",
-      "export_selected": "चयनित निर्यात करें",
-      "delete_selected": "चयनित हटाएं",
-      "clear_selection": "चयन साफ़ करें",
-      "delete_confirm_title": "{{count}} फ़ील्ड(्स) हटाएं?",
-      "delete_confirm_description": "क्या आप वाकई {{count}} चयनित फ़ील्ड(्स) को हटाना चाहते हैं? यह क्रिया उन्हें हटाए गए फ़ील्ड टैब में ले जाएगी जहां उन्हें बाद में पुनर्स्थापित किया जा सकता है।",
-      "restore_confirm_title": "{{count}} फ़ील्ड(्स) पुनर्स्थापित करें?",
-      "restore_confirm_description": "क्या आप वाकई {{count}} चयनित फ़ील्ड(्स) को पुनर्स्थापित करना चाहते हैं? यह उन्हें वापस सभी फ़ील्ड टैब में ले जाएगा।"
-    },
-    "messages": {
-      "field_created": "फ़ील्ड सफलतापूर्वक बनाया गया",
-      "field_updated": "फ़ील्ड सफलतापूर्वक अपडेट किया गया",
-      "field_deleted": "फ़ील्ड सफलतापूर्वक हटा दिया गया",
-      "field_restored": "फ़ील्ड सफलतापूर्वक पुनर्स्थापित किया गया",
-      "folder_created": "फोल्डर सफलतापूर्वक बनाया गया",
-      "folder_updated": "फोल्डर सफलतापूर्वक अपडेट किया गया",
-      "folder_deleted": "फोल्डर सफलतापूर्वक हटा दिया गया",
-      "unique_key_copied": "यूनिक की क्लिपबोर्ड पर कॉपी की गई",
-      "create_failed": "फ़ील्ड बनाने में विफल",
-      "update_failed": "फ़ील्ड अपडेट करने में विफल",
-      "delete_failed": "फ़ील्ड हटाने में विफल",
-      "restore_failed": "फ़ील्ड पुनर्स्थापित करने में विफल",
-      "bulk_delete_success": "{{count}} फ़ील्ड सफलतापूर्वक हटा दिए गए",
-      "bulk_restore_success": "{{count}} फ़ील्ड सफलतापूर्वक बहाल कर दिए गए",
-      "bulk_move_success": "{{count}} फ़ील्ड सफलतापूर्वक स्थानांतरित कर दिए गए",
-      "bulk_delete_failed": "फ़ील्ड हटाने में विफल",
-      "bulk_restore_failed": "फ़ील्ड बहाल करने में विफल",
-      "bulk_move_failed": "फ़ील्ड स्थानांतरित करने में विफल",
-      "folder_created_failed": "फ़ोल्डर बनाने में विफल",
-      "folder_updated_failed": "फ़ोल्डर अपडेट करने में विफल",
-      "folder_deleted_failed": "फ़ोल्डर हटाने में विफल",
-      "folder_restored": "फ़ोल्डर सफलतापूर्वक बहाल कर दिया गया",
-      "folder_restored_failed": "फ़ोल्डर बहाल करने में विफल",
-      "load_folders_failed": "फोल्डर लोड करने में विफल",
-      "protected_fields_error": "{{count}} संरक्षित फ़ील्ड(्स) को हटाया नहीं जा सकता। कृपया पहले उन्हें अचयनित करें।"
-    },
-    "delete_confirm": {
-      "title": "क्या आप सुनिश्चित हैं?",
-      "description": "यह कस्टम फ़ील्ड \"{{fieldName}}\" को हटा देगा। आप इसे हटाए गए फ़ील्ड टैब से पुनर्स्थापित कर सकते हैं।",
-      "folder_title": "क्या आप पूरी तरह सुनिश्चित हैं?",
-      "folder_description": "इस क्रिया को पूर्ववत नहीं किया जा सकता। यह फोल्डर \"{{name}}\" को स्थायी रूप से हटा देगा और हमारे सर्वर से आपका डेटा हटा देगा।",
-      "cancel": "रद्द करें",
-      "delete": "हटाएं",
-      "restore": "पुनर्स्थापित करें"
-    },
-    "preview": {
-      "title": "पूर्वावलोकन",
-      "description": "इस प्रकार फ़ील्ड फ़ॉर्म में दिखाई देगा",
-      "label": "फ़ील्ड लेबल",
-      "select_option": "एक विकल्प चुनें",
-      "option": "विकल्प {{count}}",
-      "item": "आइटम {{count}}",
-      "checkbox_label": "इस बॉक्स को चेक करें",
-      "file_upload_help": "अपलोड करने के लिए क्लिक करें या ड्रैग एंड ड्रॉप करें",
-      "signature_help": "यहाँ हस्ताक्षर करें",
-      "no_preview": "कोई पूर्वावलोकन उपलब्ध नहीं है"
-    },
-    "objects": {
-      "contact": "संपर्क",
-      "opportunity": "अवसर",
-      "account": "खाता"
-    }
-  },
-  "email_account": {
-    "edit_account": "खाता संपादित करें",
-    "connect_new_account": "नया खाता कनेक्ट करें",
-    "imap_login_details": "IMAP लॉगिन विवरण (इनकमिंग मेल)",
-    "imap_username": "IMAP उपयोगकर्ता नाम",
-    "imap_password": "IMAP पासवर्ड",
-    "use_same_login": "SMTP के लिए वही लॉगिन उपयोग करें (अनुशंसित)",
-    "use_same_login_help": "यदि चयनित है, तो SMTP उपयोगकर्ता नाम और पासवर्ड IMAP के समान होंगे।",
-    "smtp_login_details": "SMTP लॉगिन विवरण (आउटगोइंग मेल)",
-    "smtp_username": "SMTP उपयोगकर्ता नाम",
-    "smtp_password": "SMTP पासवर्ड",
-    "connect_email": "IMAP और SMTP के माध्यम से अपना ईमेल कनेक्ट करें",
-    "sender_information": "प्रेषक जानकारी",
-    "first_name": "पहला नाम",
-    "last_name": "अंतिम नाम",
-    "sender_email": "प्रेषक ईमेल पता",
-    "incoming_server": "इनकमिंग सर्वर (IMAP सेटिंग्स)",
-    "imap_host": "IMAP होस्ट",
-    "imap_port": "IMAP पोर्ट",
-    "enable_tls": "TLS/SSL सक्षम करें",
-    "outgoing_server": "आउटगोइंग सर्वर (SMTP सेटिंग्स)",
-    "smtp_host": "SMTP होस्ट",
-    "smtp_port": "SMTP पोर्ट",
-    "enable_account": "खाता सक्षम करें",
-    "enable_account_help": "यदि अक्षम है, तो यह खाता ईमेल भेजने या प्राप्त करने के लिए उपयोग नहीं होगा।",
-    "update_account": "खाता अपडेट करें",
-    "connect_email_account": "ईमेल खाता कनेक्ट करें",
-    "connected_accounts": "कनेक्ट किए गए ईमेल खाते",
-    "add_new_account": "नया खाता जोड़ें",
-    "no_accounts": "अभी तक कोई खाता कनेक्ट नहीं है।",
-    "enabled": "सक्रिय",
-    "disabled": "निष्क्रिय",
-    "toast_connect_success": "खाता सफलतापूर्वक कनेक्ट किया गया",
-    "toast_update_success": "खाता सफलतापूर्वक अपडेट किया गया",
-    "toast_save_failed": "कॉन्फ़िगरेशन सहेजने में विफल",
-    "toast_delete_success": "खाता सफलतापूर्वक हटाया गया",
-    "toast_delete_failed": "खाता हटाने में विफल",
-    "validation": {
-      "imap_username_required": "IMAP उपयोगकर्ता नाम आवश्यक है",
-      "imap_password_required": "IMAP पासवर्ड आवश्यक है",
-      "first_name_required": "पहला नाम आवश्यक है",
-      "last_name_required": "अंतिम नाम आवश्यक है",
-      "invalid_email": "अमान्य ईमेल पता",
-      "imap_host_required": "IMAP होस्ट आवश्यक है",
-      "imap_port_required": "IMAP पोर्ट आवश्यक है",
-      "smtp_host_required": "SMTP होस्ट आवश्यक है",
-      "smtp_port_required": "SMTP पोर्ट आवश्यक है"
-    }
-  },
-  "pagination": {
-    "go_to_first": "पहले पेज पर जाएं",
-    "go_to_last": "अंतिम पेज पर जाएं",
-    "rows_per_page": "पंक्तियाँ प्रति पृष्ठ",
-    "go_back": "वापस जाएं",
-    "next": "अगला",
-    "showing": "दिखाया जा रहा है",
-    "results": "परिणाम",
-    "no_results": "कोई परिणाम नहीं"
   }
 }
