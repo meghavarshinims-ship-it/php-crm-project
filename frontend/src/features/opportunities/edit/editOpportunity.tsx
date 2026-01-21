@@ -3016,7 +3016,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             if (filteredFields.length === 0) return null
 
             return (
-              <Card key={index} className="p-6">
+              <Card key={index} className="p-4 sm:p-6">
                 <div className="space-y-4">
                   <div className="flex items-center gap-4">
                     <h3 className="text-lg font-bold text-gray-800 whitespace-nowrap">
@@ -3320,7 +3320,7 @@ const EditOpportunities = ({ }) => {
         }}
         value={editOpportunityActiveTab}
       >
-        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
+        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
           {tabs.map(({ value, label }) => (
             <TabsTrigger
               key={value}
