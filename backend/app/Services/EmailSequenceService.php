@@ -295,6 +295,7 @@ class EmailSequenceService
                 $q->where('email_sent', false)
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
+                    ->orderBy('id', 'asc') 
                     ->with([
                         'sequenceStep.sequence',  // load the parent sequence
                         'sequenceStep.template',   // load the template
