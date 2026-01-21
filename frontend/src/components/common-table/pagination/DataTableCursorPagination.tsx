@@ -132,7 +132,7 @@ export function DataTableCursorPagination<TData = any>({
       </div>
 
       {/* Right: showing count or loading */}
-      <div className="text-[#64748B] font-semibold">
+      <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
         {pageQuery.isLoading ? (
           t('common.loading')
         ) : pageQuery.data ? (

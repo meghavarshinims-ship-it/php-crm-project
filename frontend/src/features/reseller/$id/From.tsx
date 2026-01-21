@@ -31,7 +31,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { getCitiesByState, getCountries, getStatesByCountry } from '../api/resellerApi'
 import { PhoneInputField } from '@/features/contacts/ClientDetail/form-fields/ContactFormFields'
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 // ==========================
@@ -473,12 +478,34 @@ const AddResellerForm: React.FC = () => {
         {(resellerId && isFetching) || !initialLoadDone ? (
           <AddResellerSkeleton />
         ) : (
+          <>
+          <div className='px-2 pr-4 pb-4 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">
+              {resellerId
+                ? t("reseller.form.title_edit", { defaultValue: "Edit Reseller" })
+                : t("reseller.form.title_add", { defaultValue: "Add Reseller" })}
+            </h1>
+          </div>
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
               className='grid grid-cols-12 gap-6'
             >
-              <div className="col-span-12 sm:col-span-4">
+              <input
+                type="text"
+                name="fake-username"
+                autoComplete="username"
+                className="hidden"
+                tabIndex={-1}
+              />
+              <input
+                type="password"
+                name="fake-password"
+                autoComplete="new-password"
+                className="hidden"
+                tabIndex={-1}
+              />
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="reseller_logo"
@@ -534,13 +561,22 @@ const AddResellerForm: React.FC = () => {
 
                             {/* Remove Button */}
                             {field.value && (
-                              <button
-                                type="button"
-                                onClick={() => field.onChange(null)}
-                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                              <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button
+                                        type="button"
+                                        onClick={() => field.onChange(null)}
+                                        className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>Remove</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
@@ -561,7 +597,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
 
-                   <div className="col-span-12 sm:col-span-4">
+                   <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="favicon"
@@ -617,13 +653,22 @@ const AddResellerForm: React.FC = () => {
 
                             {/* Remove Button */}
                             {field.value && (
-                              <button
-                                type="button"
-                                onClick={() => field.onChange(null)}
-                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                              <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button
+                                        type="button"
+                                        onClick={() => field.onChange(null)}
+                                        className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>Remove</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             )}
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
@@ -643,7 +688,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
               {/* Reseller Name */}
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='name'
@@ -673,7 +718,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Contact Person */}
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='contact_person'
@@ -703,7 +748,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Phone Number */}
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='phone_number'
@@ -736,7 +781,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* Email */}
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='email'
@@ -752,6 +797,9 @@ const AddResellerForm: React.FC = () => {
                           type='email'
                           placeholder={t("reseller.form.fields.email.placeholder", { defaultValue: "Enter Email Address" })}
                           {...field}
+                          name="company_email"
+                          autoComplete="off"
+                          inputMode="email"
                           disabled={!!resellerId}
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
                           onKeyDown={preventLeadingSpace(field.value)}                        />
@@ -769,7 +817,7 @@ const AddResellerForm: React.FC = () => {
               {/* Password Fields */}
               {!resellerId && (
                 <>
-                  <div className='col-span-12 sm:col-span-4'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                     <FormField
                       control={form.control}
                       name='password'
@@ -790,6 +838,8 @@ const AddResellerForm: React.FC = () => {
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
                                   className="pr-10"
+                                  name="company_password"
+                                  autoComplete="new-password"
                                 />
                                 <button
                                   type='button'
@@ -818,7 +868,7 @@ const AddResellerForm: React.FC = () => {
                     />
                   </div>
 
-                  <div className='col-span-12 sm:col-span-4'>
+                  <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                     <FormField
                       control={form.control}
                       name='confirmPassword'
@@ -842,6 +892,8 @@ const AddResellerForm: React.FC = () => {
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
                                   className="pr-10"
+                                  name="company_confirm_password"
+                                  autoComplete="new-password"
                                 />
                                 <button
                                   type='button'
@@ -880,7 +932,7 @@ const AddResellerForm: React.FC = () => {
               <Separator/>
                           
               </div>
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_name'
@@ -908,7 +960,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_niche'
@@ -936,7 +988,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-                <div className='col-span-12 sm:col-span-4'>
+                <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_phone'
@@ -966,7 +1018,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='address'
@@ -994,7 +1046,7 @@ const AddResellerForm: React.FC = () => {
                   )}}
                 />
               </div>
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="country_id"
@@ -1073,7 +1125,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
               {/* State Select */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="state_id"
@@ -1151,7 +1203,7 @@ const AddResellerForm: React.FC = () => {
               </div>
 
               {/* City Select */}
-              <div className="col-span-12 sm:col-span-4">
+              <div className="col-span-12 sm:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
                   name="city_id"
@@ -1228,7 +1280,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              <div className='col-span-12 sm:col-span-4'>
+              <div className='col-span-12 sm:col-span-6 lg:col-span-4'>
                 <FormField
                   control={form.control}
                   name='zip'
@@ -1278,6 +1330,7 @@ const AddResellerForm: React.FC = () => {
               </div>
             </form>
           </Form>
+          </>
         )}
       </Main>
     </>
