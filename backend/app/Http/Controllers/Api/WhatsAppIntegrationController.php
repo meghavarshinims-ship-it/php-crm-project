@@ -90,6 +90,9 @@ class WhatsAppIntegrationController extends Controller
 
             // ✅ NEW: Automatically create webhook after successful credential save
             $webhookResults = $this->autoCreateWebhook($longLivedToken, $appId, $data['business_account_id']);
+            $templateResults = [];
+            // ✅ NEW: Fetch templates from WhatsApp and ensure utility template exists
+            // $templateResults = $this->fetchAndEnsureUtilityTemplate($longLivedToken, $data['business_account_id']);
 
             //save whatsapp_business_id to master DB - companies table
             $currentUser = auth()->user();
@@ -120,7 +123,9 @@ class WhatsAppIntegrationController extends Controller
                 'business_account_id' => $data['business_account_id'] ?? null,
                 'expires_in_days' => round($expiresIn / 86400, 2),
                 'phone_numbers_saved' => $phoneNumberResults['count'] ?? 0,
-                'webhook_created' => $webhookResults['success'] ?? false
+                'webhook_created' => $webhookResults['success'] ?? false,
+                'templates_fetched' => $templateResults['templates_count'] ?? 0,
+                'utility_template' => $templateResults['utility_action'] ?? 'none'
             ]);
 
             return apiResponse(200, 'WhatsApp credentials saved successfully', [
@@ -129,7 +134,8 @@ class WhatsAppIntegrationController extends Controller
                     'token_type' => 'long_lived'
                 ]),
                 'phone_numbers' => $phoneNumberResults,
-                'webhook' => $webhookResults
+                'webhook' => $webhookResults,
+                'templates' => $templateResults
             ]);
 
         } catch (\Exception $e) {
@@ -573,6 +579,192 @@ private function generateAppAccessToken(string $appId): array
                 'message' => 'Error occurred while saving phone numbers',
                 'count' => 0,
                 'phone_numbers' => [],
+                'error' => $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Fetch templates from WhatsApp and ensure utility template exists
+     */
+    private function fetchAndEnsureUtilityTemplate(string $accessToken, ?string $businessAccountId): array
+    {
+        try {
+            if (!$businessAccountId) {
+                return [
+                    'success' => false,
+                    'message' => 'No business account ID available',
+                    'templates_count' => 0,
+                    'utility_action' => 'skipped'
+                ];
+            }
+
+            // Step 1: Fetch all templates from WhatsApp API
+            Log::info('Fetching templates from WhatsApp API', [
+                'business_account_id' => $businessAccountId
+            ]);
+
+            $response = Http::withToken($accessToken)
+                ->get("https://graph.facebook.com/v23.0/{$businessAccountId}/message_templates", [
+                    'limit' => 100
+                ]);
+
+            if (!$response->successful()) {
+                Log::error('Failed to fetch templates from WhatsApp', [
+                    'business_account_id' => $businessAccountId,
+                    'error' => $response->json()
+                ]);
+
+                return [
+                    'success' => false,
+                    'message' => 'Failed to fetch templates from WhatsApp',
+                    'templates_count' => 0,
+                    'utility_action' => 'fetch_failed',
+                    'error' => $response->json()
+                ];
+            }
+
+            $whatsappTemplates = $response->json()['data'] ?? [];
+            $syncedCount = 0;
+            $hasUtilityTemplate = false;
+
+            // Step 2: Sync templates to database
+            foreach ($whatsappTemplates as $whatsappTemplate) {
+                try {
+                    // Check if this is a utility template
+                    if (strtoupper($whatsappTemplate['category'] ?? '') === 'UTILITY') {
+                        $hasUtilityTemplate = true;
+                    }
+
+                    // Sync template to database
+                    WhatsAppTemplate::updateOrCreate(
+                        [
+                            'template_id' => $whatsappTemplate['id'],
+                            'business_account_id' => $businessAccountId
+                        ],
+                        [
+                            'name' => $whatsappTemplate['name'],
+                            'language' => $whatsappTemplate['language'] ?? 'en',
+                            'category' => strtoupper($whatsappTemplate['category'] ?? 'MARKETING'),
+                            'status' => strtoupper($whatsappTemplate['status'] ?? 'PENDING'),
+                            'components' => $whatsappTemplate['components'] ?? [],
+                            'rejection_reason' => $whatsappTemplate['rejected_reason'] ?? null,
+                        ]
+                    );
+
+                    $syncedCount++;
+                } catch (\Exception $e) {
+                    Log::warning('Failed to sync individual template', [
+                        'template_id' => $whatsappTemplate['id'] ?? 'unknown',
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
+
+            Log::info('Templates synced from WhatsApp', [
+                'business_account_id' => $businessAccountId,
+                'total_fetched' => count($whatsappTemplates),
+                'synced_count' => $syncedCount,
+                'has_utility_template' => $hasUtilityTemplate
+            ]);
+
+            // Step 3: Check if utility template exists, create if not
+            if ($hasUtilityTemplate) {
+                return [
+                    'success' => true,
+                    'message' => 'Templates fetched successfully. Utility template exists.',
+                    'templates_count' => $syncedCount,
+                    'utility_action' => 'existing',
+                    'has_utility' => true
+                ];
+            }
+
+            // Step 4: Create default utility template
+            Log::info('No utility template found, creating default one', [
+                'business_account_id' => $businessAccountId
+            ]);
+
+            $templateName = 'crm_notification_' . time();
+            $templateData = [
+                'name' => $templateName,
+                'language' => 'en', 
+                'category' => 'UTILITY',
+                'components' => [
+                    [
+                        'type' => 'BODY',
+                        'text' => 'Hi {{1}}, this is an important notification from {{2}}. {{3}}'
+                    ]
+                ]
+            ];
+
+            $createResponse = Http::withToken($accessToken)
+                ->post("https://graph.facebook.com/v23.0/{$businessAccountId}/message_templates", $templateData);
+
+            if (!$createResponse->successful()) {
+                $error = $createResponse->json();
+                Log::error('Failed to create utility template', [
+                    'business_account_id' => $businessAccountId,
+                    'error' => $error
+                ]);
+
+                return [
+                    'success' => true, // Templates were fetched successfully
+                    'message' => 'Templates fetched but failed to create utility template',
+                    'templates_count' => $syncedCount,
+                    'utility_action' => 'create_failed',
+                    'has_utility' => false,
+                    'error' => $error
+                ];
+            }
+
+            $responseData = $createResponse->json();
+            $templateId = $responseData['id'] ?? null;
+
+            // Save new template to database
+            $template = WhatsAppTemplate::create([
+                'template_id' => $templateId,
+                'name' => $templateName,
+                'language' => 'en',
+                'category' => 'UTILITY',
+                'status' => 'PENDING',
+                'components' => $templateData['components'],
+                'business_account_id' => $businessAccountId,
+            ]);
+
+            Log::info('Default utility template created successfully', [
+                'business_account_id' => $businessAccountId,
+                'template_id' => $templateId,
+                'template_name' => $templateName,
+                'local_id' => $template->id
+            ]);
+
+            return [
+                'success' => true,
+                'message' => 'Templates fetched and default utility template created',
+                'templates_count' => $syncedCount + 1, // Include the newly created template
+                'utility_action' => 'created',
+                'has_utility' => true,
+                'utility_template' => [
+                    'id' => $template->id,
+                    'template_id' => $templateId,
+                    'name' => $templateName,
+                    'status' => 'PENDING',
+                    'category' => 'UTILITY'
+                ]
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Error in fetchAndEnsureUtilityTemplate', [
+                'business_account_id' => $businessAccountId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return [
+                'success' => false,
+                'message' => 'Error occurred while fetching templates',
+                'templates_count' => 0,
+                'utility_action' => 'error',
                 'error' => $e->getMessage()
             ];
         }
