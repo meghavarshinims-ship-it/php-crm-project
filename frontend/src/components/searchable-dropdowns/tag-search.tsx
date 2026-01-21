@@ -332,7 +332,7 @@ export const TagMultiSelect = ({
 
     return (
         <div>
-            <div className='flex items-center justify-between w-full mb-2'>
+            <div className='flex items-center justify-between w-full mb-1'>
                 {!hideLabel &&
                     (label ? (
                         label

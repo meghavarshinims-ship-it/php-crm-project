@@ -362,10 +362,10 @@ export function AddOpportunityDialog({
       return (
         <InputField
           name="email"
-          label={label}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_primary_email")}
           form={form}
-          rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.email_required") } } : {}}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.email_required") } }}
         />
       )
     }
