@@ -167,7 +167,8 @@ export function DataTableNewPagination<TRow = any>({
     }, [page, lastPage]);
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between py-3 text-sm gap-2">
+        // <div className="flex flex-col md:flex-row items-center justify-between py-3 text-sm gap-2">
+        <div className="flex flex-col md:flex-row flex-wrap items-center justify-center lg:justify-between py-3 text-sm gap-2">
             <div className="flex items-center space-x-1">
                 {/* Go To First */}
                 <Button
@@ -269,7 +270,7 @@ export function DataTableNewPagination<TRow = any>({
                     </Select>
                 </div>
                 {/* Right: showing count or loading */}
-                <div className="text-[#64748B] font-semibold">
+                <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
                     {metaQuery.isLoading ? (
                         <div className="flex items-center gap-2">
                             {/* Assuming Loader2 is available if not I will replace with text "Loading..." */}

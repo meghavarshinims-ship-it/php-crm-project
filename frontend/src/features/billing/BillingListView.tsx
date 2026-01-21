@@ -72,7 +72,7 @@ const BillingListView: React.FC = () => {
     content = <BillingTableSkeleton />
   } else if (!billings || billings.data.length === 0) {
     content = (
-      <div className="p-8 text-center text-gray-500 border-t">
+      <div className="p-8 text-center text-gray-500 border rounded-lg">
         {t('billing.no_records')}
       </div>
     )

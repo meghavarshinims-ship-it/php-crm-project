@@ -278,7 +278,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail, onToggleRead, isUpd
       <div className="gap-2 items-center mt-1 overflow-hidden whitespace-nowrap">
         <div className="flex justify-between">
           <h3
-            className={`text-gray-900 truncate mr-2 ${!email.is_read ? "font-semibold" : "font-normal"}`}
+            className={`text-gray-900 truncate mr-2 text-[12px] md:text-[14px] xl:text-[16px] ${!email.is_read ? "font-semibold" : "font-normal"}`}
             title={email.subject || "No Subject"}
           >
             {email.subject || "No Subject"}
