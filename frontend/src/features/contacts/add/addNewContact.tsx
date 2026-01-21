@@ -892,7 +892,7 @@ function AddContact(): React.ReactElement {
   const ContactFormSkeleton = () => (
     <div className="space-y-8">
       {/* Profile Picture Skeleton */}
-      <Card className="p-6">
+      <Card className="p-4 sm:p-6">
         <div className="space-y-4">
           <Skeleton className="h-7 w-48 mb-2" />
           <Separator className="mb-4" />
@@ -938,7 +938,7 @@ function AddContact(): React.ReactElement {
             <div className="space-y-8">
               {/* Profile Picture Upload Section at the top */}
               {!isLoadingFields && (
-                <Card className="p-6">
+                <Card className="p-4 sm:p-6">
                   <div className="space-y-4">
                     <h2 className="text-lg font-semibold mb-2">
                       {t("contact.add_contact_form.profile_picture")}
@@ -1007,7 +1007,7 @@ function AddContact(): React.ReactElement {
                   const nonDNDFieldsInFolder = filteredFields.filter(f => !dndKeys.includes(f.key) && f.key !== 'dnd_all');
 
                   return (
-                    <Card key={folderId} className="p-6">
+                    <Card key={folderId} className="p-4 sm:p-6">
                       <div className="space-y-4">
                         {folder && (
                           <div>
