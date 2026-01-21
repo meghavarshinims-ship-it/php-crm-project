@@ -58,6 +58,7 @@ export interface SequenceFormData {
   templates: string;
   whatsapp_template_id: number | null
   tag_id: string[]
+  sent_limit?: number
 }
 
 
@@ -311,7 +312,6 @@ export default function AddSequence({
   index,
   selectedTrigger
 }: AddSequenceProps) {
-  console.log("editData========", selectedTrigger[0].name)
   const [errors, setErrors] = useState<Record<string, string>>({});
   const textRef = useRef<HTMLDivElement | null>(null);
   const [attachedFileData, setAttachedFileData] = useState<File[]>([]);
@@ -331,22 +331,6 @@ export default function AddSequence({
   const [loadingWhatsappTemplates, setLoadingWhatsappTemplates] = useState(false);
   const [selectedTemplateType, setSelectedTemplateType] = useState<any>('')
   const [tags, setTags] = useState<any[]>([]);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -363,7 +347,8 @@ export default function AddSequence({
     step_order: 1,
     templates: "",
     whatsapp_template_id: null,
-    tag_id: []
+    tag_id: [],
+    sent_limit: 0
   });
   const isEmailStep = formData.step_type === "sendEmail";
 
@@ -402,8 +387,6 @@ export default function AddSequence({
   // open the small EditTemplateDialog when mode/edit + templateData + selectedId present
   useEffect(() => {
     if (mode !== "edit" || !selectedId) return;
-
-
     // ✅ If template already loaded
     if (templateData?.id === selectedId) {
       setOpenEditDialog(true);
@@ -425,9 +408,7 @@ export default function AddSequence({
   const getApprovedWhatsappTemplates = async () => {
     try {
 
-
       setLoadingWhatsappTemplates(true);
-
 
       const res = await getWhatsupTemplates();
       setWhatsappTemplates(res?.templates)
@@ -447,20 +428,17 @@ export default function AddSequence({
 
   useEffect(() => {
     if (formData.step_type === "sendWhatApp") {
-      // clear email-only fields
       setFormData((prev) => ({
         ...prev,
         fromEmail: "",
         cc: "",
         bcc: "",
         subject: "",
-        template: "",
-        templates: "",
+        // template: "",
+        // templates: "",
       }));
       setShowCc(false);
       setShowBcc(false);
-
-
       // load whatsapp templates
       setLoadingWhatsappTemplates(true);
       getApprovedWhatsappTemplates()
@@ -483,8 +461,6 @@ export default function AddSequence({
       value = value.replace(forbiddenChars, "");
     }
     handleChange("fromEmail", value);
-
-
     if (value && !emailPattern.test(value)) {
       setError(t("sequence.valid_email_address"));
     } else {
@@ -521,25 +497,24 @@ export default function AddSequence({
 
     // 3️⃣ Handle EDIT mode
     if (editData && open) {
-      const templateValue = editData.template_id
-        ? String(editData.template_id)
-        : String(editData.whatsapp_template_id);
+      const isWhatsapp = !!editData.whatsapp_template_id;
 
+      const templateValue = isWhatsapp
+        ? String(editData.whatsapp_template_id)
+        : editData.template_id
+          ? String(editData.template_id)
+          : "";
+
+      // ✅ 1. Set step_type FIRST
       setFormData((prev) => ({
         ...prev,
         ...editData,
+        step_type: isWhatsapp ? "sendWhatApp" : "sendEmail",
         template: templateValue,
-
-        // ✅ IMPORTANT FIX
         tag_id: Array.isArray(editData.tag_id)
           ? editData.tag_id.map(String)
           : [],
       }));
-
-      // ⚠️ Don't rely on formData immediately after setFormData
-      if (templateValue) {
-        setPreviewtext("template", templateValue);
-      }
     }
 
     // 4️⃣ Handle ADD mode (reset form)
@@ -560,7 +535,8 @@ export default function AddSequence({
         step_order: (index ?? 0) + 1,
         templates: "",
         whatsapp_template_id: null,
-        tag_id: []
+        tag_id: [],
+        sent_limit: 0
 
       });
 
@@ -572,6 +548,57 @@ export default function AddSequence({
 
     return () => controller.abort();
   }, [open, editData]);
+
+  // ✅ New Effect: Sync Template Data (Subject, Preview Text, etc.)
+  useEffect(() => {
+    // 1. Update selectedTemplateType based on step_type
+    if (formData.step_type === 'sendEmail') {
+      setSelectedTemplateType('email');
+    } else if (formData.step_type === 'sendWhatApp') {
+      setSelectedTemplateType('whatsApp');
+    }
+
+    // 2. Handle Template Selection Logic
+    if (!formData.template || formData.template === "none") {
+      setTemplateData(null);
+      // Only clear templates name if we are explicitly setting to none? 
+      // Existing logic: setFormData((prev) => ({ ...prev, templates: "" }));
+      // But we must be careful not to infinite loop if we update formData in effect
+      return;
+    }
+
+    const templateId = Number(formData.template);
+
+    // Find the template in the appropriate list
+    let selected: any = null;
+    if (formData.step_type === "sendWhatApp") {
+      // Only try to find if we have templates loaded
+      if (whatsappTemplates.length > 0) {
+        selected = whatsappTemplates.find(t => t.id === templateId);
+      }
+    } else {
+      if (templates.length > 0) {
+        selected = templates.find(t => t.id === templateId);
+      }
+    }
+
+    if (selected) {
+      setTemplateData(selected);
+
+      // Update Subject / Preview Text if needed
+      if (formData.step_type === "sendEmail") {
+        if (formData.subject !== selected.subject) {
+          setFormData(prev => ({ ...prev, subject: selected.subject }));
+        }
+      } else if (formData.step_type === "sendWhatApp") {
+        // For WhatsApp, the "Subject" field acts as Preview Text
+        if (formData.subject !== selected.preview_text) {
+          setFormData(prev => ({ ...prev, subject: selected.preview_text }));
+        }
+      }
+    }
+
+  }, [formData.template, formData.step_type, whatsappTemplates, templates]);
 
 
 
@@ -601,57 +628,36 @@ export default function AddSequence({
 
 
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
-    console.log("field========", field, value)
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
-    setPreviewtext(field, value)
+  };
+  const handleLimitChange = (value: string) => {
+    // allow empty while typing
+    if (value === "") {
+      setFormData((prev) => ({ ...prev, sent_limit: undefined }));
+      return;
+    }
 
+    const num = Number(value);
+
+    // reject invalid numbers
+    if (Number.isNaN(num)) return;
+
+    // enforce range
+    if (num < 1 || num > 500) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      sent_limit: num,
+    }));
+
+    setErrors((prev) => ({ ...prev, sent_limit: "" }));
   };
 
-  function setPreviewtext(field: any, value: any) {
-    switch (formData.step_type) {
-      case 'sendEmail':
-        setSelectedTemplateType('email');
-        break;
-      case 'sendWhatApp':
-        setSelectedTemplateType('whatsApp');
-        break;
-    }
-
-    if (field === "template") {
-      if (value && value !== "none") {
-        const templateId = Number(value);
-        const arr = selectedTemplateType === "email" ? templates : whatsappTemplates;
-        const selected: any = arr.find((tpl) => tpl.id === templateId);
 
 
-        if (selected && selectedTemplateType === "email") {
-          setFormData((prev) => ({ ...prev, subject: selected.subject }));
-        } else if (selected && selectedTemplateType === "whatsApp") {
-          setFormData((prev) => ({ ...prev, subject: selected.preview_text }));
-
-        }
-        setTemplateData(selected);
 
 
-        // fetch from API as fallback / ensure latest
-        // try {
-        //   const data = await getTempletById(templateId);
-        //   if (data) {
-        //     setTemplateData(data);
-        //     setFormData((prev) => ({ ...prev, subject: data.subject }));
-        //   }
-        // } catch (err) {
-        //   console.error("❌ Error fetching template:", err);
-        //   setTemplateData(null);
-        // }
-      } else {
-        setTemplateData(null);
-        setFormData((prev) => ({ ...prev, templates: "" }));
-      }
-    }
-
-  }
 
 
 
@@ -693,6 +699,14 @@ export default function AddSequence({
       !formData.template               // WhatsApp template not selected
     ) {
       newErrors.template = t("sequence.whatsapp_required");
+    }
+
+    if (!isEmailStep) {
+      if (formData.sent_limit == null) {
+        newErrors.sent_limit = "Limit is required";
+      } else if (formData.sent_limit < 1 || formData.sent_limit > 500) {
+        newErrors.sent_limit = "Limit must be between 1 and 500";
+      }
     }
 
 
@@ -805,7 +819,8 @@ export default function AddSequence({
         id: formData.id ?? Date.now(),
         finalText: finalContent,
         customContent: formData.customContent,
-        tag_id: formData.tag_id
+        tag_id: formData.tag_id,
+        sent_limit:formData.sent_limit
       };
 
       console.log("finalContent=======", fullData)
@@ -843,6 +858,7 @@ export default function AddSequence({
     .filter((tpl: any) =>
       tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
     );
+  console.log("filteredTemplates=======", filteredTemplates)
 
 
 
@@ -908,6 +924,30 @@ export default function AddSequence({
                   </Select>
                   {errors.step_type && <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>}
                 </div>
+                {!isEmailStep && (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">
+                      Limit <span className="text-red-500">*</span>
+                    </Label>
+
+                    <Input
+                      type="number"
+                      min={1}
+                      max={500}
+                      step={1}
+                      placeholder="Enter limit (1–500)"
+                      value={formData.sent_limit ?? ""}
+                      onChange={(e) => handleLimitChange(e.target.value)}
+                      className="w-full"
+                    />
+
+                    {errors.sent_limit && (
+                      <p className="text-red-500 text-xs mt-1">{errors.sent_limit}</p>
+                    )}
+                  </div>
+                )}
+
+
                 {/* Action Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
@@ -991,13 +1031,6 @@ export default function AddSequence({
                     {errors.bcc && <p className="text-red-500 text-xs mt-1">{errors.bcc}</p>}
                   </div>
                 )}
-
-
-
-
-
-
-
 
                 {/* Wait For & Duration */}
                 <div className="flex flex-col gap-4 w-full max-w-md">
@@ -1219,11 +1252,8 @@ export default function AddSequence({
                   {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
                 </div>
                 }
-
-
                 {/* Template Preview / Custom Content */}
-                {/* Template Preview / Custom Content */}
-                {formData.template && templateData ? (
+                {templateData ? (
                   <div className="border rounded-md p-4 bg-gray-50">
                     <div className="group relative">
                       <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
