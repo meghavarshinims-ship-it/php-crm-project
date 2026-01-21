@@ -703,9 +703,9 @@ export default function AddSequence({
 
     if (!isEmailStep) {
       if (formData.sent_limit == null) {
-        newErrors.sent_limit = "Limit is required";
+        newErrors.sent_limit = t("sequence.limitRequired");
       } else if (formData.sent_limit < 1 || formData.sent_limit > 500) {
-        newErrors.sent_limit = "Limit must be between 1 and 500";
+        newErrors.sent_limit =t("sequence.sent_limit");
       }
     }
 
@@ -927,7 +927,7 @@ export default function AddSequence({
                 {!isEmailStep && (
                   <div>
                     <Label className="text-sm font-medium mb-1 block">
-                      Limit <span className="text-red-500">*</span>
+                       {t("sequence.limit")}<span className="text-red-500">*</span>
                     </Label>
 
                     <Input
@@ -935,7 +935,7 @@ export default function AddSequence({
                       min={1}
                       max={500}
                       step={1}
-                      placeholder="Enter limit (1–500)"
+                      placeholder={t("sequence.Limitplaceholder")}
                       value={formData.sent_limit ?? ""}
                       onChange={(e) => handleLimitChange(e.target.value)}
                       className="w-full"
