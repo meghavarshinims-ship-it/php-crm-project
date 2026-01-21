@@ -799,8 +799,13 @@ class CalendarAppointmentController extends Controller
                 'start_time',
                 'end_time',
                 'additional_info',
+                'meeting_url',
+                'person_address',
+                'reminder_enabled',
                 'reminder_before_minutes',
                 'user_timezone',
+                'reminder_type',
+                'appointment_source',
                 'meeting_location',
                 'appointment_title',
             ])->findOrFail($id);
