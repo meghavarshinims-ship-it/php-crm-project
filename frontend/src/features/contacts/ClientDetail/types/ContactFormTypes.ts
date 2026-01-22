@@ -112,6 +112,7 @@ export interface PhoneInputProps {
     placeholder: string;
     handleInputTrim?: (value: string) => string;
     onCountryCodeChange?: (code: string) => void;
+    defaultCountry?: string;
 }
 
 export interface DatePickerInputProps {
