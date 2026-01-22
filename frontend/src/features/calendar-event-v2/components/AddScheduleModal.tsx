@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Copy } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -40,6 +40,7 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
+import { getGoogleCalendarAccounts, createGoogleCalendarMeeting, GoogleCalendarAccount } from "@/api/googleCalendar"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -49,6 +50,7 @@ import { contactKeys } from "@/hooks/queries/useContactQueries"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -69,6 +71,7 @@ interface AddScheduleModalProps {
   selectedDate?: Date | null
   contactInvalidateQueries?: () => void
   onReset?: () => void
+  onSaveSuccess?: (id: string | number) => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -108,6 +111,21 @@ const setTimeOnDate = (base: Date, timeLabel: string): Date => {
   return d;
 };
 
+// Helper for consistent avatar colors
+function generateColor(str: string) {
+  const colors = [
+    "bg-red-500", "bg-blue-500", "bg-green-500",
+    "bg-purple-500", "bg-orange-500", "bg-teal-500",
+    "bg-pink-500", "bg-indigo-500", "bg-yellow-500",
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
+
 export default function AddScheduleModal({
   open,
   onClose,
@@ -120,17 +138,44 @@ export default function AddScheduleModal({
   selectedDate,
   appointmentSource = "Calendar Source",
   onReset,
-  contactInvalidateQueries
+  contactInvalidateQueries,
+  onSaveSuccess
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
-
   const { t, i18n } = useTranslation()
+
+
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
+
+  // For Google Meet dropdown
+  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false)
+
+  // Google Meet Integration Logic
+  const [googleAccounts, setGoogleAccounts] = useState<GoogleCalendarAccount[]>([])
+  const [selectedGoogleAccountId, setSelectedGoogleAccountId] = useState<string>('')
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false)
+
+  // Fetch Google Accounts
+  useEffect(() => {
+    if (open) {
+      getGoogleCalendarAccounts().then(accounts => {
+        setGoogleAccounts(accounts)
+        if (accounts.length > 0) {
+          // Prioritize default account, then active, then first
+          const defaultAcc = accounts.find(a => a.is_default)
+          const active = accounts.find(a => a.isActive === 1)
+          setSelectedGoogleAccountId(defaultAcc ? defaultAcc.id.toString() : (active ? active.id.toString() : accounts[0].id.toString()))
+        }
+      }).catch(err => console.error("Failed to load google accounts", err))
+    }
+  }, [open])
+
+
 
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
@@ -207,6 +252,8 @@ export default function AddScheduleModal({
     "#4DB251", "#FFBF00", "#02BCD9", "#DF2D75",
     "#DE682C", "#A32CDE",
   ];
+
+  const isMeetGenerated = Boolean(meetingLink && selectedGoogleAccountId)
 
   // Auto-preselect date from calendar click
   useEffect(() => {
@@ -550,6 +597,54 @@ export default function AddScheduleModal({
 
     setIsSaving(true)
 
+    // --- INTEGRATED GOOGLE MEET GENERATION ---
+    // let finalMeetingLink = meetingLink;
+
+    // if (locationType === 'Online' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
+    //   setIsGeneratingLink(true);
+    //   try {
+    //     const meetPayload = {
+    //       summary: title,
+    //       start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+    //       end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
+    //       description: description || "",
+    //       timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    //       color: selectedColor || "#4DB251",
+    //       attendees: [
+    //         ...externalGuests,
+    //         ...contacts.map((c: any) => c.email)
+    //       ],
+    //       reminders: [
+    //         { method: 'popup', minutes: reminderTime || 10 },
+    //         { method: 'email', minutes: 30 }
+    //       ]
+    //     }
+
+    //     const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
+
+    //     if (res && (res.meet_link || res.html_link)) {
+    //       finalMeetingLink = res.meet_link || res.html_link
+    //       setMeetingLink(finalMeetingLink)
+    //       setPlatformIcon(GoogleMeetIcon)
+    //       toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
+    //     } else {
+    //       toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
+    //       setIsSaving(false);
+    //       setIsGeneratingLink(false);
+    //       return;
+    //     }
+    //   } catch (error) {
+    //     console.error("Generate Meet Error:", error)
+    //     toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
+    //     setIsSaving(false);
+    //     setIsGeneratingLink(false);
+    //     return;
+    //   } finally {
+    //     setIsGeneratingLink(false);
+    //   }
+    // }
+    // -----------------------------------------
+
     // ✅ No API slots now — just trust startDate & endDate
     const manualStart = new Date(startDate);
     const manualEnd = new Date(endDate);
@@ -594,11 +689,18 @@ export default function AddScheduleModal({
         await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
         toast.success(t('calendar.update_appointment_success'), { duration: 3000 })
         queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
+        if (onSaveSuccess) onSaveSuccess(appointmentId);
       } else {
-        await createAppointment(payload)
+        const response: any = await createAppointment(payload)
         toast.success(t('calendar.create_appointment_success'), { duration: 3000 })
         if (opportunityId) {
           navigate({ to: `/${identifier}/opportunities/` })
+        }
+
+        // Try to get ID from response
+        const newId = response?.data?.id || response?.id;
+        if (onSaveSuccess && newId) {
+          onSaveSuccess(newId);
         }
       }
       if (contactInvalidateQueries) {
@@ -1026,7 +1128,7 @@ export default function AddScheduleModal({
                 value={locationType}
                 onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
                 <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Choose Location" />
+                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Online">{t("calendar.online")}</SelectItem>
@@ -1366,10 +1468,13 @@ export default function AddScheduleModal({
           >
             {t('common.cancel')}
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+
+          {/* Main Action Button */}
+          <Button onClick={handleSave} disabled={isSaving || isGeneratingLink}>
+            {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             {isEditMode ? t('common.update') : t('common.save')}
           </Button>
+
         </div>
       </div>
     );
@@ -1492,7 +1597,7 @@ export default function AddScheduleModal({
                 </div>
                 <label className="text-sm font-medium">{t('calendar.location')}</label>
               </div>
-              <div className="min-w-0 w-full">
+              <div className="min-w-0 w-full space-y-2">
                 <Select
                   value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
@@ -1519,16 +1624,115 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
-                      {platformIcon && (
-                        <img src={platformIcon} className="w-5 h-4" />
+                    <div className="relative w-full">
+                      {googleAccounts.length > 0 && (
+                        <div className="absolute left-[6px] top-1/2 -translate-y-1/2 z-10">
+                          <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                            <PopoverTrigger asChild>
+                              <button
+                                type="button"
+                                className="flex items-center justify-center rounded-[4px] hover:bg-gray-100 transition-colors"
+                              >
+                                {(() => {
+                                  const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                  if (selectedAcc) {
+                                    return (
+                                      <div className={`w-6 h-6 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                        {selectedAcc.image ? (
+                                          <img src={selectedAcc.image} alt={selectedAcc.name || "A"} className="w-full h-full rounded-[4px] object-cover" />
+                                        ) : (
+                                          (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()
+                                        )}
+                                      </div>
+                                    )
+                                  }
+                                  return <img src={GoogleMeetIcon} className="w-5 h-5" />
+                                })()}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                              <div className="p-3 border-b">
+                                <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                              </div>
+                              <div className="max-h-[200px] overflow-y-auto">
+                                {googleAccounts.map(acc => (
+                                  <div
+                                    key={acc.id}
+                                    className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                    onClick={() => {
+                                      setSelectedGoogleAccountId(acc.id.toString())
+                                      setIsAccountDropdownOpen(false)
+                                    }}
+                                  >
+                                    <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                      {acc.image ? (
+                                        <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                      ) : (
+                                        (acc.name || acc.email).charAt(0).toUpperCase()
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                        {acc.is_default && (
+                                          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                            Default
+                                          </span>
+                                        )}
+                                      </div>
+                                      {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                    </div>
+                                    {/* {selectedGoogleAccountId === acc.id.toString() && (
+                                      <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
+                                    )} */}
+                                  </div>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </div>
                       )}
-                      <Input
-                        placeholder={t('calendar.enter_meeting_link')}
-                        value={meetingLink}
-                        onChange={handleLinkChange}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
-                      />
+
+                      {!googleAccounts.length && platformIcon && (
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                          <img src={platformIcon} className="w-5 h-4" />
+                        </div>
+                      )}
+
+                      <div className="relative w-full">
+                        <Input
+                          id="meeting-link-input"
+                          className={`w-full pr-10 ${googleAccounts.length > 0 ? 'pl-10' : ''
+                            } ${isMeetGenerated ? 'bg-gray-0 cursor-not-allowed' : ''}`}
+                          placeholder={selectedGoogleAccountId ? 'Google Meet' : t('calendar.enter_meeting_link')}
+                          value={meetingLink}
+                          onChange={handleLinkChange}
+                          readOnly={isMeetGenerated}
+                        />
+
+                        {/* Copy Button */}
+                        {meetingLink && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(meetingLink)
+                                    toast.success(t('common.copied'), { duration: 3000 })
+                                  }}
+                                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100"
+                                >
+                                  <Copy className="w-4 h-4 text-gray-600" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t('common.copy')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                      </div>
                     </div>
                   </div>
                   {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
@@ -1581,23 +1785,6 @@ export default function AddScheduleModal({
                 {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
               </div>
             </div>
-
-            {/* Title Name */}
-            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
-              <div className="flex items-center gap-2">
-                <img src={CalendarTitleIcon} className="w-[15px] h-[15px]" alt="Close" />
-              </div>
-              <div className="min-w-0 w-full">
-                <Input
-                  className="w-full"
-                  placeholder="Enter title"
-                  value={title}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-                  disabled={!selectedCalendarId}
-                />
-                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
-              </div>
-            </div> */}
 
             {/* Date and Time */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
@@ -1896,13 +2083,16 @@ export default function AddScheduleModal({
                 clearForm()
                 onClose()
               }}
+              type="button"
             >
               {t('calendar.cancel')}
             </Button>
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
-              {isSaving
+            {/* Main Action Button */}
+            <Button onClick={handleSave} disabled={isSaving || isGeneratingLink} type="button">
+              {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+
+              {isSaving || isGeneratingLink
                 ? isEditMode
                   ? t('common.updating', 'Updating...')
                   : t('common.saving', 'Saving...')

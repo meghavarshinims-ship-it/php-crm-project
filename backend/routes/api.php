@@ -63,6 +63,7 @@ use App\Http\Controllers\Api\EmailMarketingSettingController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\MapsIntegrationController;
 use App\Http\Controllers\Api\GoogleCalendarController;
 use App\Http\Controllers\Api\OutlookCalendarController;
 use App\Http\Controllers\Api\ZoomController;
@@ -326,8 +327,13 @@ Route::prefix('v1')->group(function () {
             Route::get('redirect', [GoogleCalendarController::class, 'redirect']);
             Route::get('status', [GoogleCalendarController::class, 'status']);
             Route::post('disconnect', [GoogleCalendarController::class, 'disconnect']);
+            
             Route::get('connected-accounts', [GoogleCalendarController::class, 'getConnectedAccounts']);
+            Route::post('set-default-account', [GoogleCalendarController::class, 'setDefaultAccount']);
+            
             Route::post('create-meeting', [GoogleCalendarController::class, 'createMeeting']);
+            Route::post('create-meeting-advanced', [GoogleCalendarController::class, 'createMeetingAdvanced']);
+            
             Route::get('calendars', [GoogleCalendarController::class, 'listCalendars']);
             Route::get('events', [GoogleCalendarController::class, 'listEvents']);
         });
@@ -437,6 +443,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/all', [WorkspaceIntegrationController::class, 'getIntegrations']);
             Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
+        });
+
+        Route::prefix('integrations/maps')->group(function () {
+            Route::get('config', [MapsIntegrationController::class, 'getConfig']);
+            Route::post('google', [MapsIntegrationController::class, 'connectGoogle']);
+            Route::post('google/disconnect', [MapsIntegrationController::class, 'disconnectGoogle']);
         });
 
         Route::prefix('email-settings')->group(function () {

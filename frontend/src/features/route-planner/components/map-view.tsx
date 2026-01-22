@@ -14,6 +14,7 @@ import { MapTypeSelector } from './map-type-selector'
 import { MapLegend } from './map-legend'
 import { MapBoundsUpdater } from './map-bounds-updater'
 import { useTranslation } from 'react-i18next'
+import { OpenFreeMapView } from './open-free-map-view'
 
 interface MapViewProps {
   leads: Lead[]
@@ -139,18 +140,23 @@ export function MapView({
   const { t } = useTranslation();
   const [selectedMarkerId, setSelectedMarkerId] = useState<string | null>(null);
 
-  const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  // State to hold map config and connection status
+  const [mapConfig, setMapConfig] = useState<{ provider: 'google' | 'openfreemap', key: string | null } | null>(null);
 
-  if (!API_KEY) {
-    return (
-      <div className="flex items-center justify-center h-full bg-slate-50 text-red-500">
-           {t("route_planner.missing_google_maps_api_key")}
-      </div>
-    )
-  }
-
-  const defaultCenter = { lat: 0, lng: 0 };
-  // const center = userLocation && !isNaN(userLocation.lat) ? { lat: userLocation.lat, lng: userLocation.lng } : defaultCenter;
+  useEffect(() => {
+    // Fetch map configuration on load
+    const fetchConfig = async () => {
+      try {
+        const { data } = await import('@/lib/api').then(m => m.api.call('GET', '/integrations/maps/config'));
+        setMapConfig(data);
+      } catch (error) {
+        console.error("Failed to fetch map config", error);
+        // Default to OpenFreeMap on error
+        setMapConfig({ provider: 'openfreemap', key: null });
+      }
+    }
+    fetchConfig();
+  }, []);
 
   const validLeads = useMemo(() => {
     const sourceList = (selectedLeads.length > 0)
@@ -165,27 +171,62 @@ export function MapView({
 
   }, [leads, selectedLeads]);
 
-const routePoints = useMemo<LatLngLiteral[]>(() => {
-  if (!currentRoute || !currentRoute.order.length || !userLocation) return [];
+  const routePoints = useMemo<LatLngLiteral[]>(() => {
+    if (!currentRoute || !currentRoute.order.length || !userLocation) return [];
 
-  const points: LatLngLiteral[] = [
-    { lat: userLocation.lat, lng: userLocation.lng }
-  ];
+    const points: LatLngLiteral[] = [
+      { lat: userLocation.lat, lng: userLocation.lng }
+    ];
 
-  currentRoute.order.forEach(id => {
-    const lead = currentRoute.leads.find(l => l.id === id);
-    if (lead?.lat != null && lead?.lng != null) {
-      const lat = Number(lead.lat);
-      const lng = Number(lead.lng);
+    currentRoute.order.forEach(id => {
+      const lead = currentRoute.leads.find(l => l.id === id);
+      if (lead?.lat != null && lead?.lng != null) {
+        const lat = Number(lead.lat);
+        const lng = Number(lead.lng);
 
-      if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-        points.push({ lat, lng });
+        if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+          points.push({ lat, lng });
+        }
       }
-    }
-  });
+    });
 
-  return points;
-}, [currentRoute, userLocation]);
+    return points;
+  }, [currentRoute, userLocation]);
+
+  // Import OpenFreeMap dynamically to avoid heavy bundle if not used? 
+  // For now, let's just use conditional rendering.
+  // We need to import OpenFreeMapView.
+
+  if (!mapConfig) {
+    return <div className="flex items-center justify-center h-full bg-slate-50">Loading map...</div>;
+  }
+
+  if (mapConfig.provider === 'openfreemap') {
+    return <OpenFreeMapView
+      leads={leads}
+      selectedLeads={selectedLeads}
+      currentRoute={currentRoute}
+      userLocation={userLocation}
+      onMarkerClick={onMarkerClick}
+      hoveredLeadId={_hoveredLeadId}
+    />
+  }
+
+  const API_KEY = mapConfig.key;
+
+  if (!API_KEY) {
+    // Should not happen if provider is google, but safety check
+    return (
+      <div className="flex items-center justify-center h-full bg-slate-50 text-red-500">
+        {t("route_planner.missing_google_maps_api_key")}
+      </div>
+    )
+  }
+
+  const defaultCenter = { lat: 0, lng: 0 };
+  // const center = userLocation && !isNaN(userLocation.lat) ? { lat: userLocation.lat, lng: userLocation.lng } : defaultCenter;
+
+
 
 
   return (

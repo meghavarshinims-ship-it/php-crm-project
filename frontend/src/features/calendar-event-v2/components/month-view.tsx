@@ -269,6 +269,10 @@ export default function MonthView({ date }: MonthViewProps) {
         onClose={() => setOpenAddDialog(false)}
         selectedDate={selectedDateForAdd}
         onReset={() => { }}
+        onSaveSuccess={(id) => {
+          setSelectedEventId(String(id))
+          setOpenViewDialog(true)
+        }}
       />
 
     </div>

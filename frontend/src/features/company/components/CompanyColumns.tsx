@@ -305,14 +305,14 @@ columns.push({
             </Button>
           </PopoverTrigger>
 
-          <PopoverContent className="w-[160px] p-0 right-0 absolute">
+          <PopoverContent className="w-[140px] p-0 right-0 absolute">
             <div className="flex flex-col">
               <div
                 className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
                 onClick={handleEdit}
               >
                 <Pencil className="w-5 h-5 text-muted-foreground" />
-                <span className="text-sm font-semibold text-muted-foreground ml-1">
+                <span className="text-sm font-semibold text-muted-foreground">
                   {t("common.edit", { defaultValue: "Edit" })}
                 </span>
               </div>

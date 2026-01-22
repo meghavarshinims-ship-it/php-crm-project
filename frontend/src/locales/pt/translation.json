@@ -1,5 +1,7 @@
 {
   "common": {
+    "copy": "Copiar",
+    "copied": "Copiado!",
     "status": "Estado",
     "active": "Ativo",
     "submit": "Submeter",
@@ -1716,21 +1718,20 @@
     }
   },
   "schedule": {
-  "Profile": "Perfil",
-  "profilePlaceholder": "Selecionar perfil",
-  "selectTimeZone": "Selecionar fuso horário",
-  "chooseDays": "Escolher dias",
-  "Timezone": "Fuso horário",
-  "Dailystarttime": "Hora de início diária",
-  "Dailyendtime": "Hora de término diária",
-  "startDate": "Data de início da campanha",
-  "endDate": "Data de término da campanha",
-  "selectStartDate": "Selecionar data de início",
-  "selectendDate": "Selecionar data de término",
-  "maxEmails": "Máximo de e-mails por dia",
-  "maxLeads": "Máximo de leads por dia"
-},
-
+    "Profile": "Perfil",
+    "profilePlaceholder": "Selecionar perfil",
+    "selectTimeZone": "Selecionar fuso horário",
+    "chooseDays": "Escolher dias",
+    "Timezone": "Fuso horário",
+    "Dailystarttime": "Hora de início diária",
+    "Dailyendtime": "Hora de término diária",
+    "startDate": "Data de início da campanha",
+    "endDate": "Data de término da campanha",
+    "selectStartDate": "Selecionar data de início",
+    "selectendDate": "Selecionar data de término",
+    "maxEmails": "Máximo de e-mails por dia",
+    "maxLeads": "Máximo de leads por dia"
+  },
   "sequence": {
     "limit": "Limite",
     "Limitplaceholder": "Digite o limite (1–500)",
@@ -2048,6 +2049,7 @@
     "select_a_template": "Selecionar um modelo"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "Integração",
     "connect": "Ligar",
     "disconnect": "Desligar",
@@ -2227,7 +2229,8 @@
       "signout_all_account": "Remover todas as contas",
       "switching": "A mudar...",
       "manage_account": "Gerir contas",
-      "switch_account": "A mudar de conta..."
+      "switch_account": "A mudar de conta...",
+      "connected_accounts": "Contas conectadas"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -3725,7 +3728,9 @@
     "showing": "A mostrar",
     "results": "resultados",
     "no_results": "Sem resultados",
-    "rows_per_page": "Linhas por página"
+    "rows_per_page": "Linhas por página",
+    "go_to_first": "Ir para o início",
+    "go_to_last": "Ir para o fim"
   },
   "filter": {
     "owner": "Responsável",
@@ -3804,6 +3809,18 @@
     "temp_status_approved": "APROVADO"
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "common": {
+      "connection_failed": "Connection failed",
+      "disconnection_failed": "Disconnection failed",
+      "disconnected_successfully": "Account disconnected",
+      "disconnected_all_successfully": "Signed out from all accounts",
+      "failed_sign_out_all": "Failed to sign out all"
+    },
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
@@ -4283,15 +4300,5 @@
       "smtp_host_required": "O host SMTP é obrigatório",
       "smtp_port_required": "A porta SMTP é obrigatória"
     }
-  },
-  "pagination": {
-    "go_to_first": "Ir para o início",
-    "go_to_last": "Ir para o fim",
-    "rows_per_page": "Linhas por página",
-    "go_back": "Voltar",
-    "next": "Próximo",
-    "showing": "Mostrando",
-    "results": "resultados",
-    "no_results": "Nenhum resultado"
   }
 }

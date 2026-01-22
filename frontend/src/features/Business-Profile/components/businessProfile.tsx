@@ -178,7 +178,8 @@ export const BusinessProfile = () => {
     setIsPageLoading(isBusinessLoading)
   }, [isBusinessLoading])
 
-  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [defaultCompanyPhoneCountry, setDefaultCompanyPhoneCountry] = useState<string>('in')
+  const [defaultWorkPhoneCountry, setDefaultWorkPhoneCountry] = useState<string>('in')
 
   const handleCountrySearch = (value: string) => {
     setSelectedCountryName(value)
@@ -578,6 +579,24 @@ export const BusinessProfile = () => {
         if (businessData?.company?.phone) setSelectedPhone(businessData.company?.phone)
         if (businessData?.company?.business_registration_no)
           setBusinessRegistrationNo(businessData.company.business_registration_no)
+
+        // Fetch location for defaults
+        const fetchLocationDefaults = async () => {
+          try {
+             const locationRes = await getUserLocation()
+             const detectedCode = locationRes?.country?.iso_code ? String(locationRes.country.iso_code).toLowerCase() : 'in'
+             
+             if (!businessData?.company?.phone) {
+                setDefaultCompanyPhoneCountry(detectedCode)
+             }
+             if (!businessData?.employee?.mobile_no) {
+                setDefaultWorkPhoneCountry(detectedCode)
+             }
+          } catch (error) {
+            console.warn('Failed to detect location', error)
+          }
+        }
+        fetchLocationDefaults()
       } catch (error) {
         console.error(error)
         toast.error('Failed to load business profile')
@@ -870,7 +889,7 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
-  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+ /* const [selectedCountryId, setSelectedCountryId] = useState<string>('')
   console.log("selectedCountryId======<<<", selectedCountryId);
 
   const [userCountry, setUserCountry] = useState('');
@@ -891,20 +910,8 @@ export const BusinessProfile = () => {
         setSelectedStateName(res?.state?.name);
       }
     });
-    const detectUserCountry = async () => {
-      try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
-        }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
-      }
-    }
-    detectUserCountry()
-  }, []);
+ 
+  }, []);*/
 
   function BusinessProfileSkeleton() {
     return (
@@ -1315,7 +1322,7 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultCountry}
+                      country={defaultCompanyPhoneCountry}
                       value={selectedPhone}
                       onChange={(_, __, ___, formattedValue) => {
                         setSelectedPhone(formattedValue)
@@ -1433,7 +1440,7 @@ export const BusinessProfile = () => {
 
                 <div className='relative mt-1' ref={countryDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedCountry ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_country")}
                   </label>
@@ -1449,7 +1456,7 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                       className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
                                 !text-sm text-xs placeholder:text-md  sm:text-sm
-                                ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
+                                ${'placeholder:text-gray-400'}`}
                     />
 
                     <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
@@ -1491,7 +1498,7 @@ export const BusinessProfile = () => {
 
                 <div className='relative m-1' ref={stateDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedState ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_state")}
                   </label>
@@ -1546,7 +1553,7 @@ export const BusinessProfile = () => {
                 </div>
                 <div className='relative mt-1' ref={cityDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedCity ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_city")}
 
@@ -1739,7 +1746,7 @@ export const BusinessProfile = () => {
                   </Label>
                   <div>
                     <PhoneInput
-                      country={defaultCountry}
+                      country={defaultWorkPhoneCountry}
                       value={selectedWorkPhone}
                       onChange={(_, __, ___, formattedValue) => {
                         setSelectedWorkPhone(formattedValue)
@@ -1792,7 +1799,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Business Information */}
-          <div className='w-full py-6 px-3 md:px-6 pt-0'>
+          <div className='w-full py-6 px-3 md:px-6 pt-0 pb-0'>
             <div>
               <Separator />
             </div>

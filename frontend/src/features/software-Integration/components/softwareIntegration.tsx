@@ -1,4 +1,3 @@
-import { FaWhatsapp } from "react-icons/fa"
 import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
 import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
@@ -26,8 +25,7 @@ import { WabaSelectionModal } from "../components/WabaSelectionModal"
 import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
 import { getSendGridDetails } from "@/api/sendgrid"
 import { useTranslation } from "react-i18next"
-import { SiGooglemeet } from "react-icons/si"
-import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount, setDefaultGoogleCalendarAccount } from "@/api/googleCalendar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ChevronDown, Link2 } from "lucide-react"
@@ -36,6 +34,9 @@ import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 import AccountList, { Account } from "@/features/email/AccountList"
 import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
+import WhatsAppIcon from '@/assets/whatsapp.svg'
+import GmeetIcon from '@/assets/GMeet.svg'
+import { GoogleMapsConnect } from "./GoogleMapsConnect"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -151,7 +152,7 @@ export default function WhatsAppConnect() {
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'), { duration: 3000 })
                 setConnecting(false)
                 return
             }
@@ -163,14 +164,14 @@ export default function WhatsAppConnect() {
 
         } catch (error: any) {
             console.error('Error getting WABA accounts:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_get_waba_info'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_get_waba_info'), { duration: 3000 })
             setConnecting(false)
         }
     }
 
     const handleFacebookLogin = () => {
         if (!window.FB) {
-            toast.error(t('integrations.whatsapp.errors.facebook_sdk_not_loaded'))
+            toast.error(t('integrations.whatsapp.errors.facebook_sdk_not_loaded'), { duration: 3000 })
             return
         }
 
@@ -183,7 +184,7 @@ export default function WhatsAppConnect() {
                 handleWabaAccountsFlow(response)
             } else {
                 console.error('Facebook login failed:', response)
-                toast.error(t('integrations.whatsapp.errors.facebook_login_failed'))
+                toast.error(t('integrations.whatsapp.errors.facebook_login_failed'), { duration: 3000 })
                 setConnecting(false)
             }
         }, {
@@ -199,7 +200,7 @@ export default function WhatsAppConnect() {
             await selectWabaWithCredentials(facebookResponse, selectedWaba)
         } catch (error: any) {
             console.error('Error selecting WABA:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_select_waba'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_select_waba'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -228,7 +229,7 @@ export default function WhatsAppConnect() {
             const wabaAccounts = wabaResponse.data.waba_accounts
 
             if (wabaAccounts.length === 0) {
-                toast.error(t('integrations.whatsapp.errors.no_waba_found'))
+                toast.error(t('integrations.whatsapp.errors.no_waba_found'), { duration: 3000 })
                 return
             }
 
@@ -243,7 +244,7 @@ export default function WhatsAppConnect() {
 
         } catch (error: any) {
             console.error('Error switching WABA:', error)
-            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_load_waba'))
+            toast.error(error.message || t('integrations.whatsapp.errors.failed_to_load_waba'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -310,7 +311,11 @@ export default function WhatsAppConnect() {
         <>
             <IntegrationCard
                 name={t('integrations.whatsapp.name')}
-                icon={<FaWhatsapp size={40} />}
+                icon={<img
+                    src={WhatsAppIcon}
+                    alt="WhatsApp"
+                    className="w-10 h-10"
+                />}
                 description={
                     <>
                         {t('integrations.whatsapp.description.part1')}{" "}
@@ -704,7 +709,7 @@ export function GoogleMeetConnect() {
                 name: acc.name || acc.email, // Fallback to email if name is null
                 email: acc.email,
                 image: acc.image,
-                isActive: acc.isActive,
+                isActive: acc.is_default ? 1 : 0,
             }))
             setAccounts(formatted)
         } catch (error) {
@@ -741,7 +746,7 @@ export function GoogleMeetConnect() {
             }
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.connection_failed') || 'Connection failed')
+            toast.error(t('integrations.common.connection_failed'), { duration: 3000 })
         } finally {
             setConnecting(false)
         }
@@ -753,13 +758,13 @@ export function GoogleMeetConnect() {
         try {
             setDisconnectLoading(true)
             await disconnectGoogleCalendarAccount(selectedAccount.id)
-            toast.success(t('integrations.disconnected_successfully') || 'Account disconnected')
+            toast.success(t('integrations.common.disconnected_successfully'), { duration: 3000 })
             setConfirmOpen(false)
             setSelectedAccount(null)
             await fetchAccounts()
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.disconnection_failed') || 'Disconnection failed')
+            toast.error(t('integrations.common.disconnection_failed'), { duration: 3000 })
         } finally {
             setDisconnectLoading(false)
         }
@@ -771,10 +776,10 @@ export function GoogleMeetConnect() {
             await disconnectAllGoogleCalendarAccounts()
             setAccounts([])
             setSignOutAllOpen(false)
-            toast.success(t('integrations.disconnected_all_successfully') || 'Signed out from all accounts')
+            toast.success(t('integrations.common.disconnected_all_successfully'), { duration: 3000 })
         } catch (error) {
             console.error(error)
-            toast.error(t('integrations.disconnection_failed') || 'Failed to sign out all')
+            toast.error(t('integrations.common.failed_sign_out_all'), { duration: 3000 })
         } finally {
             setSignOutAllLoading(false)
         }
@@ -786,16 +791,20 @@ export function GoogleMeetConnect() {
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
                     <div className="relative mb-4">
                         <div className="text-blue-500 p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center bg-white border border-blue-100">
-                            <SiGooglemeet size={40} />
+                            <img
+                                src={GmeetIcon}
+                                alt="WhatsApp"
+                                className="w-10 h-10"
+                            />
                         </div>
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-semibold ">Google Meet</h2>
+                        <h2 className="text-xl font-semibold ">{t('integrations.google_meet.name')}</h2>
                         <p className="text-gray-600 text-sm leading-relaxed mt-1">
                             {activeAccount
-                                ? t('software_integration.connected_to', { account: activeAccount.email })
-                                : "Connect your Google Meet account to schedule meetings seamlessly."}
+                                ? t('software_integration.connected_to_account', { account: activeAccount.email })
+                                : t('integrations.google_meet.description')}
                         </p>
                     </div>
 
@@ -842,7 +851,18 @@ export function GoogleMeetConnect() {
                                             accounts={accounts}
                                             // No activate logic specified for GMeet, keeping empty or toast
                                             onActivate={async (acc) => {
-                                                toast.success(`Account ${acc.email} is active`)
+                                                _setSwitching(true)
+                                                toast.loading(t('software_integration.gmail_outlook.switch_account'), { id: "switch" })
+                                                try {
+                                                    await setDefaultGoogleCalendarAccount(acc.id)
+                                                    await fetchAccounts()
+                                                    toast.success(t('software_integration.gmail_outlook.account_switched'), { id: "switch" })
+                                                } catch (error) {
+                                                    console.error(error)
+                                                    toast.error(t('integrations.connection_failed'), { id: "switch" })
+                                                } finally {
+                                                    _setSwitching(false)
+                                                }
                                             }}
                                             onDisconnect={(acc) => {
                                                 setSelectedAccount(acc)
@@ -879,4 +899,8 @@ export function GoogleMeetConnect() {
             </Card>
         </div>
     )
+}
+
+export function GoogleMapsConnectWrapper() {
+    return <GoogleMapsConnect />
 }

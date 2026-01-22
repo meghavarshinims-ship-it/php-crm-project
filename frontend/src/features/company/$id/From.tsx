@@ -35,6 +35,12 @@ import { CompanyCreatePayload } from "../api/companyApi"
 import userPlaceholder from '@/assets/user.png';
 import { PhoneInputField } from "@/features/contacts/ClientDetail/form-fields/ContactFormFields"
 import { useCategories, Category } from "@/lib/api"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 
 export function AddCompanySkeleton() {
@@ -322,8 +328,31 @@ const AddCompanyForm: React.FC = () => {
         {isEditMode && loadingCompany ? (
           <AddCompanySkeleton />
         ) : (
+          <>
+          <div className='px-2 pr-4 pb-4 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold ">
+              {isEditMode
+                ? t("company.form.title_edit", { defaultValue: "Edit Company" })
+                : t("company.form.title_add", { defaultValue: "Add Company" })}
+            </h1>
+          </div>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6" noValidate autoComplete="off">
+              {/* 🔐 Autofill Trap Fields (Chrome will autofill these instead) */}
+              <input
+                type="text"
+                name="fake-username"
+                autoComplete="username"
+                className="hidden"
+                tabIndex={-1}
+              />
+              <input
+                type="password"
+                name="fake-password"
+                autoComplete="new-password"
+                className="hidden"
+                tabIndex={-1}
+              />
               <div className="col-span-12 sm:col-span-6 md:col-span-6 lg:col-span-4">
                 <FormField
                   control={form.control}
@@ -380,13 +409,22 @@ const AddCompanyForm: React.FC = () => {
 
                               {/* Remove Button */}
                               {field.value && (
-                                <button
-                                  type="button"
-                                  onClick={() => field.onChange(null)}
-                                  className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button
+                                        type="button"
+                                        onClick={() => field.onChange(null)}
+                                        className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>Remove</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                               )}
                             </div>
                             <p className="text-xs text-gray-500 mt-1">
@@ -462,13 +500,22 @@ const AddCompanyForm: React.FC = () => {
 
                               {/* Remove Button */}
                               {field.value && (
-                                <button
-                                  type="button"
-                                  onClick={() => field.onChange(null)}
-                                  className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <button
+                                        type="button"
+                                        onClick={() => field.onChange(null)}
+                                        className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>Remove</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                               )}
                             </div>
                             <p className="text-xs text-gray-500 mt-1">
@@ -615,6 +662,9 @@ const AddCompanyForm: React.FC = () => {
                             type="email"
                             placeholder={t("company.form.fields.email.placeholder", { defaultValue: "Enter Company Email" })}
                             {...field}
+                            name="company_email"
+                            autoComplete="off"
+                            inputMode="email"
                             disabled={!!isEditMode}
                             className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
                             onKeyDown={preventLeadingSpace(field.value)}
@@ -739,13 +789,13 @@ const AddCompanyForm: React.FC = () => {
                   control={form.control}
                   name="crm_type"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex flex-col">
                       <FormLabel>
                         {t("company.form.fields.industry.label", { defaultValue: "Industry" })}
                       </FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value}>
-                          <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors">
+                          <SelectTrigger className="data-[size=default]:h-[36px] w-full border rounded-md focus:outline-none  transition-colors">
                             <SelectValue
                               placeholder={
                                 isLoadingCategories
@@ -810,6 +860,8 @@ const AddCompanyForm: React.FC = () => {
                                   placeholder={t("company.form.fields.password.placeholder", { defaultValue: "Enter Password" })}
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
+                                  name="company_password"
+                                  autoComplete="new-password"
                                 />
                                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                   {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -847,6 +899,8 @@ const AddCompanyForm: React.FC = () => {
                                   placeholder={t("company.form.fields.confirm_password.placeholder", { defaultValue: "Confirm Password" })}
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
+                                  name="company_confirm_password"
+                                  autoComplete="new-password"
                                 />
                                 <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                   {showConfirmPassword ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -891,6 +945,7 @@ const AddCompanyForm: React.FC = () => {
               </div>
             </form>
           </Form>
+          </>
         )}
       </Main>
     </>

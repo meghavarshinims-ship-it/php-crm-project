@@ -241,6 +241,10 @@ export default function WeekView({ date }: WeekViewProps) {
                 onClose={() => setOpenAddDialog(false)}
                 selectedDate={selectedDateForAdd}
                 onReset={() => { }}
+                onSaveSuccess={(id) => {
+                  setSelectedEventId(String(id))
+                  setOpenViewDialog(true)
+                }}
               />
             </div>
           </div>

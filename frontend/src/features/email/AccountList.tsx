@@ -73,12 +73,12 @@ export default function AccountList({
     const otherAccounts = accounts.filter(acc => acc.isActive !== 1);
 
     return (
-        <div className="w-full bg-white rounded-xl overflow-hidden pt-1">
+        <div className="w-full bg-white rounded-xl overflow-hidden pt-1 w-full">
 
             {/* ACTIVE ACCOUNT */}
             {activeAccount && (
-                <div className="flex items-center gap-3 px-4 py-3">
-                    <Avatar className="h-9 w-9 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3">
+                    <Avatar className="h-8 sm:h-9 w-8 sm:w-9 shrink-0">
                         {activeAccount.image ? (
                             <AvatarImage src={activeAccount.image} />
                         ) : (
@@ -90,7 +90,7 @@ export default function AccountList({
                         )}
                     </Avatar>
 
-                    <div className="flex-1 overflow-hidden">
+                    <div className="flex-1 overflow-hidden max-w-[200px] sm:max-w-[320px]">
                         <div className="flex items-center gap-2">
                             <p className="font-medium text-sm truncate">
                                 {activeAccount.name}
@@ -118,9 +118,9 @@ export default function AccountList({
                 <div
                     key={acc.id}
                     onClick={() => onActivate?.(acc)}
-                    className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-100"
+                    className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3 cursor-pointer hover:bg-gray-100"
                 >
-                    <Avatar className="h-9 w-9 shrink-0">
+                    <Avatar className="h-8 sm:h-9 w-8 sm:w-9 shrink-0">
                         {acc.image ? (
                             <AvatarImage src={acc.image} />
                         ) : (
@@ -132,7 +132,7 @@ export default function AccountList({
                         )}
                     </Avatar>
 
-                    <div className="flex-1 overflow-hidden">
+                    <div className="flex-1 overflow-hidden max-w-[200px] sm:max-w-[320px]">
                         <p className="font-medium text-sm truncate">{acc.name}</p>
                         <p className="text-xs text-gray-500 truncate">{acc.email}</p>
                     </div>
@@ -150,17 +150,17 @@ export default function AccountList({
             ))}
 
             {/* FOOTER */}
-            <div className="border-t text-sm flex justify-between">
+            <div className="border-t text-xs sm:text-sm flex justify-between">
                 <button
                     onClick={onAddAccount}
-                    className="w-full text-left px-4 py-3 hover:bg-gray-100 text-[#64748B]"
+                    className="w-full text-left px-3 sm:px-4 py-3 hover:bg-gray-100 text-[#64748B]"
                 >
                     {t("software_integration.gmail_outlook.add_other_account")}
                 </button>
 
                 <button
                     onClick={onSignOutAll}
-                    className="w-full text-right px-4 py-3 hover:bg-gray-100 text-red-600"
+                    className="w-full text-right px-3 sm:px-4 py-3 hover:bg-gray-100 text-red-600"
                 >
                     {t("software_integration.gmail_outlook.signout_all_account")}
                 </button>
