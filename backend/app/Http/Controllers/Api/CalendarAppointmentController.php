@@ -458,24 +458,30 @@ class CalendarAppointmentController extends Controller
                 $appointment->contacts()->sync($contactIdsToAttach);
             }
 
-            // Create Google Calendar event if integration exists
-            try {
-                $googleEventId = $this->createGoogleCalendarEventNew($appointment);
-                // dd($googleEventId);
-                if ($googleEventId) {
+            $meetingPlatform = strtolower($validated['meeting_platform'] ?? 'custom');
+
+            if($appointment->meeting_url == null && $meetingPlatform == 'google'){
+
+            
+            
+                try {
+                    $googleEventId = $this->createGoogleCalendarEventNew($appointment);
                     
-                    $appointment->google_event_id = $googleEventId['id'];
-// dd($googleEventId['id']);
-                    $appointment->meeting_url = $googleEventId['meet_link'];
-                    $appointment->save();
-                    // dd($appointment);
+                    if ($googleEventId) {
+                        
+                        $appointment->google_event_id = $googleEventId['id'];
+
+                        $appointment->meeting_url = $googleEventId['meet_link'];
+                        $appointment->save();
+                        
+                    }
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to create Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event creation fails
                 }
-            } catch (\Exception $googleException) {
-                Log::warning('Failed to create Google Calendar event', [
-                    'appointment_id' => $appointment->id,
-                    'error' => $googleException->getMessage()
-                ]);
-                // Continue even if Google Calendar event creation fails
             }
 
             try {
@@ -779,14 +785,38 @@ class CalendarAppointmentController extends Controller
             $appointment->refresh();
 
             // Update Google Calendar event if integration exists
-            try {
-                $this->updateGoogleCalendarEvent($appointment);
-            } catch (\Exception $googleException) {
-                Log::warning('Failed to update Google Calendar event', [
-                    'appointment_id' => $appointment->id,
-                    'error' => $googleException->getMessage()
-                ]);
-                // Continue even if Google Calendar event update fails
+            if($appointment->google_event_id !== null){
+
+            
+                try {
+                    $this->updateGoogleCalendarEvent($appointment);
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to update Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event update fails
+                }
+            } elseif($appointment->google_event_id === null && $validated['meeting_platform'] == 'google'){
+                
+                try {
+                    $googleEventId = $this->createGoogleCalendarEventNew($appointment);
+                    
+                    if ($googleEventId) {
+                        
+                        $appointment->google_event_id = $googleEventId['id'];
+
+                        $appointment->meeting_url = $googleEventId['meet_link'];
+                        $appointment->save();
+                        
+                    }
+                } catch (\Exception $googleException) {
+                    Log::warning('Failed to create Google Calendar event', [
+                        'appointment_id' => $appointment->id,
+                        'error' => $googleException->getMessage()
+                    ]);
+                    // Continue even if Google Calendar event creation fails
+                }
             }
 
             // Sync only contacts that exist
