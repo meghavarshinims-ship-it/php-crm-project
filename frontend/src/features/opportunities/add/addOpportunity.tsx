@@ -10,6 +10,7 @@ import {
   getStatuses,
 } from '@/api/Opportunity'
 import { getContactById } from '@/api/contact'
+import { getUserLocation } from '@/api/Employee'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -69,6 +70,7 @@ export interface PhoneInputFieldProps {
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
   disabled?: boolean
+  defaultCountry?: string
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -78,9 +80,9 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
   disabled = false,
+  defaultCountry = 'in',
 }) => {
   const { control } = useFormContext()
-  const defaultCountry = 'in'
   const { t } = useTranslation()
 
   return (
@@ -160,6 +162,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [dynamicOptions, setDynamicOptions] = useState<Record<string, any[]>>({})
   const [loadingOptions, setLoadingOptions] = useState<Record<string, boolean>>({})
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const form = useForm({
     defaultValues: {
@@ -253,18 +257,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       getStatuses(i18n.language).then(setStatuses),
     ])
 
-    // const detectUserCountry = async () => {
-    //   try {
-    //     const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-    //     const data = await resp.json()
-    //     if (data?.country) {
-    //       setDefaultCountry(String(data.country).toLowerCase() || 'in')
-    //     }
-    //   } catch {
-    //     console.warn('IP-based detection failed')
-    //   }
-    // }
-    // detectUserCountry()
+    const detectUserCountry = async () => {
+      try {
+        const res = await getUserLocation()
+        if (res?.country?.iso_code) {
+          setDefaultCountry(String(res.country.iso_code).toLowerCase());
+        }
+      } catch (error) {
+        console.warn('Failed to detect user location', error);
+        setDefaultCountry('us')
+      }
+    }
+    detectUserCountry()
   }, [i18n.language])
 
   useEffect(() => {
@@ -640,6 +644,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           label={fieldLabel}
           placeholder={fieldPlaceholder}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
+          defaultCountry={defaultCountry}
         />
       )
     }

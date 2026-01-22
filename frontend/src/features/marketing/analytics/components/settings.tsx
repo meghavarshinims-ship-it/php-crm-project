@@ -58,7 +58,7 @@ export default function Settings() {
             <div className="lg:w-110 w-full space-y-2">
                 <Label>Sending Email Accounts</Label>
             </div>
-            <div className="lg:w-110 w-full space-y-2">
+            <div className="lg:w-110 w-full    space-y-2">
                 <Label>Add Tags</Label>
                 <SearchableSingleSelect
                     options={profileOptions}

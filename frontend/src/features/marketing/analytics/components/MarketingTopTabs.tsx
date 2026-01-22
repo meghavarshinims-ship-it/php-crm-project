@@ -33,7 +33,7 @@ export default function MarketingTopTabs() {
                     </TabsList>
 
                     <TabsContent value="contacts">
-                        <div className="p-3"><Contacts /></div>
+                        <div className="p-3"> <Contacts /></div>
                     </TabsContent>
 
                     <TabsContent value="sequence">
