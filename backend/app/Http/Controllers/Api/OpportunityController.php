@@ -351,6 +351,7 @@ class OpportunityController extends Controller
         $user = $request->user();
         $owner_id = (array) $request->owner_id;
 
+
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
         $lang = $request->get('lang', 'en');
         $request->merge([
@@ -490,7 +491,7 @@ class OpportunityController extends Controller
                     $sub->from(DB::raw("({$filterQuery->toSql()}) as t"))
                         ->mergeBindings($filterQuery->getQuery());
                 }, 'opportunities')
-                    ->where('row_num', '<=', 10)
+                    ->where('row_num', '<=', $limit)
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
@@ -564,7 +565,10 @@ class OpportunityController extends Controller
                     ->when(!empty($stage_ids), function ($q) use ($stage_ids) {
                         $q->whereIn('opportunity_stage_id', $stage_ids);
                     })
-                    ->paginateData($limit);
+                    ->reorder()
+                    ->orderBy('updated_at', 'desc')
+                    ->orderBy('id', 'desc')
+                    ->paginate($limit);
                 //dd($opportunities);
                 foreach ($opportunities->items() as $k => $v) {
                     $sourceName = $v->opportunity_source_details->name ?? '';

@@ -1008,8 +1008,8 @@ export function ChatSection({
             ) :
                 <>
                     {!isWhatsApp || (canSendCustomMessage?.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
-                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
-                            twilioStatus ?
+                        (!isWhatsApp && contactData?.dnd_sms === 1) ? (<div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>) :
+                            (isWhatsApp ? whatsAppStatus : twilioStatus) ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
                                         {t("contact.details.sms.phone_no_miss")}
@@ -1099,14 +1099,14 @@ export function ChatSection({
                                         <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                             onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                         >
-                                            {t("inbox.connect_twillo")}
+                                            {isWhatsApp ? t("contact.details.whatsapp_messanger.connect_whatsapp") : t("inbox.connect_twillo")}
                                         </Button>
                                     </div>
                                 )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
                             <div className="text-center text-gray-500 text-sm">{t("common.do_not_complete_api")}</div>)
-                            : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
+                            : (contactData?.dnd_whatsapp === 0 || !contactData?.dnd_whatsapp) && whatsAppStatus ?
                                 (!contactData?.phone_no) ? (
                                     <div className='text-center text-sm text-gray-500'>
                                         {t("contact.details.sms.phone_no_miss")}
