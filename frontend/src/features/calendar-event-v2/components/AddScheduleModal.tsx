@@ -598,51 +598,51 @@ export default function AddScheduleModal({
     setIsSaving(true)
 
     // --- INTEGRATED GOOGLE MEET GENERATION ---
-    let finalMeetingLink = meetingLink;
+    // let finalMeetingLink = meetingLink;
 
-    if (locationType === 'Online' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
-      setIsGeneratingLink(true);
-      try {
-        const meetPayload = {
-          summary: title,
-          start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
-          end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
-          description: description || "",
-          timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
-          color: selectedColor || "#4DB251",
-          attendees: [
-            ...externalGuests,
-            ...contacts.map((c: any) => c.email)
-          ],
-          reminders: [
-            { method: 'popup', minutes: reminderTime || 10 },
-            { method: 'email', minutes: 30 }
-          ]
-        }
+    // if (locationType === 'Online' && googleAccounts.length > 0 && !meetingLink && selectedGoogleAccountId) {
+    //   setIsGeneratingLink(true);
+    //   try {
+    //     const meetPayload = {
+    //       summary: title,
+    //       start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+    //       end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
+    //       description: description || "",
+    //       timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    //       color: selectedColor || "#4DB251",
+    //       attendees: [
+    //         ...externalGuests,
+    //         ...contacts.map((c: any) => c.email)
+    //       ],
+    //       reminders: [
+    //         { method: 'popup', minutes: reminderTime || 10 },
+    //         { method: 'email', minutes: 30 }
+    //       ]
+    //     }
 
-        const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
+    //     const res = await createGoogleCalendarMeeting(meetPayload, Number(selectedGoogleAccountId))
 
-        if (res && (res.meet_link || res.html_link)) {
-          finalMeetingLink = res.meet_link || res.html_link
-          setMeetingLink(finalMeetingLink)
-          setPlatformIcon(GoogleMeetIcon)
-          toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
-        } else {
-          toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
-          setIsSaving(false);
-          setIsGeneratingLink(false);
-          return;
-        }
-      } catch (error) {
-        console.error("Generate Meet Error:", error)
-        toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
-        setIsSaving(false);
-        setIsGeneratingLink(false);
-        return;
-      } finally {
-        setIsGeneratingLink(false);
-      }
-    }
+    //     if (res && (res.meet_link || res.html_link)) {
+    //       finalMeetingLink = res.meet_link || res.html_link
+    //       setMeetingLink(finalMeetingLink)
+    //       setPlatformIcon(GoogleMeetIcon)
+    //       toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
+    //     } else {
+    //       toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
+    //       setIsSaving(false);
+    //       setIsGeneratingLink(false);
+    //       return;
+    //     }
+    //   } catch (error) {
+    //     console.error("Generate Meet Error:", error)
+    //     toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
+    //     setIsSaving(false);
+    //     setIsGeneratingLink(false);
+    //     return;
+    //   } finally {
+    //     setIsGeneratingLink(false);
+    //   }
+    // }
     // -----------------------------------------
 
     // ✅ No API slots now — just trust startDate & endDate
@@ -672,7 +672,7 @@ export default function AddScheduleModal({
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
-      meeting_url: locationType === "Online" ? finalMeetingLink.trim() || null : null,
+      meeting_url: locationType === "Online" ? meetingLink.trim() || null : null,
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
