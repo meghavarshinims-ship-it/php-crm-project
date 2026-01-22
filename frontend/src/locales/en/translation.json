@@ -2923,7 +2923,9 @@
     "selectStartDate": "Select start date",
     "selectendDate": "Select end date",
     "maxEmails": "Maximum emails per day",
-    "maxLeads": "Maximum Leads per day"
+    "maxLeads":"Maximum new Leads to contact per day",
+    "maxLeadsPlaceHolder":"Enter maximum leads value",
+    "maxEmailsPlaceHolder":"Enter maximum email value "
   },
   "assets": {
     "header_assets": "Assets",
