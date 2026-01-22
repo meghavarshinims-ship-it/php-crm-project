@@ -58,28 +58,43 @@ export default function Schedule() {
             campaignEndDate: formData.campaignEndDate
                 ? format(formData.campaignEndDate, "yyyy-MM-dd")
                 : null,
-         }
+        }
 
         console.log("📤 Schedule Payload:", payload)
     }
 
     return (
-        <div className="max-w-4xl space-y-6">
+        <div className=" space-y-6">
             {/* Profile */}
-            <div className="lg:w-110 w-full">
-                <Label className="mb-2">{t("schedule.Profile")}</Label> 
-                <SearchableSingleSelect
-                    options={profileOptions}
-                    value={formData.profile}
-                    onValueChange={(v) => handleChange("profile", v)}
-                    placeholder={t("schedule.profilePlaceholder")}
-                    className=" flex "
-                />
+            <div className="flex items-end justify-between gap-4">
+                {/* Left: Profile select */}
+                <div className="lg:w-110 w-full">
+                    <Label className="mb-2">{t("schedule.Profile")}</Label>
+                    <SearchableSingleSelect
+                        options={profileOptions}
+                        value={formData.profile}
+                        onValueChange={(v) => handleChange("profile", v)}
+                        placeholder={t("schedule.profilePlaceholder")}
+                    />
+                </div>
+
+                {/* Right: Create profile button */}
+                <div className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md cursor-pointer h-fit">
+                    <span className="text-sm font-medium">Create profile</span>
+                    <img
+                        src="/images/Employee/AddIcon.svg"
+                        alt="Add icon"
+                        className="h-4 w-4"
+                    />
+                </div>
             </div>
+
+
+
 
             {/* Days */}
             <div>
-                <Label className="mb-2">{t("schedule.chooseDays")}</Label> 
+                <Label className="mb-2">{t("schedule.chooseDays")}</Label>
                 <div className="flex gap-2 mt-2">
                     {DAYS.map((day, i) => (
                         <button
@@ -96,6 +111,7 @@ export default function Schedule() {
                     ))}
                 </div>
             </div>
+            <hr className="border-gray-200 -mx-4 sm:-mx-6 lg:-mx-0" />
 
             {/* Timezone */}
             <div className="lg:w-110 w-full">
@@ -118,8 +134,14 @@ export default function Schedule() {
                         onChange={(e) =>
                             handleChange("dailyStartTime", e.target.value)
                         }
+                        onClick={(e) => {
+                            // 🔥 open time picker on any click
+                            // @ts-ignore
+                            e.currentTarget.showPicker?.()
+                        }}
                     />
                 </div>
+
 
                 <div>
                     <Label className="mb-2">{t("schedule.Dailyendtime")}</Label>
@@ -129,56 +151,68 @@ export default function Schedule() {
                         onChange={(e) =>
                             handleChange("dailyEndTime", e.target.value)
                         }
+                        onClick={(e) => {
+                            // 🔥 open time picker on any click
+                            // @ts-ignore
+                            e.currentTarget.showPicker?.()
+                        }}
                     />
                 </div>
             </div>
 
             {/* Campaign Dates */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div  className="bg-white">
+                <div className="bg-white">
                     <Label className="mb-2">{t("schedule.startDate")}</Label>
                     <DatePicker
-                       className="bg-white"
                         value={formData.campaignStartDate}
+                        className="bg-white"
                         onChange={(date) =>
                             setFormData((prev) => ({
                                 ...prev,
                                 campaignStartDate: date,
+                                // auto-fix end date if needed
+                                campaignEndDate:
+                                    prev.campaignEndDate && date && date > prev.campaignEndDate
+                                        ? date
+                                        : prev.campaignEndDate,
                             }))
                         }
-                        placeholder={t("schedule.selectStartDate")} 
                     />
+
                 </div>
 
 
                 <div>
                     <Label className="mb-2">{t("schedule.endDate")}</Label>
                     <DatePicker
-                        className="bg-white"
                         value={formData.campaignEndDate}
-                        onChange={(date: any) =>
+                        minDate={formData.campaignStartDate} // 🔒 KEY LINE
+                        className="bg-white"
+                        onChange={(date) =>
                             setFormData((prev) => ({
                                 ...prev,
                                 campaignEndDate: date,
                             }))
                         }
-                        placeholder={t("schedule.selectendDate")}  
                     />
+
                 </div>
             </div>
+            <hr className="border-gray-200 -mx-4 sm:-mx-6 lg:-mx-0" />
 
             {/* Limits */}
             <div>
-                <Label className="font-semibold mb-4">{t("schedule.maxEmails")}</Label>
+                <Label className="font-semibold mb-4"> Campaign Level Limit</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <Label className="mb-2">Maximum emails per day</Label>
+                        <Label className="mb-2">{t("schedule.maxEmails")}</Label>
                         <Input
                             value={formData.maxEmailsPerDay}
                             onChange={(e) =>
                                 handleChange("maxEmailsPerDay", e.target.value)
                             }
-                            placeholder={t("schedule.maxEmails")}
+                            placeholder={t("schedule.maxEmailsPlaceHolder")}
                         />
                     </div>
 
@@ -189,7 +223,7 @@ export default function Schedule() {
                             onChange={(e) =>
                                 handleChange("maxLeadsPerDay", e.target.value)
                             }
-                            placeholder={t("schedule.maxLeads")}
+                            placeholder={t("schedule.maxLeadsPlaceHolder")}
                         />
                     </div>
                 </div>

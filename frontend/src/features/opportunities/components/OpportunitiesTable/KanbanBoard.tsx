@@ -634,7 +634,7 @@ export default function KanbanBoard() {
                 nextPage,
                 i18n.language
             );
-            params.opportunity_stage_id = Number(column.id); // Pass opportunity_stage_id to trigger specific stage pagination
+            params.stage_id = Number(column.id); // Pass stage_id to trigger specific stage pagination
 
             // Add search value
             if (searchedValue) {
