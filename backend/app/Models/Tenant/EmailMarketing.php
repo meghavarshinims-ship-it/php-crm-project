@@ -54,4 +54,9 @@ class EmailMarketing extends Model
     {
         return $this->belongsTo(\App\Models\Timezone::class, 'timezone_id');
     }
+   
+    public function settings()
+    {
+        return $this->hasOne(EmailMarketingSetting::class, 'email_marketing_id');
+    }
 }

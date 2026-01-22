@@ -173,9 +173,23 @@ class EmailMarketingController extends Controller
         }
     }
 
-    public function show(EmailMarketing $email_marketing): JsonResponse
+    public function show(Request $request,EmailMarketing $email_marketing): JsonResponse
     {
-        return apiResponse(200, "Campaign schedule retrieved successfully", $email_marketing->load('timezone'));
+        if($request->type=='settings'){
+             return apiResponse(200, "Campaign schedule retrieved successfully", [
+                'campaign' => $email_marketing->load('timezone','settings'),
+                'email_marketing_data' => [
+                    'id' => $email_marketing->id,
+                    'name' => $email_marketing->name,
+                    'created_at' => $email_marketing->created_at,
+                    'updated_at' => $email_marketing->updated_at,
+                ]
+            ]);
+            
+        }
+        return apiResponse(200, "Campaign schedule retrieved successfully", [
+            'campaign' => $email_marketing->load('timezone'),            
+        ]);
     }
 
     public function update(EmailMarketingRequest $request, EmailMarketing $email_marketing): JsonResponse
@@ -190,8 +204,13 @@ class EmailMarketingController extends Controller
 
     public function destroy(EmailMarketing $email_marketing): JsonResponse
     {
-        $email_marketing->update(['record_status' => 0]); 
-        return apiResponse(200, "Campaign schedule deleted successfully");
+        try {
+            $email_marketing->settings()->delete();
+            $email_marketing->update(['record_status' => 0]);             
+            return apiResponse(200, "Campaign schedule and associated settings deleted successfully");
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete campaign schedule", null, $e->getMessage());
+        }
     }
 
     public function toggleStatus(Request $request, EmailMarketing $email_marketing): JsonResponse
