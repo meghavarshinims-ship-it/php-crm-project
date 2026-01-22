@@ -40,7 +40,7 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
-import { getGoogleCalendarAccounts, createGoogleCalendarMeeting, GoogleCalendarAccount } from "@/api/googleCalendar"
+import { getGoogleCalendarAccounts, GoogleCalendarAccount } from "@/api/googleCalendar"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -158,7 +158,7 @@ export default function AddScheduleModal({
   // Google Meet Integration Logic
   const [googleAccounts, setGoogleAccounts] = useState<GoogleCalendarAccount[]>([])
   const [selectedGoogleAccountId, setSelectedGoogleAccountId] = useState<string>('')
-  const [isGeneratingLink, setIsGeneratingLink] = useState(false)
+  // const [isGeneratingLink, setIsGeneratingLink] = useState(false)
 
   // Fetch Google Accounts
   useEffect(() => {
@@ -1470,8 +1470,8 @@ export default function AddScheduleModal({
           </Button>
 
           {/* Main Action Button */}
-          <Button onClick={handleSave} disabled={isSaving || isGeneratingLink}>
-            {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+          <Button onClick={handleSave} disabled={isSaving}>
+            {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             {isEditMode ? t('common.update') : t('common.save')}
           </Button>
 
@@ -2089,10 +2089,10 @@ export default function AddScheduleModal({
             </Button>
 
             {/* Main Action Button */}
-            <Button onClick={handleSave} disabled={isSaving || isGeneratingLink} type="button">
-              {(isSaving || isGeneratingLink) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            <Button onClick={handleSave} disabled={isSaving} type="button">
+              {(isSaving) && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
-              {isSaving || isGeneratingLink
+              {isSaving
                 ? isEditMode
                   ? t('common.updating', 'Updating...')
                   : t('common.saving', 'Saving...')
