@@ -36,6 +36,7 @@ import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
 import WhatsAppIcon from '@/assets/whatsapp.svg'
 import GmeetIcon from '@/assets/GMeet.svg'
+import { GoogleMapsConnect } from "./GoogleMapsConnect"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -898,4 +899,8 @@ export function GoogleMeetConnect() {
             </Card>
         </div>
     )
+}
+
+export function GoogleMapsConnectWrapper() {
+    return <GoogleMapsConnect />
 }

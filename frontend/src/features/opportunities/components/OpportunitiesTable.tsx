@@ -119,7 +119,11 @@ export default function OpportunitiesTable() {
     useEffect(() => {
         if (pipelineData && pipelineData.length > 0) {
             setPipelineData(pipelineData);
-            if (!selectedPipeline) {
+
+            // Check if currently selected pipeline exists in the new data
+            const isSelectedValid = pipelineData.some((p: any) => p.id.toString() === selectedPipeline?.toString());
+
+            if (!selectedPipeline || !isSelectedValid) {
                 setSelectedPipeline(pipelineData[0]?.id?.toString() || "");
             }
         }

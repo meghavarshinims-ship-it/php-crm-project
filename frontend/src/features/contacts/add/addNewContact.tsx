@@ -23,6 +23,7 @@ import {
   createContact,
   getRelationships,
 } from '@/api/contact'
+import { getUserLocation } from '@/api/Employee'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { useAuth } from '@/context/AuthContext'
@@ -52,6 +53,7 @@ interface PhoneInputFieldProps {
   placeholder?: string
   onCountryCodeChange?: (countryCode: string) => void
   required?: boolean
+  defaultCountry?: string
 }
 
 export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -60,9 +62,9 @@ export const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   placeholder,
   onCountryCodeChange,
   required = false,
+  defaultCountry = 'in'
 }) => {
   const { control, getValues } = useFormContext()
-  const defaultCountry = 'in'
   const { t } = useTranslation()
 
   // Default country is set to 'in' by default
@@ -205,6 +207,23 @@ function AddContact(): React.ReactElement {
     },
     mode: 'onChange',
   })
+
+  // Detect user's country from IP first
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  useEffect(() => {
+    const detectUserCountry = async () => {
+        try {
+          const res = await getUserLocation()
+          if (res?.country?.iso_code) {
+             setDefaultCountry(String(res.country.iso_code).toLowerCase())
+          }
+        } catch (error) {
+          console.warn('Failed to detect user location', error)
+        }
+    }
+    detectUserCountry()
+  }, [])
 
   useEffect(() => {
     const fetchCustomFields = async () => {
@@ -777,6 +796,7 @@ function AddContact(): React.ReactElement {
           label={fieldLabel}
           placeholder={fieldPlaceholder}
           required={isRequired as any}
+          defaultCountry={defaultCountry}
           onCountryCodeChange={(code) => form.setValue(`${fieldName}_country_code` as any, code)}
         />
       )
