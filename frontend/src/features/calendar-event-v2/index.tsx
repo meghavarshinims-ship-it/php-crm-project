@@ -36,7 +36,7 @@ function CalendarHome() {
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 1280) {
-        setOpen(false) // Collapse App Sidebar
+        // setOpen(false) // Collapse App Sidebar
         setSidebarOpen(true) // Collapse Internal Sidebar (true = hidden)
       }
     }
