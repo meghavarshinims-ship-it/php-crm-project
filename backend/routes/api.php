@@ -62,6 +62,7 @@ use App\Http\Controllers\Api\EmailMarketingController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
+use App\Http\Controllers\Api\MapsIntegrationController;
 use App\Http\Controllers\Api\GoogleCalendarController;
 use App\Http\Controllers\Api\OutlookCalendarController;
 use App\Http\Controllers\Api\ZoomController;
@@ -441,6 +442,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/all', [WorkspaceIntegrationController::class, 'getIntegrations']);
             Route::put('/update/{id}', [WorkspaceIntegrationController::class, 'updateIntegration']);
             Route::delete('/{id}', [WorkspaceIntegrationController::class, 'deleteIntegration']);
+        });
+
+        Route::prefix('integrations/maps')->group(function () {
+            Route::get('config', [MapsIntegrationController::class, 'getConfig']);
+            Route::post('google', [MapsIntegrationController::class, 'connectGoogle']);
+            Route::post('google/disconnect', [MapsIntegrationController::class, 'disconnectGoogle']);
         });
 
         Route::prefix('email-settings')->group(function () {
