@@ -54,6 +54,7 @@ import { CustomField } from '@/features/custom-fields/types/custom-fields.types'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore';
+import { getUserLocation } from '@/api/Employee';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -149,6 +150,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const country = null;
+    const [defaultCountry, setDefaultCountry] = useState<string>('in');
 
     // Dynamic fields state
     const [customFields, setCustomFields] = useState<CustomField[]>([]);
@@ -268,8 +270,19 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     // ==================== EFFECTS ====================
 
     // Removed unnecessary location call
+    // Detect user's country
     useEffect(() => {
-        // Default country/location handling if any
+        const detectUserCountry = async () => {
+            try {
+                const res = await getUserLocation();
+                if (res?.country?.iso_code) {
+                    setDefaultCountry(String(res.country.iso_code).toLowerCase());
+                }
+            } catch (error) {
+                console.warn('Failed to detect user location', error);
+            }
+        };
+        detectUserCountry();
     }, []);
 
     // Populate form when contact data loads
@@ -932,6 +945,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                     onCountryCodeChange={(code) =>
                         form.setValue(`${fieldName}_country_code` as any, code)
                     }
+                    defaultCountry={defaultCountry}
                 />
             );
         }

@@ -89,7 +89,8 @@ const MyProfile = () => {
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
     const [confirmDialog, setConfirmDialog] = useState(false);
     const { t } = useTranslation();
-    const [defaultCountry, setDefaultCountry] = useState<string>('in')
+    const [defaultMobileCountry, setDefaultMobileCountry] = useState<string>('in')
+    const [defaultTelephoneCountry, setDefaultTelephoneCountry] = useState<string>('in')
 
     const [calendarSelectOpen, setCalendarSelectOpen] = useState(false);
     const [calendarSearchTerm, setCalendarSearchTerm] = useState('');
@@ -147,21 +148,7 @@ const MyProfile = () => {
         };
     }, [isTimezoneDropdownOpen, isLanguageDropdownOpen, isCalendarDropdownOpen]);
 
-    useEffect(() => {
-        const detectUserCountry = async () => {
-            try {
-                const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-                const data = await resp.json()
-                if (data?.country) {
-                    const detected = String(data.country).toLowerCase()
-                    setDefaultCountry(detected || 'in')
-                }
-            } catch {
-                console.warn('IP-based detection failed, falling back to server location')
-            }
-        }
-        detectUserCountry()
-    }, [])
+
 
     // const handleTimezoneSearch = (value: any) => {
     //     setSelectedTimeZoneName(value);
@@ -277,6 +264,28 @@ const MyProfile = () => {
             id: user_details?.language_id ? Number(user_details?.language_id) : 0,
             name: user_details?.language_id,
         })
+        
+        // Detect location defaults if needed
+        const fetchLocationDefaults = async () => {
+            try {
+                const res = await getUserLocation()
+                if (res?.timezone?.name) {
+                    setTime(res.timezone.name)
+                }
+                // Only set default country if no phone numbers exist
+                const detectedCountry = res?.country?.iso_code ? String(res.country.iso_code).toLowerCase() : 'in'
+                
+                if (!formattedPhone) {
+                    setDefaultMobileCountry(detectedCountry)
+                }
+                if (!formattedTelephone) {
+                    setDefaultTelephoneCountry(detectedCountry)
+                }
+            } catch (error) {
+                console.warn('Failed to detect user location', error)
+            }
+        }
+        fetchLocationDefaults()
     }
 
     const getLoginApi = async () => {
@@ -667,11 +676,7 @@ const MyProfile = () => {
         setErrors(newErrors);
     };
 
-    useEffect(() => {
-        getUserLocation().then((res) => {
-            setTime(res.timezone.name)
-        })
-    },[])
+
 
     useEffect(() => {
         if (textRef.current && textRef.current.innerHTML !== signature) {
@@ -876,7 +881,7 @@ const MyProfile = () => {
                         </label>
                         <div>
                             <PhoneInput
-                                country={defaultCountry}
+                                country={defaultMobileCountry}
                                 value={phone}
                                 onChange={(_, __, ___, formattedValue) => {
                                     setPhone(formattedValue)
@@ -923,7 +928,7 @@ const MyProfile = () => {
                         /> */}
 
                         <PhoneInput
-                            country={defaultCountry}
+                            country={defaultTelephoneCountry}
                             value={telephone}
                             onChange={(_, __, ___, formattedValue) => {
                                 settelePhone(formattedValue)

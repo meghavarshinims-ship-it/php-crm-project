@@ -14,8 +14,10 @@ import {
   saveCommunity,
   updateCommunity,
   getSalesAgent,
-  deleteVideo
+  getSalesAgent,
+  deleteVideo,
 } from '@/api/Community'
+import { getUserLocation } from '@/api/Employee'
 import {
   getCountries,
   getStatesByCountry,
@@ -79,19 +81,18 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   useEffect(() => {
-    const detectUserCountry = async () => {
+    const detectUserLocation = async () => {
       try {
-        const resp = await fetch('https://ipinfo.io/json?token=168765ae763d56')
-        const data = await resp.json()
-        if (data?.country) {
-          const detected = String(data.country).toLowerCase()
-          setDefaultCountry(detected || 'in')
+        const res = await getUserLocation()
+        if (res?.country?.iso_code) {
+          setDefaultCountry(String(res.country.iso_code).toLowerCase())
         }
-      } catch {
-        console.warn('IP-based detection failed, falling back to server location')
+      } catch (error) {
+        console.warn('Failed to detect user location', error)
+        setDefaultCountry('in')
       }
     }
-    detectUserCountry()
+    detectUserLocation()
   }, [])
   return (
     <PhoneInput
