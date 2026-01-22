@@ -460,7 +460,7 @@ class CalendarAppointmentController extends Controller
 
             $meetingPlatform = strtolower($validated['meeting_platform'] ?? 'custom');
 
-            if($appointment->meeting_url == null && $meetingPlatform == 'google'){
+            if($meetingPlatform == 'google'){
 
             
             
