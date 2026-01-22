@@ -257,6 +257,8 @@
     "file_renamed_succesfully": "File renamed successfully!",
     "failed_to_rename_file": "Failed to rename file. Please try again.",
     "folder": "Folder",
+    "copy": "Copy",
+    "copied": "Copied!",
     "fileTypes": {
       "Image": "Image",
       "Video": "Video",

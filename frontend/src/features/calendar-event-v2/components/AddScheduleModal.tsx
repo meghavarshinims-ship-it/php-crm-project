@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef, useCallback } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, NotebookText, Map, Timer, Loader2, Search } from "lucide-react"
+import { MapPin, NotebookText, Map, Timer, Loader2, Search, Copy } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -50,6 +50,7 @@ import { contactKeys } from "@/hooks/queries/useContactQueries"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import { useTranslation } from "react-i18next"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -175,6 +176,13 @@ export default function AddScheduleModal({
   const handleGenerateGoogleMeet = async () => {
     if (!title.trim()) {
       toast.error(t('calendar.errors.title_required'), { duration: 3000 })
+      return
+    }
+    if (!contacts || contacts.length === 0) {
+      setErrors((prev) => ({
+        ...prev,
+        contact: t('calendar.guests_required', 'Please select at least one guest'),
+      }))
       return
     }
     if (!startDate || !endDate) {
@@ -310,6 +318,8 @@ export default function AddScheduleModal({
     "#4DB251", "#FFBF00", "#02BCD9", "#DF2D75",
     "#DE682C", "#A32CDE",
   ];
+
+  const isMeetGenerated = Boolean(meetingLink && selectedGoogleAccountId)
 
   // Auto-preselect date from calendar click
   useEffect(() => {
@@ -1707,13 +1717,40 @@ export default function AddScheduleModal({
                         </div>
                       )}
 
-                      <Input
-                        id="meeting-link-input"
-                        className={`w-full ${googleAccounts.length > 0 ? 'pl-10' : platformIcon ? 'pl-10' : ''}`}
-                        placeholder={selectedGoogleAccountId ? 'Google Meet' : t('calendar.enter_meeting_link')}
-                        value={meetingLink}
-                        onChange={handleLinkChange}
-                      />
+                      <div className="relative w-full">
+                        <Input
+                          id="meeting-link-input"
+                          className={`w-full pr-10 ${googleAccounts.length > 0 ? 'pl-10' : ''
+                            } ${isMeetGenerated ? 'bg-gray-0 cursor-not-allowed' : ''}`}
+                          placeholder={selectedGoogleAccountId ? 'Google Meet' : t('calendar.enter_meeting_link')}
+                          value={meetingLink}
+                          onChange={handleLinkChange}
+                          readOnly={isMeetGenerated}
+                        />
+
+                        {/* Copy Button */}
+                        {meetingLink && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(meetingLink)
+                                    toast.success(t('common.copied'), { duration: 3000 })
+                                  }}
+                                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100"
+                                >
+                                  <Copy className="w-4 h-4 text-gray-600" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t('common.copy')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
+                      </div>
                     </div>
                   </div>
                   {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
