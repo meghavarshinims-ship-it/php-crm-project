@@ -36,6 +36,7 @@ import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 import AccountList, { Account } from "@/features/email/AccountList"
 import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
+import { GoogleMapsConnect } from "./GoogleMapsConnect"
 
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
@@ -890,4 +891,8 @@ export function GoogleMeetConnect() {
             </Card>
         </div>
     )
+}
+
+export function GoogleMapsConnectWrapper() {
+    return <GoogleMapsConnect />
 }
