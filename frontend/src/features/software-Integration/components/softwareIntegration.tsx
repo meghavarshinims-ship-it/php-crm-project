@@ -1,4 +1,3 @@
-import { FaWhatsapp } from "react-icons/fa"
 import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
 import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
@@ -26,7 +25,6 @@ import { WabaSelectionModal } from "../components/WabaSelectionModal"
 import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
 import { getSendGridDetails } from "@/api/sendgrid"
 import { useTranslation } from "react-i18next"
-import { SiGooglemeet } from "react-icons/si"
 import { createGoogleCalendarIntegration, getGoogleCalendarAccounts, disconnectGoogleCalendarAccount, disconnectAllGoogleCalendarAccounts, GoogleCalendarAccount, setDefaultGoogleCalendarAccount } from "@/api/googleCalendar"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -36,6 +34,8 @@ import { AccountListSkeleton } from "@/features/email/AccountListSkeleton"
 import AccountList, { Account } from "@/features/email/AccountList"
 import DisconnectConfirmDialog from "@/features/email/DisconnectConfirmDialog"
 import SignOutAllConfirmDialog from "@/features/email/SignOutAllConfirmDialog"
+import WhatsAppIcon from '@/assets/whatsapp.svg'
+import GmeetIcon from '@/assets/GMeet.svg'
 import { GoogleMapsConnect } from "./GoogleMapsConnect"
 
 const getQualityRatingColor = (rating: string) => {
@@ -311,7 +311,11 @@ export default function WhatsAppConnect() {
         <>
             <IntegrationCard
                 name={t('integrations.whatsapp.name')}
-                icon={<FaWhatsapp size={40} />}
+                icon={<img
+                    src={WhatsAppIcon}
+                    alt="WhatsApp"
+                    className="w-10 h-10"
+                />}
                 description={
                     <>
                         {t('integrations.whatsapp.description.part1')}{" "}
@@ -787,7 +791,11 @@ export function GoogleMeetConnect() {
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
                     <div className="relative mb-4">
                         <div className="text-blue-500 p-3 rounded-lg shadow-md w-16 h-16 flex items-center justify-center bg-white border border-blue-100">
-                            <SiGooglemeet size={40} />
+                            <img
+                                src={GmeetIcon}
+                                alt="WhatsApp"
+                                className="w-10 h-10"
+                            />
                         </div>
                     </div>
 
