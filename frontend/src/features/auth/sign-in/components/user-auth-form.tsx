@@ -31,33 +31,34 @@ const formSchema = z.object({
   password: z
     .string()
     .min(1, { message: 'Please enter your password' })
-    .min(8, { message: 'Password must be at least 8 characters long' })
-    //.regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' }),
+    .min(8, { message: 'Password must be at least 8 characters long' }),
+  remember_me: z.boolean().default(false).optional(),
 })
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const [loginError, setLoginError] = useState<string | null>(null)
-  const { login, isAuthenticated, company , user } = useAuth()
+  const { login, isAuthenticated, company, user } = useAuth()
   const router = useRouter()
 
   // Redirect after successful authentication using company identifier from API
   useEffect(() => {
-   if (isAuthenticated && company?.identifier && !loginError) {
-    if (user?.is_master_admin || company?.crm_type === 'admin') {
-      // ✅ Redirect to admin company page
-      router.navigate({ to: `/${company.identifier}/company`, replace: true })
-    } else {
-      // ✅ Normal redirect for regular company
-      router.navigate({ to: `/${company.identifier}/`, replace: true })
+    if (isAuthenticated && company?.identifier && !loginError) {
+      if (user?.is_master_admin || company?.crm_type === 'admin') {
+        // ✅ Redirect to admin company page
+        router.navigate({ to: `/${company.identifier}/company`, replace: true })
+      } else {
+        // ✅ Normal redirect for regular company
+        router.navigate({ to: `/${company.identifier}/`, replace: true })
+      }
     }
-  }
   }, [isAuthenticated, company, router, loginError])
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      email: localStorage.getItem('remembered_email') || '',
+      password: localStorage.getItem('remembered_password') || '',
+      remember_me: !!localStorage.getItem('remembered_email'),
     },
   })
 
@@ -65,9 +66,18 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setLoginError(null)
+    // console.log('Login Params:', data);
 
     try {
-      await login(data.email, data.password)
+      await login(data.email, data.password, data.remember_me)
+
+      if (data.remember_me) {
+        localStorage.setItem('remembered_email', data.email)
+        localStorage.setItem('remembered_password', data.password)
+      } else {
+        localStorage.removeItem('remembered_email')
+        localStorage.removeItem('remembered_password')
+      }
 
       toast.success('Login successful!', {
         description: 'Redirecting to dashboard...',
@@ -160,13 +170,13 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             <FormItem>
               <FormLabel>Email/UserName</FormLabel>
               <FormControl>
-                <Input 
-                  placeholder='name@example.com or username' 
+                <Input
+                  placeholder='name@example.com or username'
                   type='text'
                   className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                   disabled={isLoading}
                   autoComplete="email"
-                  {...field} 
+                  {...field}
                   autoFocus
                 />
               </FormControl>
@@ -182,11 +192,11 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             <FormItem className='relative'>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <PasswordInput 
-                  placeholder='password' 
+                <PasswordInput
+                  placeholder='password'
                   disabled={isLoading}
                   autoComplete="current-password"
-                  {...field} 
+                  {...field}
                 />
               </FormControl>
               <FormMessage />
@@ -199,18 +209,29 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
             </FormItem>
           )}
         />
-        
-        <div className="flex items-center space-x-2">
-          <Checkbox id="remember"
-            className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-          />
-          <FormLabel htmlFor="remember" className="text-sm text-[#000000] cursor-pointer">
-            Remember me
-          </FormLabel>
-        </div>
-        
-        <Button 
-          className='mt-4 h-11 w-full bg-[#444CE7]' 
+
+        <FormField
+          control={form.control}
+          name="remember_me"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center space-x-1 space-y-0">
+              <FormControl>
+                <Checkbox
+                  id="remember"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+                />
+              </FormControl>
+              <FormLabel htmlFor="remember" className="font-medium text-sm text-[#000000] cursor-pointer m-0 p-0">
+                Remember me
+              </FormLabel>
+            </FormItem>
+          )}
+        />
+
+        <Button
+          className='mt-4 h-11 w-full bg-[#444CE7]'
           disabled={isLoading}
           type='submit'
         >

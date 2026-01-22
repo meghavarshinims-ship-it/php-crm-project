@@ -16,7 +16,7 @@ interface Props {
     cursor: string | null;
     setCursor: (v: string | null) => void;
     offset: number;
-    setOffset: React.Dispatch<React.SetStateAction<number>>;
+    setOffset: (offset: number | ((prev: number) => number)) => void;
     meta?: {
         per_page: number;
         next_cursor: string | null;
@@ -61,7 +61,7 @@ export function DataTableNewPagination({
     const showingTo = offset + table.getRowModel().rows.length;
 
     return (
-        <div className="flex flex-col md:flex-row items-center justify-between px-2 md:pr-4 py-3 text-sm gap-2">
+        <div className="flex flex-col md:flex-row flex-wrap items-center justify-center lg:justify-between px-2 md:pr-4 py-3 text-sm gap-2">
             {/* LEFT */}
             {/* LEFT */}
             <div className="flex items-center gap-1">
@@ -125,7 +125,7 @@ export function DataTableNewPagination({
                             key={page}
                             variant={page === currentPage ? "default" : "ghost"}
                             size="icon"
-                            className={`h-8 w-8 text-sm min-w-[2rem] max-w-fit mx-1 px-1 ${page === currentPage
+                            className={`h-8 w-fit text-sm min-w-[2rem] mx-1 px-2 ${page === currentPage
                                 ? "bg-[#444ce7] hover:bg-[#444ce7]/90 text-white"
                                 : "text-[#444ce7] hover:bg-blue-50"
                                 }`}
@@ -207,7 +207,7 @@ export function DataTableNewPagination({
                                 setCursor(null);
                             }}
                         >
-                            <SelectTrigger className="h-[32px] w-[70px]">
+                            <SelectTrigger className="h-[32px] w-fit">
                                 <SelectValue placeholder={String(perPage)} />
                             </SelectTrigger>
                             <SelectContent side="top">
@@ -221,7 +221,7 @@ export function DataTableNewPagination({
                     </div>
                 )}
                 {/* RIGHT */}
-                <div className="text-[#64748B] font-semibold">
+                <div className="text-[#64748B] font-semibold text-xs lg:text-sm">
                     {isLoading ? (
                         <div className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />

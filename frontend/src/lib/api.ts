@@ -252,7 +252,7 @@ export const api = {
       axios.get('/sanctum/csrf-cookie'),
 
     // Login user
-    login: (credentials: { email: string; password: string }): Promise<AxiosResponse<LoginResponse>> =>
+    login: (credentials: { email: string; password: string; remember_me?: boolean }): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('/auth/login', credentials),
 
     // Logout user

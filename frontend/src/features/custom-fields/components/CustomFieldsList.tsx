@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
-import { Search, Plus, FolderPlus, FolderInput, Trash2, RotateCcw, FolderOpen, LayoutGridIcon, Folder as FolderIcon } from 'lucide-react';
+import { Search, Plus, FolderPlus, FolderInput, Trash2, RotateCcw, FolderOpen, LayoutGridIcon, History, Folder as FolderIcon } from 'lucide-react';
 import { useReactTable, getCoreRowModel } from '@tanstack/react-table';
+import { cn } from '@/lib/utils';
 import {
     Tooltip,
     TooltipContent,
@@ -94,6 +95,7 @@ export function CustomFieldsList() {
     const [selectedFolder, setSelectedFolder] = useState<Folder | null>(null);
     const [folderFieldsData, setFolderFieldsData] = useState<CustomField[]>([]);
     const [folderFieldsPage, setFolderFieldsPage] = useState(1);
+    const [restoringField, setRestoringField] = useState<CustomField | null>(null);
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -129,6 +131,10 @@ export function CustomFieldsList() {
     const handleBackToFolders = () => {
         setSelectedFolder(null);
         setFolderFieldsData([]);
+        if (activeTab !== 'folders') {
+            setActiveTab('folders');
+            handlePageChange(1);
+        }
     };
 
     const confirmDeleteFolder = async () => {
@@ -136,6 +142,21 @@ export function CustomFieldsList() {
         try {
             await removeFolder.mutateAsync(deletingFolder.id);
             setDeletingFolder(null);
+        } catch (error) {
+            // handled by mutation
+        }
+    };
+
+    const handleSingleRestore = (field: CustomField) => {
+        setRestoringField(field);
+    };
+
+    const confirmSingleRestore = async () => {
+        if (!restoringField) return;
+        try {
+            await bulkRestore.mutateAsync([restoringField.id]);
+            setRestoringField(null);
+            setSelectedFieldIds(prev => prev.filter(id => id !== restoringField.id));
         } catch (error) {
             // handled by mutation
         }
@@ -276,9 +297,10 @@ export function CustomFieldsList() {
             selectedFieldIds,
             setSelectedFieldIds,
             fieldsData.map(f => f.id),
-            t
+            t,
+            activeTab === 'deleted' ? handleSingleRestore : undefined
         ),
-        [selectedFieldIds, fieldsData, t]
+        [selectedFieldIds, fieldsData, t, activeTab]
     );
 
     const foldersColumns = useMemo(
@@ -339,6 +361,17 @@ export function CustomFieldsList() {
                             </BreadcrumbItem>
                         </>
                     )}
+                    {activeTab === 'deleted' && (
+                        <>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <div className="flex gap-2 items-center text-(--crm-btn-color)">
+                                    <Trash2 className="h-4 w-4" />
+                                    {t('custom_fields.tabs.deleted_fields')}
+                                </div>
+                            </BreadcrumbItem>
+                        </>
+                    )}
                 </BreadcrumbList>
             </Breadcrumb>
 
@@ -350,6 +383,10 @@ export function CustomFieldsList() {
                 handlePageChange(1);
                 setSelectedFieldIds([]);
                 setSelectedFolder(null);
+                // Clear data to prevent flickering between tabs
+                setFieldsData([]);
+                setFolderFieldsData([]);
+                setFoldersData([]);
             }} className="w-full">
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-4">
@@ -389,6 +426,32 @@ export function CustomFieldsList() {
                                 className="pl-9 h-9"
                             />
                         </div>
+
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button
+                                        variant="secondary"
+                                        size="icon"
+                                        className={cn(
+                                            'hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 h-9 w-9 flex-shrink-0',
+                                            activeTab === 'deleted' && 'bg-[#EEF0FE] border-[var(--crm-btn-color)] shadow-sm'
+                                        )}
+                                        onClick={() => {
+                                            setActiveTab(activeTab === 'deleted' ? 'folders' : 'deleted');
+                                            setSelectedFolder(null);
+                                        }}
+                                    >
+                                        <History className={cn("h-4 w-4", activeTab === 'deleted' ? "text-(--crm-btn-color)" : "text-gray-500")} />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{activeTab === 'deleted' ? t('custom_fields.back_to_folders') : t('custom_fields.tabs.deleted_fields')}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+
+                        <div className="h-6 w-[1px] bg-gray-200" />
 
                         {/* Action Toolbar */}
                         <div className="flex items-center gap-2">
@@ -505,8 +568,9 @@ export function CustomFieldsList() {
                             }
                         }}
                         onPageData={handleDataLoad(setFieldsData)}
-                        moduleKey="custom-fields"
+                        moduleKey="custom-fields-all"
                         filters={filters}
+                        enabled={activeTab === 'all'}
                     />
                 </TabsContent>
 
@@ -546,6 +610,7 @@ export function CustomFieldsList() {
                                 onPageData={handleDataLoad(setFolderFieldsData)}
                                 moduleKey={`custom-fields-folder-${selectedFolder.id}`}
                                 filters={folderFieldsFilters}
+                                enabled={activeTab === 'folders' && !!selectedFolder}
                             />
                         </>
                     ) : (
@@ -582,6 +647,7 @@ export function CustomFieldsList() {
                                 onPageData={handleDataLoad(setFoldersData)}
                                 moduleKey="custom-fields-folders"
                                 filters={filters}
+                                enabled={activeTab === 'folders' && !selectedFolder}
                             />
                         </>
                     )}
@@ -616,6 +682,7 @@ export function CustomFieldsList() {
                         onPageData={handleDataLoad(setFieldsData)}
                         moduleKey="custom-fields-deleted"
                         filters={filters}
+                        enabled={activeTab === 'deleted'}
                     />
                 </TabsContent>
             </Tabs>
@@ -628,6 +695,7 @@ export function CustomFieldsList() {
             <AddFieldDialog
                 open={showAddFieldDialog}
                 onOpenChange={setShowAddFieldDialog}
+                selectedFolder={selectedFolder || undefined}
             />
 
             {/* Add Folder Dialog */}
@@ -741,6 +809,35 @@ export function CustomFieldsList() {
                         </AlertDialogCancel>
                         <AlertDialogAction
                             onClick={confirmBulkRestore}
+                            disabled={bulkRestore.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                        >
+                            {bulkRestore.isPending ? t('custom_fields.dialog.restoring') : t('custom_fields.dialog.restore')}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* ✅ NEW: Single Restore Confirmation Dialog */}
+            <AlertDialog open={!!restoringField} onOpenChange={(open) => !open && setRestoringField(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>{t('custom_fields.bulk_actions.restore_confirm_title', { count: 1 })}</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            {t('custom_fields.bulk_actions.restore_confirm_description', { count: 1 })}
+                            {restoringField && (
+                                <span className="block mt-2 font-medium text-black italic">
+                                    "{restoringField.fields?.label || restoringField.key}"
+                                </span>
+                            )}
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setRestoringField(null)}>
+                            {t('custom_fields.dialog.cancel')}
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={confirmSingleRestore}
                             disabled={bulkRestore.isPending}
                             className="bg-green-600 hover:bg-green-700"
                         >

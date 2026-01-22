@@ -73,7 +73,9 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
-    whatsapp_template_id?:any
+    whatsapp_template_id?: any
+    tag_id?: string[]
+    sent_limit?:number
 
 
 }
@@ -118,7 +120,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
 
-  const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex flex-col gap-1">
@@ -231,7 +233,7 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
 const SequenceCard = ({ seq, handleOpenSequenceDrawer, triggerId, index }: any) => {
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
     const menuRef = useRef(null)
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
@@ -326,7 +328,7 @@ const WaitDurationSelector = ({
     seq,
     handleSequenceWaitChange,
 }: any) => {
-        const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex items-center gap-2">
@@ -404,7 +406,7 @@ const WorkflowSettings = ({
     setSequenceData,
     timezone
 }: any) => {
-    console.log("sequenceData===",sequenceData)
+    console.log("sequenceData===", sequenceData)
 
     const validateTimes = (start: Date, end: Date) => {
         if (start && end && end < start) {
@@ -518,12 +520,12 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
-                          {t("sequence.allow_reentry")}
+                            {t("sequence.allow_reentry")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                        {t("sequence.allow_reentry_description")}{" "}
+                            {t("sequence.allow_reentry_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                               {t("sequence.learn_more")}
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -539,10 +541,10 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
-{t("sequence.label_multiple_opportunities")}                        </Label>
+                            {t("sequence.label_multiple_opportunities")}                        </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-{t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
-                              {t("sequence.learn_more")}
+                            {t("sequence.multiple_opportunities_description")}                              <a href="#" className="text-blue-600 hover:underline">
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -558,11 +560,11 @@ const WorkflowSettings = ({
                     />
                     <div>
                         <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
-                             {t("sequence.label_stop_on_response")}
+                            {t("sequence.label_stop_on_response")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
- {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
-                              {t("sequence.learn_more")}
+                            {t("sequence.stop_on_response_description")}                            <a href="#" className="text-blue-600 hover:underline">
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -602,7 +604,7 @@ const WorkflowSettings = ({
                     </Select>
 
                     <p className="text-sm text-gray-600 mt-1">
-                       {t("sequence.timezone_description")}{" "}
+                        {t("sequence.timezone_description")}{" "}
                         <a className="text-blue-600 hover:underline">  {t("sequence.learn_more")}</a>
                     </p>
                 </div>
@@ -620,11 +622,11 @@ const WorkflowSettings = ({
                         />
                         <div>
                             <Label htmlFor="specific-time" className="text-sm text-gray-700">
-                               {t("sequence.label_specific_time")}
+                                {t("sequence.label_specific_time")}
                             </Label>
                             <p className="text-sm text-gray-600 mt-1">
- {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
-                                 {t("sequence.learn_more")}    
+                                {t("sequence.specific_time_description")}                                <a href="#" className="text-blue-600 hover:underline">
+                                    {t("sequence.learn_more")}
                                 </a>
                             </p>
                         </div>
@@ -708,7 +710,7 @@ const WorkflowSettings = ({
                                             {isSelected && <Check className="h-3 w-3 text-blue-500" />}
                                         </span>
                                         {/*day*/}
-                                       {t(`sequence.queue.${day.toLowerCase()}`)}
+                                        {t(`sequence.queue.${day.toLowerCase()}`)}
 
                                     </Toggle>
                                 );
@@ -783,9 +785,9 @@ const WorkflowSettings = ({
                             {t("sequence.label_mark_as_read")}
                         </Label>
                         <p className="text-sm text-gray-600 mt-1 max-w-3xl">
-                             {t("sequence.mark_as_read_description")}{" "}
+                            {t("sequence.mark_as_read_description")}{" "}
                             <a href="#" className="text-blue-600 hover:underline">
-                            {t("sequence.learn_more")}
+                                {t("sequence.learn_more")}
                             </a>
                         </p>
                     </div>
@@ -808,7 +810,7 @@ const WorkflowSettings = ({
                             onClick={handleApply}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                         >
-                             {t("common.apply")}
+                            {t("common.apply")}
                         </Button>
 
                     </div>
@@ -827,7 +829,7 @@ const WorkflowSettings = ({
 
 
 const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
-      const { t } = useTranslation();
+    const { t } = useTranslation();
 
     return (
         <div className="flex items-center gap-2">
@@ -1040,7 +1042,9 @@ export default function SwitchTabs() {
                 mark_as_read: sequenceData?.mark_as_read ?? false,
                 publish_at: sequenceData?.publish_at ?? publish_at,
                 record_status: sequenceData?.record_status ?? record_status,
-                trigger_model: sequenceData?.trigger_model ?? "Contacts"
+                trigger_model: sequenceData?.trigger_model ?? "Contacts",
+
+
             };
 
             const finalData = {
@@ -1083,7 +1087,9 @@ export default function SwitchTabs() {
                 customContent: seq.customContent || "",
                 step_order: seq.step_order || null,
                 templates: seq?.template,
-                whatsapp_template_id:seq?.whatsapp_template_id
+                whatsapp_template_id: seq?.whatsapp_template_id,
+                tag_id: seq?.tag_id,
+                sent_limit:seq?.sent_limit
             }));
 
             // ✅ Enrich sequences with templates
@@ -1216,9 +1222,9 @@ export default function SwitchTabs() {
                     const mappedTriggers = [
                         {
                             id: response.id,
-                            name: response.trigger_event || "Default Trigger",
+                            name: response.title || "Default Trigger",
                             trigger_model: response.trigger_model,
-                            sequences: (response.sequencesstep || []).map((step: any, index: number) => {
+                            sequences: (response.sequences || []).map((step: any, index: number) => {
                                 const formattedExecutionTime = step.execution_time
                                     ? step.execution_time.slice(0, 5)
                                     : "";
@@ -1235,7 +1241,6 @@ export default function SwitchTabs() {
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
                                     customContent: step.customContent || null,
-                                    testEmail: "",
                                     wait_for: step.wait_for || "",
                                     wait_for_duration: step.wait_for_duration || "",
                                     execution_time: formattedExecutionTime,
@@ -1248,10 +1253,14 @@ export default function SwitchTabs() {
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
                                     publish_at: step.publish_at || false,
-                                    whatsapp_template_id:step.whatsapp_template_id||null
-
+                                    whatsapp_template_id: step.whatsapp_template_id || null,
+                                    tag_id: Array.isArray(step.tags)
+                                        ? step.tags.map((tag: any) => String(tag.id))
+                                        : [],
+                                    sent_limit:step.sent_limit
                                 };
                             }),
+
                         },
                     ];
 
@@ -1664,6 +1673,7 @@ export default function SwitchTabs() {
                             open={drawerOpen}
                             onClose={setDrawerOpen}
                             index={insertPosition ?? activeIndex}
+                            selectedTrigger={triggers}
                             onSave={(data) =>
                                 handleSaveSequence(
                                     activeTriggerId,

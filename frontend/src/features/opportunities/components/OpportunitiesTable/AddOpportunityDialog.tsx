@@ -362,10 +362,10 @@ export function AddOpportunityDialog({
       return (
         <InputField
           name="email"
-          label={label}
+          label={label + "*"}
           placeholder={placeholder || t("opportunity.add_opportunity.placeholder_primary_email")}
           form={form}
-          rules={isRequired ? { required: { value: true, message: t("opportunity.add_opportunity.email_required") } } : {}}
+          rules={{ required: { value: true, message: t("opportunity.add_opportunity.email_required") } }}
         />
       )
     }
@@ -680,7 +680,7 @@ export function AddOpportunityDialog({
                   variant='default'
                   size='icon'
                   onClick={() => onOpenChange(true)}
-                  className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4`}
+                  className={`${isFromContact ? 'w-6 h-6 flex items-center justify-center rounded-full bg-white hover:bg-white text-[var(--crm-btn-color)] hover:text-[var(--crm-btnHover-color)] hover:shadow' : 'bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow w-auto px-4'} `}
                 >
                   <CirclePlus className='h-4 w-4' />
                   {isFromContact ? '' : t("opportunity.add_opportunity.add")}

@@ -1153,7 +1153,16 @@
       "invalid_slot": "Invalid slot selection",
       "meeting_link_required": "Meeting link required",
       "address_required": "Address required",
-      "required_all_fields": "Please fill all required fields"
+      "required_all_fields": "Please fill all required fields",
+      "contact_has_no_email": "Contact has no email",
+      "google_account_required": "Please select a Google Account",
+      "no_meeting_link": "No meeting link returned from Google",
+      "meeting_link_generation_failed": "Failed to generate meeting link",
+      "slot": "Slot is required",
+      "meetingUrl": "Meeting URL is required",
+      "person_address": "Address is required",
+      "description": "Description is required",
+      "teamMember": "Team member is required"
     },
     "failed_to_fetch_appointment_details": "Failed to fetch appointment details",
     "copy_link": "Copy Link",
@@ -1276,6 +1285,15 @@
       "slot_interval_type_required": "Select slot interval type",
       "custom_url_required": "Custom URL is required",
       "meeting_color_required": "Please select a meeting colour"
+    },
+    "buttons": {
+      "generate_meet_link": "Generate Meet Link"
+    },
+    "placeholders": {
+      "choose_location": "Choose Location"
+    },
+    "messages": {
+      "meeting_link_generated": "Meeting link generated successfully"
     }
   },
   "days": {
@@ -1834,6 +1852,10 @@
     "save_workflow_fail": "Failed to save workflow!",
     "invalid_email": "Invalid email",
     "workflow": "Workflow",
+    "limit": "Limit",
+    "Limitplaceholder": "Enter limit (1–500)",
+    "sent_limit": "Limit must be between 1 and 500",
+    "limitRequired": "Limit is required",
     "updated": "updated",
     "created": "created",
     "sucessfullly": "successfully",
@@ -2043,6 +2065,7 @@
     "select_a_template": "Select a template"
   },
   "software_integration": {
+    "connected_to_account": "Connected to {{account}}",
     "title": "Integration",
     "connect": "Connect",
     "disconnect": "Disconnect",
@@ -2222,7 +2245,8 @@
       "signout_all_account": "Remove all account",
       "switching": "Switching...",
       "manage_account": "Manage accounts",
-      "switch_account": " Switching account..."
+      "switch_account": " Switching account...",
+      "connected_accounts": "Connected Accounts"
     },
     "linqhive": {
       "name": "Linqhive",
@@ -2885,6 +2909,23 @@
   },
   "marketing": {
     "header_marketing": "Marketing"
+  },
+  "schedule": {
+    "Profile": "Profile",
+    "profilePlaceholder": "Select Profile",
+    "selectTimeZone": "Select timezone",
+    "chooseDays": "Choose Days",
+    "Timezone": "Timezone",
+    "Dailystarttime": "Daily start time",
+    "Dailyendtime": "Daily end time",
+    "startDate": "Campaign start date",
+    "endDate": "Campaign end date",
+    "selectStartDate": "Select start date",
+    "selectendDate": "Select end date",
+    "maxEmails": "Maximum emails per day",
+    "maxLeads":"Maximum new Leads to contact per day",
+    "maxLeadsPlaceHolder":"Enter maximum leads value",
+    "maxEmailsPlaceHolder":"Enter maximum email value "
   },
   "assets": {
     "header_assets": "Assets",
@@ -3722,7 +3763,9 @@
     "showing": "Showing",
     "results": "results",
     "no_results": "No results",
-    "rows_per_page": "Rows per page"
+    "rows_per_page": "Rows per page",
+    "go_to_first": "Go To First",
+    "go_to_last": "Go To Last"
   },
   "filter": {
     "owner": "Owner",
@@ -3813,6 +3856,18 @@
     "spam_complaints_tooltip": "Number of users who marked your message as spam."
   },
   "integrations": {
+    "google_meet": {
+      "name": "Google Meet",
+      "description": "Connect your Google Meet account to schedule meetings seamlessly.",
+      "connected_to": "Connected to {{account}}"
+    },
+    "common": {
+      "connection_failed": "Connection failed",
+      "disconnection_failed": "Disconnection failed",
+      "disconnected_successfully": "Account disconnected",
+      "disconnected_all_successfully": "Signed out from all accounts",
+      "failed_sign_out_all": "Failed to sign out all"
+    },
     "whatsapp": {
       "name": "WhatsApp",
       "description": {
@@ -4150,7 +4205,8 @@
       "created_on": "Created Date",
       "fields_count": "Fields",
       "select_all": "Select all",
-      "select_row": "Select row"
+      "select_row": "Select row",
+      "mandatory": "Mandatory"
     },
     "dialog": {
       "new_field": "New Custom Field",
@@ -4296,15 +4352,5 @@
       "opportunity": "Opportunity",
       "account": "Account"
     }
-  },
-  "pagination": {
-    "go_to_first": "Go To First",
-    "go_to_last": "Go To Last",
-    "rows_per_page": "Rows per page",
-    "go_back": "Go Back",
-    "next": "Next",
-    "showing": "Showing",
-    "results": "results",
-    "no_results": "No results"
   }
 }

@@ -16,14 +16,8 @@ export default function Employees() {
     <EmployeesProvider>
       <PageHeader>{t("employee.title")}</PageHeader>
       <Main className="bg-white pl-3">
-        <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
-          <div>
-            {/* <h2 className='text-2xl font-bold tracking-tight'>User List</h2>
-            <p className='text-muted-foreground'>
-              Manage your users and their roles here.
-            </p> */}
-          </div>
-          {/* <EmployeesPrimaryButtons /> */}
+        <div className='pl-2 pr-4 pb-2 block sm:hidden'>
+            <h1 className="text-lg md:text-lg lg:text-xl font-bold">{t("employee.title")} </h1>
         </div>
         <div className='flex-1 pl-2 pr-1 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
           {/* <EmployeesTable data={userList} columns={columns} /> */}

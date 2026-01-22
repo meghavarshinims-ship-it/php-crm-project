@@ -1433,7 +1433,7 @@ export const BusinessProfile = () => {
 
                 <div className='relative mt-1' ref={countryDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedCountry ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_country")}
                   </label>
@@ -1491,7 +1491,7 @@ export const BusinessProfile = () => {
 
                 <div className='relative m-1' ref={stateDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedState ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_state")}
                   </label>
@@ -1546,7 +1546,7 @@ export const BusinessProfile = () => {
                 </div>
                 <div className='relative mt-1' ref={cityDropdownRef}>
                   <label
-                    className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
+                    className={` mb-1 block text-sm font-medium ${isFocusedCity ? ' ' : 'text-[#030712]'}`}
                   >
                     {t("bussiness_profile.label_city")}
 
@@ -1792,7 +1792,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Business Information */}
-          <div className='w-full py-6 px-3 md:px-6 pt-0'>
+          <div className='w-full py-6 px-3 md:px-6 pt-0 pb-0'>
             <div>
               <Separator />
             </div>

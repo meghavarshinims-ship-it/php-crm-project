@@ -153,7 +153,7 @@ class ContactsController extends Controller
                 'contacts.office_no',
                 'contacts.status',
                 'contacts.priority',
-                'contacts.agent_id',
+                'contacts.owner_id',
                 'contacts.created_at',
                 'contacts.updated_at',
                 'contacts.last_contacted_at',
@@ -514,4 +514,18 @@ class ContactsController extends Controller
         ];
 
     }
+    public function getContactsForEmailCampaign(Request $request)
+    {
+        $daycount = $request->daycount ?? 1;
+        $query = Contact::where('created_at', '>=', now()->subDays($daycount)->startOfDay());
+        
+        $contactIds = $query->pluck('id')->toArray();
+        $totalCount = count($contactIds);
+
+        return apiResponse(200, "Contacts for campaign retrieved successfully", [            
+            'total_count' => $totalCount,
+            'contact_ids' => $contactIds
+        ]);
+    }
+    
 }

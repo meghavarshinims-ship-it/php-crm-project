@@ -409,21 +409,21 @@ export default function EditProduct() {
                 <div className="space-y-1">
                     <div className="flex items-center gap-3">
                         <div>
-                            <h1 className="p-2 text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
+                            <h1 className="p-2 text-xl sm:text-2xl font-bold text-gray-900">{t("product_list.product_edit_header") || "Edit Product"}</h1>
                         </div>
                     </div>
                 </div>               
             </div>
 
-            <div className="px-2 space-y-6">
+            <div className="px-0 sm:px-2 space-y-6">
                 {/* Product Information Section - Enhanced */}
                 <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3">
-                    <CardHeader>
+                    <CardHeader className="px-3 sm:px-6">
                         <CardTitle className="flex items-center gap-2 text-lg">
                             {t("product_list.header_product_information")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-6">
                         <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                             <div className="space-y-2">
                                  <div className="flex items-center gap-6">
@@ -677,13 +677,13 @@ export default function EditProduct() {
                 </Card>
 
                 {/* Price Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                    <CardHeader>
+                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+                    <CardHeader className="px-3 sm:px-6">
                         <CardTitle className="flex items-center gap-2 text-lg">
                             {t("product_list.header_price_information")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-6">
                         <div className="grid gap-6 md:grid-cols-3">
                             <div className="space-y-2">
                                 <Label htmlFor="unit-price" className="text-sm font-semibold text-black">
@@ -744,13 +744,13 @@ export default function EditProduct() {
                 </Card>
 
                 {/* Stock Information Section - Enhanced */}
-                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                    <CardHeader>
+                <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow gap-3 sm:gap-6">
+                    <CardHeader className="px-3 sm:px-6">
                         <CardTitle className="flex items-center gap-2 text-lg">
                             {t("product_list.header_stock_information")}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-6">
                         <div className="grid gap-6 md:grid-cols-3">
                             <div className="space-y-2">
                                 <Label htmlFor="charge-unit" className="text-sm font-semibold text-black">
@@ -856,7 +856,7 @@ export default function EditProduct() {
 
                         </CardTitle>
                     </CardHeader> */}
-                    <CardContent>
+                    <CardContent className="px-3 sm:px-6">
                         <div className="">
                             <Label htmlFor="description" className="text-sm font-semibold text-black mb-3">
                                 {t("product_list.label_description")}

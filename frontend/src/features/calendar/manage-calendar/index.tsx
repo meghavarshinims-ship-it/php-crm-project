@@ -1,12 +1,28 @@
+import { useEffect } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
 import UpdateCalendar from './update-calendar'
+import { useSidebar } from '@/components/ui/sidebar'
 
 export default function ManageCalendar() {
   const router = useRouter()
+  const { setOpen } = useSidebar()
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1280) {
+        setOpen(false)
+      }
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [setOpen])
+
   return (
     <>
       <PageHeader>

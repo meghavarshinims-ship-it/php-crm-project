@@ -72,10 +72,10 @@ export function OpenTasks() {
             />*/}
                 <div className="flex flex-1 justify-between items-start">
                   <div className="space-y-1">
-                    <p className="text-[15px] font-medium">{task.title}</p>
+                    <p className="text-[14px] xl:text-[15px] font-medium">{task.title}</p>
                     <p className="text-[11px] text-muted-foreground">{task.description}</p>
                   </div>
-                  <div className={`text-[15px] ml-4 whitespace-nowrap ${dateColor}`}>
+                  <div className={`text-[14px] xl:text-[15px] ml-4 whitespace-nowrap ${dateColor}`}>
                     {task.date}
                   </div>
                 </div>

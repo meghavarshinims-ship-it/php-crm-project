@@ -76,7 +76,7 @@ export const useCustomFieldMutations = () => {
     const bulkRestore = useMutation({
         mutationFn: (ids: string[]) => bulkRestoreCustomFields(ids),
         onSuccess: (_, ids) => {
-            queryClient.invalidateQueries({ queryKey: ['custom-fields-deleted'] });
+            queryClient.invalidateQueries({ queryKey: ['custom-fields'] });
             toast.success(t('custom_fields.messages.bulk_restore_success', { count: ids.length }), { duration: 3000 });
         },
         onError: (error: any) => {

@@ -53,6 +53,7 @@ export const getTrashedCustomFields = async (
     if (filters?.is_deleted !== undefined) {
         params.append('is_deleted', filters.is_deleted.toString());
     }
+    if (filters?.limit) params.append('limit', filters.limit.toString());
 
     const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
     return response.data.data;
@@ -84,6 +85,7 @@ export const getTrashedCustomFieldsMeta = async (
     if (filters?.label) params.append('label', filters.label);
     if (filters?.type) params.append('type', filters?.type);
     if (filters?.custom_folder_id) params.append('custom_folder_id', filters.custom_folder_id);
+    if (filters?.limit) params.append('limit', filters.limit.toString());
 
     const response = await axios.get(`${BASE_URL}/trashed?${params.toString()}`);
     return response.data;
@@ -158,6 +160,7 @@ export const getFolders = async (
 
     if (filters?.label) params.append('label', filters.label);
     if (filters?.type) params.append('type', filters?.type);
+    if (filters?.limit) params.append('limit', filters.limit);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
     const response = await axios.get(`${url}?${params.toString()}`);
@@ -171,6 +174,7 @@ export const getFoldersMeta = async (
 
     if (filters?.label) params.append('label', filters.label);
     if (filters?.type) params.append('type', filters?.type);
+    if (filters?.limit) params.append('limit', filters.limit);
 
     const url = filters?.is_deleted ? '/custom-folders/trashed' : '/custom-folders';
     const response = await axios.get(`${url}?${params.toString()}`);

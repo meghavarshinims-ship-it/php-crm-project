@@ -238,7 +238,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
 
   return (
     <Card className='w-full h-1/2 overflow-y-auto border-[#E2E4E9] px-0 pb-4 pt-0 shadow-none block'>
-      <CardContent>
+      <CardContent className='px-4 sm:px-6'>
         <div className='sticky top-0 z-1 bg-white py-4 flex items-center justify-between'>
           <div className='flex items-center gap-2'>
             <img src={calendar} alt='' />

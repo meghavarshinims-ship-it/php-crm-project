@@ -83,8 +83,33 @@ class OutlookCalendarController extends Controller
                     return response()->json(['error' => 'Tenant not found'], 404);
                 }
             } else {
-                Log::warning('Outlook Callback: No tenant identifier in state');
+                Log::warning('Outlook Callback: No tenant identifier in state, attempting fallback');
+                
+                // Fallback 1: Try default tenant from env
+                $defaultTenant = env('DEFAULT_TENANT');
+                if ($defaultTenant) {
+                    $company = \App\Models\Company::where('identifier', $defaultTenant)->first();
+                    if ($company) {
+                        \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                        \Illuminate\Support\Facades\DB::purge('tenant');
+                        \Illuminate\Support\Facades\DB::reconnect('tenant');
+                        Log::info('Outlook Callback: Using default tenant', ['tenant' => $defaultTenant, 'database' => $company->database_name]);
+                    }
+                } else {
+                    // Fallback 2: Use first available company
+                    $company = \App\Models\Company::first();
+                    if ($company) {
+                        \Illuminate\Support\Facades\Config::set('database.connections.tenant.database', $company->database_name);
+                        \Illuminate\Support\Facades\DB::purge('tenant');
+                        \Illuminate\Support\Facades\DB::reconnect('tenant');
+                        Log::info('Outlook Callback: Using first available tenant', ['tenant' => $company->identifier, 'database' => $company->database_name]);
+                    } else {
+                        Log::error('Outlook Callback: No tenant available');
+                        return response()->json(['error' => 'No tenant configuration found'], 500);
+                    }
+                }
             }
+
 
             /**
              * Exchange Code for Token

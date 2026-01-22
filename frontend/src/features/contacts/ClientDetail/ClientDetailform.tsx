@@ -1066,7 +1066,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     return (
         <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
             <div className='flex items-center justify-between'>
-                <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+                <p className='px-2 sm:px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
                 <AddOpportunityDialog
                     open={isAddDialogOpen}
                     onOpenChange={setIsAddDialogOpen}
@@ -1097,7 +1097,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             />
 
             {/* Form Content */}
-            <div className="w-full flex-1 overflow-y-auto px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+            <div className="w-full flex-1 overflow-y-auto px-2 sm:px-4 mt-2 max-h-[calc(100vh-325px)]" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                 <Form {...form}>
                     <div className="space-y-4">
                         {/* Render Dynamic Fields Grouped by Folders */}

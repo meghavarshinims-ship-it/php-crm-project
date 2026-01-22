@@ -168,6 +168,19 @@ export const gettimezones = async () => {
   return data.data;
 };
 
+export const fetchTags = async (
+  page = 1,
+  q = "",
+  lang = "en"
+): Promise<any> => {
+  const { data } = await axios.get<any>("/tags", {
+    params: { page, limit: 1000, q, lang },
+  });
+
+  return data;
+};
+
+
 
 
 

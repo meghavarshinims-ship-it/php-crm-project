@@ -251,7 +251,7 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function agent()
     {
-        return $this->belongsTo(Employee::class, "agent_id");
+        return $this->belongsTo(Employee::class, "owner_id");
     }
 
     public function pipline()

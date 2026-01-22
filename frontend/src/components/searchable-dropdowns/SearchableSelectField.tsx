@@ -48,7 +48,7 @@ export const SearchableSelectField = ({
             name={name}
             rules={rules}
             render={({ field, fieldState: { error } }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                     <FormLabel className="text-foreground font-semibold gap-0">
                         <span className="text-black">{label.replace("*", "")}</span>
                         {label.includes("*") && (

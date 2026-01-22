@@ -40,6 +40,7 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
+import { getGoogleCalendarAccounts, createGoogleCalendarMeeting, GoogleCalendarAccount } from "@/api/googleCalendar"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
@@ -108,6 +109,21 @@ const setTimeOnDate = (base: Date, timeLabel: string): Date => {
   return d;
 };
 
+// Helper for consistent avatar colors
+function generateColor(str: string) {
+  const colors = [
+    "bg-red-500", "bg-blue-500", "bg-green-500",
+    "bg-purple-500", "bg-orange-500", "bg-teal-500",
+    "bg-pink-500", "bg-indigo-500", "bg-yellow-500",
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
+
 export default function AddScheduleModal({
   open,
   onClose,
@@ -126,11 +142,98 @@ export default function AddScheduleModal({
   const queryClient = useQueryClient()
   const { identifier } = useParams({ strict: false })
   const navigate = useNavigate()
-
   const { t, i18n } = useTranslation()
+
+
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
+
+  // For Google Meet dropdown
+  const [isAccountDropdownOpen, setIsAccountDropdownOpen] = useState(false)
+
+  // Google Meet Integration Logic
+  const [googleAccounts, setGoogleAccounts] = useState<GoogleCalendarAccount[]>([])
+  const [selectedGoogleAccountId, setSelectedGoogleAccountId] = useState<string>('')
+  const [isGeneratingLink, setIsGeneratingLink] = useState(false)
+
+  // Fetch Google Accounts
+  useEffect(() => {
+    if (open) {
+      getGoogleCalendarAccounts().then(accounts => {
+        setGoogleAccounts(accounts)
+        if (accounts.length > 0) {
+          // Prioritize default account, then active, then first
+          const defaultAcc = accounts.find(a => a.is_default)
+          const active = accounts.find(a => a.isActive === 1)
+          setSelectedGoogleAccountId(defaultAcc ? defaultAcc.id.toString() : (active ? active.id.toString() : accounts[0].id.toString()))
+        }
+      }).catch(err => console.error("Failed to load google accounts", err))
+    }
+  }, [open])
+
+  const handleGenerateGoogleMeet = async () => {
+    if (!title.trim()) {
+      toast.error(t('calendar.errors.title_required'), { duration: 3000 })
+      return
+    }
+    if (!startDate || !endDate) {
+      toast.error(t('calendar.errors.date_required'), { duration: 3000 })
+      return
+    }
+
+    if (!selectedGoogleAccountId) {
+      toast.error(t('calendar.errors.google_account_required'), { duration: 3000 })
+      return
+    }
+
+    setIsGeneratingLink(true)
+    try {
+      const payload = {
+        summary: title,
+        start_time: format(new Date(startDate), 'yyyy-MM-dd HH:mm:ss'),
+        end_time: format(new Date(endDate), 'yyyy-MM-dd HH:mm:ss'),
+        description: description || "",
+        timezone: popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        color: selectedColor || "#4DB251",
+        attendees: [
+          ...externalGuests,
+          ...contacts.map((c: any) => c.email)
+        ],
+        reminders: [
+          { method: 'popup', minutes: reminderTime || 10 },
+          { method: 'email', minutes: 30 }
+        ]
+      }
+
+      console.log("Generating Meet Link with payload:", payload, "Account ID:", selectedGoogleAccountId)
+
+      const res = await createGoogleCalendarMeeting(payload, Number(selectedGoogleAccountId))
+      console.log("Generate Meet Response:", res)
+
+      if (res && (res.meet_link || res.html_link)) {
+        // Prefer meet_link, fallback to html_link or event link
+        const link = res.meet_link || res.html_link
+        setMeetingLink(link)
+        setPlatformIcon(GoogleMeetIcon)
+        toast.success(t('calendar.messages.meeting_link_generated'), { duration: 3000 })
+
+        // Ensure the input updates
+        setTimeout(() => {
+          const input = document.getElementById("meeting-link-input") as HTMLInputElement
+          if (input) input.value = link
+        }, 100)
+
+      } else {
+        toast.error(t('calendar.errors.no_meeting_link'), { duration: 3000 })
+      }
+    } catch (error) {
+      console.error("Generate Meet Error:", error)
+      toast.error(t('calendar.errors.meeting_link_generation_failed'), { duration: 3000 })
+    } finally {
+      setIsGeneratingLink(false)
+    }
+  }
 
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
@@ -787,7 +890,7 @@ export default function AddScheduleModal({
         <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-1 py-2">
 
           {/* Calendar selector */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={calendarSvg} className="w-3 h-3" />
@@ -832,7 +935,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Title Name */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3 pt-0">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
@@ -852,8 +955,8 @@ export default function AddScheduleModal({
           </div>
 
           {/* Guests Section 
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
@@ -994,8 +1097,8 @@ export default function AddScheduleModal({
             </div>
           </div>
 */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
               </div>
@@ -1014,7 +1117,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Location Type */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={LocationIconScheduleIcon} className="w-3 h-3" />
@@ -1026,7 +1129,7 @@ export default function AddScheduleModal({
                 value={locationType}
                 onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
                 <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Choose Location" />
+                  <SelectValue placeholder={t('calendar.placeholders.choose_location')} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Online">{t("calendar.online")}</SelectItem>
@@ -1039,7 +1142,7 @@ export default function AddScheduleModal({
 
           {/* Meeting URL for Online */}
           {locationType === 'Online' && (
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
@@ -1067,8 +1170,8 @@ export default function AddScheduleModal({
 
           {/* Address for In Person */}
           {locationType === 'In Person' && (
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Map className="w-3 h-3 text-muted-foreground" />
                 </div>
@@ -1092,8 +1195,8 @@ export default function AddScheduleModal({
           )}
 
           {/* Description */}
-          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+            <div className="flex items-center gap-2 pt-0">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <NotebookText className="w-3 h-3 text-muted-foreground" />
               </div>
@@ -1112,7 +1215,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Date and Time */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
@@ -1306,7 +1409,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Reminder Time */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <Timer className="w-3 h-3 text-muted-foreground" />
@@ -1336,7 +1439,7 @@ export default function AddScheduleModal({
           </div>
 
           {/* Color Picker */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                 <img src={ColorIconSvg} className="w-3 h-3" />
@@ -1366,10 +1469,20 @@ export default function AddScheduleModal({
           >
             {t('common.cancel')}
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            {isEditMode ? t('common.update') : t('common.save')}
-          </Button>
+
+          {/* Main Action Button */}
+          {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
+            <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving}>
+              {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
+              {t('calendar.buttons.generate_meet_link')}
+            </Button>
+          ) : (
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+              {isEditMode ? t('common.update') : t('common.save')}
+            </Button>
+          )}
+
         </div>
       </div>
     );
@@ -1400,7 +1513,7 @@ export default function AddScheduleModal({
           <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-5 pt-1">
 
             {/* Calendar selector */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={calendarSvg} className="w-3 h-3" />
@@ -1445,7 +1558,7 @@ export default function AddScheduleModal({
             </div>
 
             {/* Title Name */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3 pt-0">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
@@ -1454,7 +1567,7 @@ export default function AddScheduleModal({
               </div>
               <div className="min-w-0 w-full">
                 <Input
-                  className="h-10 w-full"
+                  className="h-[36px] w-full"
                   placeholder={t('calendar.enter_title')}
                   value={title}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
@@ -1465,8 +1578,8 @@ export default function AddScheduleModal({
             </div>
 
             {/* Guests Section */}
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
                 </div>
@@ -1485,14 +1598,14 @@ export default function AddScheduleModal({
             </div>
 
             {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LocationIconScheduleIcon} className="w-3 h-3" />
                 </div>
                 <label className="text-sm font-medium">{t('calendar.location')}</label>
               </div>
-              <div className="min-w-0 w-full">
+              <div className="min-w-0 w-full space-y-2">
                 <Select
                   value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
@@ -1510,7 +1623,7 @@ export default function AddScheduleModal({
 
             {/* Meeting URL for Online */}
             {locationType === 'Online' && (
-              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
@@ -1519,15 +1632,87 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
-                      {platformIcon && (
-                        <img src={platformIcon} className="w-5 h-4" />
+                    <div className="relative w-full">
+                      {googleAccounts.length > 0 && (
+                        <div className="absolute left-[6px] top-1/2 -translate-y-1/2 z-10">
+                          <Popover open={isAccountDropdownOpen} onOpenChange={setIsAccountDropdownOpen}>
+                            <PopoverTrigger asChild>
+                              <button
+                                type="button"
+                                className="flex items-center justify-center rounded-[4px] hover:bg-gray-100 transition-colors"
+                              >
+                                {(() => {
+                                  const selectedAcc = googleAccounts.find(a => a.id.toString() === selectedGoogleAccountId);
+                                  if (selectedAcc) {
+                                    return (
+                                      <div className={`w-6 h-6 rounded-[4px] flex items-center justify-center text-[10px] text-white ${generateColor(selectedAcc.email)}`}>
+                                        {selectedAcc.image ? (
+                                          <img src={selectedAcc.image} alt={selectedAcc.name || "A"} className="w-full h-full rounded-[4px] object-cover" />
+                                        ) : (
+                                          (selectedAcc.name || selectedAcc.email).charAt(0).toUpperCase()
+                                        )}
+                                      </div>
+                                    )
+                                  }
+                                  return <img src={GoogleMeetIcon} className="w-5 h-5" />
+                                })()}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent align="start" className="w-[300px] p-0 rounded-xl" sideOffset={8}>
+                              <div className="p-3 border-b">
+                                <p className="text-xs font-semibold text-gray-500 uppercase">{t('software_integration.gmail_outlook.connected_accounts')}</p>
+                              </div>
+                              <div className="max-h-[200px] overflow-y-auto">
+                                {googleAccounts.map(acc => (
+                                  <div
+                                    key={acc.id}
+                                    className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 ${selectedGoogleAccountId === acc.id.toString() ? 'bg-blue-50' : ''}`}
+                                    onClick={() => {
+                                      setSelectedGoogleAccountId(acc.id.toString())
+                                      setIsAccountDropdownOpen(false)
+                                    }}
+                                  >
+                                    <div className={`w-8 h-8 rounded-full flex shrink-0 items-center justify-center text-xs text-white ${generateColor(acc.email)}`}>
+                                      {acc.image ? (
+                                        <img src={acc.image} alt={acc.name || "A"} className="w-full h-full rounded-full object-cover" />
+                                      ) : (
+                                        (acc.name || acc.email).charAt(0).toUpperCase()
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <p className="text-sm font-medium text-gray-900 truncate">{acc.name || acc.email}</p>
+                                        {acc.is_default && (
+                                          <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-1 rounded-full font-medium leading-none">
+                                            Default
+                                          </span>
+                                        )}
+                                      </div>
+                                      {acc.name && <p className="text-xs text-gray-500 truncate">{acc.email}</p>}
+                                    </div>
+                                    {/* {selectedGoogleAccountId === acc.id.toString() && (
+                                      <div className="ml-auto w-2 h-2 rounded-full bg-blue-500"></div>
+                                    )} */}
+                                  </div>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        </div>
                       )}
+
+                      {!googleAccounts.length && platformIcon && (
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 z-10 pointer-events-none">
+                          <img src={platformIcon} className="w-5 h-4" />
+                        </div>
+                      )}
+
                       <Input
-                        placeholder={t('calendar.enter_meeting_link')}
+                        id="meeting-link-input"
+                        className={`w-full ${googleAccounts.length > 0 ? 'pl-10' : platformIcon ? 'pl-10' : ''}`}
+                        placeholder={selectedGoogleAccountId ? 'Google Meet' : t('calendar.enter_meeting_link')}
                         value={meetingLink}
                         onChange={handleLinkChange}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                       />
                     </div>
                   </div>
@@ -1538,8 +1723,8 @@ export default function AddScheduleModal({
 
             {/* Address for In Person */}
             {locationType === 'In Person' && (
-              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-                <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+                <div className="flex items-center gap-2 pt-0">
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <Map className="w-3 h-3 text-muted-foreground" />
                   </div>
@@ -1563,8 +1748,8 @@ export default function AddScheduleModal({
             )}
 
             {/* Description */}
-            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
+              <div className="flex items-center gap-2 pt-0">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <NotebookText className="w-3 h-3 text-muted-foreground" />
                 </div>
@@ -1582,32 +1767,15 @@ export default function AddScheduleModal({
               </div>
             </div>
 
-            {/* Title Name */}
-            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
-              <div className="flex items-center gap-2">
-                <img src={CalendarTitleIcon} className="w-[15px] h-[15px]" alt="Close" />
-              </div>
-              <div className="min-w-0 w-full">
-                <Input
-                  className="w-full"
-                  placeholder="Enter title"
-                  value={title}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
-                  disabled={!selectedCalendarId}
-                />
-                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
-              </div>
-            </div> */}
-
             {/* Date and Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
                 </div>
                 <label className="text-sm font-medium">{t('calendar.date_time')} <span className="text-red-600">*</span></label>
               </div>
-              <div className="space-y-2 min-w-0 w-full flex items-center gap-4">
+              <div className="space-y-2 min-w-0 w-full flex items-center gap-4 mt-1">
                 <div className="text-sm text-muted-foreground flex mb-0">
                   {startDate && endDate ? (
                     <>
@@ -1839,7 +2007,7 @@ export default function AddScheduleModal({
             </div> */}
 
             {/* Reminder Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Timer className="w-3 h-3 text-muted-foreground" />
@@ -1869,14 +2037,14 @@ export default function AddScheduleModal({
             </div>
 
             {/* Color Picker */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 md:mb-4 mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={ColorIconSvg} className="w-3 h-3" alt="Close" />
                 </div>
                 <label className="text-sm font-medium">{t('calendar.color')}</label>
               </div>
-              <div className="min-w-0 w-full">
+              <div className="min-w-0 w-full md:mt-0 mt-2">
                 <div className="flex items-center justify-left">
                   <ColorPickerPopover
                     colors={colors}
@@ -1896,20 +2064,30 @@ export default function AddScheduleModal({
                 clearForm()
                 onClose()
               }}
+              type="button"
             >
               {t('calendar.cancel')}
             </Button>
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
 
-              {isSaving
-                ? isEditMode
-                  ? t('common.updating', 'Updating...')
-                  : t('common.saving', 'Saving...')
-                : isEditMode
-                  ? t('common.update', 'Update')
-                  : t('common.save', 'Save')}
-            </Button>
+            {/* Main Action Button */}
+            {locationType === 'Online' && googleAccounts.length > 0 && !meetingLink ? (
+              <Button onClick={handleGenerateGoogleMeet} disabled={isGeneratingLink || isSaving} type="button">
+                {isGeneratingLink ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <img src={GoogleMeetIcon} className="w-4 h-4" />}
+                Generate Meet Link
+              </Button>
+            ) : (
+              <Button onClick={handleSave} disabled={isSaving} type="button">
+                {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+
+                {isSaving
+                  ? isEditMode
+                    ? t('common.updating', 'Updating...')
+                    : t('common.saving', 'Saving...')
+                  : isEditMode
+                    ? t('common.update', 'Update')
+                    : t('common.save', 'Save')}
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>
