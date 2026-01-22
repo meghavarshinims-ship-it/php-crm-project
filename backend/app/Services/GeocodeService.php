@@ -30,21 +30,30 @@ class GeocodeService
      */
     public function getLatLng(string $address, array $options = []): ?array
     {
-        $apiKey = config('services.google_maps.api_key');
+        // Try to get tenant-specific key first
+        $tenantApiKey = \App\Models\Tenant\Integration::getValue(\App\Models\Tenant\Integration::PROVIDER_GOOGLE_MAPS, 'api_key');
+        $systemApiKey = config('services.google_maps.api_key');
+
+        $apiKey = $tenantApiKey ?: $systemApiKey;
+        $usingSystemKey = empty($tenantApiKey) && !empty($systemApiKey);
+        
         $dailyLimit = (int) config('services.google_maps.daily_limit', 2500);
 
         if (!$apiKey) {
-            Log::error("GeocodeService: Google Maps API key is missing.");
-            return null;
+             // Fallback to Nominatim (OpenStreetMap) if no Google Key
+             return $this->getLatLngNominatim($address);
         }
 
-        // Check Daily Quota
+        // Check Daily Quota (Only for System Key)
         $cacheKey = 'google_maps_daily_usage:' . now()->format('Y-m-d');
-        $currentUsage = \Illuminate\Support\Facades\Cache::store('central')->get($cacheKey, 0);
+        
+        if ($usingSystemKey) {
+            $currentUsage = \Illuminate\Support\Facades\Cache::store('central')->get($cacheKey, 0);
 
-        if ($currentUsage >= $dailyLimit) {
-            Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping.");
-            return null;
+            if ($currentUsage >= $dailyLimit) {
+                Log::warning("GeocodeService: Google Maps daily limit reached ({$currentUsage}/{$dailyLimit}). Skipping.");
+                return null;
+            }
         }
 
         try {
@@ -61,7 +70,9 @@ class GeocodeService
                 $data = $response->json();
 
                 if (isset($data['status']) && $data['status'] === 'OK') {
-                    \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
+                    if ($usingSystemKey) {
+                        \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
+                    }
                     
                     $result = $data['results'][0];
                     
@@ -109,7 +120,9 @@ class GeocodeService
                     ];
 
                 } elseif (isset($data['status']) && $data['status'] === 'ZERO_RESULTS') {
-                    \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
+                    if ($usingSystemKey) {
+                        \Illuminate\Support\Facades\Cache::store('central')->increment($cacheKey);
+                    }
                     Log::warning("GeocodeService: No results found for address: {$address}");
                 } else {
                     Log::error("GeocodeService: Google Maps error. Status: {$data['status']}.");
@@ -182,5 +195,47 @@ class GeocodeService
         }
 
         return true;
+    }
+
+
+    /**
+     * Get latitude and longitude using Nominatim (OpenStreetMap).
+     *
+     * @param string $address
+     * @return array|null
+     */
+    public function getLatLngNominatim(string $address): ?array
+    {
+        try {
+            $response = Http::withHeaders([
+                'User-Agent' => config('app.name', 'Laravel') . ' Geocoding/1.0'
+            ])
+            ->timeout(10)
+            ->get('https://nominatim.openstreetmap.org/search', [
+                'q' => $address,
+                'format' => 'json',
+                'limit' => 1
+            ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                if (!empty($data) && isset($data[0])) {
+                    $result = $data[0];
+                    return [
+                        'lat' => (float) $result['lat'],
+                        'lng' => (float) $result['lon']
+                    ];
+                } else {
+                    Log::info("GeocodeService (Nominatim): No results for address: {$address}");
+                }
+            } else {
+                Log::error("GeocodeService (Nominatim): Request failed. Status: {$response->status()}");
+            }
+        } catch (\Exception $e) {
+            Log::error("GeocodeService (Nominatim): Exception: " . $e->getMessage());
+        }
+
+        return null;
     }
 }
