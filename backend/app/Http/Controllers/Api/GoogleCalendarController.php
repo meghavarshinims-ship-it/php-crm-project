@@ -181,6 +181,18 @@ class GoogleCalendarController extends Controller
                 ]
             );
 
+            // Set as default if no default account exists
+            if (!Integration::where('provider', 'google_calendar')
+                    ->where('master_id', $userId)
+                    ->where('is_default', true)
+                    ->exists()
+            ) {
+                Integration::where('provider', 'google_calendar')
+                    ->where('master_id', $userId)
+                    ->where('connected_account', $email)
+                    ->update(['is_default' => true]);
+            }
+
             // Redirect to frontend success page
             // Assuming the frontend app is listening on localhost:8000 or similar, or just a JSON success for now
             // But usually this is a browser redirect. 
