@@ -14,7 +14,6 @@ import {
   saveCommunity,
   updateCommunity,
   getSalesAgent,
-  getSalesAgent,
   deleteVideo,
 } from '@/api/Community'
 import { getUserLocation } from '@/api/Employee'

@@ -889,7 +889,7 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
-  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+ /* const [selectedCountryId, setSelectedCountryId] = useState<string>('')
   console.log("selectedCountryId======<<<", selectedCountryId);
 
   const [userCountry, setUserCountry] = useState('');
@@ -898,6 +898,20 @@ export const BusinessProfile = () => {
   const [userTimezone, setUserTimezone] = useState('');
   console.log("userTimezone=======>><<<", userTimezone);
 
+
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+      setUserCountry(res?.country?.name);
+      setUserTimezone(res?.timezone?.name);
+
+      if (res?.state) {
+        setSelectedState(String(res?.state?.id));
+        setSelectedStateName(res?.state?.name);
+      }
+    });
+ 
+  }, []);*/
 
   function BusinessProfileSkeleton() {
     return (
@@ -1442,7 +1456,7 @@ export const BusinessProfile = () => {
                       disabled={!hasAccess}
                       className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
                                 !text-sm text-xs placeholder:text-md  sm:text-sm
-                                ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
+                                ${'placeholder:text-gray-400'}`}
                     />
 
                     <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
