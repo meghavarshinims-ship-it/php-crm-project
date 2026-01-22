@@ -1647,6 +1647,7 @@ private function generateAppAccessToken(string $appId): array
             $syncedCount = 0;
             $updatedCount = 0;
             $deletedCount = 0;
+            $hasUtilityTemplate = false; // Track if utility template exists
 
             // ✅ Extract template IDs from Facebook response
             $facebookTemplateIds = array_map(function($fbTemplate) {
@@ -1673,6 +1674,11 @@ private function generateAppAccessToken(string $appId): array
 
             // ✅ Sync/Update templates that exist on Facebook
             foreach ($facebookTemplates as $fbTemplate) {
+                // Check if this is a utility template
+                if (strtoupper($fbTemplate['category'] ?? '') === 'UTILITY') {
+                    $hasUtilityTemplate = true;
+                }
+
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
                 // Decode existing media (it's stored as JSON string in DB)
@@ -1719,8 +1725,109 @@ private function generateAppAccessToken(string $appId): array
                 'new_templates' => $syncedCount,
                 'updated_templates' => $updatedCount,
                 'deleted_templates' => $deletedCount,
-                'total_facebook_templates' => count($facebookTemplates)
+                'total_facebook_templates' => count($facebookTemplates),
+                'has_utility_template' => $hasUtilityTemplate
             ]);
+
+            // ✅ NEW: Check if utility template exists, create if not
+            $utilityTemplateResult = null;
+            if (!$hasUtilityTemplate) {
+                Log::info('No utility template found, creating default one', [
+                    'waba_id' => $wabaId
+                ]);
+
+                try {
+                    $templateName = 'system_update_' . time();
+                    $templateData = [
+                        'name' => $templateName,
+                        'language' => 'en_US',
+                        'category' => 'UTILITY',
+                        'components' => [
+                            [
+                                'type' => 'HEADER',
+                                'format' => 'TEXT',
+                                'text' => 'System Update'
+                            ],
+                            [
+                                'type' => 'BODY',
+                                'text' => "Dear {{1}},\n\nThis message is to inform you about an update from {{2}}.\n\nYour account has been successfully configured to receive automated notifications via WhatsApp.\n\nThank you for using our services.",
+                                'example' => [
+                                    'body_text' => [['Customer', 'Support Team']]
+                                ]
+                            ],
+                            [
+                                'type' => 'FOOTER',
+                                'text' => 'Automated Message'
+                            ]
+                        ]
+                    ];
+
+                    $createResponse = Http::withToken($accessToken)
+                        ->post("https://graph.facebook.com/v23.0/{$wabaId}/message_templates", $templateData);
+
+                    if ($createResponse->successful()) {
+                        $responseData = $createResponse->json();
+                        $templateId = $responseData['id'] ?? null;
+
+                        // Save new template to database
+                        $template = WhatsAppTemplate::create([
+                            'template_id' => $templateId,
+                            'name' => $templateName,
+                            'language' => 'en_US',
+                            'category' => 'UTILITY',
+                            'status' => 'PENDING',
+                            'components' => $templateData['components'],
+                            'business_account_id' => $wabaId,
+                        ]);
+
+                        $syncedCount++; // Increment synced count
+
+                        Log::info('Default utility template created successfully', [
+                            'waba_id' => $wabaId,
+                            'template_id' => $templateId,
+                            'template_name' => $templateName,
+                            'local_id' => $template->id
+                        ]);
+
+                        $utilityTemplateResult = [
+                            'action' => 'created',
+                            'template' => [
+                                'id' => $template->id,
+                                'template_id' => $templateId,
+                                'name' => $templateName,
+                                'status' => 'PENDING',
+                                'category' => 'UTILITY'
+                            ]
+                        ];
+                    } else {
+                        $error = $createResponse->json();
+                        Log::error('Failed to create utility template', [
+                            'waba_id' => $wabaId,
+                            'error' => $error
+                        ]);
+
+                        $utilityTemplateResult = [
+                            'action' => 'create_failed',
+                            'error' => $error
+                        ];
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Error creating utility template', [
+                        'waba_id' => $wabaId,
+                        'error' => $e->getMessage()
+                    ]);
+
+                    $utilityTemplateResult = [
+                        'action' => 'error',
+                        'error' => $e->getMessage()
+                    ];
+                }
+            } else {
+                $utilityTemplateResult = [
+                    'action' => 'existing',
+                    'message' => 'Utility template already exists'
+                ];
+            }
 
             return apiResponse(200, 'Templates synced successfully', [
                 'synced_count' => $syncedCount,
@@ -1728,6 +1835,7 @@ private function generateAppAccessToken(string $appId): array
                 'deleted_count' => $deletedCount,
                 'total_facebook_templates' => count($facebookTemplates),
                 'selected_waba' => $selectedWaba,
+                'utility_template' => $utilityTemplateResult,
                 'message' => $deletedCount > 0 
                     ? "Synced templates and removed {$deletedCount} deleted template(s) from Facebook"
                     : 'Templates synced successfully. Existing local media preserved.'
