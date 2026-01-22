@@ -1110,7 +1110,7 @@
     "select_end_time": "Select End Time",
     "end_time": "End Time",
     "meeting_link": "Meeting Link",
-    "enter_meeting_link": "https://zoom.us/...",
+    "enter_meeting_link": "Enter meeting link or URL",
     "address": "Address",
     "enter_address": "Enter address",
     "description": "Description",
