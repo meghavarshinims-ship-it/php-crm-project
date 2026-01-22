@@ -9,7 +9,9 @@ type DatePickerProps = {
   value?: Date
   onChange: (date: Date | undefined) => void
   placeholder?: string
-  className?: string // ✅ allow passing bg-white
+  className?: string // ✅ allow passing bg-white'
+  minDate?:Date
+
 }
 
 export function DatePicker({
@@ -17,6 +19,7 @@ export function DatePicker({
   onChange,
   placeholder = "Pick a date",
   className,
+  minDate
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -44,6 +47,9 @@ export function DatePicker({
             onChange(date)
             setOpen(false)
           }}
+           disabled={(date) =>
+            minDate ? date < minDate : false
+          }
           initialFocus
         />
       </PopoverContent>
